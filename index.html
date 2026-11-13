@@ -4,11 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#ff2d2d">
 <title>CamaFlix - Watch Movies Interpreted in Kinyarwanda</title>
 <meta name="description" content="CamaFlix - Watch movies interpreted in Kinyarwanda. Stream and download in HD. Buy VIP with MTN MoMo.">
 <style>
@@ -103,7 +98,7 @@
   .info small{color:#888;font-size:10px;letter-spacing:.5px}
   .info b{font-size:14px;color:#fff}
 
-  /* Google Drive Video Player */
+  /* Video Player */
   .servers{display:flex;gap:10px;margin:0 30px 14px;flex-wrap:wrap}
   .server-btn{background:#1a1a1a;color:#ccc;border:1px solid #333;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
   .server-btn.active{background:#ff2d2d;color:#fff;border-color:#ff2d2d}
@@ -292,6 +287,8 @@
     <select id="mDubber" onchange="renderMovies()">
       <option value="">All Interpreters</option>
       <option>Rocky Kimomo</option>
+      <option>Sankara</option>
+      <option>Junior Giti</option>
       <option>Savimbi</option>
       <option>CamaFlix</option>
     </select>
@@ -350,7 +347,7 @@
         <span style="background:#25D366;color:#000;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800">KINYARWANDA</span>
       </div>
       <h1 id="wTitle">Back on Society</h1>
-      <p class="sub">Interpreted by <b id="wDubber" style="color:#ff4d4d;cursor:pointer">CamaFlix</b> • Audio: Kinyarwanda</p>
+      <p class="sub">Interpreted by <b id="wDubber" style="color:#ff4d4d;cursor:pointer">Junior Giti</b> • Audio: Kinyarwanda</p>
       <div class="genres" id="wGenres"></div>
       <div class="btn-row">
         <button class="watch" onclick="showPlayer()">▶ Watch Now</button>
@@ -359,7 +356,7 @@
       </div>
       <p class="desc" id="wDesc"></p>
       <div class="info">
-        <div><small>INTERPRETER</small><br><b id="wDubber2">CamaFlix</b></div>
+        <div><small>INTERPRETER</small><br><b id="wDubber2">Junior Giti</b></div>
         <div><small>RATING</small><br><b id="wRating">⭐ 8.5</b></div>
         <div><small>QUALITY</small><br><b>HD</b></div>
         <div><small>YEAR</small><br><b id="wYear">2025</b></div>
@@ -368,13 +365,13 @@
   </div>
 
   <div class="servers">
-    <button class="server-btn active" onclick="switchServer(this,'Google Drive HD Stream')">⚡ Google Drive HD Stream</button>
-    <a class="server-btn" id="directDownloadTab" href="#" target="_blank" style="text-decoration:none">⬇ Direct Download Link</a>
+    <button class="server-btn active" onclick="switchServer(this,'⚡ VIP HD Stream')">⚡ VIP HD Stream</button>
+    <a class="server-btn" id="directDownloadTab" href="#" target="_blank" style="text-decoration:none">⬇ Direct Download</a>
   </div>
 
   <div class="player" id="player">
     <div class="player-bar">
-      <span id="playerStatus">Now Streaming: <b>Google Drive HD Stream</b></span>
+      <span id="playerStatus">Now Streaming: <b>⚡ VIP HD Stream</b></span>
       <a id="playerOpenTab" href="#" target="_blank" style="color:#ffcc00;font-size:12px;text-decoration:none">Open in New Tab ↗</a>
     </div>
     <div class="player-frame-wrap">
@@ -436,12 +433,12 @@
   <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via WhatsApp <b>0792669008</b>.</p>
 </div>
 
-<!-- INVISIBLE OWNER-ONLY ADMIN PORTAL -->
+<!-- INVISIBLE OWNER-ONLY ADMIN PORTAL WITH ACTIVITY TRACKER -->
 <div id="ownerPortal" class="page">
   <!-- Lock Screen -->
   <div id="adminLockBox" class="admin-lock">
     <div style="font-size:34px;margin-bottom:8px">🔐</div>
-    <h2>Owner Access</h2>
+    <h2>Owner Access (Camarade)</h2>
     <p style="color:#999;font-size:13px;margin-top:6px">Enter your private PIN to continue.</p>
     <input type="password" id="adminPinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()">
     <button class="watch" style="width:100%;justify-content:center" onclick="unlockAdmin()">Unlock</button>
@@ -452,7 +449,7 @@
   <div id="adminDashboard" class="admin-wrap" style="display:none">
     <div class="admin-header">
       <div>
-        <small style="color:#ff2d2d;font-weight:800;letter-spacing:1.5px">PRIVATE CONTROL PANEL</small>
+        <small style="color:#ff2d2d;font-weight:800;letter-spacing:1.5px">PRIVATE CONTROL PANEL • CAMARADE</small>
         <h1 style="font-size:26px;margin-top:2px">CamaFlix Owner Portal</h1>
       </div>
       <div style="display:flex;gap:10px">
@@ -462,7 +459,8 @@
     </div>
 
     <div class="admin-tabs">
-      <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Paste & Publish Movie</button>
+      <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Publish Movie</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity & Visitor Log (<span id="tabLogCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">💬 Comments (<span id="tabCommentCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Movies (<span id="tabMovieCount">6</span>)</button>
     </div>
@@ -471,12 +469,12 @@
     <div id="tabUpload" class="admin-panel active">
       <form class="quick-form" onsubmit="adminQuickPublish(event)">
         <div>
-          <label>1. Movie Title (include interpreter if you want, e.g. "Kadamban - Rocky")</label>
-          <input id="qTitle" placeholder="e.g. Fast X - Rocky" required>
+          <label>1. Movie Title & Interpreter (e.g. "Ready Or Not - Rocky Kimomo" or "Jigsaw - Sankara")</label>
+          <input id="qTitle" placeholder="e.g. Ready Or Not - Rocky Kimomo" required>
         </div>
         <div>
-          <label>2. Google Drive Movie Link (Watch / Share link)</label>
-          <input id="qDrive" placeholder="https://drive.google.com/file/d/..." required>
+          <label>2. Movie Link (Watch / Share link)</label>
+          <input id="qDrive" placeholder="https://..." required>
         </div>
         <div>
           <label>3. Poster Image Link</label>
@@ -488,12 +486,21 @@
         </div>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <button type="submit" class="watch">Publish Movie Automatically</button>
-          <span id="uploadSuccessMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Published! Stream & Download links created automatically.</span>
+          <span id="uploadSuccessMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Published successfully!</span>
         </div>
       </form>
     </div>
 
-    <!-- TAB 2: VIEWER COMMENTS INBOX -->
+    <!-- TAB 2: ACTIVITY & VISITOR LOG -->
+    <div id="tabActivity" class="admin-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b style="font-size:14px">Recent Admin Actions & Visitor Activity</b>
+        <button class="btn-del" onclick="clearActivityLogs()">Clear Logs</button>
+      </div>
+      <div class="admin-list" id="adminLogsList"></div>
+    </div>
+
+    <!-- TAB 3: VIEWER COMMENTS INBOX -->
     <div id="tabComments" class="admin-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
         <select id="adminCommentFilter" onchange="renderAdminComments()" style="background:#181818;color:#fff;border:1px solid #333;padding:8px 14px;border-radius:20px;font-size:13px">
@@ -504,14 +511,14 @@
       <div class="admin-list" id="adminCommentsList"></div>
     </div>
 
-    <!-- TAB 3: MANAGE MOVIES & SYNC CODE -->
+    <!-- TAB 4: MANAGE MOVIES & SYNC CODE -->
     <div id="tabManage" class="admin-panel">
       <div class="admin-list" id="adminMoviesList"></div>
       <div style="margin-top:24px;background:#141414;border:1px solid #2a2a2a;border-radius:14px;padding:18px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
             <b style="font-size:14px">📋 Sync Code for Netlify</b>
-            <p style="color:#999;font-size:12px;margin-top:2px">Copy this block and replace <code>const DEFAULT_MOVIES = [...]</code> in your <code>index.html</code> when deploying updates to Netlify.</p>
+            <p style="color:#999;font-size:12px;margin-top:2px">Copy this block and replace <code>const DEFAULT_MOVIES = [...]</code> in your <code>index.html</code> when deploying updates.</p>
           </div>
           <button class="ghost" style="padding:8px 14px;font-size:12px" onclick="copyMoviesCode()">Copy Code</button>
         </div>
@@ -535,13 +542,12 @@
 </div>
 
 <a class="whatsapp" href="https://wa.me/250792669008" target="_blank" title="Chat on WhatsApp">💬</a>
-<footer>CamaFlix © 2026 • Movies Interpreted in Kinyarwanda • Made in Rwanda 🇷🇼 • WhatsApp: 0792669008</footer>
+<footer>CamaFlix © 2026 • Owner: Camarade • Movies Interpreted in Kinyarwanda • Made in Rwanda 🇷🇼</footer>
 
 <script>
-// YOUR SECRET PIN (Only you know this)
 const ADMIN_PIN = "cama2026";
 
-// Secret 5-tap trigger on the logo to open the invisible Owner Portal
+// Secret 5-tap trigger on logo for Owner Portal
 let logoTapCount = 0;
 let logoTapTimer = null;
 function handleLogoTap() {
@@ -549,6 +555,7 @@ function handleLogoTap() {
   clearTimeout(logoTapTimer);
   if (logoTapCount >= 5) {
     logoTapCount = 0;
+    logActivity("Owner (Camarade) unlocked admin portal via logo tap.");
     show("ownerPortal");
     return;
   }
@@ -577,33 +584,33 @@ function makeAvatar(initials, c1, c2) {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
-// YOUR 6 REAL MOVIES
+// 6 REAL MOVIES WITH CORRECT INTERPRETERS
 const DEFAULT_MOVIES = [
   {
     title: "Back on Society",
     year: 2025,
     genre: "Action",
     genres: ["Action", "Crime", "Drama"],
-    dubber: "CamaFlix",
-    rating: 8.4,
+    dubber: "Junior Giti",
+    rating: 8.5,
     views: 14200,
     watchUrl: "https://drive.google.com/file/d/1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As/preview",
     downloadUrl: "https://drive.google.com/uc?export=download&id=1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As",
     img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wNWiCtt6ELBz9y1W0xTwCEavBrX.jpg",
-    desc: "Back on Society — Full movie interpreted in Kinyarwanda. Stream online or download directly in HD."
+    desc: "Back on Society — Full movie interpreted by Junior Giti in Kinyarwanda. Stream online or download directly."
   },
   {
     title: "Jigsaw",
     year: 2017,
     genre: "Horror",
     genres: ["Horror", "Mystery", "Thriller"],
-    dubber: "CamaFlix",
+    dubber: "Sankara",
     rating: 8.6,
     views: 19800,
     watchUrl: "https://drive.google.com/file/d/1qwVWSW1v_HyS89G8np82JaZRXTcEgiNq/preview",
     downloadUrl: "https://drive.google.com/uc?export=download&id=1qwVWSW1v_HyS89G8np82JaZRXTcEgiNq",
     img: "https://www.themoviedb.org/t/p/w600_and_h900_face/2mUqHJG7ZiGwZYIylczFCsRPbXM.jpg",
-    desc: "Bodies are turning up around the city, each having met a uniquely gruesome demise. As the investigation proceeds, evidence points to one suspect: John Kramer."
+    desc: "Interpreted by Sankara — Bodies are turning up around the city, each having met a uniquely gruesome demise."
   },
   {
     title: "Jurassic World Rebirth",
@@ -616,7 +623,7 @@ const DEFAULT_MOVIES = [
     watchUrl: "https://drive.google.com/file/d/1wHdmd0arzejqLxAzhxsRGSttmRlPgFa0/preview",
     downloadUrl: "https://drive.google.com/uc?export=download&id=1wHdmd0arzejqLxAzhxsRGSttmRlPgFa0",
     img: "https://www.themoviedb.org/t/p/w600_and_h900_face/1RICxzeoNCAO5NpcRMIgg1XT6fm.jpg",
-    desc: "Five years after Jurassic World Dominion, an expedition braves isolated equatorial regions to extract DNA from three massive prehistoric creatures for a groundbreaking medical breakthrough."
+    desc: "Five years after Jurassic World Dominion, an expedition braves isolated equatorial regions to extract DNA from three massive prehistoric creatures."
   },
   {
     title: "Kadamban",
@@ -642,37 +649,44 @@ const DEFAULT_MOVIES = [
     watchUrl: "https://drive.google.com/file/d/19Bj--KF5h7QSVEf7yN1dmHEI_D7lEdEz/preview",
     downloadUrl: "https://drive.google.com/uc?export=download&id=19Bj--KF5h7QSVEf7yN1dmHEI_D7lEdEz",
     img: "https://www.themoviedb.org/t/p/w600_and_h900_face/z2x2Y4tncefsIU7h82gmUM5vnBJ.jpg",
-    desc: "Interpreted by Savimbi — An innocent alien stranded on Earth loses his communication device and questions human traditions, superstitions, and beliefs while searching for a way home."
+    desc: "Interpreted by Savimbi — An innocent alien stranded on Earth loses his communication device and questions human traditions."
   },
   {
     title: "Ready Or Not",
     year: 2019,
     genre: "Horror",
     genres: ["Horror", "Thriller", "Mystery"],
-    dubber: "CamaFlix",
+    dubber: "Rocky Kimomo",
     rating: 8.7,
     views: 24100,
     watchUrl: "https://drive.google.com/file/d/1etZzvMN1IsvUUnvx37d8Mdpgi7ecdGvz/preview",
     downloadUrl: "https://drive.google.com/uc?export=download&id=1etZzvMN1IsvUUnvx37d8Mdpgi7ecdGvz",
     img: "https://www.themoviedb.org/t/p/w600_and_h900_face/oJD9KQFoObZmxAS1je56SIFVNJt.jpg",
-    desc: "A bride's wedding night takes a sinister turn when her eccentric new in-laws force her to take part in a terrifying game of hide-and-seek."
+    desc: "Interpreted by Rocky Kimomo — A bride's wedding night takes a sinister turn when her eccentric new in-laws force her into a terrifying game."
   }
 ];
 
-let MOVIES = JSON.parse(localStorage.getItem("camaflix_movies_v1")) || [...DEFAULT_MOVIES];
-let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v1")) || [];
+let MOVIES = JSON.parse(localStorage.getItem("camaflix_movies_v2")) || [...DEFAULT_MOVIES];
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v2")) || [];
+let ADMIN_LOGS = JSON.parse(localStorage.getItem("camaflix_logs_v2")) || [{text: "System initialized. Owner: Camarade.", date: new Date().toLocaleString()}];
 
-function saveMoviesStorage() {
-  localStorage.setItem("camaflix_movies_v1", JSON.stringify(MOVIES));
+function saveStorage() {
+  localStorage.setItem("camaflix_movies_v2", JSON.stringify(MOVIES));
+  localStorage.setItem("camaflix_comments_v2", JSON.stringify(COMMENTS));
+  localStorage.setItem("camaflix_logs_v2", JSON.stringify(ADMIN_LOGS));
 }
-function saveCommentsStorage() {
-  localStorage.setItem("camaflix_comments_v1", JSON.stringify(COMMENTS));
+
+function logActivity(text) {
+  ADMIN_LOGS.unshift({text, date: new Date().toLocaleString()});
+  if(ADMIN_LOGS.length > 50) ADMIN_LOGS.pop();
+  saveStorage();
 }
 
 const DUBBERS = [
-  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter — featuring Kadamban in Kinyarwanda.", img: makeAvatar("RK", "#ff2d2d", "#660000")},
-  {name: "Savimbi", rank: 2, bio: "Iconic storyteller and comedy interpreter — featuring PK in Kinyarwanda.", img: makeAvatar("SV", "#7b2cbf", "#240046")},
-  {name: "CamaFlix", rank: 3, bio: "Official CamaFlix Kinyarwanda interpretations — Back on Society, Jigsaw, Jurassic World Rebirth, and Ready Or Not.", img: makeAvatar("CF", "#0077b6", "#03045e")}
+  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter — featuring Kadamban & Ready Or Not.", img: makeAvatar("RK", "#ff2d2d", "#660000")},
+  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter — featuring Back on Society.", img: makeAvatar("JG", "#e85d04", "#6a040f")},
+  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012 — featuring Jigsaw.", img: makeAvatar("SK", "#7b2cbf", "#240046")},
+  {name: "Savimbi", rank: 4, bio: "Iconic comedy and drama interpreter — featuring PK.", img: makeAvatar("SV", "#0077b6", "#03045e")}
 ];
 
 function card(m) {
@@ -698,7 +712,7 @@ function renderMovies() {
   
   document.getElementById("moviesGrid").innerHTML = list.length
     ? list.map(card).join("")
-    : `<div class="empty-state">No movies match those filters. Try resetting your selections.</div>`;
+    : `<div class="empty-state">No movies match those filters.</div>`;
 }
 
 function sortMovies(type, btn) {
@@ -863,7 +877,8 @@ function submitComment(e) {
     text,
     date: new Date().toLocaleString()
   });
-  saveCommentsStorage();
+  logActivity(`New comment posted by "${name}" on "${currentMovie.title}".`);
+  saveStorage();
   document.getElementById("cText").value = "";
   renderMovieComments();
 }
@@ -877,10 +892,10 @@ function renderMovieComments() {
         <div class="comment-head"><b>${escapeHtml(c.name)}</b><span>${c.date}</span></div>
         <div class="comment-text">${escapeHtml(c.text)}</div>
       </div>`).join("")
-    : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment or request a movie!</p>`;
+    : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`;
 }
 
-// INVISIBLE OWNER PORTAL LOGIC
+// OWNER PORTAL LOGIC
 let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true";
 
 function unlockAdmin() {
@@ -890,6 +905,7 @@ function unlockAdmin() {
     sessionStorage.setItem("camaflix_admin_auth", "true");
     document.getElementById("adminPinError").style.display = "none";
     document.getElementById("adminPinInput").value = "";
+    logActivity("Camarade (Owner) successfully logged into the Admin Portal.");
     refreshAdminUI();
   } else {
     document.getElementById("adminPinError").style.display = "block";
@@ -899,7 +915,7 @@ function unlockAdmin() {
 function lockAdmin() {
   isAdminUnlocked = false;
   sessionStorage.removeItem("camaflix_admin_auth");
-  history.replaceState(null, "", window.location.pathname);
+  logActivity("Owner logged out of Admin Portal.");
   refreshAdminUI();
   show("home");
 }
@@ -911,7 +927,7 @@ function switchAdminTab(tabId, btn) {
   document.getElementById(tabId).classList.add("active");
 }
 
-function parseGoogleDriveLinks(rawInput) {
+function parseLinks(rawInput) {
   const input = rawInput.trim();
   const match = input.match(/\/d\/([a-zA-Z0-9_-]+)/) || input.match(/[?&]id=([a-zA-Z0-9_-]+)/);
   const fileId = match ? match[1] : (!input.includes("/") ? input : null);
@@ -924,32 +940,30 @@ function parseGoogleDriveLinks(rawInput) {
   return { watchUrl: input, downloadUrl: input };
 }
 
-// Smart auto-parser: detects interpreter and genre automatically from title & description
 function autoDetectMetadata(rawTitle, desc) {
   let title = rawTitle.trim();
   let dubber = "CamaFlix";
   const text = (title + " " + desc).toLowerCase();
 
-  // Detect interpreter from "Movie - Rocky" or description
   if (title.includes(" - ")) {
     const parts = title.split(" - ");
     title = parts[0].trim();
     const hint = parts.slice(1).join(" - ").trim();
     if (/rocky/i.test(hint)) dubber = "Rocky Kimomo";
+    else if (/junior/i.test(hint)) dubber = "Junior Giti";
+    else if (/sankara/i.test(hint)) dubber = "Sankara";
     else if (/savimbi/i.test(hint)) dubber = "Savimbi";
     else if (hint) dubber = hint;
-  } else if (text.includes("rocky")) {
-    dubber = "Rocky Kimomo";
-  } else if (text.includes("savimbi")) {
-    dubber = "Savimbi";
-  }
+  } else if (/rocky/i.test(text)) dubber = "Rocky Kimomo";
+  else if (/junior/i.test(text)) dubber = "Junior Giti";
+  else if (/sankara/i.test(text)) dubber = "Sankara";
+  else if (/savimbi/i.test(text)) dubber = "Savimbi";
 
-  // Auto-detect primary genre from keywords
   let genre = "Action";
-  if (/horror|scary|killer|haunted|ghost|blood|jigsaw/.test(text)) genre = "Horror";
-  else if (/comedy|funny|laugh|hilarious/.test(text)) genre = "Comedy";
-  else if (/alien|space|sci-fi|jurassic|dinosaur|future/.test(text)) genre = "Sci-Fi";
-  else if (/love|family|drama|emotional/.test(text)) genre = "Drama";
+  if (/horror|scary|killer|haunted|ghost|blood|jigsaw|ready or not/.test(text)) genre = "Horror";
+  else if (/comedy|funny|laugh|hilarious|pk/.test(text)) genre = "Comedy";
+  else if (/alien|space|sci-fi|jurassic|dinosaur/.test(text)) genre = "Sci-Fi";
+  else if (/love|family|drama|society/.test(text)) genre = "Drama";
 
   return { title, dubber, genre };
 }
@@ -961,7 +975,7 @@ function adminQuickPublish(e) {
   const img = document.getElementById("qPoster").value.trim();
   const desc = document.getElementById("qDesc").value.trim();
   
-  const links = parseGoogleDriveLinks(driveRaw);
+  const links = parseLinks(driveRaw);
   const meta = autoDetectMetadata(rawTitle, desc);
   
   MOVIES.unshift({
@@ -971,14 +985,15 @@ function adminQuickPublish(e) {
     genres: [meta.genre, "Kinyarwanda"],
     dubber: meta.dubber,
     rating: 8.9,
-    views: 1500,
+    views: 1000,
     watchUrl: links.watchUrl,
     downloadUrl: links.downloadUrl,
     img,
     desc
   });
   
-  saveMoviesStorage();
+  logActivity(`Published new movie: "${meta.title}" interpreted by ${meta.dubber}.`);
+  saveStorage();
   renderAllCatalogs();
   refreshAdminUI();
   e.target.reset();
@@ -990,22 +1005,32 @@ function adminQuickPublish(e) {
 
 function adminDeleteMovie(index) {
   if (!confirm(`Remove "${MOVIES[index].title}"?`)) return;
+  logActivity(`Deleted movie: "${MOVIES[index].title}".`);
   MOVIES.splice(index, 1);
-  saveMoviesStorage();
+  saveStorage();
   renderAllCatalogs();
   refreshAdminUI();
 }
 
 function deleteComment(id) {
   COMMENTS = COMMENTS.filter(c => c.id !== id);
-  saveCommentsStorage();
+  logActivity(`Deleted comment ID ${id}.`);
+  saveStorage();
   refreshAdminUI();
 }
 
 function clearAllComments() {
   if (!confirm("Delete all comments?")) return;
   COMMENTS = [];
-  saveCommentsStorage();
+  logActivity("Cleared all viewer comments.");
+  saveStorage();
+  refreshAdminUI();
+}
+
+function clearActivityLogs() {
+  if (!confirm("Clear activity logs?")) return;
+  ADMIN_LOGS = [{text: "Logs cleared by Camarade.", date: new Date().toLocaleString()}];
+  saveStorage();
   refreshAdminUI();
 }
 
@@ -1022,14 +1047,14 @@ function renderAdminComments() {
         </div>
         <button class="btn-del" onclick="deleteComment(${c.id})">Delete</button>
       </div>`).join("")
-    : `<div class="empty-state">No viewer comments yet.</div>`;
+    : `<div class="empty-state">No comments yet.</div>`;
 }
 
 function copyMoviesCode() {
   const box = document.getElementById("exportCodeBox");
   box.select();
   navigator.clipboard.writeText(box.value);
-  alert("Copied! Paste over DEFAULT_MOVIES in your index.html to publish permanently on Netlify.");
+  alert("Copied! Paste over DEFAULT_MOVIES in your index.html to update Netlify.");
 }
 
 function refreshAdminUI() {
@@ -1039,7 +1064,16 @@ function refreshAdminUI() {
   
   document.getElementById("tabMovieCount").innerText = MOVIES.length;
   document.getElementById("tabCommentCount").innerText = COMMENTS.length;
+  document.getElementById("tabLogCount").innerText = ADMIN_LOGS.length;
   
+  // Render Activity Logs
+  document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `
+    <div class="admin-row" style="background:#111">
+      <div style="font-size:13px;color:#ccc">⚡ ${escapeHtml(l.text)}</div>
+      <div style="font-size:11px;color:#777">${l.date}</div>
+    </div>`).join("");
+  
+  // Render Movies List
   document.getElementById("adminMoviesList").innerHTML = MOVIES.map((m, idx) => `
     <div class="admin-row">
       <div class="admin-row-info">
