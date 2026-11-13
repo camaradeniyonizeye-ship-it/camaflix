@@ -154,8 +154,8 @@
   .admin-panel{display:none}.admin-panel.active{display:block}
   .quick-form{background:#141414;border:1px solid #242424;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
   .quick-form label{display:block;font-size:12px;color:#bbb;margin-bottom:6px;font-weight:700}
-  .quick-form input,.quick-form textarea{width:100%;background:#0c0c0c;border:1px solid #2e2e2e;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;outline:none}
-  .quick-form input:focus,.quick-form textarea:focus{border-color:#ff2d2d}
+  .quick-form input,.quick-form select,.quick-form textarea{width:100%;background:#0c0c0c;border:1px solid #2e2e2e;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;outline:none}
+  .quick-form input:focus,.quick-form select:focus,.quick-form textarea:focus{border-color:#ff2d2d}
   .admin-list{display:flex;flex-direction:column;gap:10px}
   .admin-row{background:#141414;border:1px solid #242424;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .admin-row-info{display:flex;align-items:center;gap:12px}
@@ -238,7 +238,7 @@
       <div class="hero-content">
         <small>— FEATURED PREMIERE • KINYARWANDA</small>
         <h1>Jurassic World Rebirth</h1>
-        <p>Interpreted in Kinyarwanda • Five years after Jurassic World Dominion, an expedition braves isolated equatorial regions to extract DNA from three massive prehistoric creatures.</p>
+        <p>Interpreted in Kinyarwanda by Gaheza • Five years after Jurassic World Dominion, an expedition braves isolated equatorial regions to extract DNA from three massive prehistoric creatures.</p>
         <div class="btn-row">
           <button class="watch" onclick="openMovie('Jurassic World Rebirth', true)">▶ Watch Now</button>
           <a class="ghost" href="https://drive.google.com/uc?export=download&id=1wHdmd0arzejqLxAzhxsRGSttmRlPgFa0" target="_blank">⬇ Download</a>
@@ -260,7 +260,7 @@
       <b style="font-size:16px">Your Ad Here — 10,000 RWF / Week</b><br>
       <span style="font-size:12px;opacity:.9">Reach Rwandan movie viewers daily on CamaFlix</span>
     </div>
-    <button onclick="window.open('https://wa.me/250792669008?text=Hi%20CamaFlix,%20I%20want%20to%20advertise','_blank')">Advertise Now →</button>
+    <button onclick="window.open('https://wa.me/250792669008?text=Hi%20Camarade,%20I%20want%20to%20advertise','_blank')">Advertise Now →</button>
   </div>
 </div>
 
@@ -287,10 +287,10 @@
     <select id="mDubber" onchange="renderMovies()">
       <option value="">All Interpreters</option>
       <option>Rocky Kimomo</option>
-      <option>Sankara</option>
       <option>Junior Giti</option>
+      <option>Sankara</option>
       <option>Savimbi</option>
-      <option>CamaFlix</option>
+      <option>Gaheza</option>
     </select>
   </div>
   <div class="grid" id="moviesGrid"></div>
@@ -310,7 +310,7 @@
   <div style="margin:0 30px 30px;background:#151515;border:1px dashed #444;border-radius:14px;padding:24px;text-align:center">
     <h3>Are you an Interpreter? Join CamaFlix 🎙️</h3>
     <p style="color:#999;font-size:13px;margin-top:6px">Upload your interpreted movies, build your fanbase, and earn from VIP subscriptions.</p>
-    <button style="background:#ff2d2d;color:#fff;border:none;padding:10px 22px;border-radius:20px;font-weight:800;cursor:pointer;margin-top:12px" onclick="window.open('https://wa.me/250792669008?text=Hi%20CamaFlix,%20I%20am%20an%20Interpreter%20and%20want%20to%20join','_blank')">Join as Interpreter →</button>
+    <button style="background:#ff2d2d;color:#fff;border:none;padding:10px 22px;border-radius:20px;font-weight:800;cursor:pointer;margin-top:12px" onclick="window.open('https://wa.me/250792669008?text=Hi%20Camarade,%20I%20am%20an%20Interpreter%20and%20want%20to%20join','_blank')">Join as Interpreter →</button>
   </div>
 </div>
 
@@ -318,7 +318,7 @@
 <div id="dubberProfile" class="page">
   <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('dubbers')">Interpreters</a> › <b style="color:#fff" id="dpName2">Rocky Kimomo</b></div>
   <div class="profile">
-    <img class="avatar" id="dpImg" alt="Interpreter">
+    <img class="avatar" id="dpImg" alt="Interpreter" referrerpolicy="no-referrer">
     <div>
       <small style="color:#ffcc00;font-weight:800">🔥 VERIFIED INTERPRETER ✔</small>
       <h1 id="dpName" style="font-size:34px;margin:6px 0">Rocky Kimomo</h1>
@@ -393,7 +393,7 @@
   <div class="vip-box">
     <div>
       <b>🔥 Support CamaFlix — Get VIP Access (No Ads + Priority Requests)</b><br>
-      <span style="font-size:13px">Daily 500 RWF • Weekly 1,500 RWF • Monthly 2,000 RWF — Pay with MTN MoMo</span>
+      <span style="font-size:13px">Daily 500 RWF • Weekly 1,500 RWF • Monthly 2,000 RWF — Pay with MTN MoMo to Camarade (0792669008)</span>
     </div>
     <button onclick="show('vip')">Buy VIP →</button>
   </div>
@@ -407,7 +407,7 @@
   <div style="padding:30px 20px;text-align:center">
     <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">— UNLIMITED ACCESS</small>
     <h1 style="font-size:34px;margin-top:6px">Upgrade to CamaFlix VIP ⭐</h1>
-    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted movies via MTN MoMo.</p>
+    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted movies via MTN MoMo to <b>Camarade (0792669008)</b>.</p>
   </div>
   <div class="vip-grid">
     <div class="vip-card">
@@ -430,10 +430,10 @@
       <button onclick="openVipModal('Monthly Pass — 2,000 RWF')">Buy Monthly →</button>
     </div>
   </div>
-  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via WhatsApp <b>0792669008</b>.</p>
+  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via WhatsApp <b>0792669008 (Camarade)</b>.</p>
 </div>
 
-<!-- INVISIBLE OWNER-ONLY ADMIN PORTAL WITH ACTIVITY TRACKER -->
+<!-- INVISIBLE OWNER-ONLY ADMIN PORTAL WITH VIP GRANT & TRACKER -->
 <div id="ownerPortal" class="page">
   <!-- Lock Screen -->
   <div id="adminLockBox" class="admin-lock">
@@ -449,7 +449,7 @@
   <div id="adminDashboard" class="admin-wrap" style="display:none">
     <div class="admin-header">
       <div>
-        <small style="color:#ff2d2d;font-weight:800;letter-spacing:1.5px">PRIVATE CONTROL PANEL • CAMARADE</small>
+        <small style="color:#ff2d2d;font-weight:800;letter-spacing:1.5px">PRIVATE CONTROL PANEL • CAMARADE (0792669008)</small>
         <h1 style="font-size:26px;margin-top:2px">CamaFlix Owner Portal</h1>
       </div>
       <div style="display:flex;gap:10px">
@@ -460,12 +460,13 @@
 
     <div class="admin-tabs">
       <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Publish Movie</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity & Visitor Log (<span id="tabLogCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabVipGrant',this)">👑 Grant & Track VIP (<span id="tabVipCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log (<span id="tabLogCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">💬 Comments (<span id="tabCommentCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Movies (<span id="tabMovieCount">6</span>)</button>
     </div>
 
-    <!-- TAB 1: SIMPLE PASTE LINKS + DESCRIPTION -->
+    <!-- TAB 1: PUBLISH MOVIE -->
     <div id="tabUpload" class="admin-panel active">
       <form class="quick-form" onsubmit="adminQuickPublish(event)">
         <div>
@@ -491,7 +492,35 @@
       </form>
     </div>
 
-    <!-- TAB 2: ACTIVITY & VISITOR LOG -->
+    <!-- TAB 2: VIP ACCESS GRANT & TRACKER -->
+    <div id="tabVipGrant" class="admin-panel">
+      <form class="quick-form" onsubmit="grantVipUser(event)" style="margin-bottom:20px">
+        <b style="font-size:15px;color:#ffcc00">👑 Activate VIP for a Customer</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <label>Customer Name or Phone</label>
+            <input id="vipUserQuery" placeholder="e.g. Jean Pierre / 078..." required>
+          </div>
+          <div>
+            <label>Select VIP Plan</label>
+            <select id="vipPlanSelect">
+              <option value="Daily Pass (500 RWF)">Daily Pass (500 RWF)</option>
+              <option value="Weekly Pass (1,500 RWF)" selected>Weekly Pass (1,500 RWF)</option>
+              <option value="Monthly Pass (2,000 RWF)">Monthly Pass (2,000 RWF)</option>
+            </select>
+          </div>
+        </div>
+        <div><button type="submit" class="watch" style="background:#ffcc00;color:#000">Grant VIP Access Now</button></div>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="font-size:14px">Active VIP Users Database</b>
+        <button class="btn-del" onclick="clearVipUsers()">Clear All VIPs</button>
+      </div>
+      <div class="admin-list" id="adminVipList"></div>
+    </div>
+
+    <!-- TAB 3: ACTIVITY LOG -->
     <div id="tabActivity" class="admin-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
         <b style="font-size:14px">Recent Admin Actions & Visitor Activity</b>
@@ -500,7 +529,7 @@
       <div class="admin-list" id="adminLogsList"></div>
     </div>
 
-    <!-- TAB 3: VIEWER COMMENTS INBOX -->
+    <!-- TAB 4: COMMENTS -->
     <div id="tabComments" class="admin-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
         <select id="adminCommentFilter" onchange="renderAdminComments()" style="background:#181818;color:#fff;border:1px solid #333;padding:8px 14px;border-radius:20px;font-size:13px">
@@ -511,7 +540,7 @@
       <div class="admin-list" id="adminCommentsList"></div>
     </div>
 
-    <!-- TAB 4: MANAGE MOVIES & SYNC CODE -->
+    <!-- TAB 5: MANAGE MOVIES -->
     <div id="tabManage" class="admin-panel">
       <div class="admin-list" id="adminMoviesList"></div>
       <div style="margin-top:24px;background:#141414;border:1px solid #2a2a2a;border-radius:14px;padding:18px">
@@ -532,8 +561,8 @@
 <div class="modal-bg" id="vipModal" onclick="if(event.target===this)closeVipModal()">
   <div class="modal">
     <h3 id="modalPlanTitle">Weekly Pass — 1,500 RWF</h3>
-    <p>Send payment via <b>MTN MoMo</b> to the number below, then confirm on WhatsApp for instant VIP activation:</p>
-    <div class="momo-code">MoMo: 0792669008 (CamaFlix)</div>
+    <p>Send payment via <b>MTN MoMo</b> to <b>Camarade (0792669008)</b>, then confirm on WhatsApp for instant VIP activation:</p>
+    <div class="momo-code">MoMo: 0792669008 (Camarade)</div>
     <div style="display:flex;gap:10px;justify-content:center">
       <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn">Confirm on WhatsApp</button>
       <button class="ghost" onclick="closeVipModal()">Close</button>
@@ -542,7 +571,7 @@
 </div>
 
 <a class="whatsapp" href="https://wa.me/250792669008" target="_blank" title="Chat on WhatsApp">💬</a>
-<footer>CamaFlix © 2026 • Owner: Camarade • Movies Interpreted in Kinyarwanda • Made in Rwanda 🇷🇼</footer>
+<footer>CamaFlix © 2026 • Owner: Camarade (0792669008) • Movies Interpreted in Kinyarwanda • Made in Rwanda 🇷🇼</footer>
 
 <script>
 const ADMIN_PIN = "cama2026";
@@ -575,16 +604,7 @@ function fallbackPoster(title) {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
-function makeAvatar(initials, c1, c2) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-    <defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-    <rect width="200" height="200" fill="url(#ag)"/>
-    <text x="100" y="116" fill="#fff" font-family="Arial,sans-serif" font-size="64" font-weight="900" text-anchor="middle">${initials}</text>
-  </svg>`;
-  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-}
-
-// 6 REAL MOVIES WITH CORRECT INTERPRETERS
+// 6 MOVIES WITH CORRECT INTERPRETERS
 const DEFAULT_MOVIES = [
   {
     title: "Back on Society",
@@ -617,13 +637,13 @@ const DEFAULT_MOVIES = [
     year: 2025,
     genre: "Sci-Fi",
     genres: ["Sci-Fi", "Action", "Adventure"],
-    dubber: "CamaFlix",
+    dubber: "Gaheza",
     rating: 9.1,
     views: 34500,
     watchUrl: "https://drive.google.com/file/d/1wHdmd0arzejqLxAzhxsRGSttmRlPgFa0/preview",
     downloadUrl: "https://drive.google.com/uc?export=download&id=1wHdmd0arzejqLxAzhxsRGSttmRlPgFa0",
     img: "https://www.themoviedb.org/t/p/w600_and_h900_face/1RICxzeoNCAO5NpcRMIgg1XT6fm.jpg",
-    desc: "Five years after Jurassic World Dominion, an expedition braves isolated equatorial regions to extract DNA from three massive prehistoric creatures."
+    desc: "Interpreted by Gaheza — Five years after Jurassic World Dominion, an expedition braves isolated equatorial regions to extract DNA."
   },
   {
     title: "Kadamban",
@@ -666,14 +686,16 @@ const DEFAULT_MOVIES = [
   }
 ];
 
-let MOVIES = JSON.parse(localStorage.getItem("camaflix_movies_v2")) || [...DEFAULT_MOVIES];
-let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v2")) || [];
-let ADMIN_LOGS = JSON.parse(localStorage.getItem("camaflix_logs_v2")) || [{text: "System initialized. Owner: Camarade.", date: new Date().toLocaleString()}];
+let MOVIES = JSON.parse(localStorage.getItem("camaflix_movies_v4")) || [...DEFAULT_MOVIES];
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v4")) || [];
+let ADMIN_LOGS = JSON.parse(localStorage.getItem("camaflix_logs_v4")) || [{text: "System initialized. Owner: Camarade (0792669008).", date: new Date().toLocaleString()}];
+let VIP_USERS = JSON.parse(localStorage.getItem("camaflix_vip_v4")) || [];
 
 function saveStorage() {
-  localStorage.setItem("camaflix_movies_v2", JSON.stringify(MOVIES));
-  localStorage.setItem("camaflix_comments_v2", JSON.stringify(COMMENTS));
-  localStorage.setItem("camaflix_logs_v2", JSON.stringify(ADMIN_LOGS));
+  localStorage.setItem("camaflix_movies_v4", JSON.stringify(MOVIES));
+  localStorage.setItem("camaflix_comments_v4", JSON.stringify(COMMENTS));
+  localStorage.setItem("camaflix_logs_v4", JSON.stringify(ADMIN_LOGS));
+  localStorage.setItem("camaflix_vip_v4", JSON.stringify(VIP_USERS));
 }
 
 function logActivity(text) {
@@ -682,11 +704,13 @@ function logActivity(text) {
   saveStorage();
 }
 
+// ALL INTERPRETERS WITH THEIR EXACT PROVIDED PHOTO LINKS
 const DUBBERS = [
-  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter — featuring Kadamban & Ready Or Not.", img: makeAvatar("RK", "#ff2d2d", "#660000")},
-  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter — featuring Back on Society.", img: makeAvatar("JG", "#e85d04", "#6a040f")},
-  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012 — featuring Jigsaw.", img: makeAvatar("SK", "#7b2cbf", "#240046")},
-  {name: "Savimbi", rank: 4, bio: "Iconic comedy and drama interpreter — featuring PK.", img: makeAvatar("SV", "#0077b6", "#03045e")}
+  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter — featuring Kadamban & Ready Or Not.", img: "https://igihe.com/imyidagaduro/article/njye-uretse-n-ibyuma-nta-nzoga-nziza-ibaho-rocky-kimomo"},
+  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter — featuring Back on Society.", img: "https://kglnews.com/junior-giti-mumagambo-akomeye-cyane-yasabye-aba-pasiteri-ko-irondo-rya-kwitandukanya-nibisambo/"},
+  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012 — featuring Jigsaw.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMr4U80m7g-Zh4eQ_6AJN04YCXY-8PJ74cdQyDI1s4pw&s=10"},
+  {name: "Gaheza", rank: 4, bio: "Renowned voice interpreter — featuring Jurassic World Rebirth.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAjAQcnj9J6XR9q78PxMaS7xKdEk39jqm39Pf36zrfoA&s=10"},
+  {name: "Savimbi", rank: 5, bio: "Iconic comedy and drama interpreter — featuring PK.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPU1qGs5vTHq2w3tzCXo9tNv6nA5OSINgZAZFh-TQhug&s=10"}
 ];
 
 function card(m) {
@@ -782,7 +806,7 @@ function openMovie(title, autoPlay = false) {
 }
 
 function openDubber(name) {
-  const d = DUBBERS.find(x => x.name === name) || {name, bio: `Movies interpreted by ${name} on CamaFlix.`, img: makeAvatar(name.slice(0,2).toUpperCase(), "#ff2d2d", "#440000")};
+  const d = DUBBERS.find(x => x.name === name) || {name, bio: `Movies interpreted by ${name} on CamaFlix.`, img: ""};
   document.getElementById("dpName").innerText = d.name;
   document.getElementById("dpName2").innerText = d.name;
   document.getElementById("dpBio").innerText = d.bio;
@@ -833,7 +857,7 @@ function shareMovie() {
 function openVipModal(plan) {
   document.getElementById("modalPlanTitle").innerText = plan;
   document.getElementById("modalWaBtn").onclick = () => {
-    window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi CamaFlix, I paid for VIP: " + plan + ". Here is my MoMo screenshot:"), "_blank");
+    window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi Camarade, I paid for VIP: " + plan + ". Here is my MoMo payment confirmation:"), "_blank");
   };
   document.getElementById("vipModal").classList.add("open");
 }
@@ -859,7 +883,7 @@ function globalFilter() {
     : `<div class="empty-state">No movies found for "<b>${q}</b>".</div>`;
 }
 
-// VIEWER COMMENTS LOGIC
+// COMMENTS LOGIC
 function escapeHtml(str) {
   return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
@@ -895,7 +919,7 @@ function renderMovieComments() {
     : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`;
 }
 
-// OWNER PORTAL LOGIC
+// ADMIN PORTAL & VIP GRANTING LOGIC
 let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true";
 
 function unlockAdmin() {
@@ -905,7 +929,7 @@ function unlockAdmin() {
     sessionStorage.setItem("camaflix_admin_auth", "true");
     document.getElementById("adminPinError").style.display = "none";
     document.getElementById("adminPinInput").value = "";
-    logActivity("Camarade (Owner) successfully logged into the Admin Portal.");
+    logActivity("Camarade successfully unlocked the Admin Portal.");
     refreshAdminUI();
   } else {
     document.getElementById("adminPinError").style.display = "block";
@@ -915,7 +939,7 @@ function unlockAdmin() {
 function lockAdmin() {
   isAdminUnlocked = false;
   sessionStorage.removeItem("camaflix_admin_auth");
-  logActivity("Owner logged out of Admin Portal.");
+  logActivity("Camarade locked the Admin Portal.");
   refreshAdminUI();
   show("home");
 }
@@ -952,11 +976,13 @@ function autoDetectMetadata(rawTitle, desc) {
     if (/rocky/i.test(hint)) dubber = "Rocky Kimomo";
     else if (/junior/i.test(hint)) dubber = "Junior Giti";
     else if (/sankara/i.test(hint)) dubber = "Sankara";
+    else if (/gaheza/i.test(hint)) dubber = "Gaheza";
     else if (/savimbi/i.test(hint)) dubber = "Savimbi";
     else if (hint) dubber = hint;
   } else if (/rocky/i.test(text)) dubber = "Rocky Kimomo";
   else if (/junior/i.test(text)) dubber = "Junior Giti";
   else if (/sankara/i.test(text)) dubber = "Sankara";
+  else if (/gaheza/i.test(text)) dubber = "Gaheza";
   else if (/savimbi/i.test(text)) dubber = "Savimbi";
 
   let genre = "Action";
@@ -1001,6 +1027,40 @@ function adminQuickPublish(e) {
   const msg = document.getElementById("uploadSuccessMsg");
   msg.style.display = "inline";
   setTimeout(() => { msg.style.display = "none"; }, 4500);
+}
+
+function grantVipUser(e) {
+  e.preventDefault();
+  const user = document.getElementById("vipUserQuery").value.trim();
+  const plan = document.getElementById("vipPlanSelect").value;
+  if (!user) return;
+  
+  VIP_USERS.unshift({
+    id: Date.now(),
+    user,
+    plan,
+    date: new Date().toLocaleString()
+  });
+  logActivity(`Granted VIP (${plan}) to user: "${user}".`);
+  saveStorage();
+  e.target.reset();
+  refreshAdminUI();
+  alert(`VIP successfully granted to ${user}!`);
+}
+
+function deleteVipUser(id) {
+  VIP_USERS = VIP_USERS.filter(v => v.id !== id);
+  logActivity(`Revoked VIP user ID ${id}.`);
+  saveStorage();
+  refreshAdminUI();
+}
+
+function clearVipUsers() {
+  if (!confirm("Remove all VIP users?")) return;
+  VIP_USERS = [];
+  logActivity("Cleared all VIP users database.");
+  saveStorage();
+  refreshAdminUI();
 }
 
 function adminDeleteMovie(index) {
@@ -1065,7 +1125,20 @@ function refreshAdminUI() {
   document.getElementById("tabMovieCount").innerText = MOVIES.length;
   document.getElementById("tabCommentCount").innerText = COMMENTS.length;
   document.getElementById("tabLogCount").innerText = ADMIN_LOGS.length;
+  document.getElementById("tabVipCount").innerText = VIP_USERS.length;
   
+  // Render VIP Users List
+  document.getElementById("adminVipList").innerHTML = VIP_USERS.length
+    ? VIP_USERS.map(v => `
+      <div class="admin-row">
+        <div>
+          <b style="color:#ffcc00">👑 ${escapeHtml(v.user)}</b>
+          <div style="font-size:12px;color:#aaa">Plan: ${escapeHtml(v.plan)} • Granted: ${v.date}</div>
+        </div>
+        <button class="btn-del" onclick="deleteVipUser(${v.id})">Revoke VIP</button>
+      </div>`).join("")
+    : `<div class="empty-state">No active VIP users recorded yet. Use the form above to activate someone who paid via MoMo (0792669008).</div>`;
+
   // Render Activity Logs
   document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `
     <div class="admin-row" style="background:#111">
@@ -1107,7 +1180,7 @@ function renderAllCatalogs() {
     const count = MOVIES.filter(m => m.dubber === d.name).length;
     return `<div class="dub-card" onclick="openDubber('${d.name}')">
       <span class="rank">#${d.rank}</span>
-      <img src="${d.img}" alt="${d.name}">
+      <img src="${d.img}" alt="${d.name}" referrerpolicy="no-referrer">
       <h3>${d.name} ✔</h3>
       <p>${count} ${count === 1 ? 'movie' : 'movies'}</p>
       <small>${d.bio}</small>
