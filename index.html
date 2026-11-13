@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#ff2d2d">
+<title>CamaFlix - Watch Movies Interpreted in Kinyarwanda</title>
+<meta name="description" content="CamaFlix - Watch movies interpreted in Kinyarwanda. Stream and download in HD. Buy VIP with MTN MoMo.">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  body{background:#0a0a0a;color:#fff;overflow-x:hidden}
+  
+  /* Header & Navigation */
+  header{background:rgba(10,10,10,.95);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:12px 24px;position:sticky;top:0;z-index:50;border-bottom:1px solid #1f1f1f;gap:12px}
+  .logo{font-size:23px;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:6px;letter-spacing:-0.5px;flex-shrink:0;user-select:none}
+  .logo-icon{background:#ff2d2d;color:#fff;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+  .logo b{color:#ff2d2d}.logo span{color:#fff}
+  
+  nav{display:flex;gap:20px;align-items:center}
+  nav a{color:#bbb;text-decoration:none;font-size:14px;font-weight:600;cursor:pointer;padding:6px 2px;transition:.2s;border-bottom:2px solid transparent}
+  nav a:hover{color:#fff}
+  nav a.active{color:#fff;border-bottom:2px solid #ff2d2d}
+  
+  .more{position:relative;display:inline-flex;align-items:center}
+  .dropdown{display:none;position:absolute;top:100%;left:0;padding-top:8px;width:210px;z-index:60}
+  .dropdown-inner{background:#181818;border:1px solid #2e2e2e;border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.8)}
+  .more:hover .dropdown{display:block}
+  .dropdown a{display:block;padding:10px 12px;color:#ddd;border-radius:8px;border:none;font-size:13px}
+  .dropdown a:hover{background:#2a2a2a;color:#fff}
+  
+  .top-right{display:flex;gap:10px;align-items:center}
+  .search input{background:#181818;border:1px solid #2e2e2e;color:#fff;padding:8px 14px;border-radius:20px;width:220px;outline:none;font-size:13px;transition:.2s}
+  .search input:focus{border-color:#ff2d2d;width:250px}
+  .vip{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#000;border:none;padding:8px 16px;border-radius:20px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;transition:.2s}
+  .vip:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(255,204,0,.3)}
+  
+  /* Mobile Navigation Bar */
+  .mobile-nav{display:none;background:#111;border-bottom:1px solid #1f1f1f;padding:8px 16px;gap:8px;overflow-x:auto}
+  .mobile-nav a{color:#bbb;text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:16px;background:#1a1a1a;white-space:nowrap;cursor:pointer}
+  .mobile-nav a.active{background:#ff2d2d;color:#fff}
+
+  /* Pages */
+  .page{display:none;animation:fadeIn .25s ease}.page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Hero */
+  .hero{position:relative;height:480px;overflow:hidden;display:flex;align-items:flex-end;background:#121212}
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;opacity:.55;filter:blur(2px);transform:scale(1.03)}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0a0a0a 10%,rgba(10,10,10,.55) 55%,rgba(10,10,10,.8) 100%)}
+  .hero-inner{position:relative;z-index:2;padding:35px 30px;display:flex;gap:28px;align-items:flex-end;max-width:1100px}
+  .hero-poster{width:190px;height:280px;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.18);box-shadow:0 15px 40px rgba(0,0,0,.85);flex-shrink:0}
+  .hero-content{max-width:640px}
+  .hero small{color:#ff2d2d;letter-spacing:2px;font-weight:800;font-size:12px}
+  .hero h1{font-size:40px;margin:8px 0;line-height:1.1}
+  .hero p{color:#d0d0d0;line-height:1.6;font-size:14px}
+  .btn-row{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .watch{background:#ff2d2d;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .watch:hover{background:#e02222}
+  .ghost{background:rgba(34,34,34,.9);color:#fff;border:1px solid #444;padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .ghost:hover{background:#333;border-color:#666}
+
+  /* Sections & Filters */
+  .section{padding:24px 30px 8px;display:flex;justify-content:space-between;align-items:center}
+  .section h2{font-size:20px;border-left:4px solid #ff2d2d;padding-left:12px}
+  .filters{display:flex;gap:10px;padding:14px 30px;flex-wrap:wrap;align-items:center}
+  .filters button{background:#181818;color:#ccc;border:1px solid #282828;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+  .filters button:hover{border-color:#555;color:#fff}
+  .filters button.active{background:#fff;color:#000;border-color:#fff}
+  .filters select{background:#181818;color:#fff;border:1px solid #333;padding:8px 14px;border-radius:20px;font-size:13px;outline:none;cursor:pointer}
+
+  /* Ad Banner */
+  .ad{margin:12px 30px;background:linear-gradient(90deg,#002b99,#005ce6);padding:18px 24px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+  .ad button{background:#ffcc00;color:#000;border:none;padding:10px 18px;border-radius:20px;font-weight:800;cursor:pointer;white-space:nowrap}
+
+  /* Grids & Cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:18px;padding:12px 30px 30px}
+  .card{cursor:pointer;position:relative;transition:transform .2s}
+  .card:hover{transform:translateY(-4px)}
+  .card img{width:100%;height:275px;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
+  .card h3{font-size:15px;margin:10px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card p{font-size:12px;color:#999;margin-bottom:3px}
+  .card small{color:#ff4d4d;font-weight:600;font-size:12px;display:block}
+  .rating-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.78);color:#ffcc00;font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
+
+  /* Detail / Watch Page */
+  .breadcrumb{padding:16px 30px;color:#999;font-size:12px}
+  .breadcrumb a{color:#999;cursor:pointer;text-decoration:none}.breadcrumb a:hover{color:#fff}
+  .detail{display:flex;gap:30px;padding:0 30px 24px}
+  .detail .poster img{width:270px;height:400px;object-fit:cover;border-radius:14px;border:1px solid #2a2a2a;background:#1a1a1a}
+  .detail h1{font-size:34px;margin-top:8px}
+  .detail .sub{color:#ccc;margin:8px 0;font-size:14px}
+  .genres{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+  .genres span{background:#1c1c1c;border:1px solid #333;padding:5px 14px;border-radius:20px;font-size:12px;color:#ddd}
+  .desc{color:#bbb;line-height:1.6;max-width:620px;font-size:14px;margin-top:14px}
+  .info{display:flex;background:#121212;border:1px solid #242424;border-radius:12px;margin:18px 0;max-width:650px;overflow:hidden;flex-wrap:wrap}
+  .info div{padding:12px 18px;border-right:1px solid #242424;flex:1;min-width:120px}
+  .info div:last-child{border-right:none}
+  .info small{color:#888;font-size:10px;letter-spacing:.5px}
+  .info b{font-size:14px;color:#fff}
+
+  /* Google Drive Video Player */
+  .servers{display:flex;gap:10px;margin:0 30px 14px;flex-wrap:wrap}
+  .server-btn{background:#1a1a1a;color:#ccc;border:1px solid #333;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+  .server-btn.active{background:#ff2d2d;color:#fff;border-color:#ff2d2d}
+  .player{margin:0 30px 24px;background:#000;border:1px solid #2a2a2a;border-radius:14px;overflow:hidden;display:none}
+  .player-bar{background:#151515;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#ccc;border-bottom:1px solid #222;flex-wrap:wrap;gap:8px}
+  .player-frame-wrap{position:relative;width:100%;padding-top:56.25%;background:#000}
+  .player-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+  /* Viewer Comments Section */
+  .comments-box{margin:16px 30px 24px;background:#121212;border:1px solid #242424;border-radius:14px;padding:20px;max-width:850px}
+  .comments-box h3{font-size:17px;margin-bottom:12px}
+  .comment-form{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+  .comment-form input,.comment-form textarea{background:#1a1a1a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none}
+  .comment-form input:focus,.comment-form textarea:focus{border-color:#ff2d2d}
+  .comment-item{background:#181818;border:1px solid #262626;border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .comment-head{display:flex;justify-content:space-between;font-size:12px;color:#999;margin-bottom:4px}
+  .comment-head b{color:#fff;font-size:13px}
+  .comment-text{font-size:13px;color:#ddd;line-height:1.5}
+
+  /* Interpreters */
+  .profile{display:flex;gap:24px;padding:10px 30px 24px;align-items:center}
+  .avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ff2d2d;flex-shrink:0}
+  .dub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;padding:12px 30px 30px}
+  .dub-card{background:#141414;border:1px solid #242424;border-radius:14px;padding:20px;position:relative;cursor:pointer;transition:.2s}
+  .dub-card:hover{border-color:#444;transform:translateY(-3px)}
+  .dub-card img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #333}
+  .dub-card h3{margin:12px 0 4px;font-size:17px}
+  .dub-card p{color:#aaa;font-size:13px;margin-bottom:4px}
+  .dub-card small{color:#777;font-size:12px}
+  .rank{position:absolute;top:14px;right:14px;color:#ff2d2d;font-weight:900;font-size:13px}
+  .follow{margin-top:14px;background:#222;border:1px solid #333;color:#fff;padding:8px 14px;border-radius:20px;font-weight:600;cursor:pointer;width:100%;transition:.2s}
+  .follow.following{background:#25D366;color:#000;border-color:#25D366}
+
+  /* VIP & Modal */
+  .vip-box{margin:20px 30px;background:linear-gradient(90deg,#ffcc00,#ff9900);color:#000;padding:18px 24px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .vip-box button{background:#000;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-weight:800;cursor:pointer}
+  .vip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:10px 30px;max-width:1000px;margin:0 auto}
+  .vip-card{background:#141414;border:2px solid #282828;border-radius:16px;padding:26px 20px;text-align:center}
+  .vip-card.pop{border-color:#ffcc00;background:#1a1810}
+  .vip-card h3{font-size:18px}
+  .vip-card .price{font-size:32px;font-weight:900;margin:12px 0;color:#fff}
+  .vip-card button{background:#ffcc00;color:#000;border:none;padding:12px 20px;border-radius:20px;font-weight:800;width:100%;cursor:pointer;margin-top:14px}
+
+  /* INVISIBLE OWNER-ONLY ADMIN PORTAL */
+  .admin-lock{max-width:380px;margin:70px auto;background:#141414;border:1px solid #2a2a2a;border-radius:16px;padding:30px;text-align:center}
+  .admin-lock input{width:100%;background:#0a0a0a;border:1px solid #333;color:#fff;padding:12px 16px;border-radius:10px;font-size:15px;margin:14px 0;text-align:center;letter-spacing:2px;outline:none}
+  .admin-lock input:focus{border-color:#ff2d2d}
+  .admin-wrap{max-width:960px;margin:0 auto;padding:24px 30px}
+  .admin-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:18px;border-bottom:1px solid #222;margin-bottom:22px}
+  .admin-tabs{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .admin-tab{background:#181818;color:#ccc;border:1px solid #333;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer}
+  .admin-tab.active{background:#ff2d2d;color:#fff;border-color:#ff2d2d}
+  .admin-panel{display:none}.admin-panel.active{display:block}
+  .quick-form{background:#141414;border:1px solid #242424;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
+  .quick-form label{display:block;font-size:12px;color:#bbb;margin-bottom:6px;font-weight:700}
+  .quick-form input,.quick-form textarea{width:100%;background:#0c0c0c;border:1px solid #2e2e2e;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;outline:none}
+  .quick-form input:focus,.quick-form textarea:focus{border-color:#ff2d2d}
+  .admin-list{display:flex;flex-direction:column;gap:10px}
+  .admin-row{background:#141414;border:1px solid #242424;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .admin-row-info{display:flex;align-items:center;gap:12px}
+  .admin-row-info img{width:44px;height:64px;object-fit:cover;border-radius:6px;background:#222}
+  .btn-del{background:#2b1111;color:#ff5555;border:1px solid #552222;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+  .btn-del:hover{background:#ff2d2d;color:#fff}
+  .code-export{background:#0c0c0c;border:1px solid #333;color:#7ee787;font-family:monospace;font-size:12px;padding:14px;border-radius:10px;width:100%;height:130px;margin-top:10px}
+
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;padding:20px}
+  .modal-bg.open{display:flex}
+  .modal{background:#181818;border:1px solid #333;border-radius:16px;max-width:420px;width:100%;padding:24px;text-align:center}
+  .modal h3{font-size:20px;margin-bottom:8px}
+  .modal p{color:#bbb;font-size:14px;line-height:1.5;margin-bottom:14px}
+  .momo-code{background:#0a0a0a;border:1px dashed #ffcc00;padding:12px;border-radius:10px;font-family:monospace;font-size:16px;color:#ffcc00;margin-bottom:16px}
+
+  .empty-state{grid-column:1/-1;text-align:center;padding:40px 20px;color:#888}
+  .whatsapp{position:fixed;right:20px;bottom:20px;background:#25D366;color:#fff;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;z-index:99;box-shadow:0 4px 15px rgba(37,211,102,.4)}
+  footer{padding:24px 30px;color:#777;font-size:12px;border-top:1px solid #1a1a1a;text-align:center;margin-top:20px}
+
+  @media(max-width:768px){
+    header{padding:10px 16px}
+    nav{display:none}
+    .mobile-nav{display:flex}
+    .search input{width:140px}.search input:focus{width:165px}
+    .hero{height:auto;min-height:360px}
+    .hero-inner{padding:24px 16px;flex-direction:column;align-items:flex-start;gap:16px}
+    .hero-poster{width:130px;height:190px}
+    .hero h1{font-size:26px}
+    .section,.filters,.breadcrumb,.detail,.profile,.servers,.player,.ad,.vip-box,.comments-box{margin-left:16px;margin-right:16px;padding-left:0;padding-right:0}
+    .comments-box{padding:16px}
+    .grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:10px 16px 24px}
+    .card img{height:230px}
+    .detail,.profile{flex-direction:column;align-items:flex-start}
+    .detail .poster img{width:200px;height:295px}
+    .vip-grid{grid-template-columns:1fr;padding:10px 16px}
+    .admin-wrap{padding:16px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="handleLogoTap()"><span class="logo-icon">▶</span><b>CAMA</b><span>FLIX</span></div>
+  <nav>
+    <a id="nav-home" class="active" onclick="show('home')">Home</a>
+    <a id="nav-movies" onclick="show('movies')">Movies (<span class="movieCountBadge">6</span>)</a>
+    <a id="nav-dubbers" onclick="show('dubbers')">Interpreters</a>
+    <span class="more">
+      <a>More ▾</a>
+      <div class="dropdown">
+        <div class="dropdown-inner">
+          <a onclick="show('home')">🏠 Home</a>
+          <a onclick="show('movies')">🎬 All Movies</a>
+          <a onclick="show('dubbers')">🎙️ Interpreters</a>
+          <a href="https://wa.me/250792669008" target="_blank">✉️ Contact on WhatsApp</a>
+        </div>
+      </div>
+    </span>
+  </nav>
+  <div class="top-right">
+    <span class="search"><input id="globalSearch" placeholder="Search movies..." oninput="globalFilter()"></span>
+    <button class="vip" onclick="show('vip')">⭐ Buy VIP</button>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+  <a id="mnav-home" class="active" onclick="show('home')">Home</a>
+  <a id="mnav-movies" onclick="show('movies')">Movies (<span class="movieCountBadge">6</span>)</a>
+  <a id="mnav-dubbers" onclick="show('dubbers')">Interpreters</a>
+  <a id="mnav-vip" onclick="show('vip')">⭐ Buy VIP</a>
+</div>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <div class="hero">
+    <img class="hero-bg" src="https://www.themoviedb.org/t/p/w600_and_h900_face/1RICxzeoNCAO5NpcRMIgg1XT6fm.jpg" alt="" referrerpolicy="no-referrer">
+    <div class="hero-inner">
+      <img class="hero-poster" src="https://www.themoviedb.org/t/p/w600_and_h900_face/1RICxzeoNCAO5NpcRMIgg1XT6fm.jpg" alt="Jurassic World Rebirth" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('Jurassic World Rebirth')">
+      <div class="hero-content">
+        <small>— FEATURED PREMIERE • KINYARWANDA</small>
+        <h1>Jurassic World Rebirth</h1>
+        <p>Interpreted in Kinyarwanda • Five years after Jurassic World Dominion, an expedition braves isolated equatorial regions to extract DNA from three massive prehistoric creatures.</p>
+        <div class="btn-row">
+          <button class="watch" onclick="openMovie('Jurassic World Rebirth', true)">▶ Watch Now</button>
+          <a class="ghost" href="https://drive.google.com/uc?export=download&id=1wHdmd0arzejqLxAzhxsRGSttmRlPgFa0" target="_blank">⬇ Download</a>
+          <button class="ghost" onclick="show('vip')">⭐ Buy VIP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>All Movies on CamaFlix (<span class="movieCountBadge">6</span>)</h2>
+    <a onclick="show('movies')" style="color:#aaa;font-size:13px;cursor:pointer">Filter & Sort →</a>
+  </div>
+  <div class="grid" id="homeGrid"></div>
+
+  <div class="ad">
+    <div>
+      <small style="font-weight:800;letter-spacing:1px">ADVERTISEMENT</small><br>
+      <b style="font-size:16px">Your Ad Here — 10,000 RWF / Week</b><br>
+      <span style="font-size:12px;opacity:.9">Reach Rwandan movie viewers daily on CamaFlix</span>
+    </div>
+    <button onclick="window.open('https://wa.me/250792669008?text=Hi%20CamaFlix,%20I%20want%20to%20advertise','_blank')">Advertise Now →</button>
+  </div>
+</div>
+
+<!-- MOVIES -->
+<div id="movies" class="page">
+  <div style="padding:25px 30px 0">
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— FULL CATALOG</small>
+    <h1 style="font-size:32px;margin:5px 0">Movies (<span class="movieCountBadge">6</span>)</h1>
+    <p style="color:#999;font-size:13px">Watch and download movies interpreted in Kinyarwanda</p>
+  </div>
+  <div class="filters">
+    <button class="active" onclick="sortMovies('recent',this)">All Movies</button>
+    <button onclick="sortMovies('popular',this)">Most Popular</button>
+    <button onclick="sortMovies('new',this)">Newest First</button>
+    <button onclick="sortMovies('rated',this)">Top Rated</button>
+    <select id="mGenre" onchange="renderMovies()">
+      <option value="">All Genres</option>
+      <option>Action</option>
+      <option>Horror</option>
+      <option>Sci-Fi</option>
+      <option>Comedy</option>
+      <option>Drama</option>
+    </select>
+    <select id="mDubber" onchange="renderMovies()">
+      <option value="">All Interpreters</option>
+      <option>Rocky Kimomo</option>
+      <option>Savimbi</option>
+      <option>CamaFlix</option>
+    </select>
+  </div>
+  <div class="grid" id="moviesGrid"></div>
+</div>
+
+<!-- INTERPRETERS -->
+<div id="dubbers" class="page">
+  <div style="padding:25px 30px">
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— INTERPRETERS • 2026</small>
+    <h1 style="font-size:32px;margin:5px 0">CamaFlix Interpreters</h1>
+    <p style="color:#999;line-height:1.6;max-width:650px;font-size:14px">
+      Watch movies interpreted in Kinyarwanda by your favorite Rwandan interpreters.
+    </p>
+  </div>
+  <div class="section"><h2>Featured Interpreters</h2></div>
+  <div class="dub-grid" id="dubbersGrid"></div>
+  <div style="margin:0 30px 30px;background:#151515;border:1px dashed #444;border-radius:14px;padding:24px;text-align:center">
+    <h3>Are you an Interpreter? Join CamaFlix 🎙️</h3>
+    <p style="color:#999;font-size:13px;margin-top:6px">Upload your interpreted movies, build your fanbase, and earn from VIP subscriptions.</p>
+    <button style="background:#ff2d2d;color:#fff;border:none;padding:10px 22px;border-radius:20px;font-weight:800;cursor:pointer;margin-top:12px" onclick="window.open('https://wa.me/250792669008?text=Hi%20CamaFlix,%20I%20am%20an%20Interpreter%20and%20want%20to%20join','_blank')">Join as Interpreter →</button>
+  </div>
+</div>
+
+<!-- INTERPRETER PROFILE -->
+<div id="dubberProfile" class="page">
+  <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('dubbers')">Interpreters</a> › <b style="color:#fff" id="dpName2">Rocky Kimomo</b></div>
+  <div class="profile">
+    <img class="avatar" id="dpImg" alt="Interpreter">
+    <div>
+      <small style="color:#ffcc00;font-weight:800">🔥 VERIFIED INTERPRETER ✔</small>
+      <h1 id="dpName" style="font-size:34px;margin:6px 0">Rocky Kimomo</h1>
+      <div style="color:#ccc;font-size:13px"><b id="dpCount">1</b> movie on CamaFlix</div>
+      <p id="dpBio" style="color:#999;line-height:1.6;max-width:600px;font-size:14px;margin-top:8px"></p>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <button class="watch" id="dpLatestBtn">▶ Watch Movie</button>
+        <button class="ghost" onclick="show('movies')">☰ All Movies</button>
+        <button class="ghost" id="dpFollow" onclick="toggleFollow(this)">+ Follow</button>
+      </div>
+    </div>
+  </div>
+  <div class="section"><h2 id="dpTitle">Movies Interpreted</h2></div>
+  <div class="grid" id="dpGrid"></div>
+</div>
+
+<!-- WATCH / DETAIL -->
+<div id="watch" class="page">
+  <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('movies')">Movies</a> › <b style="color:#fff" id="wTitle2">Back on Society</b></div>
+  <div class="detail">
+    <div class="poster"><img id="wImg" alt="Poster" referrerpolicy="no-referrer"></div>
+    <div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="background:#ff2d2d;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800">MOVIE</span>
+        <span style="background:#262626;padding:4px 10px;border-radius:6px;font-size:11px">HD</span>
+        <span style="background:#25D366;color:#000;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800">KINYARWANDA</span>
+      </div>
+      <h1 id="wTitle">Back on Society</h1>
+      <p class="sub">Interpreted by <b id="wDubber" style="color:#ff4d4d;cursor:pointer">CamaFlix</b> • Audio: Kinyarwanda</p>
+      <div class="genres" id="wGenres"></div>
+      <div class="btn-row">
+        <button class="watch" onclick="showPlayer()">▶ Watch Now</button>
+        <a class="ghost" id="wDownloadBtn" href="#" target="_blank">⬇ Download Movie</a>
+        <button class="ghost" onclick="shareMovie()">🔗 Share</button>
+      </div>
+      <p class="desc" id="wDesc"></p>
+      <div class="info">
+        <div><small>INTERPRETER</small><br><b id="wDubber2">CamaFlix</b></div>
+        <div><small>RATING</small><br><b id="wRating">⭐ 8.5</b></div>
+        <div><small>QUALITY</small><br><b>HD</b></div>
+        <div><small>YEAR</small><br><b id="wYear">2025</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="servers">
+    <button class="server-btn active" onclick="switchServer(this,'Google Drive HD Stream')">⚡ Google Drive HD Stream</button>
+    <a class="server-btn" id="directDownloadTab" href="#" target="_blank" style="text-decoration:none">⬇ Direct Download Link</a>
+  </div>
+
+  <div class="player" id="player">
+    <div class="player-bar">
+      <span id="playerStatus">Now Streaming: <b>Google Drive HD Stream</b></span>
+      <a id="playerOpenTab" href="#" target="_blank" style="color:#ffcc00;font-size:12px;text-decoration:none">Open in New Tab ↗</a>
+    </div>
+    <div class="player-frame-wrap">
+      <iframe id="drivePlayer" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- VIEWER COMMENTS SECTION -->
+  <div class="comments-box">
+    <h3>💬 Comments & Movie Requests (<span id="movieCommentCount">0</span>)</h3>
+    <form class="comment-form" onsubmit="submitComment(event)">
+      <input id="cName" placeholder="Your Name" required maxlength="40">
+      <textarea id="cText" rows="2" placeholder="Leave a comment or request a movie..." required maxlength="300"></textarea>
+      <div><button type="submit" class="watch" style="padding:9px 18px;font-size:13px">Send Comment</button></div>
+    </form>
+    <div id="movieCommentsList"></div>
+  </div>
+
+  <div class="vip-box">
+    <div>
+      <b>🔥 Support CamaFlix — Get VIP Access (No Ads + Priority Requests)</b><br>
+      <span style="font-size:13px">Daily 500 RWF • Weekly 1,500 RWF • Monthly 2,000 RWF — Pay with MTN MoMo</span>
+    </div>
+    <button onclick="show('vip')">Buy VIP →</button>
+  </div>
+
+  <div class="section"><h2>More Movies on CamaFlix</h2></div>
+  <div class="grid" id="relatedGrid"></div>
+</div>
+
+<!-- VIP -->
+<div id="vip" class="page">
+  <div style="padding:30px 20px;text-align:center">
+    <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">— UNLIMITED ACCESS</small>
+    <h1 style="font-size:34px;margin-top:6px">Upgrade to CamaFlix VIP ⭐</h1>
+    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted movies via MTN MoMo.</p>
+  </div>
+  <div class="vip-grid">
+    <div class="vip-card">
+      <h3>Daily Pass</h3>
+      <div class="price">500 RWF</div>
+      <p style="color:#999;font-size:13px">24 Hours • HD • No Ads</p>
+      <button onclick="openVipModal('Daily Pass — 500 RWF')">Buy Daily →</button>
+    </div>
+    <div class="vip-card pop">
+      <span style="background:#ffcc00;color:#000;font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px">MOST POPULAR</span>
+      <h3 style="margin-top:8px">Weekly Pass</h3>
+      <div class="price">1,500 RWF</div>
+      <p style="color:#999;font-size:13px">7 Days • HD • Direct Downloads</p>
+      <button onclick="openVipModal('Weekly Pass — 1,500 RWF')">Buy Weekly →</button>
+    </div>
+    <div class="vip-card">
+      <h3>Monthly Pass</h3>
+      <div class="price">2,000 RWF</div>
+      <p style="color:#999;font-size:13px">30 Days • HD • Movie Requests</p>
+      <button onclick="openVipModal('Monthly Pass — 2,000 RWF')">Buy Monthly →</button>
+    </div>
+  </div>
+  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via WhatsApp <b>0792669008</b>.</p>
+</div>
+
+<!-- INVISIBLE OWNER-ONLY ADMIN PORTAL -->
+<div id="ownerPortal" class="page">
+  <!-- Lock Screen -->
+  <div id="adminLockBox" class="admin-lock">
+    <div style="font-size:34px;margin-bottom:8px">🔐</div>
+    <h2>Owner Access</h2>
+    <p style="color:#999;font-size:13px;margin-top:6px">Enter your private PIN to continue.</p>
+    <input type="password" id="adminPinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()">
+    <button class="watch" style="width:100%;justify-content:center" onclick="unlockAdmin()">Unlock</button>
+    <p id="adminPinError" style="color:#ff4d4d;font-size:12px;margin-top:10px;display:none">Wrong PIN.</p>
+  </div>
+
+  <!-- Unlocked Dashboard -->
+  <div id="adminDashboard" class="admin-wrap" style="display:none">
+    <div class="admin-header">
+      <div>
+        <small style="color:#ff2d2d;font-weight:800;letter-spacing:1.5px">PRIVATE CONTROL PANEL</small>
+        <h1 style="font-size:26px;margin-top:2px">CamaFlix Owner Portal</h1>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="ghost" onclick="show('home')">← View Site</button>
+        <button class="btn-del" onclick="lockAdmin()">Lock 🔒</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Paste & Publish Movie</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">💬 Comments (<span id="tabCommentCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Movies (<span id="tabMovieCount">6</span>)</button>
+    </div>
+
+    <!-- TAB 1: SIMPLE PASTE LINKS + DESCRIPTION -->
+    <div id="tabUpload" class="admin-panel active">
+      <form class="quick-form" onsubmit="adminQuickPublish(event)">
+        <div>
+          <label>1. Movie Title (include interpreter if you want, e.g. "Kadamban - Rocky")</label>
+          <input id="qTitle" placeholder="e.g. Fast X - Rocky" required>
+        </div>
+        <div>
+          <label>2. Google Drive Movie Link (Watch / Share link)</label>
+          <input id="qDrive" placeholder="https://drive.google.com/file/d/..." required>
+        </div>
+        <div>
+          <label>3. Poster Image Link</label>
+          <input id="qPoster" placeholder="https://www.themoviedb.org/t/p/w600_and_h900_face/..." required>
+        </div>
+        <div>
+          <label>4. Movie Description</label>
+          <textarea id="qDesc" rows="3" placeholder="Paste or type the movie description..." required></textarea>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button type="submit" class="watch">Publish Movie Automatically</button>
+          <span id="uploadSuccessMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Published! Stream & Download links created automatically.</span>
+        </div>
+      </form>
+    </div>
+
+    <!-- TAB 2: VIEWER COMMENTS INBOX -->
+    <div id="tabComments" class="admin-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+        <select id="adminCommentFilter" onchange="renderAdminComments()" style="background:#181818;color:#fff;border:1px solid #333;padding:8px 14px;border-radius:20px;font-size:13px">
+          <option value="">All Movies</option>
+        </select>
+        <button class="btn-del" onclick="clearAllComments()">Clear All</button>
+      </div>
+      <div class="admin-list" id="adminCommentsList"></div>
+    </div>
+
+    <!-- TAB 3: MANAGE MOVIES & SYNC CODE -->
+    <div id="tabManage" class="admin-panel">
+      <div class="admin-list" id="adminMoviesList"></div>
+      <div style="margin-top:24px;background:#141414;border:1px solid #2a2a2a;border-radius:14px;padding:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <b style="font-size:14px">📋 Sync Code for Netlify</b>
+            <p style="color:#999;font-size:12px;margin-top:2px">Copy this block and replace <code>const DEFAULT_MOVIES = [...]</code> in your <code>index.html</code> when deploying updates to Netlify.</p>
+          </div>
+          <button class="ghost" style="padding:8px 14px;font-size:12px" onclick="copyMoviesCode()">Copy Code</button>
+        </div>
+        <textarea id="exportCodeBox" class="code-export" readonly></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIP MOMO MODAL -->
+<div class="modal-bg" id="vipModal" onclick="if(event.target===this)closeVipModal()">
+  <div class="modal">
+    <h3 id="modalPlanTitle">Weekly Pass — 1,500 RWF</h3>
+    <p>Send payment via <b>MTN MoMo</b> to the number below, then confirm on WhatsApp for instant VIP activation:</p>
+    <div class="momo-code">MoMo: 0792669008 (CamaFlix)</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn">Confirm on WhatsApp</button>
+      <button class="ghost" onclick="closeVipModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<a class="whatsapp" href="https://wa.me/250792669008" target="_blank" title="Chat on WhatsApp">💬</a>
+<footer>CamaFlix © 2026 • Movies Interpreted in Kinyarwanda • Made in Rwanda 🇷🇼 • WhatsApp: 0792669008</footer>
+
+<script>
+// YOUR SECRET PIN (Only you know this)
+const ADMIN_PIN = "cama2026";
+
+// Secret 5-tap trigger on the logo to open the invisible Owner Portal
+let logoTapCount = 0;
+let logoTapTimer = null;
+function handleLogoTap() {
+  logoTapCount++;
+  clearTimeout(logoTapTimer);
+  if (logoTapCount >= 5) {
+    logoTapCount = 0;
+    show("ownerPortal");
+    return;
+  }
+  logoTapTimer = setTimeout(() => {
+    logoTapCount = 0;
+    show("home");
+  }, 450);
+}
+
+function fallbackPoster(title) {
+  const safe = title.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+    <rect width="400" height="600" fill="#181818"/>
+    <text x="200" y="290" fill="#fff" font-family="Arial,sans-serif" font-size="26" font-weight="900" text-anchor="middle">${safe}</text>
+    <text x="200" y="330" fill="#ff2d2d" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle">CAMAFLIX</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+function makeAvatar(initials, c1, c2) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+    <defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="200" height="200" fill="url(#ag)"/>
+    <text x="100" y="116" fill="#fff" font-family="Arial,sans-serif" font-size="64" font-weight="900" text-anchor="middle">${initials}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+// YOUR 6 REAL MOVIES
+const DEFAULT_MOVIES = [
+  {
+    title: "Back on Society",
+    year: 2025,
+    genre: "Action",
+    genres: ["Action", "Crime", "Drama"],
+    dubber: "CamaFlix",
+    rating: 8.4,
+    views: 14200,
+    watchUrl: "https://drive.google.com/file/d/1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As/preview",
+    downloadUrl: "https://drive.google.com/uc?export=download&id=1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wNWiCtt6ELBz9y1W0xTwCEavBrX.jpg",
+    desc: "Back on Society — Full movie interpreted in Kinyarwanda. Stream online or download directly in HD."
+  },
+  {
+    title: "Jigsaw",
+    year: 2017,
+    genre: "Horror",
+    genres: ["Horror", "Mystery", "Thriller"],
+    dubber: "CamaFlix",
+    rating: 8.6,
+    views: 19800,
+    watchUrl: "https://drive.google.com/file/d/1qwVWSW1v_HyS89G8np82JaZRXTcEgiNq/preview",
+    downloadUrl: "https://drive.google.com/uc?export=download&id=1qwVWSW1v_HyS89G8np82JaZRXTcEgiNq",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/2mUqHJG7ZiGwZYIylczFCsRPbXM.jpg",
+    desc: "Bodies are turning up around the city, each having met a uniquely gruesome demise. As the investigation proceeds, evidence points to one suspect: John Kramer."
+  },
+  {
+    title: "Jurassic World Rebirth",
+    year: 2025,
+    genre: "Sci-Fi",
+    genres: ["Sci-Fi", "Action", "Adventure"],
+    dubber: "CamaFlix",
+    rating: 9.1,
+    views: 34500,
+    watchUrl: "https://drive.google.com/file/d/1wHdmd0arzejqLxAzhxsRGSttmRlPgFa0/preview",
+    downloadUrl: "https://drive.google.com/uc?export=download&id=1wHdmd0arzejqLxAzhxsRGSttmRlPgFa0",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/1RICxzeoNCAO5NpcRMIgg1XT6fm.jpg",
+    desc: "Five years after Jurassic World Dominion, an expedition braves isolated equatorial regions to extract DNA from three massive prehistoric creatures for a groundbreaking medical breakthrough."
+  },
+  {
+    title: "Kadamban",
+    year: 2017,
+    genre: "Action",
+    genres: ["Action", "Adventure", "Drama"],
+    dubber: "Rocky Kimomo",
+    rating: 8.9,
+    views: 28900,
+    watchUrl: "https://drive.google.com/file/d/1FXC_YfEm35OWHgEITF7JMYflfKsuRorl/preview",
+    downloadUrl: "https://drive.google.com/uc?export=download&id=1FXC_YfEm35OWHgEITF7JMYflfKsuRorl",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/4YNQr9In80aL8W3PtcjfPnrsRe4.jpg",
+    desc: "Interpreted by Rocky Kimomo — A fearless forest dweller rises up to defend his tribe and ancestral land from ruthless corporate developers."
+  },
+  {
+    title: "PK",
+    year: 2014,
+    genre: "Comedy",
+    genres: ["Comedy", "Drama", "Sci-Fi"],
+    dubber: "Savimbi",
+    rating: 9.2,
+    views: 31200,
+    watchUrl: "https://drive.google.com/file/d/19Bj--KF5h7QSVEf7yN1dmHEI_D7lEdEz/preview",
+    downloadUrl: "https://drive.google.com/uc?export=download&id=19Bj--KF5h7QSVEf7yN1dmHEI_D7lEdEz",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/z2x2Y4tncefsIU7h82gmUM5vnBJ.jpg",
+    desc: "Interpreted by Savimbi — An innocent alien stranded on Earth loses his communication device and questions human traditions, superstitions, and beliefs while searching for a way home."
+  },
+  {
+    title: "Ready Or Not",
+    year: 2019,
+    genre: "Horror",
+    genres: ["Horror", "Thriller", "Mystery"],
+    dubber: "CamaFlix",
+    rating: 8.7,
+    views: 24100,
+    watchUrl: "https://drive.google.com/file/d/1etZzvMN1IsvUUnvx37d8Mdpgi7ecdGvz/preview",
+    downloadUrl: "https://drive.google.com/uc?export=download&id=1etZzvMN1IsvUUnvx37d8Mdpgi7ecdGvz",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/oJD9KQFoObZmxAS1je56SIFVNJt.jpg",
+    desc: "A bride's wedding night takes a sinister turn when her eccentric new in-laws force her to take part in a terrifying game of hide-and-seek."
+  }
+];
+
+let MOVIES = JSON.parse(localStorage.getItem("camaflix_movies_v1")) || [...DEFAULT_MOVIES];
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v1")) || [];
+
+function saveMoviesStorage() {
+  localStorage.setItem("camaflix_movies_v1", JSON.stringify(MOVIES));
+}
+function saveCommentsStorage() {
+  localStorage.setItem("camaflix_comments_v1", JSON.stringify(COMMENTS));
+}
+
+const DUBBERS = [
+  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter — featuring Kadamban in Kinyarwanda.", img: makeAvatar("RK", "#ff2d2d", "#660000")},
+  {name: "Savimbi", rank: 2, bio: "Iconic storyteller and comedy interpreter — featuring PK in Kinyarwanda.", img: makeAvatar("SV", "#7b2cbf", "#240046")},
+  {name: "CamaFlix", rank: 3, bio: "Official CamaFlix Kinyarwanda interpretations — Back on Society, Jigsaw, Jurassic World Rebirth, and Ready Or Not.", img: makeAvatar("CF", "#0077b6", "#03045e")}
+];
+
+function card(m) {
+  const safeTitle = m.title.replace(/'/g, "\\'");
+  return `<div class="card" onclick="openMovie('${safeTitle}')">
+    <span class="rating-badge">★ ${m.rating || 8.8}</span>
+    <img src="${m.img}" alt="${m.title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+    <h3>${m.title}</h3>
+    <p>${m.year} • ${m.genre}</p>
+    <small>🔥 Interpreted by ${m.dubber}</small>
+  </div>`;
+}
+
+let currentMovieSort = "recent";
+function renderMovies() {
+  const g = document.getElementById("mGenre").value;
+  const d = document.getElementById("mDubber").value;
+  let list = MOVIES.filter(m => (!g || m.genre === g || (m.genres && m.genres.includes(g))) && (!d || m.dubber === d));
+  
+  if (currentMovieSort === "popular") list.sort((a, b) => (b.views || 0) - (a.views || 0));
+  if (currentMovieSort === "new") list.sort((a, b) => b.year - a.year);
+  if (currentMovieSort === "rated") list.sort((a, b) => (b.rating || 8.8) - (a.rating || 8.8));
+  
+  document.getElementById("moviesGrid").innerHTML = list.length
+    ? list.map(card).join("")
+    : `<div class="empty-state">No movies match those filters. Try resetting your selections.</div>`;
+}
+
+function sortMovies(type, btn) {
+  document.querySelectorAll("#movies .filters button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentMovieSort = type;
+  renderMovies();
+}
+
+function show(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const target = document.getElementById(id) || document.getElementById("home");
+  target.classList.add("active");
+  
+  document.querySelectorAll("nav a, .mobile-nav a").forEach(a => a.classList.remove("active"));
+  const n = document.getElementById("nav-" + id);
+  const mn = document.getElementById("mnav-" + id);
+  if (n) n.classList.add("active");
+  if (mn) mn.classList.add("active");
+  
+  if (id !== "watch") {
+    const iframe = document.getElementById("drivePlayer");
+    if (iframe) iframe.src = "";
+  }
+  if (id === "ownerPortal") {
+    refreshAdminUI();
+  }
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+let currentMovie = MOVIES[0];
+
+function openMovie(title, autoPlay = false) {
+  const m = MOVIES.find(x => x.title === title) || MOVIES[0];
+  currentMovie = m;
+  
+  document.getElementById("wTitle").innerText = `${m.title} (${m.year})`;
+  document.getElementById("wTitle2").innerText = m.title;
+  
+  const dubberEl = document.getElementById("wDubber");
+  dubberEl.innerText = m.dubber;
+  dubberEl.onclick = () => openDubber(m.dubber);
+  
+  document.getElementById("wDubber2").innerText = m.dubber;
+  document.getElementById("wRating").innerText = "⭐ " + (m.rating || 8.8);
+  document.getElementById("wYear").innerText = m.year;
+  
+  const posterEl = document.getElementById("wImg");
+  posterEl.onerror = function() { this.onerror = null; this.src = fallbackPoster(m.title); };
+  posterEl.src = m.img;
+  
+  document.getElementById("wDesc").innerText = m.desc;
+  document.getElementById("wGenres").innerHTML = (m.genres || [m.genre]).map(g => `<span>${g}</span>`).join("");
+  
+  document.getElementById("wDownloadBtn").href = m.downloadUrl;
+  document.getElementById("directDownloadTab").href = m.downloadUrl;
+  document.getElementById("playerOpenTab").href = m.watchUrl;
+  
+  document.getElementById("relatedGrid").innerHTML = MOVIES.filter(x => x.title !== m.title).map(card).join("");
+  
+  document.getElementById("drivePlayer").src = "";
+  document.getElementById("player").style.display = "none";
+  
+  renderMovieComments();
+  show("watch");
+  if (autoPlay) showPlayer();
+}
+
+function openDubber(name) {
+  const d = DUBBERS.find(x => x.name === name) || {name, bio: `Movies interpreted by ${name} on CamaFlix.`, img: makeAvatar(name.slice(0,2).toUpperCase(), "#ff2d2d", "#440000")};
+  document.getElementById("dpName").innerText = d.name;
+  document.getElementById("dpName2").innerText = d.name;
+  document.getElementById("dpBio").innerText = d.bio;
+  document.getElementById("dpImg").src = d.img;
+  document.getElementById("dpTitle").innerText = `Movies by ${d.name}`;
+  
+  const works = MOVIES.filter(m => m.dubber === d.name);
+  document.getElementById("dpCount").innerText = works.length;
+  document.getElementById("dpGrid").innerHTML = works.map(card).join("");
+  document.getElementById("dpLatestBtn").onclick = () => openMovie((works[0] || MOVIES[0]).title, true);
+  
+  show("dubberProfile");
+}
+
+function toggleFollow(btn) {
+  btn.classList.toggle("following");
+  btn.innerText = btn.classList.contains("following") ? "Following ✔" : "+ Follow";
+}
+
+function showPlayer() {
+  const player = document.getElementById("player");
+  const iframe = document.getElementById("drivePlayer");
+  if (iframe.src !== currentMovie.watchUrl) {
+    iframe.src = currentMovie.watchUrl;
+  }
+  player.style.display = "block";
+  player.scrollIntoView({behavior: "smooth", block: "center"});
+}
+
+function switchServer(btn, label) {
+  document.querySelectorAll(".server-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("playerStatus").innerHTML = `Now Streaming: <b>${label}</b>`;
+  showPlayer();
+}
+
+function shareMovie() {
+  const title = document.getElementById("wTitle").innerText;
+  const text = `Watch ${title} interpreted in Kinyarwanda on CamaFlix 🔥 ${window.location.href}`;
+  if (navigator.share) {
+    navigator.share({title: "CamaFlix", text}).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text);
+    alert("Link copied to clipboard!");
+  }
+}
+
+function openVipModal(plan) {
+  document.getElementById("modalPlanTitle").innerText = plan;
+  document.getElementById("modalWaBtn").onclick = () => {
+    window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi CamaFlix, I paid for VIP: " + plan + ". Here is my MoMo screenshot:"), "_blank");
+  };
+  document.getElementById("vipModal").classList.add("open");
+}
+
+function closeVipModal() {
+  document.getElementById("vipModal").classList.remove("open");
+}
+
+function globalFilter() {
+  const q = document.getElementById("globalSearch").value.trim().toLowerCase();
+  if (!q) {
+    renderMovies();
+    return;
+  }
+  show("movies");
+  const matches = MOVIES.filter(m =>
+    m.title.toLowerCase().includes(q) ||
+    m.dubber.toLowerCase().includes(q) ||
+    m.genre.toLowerCase().includes(q)
+  );
+  document.getElementById("moviesGrid").innerHTML = matches.length
+    ? matches.map(card).join("")
+    : `<div class="empty-state">No movies found for "<b>${q}</b>".</div>`;
+}
+
+// VIEWER COMMENTS LOGIC
+function escapeHtml(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function submitComment(e) {
+  e.preventDefault();
+  const name = document.getElementById("cName").value.trim();
+  const text = document.getElementById("cText").value.trim();
+  if (!name || !text) return;
+  
+  COMMENTS.unshift({
+    id: Date.now(),
+    movie: currentMovie.title,
+    name,
+    text,
+    date: new Date().toLocaleString()
+  });
+  saveCommentsStorage();
+  document.getElementById("cText").value = "";
+  renderMovieComments();
+}
+
+function renderMovieComments() {
+  const list = COMMENTS.filter(c => c.movie === currentMovie.title);
+  document.getElementById("movieCommentCount").innerText = list.length;
+  document.getElementById("movieCommentsList").innerHTML = list.length
+    ? list.map(c => `
+      <div class="comment-item">
+        <div class="comment-head"><b>${escapeHtml(c.name)}</b><span>${c.date}</span></div>
+        <div class="comment-text">${escapeHtml(c.text)}</div>
+      </div>`).join("")
+    : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment or request a movie!</p>`;
+}
+
+// INVISIBLE OWNER PORTAL LOGIC
+let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true";
+
+function unlockAdmin() {
+  const entered = document.getElementById("adminPinInput").value.trim();
+  if (entered === ADMIN_PIN) {
+    isAdminUnlocked = true;
+    sessionStorage.setItem("camaflix_admin_auth", "true");
+    document.getElementById("adminPinError").style.display = "none";
+    document.getElementById("adminPinInput").value = "";
+    refreshAdminUI();
+  } else {
+    document.getElementById("adminPinError").style.display = "block";
+  }
+}
+
+function lockAdmin() {
+  isAdminUnlocked = false;
+  sessionStorage.removeItem("camaflix_admin_auth");
+  history.replaceState(null, "", window.location.pathname);
+  refreshAdminUI();
+  show("home");
+}
+
+function switchAdminTab(tabId, btn) {
+  document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+}
+
+function parseGoogleDriveLinks(rawInput) {
+  const input = rawInput.trim();
+  const match = input.match(/\/d\/([a-zA-Z0-9_-]+)/) || input.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  const fileId = match ? match[1] : (!input.includes("/") ? input : null);
+  if (fileId) {
+    return {
+      watchUrl: `https://drive.google.com/file/d/${fileId}/preview`,
+      downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}`
+    };
+  }
+  return { watchUrl: input, downloadUrl: input };
+}
+
+// Smart auto-parser: detects interpreter and genre automatically from title & description
+function autoDetectMetadata(rawTitle, desc) {
+  let title = rawTitle.trim();
+  let dubber = "CamaFlix";
+  const text = (title + " " + desc).toLowerCase();
+
+  // Detect interpreter from "Movie - Rocky" or description
+  if (title.includes(" - ")) {
+    const parts = title.split(" - ");
+    title = parts[0].trim();
+    const hint = parts.slice(1).join(" - ").trim();
+    if (/rocky/i.test(hint)) dubber = "Rocky Kimomo";
+    else if (/savimbi/i.test(hint)) dubber = "Savimbi";
+    else if (hint) dubber = hint;
+  } else if (text.includes("rocky")) {
+    dubber = "Rocky Kimomo";
+  } else if (text.includes("savimbi")) {
+    dubber = "Savimbi";
+  }
+
+  // Auto-detect primary genre from keywords
+  let genre = "Action";
+  if (/horror|scary|killer|haunted|ghost|blood|jigsaw/.test(text)) genre = "Horror";
+  else if (/comedy|funny|laugh|hilarious/.test(text)) genre = "Comedy";
+  else if (/alien|space|sci-fi|jurassic|dinosaur|future/.test(text)) genre = "Sci-Fi";
+  else if (/love|family|drama|emotional/.test(text)) genre = "Drama";
+
+  return { title, dubber, genre };
+}
+
+function adminQuickPublish(e) {
+  e.preventDefault();
+  const rawTitle = document.getElementById("qTitle").value.trim();
+  const driveRaw = document.getElementById("qDrive").value.trim();
+  const img = document.getElementById("qPoster").value.trim();
+  const desc = document.getElementById("qDesc").value.trim();
+  
+  const links = parseGoogleDriveLinks(driveRaw);
+  const meta = autoDetectMetadata(rawTitle, desc);
+  
+  MOVIES.unshift({
+    title: meta.title,
+    year: new Date().getFullYear(),
+    genre: meta.genre,
+    genres: [meta.genre, "Kinyarwanda"],
+    dubber: meta.dubber,
+    rating: 8.9,
+    views: 1500,
+    watchUrl: links.watchUrl,
+    downloadUrl: links.downloadUrl,
+    img,
+    desc
+  });
+  
+  saveMoviesStorage();
+  renderAllCatalogs();
+  refreshAdminUI();
+  e.target.reset();
+  
+  const msg = document.getElementById("uploadSuccessMsg");
+  msg.style.display = "inline";
+  setTimeout(() => { msg.style.display = "none"; }, 4500);
+}
+
+function adminDeleteMovie(index) {
+  if (!confirm(`Remove "${MOVIES[index].title}"?`)) return;
+  MOVIES.splice(index, 1);
+  saveMoviesStorage();
+  renderAllCatalogs();
+  refreshAdminUI();
+}
+
+function deleteComment(id) {
+  COMMENTS = COMMENTS.filter(c => c.id !== id);
+  saveCommentsStorage();
+  refreshAdminUI();
+}
+
+function clearAllComments() {
+  if (!confirm("Delete all comments?")) return;
+  COMMENTS = [];
+  saveCommentsStorage();
+  refreshAdminUI();
+}
+
+function renderAdminComments() {
+  const filterMovie = document.getElementById("adminCommentFilter").value;
+  const filtered = filterMovie ? COMMENTS.filter(c => c.movie === filterMovie) : COMMENTS;
+  
+  document.getElementById("adminCommentsList").innerHTML = filtered.length
+    ? filtered.map(c => `
+      <div class="admin-row">
+        <div>
+          <div style="font-size:12px;color:#ff4d4d;font-weight:700">🎬 ${escapeHtml(c.movie)} • <span style="color:#888;font-weight:400">${c.date}</span></div>
+          <div style="font-size:14px;margin-top:4px"><b>${escapeHtml(c.name)}:</b> ${escapeHtml(c.text)}</div>
+        </div>
+        <button class="btn-del" onclick="deleteComment(${c.id})">Delete</button>
+      </div>`).join("")
+    : `<div class="empty-state">No viewer comments yet.</div>`;
+}
+
+function copyMoviesCode() {
+  const box = document.getElementById("exportCodeBox");
+  box.select();
+  navigator.clipboard.writeText(box.value);
+  alert("Copied! Paste over DEFAULT_MOVIES in your index.html to publish permanently on Netlify.");
+}
+
+function refreshAdminUI() {
+  document.getElementById("adminLockBox").style.display = isAdminUnlocked ? "none" : "block";
+  document.getElementById("adminDashboard").style.display = isAdminUnlocked ? "block" : "none";
+  if (!isAdminUnlocked) return;
+  
+  document.getElementById("tabMovieCount").innerText = MOVIES.length;
+  document.getElementById("tabCommentCount").innerText = COMMENTS.length;
+  
+  document.getElementById("adminMoviesList").innerHTML = MOVIES.map((m, idx) => `
+    <div class="admin-row">
+      <div class="admin-row-info">
+        <img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${m.title.replace(/'/g,"\\'")}')">
+        <div>
+          <b>${escapeHtml(m.title)} (${m.year})</b>
+          <div style="font-size:12px;color:#999">${m.genre} • ${escapeHtml(m.dubber)}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${m.title.replace(/'/g,"\\'")}')">Watch</button>
+        <button class="btn-del" onclick="adminDeleteMovie(${idx})">Delete</button>
+      </div>
+    </div>`).join("");
+  
+  const select = document.getElementById("adminCommentFilter");
+  const currentVal = select.value;
+  select.innerHTML = `<option value="">All Movies (${COMMENTS.length})</option>` +
+    MOVIES.map(m => `<option value="${escapeHtml(m.title)}">${escapeHtml(m.title)}</option>`).join("");
+  select.value = currentVal;
+  
+  renderAdminComments();
+  document.getElementById("exportCodeBox").value = "const DEFAULT_MOVIES = " + JSON.stringify(MOVIES, null, 2) + ";";
+}
+
+function renderAllCatalogs() {
+  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = MOVIES.length);
+  document.getElementById("homeGrid").innerHTML = MOVIES.map(card).join("");
+  renderMovies();
+  document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
+    const count = MOVIES.filter(m => m.dubber === d.name).length;
+    return `<div class="dub-card" onclick="openDubber('${d.name}')">
+      <span class="rank">#${d.rank}</span>
+      <img src="${d.img}" alt="${d.name}">
+      <h3>${d.name} ✔</h3>
+      <p>${count} ${count === 1 ? 'movie' : 'movies'}</p>
+      <small>${d.bio}</small>
+      <button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button>
+    </div>`;
+  }).join("");
+}
+
+// Initial Render
+renderAllCatalogs();
+if (window.location.hash === "#owner-cama") {
+  show("ownerPortal");
+}
+</script>
+</body>
+</html>
