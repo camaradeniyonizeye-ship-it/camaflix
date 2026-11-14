@@ -7,19 +7,17 @@
 <title>CamaFlix - Watch Movies & Series Interpreted in Kinyarwanda</title>
 <meta name="description" content="CamaFlix - Watch movies and series interpreted in Kinyarwanda. Stream and download in HD.">
 
-<!-- Local CamaFlix Icons & Manifest -->
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0a0a0a">
 
-<!-- Supabase JS Client -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-  body{background:#0a0a0a;color:#fff;overflow-x:hidden;padding-bottom:60px}
+  body{background:#0a0a0a;color:#fff;overflow-x:hidden;padding-bottom:70px}
   
   /* Header & Navigation */
   header{background:rgba(10,10,10,.95);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:12px 24px;position:sticky;top:0;z-index:50;border-bottom:1px solid #1f1f1f;gap:12px}
@@ -187,7 +185,7 @@
   .btn-del{background:#2b1111;color:#ff5555;border:1px solid #552222;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
   .btn-del:hover{background:#ff2d2d;color:#fff}
 
-  /* VIP & Grant Tables */
+  /* Tables */
   .table-box{background:#141414;border:1px solid #242424;border-radius:12px;overflow:hidden;margin-bottom:15px}
   table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
   th,td{padding:12px 16px;border-bottom:1px solid #222}
@@ -253,7 +251,7 @@
   </nav>
   <div class="top-right">
     <span class="search"><input id="globalSearch" placeholder="Search movies..." oninput="globalFilter()"></span>
-    <button class="vip" onclick="show('vip')">⭐ Buy VIP</button>
+    <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
   </div>
 </header>
 
@@ -275,9 +273,9 @@
     <span class="icon">🎙️</span>
     <span>Abavunuzi</span>
   </a>
-  <a onclick="show('about')">
-    <span class="icon">ℹ️</span>
-    <span>About Us</span>
+  <a onclick="show('vip')">
+    <span class="icon">👑</span>
+    <span>VIP</span>
   </a>
 </div>
 
@@ -294,7 +292,7 @@
         <div class="btn-row">
           <button class="watch" id="heroWatchBtn" onclick="">▶ Watch Now</button>
           <a class="ghost" id="heroDownloadBtn" href="#" target="_blank">⬇ Download</a>
-          <button class="ghost" onclick="show('vip')">⭐ Buy VIP</button>
+          <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
         </div>
       </div>
     </div>
@@ -445,7 +443,7 @@
           <span>•</span>
           <span id="wCountryBadge">Rwanda</span>
           <span>•</span>
-          <span><b>HD</b></span>
+          <span><b>👑 VIP HD</b></span>
           <span>•</span>
           <span id="wRating">⭐ 8.9</span>
         </div>
@@ -484,28 +482,28 @@
 <div id="vip" class="page">
   <div style="padding:30px 20px;text-align:center">
     <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">— UNLIMITED ACCESS</small>
-    <h1 style="font-size:34px;margin-top:6px">Upgrade to CamaFlix VIP ⭐</h1>
+    <h1 style="font-size:34px;margin-top:6px">👑 Upgrade to CamaFlix VIP ⭐</h1>
     <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>0792669008</b>.</p>
   </div>
   <div class="vip-grid">
     <div class="vip-card">
-      <h3>Daily Pass</h3>
+      <h3>👑 Daily VIP Pass</h3>
       <div class="price">500 RWF</div>
       <p style="color:#999;font-size:13px">24 Hours • HD • No Ads</p>
-      <button onclick="openVipModal('Daily Pass — 500 RWF')">Buy Daily →</button>
+      <button onclick="openVipModal('Daily Pass — 500 RWF')">Buy Daily 👑 →</button>
     </div>
     <div class="vip-card pop">
-      <span style="background:#ffcc00;color:#000;font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px">MOST POPULAR</span>
-      <h3 style="margin-top:8px">Weekly Pass</h3>
+      <span style="background:#ffcc00;color:#000;font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px">👑 MOST POPULAR</span>
+      <h3 style="margin-top:8px">👑 Weekly VIP Pass</h3>
       <div class="price">1,500 RWF</div>
       <p style="color:#999;font-size:13px">7 Days • HD • Direct Downloads</p>
-      <button onclick="openVipModal('Weekly Pass — 1,500 RWF')">Buy Weekly →</button>
+      <button onclick="openVipModal('Weekly Pass — 1,500 RWF')">Buy Weekly 👑 →</button>
     </div>
     <div class="vip-card">
-      <h3>Monthly Pass</h3>
+      <h3>👑 Monthly VIP Pass</h3>
       <div class="price">2,000 RWF</div>
       <p style="color:#999;font-size:13px">30 Days • HD • Movie Requests</p>
-      <button onclick="openVipModal('Monthly Pass — 2,000 RWF')">Buy Monthly →</button>
+      <button onclick="openVipModal('Monthly Pass — 2,000 RWF')">Buy Monthly 👑 →</button>
     </div>
   </div>
   <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via WhatsApp <b>0792669008</b>.</p>
@@ -537,7 +535,7 @@
     <div class="admin-tabs">
       <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Publish to Cloud</button>
       <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Cloud Catalog (<span id="tabMovieCount">0</span>)</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">⭐ VIP Tracker (<span id="vipCountBadge">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Tracker (<span id="vipCountBadge">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
     </div>
@@ -622,7 +620,7 @@
     <!-- TAB 3: VIP TRACKER -->
     <div id="tabVip" class="admin-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <b>Active VIP Subscribers Tracker</b>
+        <b>👑 Active VIP Subscribers Tracker</b>
         <button class="watch" style="padding:8px 16px;font-size:13px" onclick="openAddVipModal()">+ Add VIP Subscriber</button>
       </div>
       <div class="table-box">
@@ -636,9 +634,7 @@
               <th>Action</th>
             </tr>
           </thead>
-          <tbody id="vipTableBody">
-            <!-- Dynamically populated -->
-          </tbody>
+          <tbody id="vipTableBody"></tbody>
         </table>
       </div>
     </div>
@@ -660,9 +656,7 @@
               <th>Action</th>
             </tr>
           </thead>
-          <tbody id="grantTableBody">
-            <!-- Dynamically populated -->
-          </tbody>
+          <tbody id="grantTableBody"></tbody>
         </table>
       </div>
     </div>
@@ -677,16 +671,16 @@
 <!-- ADD VIP MODAL -->
 <div class="modal-bg" id="addVipModal" onclick="if(event.target===this)closeAddVipModal()">
   <div class="modal" style="text-align:left">
-    <h3>Add VIP Subscriber</h3>
+    <h3>👑 Add VIP Subscriber</h3>
     <form onsubmit="saveVipSubscriber(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
       <label style="font-size:12px;color:#aaa">Subscriber Name / Phone Number</label>
       <input id="newVipName" placeholder="e.g. 0781234567 or Jean Paul" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
       
       <label style="font-size:12px;color:#aaa">Pass Type</label>
       <select id="newVipPass" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
-        <option value="Daily Pass (500 RWF)">Daily Pass (500 RWF)</option>
-        <option value="Weekly Pass (1,500 RWF)" selected>Weekly Pass (1,500 RWF)</option>
-        <option value="Monthly Pass (2,000 RWF)">Monthly Pass (2,000 RWF)</option>
+        <option value="Daily Pass (500 RWF)">👑 Daily VIP Pass (500 RWF)</option>
+        <option value="Weekly Pass (1,500 RWF)" selected>👑 Weekly VIP Pass (1,500 RWF)</option>
+        <option value="Monthly Pass (2,000 RWF)">👑 Monthly VIP Pass (2,000 RWF)</option>
       </select>
 
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
@@ -723,8 +717,8 @@
 <!-- VIP MOMO MODAL -->
 <div class="modal-bg" id="vipModal" onclick="if(event.target===this)closeVipModal()">
   <div class="modal">
-    <h3 id="modalPlanTitle">Weekly Pass — 1,500 RWF</h3>
-    <p>Send payment via <b>MTN MoMo</b> to <b>0792669008</b>, then confirm on WhatsApp for instant VIP activation:</p>
+    <h3 id="modalPlanTitle">👑 Weekly VIP Pass — 1,500 RWF</h3>
+    <p>Send payment via <b>MTN MoMo</b> to <b>0792669008</b>, then confirm on WhatsApp for instant 👑 VIP activation:</p>
     <div class="momo-code">MoMo: 0792669008</div>
     <div style="display:flex;gap:10px;justify-content:center">
       <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn">Confirm on WhatsApp</button>
@@ -749,12 +743,12 @@ const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const ADMIN_PIN = "cama2026";
 let MOVIES = [];
-let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v14")) || [];
-let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v1")) || [
-  {id: 1, name: "Jean Bosco (0781234567)", pass: "Weekly Pass (1,500 RWF)", amount: "1,500 RWF", expires: "2026-11-21"},
-  {id: 2, name: "Aline Uwase (0798765432)", pass: "Monthly Pass (2,000 RWF)", amount: "2,000 RWF", expires: "2026-12-14"}
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v15")) || [];
+let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v2")) || [
+  {id: 1, name: "Jean Bosco (0781234567)", pass: "👑 Weekly Pass (1,500 RWF)", amount: "1,500 RWF", expires: "2026-11-21"},
+  {id: 2, name: "Aline Uwase (0798765432)", pass: "👑 Monthly Pass (2,000 RWF)", amount: "2,000 RWF", expires: "2026-12-14"}
 ];
-let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v1")) || [
+let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v2")) || [
   {id: 1, user: "Camarade (Owner)", role: "Full Admin Publisher", date: "2026-02-01", status: "Active"}
 ];
 let ADMIN_LOGS = [{text: "System initialized with Supabase Cloud & VIP/Grant trackers.", date: new Date().toLocaleString()}];
@@ -928,7 +922,7 @@ function initHeroSlideshow() {
     document.getElementById("heroPoster").src = m.img;
     document.getElementById("heroTitle").innerText = m.title;
     document.getElementById("heroDesc").innerText = `Interpreted in Kinyarwanda by ${m.dubber} • ${m.desc}`;
-    document.getElementById("heroTag").innerText = m.type === "series" ? "— FEATURED SERIES • KINYARWANDA" : "— FEATURED PREMIERE • KINYARWANDA";
+    document.getElementById("heroTag").innerText = m.type === "series" ? "— 👑 FEATURED VIP SERIES • KINYARWANDA" : "— 👑 FEATURED VIP PREMIERE";
     document.getElementById("heroWatchBtn").onclick = () => openMovie(m.title, true);
     document.getElementById("heroDownloadBtn").href = m.downloadUrl || "#";
     heroIndex = (heroIndex + 1) % heroMovies.length;
@@ -1044,7 +1038,7 @@ function reportIssue() {
 }
 
 function openVipModal(plan) {
-  document.getElementById("modalPlanTitle").innerText = plan;
+  document.getElementById("modalPlanTitle").innerText = `👑 ${plan}`;
   document.getElementById("modalWaBtn").onclick = () => {
     window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation:"), "_blank");
   };
@@ -1065,14 +1059,14 @@ function escapeHtml(str) {
   return (str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
-let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v14")) || [];
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v15")) || [];
 function submitComment(e) {
   e.preventDefault();
   const name = document.getElementById("cName").value.trim();
   const text = document.getElementById("cText").value.trim();
   if (!name || !text || !currentMovie) return;
   COMMENTS.unshift({ id: Date.now(), movie: currentMovie.title, name, text, date: new Date().toLocaleString() });
-  localStorage.setItem("camaflix_comments_v14", JSON.stringify(COMMENTS));
+  localStorage.setItem("camaflix_comments_v15", JSON.stringify(COMMENTS));
   document.getElementById("cText").value = "";
   renderMovieComments();
 }
@@ -1242,7 +1236,7 @@ async function adminQuickPublish(e) {
     setTimeout(() => { msg.style.display = "none"; }, 4500);
 
     if (shareWa) {
-      const waText = `🎬 *NEW RELEASE ON CAMAFLIX*\n\n*${meta.title} (${year})*\n🎙️ Interpreted by ${meta.dubber}\n🌍 Country: ${country}\n\n📝 ${desc}\n\n▶️ Watch now on CamaFlix!`;
+      const waText = `🎬 *👑 NEW VIP RELEASE ON CAMAFLIX*\n\n*${meta.title} (${year})*\n🎙️ Interpreted by ${meta.dubber}\n🌍 Country: ${country}\n\n📝 ${desc}\n\n▶️ Watch now on CamaFlix!`;
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`, '_blank');
     }
   }
@@ -1270,7 +1264,7 @@ function saveVipSubscriber(e) {
   expDate.setDate(expDate.getDate() + days);
   
   VIP_SUBSCRIBERS.push({ id: Date.now(), name, pass, amount, expires: expDate.toISOString().split("T")[0] });
-  localStorage.setItem("camaflix_vip_subs_v1", JSON.stringify(VIP_SUBSCRIBERS));
+  localStorage.setItem("camaflix_vip_subs_v2", JSON.stringify(VIP_SUBSCRIBERS));
   logActivity(`Added VIP subscriber: ${name} (${pass})`);
   closeAddVipModal();
   refreshAdminUI();
@@ -1279,7 +1273,7 @@ function saveVipSubscriber(e) {
 
 function deleteVip(id) {
   VIP_SUBSCRIBERS = VIP_SUBSCRIBERS.filter(v => v.id !== id);
-  localStorage.setItem("camaflix_vip_subs_v1", JSON.stringify(VIP_SUBSCRIBERS));
+  localStorage.setItem("camaflix_vip_subs_v2", JSON.stringify(VIP_SUBSCRIBERS));
   logActivity(`Removed VIP subscriber ID ${id}`);
   refreshAdminUI();
 }
@@ -1294,7 +1288,7 @@ function saveGrant(e) {
   const role = document.getElementById("grantRole").value;
   
   GRANTS.push({ id: Date.now(), user, role, date: new Date().toISOString().split("T")[0], status: "Active" });
-  localStorage.setItem("camaflix_grants_v1", JSON.stringify(GRANTS));
+  localStorage.setItem("camaflix_grants_v2", JSON.stringify(GRANTS));
   logActivity(`Granted role "${role}" to ${user}`);
   closeGrantModal();
   refreshAdminUI();
@@ -1303,7 +1297,7 @@ function saveGrant(e) {
 
 function revokeGrant(id) {
   GRANTS = GRANTS.filter(g => g.id !== id);
-  localStorage.setItem("camaflix_grants_v1", JSON.stringify(GRANTS));
+  localStorage.setItem("camaflix_grants_v2", JSON.stringify(GRANTS));
   logActivity(`Revoked access grant ID ${id}`);
   refreshAdminUI();
 }
@@ -1322,7 +1316,7 @@ function refreshAdminUI() {
 
   document.getElementById("vipTableBody").innerHTML = VIP_SUBSCRIBERS.map(v => `
     <tr>
-      <td><b>${escapeHtml(v.name)}</b></td>
+      <td><b>👑 ${escapeHtml(v.name)}</b></td>
       <td>${escapeHtml(v.pass)}</td>
       <td style="color:#ffcc00;font-weight:700">${v.amount}</td>
       <td>${v.expires}</td>
