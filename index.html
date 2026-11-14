@@ -158,11 +158,17 @@
   .vip-card .price{font-size:32px;font-weight:900;margin:12px 0;color:#fff}
   .vip-card button{background:#ffcc00;color:#000;border:none;padding:12px 20px;border-radius:20px;font-weight:800;width:100%;cursor:pointer;margin-top:14px}
 
-  /* ABOUT US PAGE */
-  .about-container{max-width:800px;margin:30px auto;padding:0 20px;line-height:1.7;color:#ccc}
-  .about-container h1{font-size:34px;color:#fff;margin-bottom:14px}
-  .about-container h2{font-size:22px;color:#ffcc00;margin:24px 0 10px}
-  .about-container p{margin-bottom:14px;font-size:15px}
+  /* ABOUT US PAGE (Matched exactly to your screenshot) */
+  .about-container{max-width:900px;margin:40px auto;padding:0 20px;line-height:1.7;color:#ccc}
+  .about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 35px}
+  .about-stat-box{background:#141414;border:1px solid #282828;border-radius:12px;padding:20px}
+  .about-stat-box b{font-size:22px;color:#fff}
+  .about-stat-box p{font-size:13px;color:#999;margin-top:4px}
+  .about-container h1{font-size:32px;color:#fff;margin-bottom:10px}
+  .about-container h2{font-size:20px;color:#fff;margin:28px 0 10px;border-left:4px solid #ff2d2d;padding-left:10px}
+  .about-container p{margin-bottom:14px;font-size:14px}
+  .about-container a{color:#ff4d4d;text-decoration:none}
+  .about-container a:hover{text-decoration:underline}
 
   /* ADMIN PORTAL */
   .admin-lock{max-width:380px;margin:70px auto;background:#141414;border:1px solid #2a2a2a;border-radius:16px;padding:30px;text-align:center}
@@ -221,6 +227,7 @@
     .detail,.profile{flex-direction:column;align-items:flex-start}
     .vip-grid{grid-template-columns:1fr;padding:10px 16px}
     .admin-wrap{padding:16px}
+    .about-stats{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -235,7 +242,7 @@
     <a id="nav-home" class="active" onclick="show('home')">Home</a>
     <a id="nav-movies" onclick="show('movies')">Movies & Series (<span class="movieCountBadge">0</span>)</a>
     <a id="nav-dubbers" onclick="show('dubbers')">Interpreters</a>
-    <a onclick="show('about')">About Us</a>
+    <a id="nav-about" onclick="show('about')">About Us</a>
     <span class="more">
       <a>More ▾</a>
       <div class="dropdown">
@@ -273,20 +280,20 @@
     <span class="icon">🎙️</span>
     <span>Abavunuzi</span>
   </a>
-  <a onclick="show('vip')">
+  <a id="mnav-vip" onclick="show('vip')">
     <span class="icon">👑</span>
     <span>VIP</span>
   </a>
 </div>
 
-<!-- HOME WITH SLIDESHOW HERO -->
+<!-- HOME WITH HERO -->
 <div id="home" class="page active">
   <div class="hero">
     <img class="hero-bg" id="heroBg" src="" alt="" referrerpolicy="no-referrer">
     <div class="hero-inner">
       <img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" referrerpolicy="no-referrer">
       <div class="hero-content">
-        <small id="heroTag">— FEATURED PREMIERE • KINYARWANDA</small>
+        <small id="heroTag">— 👑 FEATURED VIP PREMIERE • KINYARWANDA</small>
         <h1 id="heroTitle">CamaFlix Cloud</h1>
         <p id="heroDesc">Loading movies from Supabase cloud database...</p>
         <div class="btn-row">
@@ -318,7 +325,7 @@
 <div id="movies" class="page">
   <div style="padding:25px 30px 0">
     <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— FULL CATALOG</small>
-    <h1 style="font-size:32px;margin:5px 0">Movies & Series (<span class="movieCountBadge">0</span>)</h1>
+    <h1 style="size:32px;margin:5px 0">Movies & Series (<span class="movieCountBadge">0</span>)</h1>
     <p style="color:#999;font-size:13px">Watch and download content interpreted in Kinyarwanda</p>
   </div>
   <div class="filters">
@@ -401,18 +408,42 @@
   <div class="grid" id="dpGrid"></div>
 </div>
 
-<!-- ABOUT US -->
+<!-- ABOUT US (Matched precisely to your clean requirements) -->
 <div id="about" class="page">
   <div class="about-container">
-    <h1>About CamaFlix</h1>
-    <p><b>CamaFlix</b> is your premier streaming platform dedicated to bringing you the best movies, series, and blockbusters interpreted in Kinyarwanda by Rwanda's top voice talents and interpreters like Rocky Kimomo, Junior Giti, Sankara, Savimbi, and Gaheza.</p>
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— AERO TURI ED</small>
+    <h1 style="margin-top:6px">CamaFlix Now</h1>
+    <p>Ushaka ngo wumve filme n'amaserie y'ikinyarwanda n'abavunuzi ukunda, kuri telefoni, mudasobwa cyangwa TV.</p>
     
-    <h2>Our Mission</h2>
-    <p>We aim to connect movie enthusiasts with world-class entertainment, offering seamless HD streaming, direct downloads, and community-driven content right at your fingertips.</p>
+    <div class="about-stats">
+      <div class="about-stat-box">
+        <b>2,756 filime</b>
+        <p>Zisobanuwe mu Kinyarwanda, kandi hiyongeraho izindi buri munsi.</p>
+      </div>
+      <div class="about-stat-box">
+        <b>677 series</b>
+        <p>Episode nshya zongerwaho kenshi.</p>
+      </div>
+      <div class="about-stat-box">
+        <b>51 abavunuzi</b>
+        <p>Buri muvunuzi afite paji ye y'icyo filime ze ziri.</p>
+      </div>
+    </div>
 
-    <h2>Official WhatsApp Channel</h2>
-    <p>Stay updated with instant release notifications, trailer drops, and exclusive links by joining our official WhatsApp channel:</p>
-    <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" class="watch" style="display:inline-flex;margin-top:6px;background:#25D366;color:#000">Join Official WhatsApp Channel 📢</a>
+    <h2>Abasobanuye ni iki?</h2>
+    <p>CamaFlix ni filime z'amahanga zisobanurwa mu Kinyarwanda. Umusobanuzi avuga mu Kinyarwanda ibyo abakinnyi bavuga m'uri filime, akongeramo uburyo bwe. CamaFlix Now ikuzana izo filime ahantu hamwe kugira ngo uzibone vuba, uzimbe neza, kandi ubone ibinezero gusohoka.</p>
+
+    <h2>Abasobanuzi</h2>
+    <p>Abantu benshi bahitamo filime bakurikije umusobanuzi bakunda. Ni yo mpamvu buri muvunuzi afite paji ye. Abasuznze cyane ubu ni Rocky Kimomo, Sankara Da Premier, Perfect, B The Great, Gaheza Simba, Kim, Reba <a onclick="show('dubbers')">urutonde n'abasobanuzi bose</a>.</p>
+    <p>Rocky Kimomo yemeje CamaFlix Now nk'urubuga rwe rwemewe.</p>
+
+    <h2>Kureba ni ubuntu. VIP ni iki?</h2>
+    <p>Kureba filime kuri CamaFlix Now ni ubuntu, kandi nta kwiyandikisha bisabwa. Urubuga rubeshwaho n'amatangazo.</p>
+    <p>Ushaka kureba nta matangazo, ushobora kugura VIP ukoresheje Mobile Money: amafaranga 500 RWF ku cyumweru cyangwa 2,000 RWF ku kwezi. Widiyuzwa ukomecheje nimero ya telefoni yawe, VIP igatangira ako kanya ubwihyu bumaze kwemezwa.</p>
+
+    <h2>Twandikire</h2>
+    <p>Ufite ibibazo, igitekerezo cyangwa filime ushaka ko dushyiraho? Twandikire kuri WhatsApp <a href="https://wa.me/250792669008" target="_blank">+250 792 669 008</a>, kuri email <a href="mailto:info@camaflix.com">info@camaflix.com</a>, cyangwa ukomche <a onclick="show('vip')">paji yo kutwandikira</a>.</p>
+    <p>Kurikita <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank">WhatsApp Channel yacu</a> ubone filime nshya zikimara kugera ku rubuga.</p>
   </div>
 </div>
 
@@ -743,12 +774,12 @@ const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const ADMIN_PIN = "cama2026";
 let MOVIES = [];
-let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v15")) || [];
-let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v2")) || [
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v16")) || [];
+let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v3")) || [
   {id: 1, name: "Jean Bosco (0781234567)", pass: "👑 Weekly Pass (1,500 RWF)", amount: "1,500 RWF", expires: "2026-11-21"},
   {id: 2, name: "Aline Uwase (0798765432)", pass: "👑 Monthly Pass (2,000 RWF)", amount: "2,000 RWF", expires: "2026-12-14"}
 ];
-let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v2")) || [
+let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v3")) || [
   {id: 1, user: "Camarade (Owner)", role: "Full Admin Publisher", date: "2026-02-01", status: "Active"}
 ];
 let ADMIN_LOGS = [{text: "System initialized with Supabase Cloud & VIP/Grant trackers.", date: new Date().toLocaleString()}];
@@ -1059,14 +1090,14 @@ function escapeHtml(str) {
   return (str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
-let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v15")) || [];
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v16")) || [];
 function submitComment(e) {
   e.preventDefault();
   const name = document.getElementById("cName").value.trim();
   const text = document.getElementById("cText").value.trim();
   if (!name || !text || !currentMovie) return;
   COMMENTS.unshift({ id: Date.now(), movie: currentMovie.title, name, text, date: new Date().toLocaleString() });
-  localStorage.setItem("camaflix_comments_v15", JSON.stringify(COMMENTS));
+  localStorage.setItem("camaflix_comments_v16", JSON.stringify(COMMENTS));
   document.getElementById("cText").value = "";
   renderMovieComments();
 }
@@ -1264,7 +1295,7 @@ function saveVipSubscriber(e) {
   expDate.setDate(expDate.getDate() + days);
   
   VIP_SUBSCRIBERS.push({ id: Date.now(), name, pass, amount, expires: expDate.toISOString().split("T")[0] });
-  localStorage.setItem("camaflix_vip_subs_v2", JSON.stringify(VIP_SUBSCRIBERS));
+  localStorage.setItem("camaflix_vip_subs_v3", JSON.stringify(VIP_SUBSCRIBERS));
   logActivity(`Added VIP subscriber: ${name} (${pass})`);
   closeAddVipModal();
   refreshAdminUI();
@@ -1273,7 +1304,7 @@ function saveVipSubscriber(e) {
 
 function deleteVip(id) {
   VIP_SUBSCRIBERS = VIP_SUBSCRIBERS.filter(v => v.id !== id);
-  localStorage.setItem("camaflix_vip_subs_v2", JSON.stringify(VIP_SUBSCRIBERS));
+  localStorage.setItem("camaflix_vip_subs_v3", JSON.stringify(VIP_SUBSCRIBERS));
   logActivity(`Removed VIP subscriber ID ${id}`);
   refreshAdminUI();
 }
@@ -1288,7 +1319,7 @@ function saveGrant(e) {
   const role = document.getElementById("grantRole").value;
   
   GRANTS.push({ id: Date.now(), user, role, date: new Date().toISOString().split("T")[0], status: "Active" });
-  localStorage.setItem("camaflix_grants_v2", JSON.stringify(GRANTS));
+  localStorage.setItem("camaflix_grants_v3", JSON.stringify(GRANTS));
   logActivity(`Granted role "${role}" to ${user}`);
   closeGrantModal();
   refreshAdminUI();
@@ -1297,7 +1328,7 @@ function saveGrant(e) {
 
 function revokeGrant(id) {
   GRANTS = GRANTS.filter(g => g.id !== id);
-  localStorage.setItem("camaflix_grants_v2", JSON.stringify(GRANTS));
+  localStorage.setItem("camaflix_grants_v3", JSON.stringify(GRANTS));
   logActivity(`Revoked access grant ID ${id}`);
   refreshAdminUI();
 }
