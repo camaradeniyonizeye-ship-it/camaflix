@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>CamaFlix - Watch Movies & Series Interpreted in Kinyarwanda</title>
-<meta name="description" content="CamaFlix - Watch movies and series interpreted in Kinyarwanda. Stream and download in HD. Buy VIP with MTN MoMo.">
+<meta name="description" content="CamaFlix - Watch movies and series interpreted in Kinyarwanda. Stream and download in HD.">
 
 <!-- Local CamaFlix Icons & Manifest -->
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -111,7 +111,7 @@
 
   .watch-title-meta{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:15px;margin-bottom:16px;border-bottom:1px solid #222;padding-bottom:16px}
   .watch-title-meta h1{font-size:26px;margin-bottom:4px}
-  .watch-meta-sub{color:#999;font-size:13px;display:flex;gap:10px;align-items:center}
+  .watch-meta-sub{color:#999;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .watch-meta-sub b{color:#ff4d4d}
 
   .action-buttons-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
@@ -160,11 +160,17 @@
   .vip-card .price{font-size:32px;font-weight:900;margin:12px 0;color:#fff}
   .vip-card button{background:#ffcc00;color:#000;border:none;padding:12px 20px;border-radius:20px;font-weight:800;width:100%;cursor:pointer;margin-top:14px}
 
+  /* ABOUT US PAGE */
+  .about-container{max-width:800px;margin:30px auto;padding:0 20px;line-height:1.7;color:#ccc}
+  .about-container h1{font-size:34px;color:#fff;margin-bottom:14px}
+  .about-container h2{font-size:22px;color:#ffcc00;margin:24px 0 10px}
+  .about-container p{margin-bottom:14px;font-size:15px}
+
   /* ADMIN PORTAL */
   .admin-lock{max-width:380px;margin:70px auto;background:#141414;border:1px solid #2a2a2a;border-radius:16px;padding:30px;text-align:center}
   .admin-lock input{width:100%;background:#0a0a0a;border:1px solid #333;color:#fff;padding:12px 16px;border-radius:10px;font-size:15px;margin:14px 0;text-align:center;letter-spacing:2px;outline:none}
   .admin-lock input:focus{border-color:#ff2d2d}
-  .admin-wrap{max-width:960px;margin:0 auto;padding:24px 30px}
+  .admin-wrap{max-width:1050px;margin:0 auto;padding:24px 30px}
   .admin-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:18px;border-bottom:1px solid #222;margin-bottom:22px}
   .admin-tabs{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
   .admin-tab{background:#181818;color:#ccc;border:1px solid #333;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer}
@@ -181,6 +187,13 @@
   .btn-del{background:#2b1111;color:#ff5555;border:1px solid #552222;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
   .btn-del:hover{background:#ff2d2d;color:#fff}
 
+  /* VIP & Grant Tables */
+  .table-box{background:#141414;border:1px solid #242424;border-radius:12px;overflow:hidden;margin-bottom:15px}
+  table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+  th,td{padding:12px 16px;border-bottom:1px solid #222}
+  th{background:#1c1c1c;color:#ffcc00;font-weight:700}
+  tr:hover td{background:#181818}
+
   .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;padding:20px}
   .modal-bg.open{display:flex}
   .modal{background:#181818;border:1px solid #333;border-radius:16px;max-width:420px;width:100%;padding:24px;text-align:center}
@@ -190,7 +203,10 @@
 
   .empty-state{grid-column:1/-1;text-align:center;padding:40px 20px;color:#888}
   .whatsapp{position:fixed;right:20px;bottom:80px;background:#25D366;color:#fff;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;z-index:99;box-shadow:0 4px 15px rgba(37,211,102,.4)}
-  footer{padding:24px 30px 80px;color:#777;font-size:12px;border-top:1px solid #1a1a1a;text-align:center;margin-top:20px}
+  
+  footer{padding:24px 30px 80px;color:#777;font-size:12px;border-top:1px solid #1a1a1a;text-align:center;margin-top:20px;display:flex;justify-content:center;align-items:center;gap:15px;flex-wrap:wrap}
+  footer a{color:#bbb;text-decoration:none;cursor:pointer}
+  footer a:hover{color:#fff;text-decoration:underline}
 
   @media(max-width:768px){
     header{padding:10px 16px}
@@ -221,6 +237,7 @@
     <a id="nav-home" class="active" onclick="show('home')">Home</a>
     <a id="nav-movies" onclick="show('movies')">Movies & Series (<span class="movieCountBadge">0</span>)</a>
     <a id="nav-dubbers" onclick="show('dubbers')">Interpreters</a>
+    <a onclick="show('about')">About Us</a>
     <span class="more">
       <a>More ▾</a>
       <div class="dropdown">
@@ -228,7 +245,8 @@
           <a onclick="show('home')">🏠 Home</a>
           <a onclick="show('movies')">🎬 All Catalog</a>
           <a onclick="show('dubbers')">🎙️ Interpreters</a>
-          <a href="https://wa.me/250792669008" target="_blank">✉️ Contact on WhatsApp</a>
+          <a onclick="show('about')">ℹ️ About Us</a>
+          <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank">📢 WhatsApp Channel</a>
         </div>
       </div>
     </span>
@@ -257,9 +275,9 @@
     <span class="icon">🎙️</span>
     <span>Abavunuzi</span>
   </a>
-  <a onclick="show('vip')">
-    <span class="icon">⋯</span>
-    <span>Ibindi</span>
+  <a onclick="show('about')">
+    <span class="icon">ℹ️</span>
+    <span>About Us</span>
   </a>
 </div>
 
@@ -294,7 +312,7 @@
       <b style="font-size:16px">Your Ad Here — 10,000 RWF / Week</b><br>
       <span style="font-size:12px;opacity:.9">Reach Rwandan movie viewers daily on CamaFlix</span>
     </div>
-    <button onclick="window.open('https://wa.me/250792669008?text=Hi%20Camarade,%20I%20want%20to%20advertise','_blank')">Advertise Now →</button>
+    <button onclick="window.open('https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b','_blank')">Join WhatsApp Channel →</button>
   </div>
 </div>
 
@@ -310,6 +328,7 @@
     <button onclick="sortMovies('series',this)">📺 Series Only</button>
     <button onclick="sortMovies('popular',this)">Most Popular</button>
     <button onclick="sortMovies('rated',this)">Top Rated</button>
+    
     <select id="mGenre" onchange="renderMovies()">
       <option value="">All Genres</option>
       <option>Action</option>
@@ -319,6 +338,25 @@
       <option>Drama</option>
       <option>Fantasy</option>
     </select>
+    
+    <select id="mYear" onchange="renderMovies()">
+      <option value="">All Years</option>
+      <option value="2026">2026</option>
+      <option value="2025">2025</option>
+      <option value="2021">2021</option>
+      <option value="2019">2019</option>
+      <option value="2017">2017</option>
+      <option value="2014">2014</option>
+    </select>
+
+    <select id="mCountry" onchange="renderMovies()">
+      <option value="">All Countries</option>
+      <option value="Rwanda">Rwanda</option>
+      <option value="South Korea">South Korea</option>
+      <option value="USA">USA</option>
+      <option value="India">India</option>
+    </select>
+
     <select id="mDubber" onchange="renderMovies()">
       <option value="">All Interpreters</option>
       <option>Rocky Kimomo</option>
@@ -342,11 +380,6 @@
   </div>
   <div class="section"><h2>Featured Interpreters</h2></div>
   <div class="dub-grid" id="dubbersGrid"></div>
-  <div style="margin:0 30px 30px;background:#151515;border:1px dashed #444;border-radius:14px;padding:24px;text-align:center">
-    <h3>Are you an Interpreter? Join CamaFlix 🎙️</h3>
-    <p style="color:#999;font-size:13px;margin-top:6px">Upload your interpreted movies, build your fanbase, and earn from VIP subscriptions.</p>
-    <button style="background:#ff2d2d;color:#fff;border:none;padding:10px 22px;border-radius:20px;font-weight:800;cursor:pointer;margin-top:12px" onclick="window.open('https://wa.me/250792669008?text=Hi%20Camarade,%20I%20am%20an%20Interpreter%20and%20want%20to%20join','_blank')">Join as Interpreter →</button>
-  </div>
 </div>
 
 <!-- INTERPRETER PROFILE -->
@@ -368,6 +401,21 @@
   </div>
   <div class="section"><h2 id="dpTitle">Titles Interpreted</h2></div>
   <div class="grid" id="dpGrid"></div>
+</div>
+
+<!-- ABOUT US -->
+<div id="about" class="page">
+  <div class="about-container">
+    <h1>About CamaFlix</h1>
+    <p><b>CamaFlix</b> is your premier streaming platform dedicated to bringing you the best movies, series, and blockbusters interpreted in Kinyarwanda by Rwanda's top voice talents and interpreters like Rocky Kimomo, Junior Giti, Sankara, Savimbi, and Gaheza.</p>
+    
+    <h2>Our Mission</h2>
+    <p>We aim to connect movie enthusiasts with world-class entertainment, offering seamless HD streaming, direct downloads, and community-driven content right at your fingertips.</p>
+
+    <h2>Official WhatsApp Channel</h2>
+    <p>Stay updated with instant release notifications, trailer drops, and exclusive links by joining our official WhatsApp channel:</p>
+    <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" class="watch" style="display:inline-flex;margin-top:6px;background:#25D366;color:#000">Join Official WhatsApp Channel 📢</a>
+  </div>
 </div>
 
 <!-- WATCH / DETAIL -->
@@ -394,6 +442,8 @@
           <span>🎤 <b id="wDubber" style="cursor:pointer">Interpreter</b></span>
           <span>•</span>
           <span id="wYear">2026</span>
+          <span>•</span>
+          <span id="wCountryBadge">Rwanda</span>
           <span>•</span>
           <span><b>HD</b></span>
           <span>•</span>
@@ -435,7 +485,7 @@
   <div style="padding:30px 20px;text-align:center">
     <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">— UNLIMITED ACCESS</small>
     <h1 style="font-size:34px;margin-top:6px">Upgrade to CamaFlix VIP ⭐</h1>
-    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>Camarade (0792669008)</b>.</p>
+    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>0792669008</b>.</p>
   </div>
   <div class="vip-grid">
     <div class="vip-card">
@@ -458,14 +508,14 @@
       <button onclick="openVipModal('Monthly Pass — 2,000 RWF')">Buy Monthly →</button>
     </div>
   </div>
-  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via WhatsApp <b>0792669008 (Camarade)</b>.</p>
+  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via WhatsApp <b>0792669008</b>.</p>
 </div>
 
-<!-- INVISIBLE OWNER-ONLY ADMIN PORTAL -->
+<!-- INVISIBLE OWNER ADMIN PORTAL -->
 <div id="ownerPortal" class="page">
   <div id="adminLockBox" class="admin-lock">
     <div style="font-size:34px;margin-bottom:8px">🔐</div>
-    <h2>Owner Access (Camarade)</h2>
+    <h2>Owner Access</h2>
     <p style="color:#999;font-size:13px;margin-top:6px">Enter your private PIN to continue.</p>
     <input type="password" id="adminPinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()">
     <button class="watch" style="width:100%;justify-content:center" onclick="unlockAdmin()">Unlock</button>
@@ -475,8 +525,8 @@
   <div id="adminDashboard" class="admin-wrap" style="display:none">
     <div class="admin-header">
       <div>
-        <small style="color:#ff2d2d;font-weight:800;letter-spacing:1.5px">PRIVATE CONTROL PANEL • CAMARADE (0792669008)</small>
-        <h1 style="font-size:26px;margin-top:2px">CamaFlix Cloud Owner Portal</h1>
+        <small style="color:#ff2d2d;font-weight:800;letter-spacing:1.5px">PRIVATE CONTROL PANEL</small>
+        <h1 style="font-size:26px;margin-top:2px">CamaFlix Owner Portal</h1>
       </div>
       <div style="display:flex;gap:10px">
         <button class="ghost" onclick="show('home')">← View Site</button>
@@ -487,10 +537,12 @@
     <div class="admin-tabs">
       <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Publish to Cloud</button>
       <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Cloud Catalog (<span id="tabMovieCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">⭐ VIP Tracker (<span id="vipCountBadge">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
     </div>
 
-    <!-- TAB 1: PUBLISH TO CLOUD -->
+    <!-- TAB 1: PUBLISH TO CLOUD WITH WHATSAPP AUTO-SHARE -->
     <div id="tabUpload" class="admin-panel active">
       <form class="quick-form" onsubmit="adminQuickPublish(event)">
         <div>
@@ -504,12 +556,25 @@
             <option value="series" selected>Series (Multiple Episodes)</option>
           </select>
         </div>
+        <div>
+          <label>3. Release Year</label>
+          <input type="number" id="qYear" value="2026" required>
+        </div>
+        <div>
+          <label>4. Country</label>
+          <select id="qCountry">
+            <option value="Rwanda">Rwanda</option>
+            <option value="South Korea">South Korea</option>
+            <option value="USA">USA</option>
+            <option value="India">India</option>
+          </select>
+        </div>
         <div id="movieLinkField" style="display:none">
-          <label>3. Server 1 Stream Link (Google Drive)</label>
+          <label>5. Server 1 Stream Link (Google Drive)</label>
           <input id="qDrive" placeholder="https://...">
         </div>
         <div>
-          <label id="telegramLabel">3B. Server 2 Telegram Link (Optional)</label>
+          <label id="telegramLabel">5B. Server 2 Telegram Link (Optional)</label>
           <input id="qTelegram" placeholder="https://web.telegram.org/k/stream/...">
         </div>
         
@@ -523,13 +588,21 @@
         </div>
 
         <div>
-          <label>4. Poster Image Link</label>
+          <label>6. Poster Image Link</label>
           <input id="qPoster" placeholder="https://..." required>
         </div>
         <div>
-          <label>5. Description</label>
+          <label>7. Description</label>
           <textarea id="qDesc" rows="3" placeholder="Enter movie or series storyline..." required></textarea>
         </div>
+        
+        <div style="background:#142218;border:1px solid #25D366;padding:14px;border-radius:10px">
+          <label style="color:#25D366;display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="shareToWhatsApp" checked style="width:18px;height:18px">
+            📢 Automatically share poster, description & watch link to WhatsApp Channel on publish
+          </label>
+        </div>
+
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <button type="submit" class="watch">Publish Live to Cloud ☁️</button>
           <span id="uploadSuccessMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Published live to Supabase!</span>
@@ -546,10 +619,104 @@
       <div class="admin-list" id="adminMoviesList"></div>
     </div>
 
-    <!-- TAB 3: ACTIVITY LOG -->
+    <!-- TAB 3: VIP TRACKER -->
+    <div id="tabVip" class="admin-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b>Active VIP Subscribers Tracker</b>
+        <button class="watch" style="padding:8px 16px;font-size:13px" onclick="openAddVipModal()">+ Add VIP Subscriber</button>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Subscriber Name / Phone</th>
+              <th>Pass Type</th>
+              <th>Amount Paid</th>
+              <th>Expiry Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="vipTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: PERMISSIONS & GRANTS -->
+    <div id="tabGrants" class="admin-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b>Database Access Grants & Roles</b>
+        <button class="watch" style="padding:8px 16px;font-size:13px" onclick="openGrantModal()">+ Grant Access</button>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Grantee / User</th>
+              <th>Role / Permission</th>
+              <th>Assigned Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="grantTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: ACTIVITY LOG -->
     <div id="tabActivity" class="admin-panel">
       <div class="admin-list" id="adminLogsList"></div>
     </div>
+  </div>
+</div>
+
+<!-- ADD VIP MODAL -->
+<div class="modal-bg" id="addVipModal" onclick="if(event.target===this)closeAddVipModal()">
+  <div class="modal" style="text-align:left">
+    <h3>Add VIP Subscriber</h3>
+    <form onsubmit="saveVipSubscriber(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <label style="font-size:12px;color:#aaa">Subscriber Name / Phone Number</label>
+      <input id="newVipName" placeholder="e.g. 0781234567 or Jean Paul" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+      
+      <label style="font-size:12px;color:#aaa">Pass Type</label>
+      <select id="newVipPass" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+        <option value="Daily Pass (500 RWF)">Daily Pass (500 RWF)</option>
+        <option value="Weekly Pass (1,500 RWF)" selected>Weekly Pass (1,500 RWF)</option>
+        <option value="Monthly Pass (2,000 RWF)">Monthly Pass (2,000 RWF)</option>
+      </select>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
+        <button type="button" class="ghost" onclick="closeAddVipModal()">Cancel</button>
+        <button type="submit" class="watch" style="padding:8px 16px">Save VIP</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADD GRANT MODAL -->
+<div class="modal-bg" id="addGrantModal" onclick="if(event.target===this)closeGrantModal()">
+  <div class="modal" style="text-align:left">
+    <h3>Grant Permissions</h3>
+    <form onsubmit="saveGrant(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <label style="font-size:12px;color:#aaa">User Identifier (Email or Phone)</label>
+      <input id="grantUser" placeholder="e.g. editor@camaflix.com" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+      
+      <label style="font-size:12px;color:#aaa">Access Role</label>
+      <select id="grantRole" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+        <option value="Full Admin Publisher">Full Admin Publisher</option>
+        <option value="Content Editor">Content Editor</option>
+        <option value="VIP Validator">VIP Validator</option>
+      </select>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
+        <button type="button" class="ghost" onclick="closeGrantModal()">Cancel</button>
+        <button type="submit" class="watch" style="padding:8px 16px">Grant Access</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -557,8 +724,8 @@
 <div class="modal-bg" id="vipModal" onclick="if(event.target===this)closeVipModal()">
   <div class="modal">
     <h3 id="modalPlanTitle">Weekly Pass — 1,500 RWF</h3>
-    <p>Send payment via <b>MTN MoMo</b> to <b>Camarade (0792669008)</b>, then confirm on WhatsApp for instant VIP activation:</p>
-    <div class="momo-code">MoMo: 0792669008 (Camarade)</div>
+    <p>Send payment via <b>MTN MoMo</b> to <b>0792669008</b>, then confirm on WhatsApp for instant VIP activation:</p>
+    <div class="momo-code">MoMo: 0792669008</div>
     <div style="display:flex;gap:10px;justify-content:center">
       <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn">Confirm on WhatsApp</button>
       <button class="ghost" onclick="closeVipModal()">Close</button>
@@ -566,31 +733,77 @@
   </div>
 </div>
 
-<a class="whatsapp" href="https://wa.me/250792669008" target="_blank" title="Chat on WhatsApp">💬</a>
-<footer>CamaFlix © 2026 • Owner: Camarade (0792669008) • Powered by Supabase Cloud ☁️ • Made in Rwanda 🇷🇼</footer>
+<a class="whatsapp" href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" title="Join WhatsApp Channel">📢</a>
+
+<footer>
+  <span>© 2026 CamaFlix. All rights reserved.</span>
+  <a onclick="show('about')">About Us</a>
+  <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank">WhatsApp Channel 📢</a>
+</footer>
 
 <script>
 // --- SUPABASE CONFIGURATION ---
-const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co"; // Your Project URL
-const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD"; // Your Anon/Publishable Key
+const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const ADMIN_PIN = "cama2026";
 let MOVIES = [];
-let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v12")) || [];
-let ADMIN_LOGS = [{text: "System initialized with Supabase Cloud. Owner: Camarade (0792669008).", date: new Date().toLocaleString()}];
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v14")) || [];
+let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v1")) || [
+  {id: 1, name: "Jean Bosco (0781234567)", pass: "Weekly Pass (1,500 RWF)", amount: "1,500 RWF", expires: "2026-11-21"},
+  {id: 2, name: "Aline Uwase (0798765432)", pass: "Monthly Pass (2,000 RWF)", amount: "2,000 RWF", expires: "2026-12-14"}
+];
+let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v1")) || [
+  {id: 1, user: "Camarade (Owner)", role: "Full Admin Publisher", date: "2026-02-01", status: "Active"}
+];
+let ADMIN_LOGS = [{text: "System initialized with Supabase Cloud & VIP/Grant trackers.", date: new Date().toLocaleString()}];
 
-// Load movies live from Supabase cloud database
+const DEFAULT_MOVIES = [
+  {
+    title: "Let's Fight Ghost",
+    type: "series",
+    year: 2021,
+    genre: "Fantasy",
+    genres: ["Fantasy", "Horror", "Comedy", "Kinyarwanda"],
+    country: "South Korea",
+    dubber: "Rocky Kimomo",
+    rating: 9.3,
+    views: 45000,
+    desc: "Bong Pal can see ghosts. He makes money by fighting them and sending them away. One day he meets Hyun Ji — a beautiful ghost girl who died at 19 and lost all her memories.",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wopA6Vy6cxsgj3Pvnxh6jZ7NZXS.jpg",
+    telegramUrl: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D",
+    episodes: [{num: 1, title: "Episode 1", url: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D"}],
+    watchUrl: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D",
+    downloadUrl: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D"
+  },
+  {
+    title: "Back on Society",
+    type: "movie",
+    year: 2025,
+    genre: "Action",
+    genres: ["Action", "Crime", "Drama"],
+    country: "Rwanda",
+    dubber: "Junior Giti",
+    rating: 8.5,
+    views: 14200,
+    watchUrl: "https://drive.google.com/file/d/1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As/preview",
+    downloadUrl: "https://drive.google.com/uc?export=download&id=1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wNWiCtt6ELBz9y1W0xTwCEavBrX.jpg",
+    desc: "Back on Society — Full movie interpreted by Junior Giti in Kinyarwanda."
+  }
+];
+
 async function loadMoviesFromCloud() {
   const { data, error } = await _supabase.from('movies').select('*').order('id', { ascending: false });
-  if (error) {
-    console.error("Error loading movies from Supabase:", error);
-  } else if (data) {
+  if (error || !data || data.length === 0) {
+    MOVIES = DEFAULT_MOVIES;
+  } else {
     MOVIES = data;
-    renderAllCatalogs();
-    initHeroSlideshow();
-    refreshAdminUI();
   }
+  renderAllCatalogs();
+  initHeroSlideshow();
+  refreshAdminUI();
 }
 
 let logoTapCount = 0;
@@ -600,32 +813,22 @@ function handleLogoTap() {
   clearTimeout(logoTapTimer);
   if (logoTapCount >= 5) {
     logoTapCount = 0;
-    logActivity("Owner (Camarade) unlocked admin portal via logo tap.");
+    logActivity("Unlocked admin portal via logo tap.");
     show("ownerPortal");
     return;
   }
-  logoTapTimer = setTimeout(() => {
-    logoTapCount = 0;
-    show("home");
-  }, 450);
+  logoTapTimer = setTimeout(() => { logoTapCount = 0; show("home"); }, 450);
 }
 
 function fallbackPoster(title) {
   const safe = (title || "Movie").replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
-    <rect width="400" height="600" fill="#181818"/>
-    <text x="200" y="290" fill="#fff" font-family="Arial,sans-serif" font-size="26" font-weight="900" text-anchor="middle">${safe}</text>
-    <text x="200" y="330" fill="#ff2d2d" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle">CAMAFLIX CLOUD</text>
-  </svg>`;
-  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#181818"/><text x="200" y="290" fill="#fff" font-family="Arial" font-size="26" font-weight="900" text-anchor="middle">${safe}</text><text x="200" y="330" fill="#ff2d2d" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">CAMAFLIX</text></svg>`);
 }
 
 function parseTelegramEmbed(rawUrl) {
   if (!rawUrl) return "";
   const clean = rawUrl.trim().split("?")[0];
-  if (clean.includes("t.me/") || clean.includes("telegram.org")) {
-    return `${clean}?embed=1&userpic=false&dark=1`;
-  }
+  if (clean.includes("t.me/") || clean.includes("telegram.org")) return `${clean}?embed=1&userpic=false&dark=1`;
   return clean;
 }
 
@@ -635,11 +838,11 @@ function logActivity(text) {
 }
 
 const DUBBERS = [
-  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter — featuring Let's Fight Ghost & Ready Or Not.", img: "https://lh3.googleusercontent.com/d/1FaE8qdxkbUSJi7-1v6PQi3JT8diYbE5N=s800"},
-  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter — featuring Back on Society.", img: "https://lh3.googleusercontent.com/d/1VeWnvHWG8fjwPeRv91hrRRKVCIYmfQkU=s800"},
-  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012 — featuring Jigsaw.", img: "https://lh3.googleusercontent.com/d/1dekvBZdEcAkJqJ6wKZ4J2KXBtw3kYnjk=s800"},
-  {name: "Gaheza", rank: 4, bio: "Renowned voice interpreter — featuring Jurassic World Rebirth.", img: "https://lh3.googleusercontent.com/d/1-wQQmWdqUqxyqiBEIfeRvh3SG4xl1e28=s800"},
-  {name: "Savimbi", rank: 5, bio: "Iconic comedy and drama interpreter — featuring PK.", img: "https://lh3.googleusercontent.com/d/1AoBXF7MOGM7FjAx8N-AInzFGfDNJsIxL=s800"}
+  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter.", img: "https://lh3.googleusercontent.com/d/1FaE8qdxkbUSJi7-1v6PQi3JT8diYbE5N=s800"},
+  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter.", img: "https://lh3.googleusercontent.com/d/1VeWnvHWG8fjwPeRv91hrRRKVCIYmfQkU=s800"},
+  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012.", img: "https://lh3.googleusercontent.com/d/1dekvBZdEcAkJqJ6wKZ4J2KXBtw3kYnjk=s800"},
+  {name: "Gaheza", rank: 4, bio: "Renowned voice interpreter.", img: "https://lh3.googleusercontent.com/d/1-wQQmWdqUqxyqiBEIfeRvh3SG4xl1e28=s800"},
+  {name: "Savimbi", rank: 5, bio: "Iconic comedy and drama interpreter.", img: "https://lh3.googleusercontent.com/d/1AoBXF7MOGM7FjAx8N-AInzFGfDNJsIxL=s800"}
 ];
 
 function card(m) {
@@ -650,7 +853,7 @@ function card(m) {
     <span class="rating-badge">★ ${m.rating || 8.9}</span>
     <img src="${m.img}" alt="${m.title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <h3>${m.title}</h3>
-    <p>${m.year} • ${m.genre}</p>
+    <p>${m.year} • ${m.country || 'Rwanda'} • ${m.genre}</p>
     <small>🔥 Interpreted by ${m.dubber}</small>
   </div>`;
 }
@@ -658,8 +861,16 @@ function card(m) {
 let currentMovieSort = "recent";
 function renderMovies() {
   const g = document.getElementById("mGenre").value;
+  const y = document.getElementById("mYear").value;
+  const c = document.getElementById("mCountry").value;
   const d = document.getElementById("mDubber").value;
-  let list = MOVIES.filter(m => (!g || m.genre === g || (m.genres && m.genres.includes(g))) && (!d || m.dubber === d));
+  
+  let list = MOVIES.filter(m => 
+    (!g || m.genre === g || (m.genres && m.genres.includes(g))) && 
+    (!y || String(m.year) === y) && 
+    (!c || m.country === c) && 
+    (!d || m.dubber === d)
+  );
   
   if (currentMovieSort === "series") list = list.filter(m => m.type === "series");
   if (currentMovieSort === "popular") list.sort((a, b) => (b.views || 0) - (a.views || 0));
@@ -667,7 +878,7 @@ function renderMovies() {
   
   document.getElementById("moviesGrid").innerHTML = list.length
     ? list.map(card).join("")
-    : `<div class="empty-state">No movies found in cloud database. Use the Owner Portal to publish movies!</div>`;
+    : `<div class="empty-state">No movies found matching those filters.</div>`;
 }
 
 function sortMovies(type, btn) {
@@ -702,9 +913,7 @@ function show(id) {
     const iframe = document.getElementById("drivePlayer");
     if (iframe) iframe.src = "";
   }
-  if (id === "ownerPortal") {
-    refreshAdminUI();
-  }
+  if (id === "ownerPortal") refreshAdminUI();
   window.scrollTo({top: 0, behavior: "smooth"});
 }
 
@@ -713,7 +922,6 @@ let heroTimer = null;
 function initHeroSlideshow() {
   if (!MOVIES.length) return;
   const heroMovies = MOVIES.slice(0, 5);
-
   function updateHero() {
     const m = heroMovies[heroIndex];
     document.getElementById("heroBg").src = m.img;
@@ -723,10 +931,8 @@ function initHeroSlideshow() {
     document.getElementById("heroTag").innerText = m.type === "series" ? "— FEATURED SERIES • KINYARWANDA" : "— FEATURED PREMIERE • KINYARWANDA";
     document.getElementById("heroWatchBtn").onclick = () => openMovie(m.title, true);
     document.getElementById("heroDownloadBtn").href = m.downloadUrl || "#";
-    
     heroIndex = (heroIndex + 1) % heroMovies.length;
   }
-  
   updateHero();
   if (heroTimer) clearInterval(heroTimer);
   heroTimer = setInterval(updateHero, 5000);
@@ -749,6 +955,7 @@ function openMovie(title, autoPlay = false) {
   
   document.getElementById("wRating").innerText = "⭐ " + (m.rating || 8.9);
   document.getElementById("wYear").innerText = m.year;
+  document.getElementById("wCountryBadge").innerText = m.country || "Rwanda";
   document.getElementById("wDesc").innerText = m.desc;
   document.getElementById("wDownloadBtn").href = m.downloadUrl || "#";
   
@@ -776,20 +983,16 @@ function playEpisode(index, el) {
   if (!currentMovie.episodes || !currentMovie.episodes[index]) return;
   currentEpIndex = index;
   const ep = currentMovie.episodes[index];
-  
   document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
   if (el) el.classList.add("active");
-  
   const iframe = document.getElementById("drivePlayer");
-  const targetUrl = activeServer === 2 && currentMovie.telegramUrl ? parseTelegramEmbed(currentMovie.telegramUrl) : ep.url;
-  iframe.src = targetUrl;
+  iframe.src = (activeServer === 2 && currentMovie.telegramUrl) ? parseTelegramEmbed(currentMovie.telegramUrl) : ep.url;
 }
 
 function switchServer(serverNum) {
   activeServer = serverNum;
   document.getElementById("serverBtn1").classList.toggle("active", serverNum === 1);
   document.getElementById("serverBtn2").classList.toggle("active", serverNum === 2);
-  
   const iframe = document.getElementById("drivePlayer");
   if (serverNum === 2) {
     if (!currentMovie.telegramUrl) {
@@ -814,12 +1017,10 @@ function openDubber(name) {
   document.getElementById("dpBio").innerText = d.bio;
   document.getElementById("dpImg").src = d.img;
   document.getElementById("dpTitle").innerText = `Titles by ${d.name}`;
-  
   const works = MOVIES.filter(m => m.dubber === d.name);
   document.getElementById("dpCount").innerText = works.length;
   document.getElementById("dpGrid").innerHTML = works.map(card).join("");
   document.getElementById("dpLatestBtn").onclick = () => openMovie((works[0] || MOVIES[0]).title, true);
-  
   show("dubberProfile");
 }
 
@@ -831,65 +1032,47 @@ function toggleFollow(btn) {
 function shareMovie() {
   const title = document.getElementById("wTitle").innerText;
   const text = `Watch ${title} interpreted in Kinyarwanda on CamaFlix 🔥 ${window.location.href}`;
-  if (navigator.share) {
-    navigator.share({title: "CamaFlix", text}).catch(() => {});
-  } else if (navigator.clipboard) {
+  if (navigator.share) navigator.share({title: "CamaFlix", text}).catch(() => {});
+  else if (navigator.clipboard) {
     navigator.clipboard.writeText(text);
     alert("Link copied to clipboard!");
   }
 }
 
 function reportIssue() {
-  window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi Camarade, I want to report an issue with: " + (currentMovie ? currentMovie.title : "")), "_blank");
+  window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
 }
 
 function openVipModal(plan) {
   document.getElementById("modalPlanTitle").innerText = plan;
   document.getElementById("modalWaBtn").onclick = () => {
-    window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi Camarade, I paid for VIP: " + plan + ". Here is my MoMo payment confirmation:"), "_blank");
+    window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation:"), "_blank");
   };
   document.getElementById("vipModal").classList.add("open");
 }
 
-function closeVipModal() {
-  document.getElementById("vipModal").classList.remove("open");
-}
+function closeVipModal() { document.getElementById("vipModal").classList.remove("open"); }
 
 function globalFilter() {
   const q = document.getElementById("globalSearch").value.trim().toLowerCase();
-  if (!q) {
-    renderMovies();
-    return;
-  }
+  if (!q) { renderMovies(); return; }
   show("movies");
-  const matches = MOVIES.filter(m =>
-    m.title.toLowerCase().includes(q) ||
-    m.dubber.toLowerCase().includes(q) ||
-    m.genre.toLowerCase().includes(q)
-  );
-  document.getElementById("moviesGrid").innerHTML = matches.length
-    ? matches.map(card).join("")
-    : `<div class="empty-state">No content found for "<b>${q}</b>".</div>`;
+  const matches = MOVIES.filter(m => m.title.toLowerCase().includes(q) || m.dubber.toLowerCase().includes(q) || m.genre.toLowerCase().includes(q));
+  document.getElementById("moviesGrid").innerHTML = matches.length ? matches.map(card).join("") : `<div class="empty-state">No content found for "<b>${q}</b>".</div>`;
 }
 
 function escapeHtml(str) {
   return (str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v14")) || [];
 function submitComment(e) {
   e.preventDefault();
   const name = document.getElementById("cName").value.trim();
   const text = document.getElementById("cText").value.trim();
   if (!name || !text || !currentMovie) return;
-  
-  COMMENTS.unshift({
-    id: Date.now(),
-    movie: currentMovie.title,
-    name,
-    text,
-    date: new Date().toLocaleString()
-  });
-  localStorage.setItem("camaflix_comments_v12", JSON.stringify(COMMENTS));
+  COMMENTS.unshift({ id: Date.now(), movie: currentMovie.title, name, text, date: new Date().toLocaleString() });
+  localStorage.setItem("camaflix_comments_v14", JSON.stringify(COMMENTS));
   document.getElementById("cText").value = "";
   renderMovieComments();
 }
@@ -898,16 +1081,14 @@ function renderMovieComments() {
   if (!currentMovie) return;
   const list = COMMENTS.filter(c => c.movie === currentMovie.title);
   document.getElementById("movieCommentCount").innerText = list.length;
-  document.getElementById("movieCommentsList").innerHTML = list.length
-    ? list.map(c => `
-      <div class="comment-item">
-        <div class="comment-head"><b>${escapeHtml(c.name)}</b><span>${c.date}</span></div>
-        <div class="comment-text">${escapeHtml(c.text)}</div>
-      </div>`).join("")
-    : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`;
+  document.getElementById("movieCommentsList").innerHTML = list.length ? list.map(c => `
+    <div class="comment-item">
+      <div class="comment-head"><b>${escapeHtml(c.name)}</b><span>${c.date}</span></div>
+      <div class="comment-text">${escapeHtml(c.text)}</div>
+    </div>`).join("") : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`;
 }
 
-// ADMIN PORTAL & SUPABASE CLOUD SYNC
+// ADMIN PORTAL & CLOUD SYNC
 let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true";
 
 function unlockAdmin() {
@@ -917,7 +1098,7 @@ function unlockAdmin() {
     sessionStorage.setItem("camaflix_admin_auth", "true");
     document.getElementById("adminPinError").style.display = "none";
     document.getElementById("adminPinInput").value = "";
-    logActivity("Camarade successfully unlocked the Admin Portal.");
+    logActivity("Admin portal unlocked.");
     refreshAdminUI();
   } else {
     document.getElementById("adminPinError").style.display = "block";
@@ -927,7 +1108,7 @@ function unlockAdmin() {
 function lockAdmin() {
   isAdminUnlocked = false;
   sessionStorage.removeItem("camaflix_admin_auth");
-  logActivity("Camarade locked the Admin Portal.");
+  logActivity("Admin portal locked.");
   refreshAdminUI();
   show("home");
 }
@@ -941,30 +1122,17 @@ function switchAdminTab(tabId, btn) {
 
 function toggleEpisodeInputs() {
   const type = document.getElementById("qType").value;
-  const seriesSec = document.getElementById("seriesEpisodesSection");
-  const movieField = document.getElementById("movieLinkField");
-  
-  if (type === "series") {
-    seriesSec.style.display = "block";
-    movieField.style.display = "none";
-    generateEpisodeInputs();
-  } else {
-    seriesSec.style.display = "none";
-    movieField.style.display = "block";
-  }
+  document.getElementById("seriesEpisodesSection").style.display = type === "series" ? "block" : "none";
+  document.getElementById("movieLinkField").style.display = type === "series" ? "none" : "block";
+  if (type === "series") generateEpisodeInputs();
 }
 
 function generateEpisodeInputs() {
   const count = parseInt(document.getElementById("qEpCount").value) || 1;
   const container = document.getElementById("dynamicEpisodeInputs");
   container.innerHTML = "";
-  
   for (let i = 1; i <= count; i++) {
-    container.innerHTML += `
-      <div style="display:flex;gap:8px;align-items:center">
-        <span style="font-size:12px;color:#ffcc00;min-width:70px">Ep ${i}:</span>
-        <input id="qEpLink_${i}" placeholder="Paste stream link for Episode ${i}..." style="flex:1;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px">
-      </div>`;
+    container.innerHTML += `<div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:#ffcc00;min-width:70px">Ep ${i}:</span><input id="qEpLink_${i}" placeholder="Paste stream link for Episode ${i}..." style="flex:1;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px"></div>`;
   }
 }
 
@@ -972,12 +1140,7 @@ function parseLinks(rawInput) {
   const input = rawInput.trim();
   const match = input.match(/\/d\/([a-zA-Z0-9_-]+)/) || input.match(/[?&]id=([a-zA-Z0-9_-]+)/);
   const fileId = match ? match[1] : (!input.includes("/") ? input : null);
-  if (fileId) {
-    return {
-      watchUrl: `https://drive.google.com/file/d/${fileId}/preview`,
-      downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}`
-    };
-  }
+  if (fileId) return { watchUrl: `https://drive.google.com/file/d/${fileId}/preview`, downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}` };
   return { watchUrl: input, downloadUrl: input };
 }
 
@@ -985,7 +1148,6 @@ function autoDetectMetadata(rawTitle, desc) {
   let title = rawTitle.trim();
   let dubber = "CamaFlix";
   const text = (title + " " + desc).toLowerCase();
-
   if (title.includes(" - ")) {
     const parts = title.split(" - ");
     title = parts[0].trim();
@@ -1012,15 +1174,17 @@ function autoDetectMetadata(rawTitle, desc) {
   return { title, dubber, genre };
 }
 
-// Publish directly to Supabase Cloud Database!
 async function adminQuickPublish(e) {
   e.preventDefault();
   const rawTitle = document.getElementById("qTitle").value.trim();
   const type = document.getElementById("qType").value;
+  const year = parseInt(document.getElementById("qYear").value) || 2026;
+  const country = document.getElementById("qCountry").value;
   const driveRaw = document.getElementById("qDrive").value.trim();
   const telegramRaw = document.getElementById("qTelegram").value.trim();
   const img = document.getElementById("qPoster").value.trim();
   const desc = document.getElementById("qDesc").value.trim();
+  const shareWa = document.getElementById("shareToWhatsApp").checked;
   
   const meta = autoDetectMetadata(rawTitle, desc);
   const telegramUrl = parseTelegramEmbed(telegramRaw);
@@ -1049,7 +1213,8 @@ async function adminQuickPublish(e) {
   const newMovie = {
     title: meta.title,
     type,
-    year: new Date().getFullYear(),
+    year,
+    country,
     genre: meta.genre,
     genres: [meta.genre, "Kinyarwanda"],
     dubber: meta.dubber,
@@ -1063,11 +1228,11 @@ async function adminQuickPublish(e) {
     desc
   };
 
-  const { data, error } = await _supabase.from('movies').insert([newMovie]);
+  const { error } = await _supabase.from('movies').insert([newMovie]);
   if (error) {
     alert("Error publishing to cloud: " + error.message);
   } else {
-    logActivity(`Published new ${type} to cloud: "${meta.title}" interpreted by ${meta.dubber}.`);
+    logActivity(`Published new ${type}: "${meta.title}".`);
     await loadMoviesFromCloud();
     e.target.reset();
     toggleEpisodeInputs();
@@ -1075,18 +1240,72 @@ async function adminQuickPublish(e) {
     const msg = document.getElementById("uploadSuccessMsg");
     msg.style.display = "inline";
     setTimeout(() => { msg.style.display = "none"; }, 4500);
+
+    if (shareWa) {
+      const waText = `🎬 *NEW RELEASE ON CAMAFLIX*\n\n*${meta.title} (${year})*\n🎙️ Interpreted by ${meta.dubber}\n🌍 Country: ${country}\n\n📝 ${desc}\n\n▶️ Watch now on CamaFlix!`;
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`, '_blank');
+    }
   }
 }
 
 async function adminDeleteMovie(movieId) {
-  if (!confirm(`Are you sure you want to delete this movie from the cloud?`)) return;
+  if (!confirm(`Delete this movie from cloud?`)) return;
   const { error } = await _supabase.from('movies').delete().eq('id', movieId);
-  if (error) {
-    alert("Error deleting movie: " + error.message);
-  } else {
-    logActivity(`Deleted movie ID ${movieId} from cloud.`);
-    await loadMoviesFromCloud();
-  }
+  if (error) alert("Error: " + error.message);
+  else { logActivity(`Deleted movie ID ${movieId}.`); await loadMoviesFromCloud(); }
+}
+
+// VIP Tracker Functions
+function openAddVipModal() { document.getElementById("addVipModal").classList.add("open"); }
+function closeAddVipModal() { document.getElementById("addVipModal").classList.remove("open"); }
+
+function saveVipSubscriber(e) {
+  e.preventDefault();
+  const name = document.getElementById("newVipName").value.trim();
+  const pass = document.getElementById("newVipPass").value;
+  const amount = pass.includes("500") ? "500 RWF" : pass.includes("1,500") ? "1,500 RWF" : "2,000 RWF";
+  
+  const days = pass.includes("Daily") ? 1 : pass.includes("Weekly") ? 7 : 30;
+  const expDate = new Date();
+  expDate.setDate(expDate.getDate() + days);
+  
+  VIP_SUBSCRIBERS.push({ id: Date.now(), name, pass, amount, expires: expDate.toISOString().split("T")[0] });
+  localStorage.setItem("camaflix_vip_subs_v1", JSON.stringify(VIP_SUBSCRIBERS));
+  logActivity(`Added VIP subscriber: ${name} (${pass})`);
+  closeAddVipModal();
+  refreshAdminUI();
+  e.target.reset();
+}
+
+function deleteVip(id) {
+  VIP_SUBSCRIBERS = VIP_SUBSCRIBERS.filter(v => v.id !== id);
+  localStorage.setItem("camaflix_vip_subs_v1", JSON.stringify(VIP_SUBSCRIBERS));
+  logActivity(`Removed VIP subscriber ID ${id}`);
+  refreshAdminUI();
+}
+
+// Grants & Permissions Functions
+function openGrantModal() { document.getElementById("addGrantModal").classList.add("open"); }
+function closeGrantModal() { document.getElementById("addGrantModal").classList.remove("open"); }
+
+function saveGrant(e) {
+  e.preventDefault();
+  const user = document.getElementById("grantUser").value.trim();
+  const role = document.getElementById("grantRole").value;
+  
+  GRANTS.push({ id: Date.now(), user, role, date: new Date().toISOString().split("T")[0], status: "Active" });
+  localStorage.setItem("camaflix_grants_v1", JSON.stringify(GRANTS));
+  logActivity(`Granted role "${role}" to ${user}`);
+  closeGrantModal();
+  refreshAdminUI();
+  e.target.reset();
+}
+
+function revokeGrant(id) {
+  GRANTS = GRANTS.filter(g => g.id !== id);
+  localStorage.setItem("camaflix_grants_v1", JSON.stringify(GRANTS));
+  logActivity(`Revoked access grant ID ${id}`);
+  refreshAdminUI();
 }
 
 function refreshAdminUI() {
@@ -1095,54 +1314,46 @@ function refreshAdminUI() {
   if (!isAdminUnlocked) return;
   
   document.getElementById("tabMovieCount").innerText = MOVIES.length;
+  document.getElementById("vipCountBadge").innerText = VIP_SUBSCRIBERS.length;
 
-  document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `
-    <div class="admin-row" style="background:#111">
-      <div style="font-size:13px;color:#ccc">⚡ ${escapeHtml(l.text)}</div>
-      <div style="font-size:11px;color:#777">${l.date}</div>
-    </div>`).join("");
+  document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `<div class="admin-row" style="background:#111"><div style="font-size:13px;color:#ccc">⚡ ${escapeHtml(l.text)}</div><div style="font-size:11px;color:#777">${l.date}</div></div>`).join("");
   
-  document.getElementById("adminMoviesList").innerHTML = MOVIES.map((m) => `
-    <div class="admin-row">
-      <div class="admin-row-info">
-        <img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title || '').replace(/'/g,"\\م")}')">
-        <div>
-          <b>${escapeHtml(m.title)} (${m.year})</b>
-          <div style="font-size:12px;color:#999">${m.type === 'series' ? '📺 Series' : '🎬 Movie'} • ${escapeHtml(m.dubber)}</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title || '').replace(/'/g,"\\'")}')">Watch</button>
-        <button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button>
-      </div>
-    </div>`).join("");
+  document.getElementById("adminMoviesList").innerHTML = MOVIES.map(m => `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b><div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div></div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`).join("");
+
+  document.getElementById("vipTableBody").innerHTML = VIP_SUBSCRIBERS.map(v => `
+    <tr>
+      <td><b>${escapeHtml(v.name)}</b></td>
+      <td>${escapeHtml(v.pass)}</td>
+      <td style="color:#ffcc00;font-weight:700">${v.amount}</td>
+      <td>${v.expires}</td>
+      <td><button class="btn-del" onclick="deleteVip(${v.id})">Remove</button></td>
+    </tr>`).join("");
+
+  document.getElementById("grantTableBody").innerHTML = GRANTS.map(g => `
+    <tr>
+      <td><b>${escapeHtml(g.user)}</b></td>
+      <td style="color:#ffcc00">${escapeHtml(g.role)}</td>
+      <td>${g.date}</td>
+      <td><span style="background:#142218;color:#25D366;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700">${g.status}</span></td>
+      <td><button class="btn-del" onclick="revokeGrant(${g.id})">Revoke</button></td>
+    </tr>`).join("");
 }
 
 function renderAllCatalogs() {
   document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = MOVIES.length);
-  document.getElementById("homeGrid").innerHTML = MOVIES.length ? MOVIES.map(card).join("") : `<div class="empty-state">No movies found in cloud database yet. Open Owner Portal to add some!</div>`;
+  document.getElementById("homeGrid").innerHTML = MOVIES.length ? MOVIES.map(card).join("") : `<div class="empty-state">No movies found in cloud database yet.</div>`;
   renderMovies();
   document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => m.dubber === d.name).length;
-    return `<div class="dub-card" onclick="openDubber('${d.name}')">
-      <span class="rank">#${d.rank}</span>
-      <img src="${d.img}" alt="${d.name}" referrerpolicy="no-referrer">
-      <h3>${d.name} ✔</h3>
-      <p>${count} ${count === 1 ? 'title' : 'titles'}</p>
-      <small>${d.bio}</small>
-      <button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button>
-    </div>`;
+    return `<div class="dub-card" onclick="openDubber('${d.name}')"><span class="rank">#${d.rank}</span><img src="${d.img}" alt="${d.name}" referrerpolicy="no-referrer"><h3>${d.name} ✔</h3><p>${count} titles</p><small>${d.bio}</small><button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button></div>`;
   }).join("");
 }
 
-// Initial Load from Supabase Cloud Database
 loadMoviesFromCloud();
 toggleEpisodeInputs();
 generateEpisodeInputs();
 
-if (window.location.hash === "#owner-cama") {
-  show("ownerPortal");
-}
+if (window.location.hash === "#owner-cama") show("ownerPortal");
 </script>
 </body>
 </html>
