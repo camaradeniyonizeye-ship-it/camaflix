@@ -530,7 +530,7 @@
 
         <div>
           <label>4. Poster Image Link</label>
-          <input id="qPoster" value="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPU1qGs5vTHq2w3tzCXo9tNv6nA5OSINgZAZFh-TQhug&s=10" placeholder="https://..." required>
+          <input id="qPoster" value="https://www.themoviedb.org/t/p/w600_and_h900_face/wopA6Vy6cxsgj3Pvnxh6jZ7NZXS.jpg" placeholder="https://..." required>
         </div>
         <div>
           <label>5. Description</label>
@@ -597,7 +597,7 @@
       <div style="margin-top:24px;background:#141414;border:1px solid #2a2a2a;border-radius:14px;padding:18px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
-            <b style="font-size:14px">📋 Sync Code for Netlify</b>
+            <b style="font-size:14px">📋 Sync Code for Vercel/Netlify</b>
             <p style="color:#999;font-size:12px;margin-top:2px">Copy this block and replace <code>const DEFAULT_MOVIES = [...]</code> in your <code>index.html</code> when deploying updates.</p>
           </div>
           <button class="ghost" style="padding:8px 14px;font-size:12px" onclick="copyMoviesCode()">Copy Code</button>
@@ -664,7 +664,7 @@ function parseTelegramEmbed(rawUrl) {
   return clean;
 }
 
-// 7 TITLES (INCLUDING LET'S FIGHT GHOST SERIES WITH TELEGRAM SERVER 2 LINK)
+// 7 TITLES
 const DEFAULT_MOVIES = [
   {
     title: "Let's Fight Ghost",
@@ -676,7 +676,7 @@ const DEFAULT_MOVIES = [
     rating: 9.3,
     views: 45000,
     desc: "Bong Pal can see ghosts. He makes money by fighting them and sending them away. One day he meets Hyun Ji — a beautiful ghost girl who died at 19 and lost all her memories. She can't go to the other world until she remembers how she died. So she moves in with Bong Pal. Together they fight evil ghosts, help good ghosts find peace, and slowly fall in love. Funny, scary, and romantic",
-    img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPU1qGs5vTHq2w3tzCXo9tNv6nA5OSINgZAZFh-TQhug&s=10",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wopA6Vy6cxsgj3Pvnxh6jZ7NZXS.jpg",
     telegramUrl: "https://t.me/camaflixmovie/3",
     episodes: [
       {num: 1, title: "Episode 1", url: "https://drive.google.com/file/d/1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As/preview"},
@@ -771,16 +771,16 @@ const DEFAULT_MOVIES = [
   }
 ];
 
-let MOVIES = JSON.parse(localStorage.getItem("camaflix_movies_v7")) || [...DEFAULT_MOVIES];
-let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v7")) || [];
-let ADMIN_LOGS = JSON.parse(localStorage.getItem("camaflix_logs_v7")) || [{text: "System initialized. Owner: Camarade (0792669008).", date: new Date().toLocaleString()}];
-let VIP_USERS = JSON.parse(localStorage.getItem("camaflix_vip_v7")) || [];
+let MOVIES = JSON.parse(localStorage.getItem("camaflix_movies_v9")) || [...DEFAULT_MOVIES];
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v9")) || [];
+let ADMIN_LOGS = JSON.parse(localStorage.getItem("camaflix_logs_v9")) || [{text: "System initialized. Owner: Camarade (0792669008).", date: new Date().toLocaleString()}];
+let VIP_USERS = JSON.parse(localStorage.getItem("camaflix_vip_v9")) || [];
 
 function saveStorage() {
-  localStorage.setItem("camaflix_movies_v7", JSON.stringify(MOVIES));
-  localStorage.setItem("camaflix_comments_v7", JSON.stringify(COMMENTS));
-  localStorage.setItem("camaflix_logs_v7", JSON.stringify(ADMIN_LOGS));
-  localStorage.setItem("camaflix_vip_v7", JSON.stringify(VIP_USERS));
+  localStorage.setItem("camaflix_movies_v9", JSON.stringify(MOVIES));
+  localStorage.setItem("camaflix_comments_v9", JSON.stringify(COMMENTS));
+  localStorage.setItem("camaflix_logs_v9", JSON.stringify(ADMIN_LOGS));
+  localStorage.setItem("camaflix_vip_v9", JSON.stringify(VIP_USERS));
 }
 
 function logActivity(text) {
@@ -789,13 +789,13 @@ function logActivity(text) {
   saveStorage();
 }
 
-// INTERPRETERS WITH PROVIDED PHOTO LINKS
+// INTERPRETERS WITH GOOGLE DRIVE DIRECT IMAGE LINKS
 const DUBBERS = [
-  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter — featuring Let's Fight Ghost & Ready Or Not.", img: "https://igihe.com/imyidagaduro/article/njye-uretse-n-ibyuma-nta-nzoga-nziza-ibaho-rocky-kimomo"},
-  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter — featuring Back on Society.", img: "https://kglnews.com/junior-giti-mumagambo-akomeye-cyane-yasabye-aba-pasiteri-ko-irondo-rya-kwitandukanya-nibisambo/"},
-  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012 — featuring Jigsaw.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMr4U80m7g-Zh4eQ_6AJN04YCXY-8PJ74cdQyDI1s4pw&s=10"},
-  {name: "Gaheza", rank: 4, bio: "Renowned voice interpreter — featuring Jurassic World Rebirth.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAjAQcnj9J6XR9q78PxMaS7xKdEk39jqm39Pf36zrfoA&s=10"},
-  {name: "Savimbi", rank: 5, bio: "Iconic comedy and drama interpreter — featuring PK.", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPU1qGs5vTHq2w3tzCXo9tNv6nA5OSINgZAZFh-TQhug&s=10"}
+  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter — featuring Let's Fight Ghost & Ready Or Not.", img: "https://lh3.googleusercontent.com/d/1FaE8qdxkbUSJi7-1v6PQi3JT8diYbE5N=s800"},
+  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter — featuring Back on Society.", img: "https://lh3.googleusercontent.com/d/1VeWnvHWG8fjwPeRv91hrRRKVCIYmfQkU=s800"},
+  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012 — featuring Jigsaw.", img: "https://lh3.googleusercontent.com/d/1dekvBZdEcAkJqJ6wKZ4J2KXBtw3kYnjk=s800"},
+  {name: "Gaheza", rank: 4, bio: "Renowned voice interpreter — featuring Jurassic World Rebirth.", img: "https://lh3.googleusercontent.com/d/1-wQQmWdqUqxyqiBEIfeRvh3SG4xl1e28=s800"},
+  {name: "Savimbi", rank: 5, bio: "Iconic comedy and drama interpreter — featuring PK.", img: "https://lh3.googleusercontent.com/d/1AoBXF7MOGM7FjAx8N-AInzFGfDNJsIxL=s800"}
 ];
 
 function card(m) {
@@ -1339,7 +1339,7 @@ function copyMoviesCode() {
   const box = document.getElementById("exportCodeBox");
   box.select();
   navigator.clipboard.writeText(box.value);
-  alert("Copied! Paste over DEFAULT_MOVIES in your index.html to update Netlify.");
+  alert("Copied! Paste over DEFAULT_MOVIES in your index.html to update Vercel.");
 }
 
 function refreshAdminUI() {
