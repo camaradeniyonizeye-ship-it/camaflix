@@ -135,7 +135,7 @@
     .admin-table th, .admin-table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border-color); }
     .admin-table th { color: var(--text-muted); font-weight: 600; }
 
-    /* Mobile Bottom Navigation (All in Red when Active) */
+    /* Mobile Bottom Navigation (All Red when Active) */
     .mobile-bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 65px;
       background: rgba(15, 16, 21, 0.98); backdrop-filter: blur(10px);
@@ -493,7 +493,7 @@
       }
     ];
 
-    let movies = JSON.parse(localStorage.getItem('camaflix_movies_v12')) || defaultMovies;
+    let movies = JSON.parse(localStorage.getItem('camaflix_movies_v13')) || defaultMovies;
     let currentMovieId = null;
     let tapCount = 0;
 
@@ -660,7 +660,7 @@
       };
 
       movies.unshift(newM);
-      localStorage.setItem('camaflix_movies_v12', JSON.stringify(movies));
+      localStorage.setItem('camaflix_movies_v13', JSON.stringify(movies));
       alert('Filime yashyizweho neza!');
 
       if (shareWa) {
