@@ -63,8 +63,8 @@
   .hero-content{max-width:640px}
   .hero small{color:#ff2d2d;letter-spacing:2px;font-weight:800;font-size:12px}
   .hero h1{font-size:40px;margin:8px 0;line-height:1.1}
-  .hero p{color:#d0d0d0;line-height:1.6;font-size:14px}
-  .btn-row{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .hero p{color:#d0d0d0;line-height:1.5;font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .btn-row{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
   .watch{background:#ff2d2d;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
   .watch:hover{background:#e02222}
   .ghost{background:rgba(34,34,34,.9);color:#fff;border:1px solid #444;padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -413,7 +413,7 @@
 <!-- ABOUT US -->
 <div id="about" class="page">
   <div class="about-container">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— AERO TURI ED</small>
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— ABOUT US</small>
     <h1 style="margin-top:6px">CamaFlix Now</h1>
     <p>Ushaka ngo wumve filme n'amaserie y'ikinyarwanda n'abavunuzi ukunda, kuri telefoni, mudasobwa cyangwa TV.</p>
     
@@ -975,7 +975,9 @@ function initHeroSlideshow() {
     document.getElementById("heroBg").src = m.img;
     document.getElementById("heroPoster").src = m.img;
     document.getElementById("heroTitle").innerText = m.title;
-    document.getElementById("heroDesc").innerText = `Interpreted in Kinyarwanda by ${m.dubber} • ${m.desc}`;
+    // Clean up any multi-line formatting so the hero banner layout remains pristine
+    const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
+    document.getElementById("heroDesc").innerText = `Interpreted in Kinyarwanda by ${m.dubber} • ${cleanDesc}`;
     document.getElementById("heroTag").innerText = m.type === "series" ? "— 👑 FEATURED VIP SERIES • KINYARWANDA" : "— 👑 FEATURED VIP PREMIERE";
     document.getElementById("heroWatchBtn").onclick = () => openMovie(m.title, true);
     document.getElementById("heroDownloadBtn").href = m.downloadUrl || "#";
@@ -1230,7 +1232,8 @@ async function adminQuickPublish(e) {
   const driveRaw = document.getElementById("qDrive").value.trim();
   const telegramRaw = document.getElementById("qTelegram").value.trim();
   const img = document.getElementById("qPoster").value.trim();
-  const desc = document.getElementById("qDesc").value.trim();
+  // Sanitize line breaks out of description to keep hero banner cards cleanly aligned
+  const desc = document.getElementById("qDesc").value.trim().replace(/\r?\n/g, " ");
   const shareWa = document.getElementById("shareToWhatsApp").checked;
   
   const meta = autoDetectMetadata(rawTitle, desc);
