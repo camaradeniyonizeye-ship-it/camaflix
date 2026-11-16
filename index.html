@@ -1,1479 +1,1500 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="rw">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>CamaFlix - Watch Movies & Series Interpreted in Kinyarwanda</title>
-<meta name="description" content="CamaFlix - Watch movies and series interpreted in Kinyarwanda. Stream and download in HD.">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CamaFlix — Watch & Download Movies & Series in Kinyarwanda (Agasobanuye)</title>
+  <meta name="description" content="CamaFlix is Rwanda's #1 entertainment platform. Watch and download the best movies & series in Kinyarwanda (Agasobanuye), interpreted by Rocky Kimomo, Junior Giti, Sankara Da Premier, Savimbi, Gaheza Simba and more." />
+  <meta name="keywords" content="Agasobanuye, CamaFlix, Filime zisobanuye, Rocky Kimomo, Junior Giti, Sankara Da Premier, Savimbi, Gaheza Simba, Rwanda movies" />
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --bg-card: #14141c;
+      --bg-elevated: #1c1c26;
+      --red: #e50914;
+      --red-dark: #b20710;
+      --gold: #f5c518;
+      --green: #25d366;
+      --text: #ffffff;
+      --muted: #a1a1aa;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 12px;
+    }
 
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#0a0a0a">
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-<!-- Supabase SDK with fallback handling -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 76px;
+      overflow-x: hidden;
+    }
 
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-  body{background:#0a0a0a;color:#fff;overflow-x:hidden;padding-bottom:70px}
-  
-  /* Header & Navigation */
-  header{background:rgba(10,10,10,.95);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;padding:12px 24px;position:sticky;top:0;z-index:50;border-bottom:1px solid #1f1f1f;gap:12px}
-  .logo{font-size:23px;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:-0.5px;flex-shrink:0;user-select:none}
-  .logo img{width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,255,255,0.2)}
-  .logo b{color:#ff2d2d}.logo span{color:#fff}
-  
-  nav{display:flex;gap:20px;align-items:center}
-  nav a{color:#bbb;text-decoration:none;font-size:14px;font-weight:600;cursor:pointer;padding:6px 2px;transition:.2s;border-bottom:2px solid transparent}
-  nav a:hover{color:#fff}
-  nav a.active{color:#fff;border-bottom:2px solid #ff2d2d}
-  
-  .more{position:relative;display:inline-flex;align-items:center}
-  .dropdown{display:none;position:absolute;top:100%;left:0;padding-top:8px;width:210px;z-index:60}
-  .dropdown-inner{background:#181818;border:1px solid #2e2e2e;border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.8)}
-  .more:hover .dropdown{display:block}
-  .dropdown a{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#ddd;border-radius:8px;border:none;font-size:13px}
-  .dropdown a:hover{background:#2a2a2a;color:#fff}
-  
-  .top-right{display:flex;gap:10px;align-items:center}
-  .search input{background:#181818;border:1px solid #2e2e2e;color:#fff;padding:8px 14px;border-radius:20px;width:220px;outline:none;font-size:13px;transition:.2s}
-  .search input:focus{border-color:#ff2d2d;width:250px}
-  .vip{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#000;border:none;padding:8px 16px;border-radius:20px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;transition:.2s}
-  .vip:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(255,204,0,.3)}
+    /* WhatsApp Icon Standard Styling */
+    .wa-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      vertical-align: middle;
+      display: inline-block;
+      flex-shrink: 0;
+    }
 
-  /* Inline WhatsApp Icon */
-  .wa-icon{width:18px;height:18px;object-fit:contain;vertical-align:middle;display:inline-block;flex-shrink:0}
-  
-  /* MOBILE BOTTOM NAVIGATION BAR */
-  .mobile-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;border-top:1px solid #1f1f1f;padding:8px 0;z-index:100;justify-content:space-around;align-items:center}
-  .mobile-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#999;text-decoration:none;font-size:11px;font-weight:600;cursor:pointer}
-  .mobile-bottom-nav a.active{color:#ff2d2d}
-  .mobile-bottom-nav a span.icon{font-size:18px}
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 11, 15, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
 
-  /* Pages */
-  .page{display:none;animation:fadeIn .25s ease}.page.active{display:block}
-  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    .nav-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-  /* Hero Slideshow (Centered & Bigger Poster) */
-  .hero{position:relative;min-height:540px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#121212;padding:36px 20px}
-  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;opacity:.45;filter:blur(5px);transform:scale(1.05);transition:opacity 0.6s ease}
-  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0a0a0a 8%,rgba(10,10,10,.55) 50%,rgba(10,10,10,.8) 100%)}
-  .hero-inner{position:relative;z-index:2;padding:10px 24px;display:flex;gap:36px;align-items:center;justify-content:center;max-width:1040px;width:100%;margin:0 auto}
-  .hero-poster{width:250px;height:370px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.25);box-shadow:0 20px 50px rgba(0,0,0,.9);flex-shrink:0}
-  .hero-content{max-width:580px}
-  .hero small{color:#ff2d2d;letter-spacing:2px;font-weight:800;font-size:12px}
-  .hero h1{font-size:42px;margin:8px 0;line-height:1.1}
-  .hero p{color:#d0d0d0;line-height:1.55;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .btn-row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
-  .watch{background:#ff2d2d;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
-  .watch:hover{background:#e02222}
-  .ghost{background:rgba(34,34,34,.9);color:#fff;border:1px solid #444;padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
-  .ghost:hover{background:#333;border-color:#666}
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand span { color: var(--red); }
 
-  /* Sections & Filters */
-  .section{padding:24px 30px 8px;display:flex;justify-content:space-between;align-items:center}
-  .section h2{font-size:20px;border-left:4px solid #ff2d2d;padding-left:12px}
-  .filters{display:flex;gap:10px;padding:14px 30px;flex-wrap:wrap;align-items:center}
-  .filters button{background:#181818;color:#ccc;border:1px solid #282828;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
-  .filters button:hover{border-color:#555;color:#fff}
-  .filters button.active{background:#fff;color:#000;border-color:#fff}
-  .filters select{background:#181818;color:#fff;border:1px solid #333;padding:8px 14px;border-radius:20px;font-size:13px;outline:none;cursor:pointer}
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .nav-links button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .nav-links button.active,
+    .nav-links button:hover {
+      color: var(--red);
+    }
 
-  /* Ad Banner */
-  .ad{margin:12px 30px;background:linear-gradient(90deg,#002b99,#005ce6);padding:18px 24px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-  .ad button{background:#ffcc00;color:#000;border:none;padding:10px 18px;border-radius:20px;font-weight:800;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  /* Grids & Cards */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:18px;padding:12px 30px 30px}
-  .card{cursor:pointer;position:relative;transition:transform .2s}
-  .card:hover{transform:translateY(-4px)}
-  .card img{width:100%;height:275px;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
-  .card h3{font-size:15px;margin:10px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .card p{font-size:12px;color:#999;margin-bottom:3px}
-  .card small{color:#ff4d4d;font-weight:600;font-size:12px;display:block}
-  .rating-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.78);color:#ffcc00;font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
-  .series-tag{position:absolute;top:10px;left:10px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
+    .btn-vip {
+      background: linear-gradient(135deg, #f5c518, #d4a017);
+      color: #000;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
 
-  /* Detail / Watch Page */
-  .breadcrumb{padding:16px 30px;color:#999;font-size:12px}
-  .breadcrumb a{color:#999;cursor:pointer;text-decoration:none}.breadcrumb a:hover{color:#fff}
+    .btn-wa-top {
+      background: rgba(37, 211, 102, 0.14);
+      border: 1px solid rgba(37, 211, 102, 0.4);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-  .watch-container{width:100%;max-width:960px;margin:0 auto;padding:0 20px 30px}
-  .player-box{background:#000;border-radius:12px;overflow:hidden;border:1px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.8);margin-bottom:14px;width:100%}
-  .player-frame-wrap{position:relative;width:100%;padding-top:56.25%;background:#000;overflow:hidden}
-  .player-frame-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto}
+    /* Search & Filters */
+    .search-bar-wrap {
+      max-width: 1280px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
 
-  .server-bar{display:flex;align-items:center;background:#141416;border:1px solid #26262a;border-radius:24px;padding:6px;gap:6px;margin-bottom:16px;max-width:450px}
-  .server-badge{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#000;font-weight:800;font-size:12px;padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-  .server-tab{flex:1;background:transparent;color:#bbb;border:none;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;text-align:center}
-  .server-tab.active{background:#fff;color:#000}
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
 
-  .watch-title-meta{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:15px;margin-bottom:16px;border-bottom:1px solid #222;padding-bottom:16px}
-  .watch-title-meta h1{font-size:26px;margin-bottom:4px}
-  .watch-meta-sub{color:#999;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .watch-meta-sub b{color:#ff4d4d}
+    .search-box input {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--red); }
 
-  .action-buttons-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
-  .action-btn{background:#18181c;color:#fff;border:1px solid #2e2e36;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:.2s}
-  .action-btn:hover{background:#26262c;border-color:#444}
-  .action-btn.download{border-color:#ff2d2d;background:#241010}
+    .filters-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
 
-  .episodes-box{background:#121216;border:1px solid #24242a;border-radius:12px;padding:16px;margin-bottom:20px}
-  .episodes-box h3{font-size:15px;margin-bottom:12px;color:#ffcc00;display:flex;justify-content:space-between;align-items:center}
-  .ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:220px;overflow-y:auto}
-  .ep-item{background:#1a1a20;border:1px solid #2a2a32;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;text-align:center;transition:.2s}
-  .ep-item:hover{background:#282832;border-color:#555}
-  .ep-item.active{background:#ff2d2d;border-color:#ff2d2d;color:#fff}
+    .filters-row select {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
 
-  .comments-box{background:#121216;border:1px solid #24242a;border-radius:12px;padding:20px;margin-top:20px}
-  .comments-box h3{font-size:17px;margin-bottom:12px}
-  .comment-form{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
-  .comment-form input,.comment-form textarea{background:#1a1a20;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none}
-  .comment-form input:focus,.comment-form textarea:focus{border-color:#ff2d2d}
-  .comment-item{background:#18181c;border:1px solid #26262a;border-radius:10px;padding:12px 14px;margin-bottom:10px}
-  .comment-head{display:flex;justify-content:space-between;font-size:12px;color:#999;margin-bottom:4px}
-  .comment-head b{color:#fff;font-size:13px}
-  .comment-text{font-size:13px;color:#ddd;line-height:1.5}
+    /* Hero Section */
+    .hero {
+      max-width: 1280px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
 
-  /* Interpreters */
-  .profile{display:flex;gap:24px;padding:10px 30px 24px;align-items:center}
-  .avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ff2d2d;flex-shrink:0}
-  .dub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;padding:12px 30px 30px}
-  .dub-card{background:#141414;border:1px solid #242424;border-radius:14px;padding:20px;position:relative;cursor:pointer;transition:.2s}
-  .dub-card:hover{border-color:#444;transform:translateY(-3px)}
-  .dub-card img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #333}
-  .dub-card h3{margin:12px 0 4px;font-size:17px}
-  .dub-card p{color:#aaa;font-size:13px;margin-bottom:4px}
-  .dub-card small{color:#777;font-size:12px}
-  .rank{position:absolute;top:14px;right:14px;color:#ff2d2d;font-weight:900;font-size:13px}
-  .follow{margin-top:14px;background:#222;border:1px solid #333;color:#fff;padding:8px 14px;border-radius:20px;font-weight:600;cursor:pointer;width:100%;transition:.2s}
-  .follow.following{background:#25D366;color:#000;border-color:#25D366}
+    .hero-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1b0c10 0%, #14141c 60%, #0d0d12 100%);
+      border: 1px solid var(--border);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
 
-  /* VIP & Modal */
-  .vip-box{margin:20px 30px;background:linear-gradient(90deg,#ffcc00,#ff9900);color:#000;padding:18px 24px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-  .vip-box button{background:#000;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-weight:800;cursor:pointer}
-  .vip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:10px 30px;max-width:1000px;margin:0 auto}
-  .vip-card{background:#141414;border:2px solid #282828;border-radius:16px;padding:26px 20px;text-align:center}
-  .vip-card.pop{border-color:#ffcc00;background:#1a1810}
-  .vip-card h3{font-size:18px}
-  .vip-card .price{font-size:32px;font-weight:900;margin:12px 0;color:#fff}
-  .vip-card button{background:#ffcc00;color:#000;border:none;padding:12px 20px;border-radius:20px;font-weight:800;width:100%;cursor:pointer;margin-top:14px}
+    .hero-poster {
+      width: 220px;
+      height: 320px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.75);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+    }
 
-  /* ABOUT US PAGE */
-  .about-container{max-width:900px;margin:40px auto;padding:0 20px;line-height:1.7;color:#ccc}
-  .about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 35px}
-  .about-stat-box{background:#141414;border:1px solid #282828;border-radius:12px;padding:20px}
-  .about-stat-box b{font-size:22px;color:#fff}
-  .about-stat-box p{font-size:13px;color:#999;margin-top:4px}
-  .about-container h1{font-size:32px;color:#fff;margin-bottom:10px}
-  .about-container h2{font-size:20px;color:#fff;margin:28px 0 10px;border-left:4px solid #ff2d2d;padding-left:10px}
-  .about-container p{margin-bottom:14px;font-size:14px}
-  .about-container a{color:#ff4d4d;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
-  .about-container a:hover{text-decoration:underline}
+    .hero-badge {
+      background: var(--red);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
 
-  /* ADMIN PORTAL */
-  .admin-lock{max-width:380px;margin:70px auto;background:#141414;border:1px solid #2a2a2a;border-radius:16px;padding:30px;text-align:center}
-  .admin-lock input{width:100%;background:#0a0a0a;border:1px solid #333;color:#fff;padding:12px 16px;border-radius:10px;font-size:15px;margin:14px 0;text-align:center;letter-spacing:2px;outline:none}
-  .admin-lock input:focus{border-color:#ff2d2d}
-  .admin-wrap{max-width:1050px;margin:0 auto;padding:24px 30px}
-  .admin-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:18px;border-bottom:1px solid #222;margin-bottom:22px}
-  .admin-tabs{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
-  .admin-tab{background:#181818;color:#ccc;border:1px solid #333;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer}
-  .admin-tab.active{background:#ff2d2d;color:#fff;border-color:#ff2d2d}
-  .admin-panel{display:none}.admin-panel.active{display:block}
-  .quick-form{background:#141414;border:1px solid #242424;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
-  .quick-form label{display:block;font-size:12px;color:#bbb;margin-bottom:6px;font-weight:700}
-  .quick-form input,.quick-form select,.quick-form textarea{width:100%;background:#0c0c0c;border:1px solid #2e2e2e;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;outline:none}
-  .quick-form input:focus,.quick-form select:focus,.quick-form textarea:focus{border-color:#ff2d2d}
-  .admin-list{display:flex;flex-direction:column;gap:10px}
-  .admin-row{background:#141414;border:1px solid #242424;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-  .admin-row-info{display:flex;align-items:center;gap:12px}
-  .admin-row-info img{width:44px;height:64px;object-fit:cover;border-radius:6px;background:#222}
-  .btn-del{background:#2b1111;color:#ff5555;border:1px solid #552222;padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
-  .btn-del:hover{background:#ff2d2d;color:#fff}
+    .hero-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
 
-  /* Tables */
-  .table-box{background:#141414;border:1px solid #242424;border-radius:12px;overflow:hidden;margin-bottom:15px}
-  table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
-  th,td{padding:12px 16px;border-bottom:1px solid #222}
-  th{background:#1c1c1c;color:#ffcc00;font-weight:700}
-  tr:hover td{background:#181818}
+    .hero-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
 
-  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;padding:20px}
-  .modal-bg.open{display:flex}
-  .modal{background:#181818;border:1px solid #333;border-radius:16px;max-width:420px;width:100%;padding:24px;text-align:center}
-  .modal h3{font-size:20px;margin-bottom:8px}
-  .modal p{color:#bbb;font-size:14px;line-height:1.5;margin-bottom:14px}
-  .momo-code{background:#0a0a0a;border:1px dashed #ffcc00;padding:12px;border-radius:10px;font-family:monospace;font-size:16px;color:#ffcc00;margin-bottom:16px}
+    .hero-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
 
-  .empty-state{grid-column:1/-1;text-align:center;padding:40px 20px;color:#888}
-  .whatsapp{position:fixed;right:20px;bottom:80px;background:#181818;border:2px solid #25D366;color:#fff;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:99;box-shadow:0 4px 18px rgba(37,211,102,.45);transition:transform .2s}
-  .whatsapp:hover{transform:scale(1.08)}
-  .whatsapp img{width:36px;height:36px;object-fit:contain}
-  
-  footer{padding:24px 30px 80px;color:#777;font-size:12px;border-top:1px solid #1a1a1a;text-align:center;margin-top:20px;display:flex;justify-content:center;align-items:center;gap:15px;flex-wrap:wrap}
-  footer a{color:#bbb;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-  footer a:hover{color:#fff;text-decoration:underline}
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--red-dark); }
 
-  @media(max-width:768px){
-    header{padding:10px 16px}
-    nav{display:none}
-    .mobile-bottom-nav{display:flex}
-    .search input{width:140px}.search input:focus{width:165px}
-    
-    /* Centered & Bigger Home Hero on Mobile */
-    .hero{height:auto;min-height:460px;padding:28px 16px}
-    .hero-inner{padding:10px 0;flex-direction:column;align-items:center;text-align:center;gap:18px}
-    .hero-poster{width:210px;height:310px;margin:0 auto}
-    .hero-content{display:flex;flex-direction:column;align-items:center}
-    .hero h1{font-size:28px}
-    .btn-row{justify-content:center}
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
 
-    /* Fixed Mobile Watch Player & Sizing */
-    .watch-container{padding:0 12px 24px;margin:0;width:100%;max-width:100%}
-    .player-box{border-radius:10px;width:100%;margin-bottom:12px}
-    .player-frame-wrap{padding-top:56.25%;width:100%}
-    .server-bar{max-width:100%;width:100%}
-    .watch-title-meta h1{font-size:21px}
+    /* Section & Movie Grid */
+    .container {
+      max-width: 1280px;
+      margin: 22px auto;
+      padding: 0 16px;
+    }
 
-    .section,.filters,.breadcrumb,.profile,.vip-box{margin-left:12px;margin-right:12px;padding-left:0;padding-right:0}
-    .grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:10px 16px 24px}
-    .card img{height:230px}
-    .detail,.profile{flex-direction:column;align-items:flex-start}
-    .vip-grid{grid-template-columns:1fr;padding:10px 16px}
-    .admin-wrap{padding:16px}
-    .about-stats{grid-template-columns:1fr}
-  }
-</style>
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      border-left: 4px solid var(--red);
+      padding-left: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--red);
+    }
+
+    .card-thumb {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: #1a1a24;
+    }
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge-top {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(229, 9, 20, 0.92);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+    }
+
+    .badge-vip {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--gold);
+      color: #000;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 5px;
+    }
+
+    .card-body {
+      padding: 10px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Watch Player Section */
+    .watch-section {
+      display: none;
+      max-width: 1100px;
+      margin: 0 auto 28px;
+      padding: 0 16px;
+    }
+    .watch-section.active { display: block; }
+
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+    }
+
+    .player-wrapper iframe,
+    .player-wrapper video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .telegram-embed-box {
+      width: 100%;
+      min-height: 360px;
+      background: #0e0e14;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .server-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .server-btn {
+      background: var(--bg-card);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .server-btn.active {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .episodes-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .ep-btn {
+      background: var(--bg-elevated);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .ep-btn.active {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .watch-details {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    /* About Us Section */
+    .about-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      line-height: 1.7;
+    }
+    .about-card h2 {
+      color: var(--red);
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+    }
+    .about-card h3 {
+      color: var(--gold);
+      font-size: 1.05rem;
+      margin: 18px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .about-list {
+      list-style: none;
+      margin: 8px 0;
+    }
+    .about-list li {
+      margin-bottom: 6px;
+    }
+    .about-sublist {
+      list-style: none;
+      padding-left: 20px;
+      margin: 6px 0 10px;
+      color: #e4e4e7;
+    }
+    .wa-contact-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .wa-pill {
+      background: rgba(37, 211, 102, 0.14);
+      border: 1px solid rgba(37, 211, 102, 0.45);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wa-pill:hover {
+      background: rgba(37, 211, 102, 0.25);
+    }
+
+    /* Floating WhatsApp Button */
+    .floating-wa {
+      position: fixed;
+      right: 16px;
+      bottom: 82px;
+      z-index: 999;
+      background: #14141c;
+      border: 2px solid var(--green);
+      border-radius: 50%;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      text-decoration: none;
+    }
+    .floating-wa img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 11, 15, 0.97);
+      border-top: 1px solid var(--border);
+      z-index: 950;
+      padding: 8px 4px;
+      justify-content: space-around;
+    }
+    .mobile-nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-nav button.active {
+      color: var(--red);
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(0, 0, 0, 0.85);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.active { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--bg-elevated);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .footer-links a,
+    .footer-links button {
+      background: none;
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .mobile-nav { display: flex; }
+      .filters-row { grid-template-columns: repeat(2, 1fr); }
+      .watch-section { padding: 0 8px; }
+      .player-wrapper { border-radius: 8px; }
+      .hero-poster { width: 200px; height: 295px; }
+      .hero-title { font-size: 1.35rem; }
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="logo" onclick="handleLogoTap()">
-    <img src="/icon-192.png" alt="CamaFlix Logo" onerror="this.onerror=null;this.src='/favicon.svg'">
-    <b>CAMA</b><span>FLIX</span>
-  </div>
-  <nav>
-    <a id="nav-home" class="active" onclick="show('home')">Home</a>
-    <a id="nav-movies" onclick="show('movies')">Movies & Series (<span class="movieCountBadge">0</span>)</a>
-    <a id="nav-dubbers" onclick="show('dubbers')">Interpreters</a>
-    <a id="nav-about" onclick="show('about')">About Us</a>
-    <span class="more">
-      <a>More ▾</a>
-      <div class="dropdown">
-        <div class="dropdown-inner">
-          <a onclick="show('home')">🏠 Home</a>
-          <a onclick="show('movies')">🎬 All Catalog</a>
-          <a onclick="show('dubbers')">🎙️ Interpreters</a>
-          <a onclick="show('about')">ℹ️ About Us</a>
-          <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
-        </div>
+  <!-- Header -->
+  <header>
+    <div class="nav-wrap">
+      <div class="brand" id="logoTrigger" onclick="handleLogoTap()">
+        ▶ CAMA<span>FLIX</span> 🇷🇼
       </div>
-    </span>
+
+      <nav class="nav-links">
+        <button class="active" onclick="switchTab('all', this)">Ahabanza</button>
+        <button onclick="switchTab('movie', this)">Filime</button>
+        <button onclick="switchTab('series', this)">Series</button>
+        <button onclick="scrollToAbout()">About Us</button>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn-wa-top" href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" rel="noopener">
+          <img class="wa-icon" src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
+          Channel
+        </a>
+        <button class="btn-vip" onclick="openVipModal()">👑 VIP</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search & Filters -->
+  <div class="search-bar-wrap">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Shakisha filime, series, Agasobanuye, cyangwa umusobanuzi..." oninput="renderCatalog()" />
+    </div>
+    <div class="filters-row">
+      <select id="filterDubber" onchange="renderCatalog()">
+        <option value="">🎙️ Abavunuzi Bose</option>
+        <option value="Rocky Kimomo">Rocky Kimomo</option>
+        <option value="Junior Giti">Junior Giti</option>
+        <option value="Sankara Da Premier">Sankara Da Premier</option>
+        <option value="Savimbi">Savimbi</option>
+        <option value="Gaheza Simba">Gaheza Simba</option>
+        <option value="B The Great">B The Great</option>
+      </select>
+      <select id="filterGenre" onchange="renderCatalog()">
+        <option value="">🎬 Ubwoko (Genre)</option>
+        <option value="Action">Action</option>
+        <option value="Horror">Horror</option>
+        <option value="Comedy">Comedy</option>
+        <option value="Drama">Drama</option>
+        <option value="Sci-Fi">Sci-Fi</option>
+      </select>
+      <select id="filterYear" onchange="renderCatalog()">
+        <option value="">📅 Umwaka (Year)</option>
+        <option value="2026">2026</option>
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+        <option value="2023">2023</option>
+        <option value="2017">2017</option>
+        <option value="2014">2014</option>
+      </select>
+      <select id="filterCountry" onchange="renderCatalog()">
+        <option value="">🌍 Igihugu (Country)</option>
+        <option value="Rwanda">Rwanda</option>
+        <option value="USA">USA</option>
+        <option value="South Korea">South Korea</option>
+        <option value="India">India</option>
+        <option value="UK">UK</option>
+        <option value="Nigeria">Nigeria</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Watch Player Section -->
+  <section class="watch-section" id="watchSection">
+    <button class="btn-secondary" style="margin-top:14px;" onclick="closePlayer()">← Subira Inyuma</button>
+
+    <div id="playerContainer"></div>
+
+    <div class="server-bar" id="serverBar"></div>
+    <div class="episodes-grid" id="episodesBar"></div>
+
+    <div class="watch-details">
+      <h2 id="watchTitle" style="font-size:1.25rem; margin-bottom:6px;"></h2>
+      <p id="watchMeta" style="color:var(--gold); font-size:0.88rem; font-weight:700; margin-bottom:8px;"></p>
+      <p id="watchDesc" style="color:#d4d4d8; font-size:0.92rem; margin-bottom:14px;"></p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px;">
+        <a id="waShareMovieBtn" class="wa-pill" href="#" target="_blank" rel="noopener">
+          <img class="wa-icon" src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
+          Sangiza kuri WhatsApp
+        </a>
+        <a class="wa-pill" href="https://wa.me/250792669008?text=Muraho%20CamaFlix!%20Ndashaka%20gusaba%20filime..." target="_blank" rel="noopener">
+          <img class="wa-icon" src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
+          Saba Filime (0792669008)
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hero Section -->
+  <section class="hero" id="heroSection">
+    <div class="hero-card">
+      <span class="hero-badge">🔥 Igezweho Kuri CamaFlix</span>
+      <img id="heroPoster" class="hero-poster" src="" alt="Featured Movie" />
+      <h1 id="heroTitle" class="hero-title">Jurassic World Rebirth</h1>
+      <p id="heroMeta" class="hero-meta">2025 • Action / Sci-Fi • Yasobanuwe na Junior Giti</p>
+      <div class="hero-btns">
+        <button class="btn-primary" id="heroWatchBtn">▶ Reba Nonaha</button>
+        <a class="btn-secondary" href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" rel="noopener">
+          <img class="wa-icon" src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
+          Injira muri Channel
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catalog Grid -->
+  <main class="container">
+    <div class="section-head">
+      <h2 id="catalogHeading">Filime & Series Zisobanuye (Agasobanuye)</h2>
+      <span id="catalogCount" style="color:var(--muted); font-size:0.85rem;"></span>
+    </div>
+    <div class="grid" id="catalogGrid"></div>
+  </main>
+
+  <!-- About Us Section -->
+  <section class="container" id="aboutUsSection">
+    <div class="about-card">
+      <h2>ABOUT US - CamaFlix</h2>
+      <p><strong>🎬 Welcome to CamaFlix 🇷🇼</strong></p>
+      <p style="margin-top:8px;">
+        <strong>CamaFlix is Rwanda's #1 Home of Entertainment!</strong><br />
+        Your movies, your series, your language, your vibe - all in one place. 🔥
+      </p>
+      <p style="margin-top:10px;">
+        We started CamaFlix with one simple dream:<br />
+        👉 Every Rwandan should watch the best movies in the world, in Kinyarwanda, without stress, without expensive subscriptions.
+      </p>
+      <p style="margin-top:8px;">And today, that dream is REAL! 💪</p>
+
+      <h3>WHAT WE DO</h3>
+      <ul class="about-list">
+        <li>🍿 <strong>MOVIES</strong> - Hollywood, Bollywood, Nollywood, Indian, Korean, Action, Horror, Comedy, Drama...</li>
+        <li>📺 <strong>SERIES</strong> - Complete seasons, all episodes, no waiting!</li>
+        <li>🎙️ <strong>KINYARWANDA INTERPRETATION</strong> - By the BEST voices you love:
+          <ul class="about-sublist">
+            <li>• Rocky Kimomo 🔥</li>
+            <li>• Junior Giti 🔥</li>
+            <li>• Sankara Da Premier 🔥</li>
+            <li>• Savimbi 🔥</li>
+            <li>• Gaheza Simba 🔥</li>
+            <li>• And many more...</li>
+          </ul>
+        </li>
+        <li>⬇️ <strong>DOWNLOAD & WATCH OFFLINE</strong> - No internet? No problem!</li>
+        <li>📱 <strong>WATCH ANYWHERE</strong> - On your phone, tablet, or TV.</li>
+        <li>💰 <strong>AFFORDABLE</strong> - Made for everyone.</li>
+      </ul>
+
+      <h3>WHY CAMAFLIX?</h3>
+      <ul class="about-list">
+        <li>❤️ We love movies like you do.</li>
+        <li>🇷🇼 We are 100% Rwandan.</li>
+        <li>🎙️ We interpret in a way you UNDERSTAND and ENJOY.</li>
+        <li>🔥 We update EVERY DAY with new movies and series.</li>
+        <li>🤝 We listen to YOU - request a movie, we bring it!</li>
+      </ul>
+
+      <h3>OUR MISSION</h3>
+      <p>To make entertainment EASY, FUN, and ACCESSIBLE for every Rwandan, in Kinyarwanda, with love. ❤️</p>
+
+      <h3>OUR VISION</h3>
+      <p>To become Africa's biggest entertainment platform - made in Rwanda, for the world. 🌍🔥</p>
+
+      <h3>JOIN THE FAMILY</h3>
+      <p>
+        📲 Follow us, share CamaFlix to your friends, and let's grow together!<br />
+        One family. One platform. Endless entertainment. 🎬❤️
+      </p>
+
+      <div class="wa-contact-box">
+        <a class="wa-pill" href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" rel="noopener">
+          <img class="wa-icon" src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
+          Join CamaFlix WhatsApp Channel
+        </a>
+        <a class="wa-pill" href="https://wa.me/250792669008" target="_blank" rel="noopener">
+          <img class="wa-icon" src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
+          WhatsApp Support & VIP: 0792669008
+        </a>
+      </div>
+
+      <p style="margin-top:12px; color:#d4d4d8;">
+        <strong>CamaFlix - Watch. Download. Enjoy.</strong><br />
+        CamaFlix is Rwanda's #1 entertainment platform. Watch and download the best movies & series in Kinyarwanda, interpreted by Rocky, Giti, Sankara, Savimbi, Gaheza Simba and more. New movies every day. Watch anywhere, anytime. 🇷🇼🎬🔥
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-links">
+      <button onclick="switchTab('all')">Ahabanza</button>
+      <button onclick="switchTab('movie')">Filime</button>
+      <button onclick="switchTab('series')">Series</button>
+      <button onclick="scrollToAbout()">About Us</button>
+      <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" rel="noopener">
+        <img class="wa-icon" src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
+        WhatsApp Channel
+      </a>
+      <a href="https://wa.me/250792669008" target="_blank" rel="noopener">
+        <img class="wa-icon" src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
+        0792669008
+      </a>
+    </div>
+    <p>© 2026 CamaFlix. All rights reserved.</p>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a class="floating-wa" href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" rel="noopener" title="CamaFlix WhatsApp Channel">
+    <img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
+  </a>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav">
+    <button class="active" onclick="switchTab('all', this)">🏠<span>Ahabanza</span></button>
+    <button onclick="switchTab('movie', this)">🎬<span>Filime</span></button>
+    <button onclick="switchTab('series', this)">📺<span>Series</span></button>
+    <button onclick="scrollToAbout()">ℹ️<span>About Us</span></button>
+    <button onclick="openVipModal()">👑<span>VIP</span></button>
   </nav>
-  <div class="top-right">
-    <span class="search"><input id="globalSearch" placeholder="Search movies..." oninput="globalFilter()"></span>
-    <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
+
+  <!-- VIP Modal -->
+  <div class="modal" id="vipModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('vipModal')">✕</button>
+      <h2 style="color:var(--gold); margin-bottom:8px;">👑 CamaFlix VIP Access</h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
+        Reba filime zose za VIP mu mashusho meza (Full HD) kandi udownloadinge nta mbogamizi.
+      </p>
+      <div style="background:var(--bg-elevated); padding:14px; border-radius:10px; margin-bottom:14px;">
+        <p><strong>MTN MoMo Number:</strong> <span style="color:var(--gold); font-size:1.1rem;">0792669008</span></p>
+        <p style="font-size:0.85rem; color:var(--muted); margin-top:4px;">USSD Code: <code>*182*1*1*0792669008#</code></p>
+        <ul style="margin:10px 0 0 18px; font-size:0.88rem;">
+          <li>Icyumweru (Weekly VIP): <strong>1,000 RWF</strong></li>
+          <li>Ukwezi (Monthly VIP): <strong>3,000 RWF</strong></li>
+        </ul>
+      </div>
+      <a class="btn-primary" style="width:100%; justify-content:center; background:#25d366; color:#000;" href="https://wa.me/250792669008?text=Muraho%20CamaFlix!%20Maze%20kwishyura%20VIP%20kuri%200792669008." target="_blank" rel="noopener">
+        <img class="wa-icon" src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
+        Emeza Kwishyura kuri WhatsApp
+      </a>
+    </div>
   </div>
-</header>
 
-<!-- MOBILE BOTTOM NAVIGATION -->
-<div class="mobile-bottom-nav">
-  <a id="mnav-home" class="active" onclick="show('home')">
-    <span class="icon">🏠</span>
-    <span>Ahabanza</span>
-  </a>
-  <a id="mnav-movies" onclick="show('movies')">
-    <span class="icon">🎬</span>
-    <span>Filime</span>
-  </a>
-  <a id="mnav-series" onclick="filterSeriesTab()">
-    <span class="icon">📺</span>
-    <span>Series</span>
-  </a>
-  <a id="mnav-dubbers" onclick="show('dubbers')">
-    <span class="icon">🎙️</span>
-    <span>Abavunuzi</span>
-  </a>
-  <a id="mnav-vip" onclick="show('vip')">
-    <span class="icon">👑</span>
-    <span>VIP</span>
-  </a>
-</div>
+  <!-- Secret Owner Portal Modal (Hidden from regular visitors) -->
+  <div class="modal" id="adminModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('adminModal')">✕</button>
+      <h2 style="color:var(--red); margin-bottom:10px;">🔐 Private Owner Portal</h2>
 
-<!-- HOME WITH HERO -->
-<div id="home" class="page active">
-  <div class="hero">
-    <img class="hero-bg" id="heroBg" src="" alt="" referrerpolicy="no-referrer">
-    <div class="hero-inner">
-      <img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" referrerpolicy="no-referrer">
-      <div class="hero-content">
-        <small id="heroTag">— 👑 FEATURED VIP PREMIERE • KINYARWANDA</small>
-        <h1 id="heroTitle">CamaFlix Cloud</h1>
-        <p id="heroDesc">Loading movies...</p>
-        <div class="btn-row">
-          <button class="watch" id="heroWatchBtn" onclick="">▶ Watch Now</button>
-          <a class="ghost" id="heroDownloadBtn" href="#" target="_blank">⬇ Download</a>
-          <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
+      <div id="adminPinBox">
+        <div class="form-group">
+          <label>Enter Owner PIN</label>
+          <input type="password" id="adminPinInput" placeholder="••••••" />
         </div>
+        <button class="btn-primary" style="width:100%; justify-content:center;" onclick="verifyAdminPin()">Unlock Portal</button>
       </div>
-    </div>
-  </div>
 
-  <div class="section">
-    <h2>All Movies & Series on CamaFlix (<span class="movieCountBadge">0</span>)</h2>
-    <a onclick="show('movies')" style="color:#aaa;font-size:13px;cursor:pointer">Filter & Sort →</a>
-  </div>
-  <div class="grid" id="homeGrid"></div>
-
-  <div class="ad">
-    <div>
-      <small style="font-weight:800;letter-spacing:1px">ADVERTISEMENT</small><br>
-      <b style="font-size:16px">Your Ad Here — 10,000 RWF / Week</b><br>
-      <span style="font-size:12px;opacity:.9">Reach Rwandan movie viewers daily on CamaFlix</span>
-    </div>
-    <button onclick="window.open('https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b','_blank')"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> Join WhatsApp Channel →</button>
-  </div>
-</div>
-
-<!-- MOVIES / SERIES CATALOG -->
-<div id="movies" class="page">
-  <div style="padding:25px 30px 0">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— FULL CATALOG</small>
-    <h1 style="font-size:32px;margin:5px 0">Movies & Series (<span class="movieCountBadge">0</span>)</h1>
-    <p style="color:#999;font-size:13px">Watch and download content interpreted in Kinyarwanda</p>
-  </div>
-  <div class="filters">
-    <button class="active" onclick="sortMovies('recent',this)">All</button>
-    <button onclick="sortMovies('series',this)">📺 Series Only</button>
-    <button onclick="sortMovies('popular',this)">Most Popular</button>
-    <button onclick="sortMovies('rated',this)">Top Rated</button>
-    
-    <select id="mGenre" onchange="renderMovies()">
-      <option value="">All Genres</option>
-      <option>Action</option>
-      <option>Horror</option>
-      <option>Sci-Fi</option>
-      <option>Comedy</option>
-      <option>Drama</option>
-      <option>Fantasy</option>
-    </select>
-    
-    <select id="mYear" onchange="renderMovies()">
-      <option value="">All Years</option>
-      <option value="2026">2026</option>
-      <option value="2025">2025</option>
-      <option value="2021">2021</option>
-      <option value="2019">2019</option>
-      <option value="2017">2017</option>
-      <option value="2014">2014</option>
-    </select>
-
-    <select id="mCountry" onchange="renderMovies()">
-      <option value="">All Countries</option>
-      <option value="Rwanda">Rwanda</option>
-      <option value="South Korea">South Korea</option>
-      <option value="USA">USA</option>
-      <option value="India">India</option>
-      <option value="UK">United Kingdom (UK)</option>
-      <option value="Nigeria">Nigeria</option>
-      <option value="France">France</option>
-      <option value="China">China</option>
-      <option value="Japan">Japan</option>
-      <option value="Spain">Spain</option>
-      <option value="Turkey">Turkey</option>
-      <option value="Mexico">Mexico</option>
-      <option value="Brazil">Brazil</option>
-      <option value="Kenya">Kenya</option>
-      <option value="Tanzania">Tanzania</option>
-      <option value="Uganda">Uganda</option>
-      <option value="South Africa">South Africa</option>
-      <option value="Other">Other</option>
-    </select>
-
-    <select id="mDubber" onchange="renderMovies()">
-      <option value="">All Interpreters</option>
-      <option>Rocky Kimomo</option>
-      <option>Junior Giti</option>
-      <option>Sankara</option>
-      <option>Savimbi</option>
-      <option>Gaheza</option>
-    </select>
-  </div>
-  <div class="grid" id="moviesGrid"></div>
-</div>
-
-<!-- INTERPRETERS -->
-<div id="dubbers" class="page">
-  <div style="padding:25px 30px">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— INTERPRETERS • 2026</small>
-    <h1 style="font-size:32px;margin:5px 0">CamaFlix Interpreters</h1>
-    <p style="color:#999;line-height:1.6;max-width:650px;font-size:14px">
-      Watch movies interpreted in Kinyarwanda by your favorite Rwandan interpreters.
-    </p>
-  </div>
-  <div class="section"><h2>Featured Interpreters</h2></div>
-  <div class="dub-grid" id="dubbersGrid"></div>
-</div>
-
-<!-- INTERPRETER PROFILE -->
-<div id="dubberProfile" class="page">
-  <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('dubbers')">Interpreters</a> › <b style="color:#fff" id="dpName2">Rocky Kimomo</b></div>
-  <div class="profile">
-    <img class="avatar" id="dpImg" alt="Interpreter" referrerpolicy="no-referrer">
-    <div>
-      <small style="color:#ffcc00;font-weight:800">🔥 VERIFIED INTERPRETER ✔</small>
-      <h1 id="dpName" style="font-size:34px;margin:6px 0">Rocky Kimomo</h1>
-      <div style="color:#ccc;font-size:13px"><b id="dpCount">0</b> titles on CamaFlix</div>
-      <p id="dpBio" style="color:#999;line-height:1.6;max-width:600px;font-size:14px;margin-top:8px"></p>
-      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
-        <button class="watch" id="dpLatestBtn">▶ Watch Now</button>
-        <button class="ghost" onclick="show('movies')">☰ All Catalog</button>
-        <button class="ghost" id="dpFollow" onclick="toggleFollow(this)">+ Follow</button>
-      </div>
-    </div>
-  </div>
-  <div class="section"><h2 id="dpTitle">Titles Interpreted</h2></div>
-  <div class="grid" id="dpGrid"></div>
-</div>
-
-<!-- ABOUT US -->
-<div id="about" class="page">
-  <div class="about-container">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— ABOUT US</small>
-    <h1 style="margin-top:6px">CamaFlix Now</h1>
-    <p>Ushaka ngo wumve filme n'amaserie y'ikinyarwanda n'abavunuzi ukunda, kuri telefoni, mudasobwa cyangwa TV.</p>
-    
-    <div class="about-stats">
-      <div class="about-stat-box">
-        <b>2,756 filime</b>
-        <p>Zisobanuwe mu Kinyarwanda, kandi hiyongeraho izindi buri munsi.</p>
-      </div>
-      <div class="about-stat-box">
-        <b>677 series</b>
-        <p>Episode nshya zongerwaho kenshi.</p>
-      </div>
-      <div class="about-stat-box">
-        <b>51 abavunuzi</b>
-        <p>Buri muvunuzi afite paji ye y'icyo filime ze ziri.</p>
-      </div>
-    </div>
-
-    <h2>Abasobanuye ni iki?</h2>
-    <p>CamaFlix ni filime z'amahanga zisobanurwa mu Kinyarwanda. Umusobanuzi avuga mu Kinyarwanda ibyo abakinnyi bavuga m'uri filime, akongeramo uburyo bwe. CamaFlix Now ikuzana izo filime ahantu hamwe kugira ngo uzibone vuba, uzimbe neza, kandi ubone ibinezero gusohoka.</p>
-
-    <h2>Abasobanuzi</h2>
-    <p>Abantu benshi bahitamo filime bakurikije umusobanuzi bakunda. Ni yo mpamvu buri muvunuzi afite paji ye. Abasuznze cyane ubu ni Rocky Kimomo, Sankara Da Premier, Perfect, B The Great, Gaheza Simba, Kim, Reba <a onclick="show('dubbers')">urutonde n'abasobanuzi bose</a>.</p>
-    <p>Rocky Kimomo yemeje CamaFlix Now nk'urubuga rwe rwemewe.</p>
-
-    <h2>Kureba ni ubuntu. VIP ni iki?</h2>
-    <p>Kureba filime kuri CamaFlix Now ni ubuntu, kandi nta kwiyandikisha bisabwa. Urubuga rubeshwaho n'amatangazo.</p>
-    <p>Ushaka kureba nta matangazo, ushobora kugura VIP ukoresheje Mobile Money: amafaranga 500 RWF ku cyumweru cyangwa 2,000 RWF ku kwezi. Widiyuzwa ukomecheje nimero ya telefoni yawe, VIP igatangira ako kanya ubwihyu bumaze kwemezwa.</p>
-
-    <h2>Twandikire</h2>
-    <p>Ufite ibibazo, igitekerezo cyangwa filime ushaka ko dushyiraho? Twandikire kuri <a href="https://wa.me/250792669008" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp +250 792 669 008</a>, kuri email <a href="mailto:info@camaflix.com">info@camaflix.com</a>, cyangwa ukomche <a onclick="show('vip')">paji yo kutwandikira</a>.</p>
-    <p>Kurikita <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel yacu</a> ubone filime nshya zikimara kugera ku rubuga.</p>
-  </div>
-</div>
-
-<!-- WATCH / DETAIL -->
-<div id="watch" class="page">
-  <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('movies')">Catalog</a> › <b style="color:#fff" id="wTitle2">Title</b></div>
-  
-  <div class="watch-container">
-    <div class="player-box">
-      <div class="player-frame-wrap">
-        <iframe id="drivePlayer" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-      </div>
-    </div>
-
-    <div class="server-bar">
-      <span class="server-badge">👑 VIP HD</span>
-      <button class="server-tab active" id="serverBtn1" onclick="switchServer(1)">Server 1</button>
-      <button class="server-tab" id="serverBtn2" onclick="switchServer(2)">Server 2</button>
-    </div>
-
-    <div class="watch-title-meta">
-      <div>
-        <h1 id="wTitle">Title</h1>
-        <div class="watch-meta-sub">
-          <span>🎤 <b id="wDubber" style="cursor:pointer">Interpreter</b></span>
-          <span>•</span>
-          <span id="wYear">2026</span>
-          <span>•</span>
-          <span id="wCountryBadge">Rwanda</span>
-          <span>•</span>
-          <span><b>👑 VIP HD</b></span>
-          <span>•</span>
-          <span id="wRating">⭐ 8.9</span>
+      <form id="adminPublishForm" style="display:none;" onsubmit="publishNewContent(event)">
+        <div class="form-group">
+          <label>1. Title</label>
+          <input type="text" id="pTitle" required placeholder="e.g. Gladiator II" />
         </div>
-      </div>
-    </div>
-
-    <div class="action-buttons-row">
-      <a class="action-btn download" id="wDownloadBtn" href="#" target="_blank">⬇ Download</a>
-      <button class="action-btn" onclick="shareMovie()">🔗 Share</button>
-      <button class="action-btn" onclick="reportIssue()">🚩 Report</button>
-    </div>
-
-    <div class="episodes-box" id="episodesSidebar" style="display:none">
-      <h3><span>📺 Episodes</span><small id="epCountBadge" style="color:#aaa">0 Ep</small></h3>
-      <div class="ep-grid" id="episodesList"></div>
-    </div>
-
-    <p class="desc" id="wDesc" style="color:#bbb;line-height:1.6;font-size:14px;margin-bottom:20px"></p>
-
-    <div class="comments-box">
-      <h3>💬 Comments & Movie Requests (<span id="movieCommentCount">0</span>)</h3>
-      <form class="comment-form" onsubmit="submitComment(event)">
-        <input id="cName" placeholder="Your Name" required maxlength="40">
-        <textarea id="cText" rows="2" placeholder="Leave a comment or request a movie..." required maxlength="300"></textarea>
-        <div><button type="submit" class="watch" style="padding:9px 18px;font-size:13px">Send Comment</button></div>
-      </form>
-      <div id="movieCommentsList"></div>
-    </div>
-  </div>
-
-  <div class="section"><h2>More on CamaFlix</h2></div>
-  <div class="grid" id="relatedGrid"></div>
-</div>
-
-<!-- VIP -->
-<div id="vip" class="page">
-  <div style="padding:30px 20px;text-align:center">
-    <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">— UNLIMITED ACCESS</small>
-    <h1 style="font-size:34px;margin-top:6px">👑 Upgrade to CamaFlix VIP ⭐</h1>
-    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>0792669008</b>.</p>
-  </div>
-  <div class="vip-grid">
-    <div class="vip-card">
-      <h3>👑 Daily VIP Pass</h3>
-      <div class="price">500 RWF</div>
-      <p style="color:#999;font-size:13px">24 Hours • HD • No Ads</p>
-      <button onclick="openVipModal('Daily Pass — 500 RWF')">Buy Daily 👑 →</button>
-    </div>
-    <div class="vip-card pop">
-      <span style="background:#ffcc00;color:#000;font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px">👑 MOST POPULAR</span>
-      <h3 style="margin-top:8px">👑 Weekly VIP Pass</h3>
-      <div class="price">1,500 RWF</div>
-      <p style="color:#999;font-size:13px">7 Days • HD • Direct Downloads</p>
-      <button onclick="openVipModal('Weekly Pass — 1,500 RWF')">Buy Weekly 👑 →</button>
-    </div>
-    <div class="vip-card">
-      <h3>👑 Monthly VIP Pass</h3>
-      <div class="price">2,000 RWF</div>
-      <p style="color:#999;font-size:13px">30 Days • HD • Movie Requests</p>
-      <button onclick="openVipModal('Monthly Pass — 2,000 RWF')">Buy Monthly 👑 →</button>
-    </div>
-  </div>
-  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via <img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0792669008</b>.</p>
-</div>
-
-<!-- INVISIBLE OWNER ADMIN PORTAL -->
-<div id="ownerPortal" class="page">
-  <div id="adminLockBox" class="admin-lock">
-    <div style="font-size:34px;margin-bottom:8px">🔐</div>
-    <h2>Owner Access</h2>
-    <p style="color:#999;font-size:13px;margin-top:6px">Enter your private PIN to continue.</p>
-    <input type="password" id="adminPinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()">
-    <button class="watch" style="width:100%;justify-content:center" onclick="unlockAdmin()">Unlock</button>
-    <p id="adminPinError" style="color:#ff4d4d;font-size:12px;margin-top:10px;display:none">Wrong PIN.</p>
-  </div>
-
-  <div id="adminDashboard" class="admin-wrap" style="display:none">
-    <div class="admin-header">
-      <div>
-        <small style="color:#ff2d2d;font-weight:800;letter-spacing:1.5px">PRIVATE CONTROL PANEL</small>
-        <h1 style="font-size:26px;margin-top:2px">CamaFlix Owner Portal</h1>
-      </div>
-      <div style="display:flex;gap:10px">
-        <button class="ghost" onclick="show('home')">← View Site</button>
-        <button class="btn-del" onclick="lockAdmin()">Lock 🔒</button>
-      </div>
-    </div>
-
-    <div class="admin-tabs">
-      <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Publish to Cloud</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Cloud Catalog (<span id="tabMovieCount">0</span>)</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Tracker (<span id="vipCountBadge">0</span>)</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
-    </div>
-
-    <!-- TAB 1: PUBLISH TO CLOUD WITH WHATSAPP AUTO-SHARE -->
-    <div id="tabUpload" class="admin-panel active">
-      <form class="quick-form" onsubmit="adminQuickPublish(event)">
-        <div>
-          <label>1. Title & Interpreter (e.g. "Let's Fight Ghost - Rocky Kimomo")</label>
-          <input id="qTitle" placeholder="e.g. Let's Fight Ghost - Rocky Kimomo" required>
-        </div>
-        <div>
-          <label>2. Content Category</label>
-          <select id="qType" onchange="toggleEpisodeInputs()">
+        <div class="form-group">
+          <label>2. Type</label>
+          <select id="pType">
             <option value="movie">Movie</option>
-            <option value="series" selected>Series (Multiple Episodes)</option>
+            <option value="series">Series</option>
           </select>
         </div>
-        <div>
-          <label>3. Release Year</label>
-          <input type="number" id="qYear" value="2026" required>
+        <div class="form-group">
+          <label>3. Interpreter (Umusobanuzi)</label>
+          <input type="text" id="pDubber" required placeholder="Rocky Kimomo, Junior Giti, Sankara..." />
         </div>
-        <div>
-          <label>4. Country</label>
-          <select id="qCountry">
-            <option value="Rwanda">Rwanda</option>
-            <option value="South Korea">South Korea</option>
-            <option value="USA">USA</option>
-            <option value="India">India</option>
-            <option value="UK">United Kingdom (UK)</option>
-            <option value="Nigeria">Nigeria</option>
-            <option value="France">France</option>
-            <option value="China">China</option>
-            <option value="Japan">Japan</option>
-            <option value="Spain">Spain</option>
-            <option value="Turkey">Turkey</option>
-            <option value="Mexico">Mexico</option>
-            <option value="Brazil">Brazil</option>
-            <option value="Kenya">Kenya</option>
-            <option value="Tanzania">Tanzania</option>
-            <option value="Uganda">Uganda</option>
-            <option value="South Africa">South Africa</option>
-            <option value="Other">Other</option>
-          </select>
+        <div class="form-group">
+          <label>4. Primary Video Link (Stream URL)</label>
+          <input type="url" id="pLink1" required placeholder="Paste video link here..." />
         </div>
-        <div id="movieLinkField" style="display:none">
-          <label>5. Server 1 Stream Link (Google Drive)</label>
-          <input id="qDrive" placeholder="https://...">
+        <div class="form-group">
+          <label>5. Backup Video Link (Optional)</label>
+          <input type="url" id="pLink2" placeholder="Paste backup video link here..." />
         </div>
-        <div>
-          <label id="telegramLabel">5B. Server 2 Telegram Link (Optional)</label>
-          <input id="qTelegram" placeholder="https://web.telegram.org/k/stream/...">
+        <div class="form-group">
+          <label>6. Poster Image URL</label>
+          <input type="url" id="pPoster" placeholder="https://image.tmdb.org/t/p/w500/..." />
         </div>
-        
-        <div id="seriesEpisodesSection" style="background:#181818;padding:14px;border-radius:10px;border:1px solid #333">
-          <label style="color:#ffcc00;font-size:14px">📺 Series Episode Generator</label>
-          <p style="color:#aaa;font-size:12px;margin-bottom:8px">Enter number of episodes. Input boxes will appear automatically!</p>
-          <div style="display:flex;gap:10px;margin-bottom:10px">
-            <input type="number" id="qEpCount" placeholder="Number of episodes" min="1" max="100" value="1" oninput="generateEpisodeInputs()">
+        <div class="form-group">
+          <label>7. Year & Country</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input type="text" id="pYear" value="2026" />
+            <input type="text" id="pCountry" value="USA" />
           </div>
-          <div id="dynamicEpisodeInputs" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto"></div>
         </div>
-
-        <div>
-          <label>6. Poster Image Link</label>
-          <input id="qPoster" placeholder="https://..." required>
+        <div class="form-group">
+          <label>8. Genre</label>
+          <input type="text" id="pGenre" value="Action" />
         </div>
-        <div>
-          <label>7. Description</label>
-          <textarea id="qDesc" rows="3" placeholder="Enter movie or series storyline..." required></textarea>
+        <div class="form-group">
+          <label>9. Description</label>
+          <textarea id="pDesc" rows="3" required placeholder="Sobanura muri make iby'iyi filime..."></textarea>
         </div>
-        
-        <div style="background:#142218;border:1px solid #25D366;padding:14px;border-radius:10px">
-          <label style="color:#25D366;display:flex;align-items:center;gap:8px;cursor:pointer">
-            <input type="checkbox" id="shareToWhatsApp" checked style="width:18px;height:18px">
-            <img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> Automatically share poster, description & watch link to WhatsApp Channel on publish
-          </label>
+        <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="pShareWa" checked style="width:auto;" />
+          <label for="pShareWa" style="margin:0; color:#fff;">Copy visible poster photo + caption & open WhatsApp Channel</label>
         </div>
-
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-          <button type="submit" class="watch">Publish Live to Cloud ☁️</button>
-          <span id="uploadSuccessMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Published live to Supabase!</span>
-        </div>
+        <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">🚀 Publish Now</button>
       </form>
     </div>
-
-    <!-- TAB 2: MANAGE CLOUD CATALOG -->
-    <div id="tabManage" class="admin-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <b>All Movies & Series in Supabase Database</b>
-        <button class="ghost" onclick="loadMoviesFromCloud()">🔄 Refresh Database</button>
-      </div>
-      <div class="admin-list" id="adminMoviesList"></div>
-    </div>
-
-    <!-- TAB 3: VIP TRACKER -->
-    <div id="tabVip" class="admin-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <b>👑 Active VIP Subscribers Tracker</b>
-        <button class="watch" style="padding:8px 16px;font-size:13px" onclick="openAddVipModal()">+ Add VIP Subscriber</button>
-      </div>
-      <div class="table-box">
-        <table>
-          <thead>
-            <tr>
-              <th>Subscriber Name / Phone</th>
-              <th>Pass Type</th>
-              <th>Amount Paid</th>
-              <th>Expiry Date</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="vipTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- TAB 4: PERMISSIONS & GRANTS -->
-    <div id="tabGrants" class="admin-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <b>Database Access Grants & Roles</b>
-        <button class="watch" style="padding:8px 16px;font-size:13px" onclick="openGrantModal()">+ Grant Access</button>
-      </div>
-      <div class="table-box">
-        <table>
-          <thead>
-            <tr>
-              <th>Grantee / User</th>
-              <th>Role / Permission</th>
-              <th>Assigned Date</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="grantTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- TAB 5: ACTIVITY LOG -->
-    <div id="tabActivity" class="admin-panel">
-      <div class="admin-list" id="adminLogsList"></div>
-    </div>
   </div>
-</div>
 
-<!-- ADD VIP MODAL -->
-<div class="modal-bg" id="addVipModal" onclick="if(event.target===this)closeAddVipModal()">
-  <div class="modal" style="text-align:left">
-    <h3>👑 Add VIP Subscriber</h3>
-    <form onsubmit="saveVipSubscriber(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
-      <label style="font-size:12px;color:#aaa">Subscriber Name / Phone Number</label>
-      <input id="newVipName" placeholder="e.g. 0781234567 or Jean Paul" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
-      
-      <label style="font-size:12px;color:#aaa">Pass Type</label>
-      <select id="newVipPass" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
-        <option value="Daily Pass (500 RWF)">👑 Daily VIP Pass (500 RWF)</option>
-        <option value="Weekly Pass (1,500 RWF)" selected>👑 Weekly VIP Pass (1,500 RWF)</option>
-        <option value="Monthly Pass (2,000 RWF)">👑 Monthly VIP Pass (2,000 RWF)</option>
-      </select>
+  <script>
+    const ADMIN_PIN = "cama2026";
+    const WA_ICON_URL = "https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80";
 
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
-        <button type="button" class="ghost" onclick="closeAddVipModal()">Cancel</button>
-        <button type="submit" class="watch" style="padding:8px 16px">Save VIP</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- ADD GRANT MODAL -->
-<div class="modal-bg" id="addGrantModal" onclick="if(event.target===this)closeGrantModal()">
-  <div class="modal" style="text-align:left">
-    <h3>Grant Permissions</h3>
-    <form onsubmit="saveGrant(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
-      <label style="font-size:12px;color:#aaa">User Identifier (Email or Phone)</label>
-      <input id="grantUser" placeholder="e.g. editor@camaflix.com" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
-      
-      <label style="font-size:12px;color:#aaa">Access Role</label>
-      <select id="grantRole" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
-        <option value="Full Admin Publisher">Full Admin Publisher</option>
-        <option value="Content Editor">Content Editor</option>
-        <option value="VIP Validator">VIP Validator</option>
-      </select>
-
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
-        <button type="button" class="ghost" onclick="closeGrantModal()">Cancel</button>
-        <button type="submit" class="watch" style="padding:8px 16px">Grant Access</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- VIP MOMO MODAL -->
-<div class="modal-bg" id="vipModal" onclick="if(event.target===this)closeVipModal()">
-  <div class="modal">
-    <h3 id="modalPlanTitle">👑 Weekly VIP Pass — 1,500 RWF</h3>
-    <p>Send payment via <b>MTN MoMo</b> to <b>0792669008</b>, then confirm on WhatsApp for instant 👑 VIP activation:</p>
-    <div class="momo-code">MoMo: 0792669008</div>
-    <div style="display:flex;gap:10px;justify-content:center">
-      <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> Confirm on WhatsApp</button>
-      <button class="ghost" onclick="closeVipModal()">Close</button>
-    </div>
-  </div>
-</div>
-
-<a class="whatsapp" href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" title="Join WhatsApp Channel">
-  <img src="image_ec402f.png" alt="WhatsApp">
-</a>
-
-<footer>
-  <span>© 2026 CamaFlix. All rights reserved.</span>
-  <a onclick="show('about')">About Us</a>
-  <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
-</footer>
-
-<script>
-// --- SUPABASE CONFIGURATION WITH RESILIENT FALLBACK ---
-const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
-const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-
-let _supabase = null;
-try {
-  if (typeof supabase !== "undefined") {
-    _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  }
-} catch (e) {
-  console.warn("Supabase init failed, using default offline catalog.");
-}
-
-const ADMIN_PIN = "cama2026";
-let MOVIES = [];
-let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v17")) || [];
-let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v4")) || [
-  {id: 1, name: "Jean Bosco (0781234567)", pass: "👑 Weekly Pass (1,500 RWF)", amount: "1,500 RWF", expires: "2026-11-21"},
-  {id: 2, name: "Aline Uwase (0798765432)", pass: "👑 Monthly Pass (2,000 RWF)", amount: "2,000 RWF", expires: "2026-12-14"}
-];
-let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v4")) || [
-  {id: 1, user: "Camarade (Owner)", role: "Full Admin Publisher", date: "2026-02-01", status: "Active"}
-];
-let ADMIN_LOGS = [{text: "System initialized with Supabase Cloud & VIP/Grant trackers.", date: new Date().toLocaleString()}];
-
-const DEFAULT_MOVIES = [
-  {
-    title: "Let's Fight Ghost",
-    type: "series",
-    year: 2021,
-    genre: "Fantasy",
-    genres: ["Fantasy", "Horror", "Comedy", "Kinyarwanda"],
-    country: "South Korea",
-    dubber: "Rocky Kimomo",
-    rating: 9.3,
-    views: 45000,
-    desc: "Bong Pal can see ghosts. He makes money by fighting them and sending them away. One day he meets Hyun Ji — a beautiful ghost girl who died at 19 and lost all her memories.",
-    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wopA6Vy6cxsgj3Pvnxh6jZ7NZXS.jpg",
-    telegramUrl: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D",
-    episodes: [{num: 1, title: "Episode 1", url: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D"}],
-    watchUrl: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D",
-    downloadUrl: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D"
-  },
-  {
-    title: "Back on Society",
-    type: "movie",
-    year: 2025,
-    genre: "Action",
-    genres: ["Action", "Crime", "Drama"],
-    country: "Rwanda",
-    dubber: "Junior Giti",
-    rating: 8.5,
-    views: 14200,
-    watchUrl: "https://drive.google.com/file/d/1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As/preview",
-    downloadUrl: "https://drive.google.com/uc?export=download&id=1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As",
-    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wNWiCtt6ELBz9y1W0xTwCEavBrX.jpg",
-    desc: "Back on Society — Full movie interpreted by Junior Giti in Kinyarwanda."
-  }
-];
-
-async function loadMoviesFromCloud() {
-  if (!_supabase) {
-    MOVIES = DEFAULT_MOVIES;
-    renderAllCatalogs();
-    initHeroSlideshow();
-    refreshAdminUI();
-    return;
-  }
-  try {
-    const { data, error } = await _supabase.from('movies').select('*').order('id', { ascending: false });
-    if (error || !data || data.length === 0) {
-      MOVIES = DEFAULT_MOVIES;
-    } else {
-      MOVIES = data;
+    // Fallback SVG Poster generator so posters never break
+    function makeFallbackPoster(title, dubber) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e50914"/><stop offset="100%" stop-color="#14141c"/></linearGradient></defs>
+        <rect width="400" height="600" fill="url(#g)"/>
+        <text x="50%" y="45%" fill="#ffffff" font-family="sans-serif" font-size="28" font-weight="bold" text-anchor="middle">${title.slice(0, 22)}</text>
+        <text x="50%" y="54%" fill="#f5c518" font-family="sans-serif" font-size="18" text-anchor="middle">${dubber}</text>
+        <text x="50%" y="90%" fill="#ffffff" font-family="sans-serif" font-size="16" text-anchor="middle">CAMAFLIX 🇷🇼</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
-  } catch (err) {
-    MOVIES = DEFAULT_MOVIES;
-  }
-  renderAllCatalogs();
-  initHeroSlideshow();
-  refreshAdminUI();
-}
 
-let logoTapCount = 0;
-let logoTapTimer = null;
-function handleLogoTap() {
-  logoTapCount++;
-  clearTimeout(logoTapTimer);
-  if (logoTapCount >= 5) {
-    logoTapCount = 0;
-    logActivity("Unlocked admin portal via logo tap.");
-    show("ownerPortal");
-    return;
-  }
-  logoTapTimer = setTimeout(() => { logoTapCount = 0; show("home"); }, 450);
-}
+    // Real CamaFlix Catalog
+    const defaultCatalog = [
+      {
+        id: "jurassic-world-rebirth",
+        title: "Jurassic World Rebirth",
+        type: "movie",
+        dubber: "Junior Giti",
+        genre: "Action",
+        year: "2025",
+        country: "USA",
+        vip: true,
+        poster: "https://image.tmdb.org/t/p/w500/q0fGCmjLu42MPlSO9OYWpI5w86I.jpg",
+        desc: "Filime nshya y'ibikoko binini bya dinosaurs yasobanuwe mu Kinyarwanda na Junior Giti.",
+        servers: [
+          { name: "Server 1 • HD", url: "https://t.me/camaflixmovie/3" }
+        ]
+      },
+      {
+        id: "lets-fight-ghost",
+        title: "Let's Fight Ghost (S1)",
+        type: "series",
+        dubber: "Junior Giti",
+        genre: "Horror",
+        year: "2024",
+        country: "South Korea",
+        vip: false,
+        poster: "https://image.tmdb.org/t/p/w500/7vjaCdMw15FEbXyLQTVa04URsPm.jpg",
+        desc: "Series yo muri Koreya y'Amajyepfo irimo imizimu n'urukundo, yasobanuwe yose na Junior Giti.",
+        episodes: [
+          { label: "EP 1", url: "https://t.me/camaflixmovie/3" },
+          { label: "EP 2", url: "https://t.me/camaflixmovie/4" },
+          { label: "EP 3", url: "https://t.me/camaflixmovie/5" },
+          { label: "EP 4", url: "https://t.me/camaflixmovie/6" }
+        ]
+      },
+      {
+        id: "jigsaw",
+        title: "Jigsaw",
+        type: "movie",
+        dubber: "Rocky Kimomo",
+        genre: "Horror",
+        year: "2017",
+        country: "USA",
+        vip: false,
+        poster: "https://image.tmdb.org/t/p/w500/n7T6sN8qB2m3eZ2J4K9l0M1n2O3.jpg",
+        desc: "Imikino iteye ubwoba ya Jigsaw yasobanuwe mu buryo buryoshye na Rocky Kimomo.",
+        servers: [
+          { name: "Server 1 • HD", url: "https://t.me/camaflixmovie/3" }
+        ]
+      },
+      {
+        id: "back-on-society",
+        title: "Back on Society",
+        type: "movie",
+        dubber: "Sankara Da Premier",
+        genre: "Action",
+        year: "2024",
+        country: "USA",
+        vip: false,
+        poster: "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+        desc: "Intambara n'ubutabera mu mujyi, yasobanuwe na Sankara Da Premier.",
+        servers: [
+          { name: "Server 1 • HD", url: "https://t.me/camaflixmovie/3" }
+        ]
+      },
+      {
+        id: "kadamban",
+        title: "Kadamban",
+        type: "movie",
+        dubber: "B The Great",
+        genre: "Action",
+        year: "2017",
+        country: "India",
+        vip: false,
+        poster: "https://image.tmdb.org/t/p/w500/4m1Au3YkjqsxF8iwQy0fPYSxE0h.jpg",
+        desc: "Filime y'Abahinde y'imbaraga no kurwanirira ishyamba yasobanuwe na B The Great.",
+        servers: [
+          { name: "Server 1 • HD", url: "https://t.me/camaflixmovie/3" }
+        ]
+      },
+      {
+        id: "pk",
+        title: "PK",
+        type: "movie",
+        dubber: "Junior Giti",
+        genre: "Comedy",
+        year: "2014",
+        country: "India",
+        vip: false,
+        poster: "https://image.tmdb.org/t/p/w500/z2x2Y4tncefsIU7h82gmUM5vnBJ.jpg",
+        desc: "Filime isekeje cyane y'umushyitsi uvuye ku wundi mubumbe yasobanuwe na Junior Giti.",
+        servers: [
+          { name: "Server 1 • HD", url: "https://t.me/camaflixmovie/3" }
+        ]
+      },
+      {
+        id: "ready-or-not",
+        title: "Ready Or Not",
+        type: "movie",
+        dubber: "Rocky Kimomo",
+        genre: "Horror",
+        year: "2023",
+        country: "USA",
+        vip: false,
+        poster: "https://image.tmdb.org/t/p/w500/vOl6shtPOZV9453408597856345.jpg",
+        desc: "Ubukwe buhinduka umukino wo guhiga umugeni, yasobanuwe na Rocky Kimomo.",
+        servers: [
+          { name: "Server 1 • HD", url: "https://t.me/camaflixmovie/3" }
+        ]
+      }
+    ];
 
-function fallbackPoster(title) {
-  const safe = (title || "Movie").replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#181818"/><text x="200" y="290" fill="#fff" font-family="Arial" font-size="26" font-weight="900" text-anchor="middle">${safe}</text><text x="200" y="330" fill="#ff2d2d" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">CAMAFLIX</text></svg>`);
-}
+    let catalog = JSON.parse(localStorage.getItem("camaflix_catalog_v2")) || defaultCatalog;
+    let currentTab = "all";
 
-function parseTelegramEmbed(rawUrl) {
-  if (!rawUrl) return "";
-  const clean = rawUrl.trim().split("?")[0];
-  if (clean.includes("t.me/") || clean.includes("telegram.org")) return `${clean}?embed=1&userpic=false&dark=1`;
-  return clean;
-}
+    // Responsive Video Link Parser (Supports MEGA, Telegram, Google Drive, and Direct MP4 without exposing source names)
+    function parseStreamUrl(rawUrl) {
+      if (!rawUrl) return { kind: "iframe", embedUrl: "", downloadUrl: "#" };
+      const url = rawUrl.trim();
 
-function logActivity(text) {
-  ADMIN_LOGS.unshift({text, date: new Date().toLocaleString()});
-  if(ADMIN_LOGS.length > 50) ADMIN_LOGS.pop();
-}
+      // 1. MEGA links (mega.nz/file/ID#KEY or mega.nz/#!ID!KEY)
+      if (url.includes("mega.nz")) {
+        let embedUrl = url;
+        if (url.includes("/file/")) {
+          embedUrl = url.replace("/file/", "/embed/");
+        } else if (url.includes("/#!")) {
+          embedUrl = url.replace("/#!", "/embed#!");
+        }
+        return { kind: "iframe", embedUrl: embedUrl, downloadUrl: url };
+      }
 
-const DUBBERS = [
-  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter.", img: "https://lh3.googleusercontent.com/d/1FaE8qdxkbUSJi7-1v6PQi3JT8diYbE5N=s800"},
-  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter.", img: "https://lh3.googleusercontent.com/d/1VeWnvHWG8fjwPeRv91hrRRKVCIYmfQkU=s800"},
-  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012.", img: "https://lh3.googleusercontent.com/d/1dekvBZdEcAkJqJ6wKZ4J2KXBtw3kYnjk=s800"},
-  {name: "Gaheza", rank: 4, bio: "Renowned voice interpreter.", img: "https://lh3.googleusercontent.com/d/1-wQQmWdqUqxyqiBEIfeRvh3SG4xl1e28=s800"},
-  {name: "Savimbi", rank: 5, bio: "Iconic comedy and drama interpreter.", img: "https://lh3.googleusercontent.com/d/1AoBXF7MOGM7FjAx8N-AInzFGfDNJsIxL=s800"}
-];
+      // 2. Telegram post links (t.me/channel/123)
+      if (url.includes("t.me/")) {
+        const cleanBase = url.split("?")[0];
+        const postPath = cleanBase.replace(/^https?:\/\/(www\.)?t\.me\//, "");
+        return { kind: "telegram", postPath: postPath, downloadUrl: cleanBase };
+      }
 
-function card(m) {
-  const safeTitle = (m.title || "").replace(/'/g, "\\'");
-  const tag = m.type === "series" ? `<span class="series-tag">SERIES</span>` : "";
-  return `<div class="card" onclick="openMovie('${safeTitle}')">
-    ${tag}
-    <span class="rating-badge">★ ${m.rating || 8.9}</span>
-    <img src="${m.img}" alt="${m.title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
-    <h3>${m.title}</h3>
-    <p>${m.year} • ${m.country || 'Rwanda'} • ${m.genre}</p>
-    <small>🔥 Interpreted by ${m.dubber}</small>
-  </div>`;
-}
+      // 3. Google Drive links
+      if (url.includes("drive.google.com")) {
+        const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) {
+          const fileId = match[1];
+          return {
+            kind: "iframe",
+            embedUrl: `https://drive.google.com/file/d/${fileId}/preview`,
+            downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}`
+          };
+        }
+      }
 
-let currentMovieSort = "recent";
-function renderMovies() {
-  const g = document.getElementById("mGenre").value;
-  const y = document.getElementById("mYear").value;
-  const c = document.getElementById("mCountry").value;
-  const d = document.getElementById("mDubber").value;
-  
-  let list = MOVIES.filter(m => 
-    (!g || m.genre === g || (m.genres && m.genres.includes(g))) && 
-    (!y || String(m.year) === y) && 
-    (!c || m.country === c) && 
-    (!d || m.dubber === d)
-  );
-  
-  if (currentMovieSort === "series") list = list.filter(m => m.type === "series");
-  if (currentMovieSort === "popular") list.sort((a, b) => (b.views || 0) - (a.views || 0));
-  if (currentMovieSort === "rated") list.sort((a, b) => (b.rating || 8.9) - (a.rating || 8.9));
-  
-  document.getElementById("moviesGrid").innerHTML = list.length
-    ? list.map(card).join("")
-    : `<div class="empty-state">No movies found matching those filters.</div>`;
-}
+      // 4. Direct MP4 / WebM / M3U8 video
+      if (/\.(mp4|webm|ogg|m3u8)(\?.*)?$/i.test(url)) {
+        return { kind: "video", embedUrl: url, downloadUrl: url };
+      }
 
-function sortMovies(type, btn) {
-  document.querySelectorAll("#movies .filters button").forEach(b => b.classList.remove("active"));
-  if(btn) btn.classList.add("active");
-  currentMovieSort = type;
-  renderMovies();
-}
-
-function filterSeriesTab() {
-  show("movies");
-  currentMovieSort = "series";
-  document.querySelectorAll("#movies .filters button").forEach((b, i) => {
-    if(i === 1) b.classList.add("active");
-    else b.classList.remove("active");
-  });
-  renderMovies();
-}
-
-function show(id) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  const target = document.getElementById(id) || document.getElementById("home");
-  target.classList.add("active");
-  
-  document.querySelectorAll("nav a, .mobile-bottom-nav a").forEach(a => a.classList.remove("active"));
-  const n = document.getElementById("nav-" + id);
-  const mn = document.getElementById("mnav-" + id);
-  if (n) n.classList.add("active");
-  if (mn) mn.classList.add("active");
-  
-  if (id !== "watch") {
-    const iframe = document.getElementById("drivePlayer");
-    if (iframe) iframe.src = "";
-  }
-  if (id === "ownerPortal") refreshAdminUI();
-  window.scrollTo({top: 0, behavior: "smooth"});
-}
-
-let heroIndex = 0;
-let heroTimer = null;
-function initHeroSlideshow() {
-  if (!MOVIES.length) return;
-  const heroMovies = MOVIES.slice(0, 5);
-  function updateHero() {
-    const m = heroMovies[heroIndex];
-    document.getElementById("heroBg").src = m.img;
-    document.getElementById("heroPoster").src = m.img;
-    document.getElementById("heroTitle").innerText = m.title;
-    const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
-    document.getElementById("heroDesc").innerText = `Interpreted in Kinyarwanda by ${m.dubber} • ${cleanDesc}`;
-    document.getElementById("heroTag").innerText = m.type === "series" ? "— 👑 FEATURED VIP SERIES • KINYARWANDA" : "— 👑 FEATURED VIP PREMIERE";
-    document.getElementById("heroWatchBtn").onclick = () => openMovie(m.title, true);
-    document.getElementById("heroDownloadBtn").href = m.downloadUrl || "#";
-    heroIndex = (heroIndex + 1) % heroMovies.length;
-  }
-  updateHero();
-  if (heroTimer) clearInterval(heroTimer);
-  heroTimer = setInterval(updateHero, 5000);
-}
-
-let currentMovie = null;
-let activeServer = 1;
-
-function openMovie(title, autoPlay = false) {
-  const m = MOVIES.find(x => x.title === title) || MOVIES[0];
-  if (!m) return;
-  currentMovie = m;
-  
-  document.getElementById("wTitle").innerText = `${m.title}`;
-  document.getElementById("wTitle2").innerText = m.title;
-  
-  const dubberEl = document.getElementById("wDubber");
-  dubberEl.innerText = m.dubber;
-  dubberEl.onclick = () => openDubber(m.dubber);
-  
-  document.getElementById("wRating").innerText = "⭐ " + (m.rating || 8.9);
-  document.getElementById("wYear").innerText = m.year;
-  document.getElementById("wCountryBadge").innerText = m.country || "Rwanda";
-  document.getElementById("wDesc").innerText = m.desc;
-  document.getElementById("wDownloadBtn").href = m.downloadUrl || "#";
-  
-  const sidebar = document.getElementById("episodesSidebar");
-  if (m.type === "series" && m.episodes && m.episodes.length > 0) {
-    sidebar.style.display = "block";
-    document.getElementById("epCountBadge").innerText = m.episodes.length + (m.episodes.length === 1 ? " Ep" : " Eps");
-    document.getElementById("episodesList").innerHTML = m.episodes.map((ep, idx) => `
-      <div class="ep-item ${idx === 0 ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
-        <span>${ep.title}</span>
-      </div>`).join("");
-    playEpisode(0, document.querySelector(".ep-item"));
-  } else {
-    sidebar.style.display = "none";
-    switchServer(1);
-  }
-  
-  document.getElementById("relatedGrid").innerHTML = MOVIES.filter(x => x.title !== m.title).map(card).join("");
-  renderMovieComments();
-  show("watch");
-}
-
-let currentEpIndex = 0;
-function playEpisode(index, el) {
-  if (!currentMovie.episodes || !currentMovie.episodes[index]) return;
-  currentEpIndex = index;
-  const ep = currentMovie.episodes[index];
-  document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
-  if (el) el.classList.add("active");
-  const iframe = document.getElementById("drivePlayer");
-  iframe.src = (activeServer === 2 && currentMovie.telegramUrl) ? parseTelegramEmbed(currentMovie.telegramUrl) : ep.url;
-}
-
-function switchServer(serverNum) {
-  activeServer = serverNum;
-  document.getElementById("serverBtn1").classList.toggle("active", serverNum === 1);
-  document.getElementById("serverBtn2").classList.toggle("active", serverNum === 2);
-  const iframe = document.getElementById("drivePlayer");
-  if (serverNum === 2) {
-    if (!currentMovie.telegramUrl) {
-      alert("Server 2 (Telegram) is not added for this title yet. Switching to Server 1.");
-      switchServer(1);
-      return;
+      return { kind: "iframe", embedUrl: url, downloadUrl: url };
     }
-    iframe.src = parseTelegramEmbed(currentMovie.telegramUrl);
-  } else {
-    if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
-      playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
-    } else {
-      iframe.src = currentMovie.watchUrl;
+
+    function renderPlayerSource(rawUrl) {
+      const container = document.getElementById("playerContainer");
+      const parsed = parseStreamUrl(rawUrl);
+
+      if (parsed.kind === "telegram") {
+        container.innerHTML = `<div class="telegram-embed-box" id="tgWidgetSlot"></div>`;
+        const script = document.createElement("script");
+        script.async = true;
+        script.src = "https://telegram.org/js/telegram-widget.js?22";
+        script.setAttribute("data-telegram-post", parsed.postPath);
+        script.setAttribute("data-width", "100%");
+        script.setAttribute("data-dark", "1");
+        document.getElementById("tgWidgetSlot").appendChild(script);
+      } else if (parsed.kind === "video") {
+        container.innerHTML = `
+          <div class="player-wrapper">
+            <video controls playsinline autoplay src="${parsed.embedUrl}"></video>
+          </div>`;
+      } else {
+        container.innerHTML = `
+          <div class="player-wrapper">
+            <iframe src="${parsed.embedUrl}" allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>
+          </div>`;
+      }
+
+      return parsed.downloadUrl;
     }
-  }
-}
 
-function openDubber(name) {
-  const d = DUBBERS.find(x => x.name === name) || {name, bio: `Titles interpreted by ${name} on CamaFlix.`, img: "/icon-192.png"};
-  document.getElementById("dpName").innerText = d.name;
-  document.getElementById("dpName2").innerText = d.name;
-  document.getElementById("dpBio").innerText = d.bio;
-  document.getElementById("dpImg").src = d.img;
-  document.getElementById("dpTitle").innerText = `Titles by ${d.name}`;
-  const works = MOVIES.filter(m => m.dubber === d.name);
-  document.getElementById("dpCount").innerText = works.length;
-  document.getElementById("dpGrid").innerHTML = works.map(card).join("");
-  document.getElementById("dpLatestBtn").onclick = () => openMovie((works[0] || MOVIES[0]).title, true);
-  show("dubberProfile");
-}
+    function openMovie(id) {
+      const item = catalog.find(m => m.id === id);
+      if (!item) return;
 
-function toggleFollow(btn) {
-  btn.classList.toggle("following");
-  btn.innerText = btn.classList.contains("following") ? "Following ✔" : "+ Follow";
-}
+      document.getElementById("heroSection").style.display = "none";
+      const watchSec = document.getElementById("watchSection");
+      watchSec.classList.add("active");
 
-function shareMovie() {
-  const title = document.getElementById("wTitle").innerText;
-  const text = `Watch ${title} interpreted in Kinyarwanda on CamaFlix 🔥 ${window.location.href}`;
-  if (navigator.share) navigator.share({title: "CamaFlix", text}).catch(() => {});
-  else if (navigator.clipboard) {
-    navigator.clipboard.writeText(text);
-    alert("Link copied to clipboard!");
-  }
-}
+      document.getElementById("watchTitle").textContent = item.title;
+      document.getElementById("watchMeta").textContent = `${item.year} • ${item.genre} • ${item.country} • Yasobanuwe na ${item.dubber}`;
+      document.getElementById("watchDesc").textContent = item.desc;
 
-function reportIssue() {
-  window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
-}
+      const serverBar = document.getElementById("serverBar");
+      const episodesBar = document.getElementById("episodesBar");
+      serverBar.innerHTML = "";
+      episodesBar.innerHTML = "";
 
-function openVipModal(plan) {
-  document.getElementById("modalPlanTitle").innerText = `👑 ${plan}`;
-  document.getElementById("modalWaBtn").onclick = () => {
-    window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation:"), "_blank");
-  };
-  document.getElementById("vipModal").classList.add("open");
-}
+      let initialUrl = "";
+      if (item.episodes && item.episodes.length) {
+        initialUrl = item.episodes[0].url;
+        item.episodes.forEach((ep, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "ep-btn" + (idx === 0 ? " active" : "");
+          btn.textContent = ep.label;
+          btn.onclick = () => {
+            document.querySelectorAll(".ep-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const dl = renderPlayerSource(ep.url);
+            updateServerButtons([{ name: "Server 1 • HD", url: ep.url }], dl);
+          };
+          episodesBar.appendChild(btn);
+        });
+      } else if (item.servers && item.servers.length) {
+        initialUrl = item.servers[0].url;
+      }
 
-function closeVipModal() { document.getElementById("vipModal").classList.remove("open"); }
+      const dlUrl = renderPlayerSource(initialUrl);
+      updateServerButtons(item.servers || [{ name: "Server 1 • HD", url: initialUrl }], dlUrl);
 
-function globalFilter() {
-  const q = document.getElementById("globalSearch").value.trim().toLowerCase();
-  if (!q) { renderMovies(); return; }
-  show("movies");
-  const matches = MOVIES.filter(m => m.title.toLowerCase().includes(q) || m.dubber.toLowerCase().includes(q) || m.genre.toLowerCase().includes(q));
-  document.getElementById("moviesGrid").innerHTML = matches.length ? matches.map(card).join("") : `<div class="empty-state">No content found for "<b>${q}</b>".</div>`;
-}
+      // WhatsApp Share Button for current title
+      const shareText = `🎬 *${item.title} (${item.year}) Agasobanuye — ${item.dubber} — CamaFlix*\n\n${item.desc}\n\nYirebe hano: ${window.location.origin}/#movie-${item.id}`;
+      document.getElementById("waShareMovieBtn").href = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
 
-function escapeHtml(str) {
-  return (str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-}
-
-function submitComment(e) {
-  e.preventDefault();
-  const name = document.getElementById("cName").value.trim();
-  const text = document.getElementById("cText").value.trim();
-  if (!name || !text || !currentMovie) return;
-  COMMENTS.unshift({ id: Date.now(), movie: currentMovie.title, name, text, date: new Date().toLocaleString() });
-  localStorage.setItem("camaflix_comments_v17", JSON.stringify(COMMENTS));
-  document.getElementById("cText").value = "";
-  renderMovieComments();
-}
-
-function renderMovieComments() {
-  if (!currentMovie) return;
-  const list = COMMENTS.filter(c => c.movie === currentMovie.title);
-  document.getElementById("movieCommentCount").innerText = list.length;
-  document.getElementById("movieCommentsList").innerHTML = list.length ? list.map(c => `
-    <div class="comment-item">
-      <div class="comment-head"><b>${escapeHtml(c.name)}</b><span>${c.date}</span></div>
-      <div class="comment-text">${escapeHtml(c.text)}</div>
-    </div>`).join("") : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`;
-}
-
-// ADMIN PORTAL & CLOUD SYNC
-let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true";
-
-function unlockAdmin() {
-  const entered = document.getElementById("adminPinInput").value.trim();
-  if (entered === ADMIN_PIN) {
-    isAdminUnlocked = true;
-    sessionStorage.setItem("camaflix_admin_auth", "true");
-    document.getElementById("adminPinError").style.display = "none";
-    document.getElementById("adminPinInput").value = "";
-    logActivity("Admin portal unlocked.");
-    refreshAdminUI();
-  } else {
-    document.getElementById("adminPinError").style.display = "block";
-  }
-}
-
-function lockAdmin() {
-  isAdminUnlocked = false;
-  sessionStorage.removeItem("camaflix_admin_auth");
-  logActivity("Admin portal locked.");
-  refreshAdminUI();
-  show("home");
-}
-
-function switchAdminTab(tabId, btn) {
-  document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
-  document.getElementById(tabId).classList.add("active");
-}
-
-function toggleEpisodeInputs() {
-  const type = document.getElementById("qType").value;
-  document.getElementById("seriesEpisodesSection").style.display = type === "series" ? "block" : "none";
-  document.getElementById("movieLinkField").style.display = type === "series" ? "none" : "block";
-  if (type === "series") generateEpisodeInputs();
-}
-
-function generateEpisodeInputs() {
-  const count = parseInt(document.getElementById("qEpCount").value) || 1;
-  const container = document.getElementById("dynamicEpisodeInputs");
-  container.innerHTML = "";
-  for (let i = 1; i <= count; i++) {
-    container.innerHTML += `<div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:#ffcc00;min-width:70px">Ep ${i}:</span><input id="qEpLink_${i}" placeholder="Paste stream link for Episode ${i}..." style="flex:1;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px"></div>`;
-  }
-}
-
-function parseLinks(rawInput) {
-  const input = rawInput.trim();
-  const match = input.match(/\/d\/([a-zA-Z0-9_-]+)/) || input.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  const fileId = match ? match[1] : (!input.includes("/") ? input : null);
-  if (fileId) return { watchUrl: `https://drive.google.com/file/d/${fileId}/preview`, downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}` };
-  return { watchUrl: input, downloadUrl: input };
-}
-
-function autoDetectMetadata(rawTitle, desc) {
-  let title = rawTitle.trim();
-  let dubber = "CamaFlix";
-  const text = (title + " " + desc).toLowerCase();
-  if (title.includes(" - ")) {
-    const parts = title.split(" - ");
-    title = parts[0].trim();
-    const hint = parts.slice(1).join(" - ").trim();
-    if (/rocky/i.test(hint)) dubber = "Rocky Kimomo";
-    else if (/junior/i.test(hint)) dubber = "Junior Giti";
-    else if (/sankara/i.test(hint)) dubber = "Sankara";
-    else if (/gaheza/i.test(hint)) dubber = "Gaheza";
-    else if (/savimbi/i.test(hint)) dubber = "Savimbi";
-    else if (hint) dubber = hint;
-  } else if (/rocky/i.test(text)) dubber = "Rocky Kimomo";
-  else if (/junior/i.test(text)) dubber = "Junior Giti";
-  else if (/sankara/i.test(text)) dubber = "Sankara";
-  else if (/gaheza/i.test(text)) dubber = "Gaheza";
-  else if (/savimbi/i.test(text)) dubber = "Savimbi";
-
-  let genre = "Action";
-  if (/horror|scary|killer|haunted|ghost|blood|jigsaw|ready or not/.test(text)) genre = "Horror";
-  else if (/comedy|funny|laugh|hilarious|pk/.test(text)) genre = "Comedy";
-  else if (/alien|space|sci-fi|jurassic|dinosaur/.test(text)) genre = "Sci-Fi";
-  else if (/love|family|drama|society/.test(text)) genre = "Drama";
-  else if (/fantasy|ghost|magic|fight|bong pal/.test(text)) genre = "Fantasy";
-
-  return { title, dubber, genre };
-}
-
-async function adminQuickPublish(e) {
-  e.preventDefault();
-  const rawTitle = document.getElementById("qTitle").value.trim();
-  const type = document.getElementById("qType").value;
-  const year = parseInt(document.getElementById("qYear").value) || 2026;
-  const country = document.getElementById("qCountry").value;
-  const driveRaw = document.getElementById("qDrive").value.trim();
-  const telegramRaw = document.getElementById("qTelegram").value.trim();
-  const img = document.getElementById("qPoster").value.trim();
-  const desc = document.getElementById("qDesc").value.trim().replace(/\r?\n/g, " ");
-  const shareWa = document.getElementById("shareToWhatsApp").checked;
-  
-  const meta = autoDetectMetadata(rawTitle, desc);
-  const telegramUrl = parseTelegramEmbed(telegramRaw);
-  
-  let episodes = [];
-  let watchUrl = "";
-  let downloadUrl = "";
-  
-  if (type === "series") {
-    const count = parseInt(document.getElementById("qEpCount").value) || 1;
-    for (let i = 1; i <= count; i++) {
-      const linkInput = document.getElementById(`qEpLink_${i}`);
-      const linkVal = linkInput ? linkInput.value.trim() : "";
-      const parsed = parseLinks(linkVal || telegramUrl || "https://drive.google.com");
-      episodes.push({ num: i, title: `Episode ${i}`, url: parsed.watchUrl });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    watchUrl = episodes.length > 0 ? episodes[0].url : "";
-    const firstEpVal = document.getElementById(`qEpLink_1`) ? document.getElementById(`qEpLink_1`).value.trim() : "";
-    downloadUrl = firstEpVal ? parseLinks(firstEpVal).downloadUrl : watchUrl;
-  } else {
-    const links = parseLinks(driveRaw);
-    watchUrl = links.watchUrl;
-    downloadUrl = links.downloadUrl;
-  }
-  
-  const newMovie = {
-    title: meta.title,
-    type,
-    year,
-    country,
-    genre: meta.genre,
-    genres: [meta.genre, "Kinyarwanda"],
-    dubber: meta.dubber,
-    rating: 8.9,
-    views: 1000,
-    watchUrl,
-    downloadUrl,
-    telegramUrl,
-    episodes,
-    img,
-    desc
-  };
 
-  if (!_supabase) {
-    MOVIES.unshift({ id: Date.now(), ...newMovie });
-    renderAllCatalogs();
-    initHeroSlideshow();
-    e.target.reset();
-    toggleEpisodeInputs();
-    alert("Saved locally (Supabase offline).");
-    return;
-  }
+    function updateServerButtons(servers, dlUrl) {
+      const serverBar = document.getElementById("serverBar");
+      serverBar.innerHTML = "";
 
-  const { error } = await _supabase.from('movies').insert([newMovie]);
-  if (error) {
-    alert("Error publishing to cloud: " + error.message);
-  } else {
-    logActivity(`Published new ${type}: "${meta.title}".`);
-    await loadMoviesFromCloud();
-    e.target.reset();
-    toggleEpisodeInputs();
-    
-    const msg = document.getElementById("uploadSuccessMsg");
-    msg.style.display = "inline";
-    setTimeout(() => { msg.style.display = "none"; }, 4500);
+      servers.forEach((srv, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "server-btn" + (idx === 0 ? " active" : "");
+        btn.textContent = `⚡ ${srv.name || "Server " + (idx + 1) + " • HD"}`;
+        btn.onclick = () => {
+          document.querySelectorAll(".server-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const newDl = renderPlayerSource(srv.url);
+          const dlAnchor = document.getElementById("directDlBtn");
+          if (dlAnchor) dlAnchor.href = newDl;
+        };
+        serverBar.appendChild(btn);
+      });
 
-    if (shareWa) {
-      const siteUrl = window.location.origin;
-      const slugName = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      const moviePageUrl = `${siteUrl}/#movie-${slugName}`;
-
-      const waText = `🎬 *${meta.title} (${year}) Agasobanuye — ${meta.dubber} — CamaFlix*\n\n` +
-                     `Reba ${meta.title} (${year}) yasobanuwe mu Kinyarwanda na ${meta.dubber}. Reba online cyangwa download.\n\n` +
-                     `🔗 ${siteUrl}\n\n` +
-                     `🔥🔥 ${meta.dubber} 🎉🎉\n\n` +
-                     `Filme Nshya: *${meta.title}*\n\n` +
-                     `Umusobanuzi: *${meta.dubber}* 🔥\n\n` +
-                     `Yirebe yose kanda hano 👇👇\n\n` +
-                     `${moviePageUrl}`;
-
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`, '_blank');
+      const dlBtn = document.createElement("a");
+      dlBtn.id = "directDlBtn";
+      dlBtn.className = "server-btn";
+      dlBtn.href = dlUrl || "#";
+      dlBtn.target = "_blank";
+      dlBtn.rel = "noopener";
+      dlBtn.textContent = "⬇️ Download";
+      serverBar.appendChild(dlBtn);
     }
-  }
-}
 
-async function adminDeleteMovie(movieId) {
-  if (!confirm(`Delete this movie from cloud?`)) return;
-  if (!_supabase) {
-    MOVIES = MOVIES.filter(m => m.id !== movieId);
-    renderAllCatalogs();
-    refreshAdminUI();
-    return;
-  }
-  const { error } = await _supabase.from('movies').delete().eq('id', movieId);
-  if (error) alert("Error: " + error.message);
-  else { logActivity(`Deleted movie ID ${movieId}.`); await loadMoviesFromCloud(); }
-}
+    function closePlayer() {
+      document.getElementById("watchSection").classList.remove("active");
+      document.getElementById("playerContainer").innerHTML = "";
+      document.getElementById("heroSection").style.display = "block";
+    }
 
-// VIP Tracker Functions
-function openAddVipModal() { document.getElementById("addVipModal").classList.add("open"); }
-function closeAddVipModal() { document.getElementById("addVipModal").classList.remove("open"); }
+    function switchTab(tab, btnEl) {
+      currentTab = tab;
+      closePlayer();
+      if (btnEl) {
+        document.querySelectorAll(".nav-links button, .mobile-nav button").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
+      renderCatalog();
+    }
 
-function saveVipSubscriber(e) {
-  e.preventDefault();
-  const name = document.getElementById("newVipName").value.trim();
-  const pass = document.getElementById("newVipPass").value;
-  const amount = pass.includes("500") ? "500 RWF" : pass.includes("1,500") ? "1,500 RWF" : "2,000 RWF";
-  
-  const days = pass.includes("Daily") ? 1 : pass.includes("Weekly") ? 7 : 30;
-  const expDate = new Date();
-  expDate.setDate(expDate.getDate() + days);
-  
-  VIP_SUBSCRIBERS.push({ id: Date.now(), name, pass, amount, expires: expDate.toISOString().split("T")[0] });
-  localStorage.setItem("camaflix_vip_subs_v4", JSON.stringify(VIP_SUBSCRIBERS));
-  logActivity(`Added VIP subscriber: ${name} (${pass})`);
-  closeAddVipModal();
-  refreshAdminUI();
-  e.target.reset();
-}
+    function scrollToAbout() {
+      closePlayer();
+      document.getElementById("aboutUsSection").scrollIntoView({ behavior: "smooth" });
+    }
 
-function deleteVip(id) {
-  VIP_SUBSCRIBERS = VIP_SUBSCRIBERS.filter(v => v.id !== id);
-  localStorage.setItem("camaflix_vip_subs_v4", JSON.stringify(VIP_SUBSCRIBERS));
-  logActivity(`Removed VIP subscriber ID ${id}`);
-  refreshAdminUI();
-}
+    function renderCatalog() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const dubber = document.getElementById("filterDubber").value;
+      const genre = document.getElementById("filterGenre").value;
+      const year = document.getElementById("filterYear").value;
+      const country = document.getElementById("filterCountry").value;
 
-// Grants & Permissions Functions
-function openGrantModal() { document.getElementById("addGrantModal").classList.add("open"); }
-function closeGrantModal() { document.getElementById("addGrantModal").classList.remove("open"); }
+      const filtered = catalog.filter(item => {
+        if (currentTab !== "all" && item.type !== currentTab) return false;
+        if (dubber && item.dubber !== dubber) return false;
+        if (genre && item.genre !== genre) return false;
+        if (year && item.year !== year) return false;
+        if (country && item.country !== country) return false;
 
-function saveGrant(e) {
-  e.preventDefault();
-  const user = document.getElementById("grantUser").value.trim();
-  const role = document.getElementById("grantRole").value;
-  
-  GRANTS.push({ id: Date.now(), user, role, date: new Date().toISOString().split("T")[0], status: "Active" });
-  localStorage.setItem("camaflix_grants_v4", JSON.stringify(GRANTS));
-  logActivity(`Granted role "${role}" to ${user}`);
-  closeGrantModal();
-  refreshAdminUI();
-  e.target.reset();
-}
+        if (q) {
+          if (q === "agasobanuye" || q === "filime zisobanuye") return true;
+          const haystack = `${item.title} ${item.dubber} ${item.genre} ${item.country} ${item.desc} agasobanuye`.toLowerCase();
+          return haystack.includes(q);
+        }
+        return true;
+      });
 
-function revokeGrant(id) {
-  GRANTS = GRANTS.filter(g => g.id !== id);
-  localStorage.setItem("camaflix_grants_v4", JSON.stringify(GRANTS));
-  logActivity(`Revoked access grant ID ${id}`);
-  refreshAdminUI();
-}
+      document.getElementById("catalogCount").textContent = `${filtered.length} Titles`;
+      const grid = document.getElementById("catalogGrid");
+      grid.innerHTML = "";
 
-function refreshAdminUI() {
-  document.getElementById("adminLockBox").style.display = isAdminUnlocked ? "none" : "block";
-  document.getElementById("adminDashboard").style.display = isAdminUnlocked ? "block" : "none";
-  if (!isAdminUnlocked) return;
-  
-  document.getElementById("tabMovieCount").innerText = MOVIES.length;
-  document.getElementById("vipCountBadge").innerText = VIP_SUBSCRIBERS.length;
+      filtered.forEach(item => {
+        const fallback = makeFallbackPoster(item.title, item.dubber);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.onclick = () => openMovie(item.id);
+        card.innerHTML = `
+          <div class="card-thumb">
+            <img src="${item.poster || fallback}" alt="${item.title}" onerror="this.onerror=null;this.src='${fallback}';" />
+            <span class="badge-top">${item.type === "series" ? "SERIES" : "AGASOBANUYE"}</span>
+            ${item.vip ? '<span class="badge-vip">👑 VIP</span>' : ""}
+          </div>
+          <div class="card-body">
+            <div class="card-title">${item.title}</div>
+            <div class="card-sub">
+              <span>🎙️ ${item.dubber}</span>
+              <span>${item.year}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
 
-  document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `<div class="admin-row" style="background:#111"><div style="font-size:13px;color:#ccc">⚡ ${escapeHtml(l.text)}</div><div style="font-size:11px;color:#777">${l.date}</div></div>`).join("");
-  
-  document.getElementById("adminMoviesList").innerHTML = MOVIES.map(m => `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b><div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div></div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`).join("");
+      // Update Hero with top item
+      if (catalog.length > 0) {
+        const hero = catalog[0];
+        const heroFallback = makeFallbackPoster(hero.title, hero.dubber);
+        const heroImg = document.getElementById("heroPoster");
+        heroImg.src = hero.poster || heroFallback;
+        heroImg.onerror = () => { heroImg.src = heroFallback; };
+        document.getElementById("heroTitle").textContent = hero.title;
+        document.getElementById("heroMeta").textContent = `${hero.year} • ${hero.genre} • Yasobanuwe na ${hero.dubber}`;
+        document.getElementById("heroWatchBtn").onclick = () => openMovie(hero.id);
+      }
+    }
 
-  document.getElementById("vipTableBody").innerHTML = VIP_SUBSCRIBERS.map(v => `
-    <tr>
-      <td><b>👑 ${escapeHtml(v.name)}</b></td>
-      <td>${escapeHtml(v.pass)}</td>
-      <td style="color:#ffcc00;font-weight:700">${v.amount}</td>
-      <td>${v.expires}</td>
-      <td><button class="btn-del" onclick="deleteVip(${v.id})">Remove</button></td>
-    </tr>`).join("");
+    function openVipModal() {
+      document.getElementById("vipModal").classList.add("active");
+    }
 
-  document.getElementById("grantTableBody").innerHTML = GRANTS.map(g => `
-    <tr>
-      <td><b>${escapeHtml(g.user)}</b></td>
-      <td style="color:#ffcc00">${escapeHtml(g.role)}</td>
-      <td>${g.date}</td>
-      <td><span style="background:#142218;color:#25D366;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700">${g.status}</span></td>
-      <td><button class="btn-del" onclick="revokeGrant(${g.id})">Revoke</button></td>
-    </tr>`).join("");
-}
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
 
-function renderAllCatalogs() {
-  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = MOVIES.length);
-  document.getElementById("homeGrid").innerHTML = MOVIES.length ? MOVIES.map(card).join("") : `<div class="empty-state">No movies found in cloud database yet.</div>`;
-  renderMovies();
-  document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
-    const count = MOVIES.filter(m => m.dubber === d.name).length;
-    return `<div class="dub-card" onclick="openDubber('${d.name}')"><span class="rank">#${d.rank}</span><img src="${d.img}" alt="${d.name}" referrerpolicy="no-referrer"><h3>${d.name} ✔</h3><p>${count} titles</p><small>${d.bio}</small><button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button></div>`;
-  }).join("");
-}
+    // Secret 5-Tap Logo Trigger for Owner Portal
+    let logoTaps = 0;
+    let tapTimer = null;
+    function handleLogoTap() {
+      logoTaps++;
+      clearTimeout(tapTimer);
+      if (logoTaps >= 5) {
+        logoTaps = 0;
+        document.getElementById("adminModal").classList.add("active");
+      } else {
+        tapTimer = setTimeout(() => {
+          logoTaps = 0;
+          switchTab("all");
+        }, 650);
+      }
+    }
 
-loadMoviesFromCloud();
-toggleEpisodeInputs();
-generateEpisodeInputs();
+    function verifyAdminPin() {
+      const entered = document.getElementById("adminPinInput").value.trim();
+      if (entered === ADMIN_PIN) {
+        document.getElementById("adminPinBox").style.display = "none";
+        document.getElementById("adminPublishForm").style.display = "block";
+      } else {
+        alert("Incorrect PIN.");
+      }
+    }
 
-if (window.location.hash === "#owner-cama") show("ownerPortal");
-</script>
+    function publishNewContent(e) {
+      e.preventDefault();
+      const title = document.getElementById("pTitle").value.trim();
+      const type = document.getElementById("pType").value;
+      const dubber = document.getElementById("pDubber").value.trim();
+      const link1 = document.getElementById("pLink1").value.trim();
+      const link2 = document.getElementById("pLink2").value.trim();
+      const poster = document.getElementById("pPoster").value.trim();
+      const year = document.getElementById("pYear").value.trim() || "2026";
+      const country = document.getElementById("pCountry").value.trim() || "USA";
+      const genre = document.getElementById("pGenre").value.trim() || "Action";
+      const desc = document.getElementById("pDesc").value.trim();
+      const shareWa = document.getElementById("pShareWa").checked;
+
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const servers = [{ name: "Server 1 • HD", url: link1 }];
+      if (link2) servers.push({ name: "Server 2 • HD", url: link2 });
+
+      const newItem = {
+        id: slug + "-" + Date.now().toString().slice(-4),
+        title,
+        type,
+        dubber,
+        genre,
+        year,
+        country,
+        vip: false,
+        poster,
+        desc,
+        servers
+      };
+
+      catalog.unshift(newItem);
+      localStorage.setItem("camaflix_catalog_v2", JSON.stringify(catalog));
+      renderCatalog();
+      closeModal("adminModal");
+
+      if (shareWa) {
+        const siteUrl = window.location.origin;
+        const movieUrl = `${siteUrl}/#movie-${newItem.id}`;
+
+        // Clean caption without raw poster URL so only the visible poster photo appears
+        const waCaption =
+          `🎬 *${title} (${year}) Agasobanuye — ${dubber} — CamaFlix*\n\n` +
+          `Reba ${title} (${year}) yasobanuwe mu Kinyarwanda na ${dubber}.\n\n` +
+          `${desc}\n\n` +
+          `🔥🔥 ${dubber} 🎉🎉\n\n` +
+          `Yirebe yose kanda hano 👇👇\n` +
+          `${movieUrl}`;
+
+        // Copy caption text to clipboard first
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(waCaption).catch(() => {});
+        }
+
+        // Fetch poster image and copy actual image blob to clipboard (or download if CORS-blocked)
+        if (poster) {
+          fetch(poster)
+            .then(res => res.blob())
+            .then(async blob => {
+              const imgBitmap = await createImageBitmap(blob);
+              const canvas = document.createElement("canvas");
+              canvas.width = imgBitmap.width;
+              canvas.height = imgBitmap.height;
+              canvas.getContext("2d").drawImage(imgBitmap, 0, 0);
+
+              canvas.toBlob(async pngBlob => {
+                try {
+                  await navigator.clipboard.write([
+                    new ClipboardItem({ "image/png": pngBlob })
+                  ]);
+                  alert(
+                    "✅ Poster photo copied! 1) Paste (Ctrl+V) in your WhatsApp Channel to attach the visible poster photo. 2) Paste your caption below it."
+                  );
+                } catch (err) {
+                  const dl = document.createElement("a");
+                  dl.href = URL.createObjectURL(pngBlob);
+                  dl.download = `${slug}-poster.png`;
+                  dl.click();
+                  alert(
+                    "✅ Caption copied & poster downloaded! Attach the downloaded poster photo in your WhatsApp Channel and paste the caption."
+                  );
+                }
+                window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
+              }, "image/png");
+            })
+            .catch(() => {
+              alert(
+                "✅ Caption copied! Right-click 'Copy Image' on the poster tab, then paste both photo and caption into your WhatsApp Channel."
+              );
+              window.open(poster, "_blank");
+              window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
+            });
+        } else {
+          alert("✅ Caption copied! Paste it into your CamaFlix WhatsApp Channel.");
+          window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
+        }
+      }
+    }
+
+    // Handle direct hash links (#owner-cama or #movie-slug)
+    window.addEventListener("load", () => {
+      renderCatalog();
+      const hash = window.location.hash;
+      if (hash === "#owner-cama") {
+        document.getElementById("adminModal").classList.add("active");
+      } else if (hash.startsWith("#movie-")) {
+        const movieId = hash.replace("#movie-", "");
+        openMovie(movieId);
+      }
+    });
+  </script>
 </body>
 </html>
