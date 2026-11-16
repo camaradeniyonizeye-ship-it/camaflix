@@ -27,10 +27,9 @@
   .logo b{color:#ff2d2d}.logo span{color:#fff}
   
   nav{display:flex;gap:20px;align-items:center}
-  nav a{color:#bbb;text-decoration:none;font-size:14px;font-weight:600;cursor:pointer;padding:6px 2px;transition:.2s;border-bottom:2px solid transparent;display:flex;align-items:center;gap:6px}
+  nav a{color:#bbb;text-decoration:none;font-size:14px;font-weight:600;cursor:pointer;padding:6px 2px;transition:.2s;border-bottom:2px solid transparent}
   nav a:hover{color:#fff}
-  nav a.active{color:#ff2d2d;border-bottom:2px solid #ff2d2d}
-  nav a img{width:18px;height:18px;object-fit:contain}
+  nav a.active{color:#fff;border-bottom:2px solid #ff2d2d}
   
   .more{position:relative;display:inline-flex;align-items:center}
   .dropdown{display:none;position:absolute;top:100%;left:0;padding-top:8px;width:210px;z-index:60}
@@ -47,9 +46,8 @@
   
   /* MOBILE BOTTOM NAVIGATION BAR */
   .mobile-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;border-top:1px solid #1f1f1f;padding:8px 0;z-index:100;justify-content:space-around;align-items:center}
-  .mobile-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#999;text-decoration:none;font-size:11px;font-weight:600;cursor:pointer;transition:color 0.2s}
+  .mobile-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#999;text-decoration:none;font-size:11px;font-weight:600;cursor:pointer}
   .mobile-bottom-nav a.active{color:#ff2d2d}
-  .mobile-bottom-nav a img{width:22px;height:22px;object-fit:contain}
   .mobile-bottom-nav a span.icon{font-size:18px}
 
   /* Pages */
@@ -209,7 +207,8 @@
   .momo-code{background:#0a0a0a;border:1px dashed #ffcc00;padding:12px;border-radius:10px;font-family:monospace;font-size:16px;color:#ffcc00;margin-bottom:16px}
 
   .empty-state{grid-column:1/-1;text-align:center;padding:40px 20px;color:#888}
-  .whatsapp{position:fixed;right:20px;bottom:80px;background:#25D366;color:#fff;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;z-index:99;box-shadow:0 4px 15px rgba(37,211,102,.4)}
+  .whatsapp{position:fixed;right:20px;bottom:80px;background:#25D366;color:#fff;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:99;box-shadow:0 4px 15px rgba(37,211,102,.4)}
+  .whatsapp svg{width:28px;height:28px;fill:#fff}
   
   footer{padding:24px 30px 80px;color:#777;font-size:12px;border-top:1px solid #1a1a1a;text-align:center;margin-top:20px;display:flex;justify-content:center;align-items:center;gap:15px;flex-wrap:wrap}
   footer a{color:#bbb;text-decoration:none;cursor:pointer}
@@ -242,23 +241,17 @@
     <b>CAMA</b><span>FLIX</span>
   </div>
   <nav>
-    <a id="nav-home" class="active" onclick="show('home')">
-      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2UwYzA3MCI+PHBhdGggZD0iTTEwIDIwdi02aDR2Nmg1di04aDNMMiAzIDIgMTJoM3Y4eiIvPjwvc3ZnPg==" alt="Home"> Ahabanza
-    </a>
-    <a id="nav-movies" onclick="show('movies')">
-      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2UwYzA3MCI+PHBhdGggZD0iTTE4IDRsMiA0aC0zbC0yLTRoLTJsMiA0aC0zbC0yLTRgOEw4IDRsMiA0SDdMNSA0aDRjLTEuMSAwLTEuOTkuOS0xLjk5IDJMMiAxOGMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjRoLTR6Ii8+PC9zdmc+" alt="Movies"> Filime & Series (<span class="movieCountBadge">0</span>)
-    </a>
-    <a id="nav-dubbers" onclick="show('dubbers')">
-      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2UwYzA3MCI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgM2MxLjY2IDAgMyAxLjM0IDMgM3MtMS4zNCAzLTMgMy0zLTEuMzQtMy0zIDEuMzQtMyAzLTN6bTAgMTQuMmMtMi41IDAtNC43MS0xLjI4LTYtMy4yMi4wMy0xLjk5IDQtMy4wOCA2LTMuMDggMS45OSAwIDUuOTcgMS4wOSA2IDMuMDgtMS4yOSAxLjk0LTMuNSAzLjIyLTYgMy4yMnoiLz48L3N2Zz4=" alt="Dubbers"> Abavunuzi
-    </a>
+    <a id="nav-home" class="active" onclick="show('home')">Home</a>
+    <a id="nav-movies" onclick="show('movies')">Movies & Series (<span class="movieCountBadge">0</span>)</a>
+    <a id="nav-dubbers" onclick="show('dubbers')">Interpreters</a>
     <a id="nav-about" onclick="show('about')">About Us</a>
     <span class="more">
       <a>More ▾</a>
       <div class="dropdown">
         <div class="dropdown-inner">
-          <a onclick="show('home')">🏠 Ahabanza</a>
+          <a onclick="show('home')">🏠 Home</a>
           <a onclick="show('movies')">🎬 All Catalog</a>
-          <a onclick="show('dubbers')">🎙️ Abavunuzi</a>
+          <a onclick="show('dubbers')">🎙️ Interpreters</a>
           <a onclick="show('about')">ℹ️ About Us</a>
           <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank">📢 WhatsApp Channel</a>
         </div>
@@ -274,19 +267,19 @@
 <!-- MOBILE BOTTOM NAVIGATION -->
 <div class="mobile-bottom-nav">
   <a id="mnav-home" class="active" onclick="show('home')">
-    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2UwYzA3MCI+PHBhdGggZD0iTTEwIDIwdi02aDR2Nmg1di04aDNMMiAzIDIgMTJoM3Y4eiIvPjwvc3ZnPg==" alt="Home">
+    <span class="icon">🏠</span>
     <span>Ahabanza</span>
   </a>
   <a id="mnav-movies" onclick="show('movies')">
-    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2UwYzA3MCI+PHBhdGggZD0iTTE4IDRsMiA0aC0zbC0yLTRoLTJsMiA0aC0zbC0yLTRgOEw4IDRsMiA0SDdMNSA0aDRjLTEuMSAwLTEuOTkuOS0xLjk5IDJMMiAxOGMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjRoLTR6Ii8+PC9zdmc+" alt="Movies">
+    <span class="icon">🎬</span>
     <span>Filime</span>
   </a>
   <a id="mnav-series" onclick="filterSeriesTab()">
-    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2UwYzA3MCI+PHBhdGggZD0iTTIxIDNIM2MtMS4xIDAtMiAuOS0yIDJ2MTJjMCAxLjEuOSAyIDIgMmg1djJoOHYtMmg1YzEuMSAwIDEuOTktLjkgMS45OS0yTDIzIDVjMC0xLjEtLjktMi0yLTJ6bTAgMTRIM1Y1aDE4djEyeiIvPjwvc3ZnPg==" alt="Series">
+    <span class="icon">📺</span>
     <span>Series</span>
   </a>
   <a id="mnav-dubbers" onclick="show('dubbers')">
-    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2UwYzA3MCI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgM2MxLjY2IDAgMyAxLjM0IDMgM3MtMS4zNCAzLTMgMy0zLTEuMzQtMy0zIDEuMzQtMyAzLTN6bTAgMTQuMmMtMi41IDAtNC43MS0xLjI4LTYtMy4yMi4wMy0xLjk5IDQtMy4wOCA2LTMuMDggMS45OSAwIDUuOTcgMS4wOSA2IDMuMDgtMS4yOSAxLjk0LTMuNSAzLjIyLTYgMy4yMnoiLz48L3N2Zz4=" alt="Dubbers">
+    <span class="icon">🎙️</span>
     <span>Abavunuzi</span>
   </a>
   <a id="mnav-vip" onclick="show('vip')">
@@ -420,7 +413,7 @@
 <!-- ABOUT US -->
 <div id="about" class="page">
   <div class="about-container">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— ABOUT US</small>
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— AERO TURI ED</small>
     <h1 style="margin-top:6px">CamaFlix Now</h1>
     <p>Ushaka ngo wumve filme n'amaserie y'ikinyarwanda n'abavunuzi ukunda, kuri telefoni, mudasobwa cyangwa TV.</p>
     
@@ -523,7 +516,7 @@
   <div style="padding:30px 20px;text-align:center">
     <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">— UNLIMITED ACCESS</small>
     <h1 style="font-size:34px;margin-top:6px">👑 Upgrade to CamaFlix VIP ⭐</h1>
-    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>0792669008</b> (Camarade).</p>
+    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>0792669008</b>.</p>
   </div>
   <div class="vip-grid">
     <div class="vip-card">
@@ -758,7 +751,7 @@
 <div class="modal-bg" id="vipModal" onclick="if(event.target===this)closeVipModal()">
   <div class="modal">
     <h3 id="modalPlanTitle">👑 Weekly VIP Pass — 1,500 RWF</h3>
-    <p>Send payment via <b>MTN MoMo</b> to <b>0792669008</b> (Camarade), then confirm on WhatsApp for instant 👑 VIP activation:</p>
+    <p>Send payment via <b>MTN MoMo</b> to <b>0792669008</b>, then confirm on WhatsApp for instant 👑 VIP activation:</p>
     <div class="momo-code">MoMo: 0792669008</div>
     <div style="display:flex;gap:10px;justify-content:center">
       <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn">Confirm on WhatsApp</button>
@@ -767,7 +760,9 @@
   </div>
 </div>
 
-<a class="whatsapp" href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" title="Join WhatsApp Channel">📢</a>
+<a class="whatsapp" href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" title="Join WhatsApp Channel">
+  <svg viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+</a>
 
 <footer>
   <span>© 2026 CamaFlix. All rights reserved.</span>
@@ -1304,8 +1299,7 @@ async function adminQuickPublish(e) {
     setTimeout(() => { msg.style.display = "none"; }, 4500);
 
     if (shareWa) {
-      const siteUrl = window.location.origin;
-      const waText = `🎬 *👑 NEW VIP RELEASE ON CAMAFLIX*\n\n*${meta.title} (${year})*\n🎙️ Interpreted by ${meta.dubber}\n🌍 Country: ${country}\n\n📝 ${desc}\n\n▶️ Watch now on CamaFlix:\n${siteUrl}`;
+      const waText = `🎬 *👑 NEW VIP RELEASE ON CAMAFLIX*\n\n*${meta.title} (${year})*\n🎙️ Interpreted by ${meta.dubber}\n🌍 Country: ${country}\n\n📝 ${desc}\n\n▶️ Watch now on CamaFlix!`;
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`, '_blank');
     }
   }
