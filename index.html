@@ -97,6 +97,7 @@
   .card small{color:#ff4d4d;font-weight:600;font-size:12px;display:block}
   .rating-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.78);color:#ffcc00;font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
   .series-tag{position:absolute;top:10px;left:10px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
+  .part-tag{position:absolute;top:10px;left:10px;background:#ffcc00;color:#000;font-size:10px;font-weight:900;padding:3px 7px;border-radius:6px;z-index:2}
 
   /* Detail / Watch Page */
   .breadcrumb{padding:16px 30px;color:#999;font-size:12px}
@@ -110,10 +111,17 @@
   /* Camaflix Films Watermark */
   .camaflix-watermark{position:absolute;bottom:15px;right:15px;background:rgba(0,0,0,0.75);color:#ff2d2d;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:900;z-index:10;pointer-events:none;border:1px solid rgba(255,45,45,0.4);letter-spacing:1px;box-shadow:0 4px 15px rgba(0,0,0,0.8)}
 
-  .server-bar{display:flex;align-items:center;background:#141416;border:1px solid #26262a;border-radius:24px;padding:6px;gap:6px;margin-bottom:16px;max-width:450px}
+  .controls-bar-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .server-bar{display:flex;align-items:center;background:#141416;border:1px solid #26262a;border-radius:24px;padding:6px;gap:6px;max-width:450px}
   .server-badge{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#000;font-weight:800;font-size:12px;padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-  .server-tab{flex:1;background:transparent;color:#bbb;border:none;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;text-align:center}
+  .server-tab{flex:1;background:transparent;color:#bbb;border:none;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;text-align:center;white-space:nowrap}
   .server-tab.active{background:#fff;color:#000}
+
+  /* Part A & Part B Switcher */
+  .part-bar{display:none;align-items:center;background:#141416;border:1px solid #ff2d2d;border-radius:24px;padding:6px;gap:6px}
+  .part-badge{background:#ff2d2d;color:#fff;font-weight:800;font-size:12px;padding:8px 14px;border-radius:20px;white-space:nowrap}
+  .part-tab{background:transparent;color:#ccc;border:none;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:800;cursor:pointer;transition:.2s;white-space:nowrap}
+  .part-tab.active{background:#ffcc00;color:#000}
 
   .watch-title-meta{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:15px;margin-bottom:16px;border-bottom:1px solid #222;padding-bottom:16px}
   .watch-title-meta h1{font-size:26px;margin-bottom:4px}
@@ -238,7 +246,7 @@
     .watch-container{padding:0 12px 24px;margin:0;width:100%;max-width:100%}
     .player-box{border-radius:10px;width:100%;margin-bottom:12px}
     .player-frame-wrap{padding-top:56.25%;width:100%}
-    .server-bar{max-width:100%;width:100%}
+    .server-bar,.part-bar{max-width:100%;width:100%}
     .watch-title-meta h1{font-size:21px}
 
     .section,.filters,.breadcrumb,.profile,.vip-box{margin-left:12px;margin-right:12px;padding-left:0;padding-right:0}
@@ -398,11 +406,6 @@
 
     <select id="mDubber" onchange="renderMovies()">
       <option value="">All Interpreters</option>
-      <option>Rocky Kimomo</option>
-      <option>Junior Giti</option>
-      <option>Sankara</option>
-      <option>Savimbi</option>
-      <option>Gaheza</option>
     </select>
   </div>
   <div class="grid" id="moviesGrid"></div>
@@ -412,7 +415,7 @@
 <div id="dubbers" class="page">
   <div style="padding:25px 30px">
     <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— INTERPRETERS • 2026</small>
-    <h1 style="font-size:32px;margin:5px 0">CamaFlix Interpreters</h1>
+    <h1 style="font-size:32px;margin:5px 0">CamaFlix Interpreters (<span id="dubbersCountBadge">0</span>)</h1>
     <p style="color:#999;line-height:1.6;max-width:650px;font-size:14px">
       Watch movies interpreted in Kinyarwanda by your favorite Rwandan interpreters.
     </p>
@@ -511,10 +514,20 @@
       </div>
     </div>
 
-    <div class="server-bar">
-      <span class="server-badge">👑 VIP HD</span>
-      <button class="server-tab active" id="serverBtn1" onclick="switchServer(1)">Server 1 • HD</button>
-      <button class="server-tab" id="serverBtn2" onclick="switchServer(2)">Server 2 • HD</button>
+    <div class="controls-bar-row">
+      <!-- PART A & PART B SWITCHER FOR 2-PART MOVIES -->
+      <div class="part-bar" id="moviePartBar">
+        <span class="part-badge">🎬 2 PARTS</span>
+        <button class="part-tab active" id="partBtnA" onclick="switchMoviePart('A')">Part A</button>
+        <button class="part-tab" id="partBtnB" onclick="switchMoviePart('B')">Part B</button>
+      </div>
+
+      <!-- SERVER 1 & 2 SWITCHER -->
+      <div class="server-bar">
+        <span class="server-badge">👑 VIP HD</span>
+        <button class="server-tab active" id="serverBtn1" onclick="switchServer(1)">Server 1 • HD</button>
+        <button class="server-tab" id="serverBtn2" onclick="switchServer(2)">Server 2 • HD</button>
+      </div>
     </div>
 
     <div class="watch-title-meta">
@@ -619,62 +632,102 @@
     <div class="admin-tabs">
       <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Publish to Cloud</button>
       <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Cloud Catalog (<span id="tabMovieCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabDubbers',this)">🎙️ Interpreters (<span id="tabDubberCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Subscribers Tracker (<span id="vipCountBadge">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
     </div>
 
-    <!-- TAB 1: PUBLISH TO CLOUD WITH WHATSAPP AUTO-SHARE -->
+    <!-- TAB 1: PUBLISH TO CLOUD WITH 2-PART MOVIE & WHATSAPP AUTO-SHARE -->
     <div id="tabUpload" class="admin-panel active">
       <form class="quick-form" onsubmit="adminQuickPublish(event)">
         <div>
-          <label>1. Title & Interpreter (e.g. "Let's Fight Ghost - Rocky Kimomo")</label>
-          <input id="qTitle" placeholder="e.g. Let's Fight Ghost - Rocky Kimomo" required>
+          <label>1. Title & Interpreter (e.g. "Let's Fight Ghost - Rocky Kimomo" or any new interpreter name)</label>
+          <input id="qTitle" placeholder="e.g. The Shadow - New Dubber Name" required>
         </div>
-        <div>
-          <label>2. Content Category</label>
-          <select id="qType" onchange="toggleEpisodeInputs()">
-            <option value="movie">Movie</option>
-            <option value="series" selected>Series (Multiple Episodes)</option>
-          </select>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+          <div>
+            <label>2. Content Category</label>
+            <select id="qType" onchange="toggleEpisodeInputs()">
+              <option value="movie" selected>Movie</option>
+              <option value="series">Series (Multiple Episodes)</option>
+            </select>
+          </div>
+          <div id="moviePartsToggleWrap">
+            <label>2B. Does this movie have 2 parts (Part A & Part B)?</label>
+            <select id="qHasTwoParts" onchange="toggleMoviePartsInputs()">
+              <option value="no" selected>No — Single Full Movie</option>
+              <option value="yes">Yes — 2 Parts (Part A & Part B)</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label>3. Release Year</label>
-          <input type="number" id="qYear" value="2026" required>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+          <div>
+            <label>3. Release Year</label>
+            <input type="number" id="qYear" value="2026" required>
+          </div>
+          <div>
+            <label>4. Country</label>
+            <select id="qCountry">
+              <option value="Rwanda">Rwanda</option>
+              <option value="South Korea">South Korea</option>
+              <option value="USA">USA</option>
+              <option value="India">India</option>
+              <option value="UK">United Kingdom (UK)</option>
+              <option value="Nigeria">Nigeria</option>
+              <option value="France">France</option>
+              <option value="China">China</option>
+              <option value="Japan">Japan</option>
+              <option value="Spain">Spain</option>
+              <option value="Turkey">Turkey</option>
+              <option value="Mexico">Mexico</option>
+              <option value="Brazil">Brazil</option>
+              <option value="Kenya">Kenya</option>
+              <option value="Tanzania">Tanzania</option>
+              <option value="Uganda">Uganda</option>
+              <option value="South Africa">South Africa</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label>4. Country</label>
-          <select id="qCountry">
-            <option value="Rwanda">Rwanda</option>
-            <option value="South Korea">South Korea</option>
-            <option value="USA">USA</option>
-            <option value="India">India</option>
-            <option value="UK">United Kingdom (UK)</option>
-            <option value="Nigeria">Nigeria</option>
-            <option value="France">France</option>
-            <option value="China">China</option>
-            <option value="Japan">Japan</option>
-            <option value="Spain">Spain</option>
-            <option value="Turkey">Turkey</option>
-            <option value="Mexico">Mexico</option>
-            <option value="Brazil">Brazil</option>
-            <option value="Kenya">Kenya</option>
-            <option value="Tanzania">Tanzania</option>
-            <option value="Uganda">Uganda</option>
-            <option value="South Africa">South Africa</option>
-            <option value="Other">Other</option>
-          </select>
+
+        <!-- SINGLE MOVIE LINKS -->
+        <div id="movieSingleLinkFields">
+          <div style="margin-bottom:12px">
+            <label>5. Server 1 Link (Google Drive, Mega, or MediaFire)</label>
+            <input id="qDrive" placeholder="https://...">
+          </div>
+          <div>
+            <label>5B. Server 2 Link / Telegram / Mega / MediaFire (Optional)</label>
+            <input id="qTelegram" placeholder="https://...">
+          </div>
         </div>
-        <div id="movieLinkField" style="display:none">
-          <label>5. Server 1 Link (Google Drive, Mega, or MediaFire)</label>
-          <input id="qDrive" placeholder="https://...">
-        </div>
-        <div>
-          <label id="telegramLabel">5B. Server 2 Link / Telegram / Mega / MediaFire (Optional)</label>
-          <input id="qTelegram" placeholder="https://...">
+
+        <!-- 2-PART MOVIE LINKS (PART A & PART B) -->
+        <div id="movieTwoPartsFields" style="display:none;background:#181818;padding:16px;border-radius:10px;border:1px solid #ffcc00">
+          <label style="color:#ffcc00;font-size:14px;margin-bottom:10px">🎬 2-Part Movie Links (Part A & Part B)</label>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+            <div>
+              <label>Part A — Server 1 Link (Drive, Mega, MediaFire, Telegram)</label>
+              <input id="qPartALink1" placeholder="https://...">
+            </div>
+            <div>
+              <label>Part A — Server 2 Link (Optional)</label>
+              <input id="qPartALink2" placeholder="https://...">
+            </div>
+            <div>
+              <label>Part B — Server 1 Link (Drive, Mega, MediaFire, Telegram)</label>
+              <input id="qPartBLink1" placeholder="https://...">
+            </div>
+            <div>
+              <label>Part B — Server 2 Link (Optional)</label>
+              <input id="qPartBLink2" placeholder="https://...">
+            </div>
+          </div>
         </div>
         
-        <div id="seriesEpisodesSection" style="background:#181818;padding:14px;border-radius:10px;border:1px solid #333">
+        <!-- SERIES EPISODES GENERATOR -->
+        <div id="seriesEpisodesSection" style="display:none;background:#181818;padding:14px;border-radius:10px;border:1px solid #333">
           <label style="color:#ffcc00;font-size:14px">📺 Series Episode Generator</label>
           <p style="color:#aaa;font-size:12px;margin-bottom:8px">Enter number of episodes. Input boxes will appear automatically!</p>
           <div style="display:flex;gap:10px;margin-bottom:10px">
@@ -701,7 +754,7 @@
 
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <button type="submit" class="watch">Publish Live to Cloud ☁️</button>
-          <span id="uploadSuccessMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Published live to Supabase!</span>
+          <span id="uploadSuccessMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Published live to Cloud!</span>
         </div>
       </form>
     </div>
@@ -709,13 +762,41 @@
     <!-- TAB 2: MANAGE CLOUD CATALOG -->
     <div id="tabManage" class="admin-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <b>All Movies & Series in Supabase Database</b>
+        <b>All Movies & Series in Database</b>
         <button class="ghost" onclick="loadMoviesFromCloud()">🔄 Refresh Database</button>
       </div>
       <div class="admin-list" id="adminMoviesList"></div>
     </div>
 
-    <!-- TAB 3: VIP TRACKER -->
+    <!-- TAB 3: MANAGE & ADD NEW INTERPRETERS (DUBBERS) -->
+    <div id="tabDubbers" class="admin-panel">
+      <form class="quick-form" onsubmit="adminAddDubber(event)" style="margin-bottom:20px">
+        <b style="color:#ffcc00;font-size:15px">🎙️ Add & Save New Interpreter (Dubber)</b>
+        <p style="color:#999;font-size:12px">Any new interpreter saved here is stored permanently on your site, added to the catalog filters, and gets their own profile page.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+          <div>
+            <label>Interpreter Name (e.g. "B The Great" or "Dylan Kabaka")</label>
+            <input id="newDubberName" placeholder="Enter interpreter name..." required>
+          </div>
+          <div>
+            <label>Profile Photo URL (Optional)</label>
+            <input id="newDubberImg" placeholder="https://...">
+          </div>
+        </div>
+        <div>
+          <label>Short Bio / Description</label>
+          <input id="newDubberBio" placeholder="e.g. Rwandan Kinyarwanda movie interpreter on CamaFlix.">
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button type="submit" class="watch" style="padding:10px 18px;font-size:13px">+ Save New Interpreter</button>
+          <span id="dubberSavedMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Interpreter saved to site!</span>
+        </div>
+      </form>
+
+      <div class="admin-list" id="adminDubbersList"></div>
+    </div>
+
+    <!-- TAB 4: VIP TRACKER -->
     <div id="tabVip" class="admin-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
         <b>👑 Active VIP Subscribers Tracker</b>
@@ -737,7 +818,7 @@
       </div>
     </div>
 
-    <!-- TAB 4: PERMISSIONS & GRANTS -->
+    <!-- TAB 5: PERMISSIONS & GRANTS -->
     <div id="tabGrants" class="admin-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
         <b>Database Access Grants & Roles</b>
@@ -759,7 +840,7 @@
       </div>
     </div>
 
-    <!-- TAB 5: ACTIVITY LOG -->
+    <!-- TAB 6: ACTIVITY LOG -->
     <div id="tabActivity" class="admin-panel">
       <div class="admin-list" id="adminLogsList"></div>
     </div>
@@ -859,7 +940,78 @@ let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v4")) |
 let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v4")) || [
   {id: 1, user: "Camarade (Owner)", role: "Full Admin Publisher", date: "2026-02-01", status: "Active"}
 ];
-let ADMIN_LOGS = [{text: "System initialized with Supabase Cloud & VIP/Grant trackers.", date: new Date().toLocaleString()}];
+let ADMIN_LOGS = [{text: "System initialized with 2-Part Movie & Interpreter Saver support.", date: new Date().toLocaleString()}];
+
+const DEFAULT_DUBBERS = [
+  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter.", img: "https://lh3.googleusercontent.com/d/1FaE8qdxkbUSJi7-1v6PQi3JT8diYbE5N=s800", isDefault: true},
+  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter.", img: "https://lh3.googleusercontent.com/d/1VeWnvHWG8fjwPeRv91hrRRKVCIYmfQkU=s800", isDefault: true},
+  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012.", img: "https://lh3.googleusercontent.com/d/1dekvBZdEcAkJqJ6wKZ4J2KXBtw3kYnjk=s800", isDefault: true},
+  {name: "Gaheza", rank: 4, bio: "Renowned voice interpreter.", img: "https://lh3.googleusercontent.com/d/1-wQQmWdqUqxyqiBEIfeRvh3SG4xl1e28=s800", isDefault: true},
+  {name: "Savimbi", rank: 5, bio: "Iconic comedy and drama interpreter.", img: "https://lh3.googleusercontent.com/d/1AoBXF7MOGM7FjAx8N-AInzFGfDNJsIxL=s800", isDefault: true}
+];
+
+let CUSTOM_DUBBERS = JSON.parse(localStorage.getItem("camaflix_custom_dubbers_v1")) || [];
+let DUBBERS = [...DEFAULT_DUBBERS, ...CUSTOM_DUBBERS];
+
+function syncDubbersList() {
+  const seen = new Set();
+  const combined = [];
+  [...DEFAULT_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => {
+    const key = d.name.trim().toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      combined.push({ ...d, rank: combined.length + 1 });
+    }
+  });
+  // Also auto-discover any interpreter names present on MOVIES not yet in list
+  MOVIES.forEach(m => {
+    if (m.dubber && m.dubber !== "CamaFlix") {
+      const key = m.dubber.trim().toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        const autoDubber = {
+          name: m.dubber.trim(),
+          rank: combined.length + 1,
+          bio: `Kinyarwanda movie interpreter on CamaFlix.`,
+          img: "/icon-192.png",
+          isDefault: false
+        };
+        CUSTOM_DUBBERS.push(autoDubber);
+        combined.push(autoDubber);
+      }
+    }
+  });
+  localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+  DUBBERS = combined;
+  populateDubberDropdown();
+}
+
+function populateDubberDropdown() {
+  const sel = document.getElementById("mDubber");
+  if (!sel) return;
+  const currentVal = sel.value;
+  sel.innerHTML = `<option value="">All Interpreters</option>` +
+    DUBBERS.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join("");
+  if (currentVal) sel.value = currentVal;
+}
+
+function ensureDubberSaved(name, img = "", bio = "") {
+  const cleanName = (name || "").trim();
+  if (!cleanName || cleanName.toLowerCase() === "camaflix") return false;
+  const exists = DUBBERS.some(d => d.name.trim().toLowerCase() === cleanName.toLowerCase());
+  if (!exists) {
+    CUSTOM_DUBBERS.push({
+      name: cleanName,
+      bio: bio.trim() || `Kinyarwanda movie interpreter on CamaFlix.`,
+      img: img.trim() || "/icon-192.png",
+      isDefault: false
+    });
+    localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+    syncDubbersList();
+    return true;
+  }
+  return false;
+}
 
 const DEFAULT_MOVIES = [
   {
@@ -897,8 +1049,10 @@ const DEFAULT_MOVIES = [
 ];
 
 async function loadMoviesFromCloud() {
+  const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
   if (!_supabase) {
-    MOVIES = DEFAULT_MOVIES;
+    MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+    syncDubbersList();
     renderAllCatalogs();
     initHeroSlideshow();
     refreshAdminUI();
@@ -907,13 +1061,14 @@ async function loadMoviesFromCloud() {
   try {
     const { data, error } = await _supabase.from('movies').select('*').order('id', { ascending: false });
     if (error || !data || data.length === 0) {
-      MOVIES = DEFAULT_MOVIES;
+      MOVIES = [...localExtras, ...DEFAULT_MOVIES];
     } else {
-      MOVIES = data;
+      MOVIES = [...localExtras, ...data];
     }
   } catch (err) {
-    MOVIES = DEFAULT_MOVIES;
+    MOVIES = [...localExtras, ...DEFAULT_MOVIES];
   }
+  syncDubbersList();
   renderAllCatalogs();
   initHeroSlideshow();
   refreshAdminUI();
@@ -977,22 +1132,35 @@ function parseLinks(rawInput) {
   return { watchUrl: input, downloadUrl: input };
 }
 
+// Helper to extract Part A & Part B from a movie object (works both with explicit fields & Supabase JSON episodes)
+function getMovieParts(m) {
+  if (!m || m.type !== "movie") return null;
+  if (m.partA && m.partB) {
+    return { partA: m.partA, partB: m.partB };
+  }
+  if (Array.isArray(m.episodes) && m.episodes.length >= 2 && m.episodes[0].part === "A") {
+    return {
+      partA: m.episodes[0],
+      partB: m.episodes[1]
+    };
+  }
+  return null;
+}
+
 function logActivity(text) {
   ADMIN_LOGS.unshift({text, date: new Date().toLocaleString()});
   if(ADMIN_LOGS.length > 50) ADMIN_LOGS.pop();
 }
 
-const DUBBERS = [
-  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter.", img: "https://lh3.googleusercontent.com/d/1FaE8qdxkbUSJi7-1v6PQi3JT8diYbE5N=s800"},
-  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter.", img: "https://lh3.googleusercontent.com/d/1VeWnvHWG8fjwPeRv91hrRRKVCIYmfQkU=s800"},
-  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012.", img: "https://lh3.googleusercontent.com/d/1dekvBZdEcAkJqJ6wKZ4J2KXBtw3kYnjk=s800"},
-  {name: "Gaheza", rank: 4, bio: "Renowned voice interpreter.", img: "https://lh3.googleusercontent.com/d/1-wQQmWdqUqxyqiBEIfeRvh3SG4xl1e28=s800"},
-  {name: "Savimbi", rank: 5, bio: "Iconic comedy and drama interpreter.", img: "https://lh3.googleusercontent.com/d/1AoBXF7MOGM7FjAx8N-AInzFGfDNJsIxL=s800"}
-];
-
 function card(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
-  const tag = m.type === "series" ? `<span class="series-tag">SERIES</span>` : "";
+  const parts = getMovieParts(m);
+  let tag = "";
+  if (m.type === "series") {
+    tag = `<span class="series-tag">SERIES</span>`;
+  } else if (parts) {
+    tag = `<span class="part-tag">PART A & B</span>`;
+  }
   return `<div class="card" onclick="openMovie('${safeTitle}')">
     ${tag}
     <span class="rating-badge">★ ${m.rating || 8.9}</span>
@@ -1014,7 +1182,7 @@ function renderMovies() {
     (!g || m.genre === g || (m.genres && m.genres.includes(g))) && 
     (!y || String(m.year) === y) && 
     (!c || m.country === c) && 
-    (!d || m.dubber === d)
+    (!d || (m.dubber && m.dubber.toLowerCase() === d.toLowerCase()))
   );
   
   if (currentMovieSort === "series") list = list.filter(m => m.type === "series");
@@ -1069,14 +1237,19 @@ function initHeroSlideshow() {
   const heroMovies = MOVIES.slice(0, 5);
   function updateHero() {
     const m = heroMovies[heroIndex];
+    const parts = getMovieParts(m);
     document.getElementById("heroBg").src = m.img;
     document.getElementById("heroPoster").src = m.img;
     document.getElementById("heroTitle").innerText = m.title;
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
     document.getElementById("heroDesc").innerText = `Interpreted in Kinyarwanda by ${m.dubber} • ${cleanDesc}`;
-    document.getElementById("heroTag").innerText = m.type === "series" ? "— 👑 FEATURED VIP SERIES • KINYARWANDA" : "— 👑 FEATURED VIP PREMIERE";
+    document.getElementById("heroTag").innerText = m.type === "series"
+      ? "— 👑 FEATURED VIP SERIES • KINYARWANDA"
+      : parts
+        ? "— 👑 FEATURED VIP PREMIERE • PART A & B"
+        : "— 👑 FEATURED VIP PREMIERE";
     document.getElementById("heroWatchBtn").onclick = () => openMovie(m.title, true);
-    document.getElementById("heroDownloadBtn").href = m.downloadUrl || "#";
+    document.getElementById("heroDownloadBtn").href = (parts ? parts.partA.downloadUrl : m.downloadUrl) || "#";
     heroIndex = (heroIndex + 1) % heroMovies.length;
   }
   updateHero();
@@ -1086,13 +1259,17 @@ function initHeroSlideshow() {
 
 let currentMovie = null;
 let activeServer = 1;
+let activePart = "A";
 
 function openMovie(title, autoPlay = false) {
   const m = MOVIES.find(x => x.title === title) || MOVIES[0];
   if (!m) return;
   currentMovie = m;
+  activeServer = 1;
+  activePart = "A";
   
-  document.getElementById("wTitle").innerText = `${m.title}`;
+  const parts = getMovieParts(m);
+  document.getElementById("wTitle").innerText = parts ? `${m.title} (Part A)` : `${m.title}`;
   document.getElementById("wTitle2").innerText = m.title;
   
   const dubberEl = document.getElementById("wDubber");
@@ -1103,16 +1280,26 @@ function openMovie(title, autoPlay = false) {
   document.getElementById("wYear").innerText = m.year;
   document.getElementById("wCountryBadge").innerText = m.country || "Rwanda";
   document.getElementById("wDesc").innerText = m.desc;
-  document.getElementById("wDownloadBtn").href = m.downloadUrl || "#";
+
+  // Toggle Part A / Part B switcher bar
+  const partBar = document.getElementById("moviePartBar");
+  if (parts) {
+    partBar.style.display = "flex";
+    document.getElementById("partBtnA").classList.add("active");
+    document.getElementById("partBtnB").classList.remove("active");
+  } else {
+    partBar.style.display = "none";
+  }
   
   const sidebar = document.getElementById("episodesSidebar");
-  if (m.type === "series" && m.episodes && m.episodes.length > 0) {
+  if (m.type === "series" && m.episodes && m.episodes.length > 0 && !parts) {
     sidebar.style.display = "block";
     document.getElementById("epCountBadge").innerText = m.episodes.length + (m.episodes.length === 1 ? " Ep" : " Eps");
     document.getElementById("episodesList").innerHTML = m.episodes.map((ep, idx) => `
       <div class="ep-item ${idx === 0 ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
         <span>${ep.title}</span>
       </div>`).join("");
+    document.getElementById("wDownloadBtn").href = m.downloadUrl || "#";
     playEpisode(0, document.querySelector(".ep-item"));
   } else {
     sidebar.style.display = "none";
@@ -1122,6 +1309,17 @@ function openMovie(title, autoPlay = false) {
   document.getElementById("relatedGrid").innerHTML = MOVIES.filter(x => x.title !== m.title).map(card).join("");
   renderMovieComments();
   show("watch");
+}
+
+function switchMoviePart(part) {
+  if (!currentMovie) return;
+  const parts = getMovieParts(currentMovie);
+  if (!parts) return;
+  activePart = part;
+  document.getElementById("partBtnA").classList.toggle("active", part === "A");
+  document.getElementById("partBtnB").classList.toggle("active", part === "B");
+  document.getElementById("wTitle").innerText = `${currentMovie.title} (Part ${part})`;
+  switchServer(activeServer);
 }
 
 let currentEpIndex = 0;
@@ -1140,6 +1338,29 @@ function switchServer(serverNum) {
   document.getElementById("serverBtn1").classList.toggle("active", serverNum === 1);
   document.getElementById("serverBtn2").classList.toggle("active", serverNum === 2);
   const iframe = document.getElementById("drivePlayer");
+  const dlBtn = document.getElementById("wDownloadBtn");
+  const parts = getMovieParts(currentMovie);
+
+  if (parts) {
+    const selectedPart = activePart === "B" ? parts.partB : parts.partA;
+    dlBtn.href = selectedPart.downloadUrl || selectedPart.watchUrl || "#";
+    dlBtn.innerText = `⬇ Download Part ${activePart} (Camaflix films)`;
+    if (serverNum === 2) {
+      if (!selectedPart.server2Url) {
+        alert(`Server 2 is not added for Part ${activePart} yet. Switching to Server 1.`);
+        switchServer(1);
+        return;
+      }
+      iframe.src = selectedPart.server2Url;
+    } else {
+      iframe.src = selectedPart.watchUrl;
+    }
+    return;
+  }
+
+  dlBtn.href = currentMovie.downloadUrl || "#";
+  dlBtn.innerText = "⬇ Download (Camaflix films)";
+
   if (serverNum === 2) {
     if (!currentMovie.telegramUrl) {
       alert("Server 2 is not added for this title yet. Switching to Server 1.");
@@ -1157,15 +1378,15 @@ function switchServer(serverNum) {
 }
 
 function openDubber(name) {
-  const d = DUBBERS.find(x => x.name === name) || {name, bio: `Titles interpreted by ${name} on CamaFlix.`, img: "/icon-192.png"};
+  const d = DUBBERS.find(x => x.name.toLowerCase() === (name || "").toLowerCase()) || {name, bio: `Titles interpreted by ${name} on CamaFlix.`, img: "/icon-192.png"};
   document.getElementById("dpName").innerText = d.name;
   document.getElementById("dpName2").innerText = d.name;
   document.getElementById("dpBio").innerText = d.bio;
   document.getElementById("dpImg").src = d.img;
   document.getElementById("dpTitle").innerText = `Titles by ${d.name}`;
-  const works = MOVIES.filter(m => m.dubber === d.name);
+  const works = MOVIES.filter(m => (m.dubber || "").toLowerCase() === d.name.toLowerCase());
   document.getElementById("dpCount").innerText = works.length;
-  document.getElementById("dpGrid").innerHTML = works.map(card).join("");
+  document.getElementById("dpGrid").innerHTML = works.length ? works.map(card).join("") : `<div class="empty-state">No titles uploaded yet for ${escapeHtml(d.name)}.</div>`;
   document.getElementById("dpLatestBtn").onclick = () => openMovie((works[0] || MOVIES[0]).title, true);
   show("dubberProfile");
 }
@@ -1271,9 +1492,22 @@ function switchAdminTab(tabId, btn) {
 
 function toggleEpisodeInputs() {
   const type = document.getElementById("qType").value;
-  document.getElementById("seriesEpisodesSection").style.display = type === "series" ? "block" : "none";
-  document.getElementById("movieLinkField").style.display = type === "series" ? "none" : "block";
-  if (type === "series") generateEpisodeInputs();
+  const isSeries = type === "series";
+  document.getElementById("seriesEpisodesSection").style.display = isSeries ? "block" : "none";
+  document.getElementById("moviePartsToggleWrap").style.display = isSeries ? "none" : "block";
+  if (isSeries) {
+    document.getElementById("movieSingleLinkFields").style.display = "none";
+    document.getElementById("movieTwoPartsFields").style.display = "none";
+    generateEpisodeInputs();
+  } else {
+    toggleMoviePartsInputs();
+  }
+}
+
+function toggleMoviePartsInputs() {
+  const hasTwoParts = document.getElementById("qHasTwoParts").value === "yes";
+  document.getElementById("movieSingleLinkFields").style.display = hasTwoParts ? "none" : "block";
+  document.getElementById("movieTwoPartsFields").style.display = hasTwoParts ? "block" : "none";
 }
 
 function generateEpisodeInputs() {
@@ -1289,21 +1523,36 @@ function autoDetectMetadata(rawTitle, desc) {
   let title = rawTitle.trim();
   let dubber = "CamaFlix";
   const text = (title + " " + desc).toLowerCase();
+
   if (title.includes(" - ")) {
     const parts = title.split(" - ");
     title = parts[0].trim();
     const hint = parts.slice(1).join(" - ").trim();
-    if (/rocky/i.test(hint)) dubber = "Rocky Kimomo";
-    else if (/junior/i.test(hint)) dubber = "Junior Giti";
-    else if (/sankara/i.test(hint)) dubber = "Sankara";
-    else if (/gaheza/i.test(hint)) dubber = "Gaheza";
-    else if (/savimbi/i.test(hint)) dubber = "Savimbi";
-    else if (hint) dubber = hint;
-  } else if (/rocky/i.test(text)) dubber = "Rocky Kimomo";
-  else if (/junior/i.test(text)) dubber = "Junior Giti";
-  else if (/sankara/i.test(text)) dubber = "Sankara";
-  else if (/gaheza/i.test(text)) dubber = "Gaheza";
-  else if (/savimbi/i.test(text)) dubber = "Savimbi";
+    const matchedSaved = DUBBERS.find(d => d.name.toLowerCase() === hint.toLowerCase());
+    if (matchedSaved) {
+      dubber = matchedSaved.name;
+    } else if (/rocky/i.test(hint)) {
+      dubber = "Rocky Kimomo";
+    } else if (/junior/i.test(hint)) {
+      dubber = "Junior Giti";
+    } else if (/sankara/i.test(hint)) {
+      dubber = "Sankara";
+    } else if (/gaheza/i.test(hint)) {
+      dubber = "Gaheza";
+    } else if (/savimbi/i.test(hint)) {
+      dubber = "Savimbi";
+    } else if (hint) {
+      dubber = hint;
+    }
+  } else {
+    const matchedInText = DUBBERS.find(d => text.includes(d.name.toLowerCase()));
+    if (matchedInText) dubber = matchedInText.name;
+    else if (/rocky/i.test(text)) dubber = "Rocky Kimomo";
+    else if (/junior/i.test(text)) dubber = "Junior Giti";
+    else if (/sankara/i.test(text)) dubber = "Sankara";
+    else if (/gaheza/i.test(text)) dubber = "Gaheza";
+    else if (/savimbi/i.test(text)) dubber = "Savimbi";
+  }
 
   let genre = "Action";
   if (/horror|scary|killer|haunted|ghost|blood|jigsaw|ready or not/.test(text)) genre = "Horror";
@@ -1315,10 +1564,48 @@ function autoDetectMetadata(rawTitle, desc) {
   return { title, dubber, genre };
 }
 
+function adminAddDubber(e) {
+  e.preventDefault();
+  const name = document.getElementById("newDubberName").value.trim();
+  const img = document.getElementById("newDubberImg").value.trim();
+  const bio = document.getElementById("newDubberBio").value.trim();
+  if (!name) return;
+
+  const added = ensureDubberSaved(name, img, bio);
+  if (!added) {
+    // Update existing custom dubber photo/bio if already present
+    const idx = CUSTOM_DUBBERS.findIndex(d => d.name.toLowerCase() === name.toLowerCase());
+    if (idx !== -1) {
+      if (img) CUSTOM_DUBBERS[idx].img = img;
+      if (bio) CUSTOM_DUBBERS[idx].bio = bio;
+      localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+      syncDubbersList();
+    }
+  }
+  logActivity(`Saved interpreter "${name}" to site.`);
+  renderAllCatalogs();
+  refreshAdminUI();
+  e.target.reset();
+  const msg = document.getElementById("dubberSavedMsg");
+  msg.style.display = "inline";
+  setTimeout(() => { msg.style.display = "none"; }, 3500);
+}
+
+function adminDeleteDubber(name) {
+  if (!confirm(`Remove custom interpreter "${name}"?`)) return;
+  CUSTOM_DUBBERS = CUSTOM_DUBBERS.filter(d => d.name.toLowerCase() !== name.toLowerCase());
+  localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+  syncDubbersList();
+  renderAllCatalogs();
+  refreshAdminUI();
+  logActivity(`Removed interpreter "${name}".`);
+}
+
 async function adminQuickPublish(e) {
   e.preventDefault();
   const rawTitle = document.getElementById("qTitle").value.trim();
   const type = document.getElementById("qType").value;
+  const hasTwoParts = type === "movie" && document.getElementById("qHasTwoParts").value === "yes";
   const year = parseInt(document.getElementById("qYear").value) || 2026;
   const country = document.getElementById("qCountry").value;
   const driveRaw = document.getElementById("qDrive").value.trim();
@@ -1328,12 +1615,20 @@ async function adminQuickPublish(e) {
   const shareWa = document.getElementById("shareToWhatsApp").checked;
   
   const meta = autoDetectMetadata(rawTitle, desc);
+  // Automatically save any new interpreter detected in the title
+  const wasNewDubberSaved = ensureDubberSaved(meta.dubber);
+  if (wasNewDubberSaved) {
+    logActivity(`Auto-saved new interpreter "${meta.dubber}" to site.`);
+  }
+
   const parsedTelegram = parseLinks(telegramRaw);
   const telegramUrl = parsedTelegram.watchUrl;
   
   let episodes = [];
   let watchUrl = "";
   let downloadUrl = "";
+  let partAObj = null;
+  let partBObj = null;
   
   if (type === "series") {
     const count = parseInt(document.getElementById("qEpCount").value) || 1;
@@ -1346,13 +1641,37 @@ async function adminQuickPublish(e) {
     watchUrl = episodes.length > 0 ? episodes[0].url : "";
     const firstEpVal = document.getElementById(`qEpLink_1`) ? document.getElementById(`qEpLink_1`).value.trim() : "";
     downloadUrl = firstEpVal ? parseLinks(firstEpVal).downloadUrl : (telegramRaw || watchUrl);
+  } else if (hasTwoParts) {
+    const pA1 = parseLinks(document.getElementById("qPartALink1").value.trim());
+    const pA2 = parseLinks(document.getElementById("qPartALink2").value.trim());
+    const pB1 = parseLinks(document.getElementById("qPartBLink1").value.trim());
+    const pB2 = parseLinks(document.getElementById("qPartBLink2").value.trim());
+
+    partAObj = {
+      part: "A",
+      title: "Part A",
+      watchUrl: pA1.watchUrl || pA2.watchUrl,
+      downloadUrl: pA1.downloadUrl || pA2.downloadUrl,
+      server2Url: pA2.watchUrl || ""
+    };
+    partBObj = {
+      part: "B",
+      title: "Part B",
+      watchUrl: pB1.watchUrl || pB2.watchUrl,
+      downloadUrl: pB1.downloadUrl || pB2.downloadUrl,
+      server2Url: pB2.watchUrl || ""
+    };
+    watchUrl = partAObj.watchUrl;
+    downloadUrl = partAObj.downloadUrl;
+    // Also store in episodes array so Supabase stores Part A & Part B cleanly without schema changes
+    episodes = [partAObj, partBObj];
   } else {
     const links = parseLinks(driveRaw || telegramRaw);
     watchUrl = links.watchUrl;
     downloadUrl = links.downloadUrl;
   }
   
-  const newMovie = {
+  const dbMoviePayload = {
     title: meta.title,
     type,
     year,
@@ -1370,102 +1689,108 @@ async function adminQuickPublish(e) {
     desc
   };
 
-  if (!_supabase) {
-    MOVIES.unshift({ id: Date.now(), ...newMovie });
-    renderAllCatalogs();
-    initHeroSlideshow();
-    e.target.reset();
-    toggleEpisodeInputs();
-    alert("Saved locally (Supabase offline).");
-    return;
+  const fullLocalMovie = {
+    id: Date.now(),
+    ...dbMoviePayload,
+    ...(hasTwoParts ? { partA: partAObj, partB: partBObj } : {})
+  };
+
+  let savedToCloud = false;
+  if (_supabase) {
+    const { error } = await _supabase.from('movies').insert([dbMoviePayload]);
+    if (!error) {
+      savedToCloud = true;
+    }
   }
 
-  const { error } = await _supabase.from('movies').insert([newMovie]);
-  if (error) {
-    alert("Error publishing to cloud: " + error.message);
-  } else {
-    logActivity(`Published new ${type}: "${meta.title}".`);
-    await loadMoviesFromCloud();
-    e.target.reset();
-    toggleEpisodeInputs();
-    
-    const msg = document.getElementById("uploadSuccessMsg");
-    msg.style.display = "inline";
-    setTimeout(() => { msg.style.display = "none"; }, 4500);
+  if (!savedToCloud) {
+    const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+    localExtras.unshift(fullLocalMovie);
+    localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
+  }
 
-    if (shareWa) {
-      const siteUrl = window.location.origin;
-      const slugName = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      const moviePageUrl = `${siteUrl}/#movie-${slugName}`;
+  logActivity(`Published new ${hasTwoParts ? "2-part movie (A&B)" : type}: "${meta.title}" (${meta.dubber}).`);
+  await loadMoviesFromCloud();
+  e.target.reset();
+  toggleEpisodeInputs();
+  
+  const msg = document.getElementById("uploadSuccessMsg");
+  msg.style.display = "inline";
+  setTimeout(() => { msg.style.display = "none"; }, 4500);
 
-      const waCaption =
-        `🎬 *${meta.title} (${year}) Agasobanuye — ${meta.dubber} — CamaFlix*\n\n` +
-        `Reba ${meta.title} (${year}) yasobanuwe mu Kinyarwanda na ${meta.dubber}.\n\n` +
-        `${desc}\n\n` +
-        `🔥🔥 ${meta.dubber} 🎉🎉\n\n` +
-        `Yirebe yose kanda hano 👇👇\n` +
-        `${moviePageUrl}`;
+  if (shareWa) {
+    const siteUrl = window.location.origin;
+    const slugName = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const moviePageUrl = `${siteUrl}/#movie-${slugName}`;
+    const partNote = hasTwoParts ? " (Part A & Part B)" : "";
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(waCaption).catch(() => {});
-      }
+    const waCaption =
+      `🎬 *${meta.title}${partNote} (${year}) Agasobanuye — ${meta.dubber} — CamaFlix*\n\n` +
+      `Reba ${meta.title}${partNote} (${year}) yasobanuwe mu Kinyarwanda na ${meta.dubber}.\n\n` +
+      `${desc}\n\n` +
+      `🔥🔥 ${meta.dubber} 🎉🎉\n\n` +
+      `Yirebe yose kanda hano 👇👇\n` +
+      `${moviePageUrl}`;
 
-      if (img) {
-        fetch(img)
-          .then(res => res.blob())
-          .then(async blob => {
-            const imgBitmap = await createImageBitmap(blob);
-            const canvas = document.createElement("canvas");
-            canvas.width = imgBitmap.width;
-            canvas.height = imgBitmap.height;
-            canvas.getContext("2d").drawImage(imgBitmap, 0, 0);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(waCaption).catch(() => {});
+    }
 
-            canvas.toBlob(async pngBlob => {
-              try {
-                await navigator.clipboard.write([
-                  new ClipboardItem({ "image/png": pngBlob })
-                ]);
-                alert(
-                  "✅ Poster photo copied! 1) Paste (Ctrl+V) in your WhatsApp Channel to attach the poster photo. 2) Paste your caption below it."
-                );
-              } catch (err) {
-                const dl = document.createElement("a");
-                dl.href = URL.createObjectURL(pngBlob);
-                dl.download = `${slugName}-poster.png`;
-                dl.click();
-                alert(
-                  "✅ Caption copied & poster downloaded! Attach the downloaded poster in your WhatsApp Channel and paste the caption."
-                );
-              }
-              window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
-            }, "image/png");
-          })
-          .catch(() => {
-            alert(
-              "✅ Caption copied! Right-click 'Copy Image' on the poster tab, then paste both photo and caption into your WhatsApp Channel."
-            );
-            window.open(img, "_blank");
+    if (img) {
+      fetch(img)
+        .then(res => res.blob())
+        .then(async blob => {
+          const imgBitmap = await createImageBitmap(blob);
+          const canvas = document.createElement("canvas");
+          canvas.width = imgBitmap.width;
+          canvas.height = imgBitmap.height;
+          canvas.getContext("2d").drawImage(imgBitmap, 0, 0);
+
+          canvas.toBlob(async pngBlob => {
+            try {
+              await navigator.clipboard.write([
+                new ClipboardItem({ "image/png": pngBlob })
+              ]);
+              alert(
+                "✅ Poster photo copied! 1) Paste (Ctrl+V) in your WhatsApp Channel to attach the poster photo. 2) Paste your caption below it."
+              );
+            } catch (err) {
+              const dl = document.createElement("a");
+              dl.href = URL.createObjectURL(pngBlob);
+              dl.download = `${slugName}-poster.png`;
+              dl.click();
+              alert(
+                "✅ Caption copied & poster downloaded! Attach the downloaded poster in your WhatsApp Channel and paste the caption."
+              );
+            }
             window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
-          });
-      } else {
-        alert("✅ Caption copied! Paste it into your CamaFlix WhatsApp Channel.");
-        window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
-      }
+          }, "image/png");
+        })
+        .catch(() => {
+          alert(
+            "✅ Caption copied! Right-click 'Copy Image' on the poster tab, then paste both photo and caption into your WhatsApp Channel."
+          );
+          window.open(img, "_blank");
+          window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
+        });
+    } else {
+      alert("✅ Caption copied! Paste it into your CamaFlix WhatsApp Channel.");
+      window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
     }
   }
 }
 
 async function adminDeleteMovie(movieId) {
-  if (!confirm(`Delete this movie from cloud?`)) return;
-  if (!_supabase) {
-    MOVIES = MOVIES.filter(m => m.id !== movieId);
-    renderAllCatalogs();
-    refreshAdminUI();
-    return;
+  if (!confirm(`Delete this movie?`)) return;
+  let localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+  localExtras = localExtras.filter(m => m.id !== movieId);
+  localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
+
+  if (_supabase) {
+    await _supabase.from('movies').delete().eq('id', movieId);
   }
-  const { error } = await _supabase.from('movies').delete().eq('id', movieId);
-  if (error) alert("Error: " + error.message);
-  else { logActivity(`Deleted movie ID ${movieId}.`); await loadMoviesFromCloud(); }
+  logActivity(`Deleted movie ID ${movieId}.`);
+  await loadMoviesFromCloud();
 }
 
 // VIP Tracker Functions
@@ -1527,11 +1852,24 @@ function refreshAdminUI() {
   if (!isAdminUnlocked) return;
   
   document.getElementById("tabMovieCount").innerText = MOVIES.length;
+  document.getElementById("tabDubberCount").innerText = DUBBERS.length;
   document.getElementById("vipCountBadge").innerText = VIP_SUBSCRIBERS.length;
 
   document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `<div class="admin-row" style="background:#111"><div style="font-size:13px;color:#ccc">⚡ ${escapeHtml(l.text)}</div><div style="font-size:11px;color:#777">${l.date}</div></div>`).join("");
   
-  document.getElementById("adminMoviesList").innerHTML = MOVIES.map(m => `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b><div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div></div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`).join("");
+  document.getElementById("adminMoviesList").innerHTML = MOVIES.map(m => {
+    const parts = getMovieParts(m);
+    const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">PART A & B</span>` : "";
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div></div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
+  }).join("");
+
+  document.getElementById("adminDubbersList").innerHTML = DUBBERS.map(d => {
+    const count = MOVIES.filter(m => (m.dubber || "").toLowerCase() === d.name.toLowerCase()).length;
+    const delBtn = d.isDefault
+      ? `<span style="font-size:11px;color:#777">Core Interpreter</span>`
+      : `<button class="btn-del" onclick="adminDeleteDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">Remove</button>`;
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${d.img}" alt="" style="width:44px;height:44px;border-radius:50%" referrerpolicy="no-referrer"><div><b>${escapeHtml(d.name)} ✔</b><div style="font-size:12px;color:#999">${count} titles • ${escapeHtml(d.bio)}</div></div></div><div>${delBtn}</div></div>`;
+  }).join("");
 
   document.getElementById("vipTableBody").innerHTML = VIP_SUBSCRIBERS.map(v => `
     <tr>
@@ -1554,14 +1892,19 @@ function refreshAdminUI() {
 
 function renderAllCatalogs() {
   document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = MOVIES.length);
+  const dubCountEl = document.getElementById("dubbersCountBadge");
+  if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
+
   document.getElementById("homeGrid").innerHTML = MOVIES.length ? MOVIES.map(card).join("") : `<div class="empty-state">No movies found in cloud database yet.</div>`;
   renderMovies();
   document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
-    const count = MOVIES.filter(m => m.dubber === d.name).length;
-    return `<div class="dub-card" onclick="openDubber('${d.name}')"><span class="rank">#${d.rank}</span><img src="${d.img}" alt="${d.name}" referrerpolicy="no-referrer"><h3>${d.name} ✔</h3><p>${count} titles</p><small>${d.bio}</small><button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button></div>`;
+    const count = MOVIES.filter(m => (m.dubber || "").toLowerCase() === d.name.toLowerCase()).length;
+    const safeName = d.name.replace(/'/g, "\\'");
+    return `<div class="dub-card" onclick="openDubber('${safeName}')"><span class="rank">#${d.rank}</span><img src="${d.img}" alt="${escapeHtml(d.name)}" referrerpolicy="no-referrer"><h3>${escapeHtml(d.name)} ✔</h3><p>${count} titles</p><small>${escapeHtml(d.bio)}</small><button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button></div>`;
   }).join("");
 }
 
+syncDubbersList();
 loadMoviesFromCloud();
 toggleEpisodeInputs();
 generateEpisodeInputs();
