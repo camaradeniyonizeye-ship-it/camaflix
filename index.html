@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>CamaFlix — Watch & Download Movies & Series in Kinyarwanda (Agasobanuye)</title>
-  <meta name="description" content="CamaFlix is Rwanda's #1 entertainment platform. Watch and download the best movies & series in Kinyarwanda (Agasobanuye), interpreted by Rocky Kimomo, Junior Giti, Sankara Da Premier, Savimbi, Gaheza Simba and more." />
+  <meta name="description" content="CamaFlix is Rwanda's #1 entertainment platform. Watch and download the best movies & series in Kinyarwanda (Agasobanuye), interpreted by Rocky, Giti, Sankara, Savimbi, Gaheza Simba and more." />
   <meta name="keywords" content="Agasobanuye, CamaFlix, Filime zisobanuye, Rocky Kimomo, Junior Giti, Sankara Da Premier, Savimbi, Gaheza Simba, Rwanda movies" />
   <style>
     :root {
@@ -857,7 +857,7 @@
         </a>
         <a class="wa-pill" href="https://wa.me/250792669008" target="_blank" rel="noopener">
           <img class="wa-icon" src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" />
-          WhatsApp Support & VIP: 0792669008
+          WhatsApp Support & VIP (Camarade): 0792669008
         </a>
       </div>
 
@@ -910,7 +910,7 @@
         Reba filime zose za VIP mu mashusho meza (Full HD) kandi udownloadinge nta mbogamizi.
       </p>
       <div style="background:var(--bg-elevated); padding:14px; border-radius:10px; margin-bottom:14px;">
-        <p><strong>MTN MoMo Number:</strong> <span style="color:var(--gold); font-size:1.1rem;">0792669008</span></p>
+        <p><strong>MTN MoMo Number (Camarade):</strong> <span style="color:var(--gold); font-size:1.1rem;">0792669008</span></p>
         <p style="font-size:0.85rem; color:var(--muted); margin-top:4px;">USSD Code: <code>*182*1*1*0792669008#</code></p>
         <ul style="margin:10px 0 0 18px; font-size:0.88rem;">
           <li>Icyumweru (Weekly VIP): <strong>1,000 RWF</strong></li>
@@ -955,12 +955,12 @@
           <input type="text" id="pDubber" required placeholder="Rocky Kimomo, Junior Giti, Sankara..." />
         </div>
         <div class="form-group">
-          <label>4. Primary Video Link (Stream URL)</label>
-          <input type="url" id="pLink1" required placeholder="Paste video link here..." />
+          <label>4. Primary Video Link (Stream / Mega / MediaFire URL)</label>
+          <input type="url" id="pLink1" required placeholder="Paste Mega, MediaFire, or Telegram link..." />
         </div>
         <div class="form-group">
           <label>5. Backup Video Link (Optional)</label>
-          <input type="url" id="pLink2" placeholder="Paste backup video link here..." />
+          <input type="url" id="pLink2" placeholder="Paste backup link here..." />
         </div>
         <div class="form-group">
           <label>6. Poster Image URL</label>
@@ -1006,7 +1006,7 @@
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
-    // Real CamaFlix Catalog
+    // Real CamaFlix Catalog with correct interpreters assigned
     const defaultCatalog = [
       {
         id: "jurassic-world-rebirth",
@@ -1045,13 +1045,13 @@
         id: "jigsaw",
         title: "Jigsaw",
         type: "movie",
-        dubber: "Rocky Kimomo",
+        dubber: "Sankara Da Premier",
         genre: "Horror",
         year: "2017",
         country: "USA",
         vip: false,
         poster: "https://image.tmdb.org/t/p/w500/n7T6sN8qB2m3eZ2J4K9l0M1n2O3.jpg",
-        desc: "Imikino iteye ubwoba ya Jigsaw yasobanuwe mu buryo buryoshye na Rocky Kimomo.",
+        desc: "Imikino iteye ubwoba ya Jigsaw yasobanuwe mu buryo buryoshye na Sankara Da Premier.",
         servers: [
           { name: "Server 1 • HD", url: "https://t.me/camaflixmovie/3" }
         ]
@@ -1060,13 +1060,13 @@
         id: "back-on-society",
         title: "Back on Society",
         type: "movie",
-        dubber: "Sankara Da Premier",
+        dubber: "Junior Giti",
         genre: "Action",
         year: "2024",
         country: "USA",
         vip: false,
         poster: "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
-        desc: "Intambara n'ubutabera mu mujyi, yasobanuwe na Sankara Da Premier.",
+        desc: "Intambara n'ubutabera mu mujyi, yasobanuwe na Junior Giti.",
         servers: [
           { name: "Server 1 • HD", url: "https://t.me/camaflixmovie/3" }
         ]
@@ -1121,7 +1121,7 @@
     let catalog = JSON.parse(localStorage.getItem("camaflix_catalog_v2")) || defaultCatalog;
     let currentTab = "all";
 
-    // Responsive Video Link Parser (Supports MEGA, Telegram, Google Drive, and Direct MP4 without exposing source names)
+    // Advanced Stream URL Parser supporting Mega, MediaFire, Telegram, Google Drive, and Direct MP4 links
     function parseStreamUrl(rawUrl) {
       if (!rawUrl) return { kind: "iframe", embedUrl: "", downloadUrl: "#" };
       const url = rawUrl.trim();
@@ -1129,22 +1129,29 @@
       // 1. MEGA links (mega.nz/file/ID#KEY or mega.nz/#!ID!KEY)
       if (url.includes("mega.nz")) {
         let embedUrl = url;
+        let directDl = url;
         if (url.includes("/file/")) {
           embedUrl = url.replace("/file/", "/embed/");
         } else if (url.includes("/#!")) {
           embedUrl = url.replace("/#!", "/embed#!");
         }
-        return { kind: "iframe", embedUrl: embedUrl, downloadUrl: url };
+        return { kind: "iframe", embedUrl: embedUrl, downloadUrl: directDl };
       }
 
-      // 2. Telegram post links (t.me/channel/123)
+      // 2. MediaFire links (mediafire.com/file/... or mediafire.com/?...)
+      if (url.includes("mediafire.com")) {
+        // MediaFire doesn't allow safe direct iframe embedding due to CSP headers, so we route it through a direct download stream & iframe fallback
+        return { kind: "mediafire", embedUrl: url, downloadUrl: url };
+      }
+
+      // 3. Telegram post links (t.me/channel/123)
       if (url.includes("t.me/")) {
         const cleanBase = url.split("?")[0];
         const postPath = cleanBase.replace(/^https?:\/\/(www\.)?t\.me\//, "");
         return { kind: "telegram", postPath: postPath, downloadUrl: cleanBase };
       }
 
-      // 3. Google Drive links
+      // 4. Google Drive links
       if (url.includes("drive.google.com")) {
         const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
         if (match && match[1]) {
@@ -1157,7 +1164,7 @@
         }
       }
 
-      // 4. Direct MP4 / WebM / M3U8 video
+      // 5. Direct MP4 / WebM / M3U8 video
       if (/\.(mp4|webm|ogg|m3u8)(\?.*)?$/i.test(url)) {
         return { kind: "video", embedUrl: url, downloadUrl: url };
       }
@@ -1178,6 +1185,13 @@
         script.setAttribute("data-width", "100%");
         script.setAttribute("data-dark", "1");
         document.getElementById("tgWidgetSlot").appendChild(script);
+      } else if (parsed.kind === "mediafire") {
+        container.innerHTML = `
+          <div style="background:var(--bg-card); padding:30px; text-align:center; border-radius:12px; border:1px solid var(--border); height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:14px;">
+            <p style="font-size:1.1rem; font-weight:700;">📂 MediaFire Cloud Stream & Download</p>
+            <p style="color:var(--muted); font-size:0.9rem;">Kanda hano munsi kugira ngo udownloadinge cyangwa urebe iyi filime kuri MediaFire.</p>
+            <a class="btn-primary" href="${parsed.downloadUrl}" target="_blank" rel="noopener">📥 Fungura cyangwa Udownlodinge (MediaFire)</a>
+          </div>`;
       } else if (parsed.kind === "video") {
         container.innerHTML = `
           <div class="player-wrapper">
@@ -1303,7 +1317,8 @@
         if (country && item.country !== country) return false;
 
         if (q) {
-          if (q === "agasobanuye" || q === "filime zisobanuye") return true;
+          // If searching "agasobanuye" or "filime zisobanuye", display all Kinyarwanda titles instantly
+          if (q.includes("agasobanuye") || q.includes("filime")) return true;
           const haystack = `${item.title} ${item.dubber} ${item.genre} ${item.country} ${item.desc} agasobanuye`.toLowerCase();
           return haystack.includes(q);
         }
