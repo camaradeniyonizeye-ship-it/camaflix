@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>CamaFlix - Watch Movies & Series Interpreted in Kinyarwanda</title>
-<meta name="description" content="CamaFlix - Watch movies and series interpreted in Kinyarwanda. Stream and download in HD.">
+<title>CamaFlix - Watch & Download Movies Interpreted in Kinyarwanda</title>
+<meta name="description" content="CamaFlix is Rwanda's #1 entertainment platform. Watch and download the best movies & series in Kinyarwanda, interpreted by Rocky, Giti, Sankara, Savimbi, Gaheza Simba and more. New movies every day. Watch anywhere, anytime. 🇷🇼🎬🔥">
 
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -27,7 +27,7 @@
   .logo b{color:#ff2d2d}.logo span{color:#fff}
   
   nav{display:flex;gap:20px;align-items:center}
-  nav a{color:#bbb;text-decoration:none;font-size:14px;font-weight:600;cursor:pointer;padding:6px 2px;transition:.2s;border-bottom:2px solid transparent}
+  nav a{color:#bbb;text-decoration:none;font-size:14px;font-weight:600;cursor:pointer;padding:6px 2px;transition:.2s;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:5px}
   nav a:hover{color:#fff}
   nav a.active{color:#fff;border-bottom:2px solid #ff2d2d}
   
@@ -44,20 +44,21 @@
   .vip{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#000;border:none;padding:8px 16px;border-radius:20px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;transition:.2s}
   .vip:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(255,204,0,.3)}
 
-  /* Inline WhatsApp Icon */
+  /* Exact WhatsApp Icon */
   .wa-icon{width:18px;height:18px;object-fit:contain;vertical-align:middle;display:inline-block;flex-shrink:0}
   
-  /* MOBILE BOTTOM NAVIGATION BAR */
+  /* MOBILE BOTTOM NAVIGATION BAR (All Red Active State) */
   .mobile-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;border-top:1px solid #1f1f1f;padding:8px 0;z-index:100;justify-content:space-around;align-items:center}
   .mobile-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;color:#999;text-decoration:none;font-size:11px;font-weight:600;cursor:pointer}
   .mobile-bottom-nav a.active{color:#ff2d2d}
+  .mobile-bottom-nav a.active span.icon{filter: drop-shadow(0 0 2px rgba(255,45,45,0.6))}
   .mobile-bottom-nav a span.icon{font-size:18px}
 
   /* Pages */
   .page{display:none;animation:fadeIn .25s ease}.page.active{display:block}
   @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 
-  /* Hero Slideshow (Centered & Bigger Poster) */
+  /* Hero Slideshow */
   .hero{position:relative;min-height:540px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#121212;padding:36px 20px}
   .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;opacity:.45;filter:blur(5px);transform:scale(1.05);transition:opacity 0.6s ease}
   .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0a0a0a 8%,rgba(10,10,10,.55) 50%,rgba(10,10,10,.8) 100%)}
@@ -102,9 +103,12 @@
   .breadcrumb a{color:#999;cursor:pointer;text-decoration:none}.breadcrumb a:hover{color:#fff}
 
   .watch-container{width:100%;max-width:960px;margin:0 auto;padding:0 20px 30px}
-  .player-box{background:#000;border-radius:12px;overflow:hidden;border:1px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.8);margin-bottom:14px;width:100%}
+  .player-box{background:#000;border-radius:12px;overflow:hidden;border:1px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.8);margin-bottom:14px;width:100%;position:relative}
   .player-frame-wrap{position:relative;width:100%;padding-top:56.25%;background:#000;overflow:hidden}
   .player-frame-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto}
+
+  /* Camaflix Films Watermark */
+  .camaflix-watermark{position:absolute;bottom:15px;right:15px;background:rgba(0,0,0,0.75);color:#ff2d2d;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:900;z-index:10;pointer-events:none;border:1px solid rgba(255,45,45,0.4);letter-spacing:1px;box-shadow:0 4px 15px rgba(0,0,0,0.8)}
 
   .server-bar{display:flex;align-items:center;background:#141416;border:1px solid #26262a;border-radius:24px;padding:6px;gap:6px;margin-bottom:16px;max-width:450px}
   .server-badge{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#000;font-weight:800;font-size:12px;padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -224,7 +228,6 @@
     .mobile-bottom-nav{display:flex}
     .search input{width:140px}.search input:focus{width:165px}
     
-    /* Centered & Bigger Home Hero on Mobile */
     .hero{height:auto;min-height:460px;padding:28px 16px}
     .hero-inner{padding:10px 0;flex-direction:column;align-items:center;text-align:center;gap:18px}
     .hero-poster{width:210px;height:310px;margin:0 auto}
@@ -232,7 +235,6 @@
     .hero h1{font-size:28px}
     .btn-row{justify-content:center}
 
-    /* Fixed Mobile Watch Player & Sizing */
     .watch-container{padding:0 12px 24px;margin:0;width:100%;max-width:100%}
     .player-box{border-radius:10px;width:100%;margin-bottom:12px}
     .player-frame-wrap{padding-top:56.25%;width:100%}
@@ -257,10 +259,10 @@
     <b>CAMA</b><span>FLIX</span>
   </div>
   <nav>
-    <a id="nav-home" class="active" onclick="show('home')">Home</a>
-    <a id="nav-movies" onclick="show('movies')">Movies & Series (<span class="movieCountBadge">0</span>)</a>
-    <a id="nav-dubbers" onclick="show('dubbers')">Interpreters</a>
-    <a id="nav-about" onclick="show('about')">About Us</a>
+    <a id="nav-home" class="active" onclick="show('home')">🏠 Home</a>
+    <a id="nav-movies" onclick="show('movies')">🎬 Movies & Series (<span class="movieCountBadge">0</span>)</a>
+    <a id="nav-dubbers" onclick="show('dubbers')">🎙️ Interpreters</a>
+    <a id="nav-about" onclick="show('about')">ℹ️ About Us</a>
     <span class="more">
       <a>More ▾</a>
       <div class="dropdown">
@@ -269,18 +271,18 @@
           <a onclick="show('movies')">🎬 All Catalog</a>
           <a onclick="show('dubbers')">🎙️ Interpreters</a>
           <a onclick="show('about')">ℹ️ About Us</a>
-          <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
+          <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
         </div>
       </div>
     </span>
   </nav>
   <div class="top-right">
-    <span class="search"><input id="globalSearch" placeholder="Search movies..." oninput="globalFilter()"></span>
+    <span class="search"><input id="globalSearch" placeholder="Search movies or Agasobanuye..." oninput="globalFilter()"></span>
     <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
   </div>
 </header>
 
-<!-- MOBILE BOTTOM NAVIGATION -->
+<!-- MOBILE BOTTOM NAVIGATION (All Red Active State) -->
 <div class="mobile-bottom-nav">
   <a id="mnav-home" class="active" onclick="show('home')">
     <span class="icon">🏠</span>
@@ -335,7 +337,7 @@
       <b style="font-size:16px">Your Ad Here — 10,000 RWF / Week</b><br>
       <span style="font-size:12px;opacity:.9">Reach Rwandan movie viewers daily on CamaFlix</span>
     </div>
-    <button onclick="window.open('https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b','_blank')"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> Join WhatsApp Channel →</button>
+    <button onclick="window.open('https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b','_blank')"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> Join WhatsApp Channel →</button>
   </div>
 </div>
 
@@ -440,13 +442,32 @@
   <div class="grid" id="dpGrid"></div>
 </div>
 
-<!-- ABOUT US -->
+<!-- ABOUT US (Official CamaFlix Copy) -->
 <div id="about" class="page">
   <div class="about-container">
     <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— ABOUT US</small>
-    <h1 style="margin-top:6px">CamaFlix Now</h1>
-    <p>Ushaka ngo wumve filme n'amaserie y'ikinyarwanda n'abavunuzi ukunda, kuri telefoni, mudasobwa cyangwa TV.</p>
-    
+    <h1 style="margin-top:6px">ABOUT US - CamaFlix</h1>
+    <p>🎬 <b>Welcome to CamaFlix 🇷🇼</b></p>
+    <p>CamaFlix is Rwanda's #1 Home of Entertainment! Your movies, your series, your language, your vibe - all in one place. 🔥</p>
+    <p>We started CamaFlix with one simple dream: 👉 Every Rwandan should watch the best movies in the world, in Kinyarwanda, without stress, without expensive subscriptions.</p>
+    <p>And today, that dream is REAL! 💪</p>
+
+    <h2>WHAT WE DO</h2>
+    <p>🍿 <b>MOVIES</b> - Hollywood, Bollywood, Nollywood, Indian, Korean, Action, Horror, Comedy, Drama...</p>
+    <p>📺 <b>SERIES</b> - Complete seasons, all episodes, no waiting!</p>
+    <p>🎙️ <b>KINYARWANDA INTERPRETATION</b> - By the BEST voices you love:</p>
+    <p style="padding-left:15px">• Rocky Kimomo 🔥<br>• Junior Giti 🔥<br>• Sankara Da Premier 🔥<br>• Savimbi 🔥<br>• Gaheza Simba 🔥<br>• And many more...</p>
+    <p>⬇️ <b>DOWNLOAD & WATCH OFFLINE</b> - No internet? No problem!</p>
+    <p>📱 <b>WATCH ANYWHERE</b> - On your phone, tablet, or TV.</p>
+    <p>💰 <b>AFFORDABLE</b> - Made for everyone.</p>
+
+    <h2>WHY CAMAFLIX?</h2>
+    <p>❤️ We love movies like you do.</p>
+    <p>🇷🇼 We are 100% Rwandan.</p>
+    <p>🎙️ We interpret in a way you UNDERSTAND and ENJOY.</p>
+    <p>🔥 We update EVERY DAY with new movies and series.</p>
+    <p>🤝 We listen to YOU - request a movie, we bring it!</p>
+
     <div class="about-stats">
       <div class="about-stat-box">
         <b>2,756 filime</b>
@@ -462,20 +483,19 @@
       </div>
     </div>
 
-    <h2>Abasobanuye ni iki?</h2>
-    <p>CamaFlix ni filime z'amahanga zisobanurwa mu Kinyarwanda. Umusobanuzi avuga mu Kinyarwanda ibyo abakinnyi bavuga m'uri filime, akongeramo uburyo bwe. CamaFlix Now ikuzana izo filime ahantu hamwe kugira ngo uzibone vuba, uzimbe neza, kandi ubone ibinezero gusohoka.</p>
+    <h2>OUR MISSION</h2>
+    <p>To make entertainment EASY, FUN, and ACCESSIBLE for every Rwandan, in Kinyarwanda, with love. ❤️</p>
 
-    <h2>Abasobanuzi</h2>
-    <p>Abantu benshi bahitamo filime bakurikije umusobanuzi bakunda. Ni yo mpamvu buri muvunuzi afite paji ye. Abasuznze cyane ubu ni Rocky Kimomo, Sankara Da Premier, Perfect, B The Great, Gaheza Simba, Kim, Reba <a onclick="show('dubbers')">urutonde n'abasobanuzi bose</a>.</p>
-    <p>Rocky Kimomo yemeje CamaFlix Now nk'urubuga rwe rwemewe.</p>
+    <h2>OUR VISION</h2>
+    <p>To become Africa's biggest entertainment platform - made in Rwanda, for the world. 🌍🔥</p>
 
-    <h2>Kureba ni ubuntu. VIP ni iki?</h2>
-    <p>Kureba filime kuri CamaFlix Now ni ubuntu, kandi nta kwiyandikisha bisabwa. Urubuga rubeshwaho n'amatangazo.</p>
-    <p>Ushaka kureba nta matangazo, ushobora kugura VIP ukoresheje Mobile Money: amafaranga 500 RWF ku cyumweru cyangwa 2,000 RWF ku kwezi. Widiyuzwa ukomecheje nimero ya telefoni yawe, VIP igatangira ako kanya ubwihyu bumaze kwemezwa.</p>
+    <h2>JOIN THE FAMILY</h2>
+    <p>📲 Follow us, share CamaFlix to your friends, and let's grow together! One family. One platform. Endless entertainment. 🎬❤️</p>
+    <p><b>CamaFlix - Watch. Download. Enjoy.</b></p>
 
     <h2>Twandikire</h2>
-    <p>Ufite ibibazo, igitekerezo cyangwa filime ushaka ko dushyiraho? Twandikire kuri <a href="https://wa.me/250792669008" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp +250 792 669 008</a>, kuri email <a href="mailto:info@camaflix.com">info@camaflix.com</a>, cyangwa ukomche <a onclick="show('vip')">paji yo kutwandikira</a>.</p>
-    <p>Kurikita <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel yacu</a> ubone filime nshya zikimara kugera ku rubuga.</p>
+    <p>Ufite ibibazo, igitekerezo cyangwa filime ushaka ko dushyiraho? Twandikire kuri <a href="https://wa.me/250792669008" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp +250 792 669 008</a> (Camarade), cyangwa <a onclick="show('vip')">paji yo kutwandikira</a>.</p>
+    <p>Kurikira <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp Channel yacu</a> ubone filime nshya zikimara kugera ku rubuga.</p>
   </div>
 </div>
 
@@ -487,13 +507,14 @@
     <div class="player-box">
       <div class="player-frame-wrap">
         <iframe id="drivePlayer" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <div class="camaflix-watermark">Camaflix films</div>
       </div>
     </div>
 
     <div class="server-bar">
       <span class="server-badge">👑 VIP HD</span>
-      <button class="server-tab active" id="serverBtn1" onclick="switchServer(1)">Server 1</button>
-      <button class="server-tab" id="serverBtn2" onclick="switchServer(2)">Server 2</button>
+      <button class="server-tab active" id="serverBtn1" onclick="switchServer(1)">Server 1 • HD</button>
+      <button class="server-tab" id="serverBtn2" onclick="switchServer(2)">Server 2 • HD</button>
     </div>
 
     <div class="watch-title-meta">
@@ -514,7 +535,7 @@
     </div>
 
     <div class="action-buttons-row">
-      <a class="action-btn download" id="wDownloadBtn" href="#" target="_blank">⬇ Download</a>
+      <a class="action-btn download" id="wDownloadBtn" href="#" target="_blank">⬇ Download (Camaflix films)</a>
       <button class="action-btn" onclick="shareMovie()">🔗 Share</button>
       <button class="action-btn" onclick="reportIssue()">🚩 Report</button>
     </div>
@@ -546,7 +567,7 @@
   <div style="padding:30px 20px;text-align:center">
     <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">— UNLIMITED ACCESS</small>
     <h1 style="font-size:34px;margin-top:6px">👑 Upgrade to CamaFlix VIP ⭐</h1>
-    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>0792669008</b>.</p>
+    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>Camarade (0792669008)</b>.</p>
   </div>
   <div class="vip-grid">
     <div class="vip-card">
@@ -569,7 +590,7 @@
       <button onclick="openVipModal('Monthly Pass — 2,000 RWF')">Buy Monthly 👑 →</button>
     </div>
   </div>
-  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via <img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0792669008</b>.</p>
+  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via <img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0792669008</b> (Camarade).</p>
 </div>
 
 <!-- INVISIBLE OWNER ADMIN PORTAL -->
@@ -598,7 +619,7 @@
     <div class="admin-tabs">
       <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Publish to Cloud</button>
       <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Cloud Catalog (<span id="tabMovieCount">0</span>)</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Tracker (<span id="vipCountBadge">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Subscribers Tracker (<span id="vipCountBadge">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
     </div>
@@ -645,12 +666,12 @@
           </select>
         </div>
         <div id="movieLinkField" style="display:none">
-          <label>5. Server 1 Stream Link (Google Drive)</label>
+          <label>5. Server 1 Link (Google Drive, Mega, or MediaFire)</label>
           <input id="qDrive" placeholder="https://...">
         </div>
         <div>
-          <label id="telegramLabel">5B. Server 2 Telegram Link (Optional)</label>
-          <input id="qTelegram" placeholder="https://web.telegram.org/k/stream/...">
+          <label id="telegramLabel">5B. Server 2 Link / Telegram / Mega / MediaFire (Optional)</label>
+          <input id="qTelegram" placeholder="https://...">
         </div>
         
         <div id="seriesEpisodesSection" style="background:#181818;padding:14px;border-radius:10px;border:1px solid #333">
@@ -674,7 +695,7 @@
         <div style="background:#142218;border:1px solid #25D366;padding:14px;border-radius:10px">
           <label style="color:#25D366;display:flex;align-items:center;gap:8px;cursor:pointer">
             <input type="checkbox" id="shareToWhatsApp" checked style="width:18px;height:18px">
-            <img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> Automatically share poster, description & watch link to WhatsApp Channel on publish
+            <img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> Automatically share poster photo & clean caption to WhatsApp Channel on publish
           </label>
         </div>
 
@@ -795,23 +816,23 @@
 <div class="modal-bg" id="vipModal" onclick="if(event.target===this)closeVipModal()">
   <div class="modal">
     <h3 id="modalPlanTitle">👑 Weekly VIP Pass — 1,500 RWF</h3>
-    <p>Send payment via <b>MTN MoMo</b> to <b>0792669008</b>, then confirm on WhatsApp for instant 👑 VIP activation:</p>
+    <p>Send payment via <b>MTN MoMo</b> to <b>Camarade (0792669008)</b> [USSD: *182*1*1*0792669008#], then confirm on WhatsApp for instant 👑 VIP activation:</p>
     <div class="momo-code">MoMo: 0792669008</div>
     <div style="display:flex;gap:10px;justify-content:center">
-      <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> Confirm on WhatsApp</button>
+      <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> Confirm on WhatsApp</button>
       <button class="ghost" onclick="closeVipModal()">Close</button>
     </div>
   </div>
 </div>
 
 <a class="whatsapp" href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" title="Join WhatsApp Channel">
-  <img src="image_ec402f.png" alt="WhatsApp">
+  <img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp">
 </a>
 
 <footer>
   <span>© 2026 CamaFlix. All rights reserved.</span>
   <a onclick="show('about')">About Us</a>
-  <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
+  <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
 </footer>
 
 <script>
@@ -825,7 +846,7 @@ try {
     _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   }
 } catch (e) {
-  console.warn("Supabase init failed, using default offline catalog.");
+  console.warn("Supabase init failed, using default catalog.");
 }
 
 const ADMIN_PIN = "cama2026";
@@ -853,10 +874,10 @@ const DEFAULT_MOVIES = [
     views: 45000,
     desc: "Bong Pal can see ghosts. He makes money by fighting them and sending them away. One day he meets Hyun Ji — a beautiful ghost girl who died at 19 and lost all her memories.",
     img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wopA6Vy6cxsgj3Pvnxh6jZ7NZXS.jpg",
-    telegramUrl: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D",
-    episodes: [{num: 1, title: "Episode 1", url: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D"}],
-    watchUrl: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D",
-    downloadUrl: "https://web.telegram.org/k/stream/%7B%22dcId%22%3A4%2C%22location%22%3A%7B%22_%22%3A%22inputDocumentFileLocation%22%2C%22id%22%3A%226032737082873487404%22%2C%22access_hash%22%3A%22918632067959647805%22%2C%22file_reference%22%3A%5B6%2C0%2C0%2C0%2C1%2C5%2C88%2C58%2C147%2C0%2C0%2C0%2C3%2C106%2C247%2C91%2C2%2C115%2C166%2C168%2C77%2C149%2C124%2C173%2C67%2C4%2C120%2C209%2C0%2C115%2C242%2C25%2C101%5D%7D%2C%22size%22%3A444971422%2C%22mimeType%22%3A%22video%2Fmp4%22%2C%22fileName%22%3A%22S01%20-%20EP01%20-%20Let's%20Fight%20Ghost%20-%20Rocky.mp4%22%7D"
+    telegramUrl: "https://t.me/camaflixmovie/3?embed=1&dark=1",
+    episodes: [{num: 1, title: "Episode 1", url: "https://t.me/camaflixmovie/3?embed=1&dark=1"}],
+    watchUrl: "https://t.me/camaflixmovie/3?embed=1&dark=1",
+    downloadUrl: "https://t.me/camaflixmovie/3"
   },
   {
     title: "Back on Society",
@@ -917,11 +938,43 @@ function fallbackPoster(title) {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#181818"/><text x="200" y="290" fill="#fff" font-family="Arial" font-size="26" font-weight="900" text-anchor="middle">${safe}</text><text x="200" y="330" fill="#ff2d2d" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">CAMAFLIX</text></svg>`);
 }
 
-function parseTelegramEmbed(rawUrl) {
-  if (!rawUrl) return "";
-  const clean = rawUrl.trim().split("?")[0];
-  if (clean.includes("t.me/") || clean.includes("telegram.org")) return `${clean}?embed=1&userpic=false&dark=1`;
-  return clean;
+function parseLinks(rawInput) {
+  const input = (rawInput || "").trim();
+  if (!input) return { watchUrl: "", downloadUrl: "" };
+  
+  // Google Drive
+  const driveMatch = input.match(/\/d\/([a-zA-Z0-9_-]+)/) || input.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (driveMatch) {
+    const fileId = driveMatch[1];
+    return { 
+      watchUrl: `https://drive.google.com/file/d/${fileId}/preview`, 
+      downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}` 
+    };
+  }
+
+  // Mega.nz
+  if (input.includes("mega.nz")) {
+    let embedUrl = input;
+    if (input.includes("/file/")) {
+      embedUrl = input.replace("mega.nz/file/", "mega.nz/embed/");
+    } else if (input.includes("mega.nz/#!")) {
+      embedUrl = input.replace("mega.nz/#!", "mega.nz/embed/#!");
+    }
+    return { watchUrl: embedUrl, downloadUrl: input };
+  }
+
+  // MediaFire
+  if (input.includes("mediafire.com")) {
+    return { watchUrl: input, downloadUrl: input };
+  }
+
+  // Telegram
+  if (input.includes("t.me/") || input.includes("telegram.org")) {
+    const clean = input.split("?")[0];
+    return { watchUrl: `${clean}?embed=1&userpic=false&dark=1`, downloadUrl: input };
+  }
+
+  return { watchUrl: input, downloadUrl: input };
 }
 
 function logActivity(text) {
@@ -1079,7 +1132,7 @@ function playEpisode(index, el) {
   document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
   if (el) el.classList.add("active");
   const iframe = document.getElementById("drivePlayer");
-  iframe.src = (activeServer === 2 && currentMovie.telegramUrl) ? parseTelegramEmbed(currentMovie.telegramUrl) : ep.url;
+  iframe.src = (activeServer === 2 && currentMovie.telegramUrl) ? currentMovie.telegramUrl : ep.url;
 }
 
 function switchServer(serverNum) {
@@ -1089,11 +1142,11 @@ function switchServer(serverNum) {
   const iframe = document.getElementById("drivePlayer");
   if (serverNum === 2) {
     if (!currentMovie.telegramUrl) {
-      alert("Server 2 (Telegram) is not added for this title yet. Switching to Server 1.");
+      alert("Server 2 is not added for this title yet. Switching to Server 1.");
       switchServer(1);
       return;
     }
-    iframe.src = parseTelegramEmbed(currentMovie.telegramUrl);
+    iframe.src = currentMovie.telegramUrl;
   } else {
     if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
       playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
@@ -1139,7 +1192,7 @@ function reportIssue() {
 function openVipModal(plan) {
   document.getElementById("modalPlanTitle").innerText = `👑 ${plan}`;
   document.getElementById("modalWaBtn").onclick = () => {
-    window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation:"), "_blank");
+    window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation to 0792669008:"), "_blank");
   };
   document.getElementById("vipModal").classList.add("open");
 }
@@ -1150,8 +1203,12 @@ function globalFilter() {
   const q = document.getElementById("globalSearch").value.trim().toLowerCase();
   if (!q) { renderMovies(); return; }
   show("movies");
-  const matches = MOVIES.filter(m => m.title.toLowerCase().includes(q) || m.dubber.toLowerCase().includes(q) || m.genre.toLowerCase().includes(q));
-  document.getElementById("moviesGrid").innerHTML = matches.length ? matches.map(card).join("") : `<div class="empty-state">No content found for "<b>${q}</b>".</div>`;
+  if (q.includes("agasobanuye")) {
+    document.getElementById("moviesGrid").innerHTML = MOVIES.map(card).join("");
+    return;
+  }
+  const matches = MOVIES.filter(m => m.title.toLowerCase().includes(q) || m.dubber.toLowerCase().includes(q) || m.genre.toLowerCase().includes(q) || (m.desc && m.desc.toLowerCase().includes(q)));
+  document.getElementById("moviesGrid").innerHTML = matches.length ? matches.map(card).join("") : `<div class="empty-state">No content found for "<b>${escapeHtml(q)}</b>".</div>`;
 }
 
 function escapeHtml(str) {
@@ -1228,14 +1285,6 @@ function generateEpisodeInputs() {
   }
 }
 
-function parseLinks(rawInput) {
-  const input = rawInput.trim();
-  const match = input.match(/\/d\/([a-zA-Z0-9_-]+)/) || input.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  const fileId = match ? match[1] : (!input.includes("/") ? input : null);
-  if (fileId) return { watchUrl: `https://drive.google.com/file/d/${fileId}/preview`, downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}` };
-  return { watchUrl: input, downloadUrl: input };
-}
-
 function autoDetectMetadata(rawTitle, desc) {
   let title = rawTitle.trim();
   let dubber = "CamaFlix";
@@ -1279,7 +1328,8 @@ async function adminQuickPublish(e) {
   const shareWa = document.getElementById("shareToWhatsApp").checked;
   
   const meta = autoDetectMetadata(rawTitle, desc);
-  const telegramUrl = parseTelegramEmbed(telegramRaw);
+  const parsedTelegram = parseLinks(telegramRaw);
+  const telegramUrl = parsedTelegram.watchUrl;
   
   let episodes = [];
   let watchUrl = "";
@@ -1290,14 +1340,14 @@ async function adminQuickPublish(e) {
     for (let i = 1; i <= count; i++) {
       const linkInput = document.getElementById(`qEpLink_${i}`);
       const linkVal = linkInput ? linkInput.value.trim() : "";
-      const parsed = parseLinks(linkVal || telegramUrl || "https://drive.google.com");
+      const parsed = parseLinks(linkVal || telegramRaw || "https://drive.google.com");
       episodes.push({ num: i, title: `Episode ${i}`, url: parsed.watchUrl });
     }
     watchUrl = episodes.length > 0 ? episodes[0].url : "";
     const firstEpVal = document.getElementById(`qEpLink_1`) ? document.getElementById(`qEpLink_1`).value.trim() : "";
-    downloadUrl = firstEpVal ? parseLinks(firstEpVal).downloadUrl : watchUrl;
+    downloadUrl = firstEpVal ? parseLinks(firstEpVal).downloadUrl : (telegramRaw || watchUrl);
   } else {
-    const links = parseLinks(driveRaw);
+    const links = parseLinks(driveRaw || telegramRaw);
     watchUrl = links.watchUrl;
     downloadUrl = links.downloadUrl;
   }
@@ -1348,16 +1398,59 @@ async function adminQuickPublish(e) {
       const slugName = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       const moviePageUrl = `${siteUrl}/#movie-${slugName}`;
 
-      const waText = `🎬 *${meta.title} (${year}) Agasobanuye — ${meta.dubber} — CamaFlix*\n\n` +
-                     `Reba ${meta.title} (${year}) yasobanuwe mu Kinyarwanda na ${meta.dubber}. Reba online cyangwa download.\n\n` +
-                     `🔗 ${siteUrl}\n\n` +
-                     `🔥🔥 ${meta.dubber} 🎉🎉\n\n` +
-                     `Filme Nshya: *${meta.title}*\n\n` +
-                     `Umusobanuzi: *${meta.dubber}* 🔥\n\n` +
-                     `Yirebe yose kanda hano 👇👇\n\n` +
-                     `${moviePageUrl}`;
+      const waCaption =
+        `🎬 *${meta.title} (${year}) Agasobanuye — ${meta.dubber} — CamaFlix*\n\n` +
+        `Reba ${meta.title} (${year}) yasobanuwe mu Kinyarwanda na ${meta.dubber}.\n\n` +
+        `${desc}\n\n` +
+        `🔥🔥 ${meta.dubber} 🎉🎉\n\n` +
+        `Yirebe yose kanda hano 👇👇\n` +
+        `${moviePageUrl}`;
 
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`, '_blank');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(waCaption).catch(() => {});
+      }
+
+      if (img) {
+        fetch(img)
+          .then(res => res.blob())
+          .then(async blob => {
+            const imgBitmap = await createImageBitmap(blob);
+            const canvas = document.createElement("canvas");
+            canvas.width = imgBitmap.width;
+            canvas.height = imgBitmap.height;
+            canvas.getContext("2d").drawImage(imgBitmap, 0, 0);
+
+            canvas.toBlob(async pngBlob => {
+              try {
+                await navigator.clipboard.write([
+                  new ClipboardItem({ "image/png": pngBlob })
+                ]);
+                alert(
+                  "✅ Poster photo copied! 1) Paste (Ctrl+V) in your WhatsApp Channel to attach the poster photo. 2) Paste your caption below it."
+                );
+              } catch (err) {
+                const dl = document.createElement("a");
+                dl.href = URL.createObjectURL(pngBlob);
+                dl.download = `${slugName}-poster.png`;
+                dl.click();
+                alert(
+                  "✅ Caption copied & poster downloaded! Attach the downloaded poster in your WhatsApp Channel and paste the caption."
+                );
+              }
+              window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
+            }, "image/png");
+          })
+          .catch(() => {
+            alert(
+              "✅ Caption copied! Right-click 'Copy Image' on the poster tab, then paste both photo and caption into your WhatsApp Channel."
+            );
+            window.open(img, "_blank");
+            window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
+          });
+      } else {
+        alert("✅ Caption copied! Paste it into your CamaFlix WhatsApp Channel.");
+        window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
+      }
     }
   }
 }
