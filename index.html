@@ -35,7 +35,7 @@
   .dropdown{display:none;position:absolute;top:100%;left:0;padding-top:8px;width:210px;z-index:60}
   .dropdown-inner{background:#181818;border:1px solid #2e2e2e;border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.8)}
   .more:hover .dropdown{display:block}
-  .dropdown a{display:block;padding:10px 12px;color:#ddd;border-radius:8px;border:none;font-size:13px}
+  .dropdown a{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#ddd;border-radius:8px;border:none;font-size:13px}
   .dropdown a:hover{background:#2a2a2a;color:#fff}
   
   .top-right{display:flex;gap:10px;align-items:center}
@@ -43,6 +43,9 @@
   .search input:focus{border-color:#ff2d2d;width:250px}
   .vip{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#000;border:none;padding:8px 16px;border-radius:20px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;transition:.2s}
   .vip:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(255,204,0,.3)}
+
+  /* Inline WhatsApp Icon */
+  .wa-icon{width:18px;height:18px;object-fit:contain;vertical-align:middle;display:inline-block;flex-shrink:0}
   
   /* MOBILE BOTTOM NAVIGATION BAR */
   .mobile-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#0d0d0d;border-top:1px solid #1f1f1f;padding:8px 0;z-index:100;justify-content:space-around;align-items:center}
@@ -54,20 +57,20 @@
   .page{display:none;animation:fadeIn .25s ease}.page.active{display:block}
   @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 
-  /* Hero Slideshow */
-  .hero{position:relative;height:480px;overflow:hidden;display:flex;align-items:flex-end;background:#121212}
-  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;opacity:.55;filter:blur(2px);transform:scale(1.03);transition:opacity 0.6s ease}
-  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0a0a0a 10%,rgba(10,10,10,.55) 55%,rgba(10,10,10,.8) 100%)}
-  .hero-inner{position:relative;z-index:2;padding:35px 30px;display:flex;gap:28px;align-items:flex-end;max-width:1100px;width:100%}
-  .hero-poster{width:190px;height:280px;object-fit:cover;border-radius:14px;border:2px solid rgba(255,255,255,.18);box-shadow:0 15px 40px rgba(0,0,0,.85);flex-shrink:0}
-  .hero-content{max-width:640px}
+  /* Hero Slideshow (Centered & Bigger Poster) */
+  .hero{position:relative;min-height:540px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#121212;padding:36px 20px}
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;opacity:.45;filter:blur(5px);transform:scale(1.05);transition:opacity 0.6s ease}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0a0a0a 8%,rgba(10,10,10,.55) 50%,rgba(10,10,10,.8) 100%)}
+  .hero-inner{position:relative;z-index:2;padding:10px 24px;display:flex;gap:36px;align-items:center;justify-content:center;max-width:1040px;width:100%;margin:0 auto}
+  .hero-poster{width:250px;height:370px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.25);box-shadow:0 20px 50px rgba(0,0,0,.9);flex-shrink:0}
+  .hero-content{max-width:580px}
   .hero small{color:#ff2d2d;letter-spacing:2px;font-weight:800;font-size:12px}
-  .hero h1{font-size:40px;margin:8px 0;line-height:1.1}
-  .hero p{color:#d0d0d0;line-height:1.5;font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .btn-row{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
-  .watch{background:#ff2d2d;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .hero h1{font-size:42px;margin:8px 0;line-height:1.1}
+  .hero p{color:#d0d0d0;line-height:1.55;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .btn-row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+  .watch{background:#ff2d2d;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
   .watch:hover{background:#e02222}
-  .ghost{background:rgba(34,34,34,.9);color:#fff;border:1px solid #444;padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .ghost{background:rgba(34,34,34,.9);color:#fff;border:1px solid #444;padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
   .ghost:hover{background:#333;border-color:#666}
 
   /* Sections & Filters */
@@ -81,7 +84,7 @@
 
   /* Ad Banner */
   .ad{margin:12px 30px;background:linear-gradient(90deg,#002b99,#005ce6);padding:18px 24px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-  .ad button{background:#ffcc00;color:#000;border:none;padding:10px 18px;border-radius:20px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .ad button{background:#ffcc00;color:#000;border:none;padding:10px 18px;border-radius:20px;font-weight:800;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
 
   /* Grids & Cards */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:18px;padding:12px 30px 30px}
@@ -98,10 +101,10 @@
   .breadcrumb{padding:16px 30px;color:#999;font-size:12px}
   .breadcrumb a{color:#999;cursor:pointer;text-decoration:none}.breadcrumb a:hover{color:#fff}
 
-  .watch-container{max-width:960px;margin:0 auto;padding:0 20px 30px}
-  .player-box{background:#000;border-radius:12px;overflow:hidden;border:1px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.8);margin-bottom:14px}
-  .player-frame-wrap{position:relative;width:100%;padding-top:56.25%;background:#000}
-  .player-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .watch-container{width:100%;max-width:960px;margin:0 auto;padding:0 20px 30px}
+  .player-box{background:#000;border-radius:12px;overflow:hidden;border:1px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.8);margin-bottom:14px;width:100%}
+  .player-frame-wrap{position:relative;width:100%;padding-top:56.25%;background:#000;overflow:hidden}
+  .player-frame-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto}
 
   .server-bar{display:flex;align-items:center;background:#141416;border:1px solid #26262a;border-radius:24px;padding:6px;gap:6px;margin-bottom:16px;max-width:450px}
   .server-badge{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#000;font-weight:800;font-size:12px;padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -168,7 +171,7 @@
   .about-container h1{font-size:32px;color:#fff;margin-bottom:10px}
   .about-container h2{font-size:20px;color:#fff;margin:28px 0 10px;border-left:4px solid #ff2d2d;padding-left:10px}
   .about-container p{margin-bottom:14px;font-size:14px}
-  .about-container a{color:#ff4d4d;text-decoration:none}
+  .about-container a{color:#ff4d4d;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
   .about-container a:hover{text-decoration:underline}
 
   /* ADMIN PORTAL */
@@ -207,11 +210,12 @@
   .momo-code{background:#0a0a0a;border:1px dashed #ffcc00;padding:12px;border-radius:10px;font-family:monospace;font-size:16px;color:#ffcc00;margin-bottom:16px}
 
   .empty-state{grid-column:1/-1;text-align:center;padding:40px 20px;color:#888}
-  .whatsapp{position:fixed;right:20px;bottom:80px;background:#25D366;color:#fff;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:99;box-shadow:0 4px 15px rgba(37,211,102,.4)}
-  .whatsapp svg{width:28px;height:28px;fill:#fff}
+  .whatsapp{position:fixed;right:20px;bottom:80px;background:#181818;border:2px solid #25D366;color:#fff;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:99;box-shadow:0 4px 18px rgba(37,211,102,.45);transition:transform .2s}
+  .whatsapp:hover{transform:scale(1.08)}
+  .whatsapp img{width:36px;height:36px;object-fit:contain}
   
   footer{padding:24px 30px 80px;color:#777;font-size:12px;border-top:1px solid #1a1a1a;text-align:center;margin-top:20px;display:flex;justify-content:center;align-items:center;gap:15px;flex-wrap:wrap}
-  footer a{color:#bbb;text-decoration:none;cursor:pointer}
+  footer a{color:#bbb;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
   footer a:hover{color:#fff;text-decoration:underline}
 
   @media(max-width:768px){
@@ -219,11 +223,23 @@
     nav{display:none}
     .mobile-bottom-nav{display:flex}
     .search input{width:140px}.search input:focus{width:165px}
-    .hero{height:auto;min-height:360px}
-    .hero-inner{padding:24px 16px;flex-direction:column;align-items:flex-start;gap:16px}
-    .hero-poster{width:130px;height:190px}
-    .hero h1{font-size:26px}
-    .section,.filters,.breadcrumb,.watch-container,.profile,.vip-box{margin-left:12px;margin-right:12px;padding-left:0;padding-right:0}
+    
+    /* Centered & Bigger Home Hero on Mobile */
+    .hero{height:auto;min-height:460px;padding:28px 16px}
+    .hero-inner{padding:10px 0;flex-direction:column;align-items:center;text-align:center;gap:18px}
+    .hero-poster{width:210px;height:310px;margin:0 auto}
+    .hero-content{display:flex;flex-direction:column;align-items:center}
+    .hero h1{font-size:28px}
+    .btn-row{justify-content:center}
+
+    /* Fixed Mobile Watch Player & Sizing */
+    .watch-container{padding:0 12px 24px;margin:0;width:100%;max-width:100%}
+    .player-box{border-radius:10px;width:100%;margin-bottom:12px}
+    .player-frame-wrap{padding-top:56.25%;width:100%}
+    .server-bar{max-width:100%;width:100%}
+    .watch-title-meta h1{font-size:21px}
+
+    .section,.filters,.breadcrumb,.profile,.vip-box{margin-left:12px;margin-right:12px;padding-left:0;padding-right:0}
     .grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:10px 16px 24px}
     .card img{height:230px}
     .detail,.profile{flex-direction:column;align-items:flex-start}
@@ -253,7 +269,7 @@
           <a onclick="show('movies')">🎬 All Catalog</a>
           <a onclick="show('dubbers')">🎙️ Interpreters</a>
           <a onclick="show('about')">ℹ️ About Us</a>
-          <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank">📢 WhatsApp Channel</a>
+          <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
         </div>
       </div>
     </span>
@@ -319,7 +335,7 @@
       <b style="font-size:16px">Your Ad Here — 10,000 RWF / Week</b><br>
       <span style="font-size:12px;opacity:.9">Reach Rwandan movie viewers daily on CamaFlix</span>
     </div>
-    <button onclick="window.open('https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b','_blank')">Join WhatsApp Channel →</button>
+    <button onclick="window.open('https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b','_blank')"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> Join WhatsApp Channel →</button>
   </div>
 </div>
 
@@ -362,6 +378,20 @@
       <option value="South Korea">South Korea</option>
       <option value="USA">USA</option>
       <option value="India">India</option>
+      <option value="UK">United Kingdom (UK)</option>
+      <option value="Nigeria">Nigeria</option>
+      <option value="France">France</option>
+      <option value="China">China</option>
+      <option value="Japan">Japan</option>
+      <option value="Spain">Spain</option>
+      <option value="Turkey">Turkey</option>
+      <option value="Mexico">Mexico</option>
+      <option value="Brazil">Brazil</option>
+      <option value="Kenya">Kenya</option>
+      <option value="Tanzania">Tanzania</option>
+      <option value="Uganda">Uganda</option>
+      <option value="South Africa">South Africa</option>
+      <option value="Other">Other</option>
     </select>
 
     <select id="mDubber" onchange="renderMovies()">
@@ -444,8 +474,8 @@
     <p>Ushaka kureba nta matangazo, ushobora kugura VIP ukoresheje Mobile Money: amafaranga 500 RWF ku cyumweru cyangwa 2,000 RWF ku kwezi. Widiyuzwa ukomecheje nimero ya telefoni yawe, VIP igatangira ako kanya ubwihyu bumaze kwemezwa.</p>
 
     <h2>Twandikire</h2>
-    <p>Ufite ibibazo, igitekerezo cyangwa filime ushaka ko dushyiraho? Twandikire kuri WhatsApp <a href="https://wa.me/250792669008" target="_blank">+250 792 669 008</a>, kuri email <a href="mailto:info@camaflix.com">info@camaflix.com</a>, cyangwa ukomche <a onclick="show('vip')">paji yo kutwandikira</a>.</p>
-    <p>Kurikita <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank">WhatsApp Channel yacu</a> ubone filime nshya zikimara kugera ku rubuga.</p>
+    <p>Ufite ibibazo, igitekerezo cyangwa filime ushaka ko dushyiraho? Twandikire kuri <a href="https://wa.me/250792669008" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp +250 792 669 008</a>, kuri email <a href="mailto:info@camaflix.com">info@camaflix.com</a>, cyangwa ukomche <a onclick="show('vip')">paji yo kutwandikira</a>.</p>
+    <p>Kurikita <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel yacu</a> ubone filime nshya zikimara kugera ku rubuga.</p>
   </div>
 </div>
 
@@ -456,7 +486,7 @@
   <div class="watch-container">
     <div class="player-box">
       <div class="player-frame-wrap">
-        <iframe id="drivePlayer" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        <iframe id="drivePlayer" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
       </div>
     </div>
 
@@ -539,7 +569,7 @@
       <button onclick="openVipModal('Monthly Pass — 2,000 RWF')">Buy Monthly 👑 →</button>
     </div>
   </div>
-  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via WhatsApp <b>0792669008</b>.</p>
+  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via <img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0792669008</b>.</p>
 </div>
 
 <!-- INVISIBLE OWNER ADMIN PORTAL -->
@@ -598,6 +628,20 @@
             <option value="South Korea">South Korea</option>
             <option value="USA">USA</option>
             <option value="India">India</option>
+            <option value="UK">United Kingdom (UK)</option>
+            <option value="Nigeria">Nigeria</option>
+            <option value="France">France</option>
+            <option value="China">China</option>
+            <option value="Japan">Japan</option>
+            <option value="Spain">Spain</option>
+            <option value="Turkey">Turkey</option>
+            <option value="Mexico">Mexico</option>
+            <option value="Brazil">Brazil</option>
+            <option value="Kenya">Kenya</option>
+            <option value="Tanzania">Tanzania</option>
+            <option value="Uganda">Uganda</option>
+            <option value="South Africa">South Africa</option>
+            <option value="Other">Other</option>
           </select>
         </div>
         <div id="movieLinkField" style="display:none">
@@ -630,7 +674,7 @@
         <div style="background:#142218;border:1px solid #25D366;padding:14px;border-radius:10px">
           <label style="color:#25D366;display:flex;align-items:center;gap:8px;cursor:pointer">
             <input type="checkbox" id="shareToWhatsApp" checked style="width:18px;height:18px">
-            📢 Automatically share poster, description & watch link to WhatsApp Channel on publish
+            <img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> Automatically share poster, description & watch link to WhatsApp Channel on publish
           </label>
         </div>
 
@@ -754,20 +798,20 @@
     <p>Send payment via <b>MTN MoMo</b> to <b>0792669008</b>, then confirm on WhatsApp for instant 👑 VIP activation:</p>
     <div class="momo-code">MoMo: 0792669008</div>
     <div style="display:flex;gap:10px;justify-content:center">
-      <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn">Confirm on WhatsApp</button>
+      <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> Confirm on WhatsApp</button>
       <button class="ghost" onclick="closeVipModal()">Close</button>
     </div>
   </div>
 </div>
 
 <a class="whatsapp" href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank" title="Join WhatsApp Channel">
-  <svg viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+  <img src="image_ec402f.png" alt="WhatsApp">
 </a>
 
 <footer>
   <span>© 2026 CamaFlix. All rights reserved.</span>
   <a onclick="show('about')">About Us</a>
-  <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank">WhatsApp Channel 📢</a>
+  <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="image_ec402f.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
 </footer>
 
 <script>
@@ -975,7 +1019,6 @@ function initHeroSlideshow() {
     document.getElementById("heroBg").src = m.img;
     document.getElementById("heroPoster").src = m.img;
     document.getElementById("heroTitle").innerText = m.title;
-    // Clean up any multi-line formatting so the hero banner layout remains pristine
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
     document.getElementById("heroDesc").innerText = `Interpreted in Kinyarwanda by ${m.dubber} • ${cleanDesc}`;
     document.getElementById("heroTag").innerText = m.type === "series" ? "— 👑 FEATURED VIP SERIES • KINYARWANDA" : "— 👑 FEATURED VIP PREMIERE";
@@ -1232,7 +1275,6 @@ async function adminQuickPublish(e) {
   const driveRaw = document.getElementById("qDrive").value.trim();
   const telegramRaw = document.getElementById("qTelegram").value.trim();
   const img = document.getElementById("qPoster").value.trim();
-  // Sanitize line breaks out of description to keep hero banner cards cleanly aligned
   const desc = document.getElementById("qDesc").value.trim().replace(/\r?\n/g, " ");
   const shareWa = document.getElementById("shareToWhatsApp").checked;
   
@@ -1302,7 +1344,19 @@ async function adminQuickPublish(e) {
     setTimeout(() => { msg.style.display = "none"; }, 4500);
 
     if (shareWa) {
-      const waText = `🎬 *👑 NEW VIP RELEASE ON CAMAFLIX*\n\n*${meta.title} (${year})*\n🎙️ Interpreted by ${meta.dubber}\n🌍 Country: ${country}\n\n📝 ${desc}\n\n▶️ Watch now on CamaFlix!`;
+      const siteUrl = window.location.origin;
+      const slugName = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const moviePageUrl = `${siteUrl}/#movie-${slugName}`;
+
+      const waText = `🎬 *${meta.title} (${year}) Agasobanuye — ${meta.dubber} — CamaFlix*\n\n` +
+                     `Reba ${meta.title} (${year}) yasobanuwe mu Kinyarwanda na ${meta.dubber}. Reba online cyangwa download.\n\n` +
+                     `🔗 ${siteUrl}\n\n` +
+                     `🔥🔥 ${meta.dubber} 🎉🎉\n\n` +
+                     `Filme Nshya: *${meta.title}*\n\n` +
+                     `Umusobanuzi: *${meta.dubber}* 🔥\n\n` +
+                     `Yirebe yose kanda hano 👇👇\n\n` +
+                     `${moviePageUrl}`;
+
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`, '_blank');
     }
   }
