@@ -97,11 +97,11 @@
   .card small{color:#ff4d4d;font-weight:600;font-size:12px;display:block}
   .dubber-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px 3px 4px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;cursor:pointer;transition:.2s;width:fit-content;max-width:100%;vertical-align:middle}
   .dubber-pill:hover{border-color:#ff2d2d;background:#241414}
-  .dubber-pill img{width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid #ff2d2d;flex-shrink:0}
+  .dubber-pill .dubber-pill-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid #ff2d2d;flex-shrink:0}
   .dubber-pill .dubber-pill-name{color:#ff4d4d;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dubber-pill:hover .dubber-pill-name{color:#fff}
   .dubber-pill.large{padding:4px 12px 4px 5px}
-  .dubber-pill.large img{width:26px;height:26px}
+  .dubber-pill.large .dubber-pill-avatar{width:26px;height:26px}
   .dubber-pill.large .dubber-pill-name{font-size:13px}
   .rating-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.78);color:#ffcc00;font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
   .series-tag{position:absolute;top:10px;left:10px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
@@ -799,7 +799,10 @@
     <div id="tabManage" class="admin-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
         <b>All Movies & Series in Database</b>
-        <button class="ghost" onclick="loadMoviesFromCloud()">🔄 Refresh Database</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="watch" style="padding:8px 16px;font-size:13px" onclick="syncLocalMoviesToCloud(this)">⬆️ Sync Local Movies to Cloud</button>
+          <button class="ghost" onclick="loadMoviesFromCloud()">🔄 Refresh Database</button>
+        </div>
       </div>
       <div class="admin-list" id="adminMoviesList"></div>
     </div>
@@ -1217,6 +1220,68 @@ async function loadMoviesFromCloud() {
   refreshAdminUI();
 }
 
+// One-time rescue tool: movies published before the Supabase schema fix were
+// only saved in this browser's localStorage (camaflix_local_movies_v1) and
+// never reached the cloud. This pushes them up, dedupes by title against the
+// cloud rows, and clears the local cache on success so nothing duplicates.
+async function syncLocalMoviesToCloud(btn) {
+  if (!_supabase) {
+    alert("Supabase is not connected — cannot sync.");
+    return;
+  }
+  const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+  if (!localExtras.length) {
+    alert("No local-only movies found on this device. Everything is already in the cloud.");
+    return;
+  }
+  const originalText = btn ? btn.innerText : "";
+  if (btn) { btn.disabled = true; btn.innerText = "⏳ Syncing..."; }
+  try {
+    const { data: cloudRows, error: selErr } = await _supabase.from('movies').select('id, title');
+    if (selErr) {
+      alert("Supabase Save Error: " + selErr.message);
+      return;
+    }
+    const cloudTitles = new Set((cloudRows || []).map(r => (r.title || "").trim().toLowerCase()));
+    const missing = localExtras.filter(m => !cloudTitles.has((m.title || "").trim().toLowerCase()));
+    if (!missing.length) {
+      localStorage.setItem("camaflix_local_movies_v1", "[]");
+      alert("All local movies already exist in the cloud. Local cache cleared.");
+      await loadMoviesFromCloud();
+      return;
+    }
+    const rows = missing.map(m => ({
+      title: m.title || "Untitled",
+      type: m.type || "movie",
+      year: m.year || 2026,
+      country: m.country || "Rwanda",
+      genre: m.genre || "Action",
+      genres: m.genres || [m.genre || "Action", "Kinyarwanda"],
+      dubber: m.dubber || "CamaFlix",
+      rating: m.rating || 8.9,
+      views: m.views || 1000,
+      watchUrl: m.watchUrl || "",
+      downloadUrl: m.downloadUrl || "",
+      downloadOverride: m.downloadOverride || "",
+      telegramUrl: m.telegramUrl || "",
+      episodes: m.episodes || [],
+      img: m.img || "",
+      desc: m.desc || ""
+    }));
+    const { error } = await _supabase.from('movies').insert(rows);
+    if (error) {
+      alert("Supabase Save Error: " + error.message);
+      return;
+    }
+    localStorage.setItem("camaflix_local_movies_v1", "[]");
+    logActivity(`Synced ${rows.length} local movie(s) to the cloud.`);
+    await loadMoviesFromCloud();
+    alert(`✔ Synced ${rows.length} movie(s) to the cloud. They are now visible on every device.`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = originalText; }
+  }
+}
+
 let logoTapCount = 0;
 let logoTapTimer = null;
 function handleLogoTap() {
@@ -1261,7 +1326,7 @@ function renderDubberBadge(dubberName, large = false) {
   const profile = DUBBERS.find(d => d.name.toLowerCase() === name.toLowerCase());
   const img = profile ? profile.img : "/icon-192.png";
   const safeName = name.replace(/'/g, "\\'");
-  return `<span class="dubber-pill${large ? " large" : ""}" onclick="event.stopPropagation();openDubber('${safeName}')"><img src="${img}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span></span>`;
+  return `<span class="dubber-pill${large ? " large" : ""}" onclick="event.stopPropagation();openDubber('${safeName}')"><img class="dubber-pill-avatar" src="${img}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span></span>`;
 }
 
 function parseUniversalLink(rawInput) {
