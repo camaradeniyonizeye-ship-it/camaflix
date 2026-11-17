@@ -156,6 +156,10 @@
   .rate-star{background:none;border:none;font-size:22px;line-height:1;cursor:pointer;color:#444;padding:0 2px;min-height:32px;transition:.15s}
   .rate-star.on,.rate-star:hover{color:#ffcc00}
   .rate-info{font-size:12px;color:#888}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#1a1a20;border:1px solid #333;border-radius:16px;padding:6px 12px;font-size:12px;color:#ccc;cursor:pointer;min-height:32px;user-select:none}
+  .chip input{width:auto;margin:0;accent-color:#ff2d2d}
+  .chip:has(input:checked){border-color:#ff2d2d;color:#fff;background:#241010}
 
   .episodes-box{background:#121216;border:1px solid #24242a;border-radius:12px;padding:16px;margin-bottom:20px}
   .episodes-box h3{font-size:15px;margin-bottom:12px;color:#ffcc00;display:flex;justify-content:space-between;align-items:center}
@@ -426,14 +430,7 @@
   </div>
   <div class="grid" id="homeGrid"></div>
 
-  <div class="ad">
-    <div>
-      <small style="font-weight:800;letter-spacing:1px">ADVERTISEMENT</small><br>
-      <b style="font-size:16px">Your Ad Here — 10,000 RWF / Week</b><br>
-      <span style="font-size:12px;opacity:.9">Reach Rwandan movie viewers daily on CamaFlix</span>
-    </div>
-    <button onclick="window.open('https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b','_blank')"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> Join WhatsApp Channel →</button>
-  </div>
+  <div id="homeAds"></div>
 </div>
 
 <!-- MOVIES / SERIES CATALOG -->
@@ -732,6 +729,7 @@
       <button class="admin-tab" onclick="switchAdminTab('tabDubbers',this)">🎙️ Interpreters (<span id="tabDubberCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Subscribers Tracker (<span id="vipCountBadge">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabAds',this)">📣 Ads Manager (<span id="adCountBadge">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
     </div>
 
@@ -778,9 +776,17 @@
           <label>4B. New Country Name</label>
           <input id="qNewCountryInput" placeholder="Type the new country name...">
         </div>
+        <div>
+          <label>4C. Additional Countries (multi-select)</label>
+          <div class="chip-row" id="qExtraCountries"></div>
+        </div>
         <div id="newGenreWrap" style="display:none">
           <label>5B. New Genre Name</label>
           <input id="qNewGenreInput" placeholder="Type the new genre name...">
+        </div>
+        <div>
+          <label>5C. Additional Genres (multi-select)</label>
+          <div class="chip-row" id="qExtraGenres"></div>
         </div>
 
         <!-- SINGLE MOVIE LINKS -->
@@ -940,7 +946,31 @@
       </div>
     </div>
 
-    <!-- TAB 6: ACTIVITY LOG -->
+    <!-- TAB 6: ADS MANAGER -->
+    <div id="tabAds" class="admin-panel">
+      <b style="display:block;margin-bottom:14px">📣 Manage Home Page Ads</b>
+      <div class="quick-form" style="margin-bottom:20px">
+        <form id="adForm" onsubmit="saveAd(event)">
+          <input id="adTitle" placeholder="Ad title (e.g. MTN Rwanda — Bundle Deals)" required maxlength="80">
+          <textarea id="adText" rows="2" placeholder="Ad text shown under the title (optional)" maxlength="200"></textarea>
+          <input id="adImg" placeholder="Ad image URL (optional)" maxlength="500">
+          <div class="admin-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <input id="adBtnLabel" placeholder="Button label (e.g. Shop Now)" maxlength="40">
+            <input id="adBtnUrl" placeholder="Button link URL (https://...)" maxlength="500">
+          </div>
+          <label style="font-size:13px;color:#aaa;display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="adActive" checked style="width:auto"> Active (visible on home page)
+          </label>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button type="submit" class="watch" id="adSaveBtn" style="padding:10px 20px;font-size:13px">+ Save Ad</button>
+            <button type="button" class="ghost" id="adCancelBtn" onclick="cancelAdEdit()" style="display:none;padding:10px 16px;font-size:13px">✕ Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+      <div class="admin-list" id="adsList"></div>
+    </div>
+
+    <!-- TAB 7: ACTIVITY LOG -->
     <div id="tabActivity" class="admin-panel">
       <div class="admin-list" id="adminLogsList"></div>
     </div>
@@ -1060,6 +1090,8 @@ let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v4")) |
 let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v4")) || [
   {id: 1, user: "Camarade (Owner)", role: "Full Admin Publisher", date: "2026-02-01", status: "Active"}
 ];
+let ADS = JSON.parse(localStorage.getItem("camaflix_ads_v1")) || [];
+let editingAdId = null;
 let ADMIN_LOGS = [{text: "System initialized with Edit/Download, Universal Links, & Updatable Interpreters.", date: new Date().toLocaleString()}];
 
 const DEFAULT_DUBBERS = [
@@ -1160,6 +1192,7 @@ function syncGenreDropdowns() {
       genres.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
     if (cur && genres.some(g => g === cur)) mSel.value = cur;
   }
+  syncExtraGenreChips();
 }
 
 function syncYearDropdown() {
@@ -1187,6 +1220,7 @@ function syncCountryDropdowns() {
       countries.map(c => `<option value="${escapeHtml(c.v)}">${escapeHtml(c.l)}</option>`).join("");
     if (cur && countries.some(c => c.v === cur)) mSel.value = cur;
   }
+  syncExtraCountryChips();
 }
 
 function addCustomGenre(name) {
@@ -1213,12 +1247,42 @@ function toggleNewGenreInput() {
   const wrap = document.getElementById("newGenreWrap");
   const sel = document.getElementById("qGenre");
   if (wrap && sel) wrap.style.display = sel.value === "__NEW__" ? "block" : "none";
+  syncExtraGenreChips();
+}
+
+function syncExtraGenreChips() {
+  const wrap = document.getElementById("qExtraGenres");
+  if (!wrap) return;
+  const primary = document.getElementById("qGenre").value;
+  const checked = [...wrap.querySelectorAll("input:checked")].map(i => i.value);
+  wrap.innerHTML = allGenres().filter(g => g !== primary).map(g =>
+    `<label class="chip"><input type="checkbox" value="${escapeHtml(g)}"${checked.includes(g) ? " checked" : ""}> ${escapeHtml(g)}</label>`).join("");
+}
+
+function selectedExtraGenres() {
+  const wrap = document.getElementById("qExtraGenres");
+  return wrap ? [...wrap.querySelectorAll("input:checked")].map(i => i.value) : [];
+}
+
+function syncExtraCountryChips() {
+  const wrap = document.getElementById("qExtraCountries");
+  if (!wrap) return;
+  const primary = document.getElementById("qCountry").value;
+  const checked = [...wrap.querySelectorAll("input:checked")].map(i => i.value);
+  wrap.innerHTML = allCountries().filter(c => c.v !== primary).map(c =>
+    `<label class="chip"><input type="checkbox" value="${escapeHtml(c.v)}"${checked.includes(c.v) ? " checked" : ""}> ${escapeHtml(c.l)}</label>`).join("");
+}
+
+function selectedExtraCountries() {
+  const wrap = document.getElementById("qExtraCountries");
+  return wrap ? [...wrap.querySelectorAll("input:checked")].map(i => i.value) : [];
 }
 
 function toggleNewCountryInput() {
   const wrap = document.getElementById("newCountryWrap");
   const sel = document.getElementById("qCountry");
   if (wrap && sel) wrap.style.display = sel.value === "__NEW__" ? "block" : "none";
+  syncExtraCountryChips();
 }
 
 function ensureDubberSaved(name, img = "", bio = "") {
@@ -1527,7 +1591,7 @@ function renderMovies() {
   let list = MOVIES.filter(m => 
     (!g || m.genre === g || (m.genres && m.genres.includes(g))) && 
     (!y || String(m.year) === y) && 
-    (!c || m.country === c) && 
+    (!c || m.country === c || (m.countries && m.countries.includes(c))) && 
     (!d || (m.dubber && m.dubber.toLowerCase() === d.toLowerCase()))
   );
   
@@ -1840,6 +1904,7 @@ async function loadEngagementFromCloud() {
     }
   } catch (err) {}
   loadCommentsFromCloud();
+  loadAdsFromCloud();
 }
 
 function myRatingFor(title) {
@@ -2206,6 +2271,8 @@ function editMovie(id) {
     document.getElementById("qNewCountryInput").value = m.country || "";
   }
   toggleNewCountryInput();
+  document.querySelectorAll("#qExtraGenres input").forEach(i => { i.checked = (m.genres || []).some(g => g === i.value); });
+  document.querySelectorAll("#qExtraCountries input").forEach(i => { i.checked = (m.countries || []).some(c => c === i.value); });
   document.getElementById("qPoster").value = m.img || "";
   document.getElementById("qDesc").value = m.desc || "";
   document.getElementById("qDownloadOverride").value = m.downloadOverride || "";
@@ -2248,6 +2315,8 @@ function resetPublishForm() {
   document.getElementById("qNewCountryInput").value = "";
   toggleNewGenreInput();
   toggleNewCountryInput();
+  document.querySelectorAll("#qExtraGenres input").forEach(i => { i.checked = false; });
+  document.querySelectorAll("#qExtraCountries input").forEach(i => { i.checked = false; });
   toggleEpisodeInputs();
   document.getElementById("publishSubmitBtn").innerText = "Publish Live to Cloud ☁️";
   document.getElementById("cancelEditBtn").style.display = "none";
@@ -2341,13 +2410,16 @@ async function adminQuickPublish(e) {
     downloadUrl = links.downloadUrl;
   }
   
+  const extraGenres = selectedExtraGenres();
+  const extraCountries = selectedExtraCountries();
   const dbMoviePayload = {
     title: meta.title,
     type,
     year,
     country,
     genre,
-    genres: [genre, "Kinyarwanda"],
+    genres: [...new Set([genre, ...extraGenres, "Kinyarwanda"])],
+    countries: [...new Set([country, ...extraCountries])],
     dubber: meta.dubber,
     rating: 8.9,
     views: 1000,
@@ -2577,6 +2649,163 @@ async function revokeGrant(id) {
   refreshAdminUI();
 }
 
+// --- ADS MANAGER (Owner Portal -> home page ad boxes) ---
+async function loadAdsFromCloud() {
+  if (!_supabase) { renderHomeAds(); return; }
+  try {
+    const { data, error } = await _supabase.from('ads').select('*').order('id', { ascending: false });
+    if (!error && Array.isArray(data)) {
+      const localOnly = ADS.filter(a => !data.some(c => (c.title || "").trim().toLowerCase() === (a.title || "").trim().toLowerCase()));
+      ADS = [...localOnly, ...data];
+      localStorage.setItem("camaflix_ads_v1", JSON.stringify(ADS));
+    }
+  } catch (err) {}
+  renderHomeAds();
+}
+
+async function saveAd(e) {
+  e.preventDefault();
+  const title = document.getElementById("adTitle").value.trim();
+  const text = document.getElementById("adText").value.trim();
+  const img = document.getElementById("adImg").value.trim();
+  const btn_label = document.getElementById("adBtnLabel").value.trim();
+  const btn_url = document.getElementById("adBtnUrl").value.trim();
+  const active = document.getElementById("adActive").checked;
+  if (!title) return;
+  const payload = { title, text, img, btn_label, btn_url, active };
+
+  if (editingAdId) {
+    if (_supabase) {
+      try {
+        const { error } = await _supabase.from('ads').update(payload).eq('id', editingAdId);
+        if (error) alert("Supabase Save Error: " + error.message);
+      } catch (err) { alert("Supabase Save Error: " + err.message); }
+    }
+    const idx = ADS.findIndex(a => a.id === editingAdId);
+    if (idx !== -1) ADS[idx] = { ...ADS[idx], ...payload };
+    logActivity(`Updated ad "${title}".`);
+  } else {
+    let added = false;
+    if (_supabase) {
+      try {
+        const { data, error } = await _supabase.from('ads').insert([payload]).select();
+        if (error) alert("Supabase Save Error: " + error.message);
+        else if (data && data[0]) { ADS.unshift(data[0]); added = true; }
+      } catch (err) { alert("Supabase Save Error: " + err.message); }
+    }
+    if (!added) ADS.unshift({ id: Date.now(), ...payload });
+    logActivity(`Created ad "${title}".`);
+  }
+  localStorage.setItem("camaflix_ads_v1", JSON.stringify(ADS));
+  cancelAdEdit();
+  renderAdminAds();
+  renderHomeAds();
+}
+
+function editAd(id) {
+  const a = ADS.find(x => x.id === id);
+  if (!a) return;
+  editingAdId = id;
+  document.getElementById("adTitle").value = a.title || "";
+  document.getElementById("adText").value = a.text || "";
+  document.getElementById("adImg").value = a.img || "";
+  document.getElementById("adBtnLabel").value = a.btn_label || "";
+  document.getElementById("adBtnUrl").value = a.btn_url || "";
+  document.getElementById("adActive").checked = a.active !== false;
+  document.getElementById("adSaveBtn").innerText = "💾 Update Ad";
+  document.getElementById("adCancelBtn").style.display = "inline-block";
+  const adsTabBtn = document.querySelector('.admin-tab[onclick*="tabAds"]');
+  if (adsTabBtn) switchAdminTab('tabAds', adsTabBtn);
+}
+
+function cancelAdEdit() {
+  editingAdId = null;
+  document.getElementById("adTitle").value = "";
+  document.getElementById("adText").value = "";
+  document.getElementById("adImg").value = "";
+  document.getElementById("adBtnLabel").value = "";
+  document.getElementById("adBtnUrl").value = "";
+  document.getElementById("adActive").checked = true;
+  document.getElementById("adSaveBtn").innerText = "+ Save Ad";
+  document.getElementById("adCancelBtn").style.display = "none";
+}
+
+async function toggleAd(id) {
+  const a = ADS.find(x => x.id === id);
+  if (!a) return;
+  a.active = a.active === false;
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('ads').update({ active: a.active }).eq('id', id);
+      if (error) alert("Supabase Save Error: " + error.message);
+    } catch (err) { alert("Supabase Save Error: " + err.message); }
+  }
+  localStorage.setItem("camaflix_ads_v1", JSON.stringify(ADS));
+  logActivity(`${a.active ? "Activated" : "Paused"} ad "${a.title}".`);
+  renderAdminAds();
+  renderHomeAds();
+}
+
+async function deleteAd(id) {
+  const a = ADS.find(x => x.id === id);
+  if (!a || !confirm(`Delete ad "${a.title}"?`)) return;
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('ads').delete().eq('id', id);
+      if (error) alert("Supabase Save Error: " + error.message);
+    } catch (err) { alert("Supabase Save Error: " + err.message); }
+  }
+  ADS = ADS.filter(x => x.id !== id);
+  localStorage.setItem("camaflix_ads_v1", JSON.stringify(ADS));
+  logActivity(`Deleted ad "${a.title}".`);
+  renderAdminAds();
+  renderHomeAds();
+}
+
+function renderAdminAds() {
+  const badge = document.getElementById("adCountBadge");
+  if (badge) badge.innerText = ADS.length;
+  const list = document.getElementById("adsList");
+  if (!list) return;
+  list.innerHTML = ADS.length ? ADS.map(a => `
+    <div class="admin-row">
+      <div class="admin-row-info">
+        ${a.img ? `<img src="${a.img}" alt="" style="width:52px;height:36px;object-fit:cover;border-radius:6px" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}
+        <div><b>${escapeHtml(a.title)}</b> ${a.active === false ? `<span style="background:#2a2020;color:#ff8c8c;font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px">PAUSED</span>` : `<span style="background:#142218;color:#25D366;font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px">LIVE</span>`}<div style="font-size:12px;color:#999">${escapeHtml(a.text || "")}</div></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="ghost" style="padding:6px 12px;font-size:12px" onclick="toggleAd(${a.id})">${a.active === false ? "▶ Activate" : "⏸ Pause"}</button>
+        <button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editAd(${a.id})">✏️ Edit</button>
+        <button class="btn-del" onclick="deleteAd(${a.id})">Delete</button>
+      </div>
+    </div>`).join("") : `<div class="empty-state">No ads yet. Create one above — it appears on the home page.</div>`;
+}
+
+function renderHomeAds() {
+  const wrap = document.getElementById("homeAds");
+  if (!wrap) return;
+  const activeAds = ADS.filter(a => a.active !== false);
+  if (!activeAds.length) {
+    wrap.innerHTML = `<div class="ad">
+      <div>
+        <small style="font-weight:800;letter-spacing:1px">ADVERTISEMENT</small><br>
+        <b style="font-size:16px">Your Ad Here — 10,000 RWF / Week</b><br>
+        <span style="font-size:12px;opacity:.9">Reach Rwandan movie viewers daily on CamaFlix</span>
+      </div>
+      <button onclick="window.open('https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b','_blank')"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> Join WhatsApp Channel →</button>
+    </div>`;
+    return;
+  }
+  wrap.innerHTML = activeAds.map(a => `<div class="ad">
+    <div>
+      <small style="font-weight:800;letter-spacing:1px">ADVERTISEMENT</small><br>
+      <b style="font-size:16px">${escapeHtml(a.title)}</b><br>
+      ${a.text ? `<span style="font-size:12px;opacity:.9">${escapeHtml(a.text)}</span><br>` : ""}
+    </div>
+    ${a.btn_url ? `<button onclick="window.open('${(a.btn_url || "").replace(/'/g, "\\'")}','_blank')">${a.img ? `<img src="${a.img}" alt="" class="wa-icon" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${escapeHtml(a.btn_label || "Learn more")} →</button>` : ""}
+  </div>`).join("");
+}
+
 async function loadVipFromCloud() {
   if (!_supabase) return;
   try {
@@ -2619,6 +2848,7 @@ function refreshAdminUI() {
   }).join("");
 
   renderVipTables();
+  renderAdminAds();
   loadVipFromCloud().then(() => renderVipTables());
 }
 
@@ -2669,6 +2899,7 @@ syncGenreDropdowns();
 syncCountryDropdowns();
 toggleNewGenreInput();
 toggleNewCountryInput();
+renderHomeAds();
 loadMoviesFromCloud();
 toggleEpisodeInputs();
 generateEpisodeInputs();

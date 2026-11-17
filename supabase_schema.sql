@@ -238,3 +238,42 @@ create policy "camaflix_grants_delete"
 -- insert into public.comments (movie, name, text) values ('__TEST__', 'Tester', 'hello');
 -- select * from public.comments where movie = '__TEST__';
 -- delete from public.comments where movie = '__TEST__';
+
+-- ============================================================
+--  11) ADS (Owner Portal ads manager -> home page ad boxes)
+-- ============================================================
+create table if not exists public.ads (
+  id bigint generated always as identity primary key,
+  title text not null,
+  text text,
+  img text,
+  btn_label text,
+  btn_url text,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.ads enable row level security;
+
+create policy "camaflix_ads_select"
+  on public.ads for select to anon
+  using (true);
+
+create policy "camaflix_ads_insert"
+  on public.ads for insert to anon
+  with check (true);
+
+create policy "camaflix_ads_update"
+  on public.ads for update to anon
+  using (true)
+  with check (true);
+
+create policy "camaflix_ads_delete"
+  on public.ads for delete to anon
+  using (true);
+
+-- ============================================================
+--  12) MULTI-COUNTRY SUPPORT: add "countries" jsonb array column
+--      (multi-genre already covered by the "genres" column)
+-- ============================================================
+alter table public.movies add column if not exists countries jsonb default '[]'::jsonb;
