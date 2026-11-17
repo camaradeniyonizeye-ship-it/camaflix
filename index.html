@@ -95,6 +95,14 @@
   .card h3{font-size:15px;margin:10px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card p{font-size:12px;color:#999;margin-bottom:3px}
   .card small{color:#ff4d4d;font-weight:600;font-size:12px;display:block}
+  .dubber-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px 3px 4px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;cursor:pointer;transition:.2s;width:fit-content;max-width:100%;vertical-align:middle}
+  .dubber-pill:hover{border-color:#ff2d2d;background:#241414}
+  .dubber-pill img{width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid #ff2d2d;flex-shrink:0}
+  .dubber-pill .dubber-pill-name{color:#ff4d4d;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dubber-pill:hover .dubber-pill-name{color:#fff}
+  .dubber-pill.large{padding:4px 12px 4px 5px}
+  .dubber-pill.large img{width:26px;height:26px}
+  .dubber-pill.large .dubber-pill-name{font-size:13px}
   .rating-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.78);color:#ffcc00;font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
   .series-tag{position:absolute;top:10px;left:10px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
   .part-tag{position:absolute;top:10px;left:10px;background:#ffcc00;color:#000;font-size:10px;font-weight:900;padding:3px 7px;border-radius:6px;z-index:2}
@@ -262,6 +270,8 @@
     .server-bar,.part-bar{max-width:100%;width:100%}
     .server-tab,.part-tab{min-height:42px;padding:8px 12px}
     .watch-title-meta h1{font-size:21px}
+    .dubber-pill{max-width:100%}
+    .hero-content .dubber-pill{margin:0 auto}
     .action-buttons-row{gap:8px;margin-bottom:16px}
     .action-btn{flex:1 1 calc(50% - 8px);justify-content:center;min-height:42px;padding:10px 12px;font-size:13px;text-align:center}
     .episodes-box{padding:12px}
@@ -559,7 +569,7 @@
       <div>
         <h1 id="wTitle">Title</h1>
         <div class="watch-meta-sub">
-          <span>🎤 <b id="wDubber" style="cursor:pointer">Interpreter</b></span>
+          <span id="wDubberPill"></span>
           <span>•</span>
           <span id="wYear">2026</span>
           <span>•</span>
@@ -573,7 +583,7 @@
     </div>
 
     <div class="action-buttons-row">
-      <!-- Download watermark: wDownloadBtn routes through buildDownloadUrl(). Set BURN_WATERMARK_URL in the script below to your backend FFmpeg endpoint to burn the watermark server-side; leave it empty to keep direct links. -->
+      <!-- Download watermark: wDownloadBtn routes through buildDownloadUrl(). Set WATERMARK_WORKER_URL in the script below to your backend FFmpeg endpoint to burn the watermark server-side; leave it empty to keep direct links. -->
       <a class="action-btn download" id="wDownloadBtn" href="#" target="_blank">⬇ Download (Camaflix films)</a>
       <button class="action-btn" onclick="shareMovie()">🔗 Share</button>
       <button class="action-btn" onclick="reportIssue()">🚩 Report</button>
@@ -1226,21 +1236,32 @@ function fallbackPoster(title) {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#181818"/><text x="200" y="290" fill="#fff" font-family="Arial" font-size="26" font-weight="900" text-anchor="middle">${safe}</text><text x="200" y="330" fill="#ff2d2d" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">CAMAFLIX</text></svg>`);
 }
 
-// BACKEND WATERMARK HOOK (optional): point BURN_WATERMARK_URL at your FFmpeg
+// BACKEND WATERMARK HOOK (optional): point WATERMARK_WORKER_URL at your FFmpeg
 // worker endpoint (e.g. "https://your-backend.example.com/burn-watermark").
 // When set, every Download button (wDownloadBtn and the Hero download) routes
-// through: <BURN_WATERMARK_URL>?url=<encoded source>&filename=<encoded name>
+// through: <WATERMARK_WORKER_URL>?url=<encoded source>&filename=<encoded name>
 // so the backend can re-encode the MP4 and burn the "Camaflix films" watermark
 // server-side. When empty (default), the original direct link from Google
 // Drive / Mega / Telegram / MediaFire is returned untouched.
-const BURN_WATERMARK_URL = "";
+const WATERMARK_WORKER_URL = "";
 
 function buildDownloadUrl(rawUrl, filename) {
   const url = (rawUrl || "").trim();
   if (!url || url === "#") return "#";
-  if (!BURN_WATERMARK_URL) return url;
-  const sep = BURN_WATERMARK_URL.includes("?") ? "&" : "?";
-  return `${BURN_WATERMARK_URL}${sep}url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename || "Camaflix-Film.mp4")}`;
+  if (!WATERMARK_WORKER_URL) return url;
+  const sep = WATERMARK_WORKER_URL.includes("?") ? "&" : "?";
+  return `${WATERMARK_WORKER_URL}${sep}url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename || "Camaflix-Film.mp4")}`;
+}
+
+// Reusable clickable interpreter profile badge (avatar + name only).
+// Looks up the interpreter's photo in DUBBERS; falls back to /icon-192.png.
+// Pass large=true on the Watch page and Hero slideshow (26px avatar).
+function renderDubberBadge(dubberName, large = false) {
+  const name = ((dubberName || "").trim() || "CamaFlix");
+  const profile = DUBBERS.find(d => d.name.toLowerCase() === name.toLowerCase());
+  const img = profile ? profile.img : "/icon-192.png";
+  const safeName = name.replace(/'/g, "\\'");
+  return `<span class="dubber-pill${large ? " large" : ""}" onclick="event.stopPropagation();openDubber('${safeName}')"><img src="${img}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span></span>`;
 }
 
 function parseUniversalLink(rawInput) {
@@ -1317,7 +1338,7 @@ function card(m) {
     <img src="${m.img}" alt="${m.title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || 'Rwanda'} • ${m.genre}</p>
-    <small>🎤 ${m.dubber}</small>
+    ${renderDubberBadge(m.dubber)}
   </div>`;
 }
 
@@ -1392,7 +1413,7 @@ function initHeroSlideshow() {
     document.getElementById("heroPoster").src = m.img;
     document.getElementById("heroTitle").innerText = m.title;
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
-    document.getElementById("heroDesc").innerText = `🎤 ${m.dubber} • ${cleanDesc}`;
+    document.getElementById("heroDesc").innerHTML = `${renderDubberBadge(m.dubber, true)} ${escapeHtml(cleanDesc)}`;
     document.getElementById("heroTag").innerText = m.type === "series"
       ? "— 👑 FEATURED VIP SERIES • KINYARWANDA"
       : parts
@@ -1422,9 +1443,7 @@ function openMovie(title, autoPlay = false) {
   document.getElementById("wTitle").innerText = parts ? `${m.title} (Part A)` : `${m.title}`;
   document.getElementById("wTitle2").innerText = m.title;
   
-  const dubberEl = document.getElementById("wDubber");
-  dubberEl.innerText = m.dubber;
-  dubberEl.onclick = () => openDubber(m.dubber);
+  document.getElementById("wDubberPill").innerHTML = renderDubberBadge(m.dubber, true);
   
   document.getElementById("wRating").innerText = "⭐ " + (m.rating || 8.9);
   document.getElementById("wYear").innerText = m.year;
@@ -1489,6 +1508,15 @@ function switchServer(serverNum) {
   const iframe = document.getElementById("drivePlayer");
   const dlBtn = document.getElementById("wDownloadBtn");
   const parts = getMovieParts(currentMovie);
+
+  // DOWNLOAD WATERMARK HOOK: downloads stream directly from the third-party
+  // host (Google Drive / Mega / Telegram), so the browser cannot re-encode
+  // the MP4 to burn the "Camaflix films" watermark. buildDownloadUrl() keeps
+  // the direct links working as-is; if you later deploy an FFmpeg proxy,
+  // just set WATERMARK_WORKER_URL (top of this script) and every
+  // wDownloadBtn.href below is automatically routed through
+  // <WATERMARK_WORKER_URL>?url=<source>&filename=<name> for server-side
+  // watermark burning. No other change needed.
 
   if (parts) {
     const selectedPart = activePart === "B" ? parts.partB : parts.partA;
