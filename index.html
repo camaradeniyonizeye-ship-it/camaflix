@@ -108,8 +108,8 @@
   .player-frame-wrap{position:relative;width:100%;padding-top:56.25%;background:#000;overflow:hidden}
   .player-frame-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto}
 
-  /* Camaflix Films Watermark */
-  .camaflix-watermark{position:absolute;bottom:15px;right:15px;background:rgba(0,0,0,0.75);color:#ff2d2d;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:900;z-index:10;pointer-events:none;border:1px solid rgba(255,45,45,0.4);letter-spacing:1px;box-shadow:0 4px 15px rgba(0,0,0,0.8)}
+  /* Camaflix Films Watermark — dead-center, semi-transparent, non-blocking */
+  .camaflix-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:transparent;border:none;box-shadow:none;color:#ff2d2d;opacity:0.35;font-size:clamp(18px,3.5vw,34px);font-weight:900;z-index:10;pointer-events:none;user-select:none;letter-spacing:2px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.65)}
 
   .controls-bar-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
   .server-bar{display:flex;align-items:center;background:#141416;border:1px solid #26262a;border-radius:24px;padding:6px;gap:6px;max-width:450px}
@@ -231,31 +231,56 @@
   footer a:hover{color:#fff;text-decoration:underline}
 
   @media(max-width:768px){
-    header{padding:10px 16px}
+    html,body{overflow-x:hidden;max-width:100vw}
+    header{padding:10px 16px;gap:8px}
     nav{display:none}
-    .mobile-bottom-nav{display:flex}
-    .search input{width:140px}.search input:focus{width:165px}
-    
+    .mobile-bottom-nav{display:flex;padding:6px 0}
+    .mobile-bottom-nav a{min-height:42px;justify-content:center}
+    .logo{font-size:20px}.logo img{width:30px;height:30px}
+    .search input{width:120px;min-height:38px}.search input:focus{width:140px}
+    .vip{padding:8px 12px;min-height:38px;font-size:12px}
+
     .hero{height:auto;min-height:460px;padding:28px 16px}
     .hero-inner{padding:10px 0;flex-direction:column;align-items:center;text-align:center;gap:18px}
     .hero-poster{width:210px;height:310px;margin:0 auto}
     .hero-content{display:flex;flex-direction:column;align-items:center}
     .hero h1{font-size:28px}
-    .btn-row{justify-content:center}
+    .btn-row{justify-content:center;gap:10px}
+    .btn-row .watch,.btn-row .ghost,.btn-row .vip{min-height:42px}
 
-    .watch-container{padding:0 12px 24px;margin:0;width:100%;max-width:100%}
+    .section{padding:18px 16px 8px}
+    .filters{padding:12px 16px;gap:8px;margin:0}
+    .filters button,.filters select{min-height:42px;padding:8px 14px;font-size:13px;max-width:100%}
+    .breadcrumb{padding:14px 16px}
+    .profile{padding:10px 16px 24px}
+    .ad{margin:12px 16px}
+    .vip-box{margin:16px}
+
+    .watch-container{padding:0 16px 24px;margin:0;width:100%;max-width:100%}
     .player-box{border-radius:10px;width:100%;margin-bottom:12px}
     .player-frame-wrap{padding-top:56.25%;width:100%}
     .server-bar,.part-bar{max-width:100%;width:100%}
+    .server-tab,.part-tab{min-height:42px;padding:8px 12px}
     .watch-title-meta h1{font-size:21px}
+    .action-buttons-row{gap:8px;margin-bottom:16px}
+    .action-btn{flex:1 1 calc(50% - 8px);justify-content:center;min-height:42px;padding:10px 12px;font-size:13px;text-align:center}
+    .episodes-box{padding:12px}
 
-    .section,.filters,.breadcrumb,.profile,.vip-box{margin-left:12px;margin-right:12px;padding-left:0;padding-right:0}
     .grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:10px 16px 24px}
+    .dub-grid{padding:12px 16px 24px}
     .card img{height:230px}
     .detail,.profile{flex-direction:column;align-items:flex-start}
     .vip-grid{grid-template-columns:1fr;padding:10px 16px}
-    .admin-wrap{padding:16px}
+    .about-container{padding:0 16px}
     .about-stats{grid-template-columns:1fr}
+
+    .admin-wrap{padding:16px}
+    .quick-form{padding:16px}
+    .quick-form input,.quick-form select,.quick-form textarea{min-height:42px;font-size:14px}
+    .admin-grid{grid-template-columns:1fr !important}
+    .admin-tabs{gap:8px}
+    .admin-tab{min-height:40px;padding:9px 14px}
+    footer{padding:20px 16px 80px}
   }
 </style>
 </head>
@@ -401,7 +426,7 @@
       <option value="Tanzania">Tanzania</option>
       <option value="Uganda">Uganda</option>
       <option value="South Africa">South Africa</option>
-      <option value="Other">Other</option>
+      
     </select>
 
     <select id="mDubber" onchange="renderMovies()">
@@ -548,6 +573,7 @@
     </div>
 
     <div class="action-buttons-row">
+      <!-- Download watermark: wDownloadBtn routes through buildDownloadUrl(). Set BURN_WATERMARK_URL in the script below to your backend FFmpeg endpoint to burn the watermark server-side; leave it empty to keep direct links. -->
       <a class="action-btn download" id="wDownloadBtn" href="#" target="_blank">⬇ Download (Camaflix films)</a>
       <button class="action-btn" onclick="shareMovie()">🔗 Share</button>
       <button class="action-btn" onclick="reportIssue()">🚩 Report</button>
@@ -663,48 +689,41 @@
             </select>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+        <div class="admin-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
           <div>
             <label>3. Release Year</label>
             <input type="number" id="qYear" value="2026" required>
           </div>
           <div>
             <label>4. Country</label>
-            <select id="qCountry">
-              <option value="Rwanda">Rwanda</option>
-              <option value="South Korea">South Korea</option>
-              <option value="USA">USA</option>
-              <option value="India">India</option>
-              <option value="UK">United Kingdom (UK)</option>
-              <option value="Nigeria">Nigeria</option>
-              <option value="France">France</option>
-              <option value="China">China</option>
-              <option value="Japan">Japan</option>
-              <option value="Spain">Spain</option>
-              <option value="Turkey">Turkey</option>
-              <option value="Mexico">Mexico</option>
-              <option value="Brazil">Brazil</option>
-              <option value="Kenya">Kenya</option>
-              <option value="Tanzania">Tanzania</option>
-              <option value="Uganda">Uganda</option>
-              <option value="South Africa">South Africa</option>
-              <option value="Other">Other</option>
-            </select>
+            <select id="qCountry" onchange="toggleNewCountryInput()"></select>
           </div>
+          <div>
+            <label>5. Genre</label>
+            <select id="qGenre" onchange="toggleNewGenreInput()"></select>
+          </div>
+        </div>
+        <div id="newCountryWrap" style="display:none">
+          <label>4B. New Country Name</label>
+          <input id="qNewCountryInput" placeholder="Type the new country name...">
+        </div>
+        <div id="newGenreWrap" style="display:none">
+          <label>5B. New Genre Name</label>
+          <input id="qNewGenreInput" placeholder="Type the new genre name...">
         </div>
 
         <!-- SINGLE MOVIE LINKS -->
         <div id="movieSingleLinkFields">
           <div style="margin-bottom:12px">
-            <label>5. Server 1 Link (Google Drive, Mega, MediaFire, or universal link)</label>
+            <label>6. Server 1 Link (Google Drive, Mega, MediaFire, or universal link)</label>
             <input id="qDrive" placeholder="https://...">
           </div>
           <div style="margin-bottom:12px">
-            <label>5B. Server 2 Link / Backup (Optional)</label>
+            <label>6B. Server 2 Link / Backup (Optional)</label>
             <input id="qTelegram" placeholder="https://...">
           </div>
           <div>
-            <label>5C. Optional Download Link (Overrides auto-generated link)</label>
+            <label>6C. Optional Download Link (Overrides auto-generated link)</label>
             <input id="qDownloadOverride" placeholder="https://...">
           </div>
         </div>
@@ -712,7 +731,7 @@
         <!-- 2-PART MOVIE LINKS (PART A & PART B) -->
         <div id="movieTwoPartsFields" style="display:none;background:#181818;padding:16px;border-radius:10px;border:1px solid #ffcc00">
           <label style="color:#ffcc00;font-size:14px;margin-bottom:10px">🎬 2-Part Movie Links (Part A & Part B)</label>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+          <div class="admin-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
             <div>
               <label>Part A — Server 1 Link</label>
               <input id="qPartALink1" placeholder="https://...">
@@ -743,11 +762,11 @@
         </div>
 
         <div>
-          <label>6. Poster Image Link</label>
+          <label>7. Poster Image Link</label>
           <input id="qPoster" placeholder="https://..." required>
         </div>
         <div>
-          <label>7. Description</label>
+          <label>8. Description</label>
           <textarea id="qDesc" rows="3" placeholder="Enter movie or series storyline..." required></textarea>
         </div>
         
@@ -780,7 +799,7 @@
       <form class="quick-form" onsubmit="adminAddDubber(event)" style="margin-bottom:20px">
         <b style="color:#ffcc00;font-size:15px">🎙️ Add & Save New Interpreter (Dubber) & Updatable Profile</b>
         <p style="color:#999;font-size:12px">Any new interpreter saved here is stored permanently on your site, added to the catalog filters, and gets their own updatable profile page.</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        <div class="admin-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
           <div>
             <label>Interpreter Name (e.g. "B The Great" or "Dylan Kabaka")</label>
             <input id="newDubberName" placeholder="Enter interpreter name..." required>
@@ -1001,6 +1020,104 @@ function populateDubberDropdown() {
   if (currentVal) sel.value = currentVal;
 }
 
+// --- CUSTOM GENRES & COUNTRIES (Owner Portal + Public Catalog Filters) ---
+const BASE_GENRES = ["Action", "Horror", "Sci-Fi", "Comedy", "Drama", "Fantasy", "Romance", "Thriller", "Animation", "Documentary"];
+let CUSTOM_GENRES = JSON.parse(localStorage.getItem("camaflix_custom_genres_v1")) || [];
+const BASE_COUNTRIES = [
+  {v: "Rwanda", l: "Rwanda"}, {v: "South Korea", l: "South Korea"}, {v: "USA", l: "USA"}, {v: "India", l: "India"},
+  {v: "UK", l: "United Kingdom (UK)"}, {v: "Nigeria", l: "Nigeria"}, {v: "France", l: "France"}, {v: "China", l: "China"},
+  {v: "Japan", l: "Japan"}, {v: "Spain", l: "Spain"}, {v: "Turkey", l: "Turkey"}, {v: "Mexico", l: "Mexico"},
+  {v: "Brazil", l: "Brazil"}, {v: "Kenya", l: "Kenya"}, {v: "Tanzania", l: "Tanzania"}, {v: "Uganda", l: "Uganda"},
+  {v: "South Africa", l: "South Africa"}
+];
+let CUSTOM_COUNTRIES = JSON.parse(localStorage.getItem("camaflix_custom_countries_v1")) || [];
+
+function allGenres() {
+  const list = [...BASE_GENRES];
+  CUSTOM_GENRES.forEach(g => {
+    const clean = (g || "").trim();
+    if (clean && !list.some(x => x.toLowerCase() === clean.toLowerCase())) list.push(clean);
+  });
+  return list;
+}
+
+function allCountries() {
+  const list = [...BASE_COUNTRIES];
+  CUSTOM_COUNTRIES.forEach(c => {
+    const clean = (c || "").trim();
+    if (clean && !list.some(x => x.v.toLowerCase() === clean.toLowerCase())) list.push({v: clean, l: clean});
+  });
+  return list;
+}
+
+function syncGenreDropdowns() {
+  const genres = allGenres();
+  const qSel = document.getElementById("qGenre");
+  if (qSel) {
+    const cur = qSel.value;
+    qSel.innerHTML = genres.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("") +
+      `<option value="__NEW__">+ Add New Genre...</option>`;
+    if (cur && cur !== "__NEW__" && genres.some(g => g === cur)) qSel.value = cur;
+  }
+  const mSel = document.getElementById("mGenre");
+  if (mSel) {
+    const cur = mSel.value;
+    mSel.innerHTML = `<option value="">All Genres</option>` +
+      genres.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+    if (cur && genres.some(g => g === cur)) mSel.value = cur;
+  }
+}
+
+function syncCountryDropdowns() {
+  const countries = allCountries();
+  const qSel = document.getElementById("qCountry");
+  if (qSel) {
+    const cur = qSel.value;
+    qSel.innerHTML = countries.map(c => `<option value="${escapeHtml(c.v)}">${escapeHtml(c.l)}</option>`).join("") +
+      `<option value="__NEW__">New</option>`;
+    if (cur && cur !== "__NEW__" && countries.some(c => c.v === cur)) qSel.value = cur;
+  }
+  const mSel = document.getElementById("mCountry");
+  if (mSel) {
+    const cur = mSel.value;
+    mSel.innerHTML = `<option value="">All Countries</option>` +
+      countries.map(c => `<option value="${escapeHtml(c.v)}">${escapeHtml(c.l)}</option>`).join("");
+    if (cur && countries.some(c => c.v === cur)) mSel.value = cur;
+  }
+}
+
+function addCustomGenre(name) {
+  const clean = (name || "").trim();
+  if (!clean) return false;
+  if (allGenres().some(g => g.toLowerCase() === clean.toLowerCase())) return false;
+  CUSTOM_GENRES.push(clean);
+  localStorage.setItem("camaflix_custom_genres_v1", JSON.stringify(CUSTOM_GENRES));
+  syncGenreDropdowns();
+  return true;
+}
+
+function addCustomCountry(name) {
+  const clean = (name || "").trim();
+  if (!clean) return false;
+  if (allCountries().some(c => c.v.toLowerCase() === clean.toLowerCase())) return false;
+  CUSTOM_COUNTRIES.push(clean);
+  localStorage.setItem("camaflix_custom_countries_v1", JSON.stringify(CUSTOM_COUNTRIES));
+  syncCountryDropdowns();
+  return true;
+}
+
+function toggleNewGenreInput() {
+  const wrap = document.getElementById("newGenreWrap");
+  const sel = document.getElementById("qGenre");
+  if (wrap && sel) wrap.style.display = sel.value === "__NEW__" ? "block" : "none";
+}
+
+function toggleNewCountryInput() {
+  const wrap = document.getElementById("newCountryWrap");
+  const sel = document.getElementById("qCountry");
+  if (wrap && sel) wrap.style.display = sel.value === "__NEW__" ? "block" : "none";
+}
+
 function ensureDubberSaved(name, img = "", bio = "") {
   const cleanName = (name || "").trim();
   if (!cleanName || cleanName.toLowerCase() === "camaflix") return false;
@@ -1060,7 +1177,7 @@ const DEFAULT_MOVIES = [
     watchUrl: "https://drive.google.com/file/d/1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As/preview",
     downloadUrl: "https://drive.google.com/uc?export=download&id=1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As",
     img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wNWiCtt6ELBz9y1W0xTwCEavBrX.jpg",
-    desc: "Back on Society — Full movie interpreted by Junior Giti in Kinyarwanda."
+    desc: "Back on Society — Full movie in Kinyarwanda. 🎤 Junior Giti"
   }
 ];
 
@@ -1107,6 +1224,23 @@ function handleLogoTap() {
 function fallbackPoster(title) {
   const safe = (title || "Movie").replace(/&/g, "&amp;").replace(/</g, "&lt;");
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#181818"/><text x="200" y="290" fill="#fff" font-family="Arial" font-size="26" font-weight="900" text-anchor="middle">${safe}</text><text x="200" y="330" fill="#ff2d2d" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">CAMAFLIX</text></svg>`);
+}
+
+// BACKEND WATERMARK HOOK (optional): point BURN_WATERMARK_URL at your FFmpeg
+// worker endpoint (e.g. "https://your-backend.example.com/burn-watermark").
+// When set, every Download button (wDownloadBtn and the Hero download) routes
+// through: <BURN_WATERMARK_URL>?url=<encoded source>&filename=<encoded name>
+// so the backend can re-encode the MP4 and burn the "Camaflix films" watermark
+// server-side. When empty (default), the original direct link from Google
+// Drive / Mega / Telegram / MediaFire is returned untouched.
+const BURN_WATERMARK_URL = "";
+
+function buildDownloadUrl(rawUrl, filename) {
+  const url = (rawUrl || "").trim();
+  if (!url || url === "#") return "#";
+  if (!BURN_WATERMARK_URL) return url;
+  const sep = BURN_WATERMARK_URL.includes("?") ? "&" : "?";
+  return `${BURN_WATERMARK_URL}${sep}url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename || "Camaflix-Film.mp4")}`;
 }
 
 function parseUniversalLink(rawInput) {
@@ -1183,7 +1317,7 @@ function card(m) {
     <img src="${m.img}" alt="${m.title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || 'Rwanda'} • ${m.genre}</p>
-    <small>Interpreted by ${m.dubber}</small>
+    <small>🎤 ${m.dubber}</small>
   </div>`;
 }
 
@@ -1258,14 +1392,14 @@ function initHeroSlideshow() {
     document.getElementById("heroPoster").src = m.img;
     document.getElementById("heroTitle").innerText = m.title;
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
-    document.getElementById("heroDesc").innerText = `Interpreted in Kinyarwanda by ${m.dubber} • ${cleanDesc}`;
+    document.getElementById("heroDesc").innerText = `🎤 ${m.dubber} • ${cleanDesc}`;
     document.getElementById("heroTag").innerText = m.type === "series"
       ? "— 👑 FEATURED VIP SERIES • KINYARWANDA"
       : parts
         ? "— 👑 FEATURED VIP PREMIERE • PART A & B"
         : "— 👑 FEATURED VIP PREMIERE";
     document.getElementById("heroWatchBtn").onclick = () => openMovie(m.title, true);
-    document.getElementById("heroDownloadBtn").href = (parts ? parts.partA.downloadUrl : m.downloadUrl) || "#";
+    document.getElementById("heroDownloadBtn").href = buildDownloadUrl((parts ? parts.partA.downloadUrl : m.downloadUrl) || "#", `${m.title}-Camaflix.mp4`);
     heroIndex = (heroIndex + 1) % heroMovies.length;
   }
   updateHero();
@@ -1314,7 +1448,7 @@ function openMovie(title, autoPlay = false) {
       <div class="ep-item ${idx === 0 ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
         <span>${ep.title}</span>
       </div>`).join("");
-    document.getElementById("wDownloadBtn").href = m.downloadUrl || "#";
+    document.getElementById("wDownloadBtn").href = buildDownloadUrl(m.downloadUrl || "#", `${m.title}-Camaflix.mp4`);
     playEpisode(0, document.querySelector(".ep-item"));
   } else {
     sidebar.style.display = "none";
@@ -1358,7 +1492,7 @@ function switchServer(serverNum) {
 
   if (parts) {
     const selectedPart = activePart === "B" ? parts.partB : parts.partA;
-    dlBtn.href = currentMovie.downloadOverride || selectedPart.downloadUrl || selectedPart.watchUrl || "#";
+    dlBtn.href = buildDownloadUrl(currentMovie.downloadOverride || selectedPart.downloadUrl || selectedPart.watchUrl || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
     dlBtn.innerText = `⬇ Download Part ${activePart} (Camaflix films)`;
     if (serverNum === 2) {
       if (!selectedPart.server2Url) {
@@ -1373,7 +1507,7 @@ function switchServer(serverNum) {
     return;
   }
 
-  dlBtn.href = currentMovie.downloadOverride || currentMovie.downloadUrl || "#";
+  dlBtn.href = buildDownloadUrl(currentMovie.downloadOverride || currentMovie.downloadUrl || "#", `${currentMovie.title}-Camaflix.mp4`);
   dlBtn.innerText = "⬇ Download (Camaflix films)";
 
   if (serverNum === 2) {
@@ -1413,7 +1547,8 @@ function toggleFollow(btn) {
 
 function shareMovie() {
   const title = document.getElementById("wTitle").innerText;
-  const text = `Watch ${title} interpreted in Kinyarwanda on CamaFlix 🔥 ${window.location.href}`;
+  const dub = currentMovie ? currentMovie.dubber : "";
+  const text = `🎤 ${dub} • Watch ${title} on CamaFlix 🔥 ${window.location.href}`;
   if (navigator.share) navigator.share({title: "CamaFlix", text}).catch(() => {});
   else if (navigator.clipboard) {
     navigator.clipboard.writeText(text);
@@ -1628,7 +1763,25 @@ function editMovie(id) {
   toggleEpisodeInputs();
   
   document.getElementById("qYear").value = m.year || 2026;
-  document.getElementById("qCountry").value = m.country || "Rwanda";
+  const matchedGenre = allGenres().find(g => g.toLowerCase() === (m.genre || "").toLowerCase());
+  if (matchedGenre) {
+    document.getElementById("qGenre").value = matchedGenre;
+    document.getElementById("qNewGenreInput").value = "";
+  } else if (m.genre) {
+    addCustomGenre(m.genre);
+    document.getElementById("qGenre").value = m.genre;
+    document.getElementById("qNewGenreInput").value = "";
+  }
+  toggleNewGenreInput();
+  const matchedCountry = allCountries().find(c => c.v.toLowerCase() === (m.country || "").toLowerCase());
+  if (matchedCountry) {
+    document.getElementById("qCountry").value = matchedCountry.v;
+    document.getElementById("qNewCountryInput").value = "";
+  } else {
+    document.getElementById("qCountry").value = "__NEW__";
+    document.getElementById("qNewCountryInput").value = m.country || "";
+  }
+  toggleNewCountryInput();
   document.getElementById("qPoster").value = m.img || "";
   document.getElementById("qDesc").value = m.desc || "";
   document.getElementById("qDownloadOverride").value = m.downloadOverride || "";
@@ -1663,6 +1816,14 @@ function editMovie(id) {
 function resetPublishForm() {
   document.getElementById("editMovieId").value = "";
   document.querySelector(".quick-form").reset();
+  syncGenreDropdowns();
+  syncCountryDropdowns();
+  document.getElementById("qGenre").value = "Action";
+  document.getElementById("qNewGenreInput").value = "";
+  document.getElementById("qCountry").value = "Rwanda";
+  document.getElementById("qNewCountryInput").value = "";
+  toggleNewGenreInput();
+  toggleNewCountryInput();
   toggleEpisodeInputs();
   document.getElementById("publishSubmitBtn").innerText = "Publish Live to Cloud ☁️";
   document.getElementById("cancelEditBtn").style.display = "none";
@@ -1675,14 +1836,35 @@ async function adminQuickPublish(e) {
   const type = document.getElementById("qType").value;
   const hasTwoParts = type === "movie" && document.getElementById("qHasTwoParts").value === "yes";
   const year = parseInt(document.getElementById("qYear").value) || 2026;
-  const country = document.getElementById("qCountry").value;
+  let country = document.getElementById("qCountry").value;
   const driveRaw = document.getElementById("qDrive").value.trim();
   const telegramRaw = document.getElementById("qTelegram").value.trim();
   const downloadOverride = document.getElementById("qDownloadOverride").value.trim();
   const img = document.getElementById("qPoster").value.trim();
   const desc = document.getElementById("qDesc").value.trim().replace(/\r?\n/g, " ");
   const shareWa = document.getElementById("shareToWhatsApp").checked;
-  
+
+  let genre = document.getElementById("qGenre").value;
+  if (genre === "__NEW__") {
+    const newGenre = document.getElementById("qNewGenreInput").value.trim();
+    if (!newGenre) {
+      alert("Please type the new genre name first.");
+      return;
+    }
+    addCustomGenre(newGenre);
+    genre = newGenre;
+  }
+
+  if (country === "__NEW__") {
+    const newCountry = document.getElementById("qNewCountryInput").value.trim();
+    if (!newCountry) {
+      alert("Please type the new country name first.");
+      return;
+    }
+    addCustomCountry(newCountry);
+    country = newCountry;
+  }
+
   const meta = autoDetectMetadata(rawTitle, desc);
   ensureDubberSaved(meta.dubber);
 
@@ -1740,8 +1922,8 @@ async function adminQuickPublish(e) {
     type,
     year,
     country,
-    genre: meta.genre,
-    genres: [meta.genre, "Kinyarwanda"],
+    genre,
+    genres: [genre, "Kinyarwanda"],
     dubber: meta.dubber,
     rating: 8.9,
     views: 1000,
@@ -1761,10 +1943,25 @@ async function adminQuickPublish(e) {
     ...(hasTwoParts ? { partA: partAObj, partB: partBObj } : {})
   };
 
+  if (_supabase) {
+    let saveError = null;
+    if (editId) {
+      const res = await _supabase.from('movies').update(dbMoviePayload).eq('id', targetId);
+      saveError = res.error;
+    } else {
+      const res = await _supabase.from('movies').insert([dbMoviePayload]);
+      saveError = res.error;
+    }
+    if (saveError) {
+      alert("Supabase Save Error: " + saveError.message);
+      logActivity(`Supabase save failed for "${meta.title}": ${saveError.message}`);
+      return;
+    }
+  }
+
   let localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
   if (editId) {
     localExtras = localExtras.map(m => m.id === targetId ? fullLocalMovie : m);
-    // If it was a default movie being edited, ensure it persists in localExtras override
     if (!localExtras.some(m => m.id === targetId)) {
       localExtras.unshift(fullLocalMovie);
     }
@@ -1772,14 +1969,6 @@ async function adminQuickPublish(e) {
     localExtras.unshift(fullLocalMovie);
   }
   localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
-
-  if (_supabase) {
-    if (editId) {
-      await _supabase.from('movies').update(dbMoviePayload).eq('id', targetId);
-    } else {
-      await _supabase.from('movies').insert([dbMoviePayload]);
-    }
-  }
 
   logActivity(`${editId ? "Updated" : "Published"} movie: "${meta.title}" (${meta.dubber}).`);
   await loadMoviesFromCloud();
@@ -1797,8 +1986,8 @@ async function adminQuickPublish(e) {
     const partNote = hasTwoParts ? " (Part A & Part B)" : "";
 
     const waCaption =
-      `🎬 *${meta.title}${partNote} (${year}) Agasobanuye — ${meta.dubber} — CamaFlix*\n\n` +
-      `Reba ${meta.title}${partNote} (${year}) yasobanuwe mu Kinyarwanda na ${meta.dubber}.\n\n` +
+      `🎬 *${meta.title}${partNote} (${year}) Agasobanuye — CamaFlix*\n\n` +
+      `🎤 ${meta.dubber}\n\n` +
       `${desc}\n\n` +
       `🔥🔥 ${meta.dubber} 🎉🎉\n\n` +
       `Yirebe yose kanda hano 👇👇\n` +
@@ -1975,6 +2164,10 @@ function renderAllCatalogs() {
 }
 
 syncDubbersList();
+syncGenreDropdowns();
+syncCountryDropdowns();
+toggleNewGenreInput();
+toggleNewCountryInput();
 loadMoviesFromCloud();
 toggleEpisodeInputs();
 generateEpisodeInputs();
@@ -1982,4 +2175,4 @@ generateEpisodeInputs();
 if (window.location.hash === "#owner-cama") show("ownerPortal");
 </script>
 </body>
-</html>
+</html>
