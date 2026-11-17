@@ -97,3 +97,144 @@ create policy "camaflix_public_delete"
 -- values ('__SCHEMA_TEST__', 'movie', 2026, 'Action', 'CamaFlix');
 --
 -- delete from public.movies where title = '__SCHEMA_TEST__';
+
+-- ============================================================
+--  5) COMMENTS (cloud-backed commenting system)
+-- ============================================================
+create table if not exists public.comments (
+  id bigint generated always as identity primary key,
+  movie text not null,
+  name text not null,
+  text text not null,
+  parent bigint,
+  created_at timestamptz not null default now()
+);
+
+alter table public.comments enable row level security;
+
+create policy "camaflix_comments_select"
+  on public.comments for select to anon
+  using (true);
+
+create policy "camaflix_comments_insert"
+  on public.comments for insert to anon
+  with check (true);
+
+-- ============================================================
+--  6) LIKES (one like per device per movie)
+-- ============================================================
+create table if not exists public.likes (
+  id bigint generated always as identity primary key,
+  movie text not null,
+  device text not null,
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists likes_movie_device_key
+  on public.likes (movie, device);
+
+alter table public.likes enable row level security;
+
+create policy "camaflix_likes_select"
+  on public.likes for select to anon
+  using (true);
+
+create policy "camaflix_likes_insert"
+  on public.likes for insert to anon
+  with check (true);
+
+create policy "camaflix_likes_delete"
+  on public.likes for delete to anon
+  using (true);
+
+-- ============================================================
+--  7) RATINGS (one rating per device per movie, value 1-10)
+-- ============================================================
+create table if not exists public.ratings (
+  id bigint generated always as identity primary key,
+  movie text not null,
+  device text not null,
+  value int not null check (value >= 1 and value <= 10),
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists ratings_movie_device_key
+  on public.ratings (movie, device);
+
+alter table public.ratings enable row level security;
+
+create policy "camaflix_ratings_select"
+  on public.ratings for select to anon
+  using (true);
+
+create policy "camaflix_ratings_insert"
+  on public.ratings for insert to anon
+  with check (true);
+
+create policy "camaflix_ratings_delete"
+  on public.ratings for delete to anon
+  using (true);
+
+-- ============================================================
+--  8) VIP SUBSCRIBERS (Owner Portal list, cloud-backed)
+-- ============================================================
+create table if not exists public.vip_subscribers (
+  id bigint generated always as identity primary key,
+  name text not null,
+  pass text not null,
+  amount text,
+  expires date,
+  created_at timestamptz not null default now()
+);
+
+alter table public.vip_subscribers enable row level security;
+
+create policy "camaflix_vip_select"
+  on public.vip_subscribers for select to anon
+  using (true);
+
+create policy "camaflix_vip_insert"
+  on public.vip_subscribers for insert to anon
+  with check (true);
+
+create policy "camaflix_vip_delete"
+  on public.vip_subscribers for delete to anon
+  using (true);
+
+-- ============================================================
+--  9) VIP GRANTS / ROLES (Owner Portal list, cloud-backed)
+-- ============================================================
+create table if not exists public.vip_grants (
+  id bigint generated always as identity primary key,
+  "user" text not null,
+  role text not null,
+  date date,
+  status text not null default 'Active',
+  created_at timestamptz not null default now()
+);
+
+alter table public.vip_grants enable row level security;
+
+create policy "camaflix_grants_select"
+  on public.vip_grants for select to anon
+  using (true);
+
+create policy "camaflix_grants_insert"
+  on public.vip_grants for insert to anon
+  with check (true);
+
+create policy "camaflix_grants_delete"
+  on public.vip_grants for delete to anon
+  using (true);
+
+-- ------------------------------------------------------------
+-- 10) Verify the new tables:
+-- ------------------------------------------------------------
+-- select table_name from information_schema.tables
+--  where table_schema = 'public'
+--  order by table_name;
+--  -> should list: comments, likes, movies, ratings, vip_grants, vip_subscribers
+--
+-- insert into public.comments (movie, name, text) values ('__TEST__', 'Tester', 'hello');
+-- select * from public.comments where movie = '__TEST__';
+-- delete from public.comments where movie = '__TEST__';
