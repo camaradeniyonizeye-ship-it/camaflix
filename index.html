@@ -68,6 +68,8 @@
   .hero small{color:#ff2d2d;letter-spacing:2px;font-weight:800;font-size:12px}
   .hero h1{font-size:42px;margin:8px 0;line-height:1.1}
   .hero p{color:#d0d0d0;line-height:1.55;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .hero-meta{display:flex;gap:10px;align-items:center;font-size:13px;color:#ccc;margin:6px 0 10px;font-weight:600;flex-wrap:wrap}
+  .hero-meta #heroGenreMeta{color:#ff2d2d;letter-spacing:1px;text-transform:uppercase}
   .btn-row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
   .watch{background:#ff2d2d;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
   .watch:hover{background:#e02222}
@@ -88,6 +90,15 @@
   .ad button{background:#ffcc00;color:#000;border:none;padding:10px 18px;border-radius:20px;font-weight:800;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
 
   /* Grids & Cards */
+  .row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 30px 22px;scrollbar-width:thin}
+  .row-card{flex:0 0 152px;position:relative;cursor:pointer;transition:transform .2s;scroll-snap-align:start}
+  .row-card:hover{transform:translateY(-3px)}
+  .row-card img{width:152px;height:228px;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
+  .row-card-overlay{position:absolute;left:0;right:0;bottom:0;padding:26px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.92));border-radius:0 0 12px 12px;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .row-card-overlay h4{font-size:13px;color:#fff;text-align:center;line-height:1.25;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .row-tag{position:absolute;top:8px;left:8px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;z-index:2}
+  .row-tag.series{background:#ffcc00;color:#000}
+  .row-empty{color:#777;font-size:13px;padding:0 30px;margin:0}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:18px;padding:12px 30px 30px}
   .card{cursor:pointer;position:relative;transition:transform .2s}
   .card:hover{transform:translateY(-4px)}
@@ -150,13 +161,27 @@
 
   .comments-box{background:#121216;border:1px solid #24242a;border-radius:12px;padding:20px;margin-top:20px}
   .comments-box h3{font-size:17px;margin-bottom:12px}
-  .comment-form{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
-  .comment-form input,.comment-form textarea{background:#1a1a20;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none}
-  .comment-form input:focus,.comment-form textarea:focus{border-color:#ff2d2d}
-  .comment-item{background:#18181c;border:1px solid #26262a;border-radius:10px;padding:12px 14px;margin-bottom:10px}
-  .comment-head{display:flex;justify-content:space-between;font-size:12px;color:#999;margin-bottom:4px}
+  .comment-form{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .comment-input-row{display:flex;gap:10px;align-items:flex-start}
+  .comment-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;user-select:none}
+  .comment-fields{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .comment-fields input,.comment-fields textarea{background:#1a1a20;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;width:100%;box-sizing:border-box}
+  .comment-fields input:focus,.comment-fields textarea:focus{border-color:#ff2d2d}
+  .comment-post-btn{background:#ff2d2d;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;align-self:flex-end;min-height:42px;transition:.2s}
+  .comment-post-btn:hover{background:#ff4747}
+  .reply-bar{display:flex;align-items:center;gap:8px;background:#1a1a20;border:1px solid #333;border-radius:8px;padding:8px 12px;font-size:12px;color:#aaa;margin-bottom:10px}
+  .reply-bar b{color:#fff}
+  .reply-bar button{background:none;border:none;color:#ff4d4d;cursor:pointer;font-size:12px;font-weight:700;padding:0;margin-left:auto}
+  .comment-item{display:flex;gap:10px;padding:14px 2px;border-bottom:1px solid #1e1e22}
+  .comment-item:last-child{border-bottom:none}
+  .comment-item .comment-avatar{width:32px;height:32px;font-size:13px}
+  .comment-body{flex:1;min-width:0}
+  .comment-head{display:flex;gap:8px;align-items:baseline;font-size:12px;color:#888;margin-bottom:3px}
   .comment-head b{color:#fff;font-size:13px}
-  .comment-text{font-size:13px;color:#ddd;line-height:1.5}
+  .comment-text{font-size:13px;color:#ddd;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .comment-reply-btn{background:none;border:none;color:#aaa;font-size:12px;font-weight:700;cursor:pointer;padding:4px 0 0;min-height:24px}
+  .comment-reply-btn:hover{color:#ff4d4d}
+  .comment-replies{margin-left:36px;margin-top:10px;border-left:2px solid #26262a;padding-left:12px}
 
   /* Interpreters */
   .profile{display:flex;gap:24px;padding:10px 30px 24px;align-items:center}
@@ -279,6 +304,12 @@
     .grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:10px 16px 24px}
     .dub-grid{padding:12px 16px 24px}
     .card img{height:230px}
+    .row{padding:10px 16px 18px}
+    .row-empty{padding:0 16px}
+    .hero-meta{justify-content:center}
+    .comment-input-row{flex-wrap:wrap}
+    .comment-post-btn{width:100%}
+    .comment-replies{margin-left:20px;padding-left:10px}
     .detail,.profile{flex-direction:column;align-items:flex-start}
     .vip-grid{grid-template-columns:1fr;padding:10px 16px}
     .about-container{padding:0 16px}
@@ -358,6 +389,7 @@
       <div class="hero-content">
         <small id="heroTag">— 👑 FEATURED VIP PREMIERE • KINYARWANDA</small>
         <h1 id="heroTitle">CamaFlix Cloud</h1>
+        <div class="hero-meta"><span id="heroTypeMeta"></span><span id="heroGenreMeta"></span></div>
         <p id="heroDesc">Loading movies...</p>
         <div class="btn-row">
           <button class="watch" id="heroWatchBtn" onclick="">▶ Watch Now</button>
@@ -369,8 +401,23 @@
   </div>
 
   <div class="section">
-    <h2>All Movies & Series on CamaFlix (<span class="movieCountBadge">0</span>)</h2>
-    <a onclick="show('movies')" style="color:#aaa;font-size:13px;cursor:pointer">Filter & Sort →</a>
+    <h2>🔥 New on CamaFlix</h2>
+  </div>
+  <div class="row" id="homeRowNew"></div>
+
+  <div class="section">
+    <h2>📺 Series &amp; Episodes</h2>
+  </div>
+  <div class="row" id="homeRowSeries"></div>
+
+  <div class="section">
+    <h2>⭐ Top Rated</h2>
+  </div>
+  <div class="row" id="homeRowTop"></div>
+
+  <div class="section">
+    <h2>All Movies &amp; Series on CamaFlix (<span class="movieCountBadge">0</span>)</h2>
+    <a onclick="show('movies')" style="color:#aaa;font-size:13px;cursor:pointer">Filter &amp; Sort →</a>
   </div>
   <div class="grid" id="homeGrid"></div>
 
@@ -597,11 +644,17 @@
     <p class="desc" id="wDesc" style="color:#bbb;line-height:1.6;font-size:14px;margin-bottom:20px"></p>
 
     <div class="comments-box">
-      <h3>💬 Comments & Movie Requests (<span id="movieCommentCount">0</span>)</h3>
+      <h3>💬 Comments (<span id="movieCommentCount">0</span>)</h3>
       <form class="comment-form" onsubmit="submitComment(event)">
-        <input id="cName" placeholder="Your Name" required maxlength="40">
-        <textarea id="cText" rows="2" placeholder="Leave a comment or request a movie..." required maxlength="300"></textarea>
-        <div><button type="submit" class="watch" style="padding:9px 18px;font-size:13px">Send Comment</button></div>
+        <div class="comment-input-row">
+          <span class="comment-avatar" id="meAvatar">M</span>
+          <div class="comment-fields">
+            <input id="cName" placeholder="Your Name" required maxlength="40" oninput="updateMeAvatar()">
+            <textarea id="cText" rows="2" placeholder="Share your thoughts..." required maxlength="300"></textarea>
+          </div>
+        </div>
+        <div class="reply-bar" id="replyBar" style="display:none">Replying to <b id="replyBarName"></b><button type="button" onclick="cancelReply()">✕ Cancel</button></div>
+        <button type="submit" class="comment-post-btn">Post comment</button>
       </form>
       <div id="movieCommentsList"></div>
     </div>
@@ -1388,6 +1441,25 @@ function logActivity(text) {
   if(ADMIN_LOGS.length > 50) ADMIN_LOGS.pop();
 }
 
+function rowCard(m) {
+  const safeTitle = (m.title || "").replace(/'/g, "\\'");
+  let tag = "";
+  if (m.type === "series") {
+    tag = `<span class="row-tag series">SERIES</span>`;
+  } else if (getMovieParts(m)) {
+    tag = `<span class="row-tag">PART A &amp; B</span>`;
+  }
+  return `<div class="row-card" onclick="openMovie('${safeTitle}')">
+    ${tag}
+    <span class="rating-badge">★ ${m.rating || 8.9}</span>
+    <img src="${m.img}" alt="${escapeHtml(m.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+    <div class="row-card-overlay">
+      <h4>${escapeHtml(m.title)}</h4>
+      ${renderDubberBadge(m.dubber)}
+    </div>
+  </div>`;
+}
+
 function card(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
   const parts = getMovieParts(m);
@@ -1477,6 +1549,8 @@ function initHeroSlideshow() {
     document.getElementById("heroBg").src = m.img;
     document.getElementById("heroPoster").src = m.img;
     document.getElementById("heroTitle").innerText = m.title;
+    document.getElementById("heroTypeMeta").innerText = (m.type === "series" ? "Series" : "Movie") + (m.dubber ? " • " + m.dubber : "");
+    document.getElementById("heroGenreMeta").innerText = m.genre || "";
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
     document.getElementById("heroDesc").innerHTML = `${renderDubberBadge(m.dubber, true)} ${escapeHtml(cleanDesc)}`;
     document.getElementById("heroTag").innerText = m.type === "series"
@@ -1679,14 +1753,63 @@ function escapeHtml(str) {
   return (str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
+let replyToId = null;
+
+function nameHue(name) {
+  let h = 0;
+  const s = name || "";
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360;
+  return h;
+}
+
+function avatarHtml(name) {
+  const n = ((name || "").trim() || "Guest");
+  return `<span class="comment-avatar" style="background:hsl(${nameHue(n)},45%,32%)">${escapeHtml(n.charAt(0).toUpperCase())}</span>`;
+}
+
+function updateMeAvatar() {
+  const el = document.getElementById("meAvatar");
+  if (!el) return;
+  const n = document.getElementById("cName").value.trim() || "Me";
+  el.innerText = n.charAt(0).toUpperCase();
+  el.style.background = `hsl(${nameHue(n)},45%,32%)`;
+}
+
+function timeAgo(ts) {
+  const t = typeof ts === "number" ? ts : Date.parse(ts);
+  if (!t || isNaN(t)) return "";
+  const s = Math.floor((Date.now() - t) / 1000);
+  if (s < 60) return "just now";
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + "m ago";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + "h ago";
+  const d = Math.floor(h / 24);
+  if (d < 7) return d + "d ago";
+  return new Date(t).toLocaleDateString();
+}
+
+function startReply(id, name) {
+  replyToId = id;
+  document.getElementById("replyBar").style.display = "flex";
+  document.getElementById("replyBarName").innerText = name;
+  document.getElementById("cText").focus();
+}
+
+function cancelReply() {
+  replyToId = null;
+  document.getElementById("replyBar").style.display = "none";
+}
+
 function submitComment(e) {
   e.preventDefault();
   const name = document.getElementById("cName").value.trim();
   const text = document.getElementById("cText").value.trim();
   if (!name || !text || !currentMovie) return;
-  COMMENTS.unshift({ id: Date.now(), movie: currentMovie.title, name, text, date: new Date().toLocaleString() });
+  COMMENTS.unshift({ id: Date.now(), movie: currentMovie.title, name, text, ts: Date.now(), date: new Date().toLocaleString(), parent: replyToId });
   localStorage.setItem("camaflix_comments_v17", JSON.stringify(COMMENTS));
   document.getElementById("cText").value = "";
+  cancelReply();
   renderMovieComments();
 }
 
@@ -1694,11 +1817,20 @@ function renderMovieComments() {
   if (!currentMovie) return;
   const list = COMMENTS.filter(c => c.movie === currentMovie.title);
   document.getElementById("movieCommentCount").innerText = list.length;
-  document.getElementById("movieCommentsList").innerHTML = list.length ? list.map(c => `
+  const top = list.filter(c => !c.parent);
+  const repliesOf = id => list.filter(c => c.parent === id);
+  const renderOne = c => `
     <div class="comment-item">
-      <div class="comment-head"><b>${escapeHtml(c.name)}</b><span>${c.date}</span></div>
-      <div class="comment-text">${escapeHtml(c.text)}</div>
-    </div>`).join("") : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`;
+      ${avatarHtml(c.name)}
+      <div class="comment-body">
+        <div class="comment-head"><b>${escapeHtml(c.name)}</b><span>${timeAgo(c.ts) || escapeHtml(c.date || "")}</span></div>
+        <div class="comment-text">${escapeHtml(c.text)}</div>
+        <button class="comment-reply-btn" onclick="startReply(${c.id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}')">Reply</button>
+        ${repliesOf(c.id).length ? `<div class="comment-replies">${repliesOf(c.id).map(renderOne).join("")}</div>` : ""}
+      </div>
+    </div>`;
+  document.getElementById("movieCommentsList").innerHTML = top.length ? top.map(renderOne).join("") : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`;
+  updateMeAvatar();
 }
 
 // ADMIN PORTAL & CLOUD SYNC
@@ -2247,6 +2379,12 @@ function renderAllCatalogs() {
   const dubCountEl = document.getElementById("dubbersCountBadge");
   if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
 
+  const homeNew = MOVIES.slice(0, 12);
+  const homeSeries = MOVIES.filter(m => m.type === "series").slice(0, 12);
+  const homeTop = [...MOVIES].sort((a, b) => (b.rating || 8.9) - (a.rating || 8.9)).slice(0, 12);
+  document.getElementById("homeRowNew").innerHTML = homeNew.length ? homeNew.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
+  document.getElementById("homeRowSeries").innerHTML = homeSeries.length ? homeSeries.map(rowCard).join("") : `<p class="row-empty">No series yet.</p>`;
+  document.getElementById("homeRowTop").innerHTML = homeTop.length ? homeTop.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
   document.getElementById("homeGrid").innerHTML = MOVIES.length ? MOVIES.map(card).join("") : `<div class="empty-state">No movies found in cloud database yet.</div>`;
   renderMovies();
   document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
