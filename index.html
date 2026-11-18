@@ -739,9 +739,10 @@
   </div>
   <div style="max-width:420px;margin:0 auto;padding:0 20px 10px">
     <div class="momo-code" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <input id="vipCodeInput" placeholder="Already paid? Enter your VIP code" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
+      <input id="vipCodeInput" placeholder="nEnter your VIP code (Daily / Weekly / Monthly / Owner)" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
       <button onclick="activateVipDevice()" style="background:#ffcc00;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer;min-height:42px">Activate 👑</button>
     </div>
+    <p style="color:#999;font-size:12px;text-align:center;margin-top:8px">VIP codes: 👑 <b>CAMA-DAILY</b> (1 day) • <b>CAMA-WEEKLY</b> (7 days) • <b>CAMA-MONTHLY</b> (30 days). VIP auto-expires when the pass ends.</p>
   </div>
   <p style="text-align:center;color:#999;font-size:13px;padding:14px 24px 24px">Instant activation within 2 minutes via <img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0792669008</b> (Camarade).</p>
 </div>
@@ -1958,17 +1959,35 @@ function playEpisode(index, el) {
   iframe.src = (activeServer === 2 && currentMovie.telegramUrl) ? playerSrc(currentMovie.telegramUrl) : playerSrc(ep.url);
 }
 
-function deviceVip() { return localStorage.getItem("camaflix_vip_ok") === "1"; }
+const VIP_CODES = { "CAMA-VIP": 365, "CAMA-DAILY": 1, "CAMA-WEEKLY": 7, "CAMA-MONTHLY": 30 };
+
+function vipExpiry() {
+  try {
+    const v = localStorage.getItem("camaflix_vip_ok");
+    if (v === "1") return null;
+    if (!v) return "none";
+    const exp = Date.parse(v);
+    if (isNaN(exp) || exp <= Date.now()) { localStorage.removeItem("camaflix_vip_ok"); return "expired"; }
+    return exp;
+  } catch (e) { return "none"; }
+}
+
+function deviceVip() {
+  const st = vipExpiry();
+  return st === null || typeof st === "number";
+}
 
 function activateVipDevice() {
   const code = (document.getElementById("vipCodeInput") || {value: ""}).value.trim().toUpperCase();
-  if (code === "CAMA-VIP") {
-    localStorage.setItem("camaflix_vip_ok", "1");
-    alert("👑 VIP activated on this device! VIP HD is now unlocked everywhere.");
-    if (currentMovie) switchServer("vip"); else show("home");
-  } else {
+  const days = VIP_CODES[code];
+  const exp = new Date(Date.now() + days * 86400000);
+  if (!days) {
     alert("Wrong VIP code. Pay via MTN MoMo (0792669008) and confirm on WhatsApp to receive your VIP code from Camarade.");
+    return;
   }
+  localStorage.setItem("camaflix_vip_ok", exp.toISOString());
+  alert(`👑 VIP activated on this device until ${exp.toLocaleDateString()} (${days} days). When the pass ends, VIP HD locks automatically.`);
+  if (currentMovie) switchServer("vip"); else show("home");
 }
 
 function switchServer(serverNum) {
