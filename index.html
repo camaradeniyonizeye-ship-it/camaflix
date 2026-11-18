@@ -1606,8 +1606,8 @@ function absoluteUrl(u) {
   return "https://" + str.replace(/^\/+/, "");
 }
 
-const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com)\/(?:e\/)?([a-zA-Z0-9]+)/i;
-const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer)\.(?:to|com)/i;
+const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com)\/(?:e\/)?([a-zA-Z0-9]+)/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer)\.(?:to|com)/i;
 
 function playerSrc(u) {
   const str = absoluteUrl(u);
