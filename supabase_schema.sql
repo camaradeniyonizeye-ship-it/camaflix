@@ -112,10 +112,12 @@ create table if not exists public.comments (
 
 alter table public.comments enable row level security;
 
+drop policy if exists "camaflix_comments_select" on public.comments;
 create policy "camaflix_comments_select"
   on public.comments for select to anon
   using (true);
 
+drop policy if exists "camaflix_comments_insert" on public.comments;
 create policy "camaflix_comments_insert"
   on public.comments for insert to anon
   with check (true);
@@ -135,14 +137,17 @@ create unique index if not exists likes_movie_device_key
 
 alter table public.likes enable row level security;
 
+drop policy if exists "camaflix_likes_select" on public.likes;
 create policy "camaflix_likes_select"
   on public.likes for select to anon
   using (true);
 
+drop policy if exists "camaflix_likes_insert" on public.likes;
 create policy "camaflix_likes_insert"
   on public.likes for insert to anon
   with check (true);
 
+drop policy if exists "camaflix_likes_delete" on public.likes;
 create policy "camaflix_likes_delete"
   on public.likes for delete to anon
   using (true);
@@ -163,14 +168,17 @@ create unique index if not exists ratings_movie_device_key
 
 alter table public.ratings enable row level security;
 
+drop policy if exists "camaflix_ratings_select" on public.ratings;
 create policy "camaflix_ratings_select"
   on public.ratings for select to anon
   using (true);
 
+drop policy if exists "camaflix_ratings_insert" on public.ratings;
 create policy "camaflix_ratings_insert"
   on public.ratings for insert to anon
   with check (true);
 
+drop policy if exists "camaflix_ratings_delete" on public.ratings;
 create policy "camaflix_ratings_delete"
   on public.ratings for delete to anon
   using (true);
@@ -189,14 +197,17 @@ create table if not exists public.vip_subscribers (
 
 alter table public.vip_subscribers enable row level security;
 
+drop policy if exists "camaflix_vip_select" on public.vip_subscribers;
 create policy "camaflix_vip_select"
   on public.vip_subscribers for select to anon
   using (true);
 
+drop policy if exists "camaflix_vip_insert" on public.vip_subscribers;
 create policy "camaflix_vip_insert"
   on public.vip_subscribers for insert to anon
   with check (true);
 
+drop policy if exists "camaflix_vip_delete" on public.vip_subscribers;
 create policy "camaflix_vip_delete"
   on public.vip_subscribers for delete to anon
   using (true);
@@ -215,14 +226,17 @@ create table if not exists public.vip_grants (
 
 alter table public.vip_grants enable row level security;
 
+drop policy if exists "camaflix_grants_select" on public.vip_grants;
 create policy "camaflix_grants_select"
   on public.vip_grants for select to anon
   using (true);
 
+drop policy if exists "camaflix_grants_insert" on public.vip_grants;
 create policy "camaflix_grants_insert"
   on public.vip_grants for insert to anon
   with check (true);
 
+drop policy if exists "camaflix_grants_delete" on public.vip_grants;
 create policy "camaflix_grants_delete"
   on public.vip_grants for delete to anon
   using (true);
@@ -255,19 +269,23 @@ create table if not exists public.ads (
 
 alter table public.ads enable row level security;
 
+drop policy if exists "camaflix_ads_select" on public.ads;
 create policy "camaflix_ads_select"
   on public.ads for select to anon
   using (true);
 
+drop policy if exists "camaflix_ads_insert" on public.ads;
 create policy "camaflix_ads_insert"
   on public.ads for insert to anon
   with check (true);
 
+drop policy if exists "camaflix_ads_update" on public.ads;
 create policy "camaflix_ads_update"
   on public.ads for update to anon
   using (true)
   with check (true);
 
+drop policy if exists "camaflix_ads_delete" on public.ads;
 create policy "camaflix_ads_delete"
   on public.ads for delete to anon
   using (true);
