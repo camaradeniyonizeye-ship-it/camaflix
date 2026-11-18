@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>CamaFlix - Watch & Download Movies Interpreted in Kinyarwanda</title>
+<title>Camaflix Films - Watch & Download Movies Interpreted in Kinyarwanda</title>
 <meta name="description" content="CamaFlix is Rwanda's #1 entertainment platform. Watch and download the best movies & series in Kinyarwanda, interpreted by Rocky, Giti, Sankara, Savimbi, Gaheza Simba and more. New movies every day. Watch anywhere, anytime. 🇷🇼🎬🔥">
 
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -12,6 +12,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Camaflix Films">
 <link rel="preconnect" href="https://drive.google.com">
 <link rel="preconnect" href="https://lh3.googleusercontent.com">
 <link rel="preconnect" href="https://tawnugozqkjukpchjehd.supabase.co">
@@ -97,16 +101,21 @@
   .row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 30px 22px;scrollbar-width:thin}
   .row-card{flex:0 0 152px;position:relative;cursor:pointer;transition:transform .2s;scroll-snap-align:start}
   .row-card:hover{transform:translateY(-3px)}
-  .row-card img{width:152px;height:228px;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
-  .row-card-overlay{position:absolute;left:0;right:0;bottom:0;padding:26px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.92));border-radius:0 0 12px 12px;display:flex;flex-direction:column;align-items:center;gap:5px}
-  .row-card-overlay h4{font-size:13px;color:#fff;text-align:center;line-height:1.25;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .row-card img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
+  .row-card h4{font-size:13px;color:#fff;margin:8px 0 0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .row-card .dubber-pill{margin-top:6px;transform:scale(.92);transform-origin:left center}
   .row-tag{position:absolute;top:8px;left:8px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;z-index:2}
   .row-tag.series{background:#ffcc00;color:#000}
   .row-empty{color:#777;font-size:13px;padding:0 30px;margin:0}
+  .catalog-cta{margin:6px 30px 26px;background:#141414;border:1px solid #26262a;border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;transition:.2s}
+  .catalog-cta:hover{border-color:#444}
+  .catalog-cta b{font-size:15px;color:#fff}
+  .catalog-cta span{font-size:12px;color:#999;display:block;margin-top:2px}
+  .catalog-cta button{background:#ff2d2d;color:#fff;border:none;padding:10px 18px;border-radius:20px;font-weight:800;cursor:pointer;font-size:13px;min-height:42px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:18px;padding:12px 30px 30px}
   .card{cursor:pointer;position:relative;transition:transform .2s}
   .card:hover{transform:translateY(-4px)}
-  .card img{width:100%;height:275px;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
+  .card img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
   .card h3{font-size:15px;margin:10px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card p{font-size:12px;color:#999;margin-bottom:3px}
   .card small{color:#ff4d4d;font-weight:600;font-size:12px;display:block}
@@ -316,7 +325,8 @@
 
     .grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:10px 16px 24px}
     .dub-grid{padding:12px 16px 24px}
-    .card img{height:230px}
+    .row-card{flex:0 0 140px}
+    .catalog-cta{margin:12px 16px}
     .row{padding:10px 16px 18px}
     .row-empty{padding:0 16px}
     .hero-meta{justify-content:center}
@@ -343,7 +353,7 @@
 <header>
   <div class="logo" onclick="handleLogoTap()">
     <img src="/icon-192.png" alt="CamaFlix Logo" onerror="this.onerror=null;this.src='/favicon.svg'">
-    <b>CAMA</b><span>FLIX</span>
+    <b>Camaflix</b><span>Films</span>
   </div>
   <nav>
     <a id="nav-home" class="active" onclick="show('home')">Home</a>
@@ -366,6 +376,7 @@
   <div class="top-right">
     <span class="search"><input id="globalSearch" placeholder="Search movies or Agasobanuye..." oninput="globalFilter()"></span>
     <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
+    <button class="vip" id="installBtn" onclick="promptInstall()" style="display:none">📲 Install App</button>
   </div>
 </header>
 
@@ -428,11 +439,13 @@
   </div>
   <div class="row" id="homeRowTop"></div>
 
-  <div class="section">
-    <h2>All Movies &amp; Series on CamaFlix (<span class="movieCountBadge">0</span>)</h2>
-    <a onclick="show('movies')" style="color:#aaa;font-size:13px;cursor:pointer">Filter &amp; Sort →</a>
+  <div class="catalog-cta" onclick="show('movies')">
+    <div>
+      <b>🎬 Browse All Movies &amp; Series (<span class="movieCountBadge">0</span>)</b>
+      <span>Full catalog with genre, country, year &amp; interpreter filters</span>
+    </div>
+    <button>Open →</button>
   </div>
-  <div class="grid" id="homeGrid"></div>
 
   <div id="homeAds"></div>
 </div>
@@ -1587,10 +1600,8 @@ function rowCard(m) {
     ${tag}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
     <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
-    <div class="row-card-overlay">
-      <h4>${escapeHtml(m.title)}</h4>
-      ${renderDubberBadge(m.dubber)}
-    </div>
+    <h4>${escapeHtml(m.title)}</h4>
+    ${renderDubberBadge(m.dubber)}
   </div>`;
 }
 
@@ -2917,7 +2928,6 @@ function renderAllCatalogs() {
   document.getElementById("homeRowNew").innerHTML = homeNew.length ? homeNew.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
   document.getElementById("homeRowSeries").innerHTML = homeSeries.length ? homeSeries.map(rowCard).join("") : `<p class="row-empty">No series yet.</p>`;
   document.getElementById("homeRowTop").innerHTML = homeTop.length ? homeTop.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
-  document.getElementById("homeGrid").innerHTML = MOVIES.length ? MOVIES.map(card).join("") : `<div class="empty-state">No movies found in cloud database yet.</div>`;
   syncYearDropdown();
   renderMovies();
   document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
@@ -2938,6 +2948,29 @@ toggleEpisodeInputs();
 generateEpisodeInputs();
 
 if (window.location.hash === "#owner-cama") show("ownerPortal");
+
+/* PWA: service worker + install prompt */
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+
+let deferredInstall = null;
+const installBtnEl = document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  if (installBtnEl) installBtnEl.style.display = "";
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstall = null;
+  if (installBtnEl) installBtnEl.style.display = "none";
+});
+function promptInstall() {
+  if (!deferredInstall) {
+    alert("To install the Camaflix Films app, open your browser menu (\u22ee on Chrome PC, or Share on iPhone) and choose \"Install app\" / \"Add to Home Screen\".");
+    return;
+  }
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(() => { deferredInstall = null; if (installBtnEl) installBtnEl.style.display = "none"; }).catch(() => {});
+}
 </script>
 </body>
 </html>
