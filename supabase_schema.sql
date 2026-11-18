@@ -277,3 +277,35 @@ create policy "camaflix_ads_delete"
 --      (multi-genre already covered by the "genres" column)
 -- ============================================================
 alter table public.movies add column if not exists countries jsonb default '[]'::jsonb;
+
+-- ============================================================
+-- 13. POSTER IMAGE UPLOADS (Supabase Storage - public bucket)
+--     Run once. Lets the Owner Portal upload poster images
+--     directly (pick or paste an image) instead of pasting links.
+-- ============================================================
+insert into storage.buckets (id, name, public)
+values ('posters', 'posters', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "camaflix posters read" on storage.objects;
+drop policy if exists "camaflix posters insert" on storage.objects;
+drop policy if exists "camaflix posters update" on storage.objects;
+
+create policy "camaflix posters read"
+on storage.objects for select
+using (bucket_id = 'posters');
+
+create policy "camaflix posters insert"
+on storage.objects for insert
+with check (bucket_id = 'posters');
+
+create policy "camaflix posters update"
+on storage.objects for update
+using (bucket_id = 'posters');
+
+-- ============================================================
+-- 14. COMING SOON FLAG (movies still being translated)
+--     Lets the Owner Portal publish a movie as "Coming Soon"
+--     before the translation/watch links are available.
+-- ============================================================
+alter table movies add column if not exists coming_soon boolean default false;

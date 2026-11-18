@@ -107,6 +107,16 @@
   .row-tag{position:absolute;top:8px;left:8px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;z-index:2}
   .row-tag.series{background:#ffcc00;color:#000}
   .row-empty{color:#777;font-size:13px;padding:0 30px;margin:0}
+  .row-head{display:flex;justify-content:space-between;align-items:center;padding:12px 30px 0;margin:0}
+  .view-all{background:transparent;color:#ff2d2d;border:1px solid rgba(255,45,45,.5);border-radius:18px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.2s;min-height:36px}
+  .view-all:hover{background:#ff2d2d;color:#fff;border-color:#ff2d2d}
+  .load-more{grid-column:1 / -1;justify-self:center;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:22px;padding:12px 26px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;min-height:44px}
+  .load-more:hover{border-color:#ff2d2d;color:#ff2d2d}
+  .coming-soon-box{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,5,5,.92);z-index:15;text-align:center;padding:20px}
+  .coming-soon-box .soon-icon{font-size:46px}
+  .coming-soon-box h3{color:#ff2d2d;font-size:clamp(20px,4vw,30px);font-weight:900;margin:10px 0 6px;letter-spacing:3px}
+  .coming-soon-box p{color:#ccc;font-size:14px;max-width:420px;margin:0}
+  .row-tag.soon,.part-tag.soon,.series-tag.soon{background:#000;border:1px solid #ffcc00;color:#ffcc00}
   .catalog-cta{margin:6px 30px 26px;background:#141414;border:1px solid #26262a;border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;transition:.2s}
   .catalog-cta:hover{border-color:#444}
   .catalog-cta b{font-size:15px;color:#fff}
@@ -141,7 +151,7 @@
   .player-frame-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto}
 
   /* Camaflix Films Watermark — dead-center, semi-transparent, non-blocking */
-  .camaflix-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:transparent;border:none;box-shadow:none;color:#ff2d2d;opacity:0.35;font-size:clamp(18px,3.5vw,34px);font-weight:900;z-index:10;pointer-events:none;user-select:none;letter-spacing:2px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+  .camaflix-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:transparent;border:none;box-shadow:none;color:#ffffff;opacity:0.3;font-size:clamp(18px,3.5vw,34px);font-weight:900;z-index:10;pointer-events:none;user-select:none;letter-spacing:2px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.65)}
 
   .controls-bar-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
   .server-bar{display:flex;align-items:center;background:#141416;border:1px solid #26262a;border-radius:24px;padding:6px;gap:6px;max-width:450px}
@@ -326,6 +336,8 @@
     .grid{grid-template-columns:repeat(2,1fr);gap:12px;padding:10px 16px 24px}
     .dub-grid{padding:12px 16px 24px}
     .row-card{flex:0 0 140px}
+    .row-head{padding:10px 16px 0}
+    .view-all{padding:6px 12px;font-size:11px;min-height:34px}
     .catalog-cta{margin:12px 16px}
     .row{padding:10px 16px 18px}
     .row-empty{padding:0 16px}
@@ -365,7 +377,7 @@
       <div class="dropdown">
         <div class="dropdown-inner">
           <a onclick="show('home')">Home</a>
-          <a onclick="show('movies')">All Catalog</a>
+          <a onclick="show('movies')">All Movies</a>
           <a onclick="show('dubbers')">Interpreters</a>
           <a onclick="show('about')">About Us</a>
           <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
@@ -424,25 +436,28 @@
     </div>
   </div>
 
-  <div class="section">
-    <h2>🔥 New on CamaFlix</h2>
+  <div class="section row-head">
+    <h2>🔥 New on Camaflix</h2>
+    <button class="view-all" onclick="viewAllMovies('recent')">View all →</button>
   </div>
   <div class="row" id="homeRowNew"></div>
 
-  <div class="section">
+  <div class="section row-head">
     <h2>📺 Series &amp; Episodes</h2>
+    <button class="view-all" onclick="viewAllMovies('series')">View all →</button>
   </div>
   <div class="row" id="homeRowSeries"></div>
 
-  <div class="section">
+  <div class="section row-head">
     <h2>⭐ Top Rated</h2>
+    <button class="view-all" onclick="viewAllMovies('rated')">View all →</button>
   </div>
   <div class="row" id="homeRowTop"></div>
 
   <div class="catalog-cta" onclick="show('movies')">
     <div>
       <b>🎬 Browse All Movies &amp; Series (<span class="movieCountBadge">0</span>)</b>
-      <span>Full catalog with genre, country, year &amp; interpreter filters</span>
+      <span>Full movie list with genre, country, year &amp; interpreter filters</span>
     </div>
     <button>Open →</button>
   </div>
@@ -537,7 +552,7 @@
       <p id="dpBio" style="color:#999;line-height:1.6;max-width:600px;font-size:14px;margin-top:8px"></p>
       <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
         <button class="watch" id="dpLatestBtn">▶ Watch Now</button>
-        <button class="ghost" onclick="show('movies')">☰ All Catalog</button>
+        <button class="ghost" onclick="show('movies')">☰ All Movies</button>
         <button class="ghost" id="dpFollow" onclick="toggleFollow(this)">+ Follow</button>
       </div>
     </div>
@@ -583,7 +598,7 @@
       </div>
       <div class="about-stat-box">
         <b>51 interpreters</b>
-        <p>Each interpreter has their own catalog page.</p>
+        <p>Each interpreter has their own movies page.</p>
       </div>
     </div>
 
@@ -605,13 +620,18 @@
 
 <!-- WATCH / DETAIL -->
 <div id="watch" class="page">
-  <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('movies')">Catalog</a> › <b style="color:#fff" id="wTitle2">Title</b></div>
+  <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('movies')">Movies</a> › <b style="color:#fff" id="wTitle2">Title</b></div>
   
   <div class="watch-container">
     <div class="player-box">
       <div class="player-frame-wrap">
         <iframe id="drivePlayer" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
         <div class="camaflix-watermark">Camaflix films</div>
+        <div class="coming-soon-box" id="comingSoonBox" style="display:none">
+          <div class="soon-icon">⏳</div>
+          <h3>COMING SOON</h3>
+          <p>This movie is being interpreted in Kinyarwanda. It will be available here very soon — check back!</p>
+        </div>
       </div>
     </div>
 
@@ -742,7 +762,7 @@
 
     <div class="admin-tabs">
       <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Publish to Cloud</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Cloud Catalog (<span id="tabMovieCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Cloud Movies (<span id="tabMovieCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabDubbers',this)">🎙️ Interpreters (<span id="tabDubberCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Subscribers Tracker (<span id="vipCountBadge">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
@@ -855,9 +875,21 @@
           <div id="dynamicEpisodeInputs" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto"></div>
         </div>
 
+        <div style="background:#2a2410;border:1px solid #ffcc00;padding:14px;border-radius:10px">
+          <label style="color:#ffcc00;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px">
+            <input type="checkbox" id="qComingSoon" style="width:18px;height:18px">
+            ⏳ Coming Soon — translation not out yet (hides links, shows a Coming Soon page)
+          </label>
+        </div>
+
         <div>
-          <label>7. Poster Image Link</label>
-          <input id="qPoster" placeholder="https://..." required>
+          <label>7. Poster Image</label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input type="file" id="qPosterFile" accept="image/*" onchange="uploadPosterFile(this.files[0])">
+            <span id="qPosterUploadStatus" style="color:#25D366;font-size:12px"></span>
+          </div>
+          <p style="color:#aaa;font-size:12px;margin:4px 0 8px">Pick an image file 📁 (or paste an image with Ctrl+V into the link box) — it compresses and uploads to your cloud automatically. You can still paste an image link instead.</p>
+          <input id="qPoster" placeholder="https://..." required onpaste="handlePosterPaste(event)">
         </div>
         <div>
           <label>8. Description</label>
@@ -1588,8 +1620,70 @@ function logActivity(text) {
   if(ADMIN_LOGS.length > 50) ADMIN_LOGS.pop();
 }
 
+async function uploadPosterFile(file) {
+  if (!file) return;
+  if (!file.type || file.type.indexOf("image/") !== 0) { alert("Please choose an image file (jpg, png, webp...)."); return; }
+  const status = document.getElementById("qPosterUploadStatus");
+  try {
+    if (status) status.innerText = "⏳ Processing image...";
+    const blob = await compressPoster(file);
+    if (!_supabase) { alert("Cloud is not connected. Please paste a poster image link instead."); if (status) status.innerText = ""; return; }
+    if (status) status.innerText = "↑ Uploading...";
+    const ext = ((file.name || "").split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = "poster-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    const { error } = await _supabase.storage.from("posters").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+    if (error) { alert("Poster Upload Error: " + error.message); if (status) status.innerText = ""; return; }
+    const { data } = _supabase.storage.from("posters").getPublicUrl(path);
+    if (!data || !data.publicUrl) { alert("Poster uploaded but the public URL could not be generated. Paste a link instead."); if (status) status.innerText = ""; return; }
+    document.getElementById("qPoster").value = data.publicUrl;
+    if (status) status.innerText = "✅ Poster uploaded!";
+  } catch (e) {
+    alert("Poster Upload Error: " + ((e && e.message) || "Could not process the image."));
+    if (status) status.innerText = "";
+  }
+}
+
+function compressPoster(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const maxW = 480;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error("Could not process image.")), "image/jpeg", 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read that image.")); };
+    img.src = url;
+  });
+}
+
+function handlePosterPaste(e) {
+  const items = ((e.clipboardData || window.clipboardData) && (e.clipboardData || window.clipboardData).items) || [];
+  for (const it of items) {
+    if (it.type && it.type.indexOf("image/") === 0) {
+      e.preventDefault();
+      uploadPosterFile(it.getAsFile());
+      return;
+    }
+  }
+}
+
 function rowCard(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
+  if (m.comingSoon || m.coming_soon) {
+    return `<div class="row-card" onclick="openMovie('${safeTitle}')">
+    <span class="row-tag soon">⏳ COMING SOON</span>
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>
+    <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+    <h4>${escapeHtml(m.title)}</h4>
+    ${renderDubberBadge(m.dubber)}
+  </div>`;
+  }
   let tag = "";
   if (m.type === "series") {
     tag = `<span class="row-tag series">SERIES</span>`;
@@ -1608,6 +1702,16 @@ function rowCard(m) {
 function card(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
   const parts = getMovieParts(m);
+  if (m.comingSoon || m.coming_soon) {
+    return `<div class="card" onclick="openMovie('${safeTitle}')">
+    <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">⏳ COMING SOON</span>
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>
+    <img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+    <h3>${m.title}</h3>
+    <p>${m.year} • ${m.country || 'Rwanda'} • ${m.genre}</p>
+    ${renderDubberBadge(m.dubber)}
+  </div>`;
+  }
   let tag = "";
   if (m.type === "series") {
     tag = `<span class="series-tag">SERIES</span>`;
@@ -1642,9 +1746,33 @@ function renderMovies() {
   if (currentMovieSort === "popular") list.sort((a, b) => (b.views || 0) - (a.views || 0));
   if (currentMovieSort === "rated") list.sort((a, b) => displayRating(b).avg - displayRating(a).avg);
   
-  document.getElementById("moviesGrid").innerHTML = list.length
-    ? list.map(card).join("")
+  moviesFiltered = list;
+  moviesShown = MOVIES_PAGE_SIZE;
+  paintMovies();
+}
+
+const MOVIES_PAGE_SIZE = 24;
+let moviesFiltered = [];
+let moviesShown = MOVIES_PAGE_SIZE;
+
+function paintMovies() {
+  const shown = moviesFiltered.slice(0, moviesShown);
+  document.getElementById("moviesGrid").innerHTML = moviesFiltered.length
+    ? shown.map(card).join("") + (moviesFiltered.length > moviesShown ? `<button class="load-more" onclick="loadMoreMovies()">Load more ↓</button>` : "")
     : `<div class="empty-state">No movies found matching those filters.</div>`;
+}
+
+function loadMoreMovies() {
+  moviesShown += MOVIES_PAGE_SIZE;
+  paintMovies();
+}
+
+function viewAllMovies(sort) {
+  show("movies");
+  const buttons = document.querySelectorAll("#movies .filters button");
+  let target = null;
+  buttons.forEach(b => { const oc = (b.getAttribute && b.getAttribute("onclick")) || ""; if (oc.indexOf("sortMovies('" + sort + "'") !== -1) target = b; });
+  sortMovies(sort, target);
 }
 
 function sortMovies(type, btn) {
@@ -1736,6 +1864,10 @@ function openMovie(title, autoPlay = false) {
   document.getElementById("wYear").innerText = m.year;
   document.getElementById("wCountryBadge").innerText = m.country || "Rwanda";
   document.getElementById("wDesc").innerText = m.desc;
+
+  const soon = !!(m.comingSoon || m.coming_soon);
+  document.getElementById("comingSoonBox").style.display = soon ? "flex" : "none";
+  document.getElementById("wDownloadBtn").style.display = soon ? "none" : "";
 
   m.views = (m.views || 0) + 1;
   if (_supabase) {
@@ -2293,6 +2425,7 @@ function editMovie(id) {
   document.getElementById("editMovieId").value = m.id;
   document.getElementById("qTitle").value = m.dubber && m.dubber !== "CamaFlix" ? `${m.title} - ${m.dubber}` : m.title;
   document.getElementById("qType").value = m.type || "movie";
+  document.getElementById("qComingSoon").checked = !!(m.comingSoon || m.coming_soon);
   toggleEpisodeInputs();
   
   document.getElementById("qYear").value = m.year || 2026;
@@ -2350,6 +2483,9 @@ function editMovie(id) {
 
 function resetPublishForm() {
   document.getElementById("editMovieId").value = "";
+  document.getElementById("qComingSoon").checked = false;
+  const upStatus = document.getElementById("qPosterUploadStatus");
+  if (upStatus) upStatus.innerText = "";
   document.querySelector(".quick-form").reset();
   syncGenreDropdowns();
   syncCountryDropdowns();
@@ -2380,6 +2516,7 @@ async function adminQuickPublish(e) {
   const img = document.getElementById("qPoster").value.trim();
   const desc = document.getElementById("qDesc").value.trim().replace(/\r?\n/g, " ");
   const shareWa = document.getElementById("shareToWhatsApp").checked;
+  const comingSoonFlag = document.getElementById("qComingSoon").checked;
 
   let genre = document.getElementById("qGenre").value;
   if (genre === "__NEW__") {
@@ -2473,7 +2610,8 @@ async function adminQuickPublish(e) {
     telegramUrl,
     episodes,
     img,
-    desc
+    desc,
+    coming_soon: comingSoonFlag
   };
 
   const targetId = editId ? parseInt(editId) : Date.now();
@@ -2526,6 +2664,7 @@ async function adminQuickPublish(e) {
     const partNote = hasTwoParts ? " (Part A & Part B)" : "";
 
     const waCaption =
+      (comingSoonFlag ? "⏳ COMING SOON — not yet translated\n\n" : "") +
       `🎬 *${meta.title}${partNote} (${year}) Agasobanuye — CamaFlix*\n\n` +
       `🎤 ${meta.dubber}\n\n` +
       `${desc}\n\n` +
