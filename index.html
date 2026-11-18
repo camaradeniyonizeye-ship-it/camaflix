@@ -156,6 +156,9 @@
   .controls-bar-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
   .server-bar{display:flex;align-items:center;background:#141416;border:1px solid #26262a;border-radius:24px;padding:6px;gap:6px;max-width:450px}
   .server-badge{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#000;font-weight:800;font-size:12px;padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .server-badge.clickable{cursor:pointer;transition:.2s}
+  .server-badge.clickable:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(255,204,0,.35)}
+  .server-badge.vip-active{outline:2px solid #fff}
   .server-tab{flex:1;background:transparent;color:#bbb;border:none;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;text-align:center;white-space:nowrap}
   .server-tab.active{background:#fff;color:#000}
 
@@ -645,7 +648,7 @@
 
       <!-- SERVER 1 & 2 SWITCHER -->
       <div class="server-bar">
-        <span class="server-badge">👑 VIP HD</span>
+        <span class="server-badge clickable" id="serverBadgeVip" title="VIP HD server — VIP subscribers only" onclick="switchServer('vip')">👑 VIP HD</span>
         <button class="server-tab active" id="serverBtn1" onclick="switchServer(1)">Server 1 • HD</button>
         <button class="server-tab" id="serverBtn2" onclick="switchServer(2)">Server 2 • HD</button>
       </div>
@@ -734,7 +737,13 @@
       <button onclick="openVipModal('Monthly Pass — 2,000 RWF')">Buy Monthly 👑 →</button>
     </div>
   </div>
-  <p style="text-align:center;color:#999;font-size:13px;padding:24px">Instant activation within 2 minutes via <img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0792669008</b> (Camarade).</p>
+  <div style="max-width:420px;margin:0 auto;padding:0 20px 10px">
+    <div class="momo-code" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input id="vipCodeInput" placeholder="Already paid? Enter your VIP code" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
+      <button onclick="activateVipDevice()" style="background:#ffcc00;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer;min-height:42px">Activate 👑</button>
+    </div>
+  </div>
+  <p style="text-align:center;color:#999;font-size:13px;padding:14px 24px 24px">Instant activation within 2 minutes via <img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0792669008</b> (Camarade).</p>
 </div>
 
 <!-- INVISIBLE OWNER ADMIN PORTAL -->
@@ -892,7 +901,11 @@
           <input id="qPoster" placeholder="https://..." required onpaste="handlePosterPaste(event)">
         </div>
         <div>
-          <label>8. Description</label>
+          <label>8. VIP HD Link (optional — plays only for VIP-activated devices)</label>
+          <input id="qVipLink" placeholder="https://... (VIP-only server link)">
+        </div>
+        <div>
+          <label>9. Description</label>
           <textarea id="qDesc" rows="3" placeholder="Enter movie or series storyline..." required></textarea>
         </div>
         
@@ -1561,8 +1574,20 @@ function renderDubberBadge(dubberName, large = false) {
   return `<span class="dubber-pill${large ? " large" : ""}" onclick="event.stopPropagation();openDubber('${safeName}')"><img class="dubber-pill-avatar" src="${img}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span></span>`;
 }
 
+function absoluteUrl(u) {
+  const str = (u || "").trim();
+  if (!str || /^(https?|ftp):/i.test(str) || str.startsWith("//")) return str;
+  return "https://" + str.replace(/^\/+/, "");
+}
+
+function playerSrc(u) {
+  const str = absoluteUrl(u);
+  const hg = str.match(/hgcloud\.to\/(?:e\/)?([a-zA-Z0-9]+)/);
+  return hg ? `https://hgcloud.to/e/${hg[1]}` : str;
+}
+
 function parseUniversalLink(rawInput) {
-  const input = (rawInput || "").trim();
+  const input = absoluteUrl((rawInput || "").trim());
   if (!input) return { watchUrl: "", downloadUrl: "" };
   
   // Google Drive
@@ -1595,6 +1620,12 @@ function parseUniversalLink(rawInput) {
   if (input.includes("t.me/") || input.includes("telegram.org")) {
     const clean = input.split("?")[0];
     return { watchUrl: `${clean}?embed=1&userpic=false&dark=1`, downloadUrl: input };
+  }
+
+  // hgcloud.to (Hacksaw-style host; page URL -> /e/ embed for the player)
+  const hg = input.match(/hgcloud\.to\/(?:e\/)?([a-zA-Z0-9]+)/);
+  if (hg) {
+    return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: input };
   }
 
   // Any other direct video URL (mp4, m3u8, embed iframe)
@@ -1834,7 +1865,7 @@ function initHeroSlideshow() {
         ? "— 👑 FEATURED VIP PREMIERE • PART A & B"
         : "— 👑 FEATURED VIP PREMIERE";
     document.getElementById("heroWatchBtn").onclick = () => openMovie(m.title, true);
-    document.getElementById("heroDownloadBtn").href = buildDownloadUrl((parts ? parts.partA.downloadUrl : m.downloadUrl) || "#", `${m.title}-Camaflix.mp4`);
+    document.getElementById("heroDownloadBtn").href = buildDownloadUrl(absoluteUrl((parts ? parts.partA.downloadUrl : m.downloadUrl) || "#"), `${m.title}-Camaflix.mp4`);
     heroIndex = (heroIndex + 1) % heroMovies.length;
   }
   updateHero();
@@ -1924,11 +1955,40 @@ function playEpisode(index, el) {
   document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
   if (el) el.classList.add("active");
   const iframe = document.getElementById("drivePlayer");
-  iframe.src = (activeServer === 2 && currentMovie.telegramUrl) ? currentMovie.telegramUrl : ep.url;
+  iframe.src = (activeServer === 2 && currentMovie.telegramUrl) ? playerSrc(currentMovie.telegramUrl) : playerSrc(ep.url);
+}
+
+function deviceVip() { return localStorage.getItem("camaflix_vip_ok") === "1"; }
+
+function activateVipDevice() {
+  const code = (document.getElementById("vipCodeInput") || {value: ""}).value.trim().toUpperCase();
+  if (code === "CAMA-VIP") {
+    localStorage.setItem("camaflix_vip_ok", "1");
+    alert("👑 VIP activated on this device! VIP HD is now unlocked everywhere.");
+    if (currentMovie) switchServer("vip"); else show("home");
+  } else {
+    alert("Wrong VIP code. Pay via MTN MoMo (0792669008) and confirm on WhatsApp to receive your VIP code from Camarade.");
+  }
 }
 
 function switchServer(serverNum) {
+  if (serverNum === "vip") {
+    if (!deviceVip()) { show("vip"); return; }
+    if (!currentMovie || !(currentMovie.vipUrl || currentMovie.vip_url)) {
+      alert("👑 VIP HD is not available for this title yet. Server 1 keeps playing — enjoy!");
+      return;
+    }
+    activeServer = "vip";
+    const badge = document.getElementById("serverBadgeVip");
+    if (badge) badge.classList.add("vip-active");
+    document.getElementById("serverBtn1").classList.remove("active");
+    document.getElementById("serverBtn2").classList.remove("active");
+    document.getElementById("drivePlayer").src = playerSrc(currentMovie.vipUrl || currentMovie.vip_url);
+    return;
+  }
   activeServer = serverNum;
+  const badge0 = document.getElementById("serverBadgeVip");
+  if (badge0) badge0.classList.remove("vip-active");
   document.getElementById("serverBtn1").classList.toggle("active", serverNum === 1);
   document.getElementById("serverBtn2").classList.toggle("active", serverNum === 2);
   const iframe = document.getElementById("drivePlayer");
@@ -1946,7 +2006,7 @@ function switchServer(serverNum) {
 
   if (parts) {
     const selectedPart = activePart === "B" ? parts.partB : parts.partA;
-    dlBtn.href = buildDownloadUrl(currentMovie.downloadOverride || selectedPart.downloadUrl || selectedPart.watchUrl || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
+    dlBtn.href = buildDownloadUrl(absoluteUrl(currentMovie.downloadOverride || selectedPart.downloadUrl || selectedPart.watchUrl || "#"), `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
     dlBtn.innerText = `⬇ Download Part ${activePart} (Camaflix films)`;
     if (serverNum === 2) {
       if (!selectedPart.server2Url) {
@@ -1954,14 +2014,14 @@ function switchServer(serverNum) {
         switchServer(1);
         return;
       }
-      iframe.src = selectedPart.server2Url;
+      iframe.src = playerSrc(selectedPart.server2Url);
     } else {
-      iframe.src = selectedPart.watchUrl;
+      iframe.src = playerSrc(selectedPart.watchUrl);
     }
     return;
   }
 
-  dlBtn.href = buildDownloadUrl(currentMovie.downloadOverride || currentMovie.downloadUrl || "#", `${currentMovie.title}-Camaflix.mp4`);
+  dlBtn.href = buildDownloadUrl(absoluteUrl(currentMovie.downloadOverride || currentMovie.downloadUrl || "#"), `${currentMovie.title}-Camaflix.mp4`);
   dlBtn.innerText = "⬇ Download (Camaflix films)";
 
   if (serverNum === 2) {
@@ -1970,12 +2030,12 @@ function switchServer(serverNum) {
       switchServer(1);
       return;
     }
-    iframe.src = currentMovie.telegramUrl;
+    iframe.src = playerSrc(currentMovie.telegramUrl);
   } else {
     if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
       playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
     } else {
-      iframe.src = currentMovie.watchUrl;
+      iframe.src = playerSrc(currentMovie.watchUrl);
     }
   }
 }
@@ -2426,6 +2486,7 @@ function editMovie(id) {
   document.getElementById("qTitle").value = m.dubber && m.dubber !== "CamaFlix" ? `${m.title} - ${m.dubber}` : m.title;
   document.getElementById("qType").value = m.type || "movie";
   document.getElementById("qComingSoon").checked = !!(m.comingSoon || m.coming_soon);
+  document.getElementById("qVipLink").value = m.vipUrl || m.vip_url || "";
   toggleEpisodeInputs();
   
   document.getElementById("qYear").value = m.year || 2026;
@@ -2517,6 +2578,7 @@ async function adminQuickPublish(e) {
   const desc = document.getElementById("qDesc").value.trim().replace(/\r?\n/g, " ");
   const shareWa = document.getElementById("shareToWhatsApp").checked;
   const comingSoonFlag = document.getElementById("qComingSoon").checked;
+  const vipUrl = document.getElementById("qVipLink").value.trim();
 
   let genre = document.getElementById("qGenre").value;
   if (genre === "__NEW__") {
@@ -2611,7 +2673,8 @@ async function adminQuickPublish(e) {
     episodes,
     img,
     desc,
-    coming_soon: comingSoonFlag
+    coming_soon: comingSoonFlag,
+    vip_url: vipUrl
   };
 
   const targetId = editId ? parseInt(editId) : Date.now();
@@ -3112,4 +3175,4 @@ function promptInstall() {
 }
 </script>
 </body>
-</html>
+</html>

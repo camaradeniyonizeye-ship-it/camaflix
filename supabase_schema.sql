@@ -309,3 +309,8 @@ using (bucket_id = 'posters');
 --     before the translation/watch links are available.
 -- ============================================================
 alter table movies add column if not exists coming_soon boolean default false;
+
+-- ============================================================
+-- 15. VIP HD SERVER LINK (per movie; plays on VIP devices only)
+-- ============================================================
+alter table movies add column if not exists vip_url text default '';
