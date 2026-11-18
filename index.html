@@ -1293,11 +1293,11 @@ function syncDubbersList() {
   });
   MOVIES.forEach(m => {
     if (m.dubber && m.dubber !== "CamaFlix") {
-      const key = m.dubber.trim().toLowerCase();
+      const key = cleanCatalogName(m.dubber).toLowerCase().replace(/\s+/g, "");
       if (!seen.has(key)) {
         seen.add(key);
         const autoDubber = {
-          name: m.dubber.trim(),
+          name: cleanCatalogName(m.dubber),
           rank: combined.length + 1,
           bio: `Kinyarwanda movie interpreter on CamaFlix.`,
           img: "/icon-192.png",
@@ -1334,12 +1334,43 @@ const BASE_COUNTRIES = [
 ];
 let CUSTOM_COUNTRIES = JSON.parse(localStorage.getItem("camaflix_custom_countries_v1")) || [];
 
+function cleanCatalogName(v) {
+  return String(v || "").replace(/\s+/g, " ").trim();
+}
+
+function sameName(a, b) {
+  return String(a || "").replace(/\s+/g, "").toLowerCase() === String(b || "").replace(/\s+/g, "").toLowerCase();
+}
+
+function movieGenreList(m) {
+  const raw = [...(Array.isArray(m.genres) ? m.genres : []), m.genre];
+  const out = [];
+  raw.forEach(v => String(v || "").split(",").forEach(p => {
+    const g = p.trim();
+    if (g && g.toLowerCase() !== "kinyarwanda" && !out.some(x => x.toLowerCase() === g.toLowerCase())) out.push(g);
+  }));
+  return out;
+}
+
+function movieCountryList(m) {
+  const raw = [...(Array.isArray(m.countries) ? m.countries : []), m.country];
+  const out = [];
+  raw.forEach(v => {
+    const c = cleanCatalogName(v);
+    if (c && !out.some(x => x.toLowerCase() === c.toLowerCase())) out.push(c);
+  });
+  return out;
+}
+
 function allGenres() {
   const list = [...BASE_GENRES];
   CUSTOM_GENRES.forEach(g => {
     const clean = (g || "").trim();
     if (clean && !list.some(x => x.toLowerCase() === clean.toLowerCase())) list.push(clean);
   });
+  MOVIES.forEach(m => movieGenreList(m).forEach(g => {
+    if (!list.some(x => x.toLowerCase() === g.toLowerCase())) list.push(g);
+  }));
   return list;
 }
 
@@ -1349,6 +1380,9 @@ function allCountries() {
     const clean = (c || "").trim();
     if (clean && !list.some(x => x.v.toLowerCase() === clean.toLowerCase())) list.push({v: clean, l: clean});
   });
+  MOVIES.forEach(m => movieCountryList(m).forEach(c => {
+    if (!list.some(x => x.v.toLowerCase() === c.toLowerCase())) list.push({v: c, l: c});
+  }));
   return list;
 }
 
@@ -1530,13 +1564,16 @@ async function loadMoviesFromCloud() {
   if (!_supabase) {
     MOVIES = [...localExtras, ...DEFAULT_MOVIES];
     syncDubbersList();
+    syncGenreDropdowns();
+    syncCountryDropdowns();
+    syncYearDropdown();
     renderAllCatalogs();
     initHeroSlideshow();
     refreshAdminUI();
     return;
   }
   if (cachedCloud.length) {
-    MOVIES = [...localExtras, ...cachedCloud];
+    MOVIES = [...localExtras, ...cachedCloud].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
     syncDubbersList();
     renderAllCatalogs();
     initHeroSlideshow();
@@ -1547,13 +1584,16 @@ async function loadMoviesFromCloud() {
     if (error || !data || data.length === 0) {
       if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
     } else {
-      MOVIES = [...localExtras, ...data];
+      MOVIES = [...localExtras, ...data].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
       localStorage.setItem("camaflix_movies_cache_v1", JSON.stringify(data));
     }
   } catch (err) {
     if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
   }
   syncDubbersList();
+  syncGenreDropdowns();
+  syncCountryDropdowns();
+  syncYearDropdown();
   renderAllCatalogs();
   initHeroSlideshow();
   refreshAdminUI();
@@ -1975,10 +2015,10 @@ function renderMovies() {
   const d = document.getElementById("mDubber").value;
   
   let list = MOVIES.filter(m => 
-    (!g || m.genre === g || (m.genres && m.genres.includes(g))) && 
+    (!g || movieGenreList(m).some(x => x.toLowerCase() === g.toLowerCase())) && 
     (!y || String(m.year) === y) && 
-    (!c || m.country === c || (m.countries && m.countries.includes(c))) && 
-    (!d || (m.dubber && m.dubber.toLowerCase() === d.toLowerCase()))
+    (!c || movieCountryList(m).some(x => x.toLowerCase() === c.toLowerCase())) && 
+    (!d || (m.dubber && sameName(m.dubber, d)))
   );
   
   if (currentMovieSort === "series") list = list.filter(m => m.type === "series");
@@ -1998,7 +2038,7 @@ function paintMovies() {
   const shown = moviesFiltered.slice(0, moviesShown);
   document.getElementById("moviesGrid").innerHTML = moviesFiltered.length
     ? shown.map(card).join("") + (moviesFiltered.length > moviesShown ? `<button class="load-more" onclick="loadMoreMovies()">Load more ↓</button>` : "")
-    : `<div class="empty-state">No movies found matching those filters.</div>`;
+    : `<div class="empty-state">No movies found for this filter combination.<br><small style="color:#999">The catalog has ${MOVIES.length} titles — some filters don't match together (e.g. Series + a country that has no series yet).</small><br><button class="load-more" style="margin-top:14px" onclick="clearAllFilters()">✕ Clear all filters</button></div>`;
 }
 
 function loadMoreMovies() {
@@ -2012,6 +2052,18 @@ function viewAllMovies(sort) {
   let target = null;
   buttons.forEach(b => { const oc = (b.getAttribute && b.getAttribute("onclick")) || ""; if (oc.indexOf("sortMovies('" + sort + "'") !== -1) target = b; });
   sortMovies(sort, target);
+}
+
+function clearAllFilters() {
+  ["mGenre","mYear","mCountry","mDubber"].forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel) sel.value = "";
+  });
+  document.querySelectorAll("#movies .filters button").forEach((b, i) => {
+    b.classList.toggle("active", i === 0);
+  });
+  currentMovieSort = "recent";
+  renderMovies();
 }
 
 function sortMovies(type, btn) {
