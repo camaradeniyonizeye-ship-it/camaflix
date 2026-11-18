@@ -1561,8 +1561,20 @@ function renderDubberBadge(dubberName, large = false) {
   return `<span class="dubber-pill${large ? " large" : ""}" onclick="event.stopPropagation();openDubber('${safeName}')"><img class="dubber-pill-avatar" src="${img}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span></span>`;
 }
 
+function absoluteUrl(u) {
+  const str = (u || "").trim();
+  if (!str || /^(https?|ftp):/i.test(str) || str.startsWith("//")) return str;
+  return "https://" + str.replace(/^\/+/, "");
+}
+
+function playerSrc(u) {
+  const str = absoluteUrl(u);
+  const hg = str.match(/hgcloud\.to\/(?:e\/)?([a-zA-Z0-9]+)/);
+  return hg ? `https://hgcloud.to/e/${hg[1]}` : str;
+}
+
 function parseUniversalLink(rawInput) {
-  const input = (rawInput || "").trim();
+  const input = absoluteUrl((rawInput || "").trim());
   if (!input) return { watchUrl: "", downloadUrl: "" };
   
   // Google Drive
@@ -1595,6 +1607,12 @@ function parseUniversalLink(rawInput) {
   if (input.includes("t.me/") || input.includes("telegram.org")) {
     const clean = input.split("?")[0];
     return { watchUrl: `${clean}?embed=1&userpic=false&dark=1`, downloadUrl: input };
+  }
+
+  // hgcloud.to (Hacksaw-style host; page URL -> /e/ embed for the player)
+  const hg = input.match(/hgcloud\.to\/(?:e\/)?([a-zA-Z0-9]+)/);
+  if (hg) {
+    return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: input };
   }
 
   // Any other direct video URL (mp4, m3u8, embed iframe)
@@ -1834,7 +1852,7 @@ function initHeroSlideshow() {
         ? "— 👑 FEATURED VIP PREMIERE • PART A & B"
         : "— 👑 FEATURED VIP PREMIERE";
     document.getElementById("heroWatchBtn").onclick = () => openMovie(m.title, true);
-    document.getElementById("heroDownloadBtn").href = buildDownloadUrl((parts ? parts.partA.downloadUrl : m.downloadUrl) || "#", `${m.title}-Camaflix.mp4`);
+    document.getElementById("heroDownloadBtn").href = buildDownloadUrl(absoluteUrl((parts ? parts.partA.downloadUrl : m.downloadUrl) || "#"), `${m.title}-Camaflix.mp4`);
     heroIndex = (heroIndex + 1) % heroMovies.length;
   }
   updateHero();
@@ -1924,7 +1942,7 @@ function playEpisode(index, el) {
   document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
   if (el) el.classList.add("active");
   const iframe = document.getElementById("drivePlayer");
-  iframe.src = (activeServer === 2 && currentMovie.telegramUrl) ? currentMovie.telegramUrl : ep.url;
+  iframe.src = (activeServer === 2 && currentMovie.telegramUrl) ? playerSrc(currentMovie.telegramUrl) : playerSrc(ep.url);
 }
 
 function switchServer(serverNum) {
@@ -1946,7 +1964,7 @@ function switchServer(serverNum) {
 
   if (parts) {
     const selectedPart = activePart === "B" ? parts.partB : parts.partA;
-    dlBtn.href = buildDownloadUrl(currentMovie.downloadOverride || selectedPart.downloadUrl || selectedPart.watchUrl || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
+    dlBtn.href = buildDownloadUrl(absoluteUrl(currentMovie.downloadOverride || selectedPart.downloadUrl || selectedPart.watchUrl || "#"), `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
     dlBtn.innerText = `⬇ Download Part ${activePart} (Camaflix films)`;
     if (serverNum === 2) {
       if (!selectedPart.server2Url) {
@@ -1954,14 +1972,14 @@ function switchServer(serverNum) {
         switchServer(1);
         return;
       }
-      iframe.src = selectedPart.server2Url;
+      iframe.src = playerSrc(selectedPart.server2Url);
     } else {
-      iframe.src = selectedPart.watchUrl;
+      iframe.src = playerSrc(selectedPart.watchUrl);
     }
     return;
   }
 
-  dlBtn.href = buildDownloadUrl(currentMovie.downloadOverride || currentMovie.downloadUrl || "#", `${currentMovie.title}-Camaflix.mp4`);
+  dlBtn.href = buildDownloadUrl(absoluteUrl(currentMovie.downloadOverride || currentMovie.downloadUrl || "#"), `${currentMovie.title}-Camaflix.mp4`);
   dlBtn.innerText = "⬇ Download (Camaflix films)";
 
   if (serverNum === 2) {
@@ -1970,12 +1988,12 @@ function switchServer(serverNum) {
       switchServer(1);
       return;
     }
-    iframe.src = currentMovie.telegramUrl;
+    iframe.src = playerSrc(currentMovie.telegramUrl);
   } else {
     if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
       playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
     } else {
-      iframe.src = currentMovie.watchUrl;
+      iframe.src = playerSrc(currentMovie.watchUrl);
     }
   }
 }
