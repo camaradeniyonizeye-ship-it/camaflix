@@ -112,6 +112,7 @@
   .view-all:hover{background:#ff2d2d;color:#fff;border-color:#ff2d2d}
   .load-more{grid-column:1 / -1;justify-self:center;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:22px;padding:12px 26px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;min-height:44px}
   .load-more:hover{border-color:#ff2d2d;color:#ff2d2d}
+  .player-help-bar{background:#142218;border:1px solid #25D366;color:#d3f9dd;font-size:13px;font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;line-height:1.5}
   .coming-soon-box{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,5,5,.92);z-index:15;text-align:center;padding:20px}
   .coming-soon-box .soon-icon{font-size:46px}
   .coming-soon-box h3{color:#ff2d2d;font-size:clamp(20px,4vw,30px);font-weight:900;margin:10px 0 6px;letter-spacing:3px}
@@ -616,7 +617,7 @@
     <p><b>CamaFlix - Watch. Download. Enjoy.</b></p>
 
     <h2>Contact Us</h2>
-    <p>Have questions, feedback, or a movie you want us to add? Contact us via <a href="https://wa.me/250792669008" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp +250 792 669 008</a> (Camarade), or <a onclick="show('vip')">VIP page</a>.</p>
+    <p>Have questions, feedback, or a movie you want us to add? Contact us via <a href="https://wa.me/250798373539" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp +250 798 373 539</a> (Camarade), or <a onclick="show('vip')">VIP page</a>.</p>
     <p>Follow our <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a> to get new movies as soon as they drop on the platform.</p>
   </div>
 </div>
@@ -626,7 +627,8 @@
   <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('movies')">Movies</a> › <b style="color:#fff" id="wTitle2">Title</b></div>
   
   <div class="watch-container">
-    <div class="player-box">
+    <div class="player-help-bar" id="playerHelpBar" style="display:none">📞 Hello Niba kureba filme byanze twandikire kuri whatsapp tugufashe <a href="https://wa.me/250798373539" target="_blank" style="color:#25D366;font-weight:800">+250 798373539</a></div>
+      <div class="player-box">
       <div class="player-frame-wrap">
         <iframe id="drivePlayer" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
         <div class="camaflix-watermark">Camaflix films</div>
@@ -682,7 +684,7 @@
     </div>
 
     <div class="episodes-box" id="episodesSidebar" style="display:none">
-      <h3><span>📺 Episodes</span><small id="epCountBadge" style="color:#aaa">0 Ep</small></h3>
+      <h3><span>📺 Episodes</span><small id="epCountBadge" style="color:#aaa">0 Ep</small><button id="epAddBtn" type="button" onclick="addEpisodeToSeries()" style="display:none;background:#ff2d2d;border:none;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:6px;cursor:pointer;min-height:24px">➕ Add Episode</button></h3>
       <div class="ep-grid" id="episodesList"></div>
     </div>
 
@@ -714,7 +716,7 @@
   <div style="padding:30px 20px;text-align:center">
     <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">— UNLIMITED ACCESS</small>
     <h1 style="font-size:34px;margin-top:6px">👑 Upgrade to CamaFlix VIP ⭐</h1>
-    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>Camarade (0792669008)</b>.</p>
+    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>Camarade (0798373539)</b>.</p>
   </div>
   <div class="vip-grid">
     <div class="vip-card">
@@ -744,7 +746,7 @@
     </div>
     <p style="color:#999;font-size:12px;text-align:center;margin-top:8px">VIP codes: 👑 <b>CAMA-DAILY</b> (1 day) • <b>CAMA-WEEKLY</b> (7 days) • <b>CAMA-MONTHLY</b> (30 days). VIP auto-expires when the pass ends.</p>
   </div>
-  <p style="text-align:center;color:#999;font-size:13px;padding:14px 24px 24px">Instant activation within 2 minutes via <img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0792669008</b> (Camarade).</p>
+  <p style="text-align:center;color:#999;font-size:13px;padding:14px 24px 24px">Instant activation within 2 minutes via <img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0798373539</b> (Camarade).</p>
 </div>
 
 <!-- INVISIBLE OWNER ADMIN PORTAL -->
@@ -1090,8 +1092,8 @@
 <div class="modal-bg" id="vipModal" onclick="if(event.target===this)closeVipModal()">
   <div class="modal">
     <h3 id="modalPlanTitle">👑 Weekly VIP Pass — 1,500 RWF</h3>
-    <p>Send payment via <b>MTN MoMo</b> to <b>Camarade (0792669008)</b> [USSD: *182*1*1*0792669008#], then confirm on WhatsApp for instant 👑 VIP activation:</p>
-    <div class="momo-code">MoMo: 0792669008</div>
+    <p>Send payment via <b>MTN MoMo</b> to <b>Camarade (0798373539)</b> [USSD: *182*1*1*0798373539#], then confirm on WhatsApp for instant 👑 VIP activation:</p>
+    <div class="momo-code">MoMo: 0798373539</div>
     <div style="display:flex;gap:10px;justify-content:center">
       <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> Confirm on WhatsApp</button>
       <button class="ghost" onclick="closeVipModal()">Close</button>
@@ -1581,10 +1583,20 @@ function absoluteUrl(u) {
   return "https://" + str.replace(/^\/+/, "");
 }
 
+const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com)\/(?:e\/)?([a-zA-Z0-9]+)/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud)\.(?:to|com)/i;
+
 function playerSrc(u) {
   const str = absoluteUrl(u);
-  const hg = str.match(/hgcloud\.to\/(?:e\/)?([a-zA-Z0-9]+)/);
+  const hg = str.match(STREAM_HOST_EMBED);
   return hg ? `https://hgcloud.to/e/${hg[1]}` : str;
+}
+
+function setPlayerSrc(u) {
+  const final = playerSrc(u);
+  document.getElementById("drivePlayer").src = final;
+  const bar = document.getElementById("playerHelpBar");
+  if (bar) bar.style.display = STREAM_HOST_HELP.test(final) ? "flex" : "none";
 }
 
 function parseUniversalLink(rawInput) {
@@ -1623,8 +1635,8 @@ function parseUniversalLink(rawInput) {
     return { watchUrl: `${clean}?embed=1&userpic=false&dark=1`, downloadUrl: input };
   }
 
-  // hgcloud.to (Hacksaw-style host; page URL -> /e/ embed for the player)
-  const hg = input.match(/hgcloud\.to\/(?:e\/)?([a-zA-Z0-9]+)/);
+  // hgcloud.to / hanerix.com / hqcloud.to (same host; page URL -> /e/ embed for the player)
+  const hg = input.match(STREAM_HOST_EMBED);
   if (hg) {
     return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: input };
   }
@@ -1925,7 +1937,8 @@ function openMovie(title, autoPlay = false) {
       <div class="ep-item ${idx === 0 ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
         <span>${ep.title}</span>
       </div>`).join("");
-    document.getElementById("wDownloadBtn").href = buildDownloadUrl(m.downloadUrl || "#", `${m.title}-Camaflix.mp4`);
+    const epAddBtn = document.getElementById("epAddBtn");
+    if (epAddBtn) epAddBtn.style.display = isAdminUnlocked ? "inline-block" : "none";
     playEpisode(0, document.querySelector(".ep-item"));
   } else {
     sidebar.style.display = "none";
@@ -1956,7 +1969,7 @@ function playEpisode(index, el) {
   document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
   if (el) el.classList.add("active");
   const iframe = document.getElementById("drivePlayer");
-  iframe.src = (activeServer === 2 && currentMovie.telegramUrl) ? playerSrc(currentMovie.telegramUrl) : playerSrc(ep.url);
+  setPlayerSrc((activeServer === 2 && currentMovie.telegramUrl) ? currentMovie.telegramUrl : ep.url);
 }
 
 const VIP_CODES = { "CAMA-VIP": 365, "CAMA-DAILY": 1, "CAMA-WEEKLY": 7, "CAMA-MONTHLY": 30 };
@@ -1982,7 +1995,7 @@ function activateVipDevice() {
   const days = VIP_CODES[code];
   const exp = new Date(Date.now() + days * 86400000);
   if (!days) {
-    alert("Wrong VIP code. Pay via MTN MoMo (0792669008) and confirm on WhatsApp to receive your VIP code from Camarade.");
+    alert("Wrong VIP code. Pay via MTN MoMo (0798373539) and confirm on WhatsApp to receive your VIP code from Camarade.");
     return;
   }
   localStorage.setItem("camaflix_vip_ok", exp.toISOString());
@@ -2002,7 +2015,7 @@ function switchServer(serverNum) {
     if (badge) badge.classList.add("vip-active");
     document.getElementById("serverBtn1").classList.remove("active");
     document.getElementById("serverBtn2").classList.remove("active");
-    document.getElementById("drivePlayer").src = playerSrc(currentMovie.vipUrl || currentMovie.vip_url);
+    setPlayerSrc(currentMovie.vipUrl || currentMovie.vip_url);
     return;
   }
   activeServer = serverNum;
@@ -2033,9 +2046,9 @@ function switchServer(serverNum) {
         switchServer(1);
         return;
       }
-      iframe.src = playerSrc(selectedPart.server2Url);
+      setPlayerSrc(selectedPart.server2Url);
     } else {
-      iframe.src = playerSrc(selectedPart.watchUrl);
+      setPlayerSrc(selectedPart.watchUrl);
     }
     return;
   }
@@ -2049,12 +2062,12 @@ function switchServer(serverNum) {
       switchServer(1);
       return;
     }
-    iframe.src = playerSrc(currentMovie.telegramUrl);
+    setPlayerSrc(currentMovie.telegramUrl);
   } else {
     if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
       playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
     } else {
-      iframe.src = playerSrc(currentMovie.watchUrl);
+      setPlayerSrc(currentMovie.watchUrl);
     }
   }
 }
@@ -2096,7 +2109,7 @@ function reportIssue() {
 function openVipModal(plan) {
   document.getElementById("modalPlanTitle").innerText = `👑 ${plan}`;
   document.getElementById("modalWaBtn").onclick = () => {
-    window.open("https://wa.me/250792669008?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation to 0792669008:"), "_blank");
+    window.open("https://wa.me/250798373539?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation to 0798373539:"), "_blank");
   };
   document.getElementById("vipModal").classList.add("open");
 }
@@ -2407,10 +2420,64 @@ function toggleMoviePartsInputs() {
 function generateEpisodeInputs() {
   const count = parseInt(document.getElementById("qEpCount").value) || 1;
   const container = document.getElementById("dynamicEpisodeInputs");
+  const previous = {};
+  container.querySelectorAll("input").forEach(i => { previous[i.id] = i.value; });
   container.innerHTML = "";
   for (let i = 1; i <= count; i++) {
     container.innerHTML += `<div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:#ffcc00;min-width:70px">Ep ${i}:</span><input id="qEpLink_${i}" placeholder="Paste universal link for Episode ${i}..." style="flex:1;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px"></div>`;
   }
+  for (let i = 1; i <= count; i++) {
+    const el = document.getElementById(`qEpLink_${i}`);
+    if (el && previous[`qEpLink_${i}`]) el.value = previous[`qEpLink_${i}`];
+  }
+}
+
+async function addEpisodeToSeries() {
+  if (!currentMovie || currentMovie.type !== "series") return;
+  const eps = (currentMovie.episodes || []).slice();
+  const nextNum = eps.length + 1;
+  const link = prompt(`Paste the universal link for the NEW Episode ${nextNum} of "${currentMovie.title}":`);
+  if (!link || !link.trim()) return;
+  const parsed = parseUniversalLink(link.trim());
+  if (!parsed || !parsed.watchUrl) {
+    alert("Could not read that link. Paste a Google Drive, Telegram or stream-host (hgcloud/hanerix/hqcloud) link.");
+    return;
+  }
+  eps.push({ num: nextNum, title: `Episode ${nextNum}`, url: parsed.watchUrl });
+  currentMovie.episodes = eps;
+
+  if (_supabase) {
+    let res = await _supabase.from('movies').update({ episodes: eps }).eq('id', currentMovie.id);
+    if (res && res.error) {
+      if (/Could not find the|column .* does not exist|schema cache/i.test(res.error.message || "")) {
+        console.warn("'episodes' column not in schema yet — episode saved on this device only. Run supabase_schema.sql to save episodes in the cloud.");
+        logActivity(`Episode ${nextNum} added locally (cloud column missing): "${currentMovie.title}".`);
+      } else {
+        alert("Supabase Save Error: " + res.error.message);
+        logActivity(`Failed to add Episode ${nextNum} to "${currentMovie.title}": ${res.error.message}`);
+      }
+    } else {
+      logActivity(`Added Episode ${nextNum} to "${currentMovie.title}" in the cloud.`);
+    }
+  } else {
+    logActivity(`Added Episode ${nextNum} to "${currentMovie.title}" locally.`);
+  }
+
+  const targetId = currentMovie.id;
+  const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+  const match = localExtras.find(m => m.id === targetId);
+  if (match) {
+    match.episodes = eps;
+  } else {
+    localExtras.push({ ...currentMovie, episodes: eps });
+  }
+  localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
+
+  document.getElementById("episodesList").innerHTML = eps.map((ep, idx) => `
+    <div class="ep-item ${idx === currentEpIndex ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
+      <span>${ep.title}</span>
+    </div>`).join("");
+  document.getElementById("epCountBadge").innerText = eps.length + (eps.length === 1 ? " Ep" : " Eps");
 }
 
 function autoDetectMetadata(rawTitle, desc) {
@@ -2704,14 +2771,22 @@ async function adminQuickPublish(e) {
   };
 
   if (_supabase) {
-    let saveError = null;
-    if (editId) {
-      const res = await _supabase.from('movies').update(dbMoviePayload).eq('id', targetId);
-      saveError = res.error;
-    } else {
-      const res = await _supabase.from('movies').insert([dbMoviePayload]);
-      saveError = res.error;
+    const OPTIONAL_COLUMNS = ["vip_url", "coming_soon", "genres", "countries", "downloadOverride", "telegramUrl", "episodes"];
+    let attempt = { ...dbMoviePayload };
+    let res = editId
+      ? await _supabase.from('movies').update(attempt).eq('id', targetId)
+      : await _supabase.from('movies').insert([attempt]);
+    while (res.error && /Could not find the|column .* does not exist|schema cache/i.test(res.error.message || "")) {
+      const opt = OPTIONAL_COLUMNS.find(k => k in attempt);
+      if (!opt) break;
+      console.warn("Optional column '" + opt + "' not in schema yet — saving without it. Run the latest supabase_schema.sql sections to enable it.");
+      const { [opt]: dropped, ...rest } = attempt;
+      attempt = rest;
+      res = editId
+        ? await _supabase.from('movies').update(attempt).eq('id', targetId)
+        : await _supabase.from('movies').insert([attempt]);
     }
+    const saveError = res.error;
     if (saveError) {
       alert("Supabase Save Error: " + saveError.message);
       logActivity(`Supabase save failed for "${meta.title}": ${saveError.message}`);
