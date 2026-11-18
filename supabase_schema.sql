@@ -314,3 +314,45 @@ alter table movies add column if not exists coming_soon boolean default false;
 -- 15. VIP HD SERVER LINK (per movie; plays on VIP devices only)
 -- ============================================================
 alter table movies add column if not exists vip_url text default '';
+
+-- ============================================================
+-- 16. VIP PASS TOKENS (per-customer activation codes)
+--     The Owner generates one token per paying customer in the
+--     Owner Portal (VIP tab) and sends it on WhatsApp. The pass
+--     starts counting the moment the customer activates it
+--     (activated_at / expires_at get set then) and auto-expires.
+--     Auto-covered by the Supabase auto-generated REST API.
+-- ============================================================
+create table if not exists public.vip_tokens (
+  id           bigint generated always as identity primary key,
+  code         text unique not null,
+  plan         text default '',
+  customer     text default '',
+  days         int  not null default 1,
+  activated_at timestamptz null,
+  expires_at   timestamptz null,
+  created_at   timestamptz default now()
+);
+
+alter table public.vip_tokens enable row level security;
+
+drop policy if exists "camaflix vip_tokens read" on public.vip_tokens;
+drop policy if exists "camaflix vip_tokens insert" on public.vip_tokens;
+drop policy if exists "camaflix vip_tokens update" on public.vip_tokens;
+drop policy if exists "camaflix vip_tokens delete" on public.vip_tokens;
+
+create policy "camaflix vip_tokens read"
+on public.vip_tokens for select
+using (true);
+
+create policy "camaflix vip_tokens insert"
+on public.vip_tokens for insert
+with check (true);
+
+create policy "camaflix vip_tokens update"
+on public.vip_tokens for update
+using (true);
+
+create policy "camaflix vip_tokens delete"
+on public.vip_tokens for delete
+using (true);

@@ -741,10 +741,10 @@
   </div>
   <div style="max-width:420px;margin:0 auto;padding:0 20px 10px">
     <div class="momo-code" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <input id="vipCodeInput" placeholder="nEnter your VIP code (Daily / Weekly / Monthly / Owner)" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
+      <input id="vipCodeInput" placeholder="Enter your VIP token" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
       <button onclick="activateVipDevice()" style="background:#ffcc00;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer;min-height:42px">Activate 👑</button>
     </div>
-    <p style="color:#999;font-size:12px;text-align:center;margin-top:8px">VIP codes: 👑 <b>CAMA-DAILY</b> (1 day) • <b>CAMA-WEEKLY</b> (7 days) • <b>CAMA-MONTHLY</b> (30 days). VIP auto-expires when the pass ends.</p>
+    <p style="color:#999;font-size:12px;text-align:center;margin-top:8px">🔑 Enter the VIP token Camarade sent you on WhatsApp. It starts counting the moment you activate it and auto-expires when the pass ends.</p>
   </div>
   <p style="text-align:center;color:#999;font-size:13px;padding:14px 24px 24px">Instant activation within 2 minutes via <img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0798373539</b> (Camarade).</p>
 </div>
@@ -987,6 +987,35 @@
           <tbody id="vipTableBody"></tbody>
         </table>
       </div>
+      <div style="background:#181818;border:1px solid #333;border-radius:10px;padding:14px;margin:18px 0 14px">
+        <b style="color:#ffcc00;font-size:14px">🎟 VIP Pass Tokens</b>
+        <p style="color:#999;font-size:12px;margin:6px 0 10px">Generate a token for a paying customer and send it on WhatsApp. The pass starts counting the moment the customer activates it, then auto-expires and leaves the Active list.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="vipTokenPlan" style="background:#0c0c0c;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;min-height:42px">
+            <option value="1">Daily Pass — 500 RWF (1 Day)</option>
+            <option value="7">Weekly Pass — 1,500 RWF (7 Days)</option>
+            <option value="30" selected>Monthly Pass — 2,000 RWF (30 Days)</option>
+            <option value="365">Annual Pass — 10,000 RWF (1 Year)</option>
+          </select>
+          <input id="vipTokenCustomer" placeholder="Customer name / phone (optional)" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;min-height:42px">
+          <button class="watch" style="padding:10px 16px;font-size:13px" onclick="generateVipToken()">Generate Token 🎟</button>
+        </div>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Token Code</th>
+              <th>Customer</th>
+              <th>Pass</th>
+              <th>Status</th>
+              <th>Send</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="vipTokenTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- TAB 5: PERMISSIONS & GRANTS -->
@@ -1155,6 +1184,8 @@ let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v4")) |
 let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v4")) || [
   {id: 1, user: "Camarade (Owner)", role: "Full Admin Publisher", date: "2026-02-01", status: "Active"}
 ];
+let TOKENS = JSON.parse(localStorage.getItem("camaflix_tokens_v1")) || [];
+const TOKEN_PLANS = { 1: {label: "Daily Pass", amount: "500 RWF"}, 7: {label: "Weekly Pass", amount: "1,500 RWF"}, 30: {label: "Monthly Pass", amount: "2,000 RWF"}, 365: {label: "Annual Pass", amount: "10,000 RWF"} };
 let ADS = JSON.parse(localStorage.getItem("camaflix_ads_v1")) || [];
 let editingAdId = null;
 let ADMIN_LOGS = [{text: "System initialized with Edit/Download, Universal Links, & Updatable Interpreters.", date: new Date().toLocaleString()}];
@@ -1972,7 +2003,7 @@ function playEpisode(index, el) {
   setPlayerSrc((activeServer === 2 && currentMovie.telegramUrl) ? currentMovie.telegramUrl : ep.url);
 }
 
-const VIP_CODES = { "CAMA-VIP": 365, "CAMA-DAILY": 1, "CAMA-WEEKLY": 7, "CAMA-MONTHLY": 30 };
+const VIP_CODES = { "CAMA-VIP": 365 };
 
 function vipExpiry() {
   try {
@@ -1990,17 +2021,41 @@ function deviceVip() {
   return st === null || typeof st === "number";
 }
 
-function activateVipDevice() {
+async function activateVipDevice() {
   const code = (document.getElementById("vipCodeInput") || {value: ""}).value.trim().toUpperCase();
-  const days = VIP_CODES[code];
-  const exp = new Date(Date.now() + days * 86400000);
-  if (!days) {
-    alert("Wrong VIP code. Pay via MTN MoMo (0798373539) and confirm on WhatsApp to receive your VIP code from Camarade.");
+  if (!code) return;
+  const ownerDays = VIP_CODES[code];
+  if (ownerDays) {
+    const exp = new Date(Date.now() + ownerDays * 86400000);
+    localStorage.setItem("camaflix_vip_ok", exp.toISOString());
+    alert(`👑 VIP activated on this device until ${exp.toLocaleDateString()} (${ownerDays} days). When the pass ends, VIP HD locks automatically.`);
+    if (currentMovie) switchServer("vip"); else show("home");
     return;
   }
-  localStorage.setItem("camaflix_vip_ok", exp.toISOString());
-  alert(`👑 VIP activated on this device until ${exp.toLocaleDateString()} (${days} days). When the pass ends, VIP HD locks automatically.`);
-  if (currentMovie) switchServer("vip"); else show("home");
+  if (!_supabase) { alert("VIP activation needs internet. Check your connection and try again."); return; }
+  try {
+    const { data, error } = await _supabase.from('vip_tokens').select('*').eq('code', code);
+    if (error) { alert("VIP Activation Error: " + error.message); return; }
+    const tok = Array.isArray(data) && data[0];
+    if (!tok) { alert("Wrong VIP code. Pay via MTN MoMo (0798373539) and confirm on WhatsApp to receive your token from Camarade."); return; }
+    let expMs = tok.expires_at ? Date.parse(tok.expires_at) : 0;
+    if (!tok.activated_at || !expMs) {
+      expMs = Date.now() + (tok.days || 1) * 86400000;
+      const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days", amount: "" };
+      await _supabase.from('vip_tokens').update({ activated_at: new Date().toISOString(), expires_at: new Date(expMs).toISOString() }).eq('id', tok.id);
+      await _supabase.from('vip_subscribers').insert([{
+        name: tok.customer || ("Device " + String(deviceId()).slice(0, 10)),
+        pass: "👑 " + plan.label + " (Token " + tok.code + ")",
+        amount: plan.amount,
+        expires: new Date(expMs).toISOString().split("T")[0]
+      }]);
+      logActivity(`VIP token ${code} activated — ${plan.label} until ${new Date(expMs).toLocaleDateString()}.`);
+    }
+    if (!expMs || expMs <= Date.now()) { alert("⏳ This VIP token has expired. WhatsApp Camarade (0798373539) to renew."); return; }
+    localStorage.setItem("camaflix_vip_ok", new Date(expMs).toISOString());
+    alert(`👑 VIP activated on this device until ${new Date(expMs).toLocaleDateString()}. When the pass ends, VIP HD locks automatically.`);
+    if (currentMovie) switchServer("vip"); else show("home");
+  } catch (err) { alert("VIP Activation Error: " + err.message); }
 }
 
 function switchServer(serverNum) {
@@ -2893,6 +2948,83 @@ async function adminDeleteMovie(movieId) {
 function openAddVipModal() { document.getElementById("addVipModal").classList.add("open"); }
 function closeAddVipModal() { document.getElementById("addVipModal").classList.remove("open"); }
 
+function saveTokensLocal() {
+  try { localStorage.setItem("camaflix_tokens_v1", JSON.stringify(TOKENS)); } catch (e) {}
+}
+
+function activeVipSubscribers() {
+  return VIP_SUBSCRIBERS.filter(v => { const e = v.expires ? Date.parse(v.expires + "T23:59:59") : null; return !e || isNaN(e) || e > Date.now(); });
+}
+
+function tokenStatus(t) {
+  if (t.expires_at) {
+    const exp = Date.parse(t.expires_at);
+    if (exp && exp > Date.now()) return { key: "active", badge: `<span style="background:#142218;color:#25D366;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px">Active until ${new Date(exp).toLocaleDateString()}</span>` };
+    return { key: "expired", badge: `<span style="background:#2a2020;color:#ff8c8c;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px">Expired</span>` };
+  }
+  return { key: "unused", badge: `<span style="background:#20222a;color:#ffcc00;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px">Not activated yet</span>` };
+}
+
+function randomVipCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let c = "";
+  for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
+  return "CAMA-" + c;
+}
+
+async function generateVipToken() {
+  const planEl = document.getElementById("vipTokenPlan");
+  const days = parseInt(planEl.value) || 1;
+  const customerEl = document.getElementById("vipTokenCustomer");
+  const customer = customerEl.value.trim();
+  const plan = TOKEN_PLANS[days] || { label: days + " Days", amount: "" };
+  const tok = { code: randomVipCode(), days, plan: plan.label, customer };
+  if (_supabase) {
+    try {
+      const { data, error } = await _supabase.from('vip_tokens').insert([tok]).select();
+      if (error) {
+        alert("Supabase Save Error: " + error.message + " — token saved on this device only. Run the latest supabase_schema.sql section 16.");
+        TOKENS.unshift({ id: Date.now(), ...tok });
+        saveTokensLocal();
+      } else if (data && data[0]) {
+        TOKENS.unshift(data[0]);
+      }
+    } catch (err) {
+      TOKENS.unshift({ id: Date.now(), ...tok });
+      saveTokensLocal();
+    }
+  } else {
+    TOKENS.unshift({ id: Date.now(), ...tok });
+    saveTokensLocal();
+  }
+  logActivity(`Generated ${plan.label} VIP token ${tok.code}${customer ? " for " + customer : ""}.`);
+  customerEl.value = "";
+  renderVipTables();
+}
+
+function sendVipToken(code) {
+  const tok = TOKENS.find(t => t.code === code) || { customer: "", days: 1 };
+  const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days" };
+  const digits = (tok.customer || "").replace(/\D/g, "");
+  const phone = digits.length >= 9 ? digits.replace(/^0+/, "250") : "";
+  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! 🎥 Your CamaFlix VIP token is ready:\n\n👑 ${code} — ${plan.label}\n⏳ It activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n▶️ Watch Agasobanuye movies in HD: https://camaflix.vercel.app\n\nEnjoy! — Camarade`;
+  window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+async function deleteVipToken(id) {
+  if (!confirm("Delete this VIP token? Devices using it lose access when their pass ends.")) return;
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('vip_tokens').delete().eq('id', id);
+      if (error) alert("Supabase Save Error: " + error.message);
+    } catch (err) { alert("Supabase Save Error: " + err.message); }
+  }
+  TOKENS = TOKENS.filter(t => t.id !== id);
+  saveTokensLocal();
+  logActivity(`Deleted VIP token ID ${id}.`);
+  renderVipTables();
+}
+
 async function saveVipSubscriber(e) {
   e.preventDefault();
   const name = document.getElementById("newVipName").value.trim();
@@ -3159,6 +3291,12 @@ async function loadVipFromCloud() {
       const localOnlyG = GRANTS.filter(g => !grants.some(s => (s.user || "").toLowerCase() === (g.user || "").toLowerCase() && s.role === g.role));
       GRANTS = [...localOnlyG, ...grants];
     }
+    const { data: toks, error: e3 } = await _supabase.from('vip_tokens').select('*').order('id', { ascending: false });
+    if (!e3 && Array.isArray(toks)) {
+      const localOnlyT = TOKENS.filter(t => !toks.some(s => s.code === t.code));
+      TOKENS = [...localOnlyT, ...toks];
+    }
+    saveTokensLocal();
   } catch (err) {}
 }
 
@@ -3169,7 +3307,7 @@ function refreshAdminUI() {
   
   document.getElementById("tabMovieCount").innerText = MOVIES.length;
   document.getElementById("tabDubberCount").innerText = DUBBERS.length;
-  document.getElementById("vipCountBadge").innerText = VIP_SUBSCRIBERS.length;
+  document.getElementById("vipCountBadge").innerText = activeVipSubscribers().length;
 
   document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `<div class="admin-row" style="background:#111"><div style="font-size:13px;color:#ccc">⚡ ${escapeHtml(l.text)}</div><div style="font-size:11px;color:#777">${l.date}</div></div>`).join("");
   
@@ -3193,8 +3331,8 @@ function refreshAdminUI() {
 }
 
 function renderVipTables() {
-  document.getElementById("vipCountBadge").innerText = VIP_SUBSCRIBERS.length;
-  document.getElementById("vipTableBody").innerHTML = VIP_SUBSCRIBERS.map(v => `
+  document.getElementById("vipCountBadge").innerText = activeVipSubscribers().length;
+  document.getElementById("vipTableBody").innerHTML = activeVipSubscribers().map(v => `
     <tr>
       <td><b>👑 ${escapeHtml(v.name)}</b></td>
       <td>${escapeHtml(v.pass)}</td>
@@ -3202,6 +3340,19 @@ function renderVipTables() {
       <td>${v.expires}</td>
       <td><button class="btn-del" onclick="deleteVip(${v.id})">Remove</button></td>
     </tr>`).join("");
+
+  document.getElementById("vipTokenTableBody").innerHTML = TOKENS.slice().sort((a, b) => (b.id || 0) - (a.id || 0)).map(t => {
+    const plan = TOKEN_PLANS[t.days] || { label: t.plan || (t.days || 1) + " Days", amount: "" };
+    const st = tokenStatus(t);
+    return `<tr${st.key === "expired" ? ' style="opacity:.55"' : ""}>
+      <td><b style="color:#ffcc00;letter-spacing:1px">${escapeHtml(t.code)}</b></td>
+      <td>${escapeHtml(t.customer || "—")}</td>
+      <td>${escapeHtml(plan.label)}</td>
+      <td>${st.badge}</td>
+      <td><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="sendVipToken('${t.code}')">📲 WhatsApp</button></td>
+      <td><button class="btn-del" onclick="deleteVipToken(${t.id})">Delete</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="6" style="color:#777;font-size:12px;padding:10px">No tokens yet. Generate one above and send it on WhatsApp.</td></tr>`;
 
   document.getElementById("grantTableBody").innerHTML = GRANTS.map(g => `
     <tr>
