@@ -458,14 +458,6 @@
   </div>
   <div class="row" id="homeRowTop"></div>
 
-  <div class="catalog-cta" onclick="show('movies')">
-    <div>
-      <b>🎬 Browse All Movies &amp; Series (<span class="movieCountBadge">0</span>)</b>
-      <span>Full movie list with genre, country, year &amp; interpreter filters</span>
-    </div>
-    <button>Open →</button>
-  </div>
-
   <div id="homeAds"></div>
 </div>
 
@@ -3007,7 +2999,7 @@ function sendVipToken(code) {
   const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days" };
   const digits = (tok.customer || "").replace(/\D/g, "");
   const phone = digits.length >= 9 ? digits.replace(/^0+/, "250") : "";
-  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! 🎥 Your CamaFlix VIP token is ready:\n\n👑 ${code} — ${plan.label}\n⏳ It activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n▶️ Watch Agasobanuye movies in HD: https://camaflix.vercel.app\n\nEnjoy! — Camarade`;
+  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! 🎥 Your CamaFlix VIP token is ready:\n\n👑 ${code} — ${plan.label}\n⏳ It activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n▶️ Watch Agasobanuye movies in HD: https://camaflix-films.vercel.app\n\nEnjoy! — Camarade`;
   window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
 }
 
