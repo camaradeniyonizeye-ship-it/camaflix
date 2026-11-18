@@ -12,6 +12,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://drive.google.com">
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="preconnect" href="https://tawnugozqkjukpchjehd.supabase.co">
+<link rel="dns-prefetch" href="https://img.magnific.com">
 
 <!-- Supabase SDK with fallback handling -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1350,6 +1354,7 @@ const DEFAULT_MOVIES = [
 
 async function loadMoviesFromCloud() {
   const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+  const cachedCloud = JSON.parse(localStorage.getItem("camaflix_movies_cache_v1")) || [];
   if (!_supabase) {
     MOVIES = [...localExtras, ...DEFAULT_MOVIES];
     syncDubbersList();
@@ -1358,15 +1363,23 @@ async function loadMoviesFromCloud() {
     refreshAdminUI();
     return;
   }
+  if (cachedCloud.length) {
+    MOVIES = [...localExtras, ...cachedCloud];
+    syncDubbersList();
+    renderAllCatalogs();
+    initHeroSlideshow();
+    refreshAdminUI();
+  }
   try {
     const { data, error } = await _supabase.from('movies').select('*').order('id', { ascending: false });
     if (error || !data || data.length === 0) {
-      MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+      if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
     } else {
       MOVIES = [...localExtras, ...data];
+      localStorage.setItem("camaflix_movies_cache_v1", JSON.stringify(data));
     }
   } catch (err) {
-    MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+    if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
   }
   syncDubbersList();
   renderAllCatalogs();
@@ -1449,6 +1462,25 @@ function handleLogoTap() {
     return;
   }
   logoTapTimer = setTimeout(() => { logoTapCount = 0; show("home"); }, 450);
+}
+
+// Posters pasted as Google Drive links are multi-MB full-size images;
+// rendering them through Drive's thumbnail endpoint serves the exact width
+// the UI shows at a fraction of the weight. Other URLs pass through untouched.
+function posterUrl(url, size = 400) {
+  const u = (url || "").trim();
+  if (!u) return u;
+  if (u.includes("drive.google.com") || u.includes("googleusercontent.com")) {
+    const idMatch = u.match(/[-\w]{20,}/);
+    if (idMatch) return `https://drive.google.com/thumbnail?id=${idMatch[0]}&sz=w${size}`;
+  }
+  return u;
+}
+
+function preloadPoster(url, size = 400) {
+  if (typeof Image === "undefined") return;
+  const img = new Image();
+  img.src = posterUrl(url, size);
 }
 
 function fallbackPoster(title) {
@@ -1554,7 +1586,7 @@ function rowCard(m) {
   return `<div class="row-card" onclick="openMovie('${safeTitle}')">
     ${tag}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
-    <img src="${m.img}" alt="${escapeHtml(m.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+    <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <div class="row-card-overlay">
       <h4>${escapeHtml(m.title)}</h4>
       ${renderDubberBadge(m.dubber)}
@@ -1574,7 +1606,7 @@ function card(m) {
   return `<div class="card" onclick="openMovie('${safeTitle}')">
     ${tag}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
-    <img src="${m.img}" alt="${m.title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+    <img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || 'Rwanda'} • ${m.genre}</p>
     ${renderDubberBadge(m.dubber)}
@@ -1648,8 +1680,9 @@ function initHeroSlideshow() {
   function updateHero() {
     const m = heroMovies[heroIndex];
     const parts = getMovieParts(m);
-    document.getElementById("heroBg").src = m.img;
-    document.getElementById("heroPoster").src = m.img;
+    document.getElementById("heroBg").src = posterUrl(m.img, 800);
+    document.getElementById("heroPoster").src = posterUrl(m.img, 600);
+    preloadPoster(heroMovies[(heroIndex + 1) % heroMovies.length].img, 800);
     document.getElementById("heroPoster").onclick = () => openMovie(m.title, true);
     document.getElementById("heroTitle").innerText = m.title;
     document.getElementById("heroTypeMeta").innerText = (m.type === "series" ? "Series" : "Movie") + (m.dubber ? " • " + m.dubber : "");
@@ -1724,7 +1757,7 @@ function openMovie(title, autoPlay = false) {
     switchServer(1);
   }
   
-  document.getElementById("relatedGrid").innerHTML = MOVIES.filter(x => x.title !== m.title).map(card).join("");
+  document.getElementById("relatedGrid").innerHTML = MOVIES.filter(x => x.title !== m.title).slice(0, 12).map(card).join("");
   renderMovieComments();
   show("watch");
 }
