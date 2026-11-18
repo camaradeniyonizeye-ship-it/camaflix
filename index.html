@@ -190,10 +190,23 @@
 
   .episodes-box{background:#121216;border:1px solid #24242a;border-radius:12px;padding:16px;margin-bottom:20px}
   .episodes-box h3{font-size:15px;margin-bottom:12px;color:#ffcc00;display:flex;justify-content:space-between;align-items:center}
-  .ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:220px;overflow-y:auto}
-  .ep-item{background:#1a1a20;border:1px solid #2a2a32;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;text-align:center;transition:.2s}
+  .ep-grid{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto}
+  .ep-item{background:#1a1a20;border:1px solid #2a2a32;padding:10px 14px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:.2s}
   .ep-item:hover{background:#282832;border-color:#555}
-  .ep-item.active{background:#ff2d2d;border-color:#ff2d2d;color:#fff}
+  .ep-item.active{background:#241010;border-color:#ff2d2d}
+  .ep-item.active .ep-name{color:#fff}
+  .ep-name{color:#eee;font-size:13px;font-weight:700;line-height:1.35;overflow-wrap:break-word;word-break:break-word}
+  .ep-new{background:#ff2d2d;color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:8px;letter-spacing:1px;margin-left:4px;display:inline-block;vertical-align:middle}
+  .ep-actions{display:flex;gap:8px;flex-shrink:0}
+  .ep-watch{background:#ff2d2d;color:#fff;border:none;padding:8px 14px;border-radius:18px;font-size:12px;font-weight:800;cursor:pointer;min-height:36px;white-space:nowrap}
+  .ep-dl{background:#0a0a0a;color:#eee;border:1px solid #333;padding:8px 14px;border-radius:18px;font-size:12px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+  .ep-dl:hover{border-color:#ffcc00;color:#ffcc00}
+
+  .notif-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#241a05,#141414);border:1px solid #5a4a10;border-radius:12px;margin:6px 30px 18px;padding:12px 16px}
+  .notif-banner .notif-text{flex:1;font-size:13px;color:#eee;line-height:1.4}
+  .notif-banner .notif-text small{display:block;color:#ffcc00;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:2px}
+  .notif-watch{background:#ffcc00;border:none;color:#000;font-weight:800;padding:9px 14px;border-radius:18px;cursor:pointer;font-size:12px;min-height:38px;white-space:nowrap}
+  .notif-close{background:none;border:none;color:#777;font-size:14px;cursor:pointer;min-height:32px;padding:0 6px}
 
   .comments-box{background:#121216;border:1px solid #24242a;border-radius:12px;padding:20px;margin-top:20px}
   .comments-box h3{font-size:17px;margin-bottom:12px}
@@ -295,9 +308,15 @@
   .whatsapp:hover{transform:scale(1.08)}
   .whatsapp img{width:36px;height:36px;object-fit:contain}
   
-  footer{padding:24px 30px 80px;color:#777;font-size:12px;border-top:1px solid #1a1a1a;text-align:center;margin-top:20px;display:flex;justify-content:center;align-items:center;gap:15px;flex-wrap:wrap}
-  footer a{color:#bbb;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-  footer a:hover{color:#fff;text-decoration:underline}
+  footer{padding:30px 30px 80px;color:#999;font-size:12px;border-top:1px solid #1a1a1a;margin-top:20px}
+  footer a{color:#bbb;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:30px}
+  footer a:hover{color:#ffcc00}
+  footer .wa-icon{width:16px;height:16px;border-radius:50%}
+  .f-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:26px;max-width:1100px;margin:0 auto;align-items:start}
+  .f-col{display:flex;flex-direction:column;gap:9px}
+  .f-col h4{color:#fff;font-size:12px;letter-spacing:2px;margin:0 0 4px}
+  .f-col p{line-height:1.7;margin:0;color:#999}
+  .f-copy{text-align:center;margin-top:28px;color:#666}
 
   @media(max-width:768px){
     html,body{overflow-x:hidden;max-width:100vw}
@@ -343,6 +362,8 @@
     .row-head{padding:10px 16px 0}
     .view-all{padding:6px 12px;font-size:11px;min-height:34px}
     .catalog-cta{margin:12px 16px}
+    .notif-banner{margin:12px 16px;flex-wrap:wrap;gap:10px}
+    .notif-watch{flex:1 1 100%}
     .row{padding:10px 16px 18px}
     .row-empty{padding:0 16px}
     .hero-meta{justify-content:center}
@@ -360,7 +381,8 @@
     .admin-grid{grid-template-columns:1fr !important}
     .admin-tabs{gap:8px}
     .admin-tab{min-height:40px;padding:9px 14px}
-    footer{padding:20px 16px 80px}
+    footer{padding:24px 16px 80px}
+    .f-grid{grid-template-columns:1fr 1fr;gap:20px}
   }
 </style>
 </head>
@@ -439,6 +461,8 @@
       </div>
     </div>
   </div>
+
+  <div id="homeNotifs"></div>
 
   <div class="section row-head">
     <h2>🔥 New on Camaflix</h2>
@@ -611,6 +635,47 @@
     <h2>Contact Us</h2>
     <p>Have questions, feedback, or a movie you want us to add? Contact us via <a href="https://wa.me/250798373539" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp +250 798 373 539</a> (Camarade), or <a onclick="show('vip')">VIP page</a>.</p>
     <p>Follow our <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a> to get new movies as soon as they drop on the platform.</p>
+  </div>
+</div>
+
+<!-- PRIVACY POLICY -->
+<div id="privacy" class="page">
+  <div class="about-container">
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— LEGAL</small>
+    <h1 style="margin-top:6px">PRIVACY POLICY</h1>
+    <p><b>Last updated: 2026</b></p>
+    <p>Camaflix Films respects your privacy. This policy explains what we store and why.</p>
+    <h2>WHAT WE COLLECT</h2>
+    <p>• <b>No accounts, no personal sign-up.</b> You never give us your name, email or password to watch.</p>
+    <p>• <b>Device ID</b> — a random code stored in your browser so we can remember your likes, ratings, comments name and VIP status on your device.</p>
+    <p>• <b>Content you post</b> — comments, likes and ratings you choose to publish are stored in our cloud database so everyone can see them.</p>
+    <p>• <b>VIP subscriptions</b> — if you subscribe, the name you gave us, your token and expiry date are stored to manage your access.</p>
+    <h2>WHAT WE DON'T DO</h2>
+    <p>• We do not sell or share your data with anyone.</p>
+    <p>• We do not track you across other websites.</p>
+    <p>• We do not ask for payment details — VIP payments are made via MTN MoMo directly.</p>
+    <h2>REMOVE MY DATA</h2>
+    <p>Want your comments or data removed? Message us on <a href="https://wa.me/250798373539" target="_blank" style="color:#25D366;font-weight:800">WhatsApp</a> and we will delete them as soon as possible.</p>
+  </div>
+</div>
+
+<!-- TERMS & CONDITIONS -->
+<div id="terms" class="page">
+  <div class="about-container">
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— LEGAL</small>
+    <h1 style="margin-top:6px">TERMS &amp; CONDITIONS</h1>
+    <p><b>Last updated: 2026</b></p>
+    <p>By using Camaflix Films you agree to these simple terms.</p>
+    <h2>1. CONTENT</h2>
+    <p>All movies and series on Camaflix Films are hosted by third-party servers, not by us. We provide Kinyarwanda interpretation and convenient access only. If you own content listed here and want it removed, contact us on <a href="https://wa.me/250798373539" target="_blank" style="color:#25D366;font-weight:800">WhatsApp</a> or use the Report button on any movie page and we will remove it quickly.</p>
+    <h2>2. FAIR USE</h2>
+    <p>Enjoy unlimited watching and downloading for personal use only. Don't re-upload, resell or automate access to Camaflix Films.</p>
+    <h2>3. VIP PASSES</h2>
+    <p>VIP passes are activated by token and expire automatically at the end of the paid period. Payments via MTN MoMo are final; a pass can be renewed any time.</p>
+    <h2>4. COMMENTS</h2>
+    <p>Be respectful. Comments that are abusive, illegal or spam can be removed without notice.</p>
+    <h2>5. CHANGES</h2>
+    <p>We may update these terms at any time. Continued use of the site means you accept the current version.</p>
   </div>
 </div>
 
@@ -896,8 +961,8 @@
           <input id="qPoster" placeholder="https://..." required onpaste="handlePosterPaste(event)">
         </div>
         <div>
-          <label>8. VIP HD Link (optional — plays only for VIP-activated devices)</label>
-          <input id="qVipLink" placeholder="https://... (VIP-only server link)">
+          <label>8. VIP HD Links (optional — VIP devices only; enter one link per line: a 2-part movie needs 2 links, a series needs one link per episode)</label>
+          <textarea id="qVipLink" rows="3" placeholder="https://... (Part 1 / Episode 1)\nhttps://... (Part 2 / Episode 2)"></textarea>
         </div>
         <div>
           <label>9. Description</label>
@@ -1127,9 +1192,32 @@
 </a>
 
 <footer>
-  <span>© 2026 CamaFlix. All rights reserved.</span>
-  <a onclick="show('about')">About Us</a>
-  <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
+  <div class="f-grid">
+    <div class="f-col">
+      <div class="logo" onclick="handleLogoTap()" style="cursor:pointer"><img src="/icon-192.png" alt="Camaflix Films"><b>Camaflix</b><span>Films</span></div>
+      <p>Reba Agasobanuye aho waba uri hose kubuntu. Abasobanuzi b'umwuga: Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza n'abandi.</p>
+    </div>
+    <div class="f-col">
+      <h4>QUICK LINKS</h4>
+      <a onclick="show('about')">About Us</a>
+      <a onclick="show('privacy')">Privacy Policy</a>
+      <a onclick="show('terms')">Terms &amp; Conditions</a>
+      <a onclick="show('vip')">VIP Subscription</a>
+    </div>
+    <div class="f-col">
+      <h4>FOLLOW US</h4>
+      <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
+      <a href="https://www.youtube.com/@camaflixfilms" target="_blank">YouTube</a>
+      <a href="https://www.instagram.com/camaflixfilms" target="_blank">Instagram</a>
+      <a href="https://www.tiktok.com/@camaflixfilms" target="_blank">TikTok</a>
+    </div>
+    <div class="f-col">
+      <h4>CONTACT</h4>
+      <a href="tel:+250798373539">📞 +250 798 373 539</a>
+      <a href="https://wa.me/250798373539" target="_blank"><img src="https://img.magnific.com/premium-vector/whatsapp-vector-logo-icon-logotype-vector-social-media_901408-406.jpg?semt=ais_hybrid&w=740&q=80" alt="WhatsApp" class="wa-icon"> WhatsApp Us</a>
+    </div>
+  </div>
+  <div class="f-copy">Copyright © 2026 Camaflix Films. All Rights Reserved.</div>
 </footer>
 
 <script>
@@ -1668,6 +1756,82 @@ function parseUniversalLink(rawInput) {
   return { watchUrl: input, downloadUrl: input };
 }
 
+/* --- SERIES EPISODE LAYOUT + NEW TAGS + HOME NOTIFICATION BANNER --- */
+function epIsNew(ep) {
+  const t = ep && ep.added_at ? Date.parse(ep.added_at) : 0;
+  return !!t && Date.now() - t < 7 * 86400000;
+}
+function epDownloadUrl(idx) {
+  const ep = currentMovie && Array.isArray(currentMovie.episodes) ? currentMovie.episodes[idx] : null;
+  if (!ep) return "#";
+  const dl = parseUniversalLink(ep.url || "").downloadUrl || ep.url || "#";
+  return buildDownloadUrl(dl, `${currentMovie.title}-Ep${ep.num || idx + 1}-Camaflix.mp4`);
+}
+function epRowHtml(ep, idx) {
+  const isNew = epIsNew(ep);
+  return `<div class="ep-item ${idx === currentEpIndex ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
+    <span class="ep-name">${escapeHtml(ep.title || ("Episode " + (idx + 1)))}${isNew ? ' <span class="ep-new">NEW</span>' : ""}</span>
+    <span class="ep-actions">
+      <button class="ep-watch" type="button" onclick="event.stopPropagation();playEpisode(${idx}, this.closest('.ep-item'))">▶ Watch</button>
+      <button class="ep-dl" type="button" onclick="event.stopPropagation();window.open(epDownloadUrl(${idx}),'_blank')">⬇ Download</button>
+    </span>
+  </div>`;
+}
+let NOTIFS = [];
+async function loadNotificationsFromCloud() {
+  let rows = [];
+  if (_supabase) {
+    try {
+      const { data, error } = await _supabase.from('notifications').select('*').order('id', { ascending: false }).limit(6);
+      if (!error && Array.isArray(data)) rows = data;
+    } catch (e) {}
+  }
+  if (!rows.length) {
+    try { rows = JSON.parse(localStorage.getItem("camaflix_notifs_v1")) || []; } catch (e) {}
+  }
+  const weekAgo = Date.now() - 7 * 86400000;
+  NOTIFS = rows.filter(n => { const t = n.created_at ? Date.parse(n.created_at) : 0; return !!t && t > weekAgo; });
+  renderHomeNotifs();
+}
+function renderHomeNotifs() {
+  const wrap = document.getElementById("homeNotifs");
+  if (!wrap) return;
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem("camaflix_notifs_seen_v1")) || []; } catch (e) {}
+  const items = NOTIFS.filter(n => !seen.includes(n.id));
+  if (!items.length) { wrap.innerHTML = ""; return; }
+  wrap.innerHTML = items.slice(0, 2).map(n => `
+    <div class="notif-banner">
+      <span style="font-size:20px">🔔</span>
+      <div class="notif-text"><small>NEW ON CAMAFLIX</small>${escapeHtml(n.text || "")}</div>
+      ${n.movie ? `<button class="notif-watch" onclick="openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</button>` : ""}
+      <button class="notif-close" title="Dismiss" onclick="dismissNotification(${n.id})">✕</button>
+    </div>`).join("");
+}
+function dismissNotification(id) {
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem("camaflix_notifs_seen_v1")) || []; } catch (e) {}
+  seen.push(id);
+  try { localStorage.setItem("camaflix_notifs_seen_v1", JSON.stringify(seen)); } catch (e) {}
+  NOTIFS = NOTIFS.filter(n => n.id !== id);
+  renderHomeNotifs();
+}
+async function pushNotification(text, movieTitle) {
+  const note = { text, movie: movieTitle || "", created_at: new Date().toISOString() };
+  try {
+    const loc = JSON.parse(localStorage.getItem("camaflix_notifs_v1")) || [];
+    loc.unshift({ id: Date.now(), ...note });
+    localStorage.setItem("camaflix_notifs_v1", JSON.stringify(loc.slice(0, 10)));
+  } catch (e) {}
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('notifications').insert([note]);
+      if (error) console.warn("Notification save skipped:", error.message);
+    } catch (e) {}
+  }
+  loadNotificationsFromCloud();
+}
+
 function getMovieParts(m) {
   if (!m || m.type !== "movie") return null;
   if (m.partA && m.partB) {
@@ -1680,6 +1844,12 @@ function getMovieParts(m) {
     };
   }
   return null;
+}
+
+function getVipUrls(m) {
+  if (!m) return [];
+  const raw = String(m.vipUrl || m.vip_url || "");
+  return raw.split(/\n+|\s*\|\s*/).map(s => s.trim()).filter(Boolean);
 }
 
 function logActivity(text) {
@@ -1753,7 +1923,8 @@ function rowCard(m) {
   }
   let tag = "";
   if (m.type === "series") {
-    tag = `<span class="row-tag series">SERIES</span>`;
+    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
+    tag = `<span class="row-tag series">${n ? n + (n === 1 ? " EPISODE" : " EPISODES") : "SERIES"}</span>`;
   } else if (getMovieParts(m)) {
     tag = `<span class="row-tag">PART A &amp; B</span>`;
   }
@@ -1781,7 +1952,8 @@ function card(m) {
   }
   let tag = "";
   if (m.type === "series") {
-    tag = `<span class="series-tag">SERIES</span>`;
+    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
+    tag = `<span class="series-tag">${n ? n + (n === 1 ? " Episode" : " Episodes") : "SERIES"}</span>`;
   } else if (parts) {
     tag = `<span class="part-tag">PART A & B</span>`;
   }
@@ -1956,10 +2128,8 @@ function openMovie(title, autoPlay = false) {
   if (m.type === "series" && m.episodes && m.episodes.length > 0 && !parts) {
     sidebar.style.display = "block";
     document.getElementById("epCountBadge").innerText = m.episodes.length + (m.episodes.length === 1 ? " Ep" : " Eps");
-    document.getElementById("episodesList").innerHTML = m.episodes.map((ep, idx) => `
-      <div class="ep-item ${idx === 0 ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
-        <span>${ep.title}</span>
-      </div>`).join("");
+    currentEpIndex = 0;
+    document.getElementById("episodesList").innerHTML = m.episodes.map(epRowHtml).join("");
     const epAddBtn = document.getElementById("epAddBtn");
     if (epAddBtn) epAddBtn.style.display = isAdminUnlocked ? "inline-block" : "none";
     playEpisode(0, document.querySelector(".ep-item"));
@@ -1992,7 +2162,12 @@ function playEpisode(index, el) {
   document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
   if (el) el.classList.add("active");
   const iframe = document.getElementById("drivePlayer");
-  setPlayerSrc((activeServer === 2 && currentMovie.telegramUrl) ? currentMovie.telegramUrl : ep.url);
+  let src = (activeServer === 2 && currentMovie.telegramUrl) ? currentMovie.telegramUrl : ep.url;
+  if (activeServer === "vip") {
+    const vips = getVipUrls(currentMovie);
+    if (vips.length) src = vips[Math.min(index, vips.length - 1)];
+  }
+  setPlayerSrc(src);
 }
 
 const VIP_CODES = { "CAMA-VIP": 365 };
@@ -2053,7 +2228,8 @@ async function activateVipDevice() {
 function switchServer(serverNum) {
   if (serverNum === "vip") {
     if (!deviceVip()) { show("vip"); return; }
-    if (!currentMovie || !(currentMovie.vipUrl || currentMovie.vip_url)) {
+    const vips = currentMovie ? getVipUrls(currentMovie) : [];
+    if (!currentMovie || !vips.length) {
       alert("👑 VIP HD is not available for this title yet. Server 1 keeps playing — enjoy!");
       return;
     }
@@ -2062,7 +2238,13 @@ function switchServer(serverNum) {
     if (badge) badge.classList.add("vip-active");
     document.getElementById("serverBtn1").classList.remove("active");
     document.getElementById("serverBtn2").classList.remove("active");
-    setPlayerSrc(currentMovie.vipUrl || currentMovie.vip_url);
+    if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
+      playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
+      return;
+    }
+    const parts = getMovieParts(currentMovie);
+    const vIdx = parts && activePart === "B" ? 1 : 0;
+    setPlayerSrc(vips[Math.min(vIdx, vips.length - 1)]);
     return;
   }
   activeServer = serverNum;
@@ -2490,7 +2672,7 @@ async function addEpisodeToSeries() {
     alert("Could not read that link. Paste a Google Drive, Telegram or stream-host (hgcloud/hanerix/hqcloud) link.");
     return;
   }
-  eps.push({ num: nextNum, title: `Episode ${nextNum}`, url: parsed.watchUrl });
+  eps.push({ num: nextNum, title: `Episode ${nextNum}`, url: parsed.watchUrl, added_at: new Date().toISOString() });
   currentMovie.episodes = eps;
 
   if (_supabase) {
@@ -2520,10 +2702,8 @@ async function addEpisodeToSeries() {
   }
   localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
 
-  document.getElementById("episodesList").innerHTML = eps.map((ep, idx) => `
-    <div class="ep-item ${idx === currentEpIndex ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
-      <span>${ep.title}</span>
-    </div>`).join("");
+  document.getElementById("episodesList").innerHTML = eps.map(epRowHtml).join("");
+  pushNotification(`📺 New episode: ${currentMovie.title} — ${eps[eps.length - 1].title} is ready to watch!`, currentMovie.title);
   document.getElementById("epCountBadge").innerText = eps.length + (eps.length === 1 ? " Ep" : " Eps");
 }
 
@@ -2752,7 +2932,7 @@ async function adminQuickPublish(e) {
       const linkInput = document.getElementById(`qEpLink_${i}`);
       const linkVal = linkInput ? linkInput.value.trim() : "";
       const parsed = parseUniversalLink(linkVal || telegramRaw || "https://drive.google.com");
-      episodes.push({ num: i, title: `Episode ${i}`, url: parsed.watchUrl });
+      episodes.push({ num: i, title: `Episode ${i}`, url: parsed.watchUrl, added_at: i === count ? new Date().toISOString() : null });
     }
     watchUrl = episodes.length > 0 ? episodes[0].url : "";
     const firstEpVal = document.getElementById(`qEpLink_1`) ? document.getElementById(`qEpLink_1`).value.trim() : "";
@@ -2853,6 +3033,7 @@ async function adminQuickPublish(e) {
   localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
 
   logActivity(`${editId ? "Updated" : "Published"} movie: "${meta.title}" (${meta.dubber}).`);
+  if (!editId) pushNotification(`🎬 New movie: ${meta.title} (${meta.dubber}) — watch now on Camaflix Films!`, meta.title);
   await loadMoviesFromCloud();
   resetPublishForm();
   
@@ -3358,6 +3539,7 @@ function renderVipTables() {
 
 function renderAllCatalogs() {
   document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = MOVIES.length);
+  loadNotificationsFromCloud();
   const dubCountEl = document.getElementById("dubbersCountBadge");
   if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
 

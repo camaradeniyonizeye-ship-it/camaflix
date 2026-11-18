@@ -374,3 +374,31 @@ using (true);
 create policy "camaflix vip_tokens delete"
 on public.vip_tokens for delete
 using (true);
+
+-- ============================================================
+-- 17. HOME NOTIFICATIONS (new-episode / new-movie banners)
+--     The Owner Portal pushes a row here automatically when a
+--     movie is published or a new episode is added to a series.
+--     The home page shows up to 2 recent banners (7 days) with
+--     a yellow "Watch Now" button. Auto-covered by the
+--     Supabase auto-generated REST API.
+-- ============================================================
+create table if not exists public.notifications (
+  id         bigint generated always as identity primary key,
+  text       text not null,
+  movie      text default '',
+  created_at timestamptz not null default now()
+);
+
+alter table public.notifications enable row level security;
+
+drop policy if exists "camaflix notifications read" on public.notifications;
+drop policy if exists "camaflix notifications insert" on public.notifications;
+
+create policy "camaflix notifications read"
+on public.notifications for select
+using (true);
+
+create policy "camaflix notifications insert"
+on public.notifications for insert
+with check (true);
