@@ -402,3 +402,14 @@ using (true);
 create policy "camaflix notifications insert"
 on public.notifications for insert
 with check (true);
+
+-- ============================================================
+-- 18. TRAILER LINK for Coming Soon titles
+--     Paste a YouTube trailer link (any format: youtube.com/
+--     watch?v=..., youtu.be/..., shorts) in the Owner Portal
+--     "Trailer Link" box when publishing a Coming Soon movie.
+--     The watch page then plays the trailer inside the player
+--     (with a yellow "COMING SOON - TRAILER" badge) instead of
+--     a still poster. Re-runnable: safe to run again.
+-- ============================================================
+alter table public.movies add column if not exists trailer text default '';

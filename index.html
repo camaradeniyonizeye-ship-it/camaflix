@@ -131,10 +131,12 @@
   .load-more{grid-column:1 / -1;justify-self:center;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:22px;padding:12px 26px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;min-height:44px}
   .load-more:hover{border-color:#ff2d2d;color:#ff2d2d}
   .player-help-bar{background:#142218;border:1px solid #25D366;color:#d3f9dd;font-size:13px;font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;line-height:1.5}
-  .coming-soon-box{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,5,5,.92);z-index:15;text-align:center;padding:20px}
-  .coming-soon-box .soon-icon{font-size:46px}
-  .coming-soon-box h3{color:#ff2d2d;font-size:clamp(20px,4vw,30px);font-weight:900;margin:10px 0 6px;letter-spacing:3px}
-  .coming-soon-box p{color:#ccc;font-size:14px;max-width:420px;margin:0}
+  .soon-poster{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:8;pointer-events:none;user-select:none}
+  .soon-trailer-tag{position:absolute;top:12px;left:12px;z-index:17;background:rgba(0,0,0,.72);border:1px solid #ffcc00;color:#ffcc00;font-weight:800;font-size:11px;letter-spacing:1.5px;padding:5px 10px;border-radius:8px;pointer-events:none}
+  .coming-soon-box{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,5,5,.38) 0%,rgba(5,5,5,.5) 55%,rgba(5,5,5,.88) 100%);z-index:15;text-align:center;padding:20px}
+  .coming-soon-box .soon-icon{font-size:46px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  .coming-soon-box h3{color:#ff2d2d;font-size:clamp(20px,4vw,30px);font-weight:900;margin:10px 0 6px;letter-spacing:3px;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+  .coming-soon-box p{color:#eee;font-size:14px;max-width:420px;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.95)}
   .row-tag.soon,.part-tag.soon,.series-tag.soon{background:#000;border:1px solid #ffcc00;color:#ffcc00}
   .catalog-cta{margin:6px 30px 26px;background:#141414;border:1px solid #26262a;border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;transition:.2s}
   .catalog-cta:hover{border-color:#444}
@@ -170,7 +172,7 @@
   .player-frame-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto}
 
   /* Camaflix Films Watermark — dead-center, semi-transparent, non-blocking */
-  .camaflix-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:transparent;border:none;box-shadow:none;opacity:0.35;width:clamp(64px,12vw,140px);height:auto;z-index:10;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.55))}
+  .camaflix-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:transparent;border:none;box-shadow:none;opacity:0.35;width:clamp(64px,12vw,140px);height:auto;z-index:16;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.55))}
 
   .controls-bar-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
   .server-bar{display:flex;align-items:center;background:#141416;border:1px solid #26262a;border-radius:24px;padding:6px;gap:6px;max-width:450px}
@@ -196,6 +198,8 @@
   .action-btn{background:#18181c;color:#fff;border:1px solid #2e2e36;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:.2s}
   .action-btn:hover{background:#26262c;border-color:#444}
   .action-btn.download{border-color:#ff2d2d;background:#241010}
+  .action-btn.soon-btn{background:#241d08;border-color:#ffcc00;color:#ffcc00;cursor:not-allowed;pointer-events:none}
+  .share-ico{width:16px;height:16px;flex-shrink:0}
   .action-btn.liked{border-color:#ff2d2d;color:#ff6b6b}
   .rate-box{display:flex;align-items:center;gap:6px;margin-bottom:16px;font-size:13px;color:#aaa;flex-wrap:wrap}
   .rate-star{background:none;border:none;font-size:22px;line-height:1;cursor:pointer;color:#444;padding:0 2px;min-height:32px;transition:.15s}
@@ -734,7 +738,9 @@
       <div class="player-box">
       <div class="player-frame-wrap">
         <iframe id="drivePlayer" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <img class="soon-poster" id="soonPoster" alt="" draggable="false" style="display:none">
         <img class="camaflix-watermark" src="/camaflix-watermark.png" alt="Camaflix Films" draggable="false">
+        <span class="soon-trailer-tag" id="soonTrailerTag" style="display:none">⏳ COMING SOON — TRAILER</span>
         <div class="coming-soon-box" id="comingSoonBox" style="display:none">
           <div class="soon-icon">⏳</div>
           <h3>COMING SOON</h3>
@@ -752,7 +758,7 @@
       </div>
 
       <!-- SERVER 1 & 2 SWITCHER -->
-      <div class="server-bar">
+      <div class="server-bar" id="serverBar">
         <span class="server-badge clickable" id="serverBadgeVip" title="VIP HD server — VIP subscribers only" onclick="switchServer('vip')">👑 VIP HD</span>
         <button class="server-tab active" id="serverBtn1" onclick="switchServer(1)">Server 1 • HD</button>
         <button class="server-tab" id="serverBtn2" onclick="switchServer(2)">Server 2 • HD</button>
@@ -780,9 +786,10 @@
 
     <div class="action-buttons-row">
       <!-- Download watermark: wDownloadBtn routes through buildDownloadUrl(). Set WATERMARK_WORKER_URL in the script below to your backend FFmpeg endpoint to burn the watermark server-side; leave it empty to keep direct links. -->
+      <span class="action-btn soon-btn" id="wSoonBtn" style="display:none">⏳ Coming Soon</span>
       <a class="action-btn download" id="wDownloadBtn" href="#" target="_blank">⬇ Download (Camaflix films)</a>
       <button class="action-btn" id="wLikeBtn" onclick="toggleLike()">🤍 Like</button>
-      <button class="action-btn" onclick="shareMovie()">🔗 Share</button>
+      <button class="action-btn" id="wShareBtn" onclick="shareMovie()" title="Share" aria-label="Share"><svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><line x1="8.2" y1="10.8" x2="15.8" y2="6.2"/><line x1="8.2" y1="13.2" x2="15.8" y2="17.8"/></g></svg> Share</button>
       <button class="action-btn" onclick="reportIssue()">🚩 Report</button>
     </div>
 
@@ -992,9 +999,13 @@
 
         <div style="background:#2a2410;border:1px solid #ffcc00;padding:14px;border-radius:10px">
           <label style="color:#ffcc00;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px">
-            <input type="checkbox" id="qComingSoon" style="width:18px;height:18px">
+            <input type="checkbox" id="qComingSoon" style="width:18px;height:18px" onchange="toggleTrailerInput()">
             ⏳ Coming Soon — translation not out yet (hides links, shows a Coming Soon page)
           </label>
+          <div id="qTrailerWrap" style="display:none;margin-top:10px">
+            <label>🎬 Trailer Link — plays in the player for Coming Soon titles (YouTube or any movie-host link)</label>
+            <input id="qTrailerUrl" placeholder="https://...">
+          </div>
         </div>
 
         <div>
@@ -1498,6 +1509,12 @@ function addCustomCountry(name) {
   return true;
 }
 
+function toggleTrailerInput() {
+  const chk = document.getElementById("qComingSoon");
+  const wrap = document.getElementById("qTrailerWrap");
+  if (chk && wrap) wrap.style.display = chk.checked ? "block" : "none";
+}
+
 function toggleNewGenreInput() {
   const wrap = document.getElementById("newGenreWrap");
   const sel = document.getElementById("qGenre");
@@ -1786,6 +1803,8 @@ function playerSrc(u) {
   const str = absoluteUrl(u);
   const hg = str.match(STREAM_HOST_EMBED);
   if (hg) return `https://hgcloud.to/e/${hg[1]}`;
+  const yt = str.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+  if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
   const driveId = str.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || str.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
   if (driveId) return `https://drive.google.com/file/d/${driveId[1]}/preview`;
   return str;
@@ -2207,6 +2226,13 @@ function openMovie(title, autoPlay = false) {
   const soon = !!(m.comingSoon || m.coming_soon);
   document.getElementById("comingSoonBox").style.display = soon ? "flex" : "none";
   document.getElementById("wDownloadBtn").style.display = soon ? "none" : "";
+  document.getElementById("wSoonBtn").style.display = soon ? "inline-flex" : "none";
+  document.getElementById("serverBar").style.display = soon ? "none" : "";
+  const soonPoster = document.getElementById("soonPoster");
+  if (soonPoster) {
+    if (soon) { soonPoster.src = posterUrl(m.img, 800); soonPoster.style.display = "block"; }
+    else { soonPoster.removeAttribute("src"); soonPoster.style.display = "none"; }
+  }
 
   m.views = (m.views || 0) + 1;
   if (_supabase) {
@@ -2216,7 +2242,9 @@ function openMovie(title, autoPlay = false) {
   renderRateWidget();
 
   const partBar = document.getElementById("moviePartBar");
-  if (parts) {
+  if (soon) {
+    partBar.style.display = "none";
+  } else if (parts) {
     partBar.style.display = "flex";
     document.getElementById("partBtnA").classList.add("active");
     document.getElementById("partBtnB").classList.remove("active");
@@ -2225,7 +2253,7 @@ function openMovie(title, autoPlay = false) {
   }
   
   const sidebar = document.getElementById("episodesSidebar");
-  if (m.type === "series" && m.episodes && m.episodes.length > 0 && !parts) {
+  if (m.type === "series" && m.episodes && m.episodes.length > 0 && !parts && !soon) {
     sidebar.style.display = "block";
     document.getElementById("epCountBadge").innerText = m.episodes.length + (m.episodes.length === 1 ? " Ep" : " Eps");
     currentEpIndex = 0;
@@ -2238,6 +2266,24 @@ function openMovie(title, autoPlay = false) {
     switchServer(1);
   }
   
+  if (soon) {
+    const trailerLink = (m.trailer || m.trailerUrl || "").trim();
+    const soonTag = document.getElementById("soonTrailerTag");
+    const player = document.getElementById("drivePlayer");
+    if (trailerLink) {
+      document.getElementById("comingSoonBox").style.display = "none";
+      if (soonTag) soonTag.style.display = "inline-block";
+      if (soonPoster) { soonPoster.removeAttribute("src"); soonPoster.style.display = "none"; }
+      if (player) setPlayerSrc(trailerLink);
+    } else {
+      if (soonTag) soonTag.style.display = "none";
+      if (player) player.removeAttribute("src");
+    }
+  } else {
+    const soonTag0 = document.getElementById("soonTrailerTag");
+    if (soonTag0) soonTag0.style.display = "none";
+  }
+
   document.getElementById("relatedGrid").innerHTML = MOVIES.filter(x => x.title !== m.title).slice(0, 12).map(card).join("");
   renderMovieComments();
   show("watch");
@@ -2256,6 +2302,7 @@ function switchMoviePart(part) {
 
 let currentEpIndex = 0;
 function playEpisode(index, el) {
+  if (!currentMovie || (currentMovie.comingSoon || currentMovie.coming_soon)) return;
   if (!currentMovie.episodes || !currentMovie.episodes[index]) return;
   currentEpIndex = index;
   const ep = currentMovie.episodes[index];
@@ -2326,6 +2373,7 @@ async function activateVipDevice() {
 }
 
 function switchServer(serverNum) {
+  if (currentMovie && (currentMovie.comingSoon || currentMovie.coming_soon)) return;
   if (serverNum === "vip") {
     if (!deviceVip()) { show("vip"); return; }
     const vips = currentMovie ? getVipUrls(currentMovie) : [];
@@ -2420,11 +2468,30 @@ function toggleFollow(btn) {
   btn.innerText = btn.classList.contains("following") ? "Following ✔" : "+ Follow";
 }
 
-function shareMovie() {
-  const title = document.getElementById("wTitle").innerText;
+function watchShareText() {
+  const title = document.getElementById("wTitle") ? document.getElementById("wTitle").innerText : (currentMovie ? currentMovie.title : "");
   const dub = currentMovie ? currentMovie.dubber : "";
-  const text = `🎤 ${dub} • Watch ${title} on CamaFlix 🔥 ${window.location.href}`;
-  if (navigator.share) navigator.share({title: "CamaFlix", text}).catch(() => {});
+  return `🎤 ${dub} • Watch ${title} on Camaflix Films 🔥 ${window.location.href}`;
+}
+
+function shareOnWhatsApp() {
+  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(watchShareText()), "_blank");
+}
+
+function copyWatchLink() {
+  const text = watchShareText();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert("Link copied to clipboard!")).catch(() => {
+      if (navigator.share) navigator.share({title: "Camaflix Films", text}).catch(() => {});
+    });
+  } else {
+    alert("Link copied to clipboard!\n" + text);
+  }
+}
+
+function shareMovie() {
+  const text = watchShareText();
+  if (navigator.share) navigator.share({title: "Camaflix Films", text}).catch(() => {});
   else if (navigator.clipboard) {
     navigator.clipboard.writeText(text);
     alert("Link copied to clipboard!");
@@ -2936,6 +3003,9 @@ function editMovie(id) {
   document.getElementById("qType").value = m.type || "movie";
   document.getElementById("qComingSoon").checked = !!(m.comingSoon || m.coming_soon);
   document.getElementById("qVipLink").value = m.vipUrl || m.vip_url || "";
+  const qwTrailer = document.getElementById("qTrailerUrl");
+  if (qwTrailer) qwTrailer.value = m.trailer || m.trailerUrl || "";
+  toggleTrailerInput();
   toggleEpisodeInputs();
   
   document.getElementById("qYear").value = m.year || 2026;
@@ -2994,6 +3064,8 @@ function editMovie(id) {
 function resetPublishForm() {
   document.getElementById("editMovieId").value = "";
   document.getElementById("qComingSoon").checked = false;
+  const qwTrailerReset = document.getElementById("qTrailerUrl");
+  if (qwTrailerReset) qwTrailerReset.value = "";
   const upStatus = document.getElementById("qPosterUploadStatus");
   if (upStatus) upStatus.innerText = "";
   document.querySelector(".quick-form").reset();
@@ -3005,6 +3077,7 @@ function resetPublishForm() {
   document.getElementById("qNewCountryInput").value = "";
   toggleNewGenreInput();
   toggleNewCountryInput();
+  toggleTrailerInput();
   document.querySelectorAll("#qExtraGenres input").forEach(i => { i.checked = false; });
   document.querySelectorAll("#qExtraCountries input").forEach(i => { i.checked = false; });
   toggleEpisodeInputs();
@@ -3027,6 +3100,7 @@ async function adminQuickPublish(e) {
   const desc = document.getElementById("qDesc").value.trim().replace(/\r?\n/g, " ");
   const shareWa = document.getElementById("shareToWhatsApp").checked;
   const comingSoonFlag = document.getElementById("qComingSoon").checked;
+  const trailerUrl = document.getElementById("qTrailerUrl").value.trim();
   const vipUrl = document.getElementById("qVipLink").value.trim();
 
   let genre = document.getElementById("qGenre").value;
@@ -3123,6 +3197,7 @@ async function adminQuickPublish(e) {
     img,
     desc,
     coming_soon: comingSoonFlag,
+    trailer: trailerUrl,
     vip_url: vipUrl
   };
 
@@ -3134,7 +3209,7 @@ async function adminQuickPublish(e) {
   };
 
   if (_supabase) {
-    const OPTIONAL_COLUMNS = ["vip_url", "coming_soon", "genres", "countries", "downloadOverride", "telegramUrl", "episodes"];
+    const OPTIONAL_COLUMNS = ["vip_url", "coming_soon", "trailer", "genres", "countries", "downloadOverride", "telegramUrl", "episodes"];
     let attempt = { ...dbMoviePayload };
     let res = editId
       ? await _supabase.from('movies').update(attempt).eq('id', targetId)
