@@ -101,6 +101,8 @@
   .watch:hover{background:#e02222}
   .ghost{background:rgba(34,34,34,.9);color:#fff;border:1px solid #444;padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
   .ghost:hover{background:#333;border-color:#666}
+  .trailer-btn{background:#000;color:#fff;border:1px solid #3a3a3a;padding:12px 22px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .trailer-btn:hover{background:#181818;border-color:#777}
 
   /* Sections & Filters */
   .section{padding:24px 30px 8px;display:flex;justify-content:space-between;align-items:center}
@@ -224,11 +226,12 @@
   .ep-dl{background:#0a0a0a;color:#eee;border:1px solid #333;padding:8px 14px;border-radius:18px;font-size:12px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
   .ep-dl:hover{border-color:#ffcc00;color:#ffcc00}
 
-  .notif-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#241a05,#141414);border:1px solid #5a4a10;border-radius:12px;margin:6px 30px 18px;padding:12px 16px}
+  .notif-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1E3A8A,#16295e);border:1px solid #2c4a9e;border-radius:12px;margin:6px 30px 18px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
   .notif-banner .notif-text{flex:1;font-size:13px;color:#eee;line-height:1.4}
-  .notif-banner .notif-text small{display:block;color:#ffcc00;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:2px}
-  .notif-watch{background:#ffcc00;border:none;color:#000;font-weight:800;padding:9px 14px;border-radius:18px;cursor:pointer;font-size:12px;min-height:38px;white-space:nowrap}
+  .notif-banner .notif-text small{display:block;color:#fff;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:2px}
+  .notif-watch{background:#FBBF24;border:none;color:#000;font-weight:800;padding:9px 14px;border-radius:18px;cursor:pointer;font-size:12px;min-height:38px;white-space:nowrap}
   .notif-close{background:none;border:none;color:#777;font-size:14px;cursor:pointer;min-height:32px;padding:0 6px}
+  .notif-banner .notif-bell{font-size:22px;flex-shrink:0;line-height:1}
   .notif-banner .notif-poster{width:44px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;display:block;background:#000;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 
   .comments-box{background:#121216;border:1px solid #24242a;border-radius:12px;padding:20px;margin-top:20px}
@@ -357,7 +360,7 @@
     .vip{padding:8px 12px;min-height:38px;font-size:12px}
 
     .hero{height:auto;min-height:460px;padding:28px 16px}
-    .hero-inner{padding:10px 0;flex-direction:column;align-items:center;text-align:center;gap:18px}
+    .hero-inner{padding:10px 0;flex-direction:column-reverse;align-items:center;text-align:center;gap:18px}
     .hero-poster{width:210px;height:310px;margin:0 auto}
     .hero-content{display:flex;flex-direction:column;align-items:center}
     .hero h1{font-size:28px}
@@ -498,7 +501,6 @@
   <div class="hero">
     <img class="hero-bg" id="heroBg" src="" alt="" referrerpolicy="no-referrer">
     <div class="hero-inner">
-      <img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" referrerpolicy="no-referrer">
       <div class="hero-content">
         <small id="heroTag">— 👑 FEATURED VIP PREMIERE • KINYARWANDA</small>
         <h1 id="heroTitle">CamaFlix Cloud</h1>
@@ -506,10 +508,12 @@
         <p id="heroDesc">Loading movies...</p>
         <div class="btn-row">
           <button class="watch" id="heroWatchBtn" onclick="">▶ Watch Now</button>
+          <button class="trailer-btn" id="heroTrailerBtn" onclick="">▶ Trailer</button>
           <a class="ghost" id="heroDownloadBtn" href="#" target="_blank">⬇ Download</a>
           <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
         </div>
       </div>
+      <img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" referrerpolicy="no-referrer">
     </div>
   </div>
 
@@ -1918,8 +1922,8 @@ function renderHomeNotifs() {
   wrap.innerHTML = items.slice(0, 2).map(n => {
     const mov = MOVIES.find(x => x.title === n.movie);
     const pic = (mov && mov.img)
-      ? `<img class="notif-poster" src="${posterUrl(mov.img, 120)}" alt="${escapeHtml(n.movie || "New movie")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">`
-      : `<span style="font-size:20px">🔔</span>`;
+      ? `<img class="notif-poster" src="${posterUrl(mov.img, 120)}" alt="${escapeHtml(n.movie || "New movie")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="notif-bell">🔔</span>`
+      : `<span class="notif-bell" style="font-size:22px">🔔</span>`;
     return `
     <div class="notif-banner">
       ${pic}
@@ -2207,6 +2211,7 @@ function initHeroSlideshow() {
         : "— 👑 FEATURED VIP PREMIERE";
     document.getElementById("heroWatchBtn").onclick = () => openMovie(m.title, true);
     document.getElementById("heroDownloadBtn").href = buildDownloadUrl(absoluteUrl((parts ? parts.partA.downloadUrl : m.downloadUrl) || "#"), `${m.title}-Camaflix.mp4`);
+    document.getElementById("heroTrailerBtn").onclick = () => openHeroTrailer(m.title);
     heroIndex = (heroIndex + 1) % heroMovies.length;
   }
   updateHero();
@@ -2214,6 +2219,19 @@ function initHeroSlideshow() {
   heroTimer = setInterval(updateHero, 5000);
 }
 
+function openHeroTrailer(title) {
+  const m = MOVIES.find(x => x.title === title);
+  if (!m) return;
+  const t = (m.trailer || m.trailerUrl || "").trim();
+  openMovie(title, false);
+  if (t) {
+    const tag = document.getElementById("soonTrailerTag");
+    if (tag) tag.style.display = "inline-block";
+    setPlayerSrc(t);
+  } else {
+    alert(`No trailer added yet for "${m.title}". Ask Camarade on WhatsApp for the trailer link.`);
+  }
+}
 let currentMovie = null;
 let activeServer = 1;
 let activePart = "A";
