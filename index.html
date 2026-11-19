@@ -226,13 +226,16 @@
   .ep-dl{background:#0a0a0a;color:#eee;border:1px solid #333;padding:8px 14px;border-radius:18px;font-size:12px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
   .ep-dl:hover{border-color:#ffcc00;color:#ffcc00}
 
-  .notif-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#1E3A8A,#16295e);border:1px solid #2c4a9e;border-radius:12px;margin:6px 30px 18px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+  .notif-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0a1e5e,#0b1030);border:1px solid #00d0ff;border-radius:12px;margin:6px 30px 18px;padding:12px 16px;animation:neonPulse 2.4s ease-in-out infinite}
+  @keyframes neonPulse{0%,100%{box-shadow:0 0 10px rgba(0,208,255,.45),0 0 26px rgba(0,140,255,.28),inset 0 0 12px rgba(0,208,255,.1)}50%{box-shadow:0 0 18px rgba(0,215,255,.9),0 0 46px rgba(0,150,255,.55),inset 0 0 18px rgba(0,208,255,.22)}}
   .notif-banner .notif-text{flex:1;font-size:13px;color:#eee;line-height:1.4}
-  .notif-banner .notif-text small{display:block;color:#fff;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:2px}
+  .notif-banner .notif-text small{display:block;color:#00d0ff;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:2px;text-shadow:0 0 8px rgba(0,208,255,.8)}
   .notif-watch{background:#FBBF24;border:none;color:#000;font-weight:800;padding:9px 14px;border-radius:18px;cursor:pointer;font-size:12px;min-height:38px;white-space:nowrap}
   .notif-close{background:none;border:none;color:#777;font-size:14px;cursor:pointer;min-height:32px;padding:0 6px}
   .notif-banner .notif-bell{font-size:22px;flex-shrink:0;line-height:1}
-  .notif-banner .notif-poster{width:44px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;display:block;background:#000;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .notif-banner .notif-poster{width:44px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;display:block;background:#000;box-shadow:0 0 10px rgba(0,190,255,.35);animation:posterFade 2.6s ease-in-out infinite}
+  @keyframes posterFade{0%,100%{opacity:.45;filter:brightness(.75) saturate(.7)}50%{opacity:1;filter:brightness(1.1) saturate(1.25)}}
+
 
   .comments-box{background:#121216;border:1px solid #24242a;border-radius:12px;padding:20px;margin-top:20px}
   .comments-box h3{font-size:17px;margin-bottom:12px}
@@ -2837,6 +2840,7 @@ function unlockAdmin() {
   if (entered === ADMIN_PIN) {
     isAdminUnlocked = true;
     sessionStorage.setItem("camaflix_admin_auth", "true");
+    try { localStorage.setItem("camaflix_owner_device", "1"); } catch (e) {}
     document.getElementById("adminPinError").style.display = "none";
     document.getElementById("adminPinInput").value = "";
     logActivity("Admin portal unlocked.");
@@ -3310,6 +3314,8 @@ async function adminQuickPublish(e) {
       navigator.clipboard.writeText(waCaption).catch(() => {});
     }
 
+    window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
+
     if (img) {
       fetch(img)
         .then(res => res.blob())
@@ -3337,7 +3343,6 @@ async function adminQuickPublish(e) {
                 "✅ Caption copied & poster downloaded! Attach the downloaded poster in your WhatsApp Channel and paste the caption."
               );
             }
-            window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
           }, "image/png");
         })
         .catch(() => {
@@ -3345,11 +3350,9 @@ async function adminQuickPublish(e) {
             "✅ Caption copied! Right-click 'Copy Image' on the poster tab, then paste both photo and caption into your WhatsApp Channel."
           );
           window.open(img, "_blank");
-          window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
         });
     } else {
       alert("✅ Caption copied! Paste it into your CamaFlix WhatsApp Channel.");
-      window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
     }
   }
 }
@@ -3880,9 +3883,23 @@ if (IS_IOS && !window.navigator.standalone && !installBannerRecentlyDismissed())
   maybeShowInstallBanner();
 }
 </script>
-<script data-cfasync="false" src="https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b"></script>
-<script data-cfasync="false" src="https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18"></script>
 <script>(function(){
+function adFree(){
+try{
+if(localStorage.getItem("camaflix_owner_device")==="1")return true;
+var exp=Date.parse(localStorage.getItem("camaflix_vip_ok")||"");
+if(exp&&Date.now()<exp)return true;
+}catch(e){}
+return false;
+}
+window.camaflixAdFree=adFree;
+if(adFree())return;
+var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="false";s.src=src;document.body.appendChild(s);};
+mk("https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b");
+mk("https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18");
+})();</script>
+<script>(function(){
+if(window.camaflixAdFree&&window.camaflixAdFree())return;
 var bg=null;
 document.addEventListener("pointerdown",function(e){
 var t=e.target;
@@ -3897,6 +3914,7 @@ return w;
 };
 })();</script>
 <script>(function(){var L="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2";
+if(window.camaflixAdFree&&window.camaflixAdFree())return;
 function fire(){
 var w=window.open(L,"_blank");
 if(w){try{w.blur();}catch(e){}}
