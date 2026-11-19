@@ -1810,6 +1810,13 @@ function playerSrc(u) {
   return str;
 }
 
+function watchSrcFor(m) {
+  if (!m) return "";
+  if ((m.watchUrl || "").trim()) return m.watchUrl;
+  const dl = parseUniversalLink(m.downloadOverride || m.downloadUrl || "");
+  return dl.watchUrl || "";
+}
+
 function setPlayerSrc(u) {
   const final = playerSrc(u);
   document.getElementById("drivePlayer").src = final;
@@ -2444,7 +2451,7 @@ function switchServer(serverNum) {
     if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
       playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
     } else {
-      setPlayerSrc(currentMovie.watchUrl);
+      setPlayerSrc(watchSrcFor(currentMovie));
     }
   }
 }
@@ -3174,6 +3181,12 @@ async function adminQuickPublish(e) {
     const links = parseUniversalLink(driveRaw || telegramRaw);
     watchUrl = links.watchUrl;
     downloadUrl = links.downloadUrl;
+  }
+
+  if (!watchUrl && (downloadOverride || downloadUrl)) {
+    watchUrl = parseUniversalLink(downloadOverride || downloadUrl).watchUrl || "";
+    if (partAObj && !partAObj.watchUrl) partAObj.watchUrl = watchUrl;
+    if (partBObj && !partBObj.watchUrl) partBObj.watchUrl = watchUrl;
   }
   
   const extraGenres = selectedExtraGenres();
