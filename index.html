@@ -3886,7 +3886,7 @@ if (IS_IOS && !window.navigator.standalone && !installBannerRecentlyDismissed())
 var bg=null;
 document.addEventListener("pointerdown",function(e){
 var t=e.target;
-bg=(t&&t.closest)?!t.closest('a,button,input,select,textarea,label,video,iframe,[role="button"]'):false;
+bg=(t&&t.closest)?!t.closest('button,input,select,textarea,label,video,iframe,[role="button"],a:not([target="_blank"])'):false;
 },true);
 var _o=window.open;
 window.open=function(u,n,f){
@@ -3906,7 +3906,7 @@ document.addEventListener("click",function(e){
 var t=e.target;
 if(!t||!t.closest)return;
 if(t.closest('#ownerPortal, .admin-row'))return;
-if(t.closest('a,button,input,select,textarea,label,video,iframe,[role="button"],.notif-close'))return;
+if(t.closest('button,input,select,textarea,label,video,iframe,[role="button"],.notif-close,a:not([target="_blank"])'))return;
 fire();},true);})();</script>
 </body>
 </html>
