@@ -413,3 +413,44 @@ with check (true);
 --     a still poster. Re-runnable: safe to run again.
 -- ============================================================
 alter table public.movies add column if not exists trailer text default '';
+
+-- ============================================================
+-- 19. INTERPRETERS (DUBBERS) cloud sync
+--     Owner Portal TAB 3 (Add & Update Interpreter) now saves
+--     interpreter profiles (name, photo, bio) to this table so
+--     every visitor sees the same profiles, not just your device.
+--     Editing an interpreter's name also renames it on all their
+--     movies in the movies table. Re-runnable: safe to run again.
+-- ============================================================
+create table if not exists public.dubbers (
+  id         bigint generated always as identity primary key,
+  name       text not null,
+  img        text default '',
+  bio        text default '',
+  rank       int default 999,
+  created_at timestamptz not null default now()
+);
+
+alter table public.dubbers enable row level security;
+
+drop policy if exists "camaflix dubbers read" on public.dubbers;
+drop policy if exists "camaflix dubbers insert" on public.dubbers;
+drop policy if exists "camaflix dubbers update" on public.dubbers;
+drop policy if exists "camaflix dubbers delete" on public.dubbers;
+
+create policy "camaflix dubbers read"
+on public.dubbers for select
+using (true);
+
+create policy "camaflix dubbers insert"
+on public.dubbers for insert
+with check (true);
+
+create policy "camaflix dubbers update"
+on public.dubbers for update
+using (true)
+with check (true);
+
+create policy "camaflix dubbers delete"
+on public.dubbers for delete
+using (true);
