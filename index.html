@@ -3881,13 +3881,18 @@ if (IS_IOS && !window.navigator.standalone && !installBannerRecentlyDismissed())
 }
 </script>
 <script data-cfasync="false" src="https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b"></script>
-<script>(function(){var L="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2",K="camaflix_direct_ad_v1";
-try{if(sessionStorage.getItem(K))return;}catch(e){}
-function fire(){try{sessionStorage.setItem(K,"1");}catch(e){}
-document.removeEventListener("click",fire,true);window.open(L,"_blank");}
-document.addEventListener("click",function(e){var t=e.target;
-if(t&&t.closest&&t.closest('a[target="_blank"]'))return;
-if(t&&t.closest&&t.closest("#ownerPortal, .admin-row"))return;
+<script data-cfasync="false" src="https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18"></script>
+<script>(function(){var L="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2";
+function fire(){
+var w=window.open(L,"_blank");
+if(w){try{w.blur();}catch(e){}}
+try{window.focus();}catch(e){}
+}
+document.addEventListener("click",function(e){
+var t=e.target;
+if(!t||!t.closest)return;
+if(t.closest('#ownerPortal, .admin-row'))return;
+if(t.closest('a,button,input,select,textarea,label,video,iframe,[role="button"],.notif-close'))return;
 fire();},true);})();</script>
 </body>
 </html>
