@@ -132,6 +132,7 @@
   .load-more:hover{border-color:#ff2d2d;color:#ff2d2d}
   .player-help-bar{background:#142218;border:1px solid #25D366;color:#d3f9dd;font-size:13px;font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;line-height:1.5}
   .soon-poster{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:8;pointer-events:none;user-select:none}
+  .soon-trailer-tag{position:absolute;top:12px;left:12px;z-index:17;background:rgba(0,0,0,.72);border:1px solid #ffcc00;color:#ffcc00;font-weight:800;font-size:11px;letter-spacing:1.5px;padding:5px 10px;border-radius:8px;pointer-events:none}
   .coming-soon-box{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,5,5,.38) 0%,rgba(5,5,5,.5) 55%,rgba(5,5,5,.88) 100%);z-index:15;text-align:center;padding:20px}
   .coming-soon-box .soon-icon{font-size:46px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
   .coming-soon-box h3{color:#ff2d2d;font-size:clamp(20px,4vw,30px);font-weight:900;margin:10px 0 6px;letter-spacing:3px;text-shadow:0 2px 12px rgba(0,0,0,.9)}
@@ -743,6 +744,7 @@
         <iframe id="drivePlayer" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
         <img class="soon-poster" id="soonPoster" alt="" draggable="false" style="display:none">
         <img class="camaflix-watermark" src="/camaflix-watermark.png" alt="Camaflix Films" draggable="false">
+        <span class="soon-trailer-tag" id="soonTrailerTag" style="display:none">⏳ COMING SOON — TRAILER</span>
         <div class="coming-soon-box" id="comingSoonBox" style="display:none">
           <div class="soon-icon">⏳</div>
           <h3>COMING SOON</h3>
@@ -1008,9 +1010,13 @@
 
         <div style="background:#2a2410;border:1px solid #ffcc00;padding:14px;border-radius:10px">
           <label style="color:#ffcc00;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px">
-            <input type="checkbox" id="qComingSoon" style="width:18px;height:18px">
+            <input type="checkbox" id="qComingSoon" style="width:18px;height:18px" onchange="toggleTrailerInput()">
             ⏳ Coming Soon — translation not out yet (hides links, shows a Coming Soon page)
           </label>
+          <div id="qTrailerWrap" style="display:none;margin-top:10px">
+            <label>🎬 Trailer Link — plays in the player for Coming Soon titles (YouTube or any movie-host link)</label>
+            <input id="qTrailerUrl" placeholder="https://...">
+          </div>
         </div>
 
         <div>
@@ -1514,6 +1520,12 @@ function addCustomCountry(name) {
   return true;
 }
 
+function toggleTrailerInput() {
+  const chk = document.getElementById("qComingSoon");
+  const wrap = document.getElementById("qTrailerWrap");
+  if (chk && wrap) wrap.style.display = chk.checked ? "block" : "none";
+}
+
 function toggleNewGenreInput() {
   const wrap = document.getElementById("newGenreWrap");
   const sel = document.getElementById("qGenre");
@@ -1802,6 +1814,8 @@ function playerSrc(u) {
   const str = absoluteUrl(u);
   const hg = str.match(STREAM_HOST_EMBED);
   if (hg) return `https://hgcloud.to/e/${hg[1]}`;
+  const yt = str.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+  if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
   const driveId = str.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || str.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
   if (driveId) return `https://drive.google.com/file/d/${driveId[1]}/preview`;
   return str;
@@ -2264,8 +2278,21 @@ function openMovie(title, autoPlay = false) {
   }
   
   if (soon) {
+    const trailerLink = (m.trailer || m.trailerUrl || "").trim();
+    const soonTag = document.getElementById("soonTrailerTag");
     const player = document.getElementById("drivePlayer");
-    if (player) player.removeAttribute("src");
+    if (trailerLink) {
+      document.getElementById("comingSoonBox").style.display = "none";
+      if (soonTag) soonTag.style.display = "inline-block";
+      if (soonPoster) { soonPoster.removeAttribute("src"); soonPoster.style.display = "none"; }
+      if (player) setPlayerSrc(trailerLink);
+    } else {
+      if (soonTag) soonTag.style.display = "none";
+      if (player) player.removeAttribute("src");
+    }
+  } else {
+    const soonTag0 = document.getElementById("soonTrailerTag");
+    if (soonTag0) soonTag0.style.display = "none";
   }
 
   document.getElementById("relatedGrid").innerHTML = MOVIES.filter(x => x.title !== m.title).slice(0, 12).map(card).join("");
@@ -3005,6 +3032,9 @@ function editMovie(id) {
   document.getElementById("qType").value = m.type || "movie";
   document.getElementById("qComingSoon").checked = !!(m.comingSoon || m.coming_soon);
   document.getElementById("qVipLink").value = m.vipUrl || m.vip_url || "";
+  const qwTrailer = document.getElementById("qTrailerUrl");
+  if (qwTrailer) qwTrailer.value = m.trailer || m.trailerUrl || "";
+  toggleTrailerInput();
   toggleEpisodeInputs();
   
   document.getElementById("qYear").value = m.year || 2026;
@@ -3063,6 +3093,8 @@ function editMovie(id) {
 function resetPublishForm() {
   document.getElementById("editMovieId").value = "";
   document.getElementById("qComingSoon").checked = false;
+  const qwTrailerReset = document.getElementById("qTrailerUrl");
+  if (qwTrailerReset) qwTrailerReset.value = "";
   const upStatus = document.getElementById("qPosterUploadStatus");
   if (upStatus) upStatus.innerText = "";
   document.querySelector(".quick-form").reset();
@@ -3074,6 +3106,7 @@ function resetPublishForm() {
   document.getElementById("qNewCountryInput").value = "";
   toggleNewGenreInput();
   toggleNewCountryInput();
+  toggleTrailerInput();
   document.querySelectorAll("#qExtraGenres input").forEach(i => { i.checked = false; });
   document.querySelectorAll("#qExtraCountries input").forEach(i => { i.checked = false; });
   toggleEpisodeInputs();
@@ -3096,6 +3129,7 @@ async function adminQuickPublish(e) {
   const desc = document.getElementById("qDesc").value.trim().replace(/\r?\n/g, " ");
   const shareWa = document.getElementById("shareToWhatsApp").checked;
   const comingSoonFlag = document.getElementById("qComingSoon").checked;
+  const trailerUrl = document.getElementById("qTrailerUrl").value.trim();
   const vipUrl = document.getElementById("qVipLink").value.trim();
 
   let genre = document.getElementById("qGenre").value;
@@ -3192,6 +3226,7 @@ async function adminQuickPublish(e) {
     img,
     desc,
     coming_soon: comingSoonFlag,
+    trailer: trailerUrl,
     vip_url: vipUrl
   };
 
@@ -3203,7 +3238,7 @@ async function adminQuickPublish(e) {
   };
 
   if (_supabase) {
-    const OPTIONAL_COLUMNS = ["vip_url", "coming_soon", "genres", "countries", "downloadOverride", "telegramUrl", "episodes"];
+    const OPTIONAL_COLUMNS = ["vip_url", "coming_soon", "trailer", "genres", "countries", "downloadOverride", "telegramUrl", "episodes"];
     let attempt = { ...dbMoviePayload };
     let res = editId
       ? await _supabase.from('movies').update(attempt).eq('id', targetId)
