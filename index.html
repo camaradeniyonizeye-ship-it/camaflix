@@ -1084,7 +1084,7 @@
           <input id="newDubberBio" placeholder="e.g. Rwandan Kinyarwanda movie interpreter on CamaFlix.">
         </div>
         <div style="display:flex;gap:12px;align-items:center">
-          <button type="submit" class="watch" style="padding:10px 18px;font-size:13px">+ Save / Update Interpreter</button>
+          <button type="submit" id="dubberSubmitBtn" class="watch" style="padding:10px 18px;font-size:13px">+ Save / Update Interpreter</button>
           <span id="dubberSavedMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Interpreter saved to site!</span>
         </div>
       </form>
@@ -1347,23 +1347,61 @@ const DEFAULT_DUBBERS = [
 
 let CUSTOM_DUBBERS = JSON.parse(localStorage.getItem("camaflix_custom_dubbers_v1")) || [];
 let DUBBERS = [...DEFAULT_DUBBERS, ...CUSTOM_DUBBERS];
+let CLOUD_DUBBERS = [];
+let DUBBER_OVERRIDES = JSON.parse(localStorage.getItem("camaflix_dubber_overrides_v1")) || {};
+let editingDubberKey = null;
+
+function dubKey(n) {
+  return String(n || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+}
+
+function findDubber(name) {
+  const k = dubKey(name);
+  if (!k) return null;
+  return DUBBERS.find(d => dubKey(d.name) === k || dubKey(d._baseName || "") === k) || null;
+}
+
+function dedupeCustomDubbers() {
+  const seen = new Set();
+  CUSTOM_DUBBERS = CUSTOM_DUBBERS.filter(d => {
+    const k = dubKey(d.name);
+    if (!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  CUSTOM_DUBBERS = CUSTOM_DUBBERS.filter(d => {
+    const k = dubKey(d.name);
+    return ![...DEFAULT_DUBBERS, ...CLOUD_DUBBERS].some(x => dubKey(x.name) === k);
+  });
+  localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+}
 
 function syncDubbersList() {
   const seen = new Set();
   const combined = [];
-  [...DEFAULT_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => {
-    const key = d.name.trim().toLowerCase();
+  [...DEFAULT_DUBBERS, ...CLOUD_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => {
+    if (!d || !d.name) return;
+    const key = dubKey(d.name);
     if (!seen.has(key)) {
       seen.add(key);
-      combined.push({ ...d, rank: combined.length + 1 });
+      const entry = { ...d, rank: combined.length + 1, _baseName: d.name };
+      const ov = DUBBER_OVERRIDES[key];
+      if (ov) {
+        if (ov.name) entry.name = ov.name;
+        if (ov.img) entry.img = ov.img;
+        if (ov.bio) entry.bio = ov.bio;
+      }
+      seen.add(dubKey(entry.name));
+      combined.push(entry);
     }
   });
   MOVIES.forEach(m => {
     if (m.dubber && m.dubber !== "CamaFlix") {
-      const key = cleanCatalogName(m.dubber).toLowerCase().replace(/\s+/g, "");
+      const key = dubKey(m.dubber);
       if (!seen.has(key)) {
         seen.add(key);
         const autoDubber = {
+          _baseName: cleanCatalogName(m.dubber),
           name: cleanCatalogName(m.dubber),
           rank: combined.length + 1,
           bio: `Kinyarwanda movie interpreter on CamaFlix.`,
@@ -1378,6 +1416,19 @@ function syncDubbersList() {
   localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
   DUBBERS = combined;
   populateDubberDropdown();
+}
+
+async function loadDubbersFromCloud() {
+  if (!_supabase) return;
+  try {
+    const { data, error } = await _supabase.from('dubbers').select('*').order('id', { ascending: false });
+    if (error || !Array.isArray(data)) return;
+    CLOUD_DUBBERS = data
+      .map(r => ({ name: cleanCatalogName(r.name), img: r.img || "", bio: r.bio || "", rank: (typeof r.rank === "number" ? r.rank : 999), isDefault: false }))
+      .filter(d => d.name && !DEFAULT_DUBBERS.some(x => dubKey(x.name) === dubKey(d.name)));
+    dedupeCustomDubbers();
+    syncDubbersList();
+  } catch (err) {}
 }
 
 function populateDubberDropdown() {
@@ -1571,7 +1622,7 @@ function toggleNewCountryInput() {
 function ensureDubberSaved(name, img = "", bio = "") {
   const cleanName = (name || "").trim();
   if (!cleanName || cleanName.toLowerCase() === "camaflix") return false;
-  const existingIndex = CUSTOM_DUBBERS.findIndex(d => d.name.trim().toLowerCase() === cleanName.toLowerCase());
+  const existingIndex = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === dubKey(cleanName));
   if (existingIndex !== -1) {
     if (img) CUSTOM_DUBBERS[existingIndex].img = img;
     if (bio) CUSTOM_DUBBERS[existingIndex].bio = bio;
@@ -1579,7 +1630,9 @@ function ensureDubberSaved(name, img = "", bio = "") {
     syncDubbersList();
     return true;
   }
-  const existsCore = DEFAULT_DUBBERS.some(d => d.name.trim().toLowerCase() === cleanName.toLowerCase());
+  const existsCore = DEFAULT_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName)) ||
+    DUBBER_OVERRIDES[dubKey(cleanName)] ||
+    CLOUD_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName));
   if (!existsCore) {
     CUSTOM_DUBBERS.push({
       name: cleanName,
@@ -1588,6 +1641,10 @@ function ensureDubberSaved(name, img = "", bio = "") {
       isDefault: false
     });
     localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+    if (_supabase) {
+      _supabase.from('dubbers').insert([{ name: cleanName, img: img.trim() || "/icon-192.png", bio: bio.trim() || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999 }])
+        .then(() => loadDubbersFromCloud()).catch(() => {});
+    }
     syncDubbersList();
     return true;
   }
@@ -1795,7 +1852,7 @@ function buildDownloadUrl(rawUrl, filename) {
 // Pass large=true on the Watch page and Hero slideshow (26px avatar).
 function renderDubberBadge(dubberName, large = false) {
   const name = ((dubberName || "").trim() || "CamaFlix");
-  const profile = DUBBERS.find(d => d.name.toLowerCase() === name.toLowerCase());
+  const profile = findDubber(name);
   const img = profile ? profile.img : "/icon-192.png";
   const safeName = name.replace(/'/g, "\\'");
   return `<span class="dubber-pill${large ? " large" : ""}" onclick="event.stopPropagation();openDubber('${safeName}')"><img class="dubber-pill-avatar" src="${img}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span></span>`;
@@ -2488,13 +2545,13 @@ function switchServer(serverNum) {
 }
 
 function openDubber(name) {
-  const d = DUBBERS.find(x => x.name.toLowerCase() === (name || "").toLowerCase()) || {name, bio: `Titles interpreted by ${name} on CamaFlix.`, img: "/icon-192.png"};
+  const d = findDubber(name) || {name, bio: `Titles interpreted by ${name} on CamaFlix.`, img: "/icon-192.png"};
   document.getElementById("dpName").innerText = d.name;
   document.getElementById("dpName2").innerText = d.name;
   document.getElementById("dpBio").innerText = d.bio;
   document.getElementById("dpImg").src = d.img;
   document.getElementById("dpTitle").innerText = `Titles by ${d.name}`;
-  const works = MOVIES.filter(m => (m.dubber || "").toLowerCase() === d.name.toLowerCase());
+  const works = MOVIES.filter(m => sameName(m.dubber, d.name));
   document.getElementById("dpCount").innerText = works.length;
   document.getElementById("dpGrid").innerHTML = works.length ? works.map(card).join("") : `<div class="empty-state">No titles uploaded yet for ${escapeHtml(d.name)}.</div>`;
   document.getElementById("dpLatestBtn").onclick = () => openMovie((works[0] || MOVIES[0]).title, true);
@@ -3002,24 +3059,92 @@ function autoDetectMetadata(rawTitle, desc) {
   return { title, dubber, genre };
 }
 
-function adminAddDubber(e) {
+function editDubber(name) {
+  const d = findDubber(name);
+  if (!d) return;
+  editingDubberKey = dubKey(d._baseName || d.name);
+  document.getElementById("newDubberName").value = d.name;
+  document.getElementById("newDubberImg").value = d.img === "/icon-192.png" ? "" : (d.img || "");
+  document.getElementById("newDubberBio").value = d.bio === `Kinyarwanda movie interpreter on CamaFlix.` ? "" : (d.bio || "");
+  const btn = document.getElementById("dubberSubmitBtn");
+  if (btn) btn.innerText = "\u2714 Update Interpreter";
+  document.getElementById("newDubberName").focus();
+}
+
+async function adminAddDubber(e) {
   e.preventDefault();
   const name = document.getElementById("newDubberName").value.trim();
   const img = document.getElementById("newDubberImg").value.trim();
   const bio = document.getElementById("newDubberBio").value.trim();
   if (!name) return;
+  const submitBtn = document.getElementById("dubberSubmitBtn");
 
-  const added = ensureDubberSaved(name, img, bio);
-  if (!added) {
-    const idx = CUSTOM_DUBBERS.findIndex(d => d.name.toLowerCase() === name.toLowerCase());
-    if (idx !== -1) {
-      if (img) CUSTOM_DUBBERS[idx].img = img;
-      if (bio) CUSTOM_DUBBERS[idx].bio = bio;
-      localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
-      syncDubbersList();
+  if (editingDubberKey) {
+    const key = editingDubberKey;
+    const original = DUBBERS.find(d => dubKey(d._baseName || d.name) === key) || {};
+    const oldName = original._baseName || original.name || "";
+    const isCore = DEFAULT_DUBBERS.some(d => dubKey(d.name) === key);
+    if (isCore) {
+      DUBBER_OVERRIDES[key] = { name, img: img || original.img || "", bio: bio || original.bio || "" };
+      localStorage.setItem("camaflix_dubber_overrides_v1", JSON.stringify(DUBBER_OVERRIDES));
+    } else {
+      const idx = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === key);
+      if (idx !== -1) {
+        CUSTOM_DUBBERS[idx].name = name;
+        if (img) CUSTOM_DUBBERS[idx].img = img;
+        if (bio) CUSTOM_DUBBERS[idx].bio = bio;
+        localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+      }
+      const cIdx = CLOUD_DUBBERS.findIndex(d => dubKey(d.name) === key);
+      if (cIdx !== -1) {
+        CLOUD_DUBBERS[cIdx] = { ...CLOUD_DUBBERS[cIdx], name, img: img || CLOUD_DUBBERS[cIdx].img, bio: bio || CLOUD_DUBBERS[cIdx].bio };
+      }
+    }
+    let renamedIds = [];
+    if (oldName && !sameName(oldName, name)) {
+      const matched = MOVIES.filter(m => sameName(m.dubber, oldName));
+      renamedIds = matched.map(m => m.id).filter(Boolean);
+      matched.forEach(m => { m.dubber = name; });
+    }
+    if (_supabase) {
+      try {
+        for (const id of renamedIds) {
+          await _supabase.from('movies').update({ dubber: name }).eq('id', id);
+        }
+        const { data: cloudRows } = await _supabase.from('dubbers').select('id,name,img,bio');
+        const rows = (cloudRows || []).filter(r => dubKey(r.name) === key || dubKey(r.name) === dubKey(name));
+        if (rows.length) {
+          await _supabase.from('dubbers').update({ name, img: img || (rows[0].img || ""), bio: bio || (rows[0].bio || "") }).in('id', rows.map(r => r.id));
+        } else if (isCore) {
+          await _supabase.from('dubbers').insert([{ name, img: img || original.img || "", bio: bio || original.bio || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999 }]);
+        }
+      } catch (err) {}
+      await loadDubbersFromCloud();
+    }
+    editingDubberKey = null;
+    if (submitBtn) submitBtn.innerText = "+ Save / Update Interpreter";
+  } else {
+    const added = ensureDubberSaved(name, img, bio);
+    if (!added) {
+      const idx = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === dubKey(name));
+      if (idx !== -1) {
+        if (img) CUSTOM_DUBBERS[idx].img = img;
+        if (bio) CUSTOM_DUBBERS[idx].bio = bio;
+        localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+        syncDubbersList();
+        if (_supabase) {
+          try {
+            const { data: rows } = await _supabase.from('dubbers').select('id,name').limit(1000);
+            const hit = (rows || []).filter(r => dubKey(r.name) === dubKey(name));
+            if (hit.length) await _supabase.from('dubbers').update({ img, bio }).in('id', hit.map(r => r.id));
+            else await _supabase.from('dubbers').insert([{ name, img, bio, rank: 999 }]);
+          } catch (err) {}
+        }
+      }
     }
   }
   logActivity(`Saved/Updated interpreter "${name}" profile.`);
+  syncDubbersList();
   renderAllCatalogs();
   refreshAdminUI();
   e.target.reset();
@@ -3030,8 +3155,21 @@ function adminAddDubber(e) {
 
 function adminDeleteDubber(name) {
   if (!confirm(`Remove custom interpreter "${name}"?`)) return;
-  CUSTOM_DUBBERS = CUSTOM_DUBBERS.filter(d => d.name.toLowerCase() !== name.toLowerCase());
+  CUSTOM_DUBBERS = CUSTOM_DUBBERS.filter(d => dubKey(d.name) !== dubKey(name));
+  CLOUD_DUBBERS = CLOUD_DUBBERS.filter(d => dubKey(d.name) !== dubKey(name));
+  delete DUBBER_OVERRIDES[dubKey(name)];
+  localStorage.setItem("camaflix_dubber_overrides_v1", JSON.stringify(DUBBER_OVERRIDES));
   localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+  if (_supabase) {
+    (async () => {
+      try {
+        const { data: rows } = await _supabase.from('dubbers').select('id,name');
+        const ids = (rows || []).filter(r => dubKey(r.name) === dubKey(name)).map(r => r.id);
+        if (ids.length) await _supabase.from('dubbers').delete().in('id', ids);
+        loadDubbersFromCloud();
+      } catch (err) {}
+    })();
+  }
   syncDubbersList();
   renderAllCatalogs();
   refreshAdminUI();
@@ -3754,11 +3892,12 @@ function refreshAdminUI() {
   }).join("");
 
   document.getElementById("adminDubbersList").innerHTML = DUBBERS.map(d => {
-    const count = MOVIES.filter(m => (m.dubber || "").toLowerCase() === d.name.toLowerCase()).length;
+    const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
+    const editBtn = `<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">✎ Edit</button>`;
     const delBtn = d.isDefault
       ? `<span style="font-size:11px;color:#777">Core Interpreter</span>`
       : `<button class="btn-del" onclick="adminDeleteDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">Remove</button>`;
-    return `<div class="admin-row"><div class="admin-row-info"><img src="${d.img}" alt="" style="width:44px;height:44px;border-radius:50%" referrerpolicy="no-referrer"><div><b>${escapeHtml(d.name)} ✔</b><div style="font-size:12px;color:#999">${count} titles • ${escapeHtml(d.bio)}</div></div></div><div>${delBtn}</div></div>`;
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${d.img}" alt="" style="width:44px;height:44px;border-radius:50%" referrerpolicy="no-referrer"><div><b>${escapeHtml(d.name)} ✔</b><div style="font-size:12px;color:#999">${count} titles • ${escapeHtml(d.bio)}</div></div></div><div style="display:flex;gap:8px">${editBtn}${delBtn}</div></div>`;
   }).join("");
 
   renderVipTables();
@@ -3815,13 +3954,15 @@ function renderAllCatalogs() {
   syncYearDropdown();
   renderMovies();
   document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
-    const count = MOVIES.filter(m => (m.dubber || "").toLowerCase() === d.name.toLowerCase()).length;
+    const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
     const safeName = d.name.replace(/'/g, "\\'");
     return `<div class="dub-card" onclick="openDubber('${safeName}')"><span class="rank">#${d.rank}</span><img src="${d.img}" alt="${escapeHtml(d.name)}" referrerpolicy="no-referrer"><h3>${escapeHtml(d.name)} ✔</h3><p>${count} titles</p><small>${escapeHtml(d.bio)}</small><button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button></div>`;
   }).join("");
 }
 
+dedupeCustomDubbers();
 syncDubbersList();
+loadDubbersFromCloud();
 syncGenreDropdowns();
 syncCountryDropdowns();
 toggleNewGenreInput();
