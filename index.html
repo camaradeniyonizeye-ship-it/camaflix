@@ -1239,9 +1239,9 @@
     <!-- TAB: ADMIN COMMENTS -->
     <div id="tabComments" class="admin-panel">
       <b style="display:block;margin-bottom:6px">📌 Post a pinned comment as Admin</b>
-      <p style="font-size:12px;color:#999;margin-bottom:14px">The comment is posted at once on EVERY movie's comment section, pinned at the very top of each with a gold 📌 ADMIN badge — every visitor sees it on every film.</p>
+      <p style="font-size:12px;color:#999;margin-bottom:14px">Posted at once on EVERY movie, pinned at the top with a gold 📌 ADMIN badge. Each movie's post carries its own details: use <b style="color:#FACC15">{title}</b> and <b style="color:#FACC15">{dubber}</b> in your text and they auto-fill with that movie's name and interpreter.</p>
       <div class="quick-form">
-        <textarea id="adminCommentText" rows="2" placeholder="Write the pinned comment... (e.g. New uploads every day — enjoy 🔥)" maxlength="300"></textarea>
+        <textarea id="adminCommentText" rows="2" placeholder="e.g. {title} igeze kuri CamaFlix 🎬 yasobanuwe na {dubber} 🔥 — yirebe ubu!" maxlength="400"></textarea>
         <button type="button" class="watch" onclick="postAdminComment()" style="padding:10px 20px;font-size:13px">📌 Pin to ALL movies</button>
       </div>
     </div>
@@ -2985,6 +2985,16 @@ const ADMIN_COMMENT_NAME = "CamaFlix Admin";
 function isPinnedAdminComment(c) {
   return (c.name || "").trim().toLowerCase() === ADMIN_COMMENT_NAME.toLowerCase();
 }
+function adminPinTextFor(raw, m) {
+  const dub = (m.dubber || "CamaFlix").trim();
+  const out = String(raw)
+    .split("{title}").join(m.title || "")
+    .split("{dubber}").join(dub);
+  if (out === raw) {
+    return `🎬 ${m.title} • yasobanuwe na ${dub} 🎬\n${raw}`;
+  }
+  return out;
+}
 async function postAdminComment() {
   const box = document.getElementById("adminCommentText");
   const text = box ? box.value.trim() : "";
@@ -2992,7 +3002,7 @@ async function postAdminComment() {
   if (!text) { alert("Write the pinned comment first."); return; }
   if (_supabase) {
     try {
-      const rows = MOVIES.map(m => ({ movie: m.title, name: ADMIN_COMMENT_NAME, text, parent: null }));
+      const rows = MOVIES.map(m => ({ movie: m.title, name: ADMIN_COMMENT_NAME, text: adminPinTextFor(text, m), parent: null }));
       const { data, error } = await _supabase.from('comments').insert(rows).select();
       if (error) { alert("Save problem: " + error.message); return; }
       (data || []).forEach(c => CLOUD_COMMENTS.unshift({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, ts: Date.parse(c.created_at) || Date.now(), date: c.created_at ? new Date(c.created_at).toLocaleString() : "" }));
