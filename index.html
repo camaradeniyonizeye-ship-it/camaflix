@@ -243,6 +243,17 @@
   .notif-close{background:none;border:none;color:rgba(255,255,255,.6);font-size:14px;cursor:pointer;min-height:32px;padding:0 6px}
   .notif-banner .notif-bell{font-size:22px;flex-shrink:0;line-height:1}
   .notif-banner .notif-poster{width:44px;height:60px;object-fit:cover;border-radius:8px;flex-shrink:0;display:block;background:#0e2a5c;border:1px solid rgba(250,204,21,.5);animation:posterFade 2.6s ease-in-out infinite}
+  .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap}
+  .trailers-promo:hover{border-color:#FACC15;transform:translateY(-2px)}
+  .trailers-promo .tp-ico{width:46px;height:46px;border-radius:12px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.5);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+  .trailers-promo .tp-txt{flex:1;min-width:180px}
+  .trailers-promo .tp-txt small{display:block;color:#FACC15;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:3px}
+  .trailers-promo .tp-txt b{display:block;font-size:15px;color:#fff;line-height:1.35}
+  .trailers-promo .tp-txt span{display:block;color:rgba(255,255,255,.78);font-size:12px;margin-top:3px;line-height:1.4}
+  .trailers-promo .tp-go{background:#FACC15;color:#000;font-weight:900;font-size:12px;letter-spacing:.5px;padding:9px 16px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+  .trailers-promo .tp-x{background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.7);font-size:14px;width:26px;height:26px;border-radius:50%;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
+  .trailers-promo .tp-x:hover{background:rgba(255,255,255,.18);color:#fff}
+
   @keyframes posterFade{0%,100%{opacity:.45;filter:brightness(.75) saturate(.7)}50%{opacity:1;filter:brightness(1.1) saturate(1.25)}}
 
 
@@ -530,6 +541,17 @@
   </div>
 
   <div id="homeNotifs"></div>
+  <div class="trailers-promo" id="trailersPromo" onclick="visitTrailersPromo()" style="display:none">
+    <div class="tp-ico">🎬</div>
+    <div class="tp-txt">
+      <small>NEW — CAMAFLIX TRAILERS</small>
+      <b>Watch every movie trailer first 🍿</b>
+      <span>Kinyarwanda agasobanuye trailers — the moment they drop.</span>
+    </div>
+    <span class="tp-go">VISIT →</span>
+    <button class="tp-x" aria-label="Dismiss" onclick="dismissTrailersPromo(event)">✕</button>
+  </div>
+
 
   <div class="section row-head">
     <h2>🔥 New on Camaflix</h2>
@@ -2023,6 +2045,16 @@ function dismissNotification(id) {
   try { localStorage.setItem("camaflix_notifs_seen_v1", JSON.stringify(seen)); } catch (e) {}
   NOTIFS = NOTIFS.filter(n => n.id !== id);
   renderHomeNotifs();
+}
+const TRAILERS_SITE_URL = "https://camaflix.vercel.app";
+function visitTrailersPromo() {
+  window.open(TRAILERS_SITE_URL, "_blank");
+}
+function dismissTrailersPromo(e) {
+  e.stopPropagation();
+  try { localStorage.setItem("camaflix_promo_hidden_v1", "1"); } catch (e) {}
+  const p = document.getElementById("trailersPromo");
+  if (p) p.style.display = "none";
 }
 async function pushNotification(text, movieTitle) {
   const note = { text, movie: movieTitle || "", created_at: new Date().toISOString() };
@@ -4003,6 +4035,8 @@ function renderVipTables() {
 }
 
 function renderAllCatalogs() {
+  const promo = document.getElementById("trailersPromo");
+  if (promo && localStorage.getItem("camaflix_promo_hidden_v1") !== "1") promo.style.display = "";
   document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = MOVIES.length);
   loadNotificationsFromCloud();
   const dubCountEl = document.getElementById("dubbersCountBadge");
