@@ -3601,12 +3601,14 @@ async function adminQuickPublish(e) {
 
     const waCaption =
       (comingSoonFlag ? "⏳ COMING SOON — not yet translated\n\n" : "") +
-      `🎬 *${meta.title}${partNote} (${year}) Agasobanuye — CamaFlix*\n\n` +
-      `🎤 ${meta.dubber}\n\n` +
-      `${desc}\n\n` +
-      `🔥🔥 ${meta.dubber} 🎉🎉\n\n` +
-      `Yirebe yose kanda hano 👇👇\n` +
-      `${moviePageUrl}`;
+      `Dore indi nshya igeze kuri CamaFlix 🎬\n` +
+      `${meta.title}${partNote} (${year}) yasobanuwe na ${meta.dubber} mu Kinyarwanda. ${desc} Yirebe online cyangwa download 🎥\n\n` +
+      `Filme nshya igeze kuri Website! 🔥🔥🔥\n` +
+      `Filme Nshya: ${meta.title} 🎬\n` +
+      `Yasobanuwe na: ${meta.dubber} 🔥\n` +
+      `Yirebe yose kanda hano 👇👇👇\n` +
+      `${moviePageUrl}\n` +
+      `Niba uyikunze sangiza inshuti zawe bayirebe nawe, ni ubuntu 🙏`;
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(waCaption).catch(() => {});
