@@ -1,4 +1,5 @@
 const { slugify } = require("../../lib/slug");
+const { videoSource } = require("../../lib/player");
 
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
@@ -10,7 +11,7 @@ function originFor(req) {
   const proto = (req.headers["x-forwarded-proto"] || "https").split(",")[0];
   return proto + "://" + host;
 }
-const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon,trailer&limit=1000';
+const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=1000';
 
 const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp)/;
 
@@ -21,6 +22,7 @@ function esc(s) {
 }
 
 function pageFor(m, slug, SITE) {
+  const src = videoSource(m);
   const title = m.title || "Camaflix Films";
   const desc = (m.desc || "").trim() ||
     title + " yasobanuwe mu Kinyarwanda na " + (m.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
@@ -35,7 +37,7 @@ function pageFor(m, slug, SITE) {
     description: desc,
     thumbnailUrl: [poster],
     uploadDate: (m.created_at || new Date().toISOString()),
-    embedUrl: watch,
+    embedUrl: (src && src.player) ? src.player : watch,
     url: SITE + "/m/" + slug
   };
   return '<!DOCTYPE html>\n<html lang="rw">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
