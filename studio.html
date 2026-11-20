@@ -258,11 +258,11 @@ window.prepareSample=function(){
     .catch(function(e){setStatus("⚠️ "+e.message);});
 };
 
-function buildServerSample(){
+function buildServerSample(re){
   var start=Math.max(0,Math.round((serverInfo.start||60)+(parseFloat(document.getElementById("shiftSrv").value)||0)));
-  var u="/api/clip?pin="+ADMIN_PIN+"&url="+encodeURIComponent(serverInfo.url)+"&start="+start+"&dur="+MID_SECS;
+  var u="/api/clip?pin="+ADMIN_PIN+"&url="+encodeURIComponent(serverInfo.url)+"&start="+start+"&dur="+MID_SECS+(re?"&re=1":"");
   serverReady=false;checkReady();
-  setStatus("⏳ Cutting "+MID_SECS+"s from the server (about 10–30s — depends on the file size)…");
+  setStatus(re?"⏳ Re-encoding for phone compatibility (slower — up to a minute)…":"⏳ Cutting "+MID_SECS+"s from the server (about 10–30s — depends on the file size)…");
   fetch(u).then(function(r){
     if(!r.ok)return r.json().then(function(j){throw new Error(j.error||"Cut failed (#"+r.status+")");});
     return r.blob();
@@ -275,7 +275,11 @@ function buildServerSample(){
       setStatus("✅ Sample ready"+(serverInfo.duration?(" — movie length "+fmtT(serverInfo.duration)+", cut at "+fmtT(start)):"")+". Preview below — if the scene is boring, slide the window and press Prepare again.");
       var pv=document.getElementById("srvPrev");pv.src=blobUrl;pv.style.display="block";
     };
-    serverEl.onerror=function(){serverReady=false;checkReady();setStatus("⚠️ The cut sample could not be played back — that link may not be a real video file. Try the movie's downloadUrl.");};
+    serverEl.onerror=function(){
+      serverReady=false;checkReady();
+      if(!re){buildServerSample(true);return;}
+      setStatus("⚠️ This movie's file cannot be cut/played (codec or broken link). If it's a Drive file, re-upload a normal MP4; MediaFire & Drive links both work — embed players (hgcloud/vsembed/hanerix/audinifer) do not.");
+    };
   }).catch(function(e){setStatus("⚠️ "+e.message);});
 }
 
