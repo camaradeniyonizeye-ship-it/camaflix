@@ -2350,6 +2350,12 @@ function show(id) {
   }
   if (id === "ownerPortal") refreshAdminUI();
   window.scrollTo({top: 0, behavior: "smooth"});
+  try {
+    if (document.getElementById(id)) {
+      const h = "#" + id;
+      if (window.location.hash !== h) history.pushState(null, "", h);
+    }
+  } catch (e) {}
 }
 
 let heroIndex = 0;
@@ -4182,6 +4188,16 @@ window.addEventListener("hashchange",tryOpenFromHash);
   if(tryOpenFromHash())return;
   let tries=0;const t=setInterval(()=>{if(tryOpenFromHash()||++tries>=10)clearInterval(t);},700);
 })();
+
+/* Nav URL routing: top-bar pages update the URL (#movies, #vip, #about, ...) and back/forward navigates */
+function applyHashPage(){
+  const h=(window.location.hash||"").replace(/^#/,"");
+  if(!h||h.startsWith("movie-")||h==="owner-cama")return;
+  const el=document.getElementById(h);
+  if(el&&el.classList.contains("page")&&!el.classList.contains("active"))show(h);
+}
+window.addEventListener("popstate",applyHashPage);
+if((window.location.hash||"").replace(/^#/,""))applyHashPage();
 
 /* PWA: service worker + install prompt */
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
