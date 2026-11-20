@@ -271,7 +271,7 @@
   .comments-box h3{font-size:17px;margin-bottom:12px}
   .comment-form{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
   .comment-input-row{display:flex;gap:10px;align-items:flex-start}
-  .comment-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;user-select:none}
+  .comment-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;user-select:none;overflow:hidden;white-space:nowrap;padding:0 4px;text-overflow:clip}
   .comment-fields{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
   .comment-fields input,.comment-fields textarea{background:#1a1a20;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;width:100%;box-sizing:border-box}
   .comment-fields input:focus,.comment-fields textarea:focus{border-color:#ff2d2d}
@@ -282,9 +282,10 @@
   .reply-bar button{background:none;border:none;color:#ff4d4d;cursor:pointer;font-size:12px;font-weight:700;padding:0;margin-left:auto}
   .comment-item{display:flex;gap:10px;padding:14px 2px;border-bottom:1px solid #1e1e22}
   .comment-item.admin-comment{background:linear-gradient(135deg,rgba(22,53,110,.35),rgba(6,20,51,.2));border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:12px;margin-bottom:10px}
-  .admin-badge{background:#FACC15;color:#000;font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 8px;border-radius:8px;display:inline-flex;align-items:center}
+  .admin-badge{background:linear-gradient(135deg,#ffa62b,#ff5e00);color:#fff;font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 8px;border-radius:8px;display:inline-flex;align-items:center;text-transform:uppercase}
   .comment-item:last-child{border-bottom:none}
-  .comment-item .comment-avatar{width:32px;height:32px;font-size:13px}
+  .comment-item .comment-avatar{width:36px;height:36px}
+.comment-item.admin-comment .comment-avatar{border:2px solid #FACC15;box-shadow:0 0 10px rgba(250,204,21,.35)}
   .comment-body{flex:1;min-width:0}
   .comment-head{display:flex;gap:8px;align-items:baseline;font-size:12px;color:#888;margin-bottom:3px}
   .comment-head b{color:#fff;font-size:13px}
@@ -1254,6 +1255,7 @@
       <div class="quick-form">
         <textarea id="adminCommentText" rows="2" placeholder="e.g. {title} igeze kuri CamaFlix 🎬 yasobanuwe na {dubber} 🔥 — yirebe ubu!" maxlength="400"></textarea>
         <button type="button" class="watch" onclick="postAdminComment()" style="padding:10px 20px;font-size:13px">📌 Pin to ALL movies</button>
+        <button type="button" class="admin-tab" onclick="syncLocalCommentsToCloud()" style="padding:10px 20px;font-size:13px">⬆️ Sync local comments to cloud</button>
       </div>
     </div>
 
@@ -2889,7 +2891,24 @@ function nameHue(name) {
 
 function avatarHtml(name) {
   const n = ((name || "").trim() || "Guest");
-  return `<span class="comment-avatar" style="background:hsl(${nameHue(n)},45%,32%)">${escapeHtml(n.charAt(0).toUpperCase())}</span>`;
+  const shown = n.length > 12 ? n.slice(0, 11) + "…" : n;
+  const fs = n.length <= 3 ? 15 : n.length <= 7 ? 11 : 9;
+  return `<span class="comment-avatar" style="background:hsl(${nameHue(n)},45%,32%);font-size:${fs}px" title="${escapeHtml(n)}">${escapeHtml(shown)}</span>`;
+}
+
+async function syncLocalCommentsToCloud() {
+  if (!_supabase) { alert("Cloud not connected on this device — comments will sync once it connects."); return; }
+  if (!COMMENTS.length) { alert("No local comments waiting — everything is already in the cloud."); return; }
+  const before = COMMENTS.length;
+  await migrateLocalCommentsToCloud();
+  const remaining = COMMENTS.length;
+  if (before - remaining > 0) {
+    alert(`✅ Synced ${before - remaining} local comment(s) to the cloud.`);
+    logActivity(`Synced ${before - remaining} local comments to cloud.`);
+  } else {
+    alert(`Cloud did not accept the comments — check your connection and try again.`);
+  }
+  renderMovieComments();
 }
 
 function updateMeAvatar() {
