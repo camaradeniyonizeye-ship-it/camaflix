@@ -272,6 +272,8 @@
   .reply-bar b{color:#fff}
   .reply-bar button{background:none;border:none;color:#ff4d4d;cursor:pointer;font-size:12px;font-weight:700;padding:0;margin-left:auto}
   .comment-item{display:flex;gap:10px;padding:14px 2px;border-bottom:1px solid #1e1e22}
+  .comment-item.admin-comment{background:linear-gradient(135deg,rgba(22,53,110,.35),rgba(6,20,51,.2));border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:12px;margin-bottom:10px}
+  .admin-badge{background:#FACC15;color:#000;font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 8px;border-radius:8px;display:inline-flex;align-items:center}
   .comment-item:last-child{border-bottom:none}
   .comment-item .comment-avatar{width:32px;height:32px;font-size:13px}
   .comment-body{flex:1;min-width:0}
@@ -936,6 +938,7 @@
       <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Subscribers Tracker (<span id="vipCountBadge">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
       <button class="admin-tab" onclick="switchAdminTab('tabAds',this)">📣 Ads Manager (<span id="adCountBadge">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">📌 Admin Comments</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
     </div>
 
@@ -1231,6 +1234,16 @@
         </form>
       </div>
       <div class="admin-list" id="adsList"></div>
+    </div>
+
+    <!-- TAB: ADMIN COMMENTS -->
+    <div id="tabComments" class="admin-panel">
+      <b style="display:block;margin-bottom:6px">📌 Post a pinned comment as Admin</b>
+      <p style="font-size:12px;color:#999;margin-bottom:14px">The comment is posted at once on EVERY movie's comment section, pinned at the very top of each with a gold 📌 ADMIN badge — every visitor sees it on every film.</p>
+      <div class="quick-form">
+        <textarea id="adminCommentText" rows="2" placeholder="Write the pinned comment... (e.g. New uploads every day — enjoy 🔥)" maxlength="300"></textarea>
+        <button type="button" class="watch" onclick="postAdminComment()" style="padding:10px 20px;font-size:13px">📌 Pin to ALL movies</button>
+      </div>
     </div>
 
     <!-- TAB 7: ACTIVITY LOG -->
@@ -2968,25 +2981,48 @@ async function migrateLocalCommentsToCloud() {
   } catch (err) {}
 }
 
+const ADMIN_COMMENT_NAME = "CamaFlix Admin";
+function isPinnedAdminComment(c) {
+  return (c.name || "").trim().toLowerCase() === ADMIN_COMMENT_NAME.toLowerCase();
+}
+async function postAdminComment() {
+  const box = document.getElementById("adminCommentText");
+  const text = box ? box.value.trim() : "";
+  if (!MOVIES.length) { alert("No movies to pin a comment on yet."); return; }
+  if (!text) { alert("Write the pinned comment first."); return; }
+  if (_supabase) {
+    try {
+      const rows = MOVIES.map(m => ({ movie: m.title, name: ADMIN_COMMENT_NAME, text, parent: null }));
+      const { data, error } = await _supabase.from('comments').insert(rows).select();
+      if (error) { alert("Save problem: " + error.message); return; }
+      (data || []).forEach(c => CLOUD_COMMENTS.unshift({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, ts: Date.parse(c.created_at) || Date.now(), date: c.created_at ? new Date(c.created_at).toLocaleString() : "" }));
+    } catch (err) { alert("Save failed: " + err.message); return; }
+  }
+  if (box) box.value = "";
+  logActivity(`Pinned admin comment posted on ALL ${MOVIES.length} movies.`);
+  renderMovieComments();
+}
 function renderMovieComments() {
   if (!currentMovie) return;
   const list = [...CLOUD_COMMENTS, ...COMMENTS]
-    .filter(c => c.movie === currentMovie.title)
+    .filter(c => c.movie === currentMovie.title && isPinnedAdminComment(c))
     .sort((a, b) => (b.ts || 0) - (a.ts || 0));
   document.getElementById("movieCommentCount").innerText = list.length;
   const top = list.filter(c => !c.parent || !list.some(p => p.id === c.parent));
+  top.sort((a, b) => (isPinnedAdminComment(b) ? 1 : 0) - (isPinnedAdminComment(a) ? 1 : 0) || (b.ts || 0) - (a.ts || 0));
   const repliesOf = id => list.filter(c => c.parent === id);
-  const renderOne = c => `
-    <div class="comment-item">
+  const renderOne = c => { const pinned = isPinnedAdminComment(c); return `
+    <div class="comment-item${pinned ? " admin-comment" : ""}">
       ${avatarHtml(c.name)}
       <div class="comment-body">
-        <div class="comment-head"><b>${escapeHtml(c.name)}</b><span>${timeAgo(c.ts) || escapeHtml(c.date || "")}</span></div>
+        <div class="comment-head"><b>${escapeHtml(c.name)}</b>${pinned ? '<span class="admin-badge">☑ PINNED • ADMIN</span>' : ""}<span>${timeAgo(c.ts) || escapeHtml(c.date || "")}</span></div>
         <div class="comment-text">${escapeHtml(c.text)}</div>
         <button class="comment-reply-btn" onclick="startReply(${c.id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}')">Reply</button>
         ${repliesOf(c.id).length ? `<div class="comment-replies">${repliesOf(c.id).map(renderOne).join("")}</div>` : ""}
       </div>
     </div>`;
-  document.getElementById("movieCommentsList").innerHTML = top.length ? top.map(renderOne).join("") : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`;
+  };
+  document.getElementById("movieCommentsList").innerHTML = top.length ? top.map(renderOne).join("") : `<p style="color:#777;font-size:13px">No pinned comments yet.</p>`;
   updateMeAvatar();
 }
 
