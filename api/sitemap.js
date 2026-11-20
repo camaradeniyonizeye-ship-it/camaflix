@@ -1,5 +1,11 @@
 const { slugify } = require("../lib/slug");
 
+function esc(s) {
+  return String(s == null ? "" : s)
+    .split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;")
+    .split('"').join("&quot;").split("'").join("&apos;");
+}
+
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const SITE = "https://camaflix.vercel.app";
@@ -15,7 +21,7 @@ module.exports = async (req, res) => {
   const SITE = originFor(req);
   try {
     const r = await fetch(
-      SUPABASE_URL + "/rest/v1/movies?select=title&order=created_at.desc&limit=1000",
+      SUPABASE_URL + '/rest/v1/movies?select=title,img,"desc",dubber,created_at&order=created_at.desc&limit=1000',
       { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } }
     );
     const rows = r.ok ? await r.json() : [];
@@ -28,14 +34,30 @@ module.exports = async (req, res) => {
       const slug = slugify(row.title);
       if (!slug || seen.has(slug)) continue;
       seen.add(slug);
+      const title = row.title || "";
+      const desc = String(row.desc || "").trim() ||
+        title + " yasobanuwe mu Kinyarwanda na " + (row.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
+      const thumb = row.img || SITE + "/icon-512.png";
+      const player = SITE + "/m/" + slug;
+      const pub = row.created_at || new Date().toISOString();
       urls.push(
-        "  <url><loc>" + SITE + "/m/" + slug + "</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>"
+        "  <url><loc>" + SITE + "/m/" + slug + "</loc><changefreq>weekly</changefreq><priority>0.8</priority>\n" +
+        "    <video:video>\n" +
+        "      <video:thumbnail_loc>" + esc(thumb) + "</video:thumbnail_loc>\n" +
+        "      <video:title>" + esc(title) + " — Agasobanuwe mu Kinyarwanda</video:title>\n" +
+        "      <video:description>" + esc(desc.slice(0, 2000)) + "</video:description>\n" +
+        "      <video:player_loc>" + esc(player) + "</video:player_loc>\n" +
+        "      <video:publication_date>" + esc(pub) + "</video:publication_date>\n" +
+        "      <video:family_friendly>yes</video:family_friendly>\n" +
+        "      <video:live>no</video:live>\n" +
+        "    </video:video>\n" +
+        "  </url>"
       );
     }
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/xml; charset=utf-8");
-    res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate");
-    res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join("\n") + "\n</urlset>");
+    res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate");
+    res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n' + urls.join("\n") + "\n</urlset>");
   } catch (e) {
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/xml; charset=utf-8");
