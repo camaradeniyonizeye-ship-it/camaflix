@@ -3005,7 +3005,7 @@ async function postAdminComment() {
 function renderMovieComments() {
   if (!currentMovie) return;
   const list = [...CLOUD_COMMENTS, ...COMMENTS]
-    .filter(c => c.movie === currentMovie.title && isPinnedAdminComment(c))
+    .filter(c => c.movie === currentMovie.title)
     .sort((a, b) => (b.ts || 0) - (a.ts || 0));
   document.getElementById("movieCommentCount").innerText = list.length;
   const top = list.filter(c => !c.parent || !list.some(p => p.id === c.parent));
@@ -3022,7 +3022,7 @@ function renderMovieComments() {
       </div>
     </div>`;
   };
-  document.getElementById("movieCommentsList").innerHTML = top.length ? top.map(renderOne).join("") : `<p style="color:#777;font-size:13px">No pinned comments yet.</p>`;
+  document.getElementById("movieCommentsList").innerHTML = top.length ? top.map(renderOne).join("") : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`;
   updateMeAvatar();
 }
 
