@@ -86,7 +86,7 @@ module.exports = async (req, res) => {
 
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate");
+    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
     res.end(pageFor(m, slug, SITE));
   } catch (e) {
     res.statusCode = 302;
