@@ -76,7 +76,10 @@ function cutArgs(url, start, dur, re) {
   return [
     "-hide_banner", "-loglevel", "error",
     "-ss", String(start), "-i", url, "-t", String(dur),
-    "-c", "copy", "-f", "mp4", "pipe:1",
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
+    "-vf", "scale=-2:min(720\\,ih)",
+    "-c:a", "aac", "-b:a", "128k", "-ac", "2",
+    "-f", "mp4", "pipe:1",
   ];
 }
 
