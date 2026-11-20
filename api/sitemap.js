@@ -1,4 +1,5 @@
 const { slugify } = require("../lib/slug");
+const { videoSource } = require("../lib/player");
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -21,7 +22,7 @@ module.exports = async (req, res) => {
   const SITE = originFor(req);
   try {
     const r = await fetch(
-      SUPABASE_URL + '/rest/v1/movies?select=title,img,"desc",dubber,created_at&order=created_at.desc&limit=1000',
+      SUPABASE_URL + '/rest/v1/movies?select=title,img,"desc",dubber,created_at,trailer,"watchUrl"&order=created_at.desc&limit=1000',
       { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } }
     );
     const rows = r.ok ? await r.json() : [];
@@ -37,22 +38,30 @@ module.exports = async (req, res) => {
       const title = row.title || "";
       const desc = String(row.desc || "").trim() ||
         title + " yasobanuwe mu Kinyarwanda na " + (row.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
-      const thumb = row.img || SITE + "/icon-512.png";
-      const player = SITE + "/m/" + slug;
-      const pub = row.created_at || new Date().toISOString();
-      urls.push(
-        "  <url><loc>" + SITE + "/m/" + slug + "</loc><changefreq>weekly</changefreq><priority>0.8</priority>\n" +
-        "    <video:video>\n" +
-        "      <video:thumbnail_loc>" + esc(thumb) + "</video:thumbnail_loc>\n" +
-        "      <video:title>" + esc(title) + " — Agasobanuwe mu Kinyarwanda</video:title>\n" +
-        "      <video:description>" + esc(desc.slice(0, 2000)) + "</video:description>\n" +
-        "      <video:player_loc>" + esc(player) + "</video:player_loc>\n" +
-        "      <video:publication_date>" + esc(pub) + "</video:publication_date>\n" +
-        "      <video:family_friendly>yes</video:family_friendly>\n" +
-        "      <video:live>no</video:live>\n" +
-        "    </video:video>\n" +
-        "  </url>"
-      );
+      const src = videoSource(row);
+      if (src) {
+        const thumb = row.img || SITE + "/icon-512.png";
+        const pub = row.created_at || new Date().toISOString();
+        urls.push(
+          "  <url><loc>" + SITE + "/m/" + slug + "</loc><changefreq>weekly</changefreq><priority>0.8</priority>\n" +
+          "    <video:video>\n" +
+          "      <video:thumbnail_loc>" + esc(thumb) + "</video:thumbnail_loc>\n" +
+          "      <video:title>" + esc(title) + " — Agasobanuwe mu Kinyarwanda</video:title>\n" +
+          "      <video:description>" + esc(desc.slice(0, 2000)) + "</video:description>\n" +
+          (src.player
+            ? "      <video:player_loc>" + esc(src.player) + "</video:player_loc>\n"
+            : "      <video:content_loc>" + esc(src.content) + "</video:content_loc>\n") +
+          "      <video:publication_date>" + esc(pub) + "</video:publication_date>\n" +
+          "      <video:family_friendly>yes</video:family_friendly>\n" +
+          "      <video:live>no</video:live>\n" +
+          "    </video:video>\n" +
+          "  </url>"
+        );
+      } else {
+        urls.push(
+          "  <url><loc>" + SITE + "/m/" + slug + "</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>"
+        );
+      }
     }
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/xml; charset=utf-8");
