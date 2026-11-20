@@ -360,15 +360,17 @@
   .whatsapp:hover{transform:scale(1.08)}
   .whatsapp img{width:36px;height:36px;object-fit:contain}
   
-  footer{padding:30px 30px 80px;color:#999;font-size:12px;border-top:1px solid #1a1a1a;margin-top:20px}
-  footer a{color:#bbb;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:30px}
-  footer a:hover{color:#ffcc00}
+  footer{background:#0d0d0f;padding:42px 30px 92px;color:#999;font-size:12px;border-top:1px solid #1a1a1a;margin-top:24px}
+  footer a{color:#c9c9c9;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px;transition:color .2s,transform .2s}
+  footer a:hover{color:#FACC15;transform:translateX(4px)}
+  footer a svg{flex-shrink:0}
   footer .wa-icon{width:16px;height:16px;border-radius:50%}
-  .f-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:26px;max-width:1100px;margin:0 auto;align-items:start}
-  .f-col{display:flex;flex-direction:column;gap:9px}
-  .f-col h4{color:#fff;font-size:12px;letter-spacing:2px;margin:0 0 4px}
-  .f-col p{line-height:1.7;margin:0;color:#999}
-  .f-copy{text-align:center;margin-top:28px;color:#666}
+  .f-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:30px;max-width:1100px;margin:0 auto;align-items:start}
+  .f-col{display:flex;flex-direction:column;gap:11px}
+  .f-col h4{color:#fff;font-size:13px;letter-spacing:2px;margin:0 0 8px;position:relative;padding-bottom:10px}
+  .f-col h4:after{content:"";position:absolute;left:0;bottom:0;width:36px;height:3px;background:#ff2d2d;border-radius:2px}
+  .f-col p{line-height:1.75;margin:0;color:#999}
+  .f-copy{margin-top:34px;padding-top:22px;border-top:1px solid #1f1f24;text-align:center;color:#8a8a8a;letter-spacing:.3px}
 
   @media(max-width:768px){
     html,body{overflow-x:hidden;max-width:100vw}
@@ -1332,8 +1334,8 @@
     <div class="f-col">
       <h4>FOLLOW US</h4>
       <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
-      <a href="https://youtube.com/@camaflixfilms" target="_blank">YouTube</a>
-      <a href="https://www.tiktok.com/@camaflixfilms" target="_blank">TikTok</a>
+      <a href="https://youtube.com/@camaflixfilms" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff2d2d" d="M23 12s0-3.8-.5-5.6c-.3-1-1-1.7-2-2C18.7 4 12 4 12 4s-6.7 0-8.5.4c-1 .3-1.7 1-2 2C1 8.2 1 12 1 12s0 3.8.5 5.6c.3 1 1 1.7 2 2 1.8.4 8.5.4 8.5.4s6.7 0 8.5-.4c1-.3 1.7-1 2-2 .5-1.8.5-5.6.5-5.6zM9.8 15.5v-7l6 3.5-6 3.5z"/></svg> YouTube</a>
+      <a href="https://www.tiktok.com/@camaflixfilms" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.6 3c.4 2.1 1.8 3.6 3.9 3.8v3c-1.5.1-2.9-.4-3.9-1.2v6.6c0 3.7-2.6 6.3-6.1 6.3-3.4 0-6-2.5-6-5.9 0-3.3 2.6-5.9 6-5.9.3 0 .7 0 1 .1v3.1c-.3-.1-.7-.2-1-.2-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9c1.7 0 3.1-1.3 3.1-3.4V3h3z"/></svg> TikTok</a>
     </div>
     <div class="f-col">
       <h4>CONTACT</h4>
