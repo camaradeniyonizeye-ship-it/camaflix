@@ -210,6 +210,7 @@
   .action-btn{background:#18181c;color:#fff;border:1px solid #2e2e36;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:.2s}
   .action-btn:hover{background:#26262c;border-color:#444}
   .action-btn.download{border-color:#ff2d2d;background:#241010}
+  .action-btn.trailer-btn{border-color:#FACC15;background:#22200d;color:#FACC15}
   .action-btn.soon-btn{background:#241d08;border-color:#ffcc00;color:#ffcc00;cursor:not-allowed;pointer-events:none}
   .share-ico{width:16px;height:16px;flex-shrink:0}
   .action-btn.liked{border-color:#ff2d2d;color:#ff6b6b}
@@ -243,6 +244,17 @@
   .notif-close{background:none;border:none;color:rgba(255,255,255,.6);font-size:14px;cursor:pointer;min-height:32px;padding:0 6px}
   .notif-banner .notif-bell{font-size:22px;flex-shrink:0;line-height:1}
   .notif-banner .notif-poster{width:44px;height:60px;object-fit:cover;border-radius:8px;flex-shrink:0;display:block;background:#0e2a5c;border:1px solid rgba(250,204,21,.5);animation:posterFade 2.6s ease-in-out infinite}
+  .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap}
+  .trailers-promo:hover{border-color:#FACC15;transform:translateY(-2px)}
+  .trailers-promo .tp-ico{width:46px;height:46px;border-radius:12px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.5);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+  .trailers-promo .tp-txt{flex:1;min-width:180px}
+  .trailers-promo .tp-txt small{display:block;color:#FACC15;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:3px}
+  .trailers-promo .tp-txt b{display:block;font-size:15px;color:#fff;line-height:1.35}
+  .trailers-promo .tp-txt span{display:block;color:rgba(255,255,255,.78);font-size:12px;margin-top:3px;line-height:1.4}
+  .trailers-promo .tp-go{background:#FACC15;color:#000;font-weight:900;font-size:12px;letter-spacing:.5px;padding:9px 16px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+  .trailers-promo .tp-x{background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.7);font-size:14px;width:26px;height:26px;border-radius:50%;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
+  .trailers-promo .tp-x:hover{background:rgba(255,255,255,.18);color:#fff}
+
   @keyframes posterFade{0%,100%{opacity:.45;filter:brightness(.75) saturate(.7)}50%{opacity:1;filter:brightness(1.1) saturate(1.25)}}
 
 
@@ -530,6 +542,17 @@
   </div>
 
   <div id="homeNotifs"></div>
+  <div class="trailers-promo" id="trailersPromo" onclick="visitTrailersPromo()" style="display:none">
+    <div class="tp-ico">🎬</div>
+    <div class="tp-txt">
+      <small>NEW — CAMAFLIX TRAILERS</small>
+      <b>Watch every movie trailer first 🍿</b>
+      <span>Kinyarwanda agasobanuye trailers — the moment they drop.</span>
+    </div>
+    <span class="tp-go">VISIT →</span>
+    <button class="tp-x" aria-label="Dismiss" onclick="dismissTrailersPromo(event)">✕</button>
+  </div>
+
 
   <div class="section row-head">
     <h2>🔥 New on Camaflix</h2>
@@ -810,6 +833,7 @@
     <div class="action-buttons-row">
       <!-- Download watermark: wDownloadBtn routes through buildDownloadUrl(). Set WATERMARK_WORKER_URL in the script below to your backend FFmpeg endpoint to burn the watermark server-side; leave it empty to keep direct links. -->
       <span class="action-btn soon-btn" id="wSoonBtn" style="display:none">⏳ Coming Soon</span>
+      <a class="action-btn trailer-btn" id="wTrailerBtn" href="#" onclick="playTrailerHere();return false;">▶ Trailer</a>
       <a class="action-btn download" id="wDownloadBtn" href="#" target="_blank">⬇ Download (Camaflix films)</a>
       <button class="action-btn" id="wLikeBtn" onclick="toggleLike()">🤍 Like</button>
       <button class="action-btn" id="wShareBtn" onclick="shareMovie()" title="Share" aria-label="Share"><svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><line x1="8.2" y1="10.8" x2="15.8" y2="6.2"/><line x1="8.2" y1="13.2" x2="15.8" y2="17.8"/></g></svg> Share</button>
@@ -1033,9 +1057,9 @@
             <input type="checkbox" id="qComingSoon" style="width:18px;height:18px" onchange="toggleTrailerInput()">
             ⏳ Coming Soon — translation not out yet (hides links, shows a Coming Soon page)
           </label>
-          <div id="qTrailerWrap" style="display:none;margin-top:10px">
-            <label>🎬 Trailer Link — plays in the player for Coming Soon titles (YouTube or any movie-host link)</label>
-            <input id="qTrailerUrl" placeholder="https://...">
+          <div id="qTrailerWrap" style="display:block;margin-top:10px">
+            <label>🎬 Trailer Link — REQUIRED for every title (plays the ▶ Trailer button; also feeds the CamaFlix Trailers site)</label>
+            <input id="qTrailerUrl" placeholder="https://youtube.com/watch?v=... — paste a YouTube trailer link for EVERY movie">
           </div>
         </div>
 
@@ -1592,9 +1616,8 @@ function addCustomCountry(name) {
 }
 
 function toggleTrailerInput() {
-  const chk = document.getElementById("qComingSoon");
   const wrap = document.getElementById("qTrailerWrap");
-  if (chk && wrap) wrap.style.display = chk.checked ? "block" : "none";
+  if (wrap) wrap.style.display = "block";
 }
 
 function toggleNewGenreInput() {
@@ -2024,6 +2047,16 @@ function dismissNotification(id) {
   NOTIFS = NOTIFS.filter(n => n.id !== id);
   renderHomeNotifs();
 }
+const TRAILERS_SITE_URL = "https://camaflix.vercel.app";
+function visitTrailersPromo() {
+  window.open(TRAILERS_SITE_URL, "_blank");
+}
+function dismissTrailersPromo(e) {
+  e.stopPropagation();
+  try { localStorage.setItem("camaflix_promo_hidden_v1", "1"); } catch (e) {}
+  const p = document.getElementById("trailersPromo");
+  if (p) p.style.display = "none";
+}
 async function pushNotification(text, movieTitle) {
   const note = { text, movie: movieTitle || "", created_at: new Date().toISOString() };
   try {
@@ -2323,6 +2356,13 @@ function initHeroSlideshow() {
   updateHero();
   if (heroTimer) clearInterval(heroTimer);
   heroTimer = setInterval(updateHero, 5000);
+}
+
+function playTrailerHere() {
+  if (!currentMovie) return;
+  const t = (currentMovie.trailer || currentMovie.trailerUrl || "").trim();
+  if (!t) { alert(`No trailer added yet for "${currentMovie.title}". Ask Camarade on WhatsApp for the trailer link.`); return; }
+  setPlayerSrc(t);
 }
 
 function openHeroTrailer(title) {
@@ -4003,6 +4043,8 @@ function renderVipTables() {
 }
 
 function renderAllCatalogs() {
+  const promo = document.getElementById("trailersPromo");
+  if (promo && localStorage.getItem("camaflix_promo_hidden_v1") !== "1") promo.style.display = "";
   document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = MOVIES.length);
   loadNotificationsFromCloud();
   const dubCountEl = document.getElementById("dubbersCountBadge");
