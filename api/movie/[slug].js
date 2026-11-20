@@ -3,6 +3,13 @@ const { slugify } = require("../../lib/slug");
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const SITE = "https://camaflix.vercel.app";
+
+function originFor(req) {
+  const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
+  if (!host) return SITE;
+  const proto = (req.headers["x-forwarded-proto"] || "https").split(",")[0];
+  return proto + "://" + host;
+}
 const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon,trailer&limit=1000';
 
 const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp)/;
@@ -13,7 +20,7 @@ function esc(s) {
     .split('"').join("&quot;").split("'").join("&#39;");
 }
 
-function pageFor(m, slug) {
+function pageFor(m, slug, SITE) {
   const title = m.title || "Camaflix Films";
   const desc = (m.desc || "").trim() ||
     title + " yasobanuwe mu Kinyarwanda na " + (m.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
@@ -56,6 +63,7 @@ function pageFor(m, slug) {
 }
 
 module.exports = async (req, res) => {
+  const SITE = originFor(req);
   const slug = String((req.query && req.query.slug) || "").toLowerCase().replace(/^-+|-+$/g, "");
   const ua = String(req.headers["user-agent"] || "").toLowerCase();
   const isBot = BOT_RE.test(ua);
@@ -77,7 +85,7 @@ module.exports = async (req, res) => {
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate");
-    res.end(pageFor(m, slug));
+    res.end(pageFor(m, slug, SITE));
   } catch (e) {
     res.statusCode = 302;
     res.setHeader("Location", deepLink ? SITE + "/" : "/");

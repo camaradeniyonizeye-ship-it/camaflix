@@ -4,7 +4,15 @@ const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const SITE = "https://camaflix.vercel.app";
 
+function originFor(req) {
+  const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
+  if (!host) return SITE;
+  const proto = (req.headers["x-forwarded-proto"] || "https").split(",")[0];
+  return proto + "://" + host;
+}
+
 module.exports = async (req, res) => {
+  const SITE = originFor(req);
   try {
     const r = await fetch(
       SUPABASE_URL + "/rest/v1/movies?select=title&order=created_at.desc&limit=1000",
