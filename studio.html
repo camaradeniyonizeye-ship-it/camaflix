@@ -95,6 +95,15 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
   </div>
 
   <div class="card">
+    <h2>2½ · CamaFlix cinematic intro</h2>
+    <p style="font-size:13px;color:#c7d4ee;margin-top:4px">Your 30s branded trailer: gold rays on the CF logo from the smoke, the "WATCH AGASOBANUYE FOR FREE" poster with drifting embers, a light sweep across the genre grid, the streaming-network + contact card, and the pulsing "WE CREATE FOR YOU" finale — film-strip transition, floating gold dust, slow camera push/pull.</p>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="addIntro" checked> Add the 30s cinematic intro before the movie scene</label>
+    <button type="button" class="act" id="introBtn" onclick="renderIntroOnly()" style="margin-top:10px">🎬 Render 30s intro alone</button>
+    <small class="warn">The intro renders silently — add your own music track in TikTok/YouTube when posting. Keep the screen open; it records in real time (30s).</small>
+    <small class="warn">Note: intro (30s) + 3-min scene = 3:30 — YouTube Shorts caps at 3:00, so uncheck the intro (or pick a shorter clip) when posting a Short; 1–2-min scenes fit with the intro.</small>
+  </div>
+
+  <div class="card">
     <h2>3 · Render</h2>
     <label>Quality</label>
     <select id="q"><option value="1080">HD 1080×1920</option><option value="720" selected>Fast 720×1280 (phones)</option></select>
@@ -147,6 +156,7 @@ function openStudio(){
   document.getElementById("studio").style.display="flex";
   loadCatalog();
   onMode();
+  preloadCinematic();
 }
 
 function loadCatalog(){
@@ -289,6 +299,16 @@ window.onLen=function(){CLIP_LEN=+document.getElementById("clipLen").value||180;
 
 function fmtT(s){s=Math.round(s||0);var m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+"h ":"")+(h?String(m%60).padStart(2,"0"):m)+"m "+String(s%60).padStart(2,"0")+"s";}
 
+window.renderIntroOnly=function(){
+  initDust();
+  var m=currentMovie();
+  var W=+document.getElementById("q").value,H=(W===1080?1920:1280);
+  var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+  start(canvas,ctx0(canvas),m,W,H,[],{introOnly:true,cinematic:true});
+};
+
+function ctx0(canvas){return canvas.getContext("2d");}
+
 window.renderClip=function(){
   var m=currentMovie();
   var W=+document.getElementById("q").value,H=(W===1080?1920:1280);
@@ -317,7 +337,7 @@ window.renderClip=function(){
         start(canvas,ctx,m,W,H,[
           meEl?{el:meEl,dur:CLIPME}:null,
           movEl?{el:movEl,dur:CLIPMOV}:null
-        ].filter(Boolean));
+        ].filter(Boolean),{cinematic:document.getElementById("addIntro").checked});
       });
     }
   }
@@ -346,10 +366,13 @@ function preseek(v,t,cb){
   try{v.currentTime=t;}catch(e){go();}
 }
 
-function start(canvas,ctx,m,W,H,SEGS){
+function start(canvas,ctx,m,W,H,SEGS,opts){
+  opts=opts||{};
+  var CINEMATIC=!opts.introOnly&&!!opts.cinematic&&CIN.every(function(x){return x;});
+  var introLen=opts.introOnly?30:(CINEMATIC?30:INTRO);
   var CLIP_TOTAL=SEGS.reduce(function(a,s){return a+s.dur;},0);
-  var TOTAL=INTRO+CLIP_TOTAL+OUTRO;
-  if(!CLIP_TOTAL)return fail("No clip source selected.");
+  var TOTAL=opts.introOnly?30:(introLen+CLIP_TOTAL+OUTRO);
+  if(!CLIP_TOTAL&&!opts.introOnly)return fail("No clip source selected.");
   var stream=null;
   try{stream=canvas.captureStream(30);}catch(e){return fail("Recording stream failed. Use Chrome.");}
 
@@ -379,7 +402,7 @@ function start(canvas,ctx,m,W,H,SEGS){
     out.src=url;out.style.display="block";
     var dl=document.getElementById("dl");
     dl.style.display="block";
-    dl.onclick=function(){var a=document.createElement("a");a.href=url;a.download=(slugify(m.title)||"camaflix")+"-clip."+ext;a.click();};
+    dl.onclick=function(){var a=document.createElement("a");a.href=url;a.download=(opts.introOnly?"camaflix-intro":(slugify(m.title)||"camaflix")+"-clip")+"."+ext;a.click();};
     document.getElementById("fmtWarn").style.display=ext==="webm"?"block":"none";
     document.getElementById("cap").value=captionFor(m);
     document.getElementById("resultCard").style.display="block";
@@ -477,9 +500,10 @@ function start(canvas,ctx,m,W,H,SEGS){
       if(stopped)return;
       if(t0===null)t0=now;
       var el=(now-t0)/1000;
-      if(el<=INTRO)drawIntro(el);
-      else if(el<=INTRO+CLIP_TOTAL){
-        var info=segmentAt(el-INTRO);
+      if(opts.introOnly)drawCinematic(ctx,W,H,el);
+      else if(el<=introLen){if(CINEMATIC)drawCinematic(ctx,W,H,el);else drawIntro(el);}
+      else if(el<=introLen+CLIP_TOTAL){
+        var info=segmentAt(el-introLen);
         syncPlayback(info);
         drawFrame(info);
       }
@@ -499,8 +523,105 @@ function start(canvas,ctx,m,W,H,SEGS){
     var b=document.getElementById("renderBtn");b.disabled=true;b.textContent="⏺ Recording clip…";
     SEGS.forEach(function(s){s.el.muted=false;});
     rec.start(250);
+    if(!opts.introOnly&&!SEGS[0].el.paused)try{SEGS[0].el.pause();}catch(e){}
     requestAnimationFrame(loop);
   });
+}
+
+/* — CINEMATIC INTRO ENGINE — 0-6 CF logo from smoke · 6-12 agasobanuye poster + embers · 12-18 genre grid sweep · 18-24 network + contact · 24-30 WE CREATE FOR YOU — */
+var CIN=[null,null,null,null,null],DUST=[];
+function preloadCinematic(){
+  ["intro-scene1.jpg","intro-scene2.webp","intro-scene3.jpg","intro-scene4.jpg","intro-scene5.jpg"].forEach(function(f,i){
+    var im=new Image();
+    im.onload=function(){CIN[i]=im;};
+    im.src="/"+f;
+  });
+}
+function initDust(){
+  if(DUST.length)return;
+  for(var i=0;i<46;i++)DUST.push({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.6,s:.02+Math.random()*.07,d:Math.random()*6.28,o:.15+Math.random()*.5,e:Math.random()<.25});
+}
+function cinSmoke(ctx,W,H,k,t){
+  for(var i=0;i<6;i++){
+    var px=((Math.sin(i*2.1+t*.07)+1)/2)*W;
+    var py=H*(.15+.7*(((i*137+t*.05)%100)/100));
+    var rr=W*(.22+.1*Math.sin(i+t*.1));
+    var g=ctx.createRadialGradient(px,py,0,px,py,rr);
+    g.addColorStop(0,"rgba(220,180,90,"+(0.16*k)+")");
+    g.addColorStop(1,"rgba(220,180,90,0)");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  }
+}
+function cinRays(ctx,W,H,t){
+  var cx=W/2,cy=H*.42;
+  ctx.save();ctx.translate(cx,cy);ctx.globalCompositeOperation="lighter";
+  for(var i=0;i<8;i++){
+    var a=t*.25+i*Math.PI/4,L=W*.75;
+    var grd=ctx.createLinearGradient(0,0,Math.cos(a)*L,Math.sin(a)*L);
+    grd.addColorStop(0,"rgba(250,204,21,.20)");grd.addColorStop(1,"rgba(250,204,21,0)");
+    ctx.fillStyle=grd;
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.lineTo(Math.cos(a-.06)*L,Math.sin(a-.06)*L);
+    ctx.lineTo(Math.cos(a+.06)*L,Math.sin(a+.06)*L);
+    ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+}
+function cinDust(ctx,W,H,el,ember){
+  initDust();
+  for(var i=0;i<DUST.length;i++){
+    var p=DUST[i];
+    var y=((p.y-el*p.s*.2)%1+1)%1;
+    var x=((p.x+Math.sin(el*.5+p.d)*.006)%1+1)%1;
+    ctx.fillStyle=(p.e&&ember)?"rgba(255,90,30,"+p.o+")":"rgba(250,204,21,"+p.o+")";
+    ctx.beginPath();ctx.arc(x*W,y*H,p.r*((p.e&&ember)?2.2:1),0,6.283);ctx.fill();
+  }
+}
+function cinScene(idx,t){
+  var k=t/6,e=k*k*(3-2*k);
+  if(idx===0)return{s:1+.35*(1-e),dx:0,dy:0};
+  if(idx===1)return{s:1.12+.08*e,dx:0,dy:.04*e};
+  if(idx===2)return{s:1.02+.16*e,dx:0,dy:0};
+  if(idx===3)return{s:1.18-.13*e,dx:0,dy:0};
+  return{s:1.02+.16*(1-e),dx:0,dy:0};
+}
+function cinDrawScene(ctx,W,H,idx,cam){
+  ctx.fillStyle="#04060f";ctx.fillRect(0,0,W,H);
+  var im=CIN[idx];
+  if(im&&im.width){
+    var r=Math.max(W/im.width,H/im.height)*cam.s;
+    var w=im.width*r,h=im.height*r;
+    ctx.drawImage(im,(W-w)/2+cam.dx*W,(H-h)/2+cam.dy*H,w,h);
+  }else{
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#16356e");g.addColorStop(1,"#061433");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  }
+}
+function cinSweep(ctx,W,H,p){
+  var bw=W*.45,x0=-bw+(W+bw*2)*p;
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  var g=ctx.createLinearGradient(x0,0,x0+bw,H);
+  g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.5,"rgba(255,240,190,.14)");g.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();
+}
+function drawCinematic(ctx,W,H,el){
+  var idx=Math.min(4,Math.floor(el/6)),loc=el-idx*6;
+  ctx.save();
+  cinDrawScene(ctx,W,H,idx,cinScene(idx,loc));
+  if(idx<4&&loc>5.2){
+    ctx.globalAlpha=Math.min(1,(loc-5.2)/.8*1.3);
+    cinDrawScene(ctx,W,H,idx+1,cinScene(idx+1,loc-6));
+    ctx.globalAlpha=1;
+    cinSmoke(ctx,W,H,(loc-5.2)/.8*1.6,loc*7);
+  }
+  ctx.restore();
+  if(idx===0)cinRays(ctx,W,H,el);
+  if(idx===1||idx===3)cinSmoke(ctx,W,H,1,el);
+  if(idx===2)cinSweep(ctx,W,H,(loc%2.4)/2.4);
+  if(idx===3)cinSweep(ctx,W,H,(loc%2)/2);
+  if(idx===4)cinSmoke(ctx,W,H,.7,el);
+  cinDust(ctx,W,H,el,idx===1||idx===3);
 }
 
 /* boot */
