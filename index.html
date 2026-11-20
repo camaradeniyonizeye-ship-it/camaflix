@@ -1007,6 +1007,14 @@
               <label>Part B — Server 2 Link (Optional)</label>
               <input id="qPartBLink2" placeholder="https://...">
             </div>
+            <div>
+              <label>Part A — Direct Download Link (Optional)</label>
+              <input id="qPartADl" placeholder="https://... (real download file for Part A)">
+            </div>
+            <div>
+              <label>Part B — Direct Download Link (Optional)</label>
+              <input id="qPartBDl" placeholder="https://... (real download file for Part B)">
+            </div>
           </div>
         </div>
         
@@ -1914,7 +1922,7 @@ function parseUniversalLink(rawInput) {
     const fileId = driveMatch[1];
     return { 
       watchUrl: `https://drive.google.com/file/d/${fileId}/preview`, 
-      downloadUrl: `https://drive.google.com/uc?export=download&id=${fileId}` 
+      downloadUrl: `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t` 
     };
   }
 
@@ -1958,7 +1966,7 @@ function epIsNew(ep) {
 function epDownloadUrl(idx) {
   const ep = currentMovie && Array.isArray(currentMovie.episodes) ? currentMovie.episodes[idx] : null;
   if (!ep) return "#";
-  const dl = parseUniversalLink(ep.url || "").downloadUrl || ep.url || "#";
+  const dl = (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadUrl || parseUniversalLink(ep.url || "").downloadUrl || ep.url || "#";
   return buildDownloadUrl(dl, `${currentMovie.title}-Ep${ep.num || idx + 1}-Camaflix.mp4`);
 }
 function epRowHtml(ep, idx) {
@@ -2443,6 +2451,13 @@ function playEpisode(index, el) {
   if (activeServer === "vip") {
     const vips = getVipUrls(currentMovie);
     if (vips.length) src = vips[Math.min(index, vips.length - 1)];
+  }
+  const wdlBtn = document.getElementById("wDownloadBtn");
+  if (wdlBtn) {
+    const dlSrc = (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadUrl || parseUniversalLink(ep.url || "").downloadUrl || ep.url || "#";
+    const epLabel = ep.title || `Episode ${index + 1}`;
+    wdlBtn.href = buildDownloadUrl(absoluteUrl(dlSrc), `${currentMovie.title}-${epLabel}-Camaflix.mp4`);
+    wdlBtn.innerText = `⬇ Download ${epLabel} (Camaflix films)`;
   }
   setPlayerSrc(src);
 }
@@ -2995,11 +3010,13 @@ function generateEpisodeInputs() {
   container.querySelectorAll("input").forEach(i => { previous[i.id] = i.value; });
   container.innerHTML = "";
   for (let i = 1; i <= count; i++) {
-    container.innerHTML += `<div style="display:flex;gap:8px;align-items:center"><span style="font-size:12px;color:#ffcc00;min-width:70px">Ep ${i}:</span><input id="qEpLink_${i}" placeholder="Paste universal link for Episode ${i}..." style="flex:1;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px"></div>`;
+    container.innerHTML += `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:12px;color:#ffcc00;min-width:70px">Ep ${i}:</span><input id="qEpLink_${i}" placeholder="Paste universal link for Episode ${i}..." style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px"><input id="qEpDl_${i}" placeholder="Optional direct DOWNLOAD link (Ep ${i})" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px"></div>`;
   }
   for (let i = 1; i <= count; i++) {
     const el = document.getElementById(`qEpLink_${i}`);
     if (el && previous[`qEpLink_${i}`]) el.value = previous[`qEpLink_${i}`];
+    const elDl = document.getElementById(`qEpDl_${i}`);
+    if (elDl && previous[`qEpDl_${i}`]) elDl.value = previous[`qEpDl_${i}`];
   }
 }
 
@@ -3258,16 +3275,20 @@ function editMovie(id) {
   if (parts) {
     document.getElementById("qHasTwoParts").value = "yes";
     toggleMoviePartsInputs();
-    document.getElementById("qPartALink1").value = parts.partA.downloadUrl || parts.partA.watchUrl || "";
+    document.getElementById("qPartALink1").value = parts.partA.watchUrl || parts.partA.downloadUrl || "";
     document.getElementById("qPartALink2").value = parts.partA.server2Url || "";
-    document.getElementById("qPartBLink1").value = parts.partB.downloadUrl || parts.partB.watchUrl || "";
+    document.getElementById("qPartADl").value = parts.partA.dl || "";
+    document.getElementById("qPartBLink1").value = parts.partB.watchUrl || parts.partB.downloadUrl || "";
     document.getElementById("qPartBLink2").value = parts.partB.server2Url || "";
+    document.getElementById("qPartBDl").value = parts.partB.dl || "";
   } else if (m.type === "series" && m.episodes) {
     document.getElementById("qEpCount").value = m.episodes.length;
     generateEpisodeInputs();
     m.episodes.forEach((ep, idx) => {
       const input = document.getElementById(`qEpLink_${idx + 1}`);
       if (input) input.value = ep.url || "";
+      const inputDl = document.getElementById(`qEpDl_${idx + 1}`);
+      if (inputDl) inputDl.value = ep.dl || "";
     });
   } else {
     document.getElementById("qHasTwoParts").value = "no";
@@ -3361,30 +3382,37 @@ async function adminQuickPublish(e) {
     for (let i = 1; i <= count; i++) {
       const linkInput = document.getElementById(`qEpLink_${i}`);
       const linkVal = linkInput ? linkInput.value.trim() : "";
+      const dlInput = document.getElementById(`qEpDl_${i}`);
+      const dlVal = dlInput ? dlInput.value.trim() : "";
       const parsed = parseUniversalLink(linkVal || telegramRaw || "https://drive.google.com");
-      episodes.push({ num: i, title: `Episode ${i}`, url: parsed.watchUrl, added_at: i === count ? new Date().toISOString() : null });
+      episodes.push({ num: i, title: `Episode ${i}`, url: parsed.watchUrl, dl: dlVal, added_at: i === count ? new Date().toISOString() : null });
     }
     watchUrl = episodes.length > 0 ? episodes[0].url : "";
     const firstEpVal = document.getElementById(`qEpLink_1`) ? document.getElementById(`qEpLink_1`).value.trim() : "";
-    downloadUrl = firstEpVal ? parseUniversalLink(firstEpVal).downloadUrl : (telegramRaw || watchUrl);
+    const firstDlVal = document.getElementById(`qEpDl_1`) ? document.getElementById(`qEpDl_1`).value.trim() : "";
+    downloadUrl = firstDlVal ? parseUniversalLink(firstDlVal).downloadUrl : (firstEpVal ? parseUniversalLink(firstEpVal).downloadUrl : (telegramRaw || watchUrl));
   } else if (hasTwoParts) {
     const pA1 = parseUniversalLink(document.getElementById("qPartALink1").value.trim());
     const pA2 = parseUniversalLink(document.getElementById("qPartALink2").value.trim());
     const pB1 = parseUniversalLink(document.getElementById("qPartBLink1").value.trim());
     const pB2 = parseUniversalLink(document.getElementById("qPartBLink2").value.trim());
 
+    const pADl = parseUniversalLink(document.getElementById("qPartADl").value.trim()).downloadUrl;
+    const pBDl = parseUniversalLink(document.getElementById("qPartBDl").value.trim()).downloadUrl;
     partAObj = {
       part: "A",
       title: "Part A",
       watchUrl: pA1.watchUrl || pA2.watchUrl,
-      downloadUrl: pA1.downloadUrl || pA2.downloadUrl,
+      dl: pADl,
+      downloadUrl: pADl || pA1.downloadUrl || pA2.downloadUrl,
       server2Url: pA2.watchUrl || ""
     };
     partBObj = {
       part: "B",
       title: "Part B",
       watchUrl: pB1.watchUrl || pB2.watchUrl,
-      downloadUrl: pB1.downloadUrl || pB2.downloadUrl,
+      dl: pBDl,
+      downloadUrl: pBDl || pB1.downloadUrl || pB2.downloadUrl,
       server2Url: pB2.watchUrl || ""
     };
     watchUrl = partAObj.watchUrl;
