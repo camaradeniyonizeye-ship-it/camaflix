@@ -460,6 +460,20 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
       ctx.fillStyle=g2;ctx.fillRect(0,H*.94,W,H*.06);
       ctx.fillStyle="#FACC15";ctx.font="700 "+Math.round(W*.032)+"px Arial";
       ctx.fillText("Camaflix Films 🔥 agasobanuye",W/2,H*.985);
+      drawWM();
+    }
+    function drawWM(){
+      ctx.save();
+      ctx.globalAlpha=.15;
+      ctx.translate(W/2,H*.5);
+      ctx.rotate(-Math.PI/10);
+      ctx.textAlign="center";
+      ctx.fillStyle="#FACC15";
+      ctx.font="900 "+Math.round(W*.085)+"px 'Arial Black',Arial";
+      ctx.fillText("Camaflix Films",0,0);
+      ctx.font="700 "+Math.round(W*.038)+"px Arial";
+      ctx.fillText("camaflix.vercel.app",0,Math.round(W*.055));
+      ctx.restore();
     }
     function drawOutro(){
       drawBG();
@@ -478,6 +492,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
       ctx.fillText("/m/"+slug,W/2,H*.66);
       ctx.fillStyle="#FACC15";ctx.font="700 "+Math.round(W*.036)+"px Arial";
       ctx.fillText("🔔 Sondera @CamaflixFilms",W/2,H*.90);
+      drawWM();
     }
     function segmentAt(clipT){
       var acc=0,meFirst=(activeMode()==="both");
