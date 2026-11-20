@@ -131,6 +131,13 @@
   .row-tag.series{background:#ffcc00;color:#000}
   .row-empty{color:#777;font-size:13px;padding:0 30px;margin:0}
   .row-head{display:flex;justify-content:space-between;align-items:center;padding:12px 30px 0;margin:0}
+  .dub-strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 30px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .dub-strip::-webkit-scrollbar{display:none}
+  .dub-strip-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;scroll-snap-align:start;width:88px}
+  .dub-strip-item:active{transform:scale(.94)}
+  .dub-strip-item img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#1a1a1a;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+  .dub-strip-item b{font-size:11px;color:#fff;text-align:center;line-height:1.2;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dub-strip-item small{background:#ff2d2d;color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:9px}
   .view-all{background:transparent;color:#ff2d2d;border:1px solid rgba(255,45,45,.5);border-radius:18px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.2s;min-height:36px}
   .view-all:hover{background:#ff2d2d;color:#fff;border-color:#ff2d2d}
   .load-more{grid-column:1 / -1;justify-self:center;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:22px;padding:12px 26px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;min-height:44px}
@@ -229,14 +236,13 @@
   .ep-dl{background:#0a0a0a;color:#eee;border:1px solid #333;padding:8px 14px;border-radius:18px;font-size:12px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
   .ep-dl:hover{border-color:#ffcc00;color:#ffcc00}
 
-  .notif-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#0a1e5e,#0b1030);border:1px solid #00d0ff;border-radius:12px;margin:6px 30px 18px;padding:12px 16px;animation:neonPulse 2.4s ease-in-out infinite}
-  @keyframes neonPulse{0%,100%{box-shadow:0 0 10px rgba(0,208,255,.45),0 0 26px rgba(0,140,255,.28),inset 0 0 12px rgba(0,208,255,.1)}50%{box-shadow:0 0 18px rgba(0,215,255,.9),0 0 46px rgba(0,150,255,.55),inset 0 0 18px rgba(0,208,255,.22)}}
-  .notif-banner .notif-text{flex:1;font-size:13px;color:#eee;line-height:1.4}
-  .notif-banner .notif-text small{display:block;color:#00d0ff;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:2px;text-shadow:0 0 8px rgba(0,208,255,.8)}
-  .notif-watch{background:#FBBF24;border:none;color:#000;font-weight:800;padding:9px 14px;border-radius:18px;cursor:pointer;font-size:12px;min-height:38px;white-space:nowrap}
-  .notif-close{background:none;border:none;color:#777;font-size:14px;cursor:pointer;min-height:32px;padding:0 6px}
+  .notif-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#16356e,#061433);border:none;border-radius:14px;margin:6px 30px 18px;padding:12px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  .notif-banner .notif-text{flex:1;font-size:13px;font-weight:700;color:#fff;line-height:1.4}
+  .notif-banner .notif-text small{display:block;color:#FACC15;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:3px}
+  .notif-watch{background:#FACC15;border:none;color:#000;font-weight:800;padding:9px 14px;border-radius:18px;cursor:pointer;font-size:12px;min-height:38px;white-space:nowrap}
+  .notif-close{background:none;border:none;color:rgba(255,255,255,.6);font-size:14px;cursor:pointer;min-height:32px;padding:0 6px}
   .notif-banner .notif-bell{font-size:22px;flex-shrink:0;line-height:1}
-  .notif-banner .notif-poster{width:44px;height:60px;object-fit:cover;border-radius:6px;flex-shrink:0;display:block;background:#000;box-shadow:0 0 10px rgba(0,190,255,.35);animation:posterFade 2.6s ease-in-out infinite}
+  .notif-banner .notif-poster{width:44px;height:60px;object-fit:cover;border-radius:8px;flex-shrink:0;display:block;background:#0e2a5c;border:1px solid rgba(250,204,21,.5);animation:posterFade 2.6s ease-in-out infinite}
   @keyframes posterFade{0%,100%{opacity:.45;filter:brightness(.75) saturate(.7)}50%{opacity:1;filter:brightness(1.1) saturate(1.25)}}
 
 
@@ -530,6 +536,12 @@
     <button class="view-all" onclick="viewAllMovies('recent')">View all →</button>
   </div>
   <div class="row" id="homeRowNew"></div>
+
+  <div class="section row-head">
+    <h2>🎤 Interpreters</h2>
+    <button class="view-all" onclick="show('dubbers')">View all →</button>
+  </div>
+  <div class="dub-strip" id="homeDubStrip"></div>
 
   <div class="section row-head">
     <h2>📺 Series &amp; Episodes</h2>
@@ -2038,6 +2050,29 @@ function getVipUrls(m) {
   if (!m) return [];
   const raw = String(m.vipUrl || m.vip_url || "");
   return raw.split(/\n+|\s*\|\s*/).map(s => s.trim()).filter(Boolean);
+}
+
+function vipSplitHtml(m) {
+  const vips = getVipUrls(m);
+  if (!vips.length) return "";
+  let labels = [];
+  const parts = getMovieParts(m);
+  if (parts) {
+    labels = ["Part A", "Part B"];
+  } else if (m.type === "series" && Array.isArray(m.episodes) && m.episodes.length) {
+    labels = m.episodes.map((_, i) => `Ep ${i + 1}`);
+  } else {
+    labels = ["Full"];
+  }
+  const shown = labels.map((lb, i) => {
+    const ok = i < vips.length;
+    return ok
+      ? `<span style="white-space:nowrap"><a href="${escapeHtml(absoluteUrl(vips[i]))}" target="_blank" style="color:#25D366;text-decoration:none">${lb} ✔</a></span>`
+      : `<span style="white-space:nowrap;color:#ff5555">${lb} ✖</span>`;
+  }).join(" · ");
+  const missing = labels.length - vips.length;
+  const warn = missing > 0 ? ` <b style="color:#ff5555">${missing} missing</b>` : ` <span style="color:#25D366">✔ complete</span>`;
+  return `<div style="font-size:11px;color:#999;margin-top:2px">👑 VIP ${vips.length}/${labels.length}${warn}: ${shown}</div>`;
 }
 
 function logActivity(text) {
@@ -3888,7 +3923,7 @@ function refreshAdminUI() {
   document.getElementById("adminMoviesList").innerHTML = MOVIES.map(m => {
     const parts = getMovieParts(m);
     const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">PART A & B</span>` : "";
-    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div></div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
   }).join("");
 
   document.getElementById("adminDubbersList").innerHTML = DUBBERS.map(d => {
@@ -3951,6 +3986,14 @@ function renderAllCatalogs() {
   document.getElementById("homeRowNew").innerHTML = homeNew.length ? homeNew.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
   document.getElementById("homeRowSeries").innerHTML = homeSeries.length ? homeSeries.map(rowCard).join("") : `<p class="row-empty">No series yet.</p>`;
   document.getElementById("homeRowTop").innerHTML = homeTop.length ? homeTop.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
+  const dubStrip = document.getElementById("homeDubStrip");
+  if (dubStrip) {
+    dubStrip.innerHTML = DUBBERS.map(d => {
+      const stripCount = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
+      const stripName = d.name.replace(/'/g, "\'");
+      return `<div class="dub-strip-item" onclick="openDubber('${stripName}')"><img src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><b>${escapeHtml(d.name)}</b><small>${stripCount} movies</small></div>`;
+    }).join("");
+  }
   syncYearDropdown();
   renderMovies();
   document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
@@ -4052,21 +4095,28 @@ mk("https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18");
 })();</script>
 <script>(function(){
 if(window.camaflixAdFree&&window.camaflixAdFree())return;
-var bg=null;
+var bg=false;
+var lastDead=0;
 document.addEventListener("pointerdown",function(e){
 var t=e.target;
-bg=(t&&t.closest)?!t.closest('button,input,select,textarea,label,video,iframe,[role="button"],a:not([target="_blank"])'):false;
+bg=(t&&t.closest)?!(t.closest('button,input,select,textarea,label,video,iframe,[role="button"],a:not([target="_blank"]),.logo')):false;
+if(bg)lastDead=Date.now();
 },true);
+function refocus(){try{window.focus();}catch(e){}}
 var _o=window.open;
 window.open=function(u,n,f){
 var w=_o.call(window,u,n,f);
 if(w&&bg){try{w.blur();}catch(e){}}
-if(w&&bg){try{window.focus();}catch(e){}}
+if(bg){refocus();setTimeout(refocus,120);setTimeout(refocus,350);setTimeout(refocus,800);}
 return w;
 };
+window.addEventListener("blur",function(){
+if(Date.now()-lastDead<1500){setTimeout(refocus,150);setTimeout(refocus,500);setTimeout(refocus,1200);}
+},true);
 })();</script>
 <script>(function(){var L="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2";
 if(window.camaflixAdFree&&window.camaflixAdFree())return;
+var taps=0;
 function fire(){
 var w=window.open(L,"_blank");
 if(w){try{w.blur();}catch(e){}}
@@ -4075,8 +4125,10 @@ try{window.focus();}catch(e){}
 document.addEventListener("click",function(e){
 var t=e.target;
 if(!t||!t.closest)return;
-if(t.closest('#ownerPortal, .admin-row'))return;
+if(t.closest('#ownerPortal, .admin-row, .logo'))return;
 if(t.closest('button,input,select,textarea,label,video,iframe,[role="button"],.notif-close,a:not([target="_blank"])'))return;
-fire();},true);})();</script>
+taps++;
+if(taps%5===0)fire();
+},true);})();</script>
 </body>
 </html>
