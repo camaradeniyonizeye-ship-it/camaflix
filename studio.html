@@ -15,13 +15,12 @@ h1 span{color:var(--gold)}
 .card{background:rgba(22,53,110,.35);border:1px solid rgba(250,204,21,.25);border-radius:14px;padding:16px;width:100%;max-width:560px;margin-bottom:14px}
 .card h2{font-size:15px;color:var(--gold);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
 label{display:block;font-size:13px;color:#c7d4ee;margin:10px 0 4px}
-select,input[type=text],input[type=password]{width:100%;padding:11px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:#0a1a3a;color:#fff;font-size:14px}
+select,input[type=text],input[type=password],input[type=number]{width:100%;padding:11px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:#0a1a3a;color:#fff;font-size:14px}
 input[type=file]{width:100%;padding:10px 0;color:#c7d4ee;font-size:13px}
 input[type=file]::file-selector-button{background:var(--gold);border:none;color:#0a1a3a;font-weight:700;padding:9px 14px;border-radius:8px;cursor:pointer;margin-right:10px}
 button.act{width:100%;margin-top:14px;padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--gold),#ffa62b);color:#0a1a3a;font-weight:800;font-size:15px;cursor:pointer}
 button.act:disabled{opacity:.4;cursor:not-allowed}
 .poster-prev{width:120px;border-radius:10px;display:block;margin:8px auto}
-.pickrow{display:flex;gap:10px;align-items:center}
 #pinCard{margin-top:12vh}
 #pinErr{color:var(--red);font-size:13px;display:none;margin-top:8px;text-align:center}
 #prog{height:8px;border-radius:6px;background:#0a1a3a;overflow:hidden;margin-top:12px;display:none}
@@ -51,7 +50,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
 
 <div id="studio" style="display:none;width:100%;flex-direction:column;align-items:center">
   <h1>🎬 Trailer <span>Clip Studio</span></h1>
-  <p class="sub">Combine your own 15-second video with a movie's poster intro &amp; outro — renders a vertical clip that is 100% yours to post instantly on TikTok &amp; YouTube Shorts.</p>
+  <p class="sub">Turns a real scene from the full movie (30s from the middle), optionally prefaced by your own 15-second video, into a branded vertical clip ready for TikTok &amp; YouTube Shorts.</p>
 
   <div class="card">
     <h2>1 · Pick the movie</h2>
@@ -64,16 +63,40 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
   </div>
 
   <div class="card">
-    <h2>2 · Your 15-second video</h2>
-    <label>Record it in your camera app first (you talking / reacting — that's what makes it yours and Content-ID-proof)</label>
-    <input type="file" id="clipFile" accept="video/*" capture="user" onchange="onFile()">
+    <h2>2 · Clip source</h2>
+    <label>Mode</label>
+    <select id="srcMode" onchange="onMode()">
+      <option value="bothS" selected>My 15s video + 30s cut from the movie on the server (best)</option>
+      <option value="fromServer">30s cut from the middle of the movie on the server only</option>
+      <option value="both">My 15s video + 30s from a movie file on this device</option>
+      <option value="mid">30s from the middle of a movie file on this device</option>
+      <option value="me">My own 15-second video only</option>
+    </select>
+    <div id="meBox">
+      <label>Your video (you talking / reacting — makes the clip yours)</label>
+      <input type="file" id="clipFile" accept="video/*" capture="user" onchange="onFile()">
+    </div>
+    <div id="midBox">
+      <label>Full movie file (the same one on your device that you upload to the cloud)</label>
+      <input type="file" id="movieFile" accept="video/*" onchange="onFile()">
+      <label>Slide the 30s window from the middle (seconds, −600 to +600)</label>
+      <input type="number" id="shift" value="0" min="-600" max="600" step="1">
+    </div>
+    <div id="srvBox" style="display:none">
+      <p style="font-size:13px;color:#c7d4ee;margin-top:6px">The 30 seconds are cut directly from the movie file stored in the cloud (Google Drive or a direct link) — nothing needs to be on your phone. Watch the preview, and if the scene is boring, slide the window and prepare again.</p>
+      <button type="button" class="act" id="prepBtn" onclick="prepareSample()" style="margin-top:10px">⏳ Prepare movie sample</button>
+      <video id="srvPrev" controls playsinline style="display:none;width:100%;max-width:240px;border-radius:10px;margin-top:10px"></video>
+      <label>Slide the 30s window from the middle (seconds, −600 to +600)</label>
+      <input type="number" id="shiftSrv" value="0" min="-600" max="600" step="1" onchange="if(serverInfo)buildServerSample()">
+      <p id="srvStatus" style="font-size:13px;color:#9db1d6;margin-top:8px"></p>
+    </div>
   </div>
 
   <div class="card">
     <h2>3 · Render</h2>
     <label>Quality</label>
     <select id="q"><option value="1080">HD 1080×1920</option><option value="720" selected>Fast 720×1280 (phones)</option></select>
-    <button class="act" id="renderBtn" onclick="renderClip()" disabled>⚡ Render my clip (≈20s, keep screen open)</button>
+    <button class="act" id="renderBtn" onclick="renderClip()" disabled>⚡ Render my clip (keep screen open)</button>
     <div id="prog"><div id="progIn"></div></div>
     <p id="recNote">Recording… do NOT close or lock the screen.</p>
     <p id="msg"></p>
@@ -91,7 +114,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
       <a id="tk" href="https://www.tiktok.com/tiktokstudio/upload" target="_blank" rel="noopener">Open TikTok ⬆</a>
       <a id="yt" href="https://studio.youtube.com" target="_blank" rel="noopener">Open YouTube ⬆</a>
     </div>
-    <small class="warn">After download: open TikTok/YouTube, pick the downloaded clip from your gallery, paste the caption, post. Posting stays with you — the platforms don't allow apps to post on your account without their approval.</small>
+    <small class="warn">After download: open TikTok/YouTube, pick the downloaded clip from your gallery, paste the caption, post. The platforms don't allow apps to post to your account without their approval.</small>
   </div>
 </div>
 
@@ -103,11 +126,12 @@ var SUPABASE_URL="https://tawnugozqkjukpchjehd.supabase.co";
 var SUPABASE_KEY="sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 var CAMA_LINK="https://camaflix.vercel.app";
 var ADMIN_PIN="cama2026";
+var ME_SECS=15, MID_SECS=30, INTRO=2.2, OUTRO=2.6;
+var serverEl=null,serverInfo=null,serverReady=false;
 
 var MOVIES=[], sel=document.getElementById("movieSel");
 
 function slugify(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
-function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
 
 window.tryPin=function(){
   if(document.getElementById("pin").value.trim()===ADMIN_PIN){
@@ -120,6 +144,7 @@ function openStudio(){
   document.getElementById("pinCard").style.display="none";
   document.getElementById("studio").style.display="flex";
   loadCatalog();
+  onMode();
 }
 
 function loadCatalog(){
@@ -127,7 +152,7 @@ function loadCatalog(){
   try{
     var sb=window.supabase&&supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
     if(!sb){fin([]);return;}
-    sb.from("movies").select("title,img,dubber,type").order("created_at",{ascending:false}).limit(100)
+    sb.from("movies").select("title,img,dubber,type,\"watchUrl\",\"downloadUrl\"").order("created_at",{ascending:false}).limit(100)
       .then(function(r){fin(r&&r.data||[]);})
       .catch(function(){fin([]);});
   }catch(e){fin([]);}
@@ -151,6 +176,8 @@ function fillSelect(){
   onPick();
 }
 
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+
 function currentMovie(){
   if(MOVIES.length&&sel.value!=="")return MOVIES[+sel.value];
   return {title:document.getElementById("manualTitle").value.trim()||"Camaflix Film",img:"",dubber:""};
@@ -163,16 +190,29 @@ window.onPick=function(){
   checkReady();
 };
 
-var clipFile=null;
-window.onFile=function(){
-  var f=document.getElementById("clipFile").files[0];
-  clipFile=f||null;
+window.onMode=function(){
+  var mode=document.getElementById("srcMode").value;
+  document.getElementById("meBox").style.display=(mode==="me"||mode==="both"||mode==="bothS")?"block":"none";
+  document.getElementById("midBox").style.display=(mode==="mid"||mode==="both")?"block":"none";
+  document.getElementById("srvBox").style.display=(mode==="fromServer"||mode==="bothS")?"block":"none";
   checkReady();
 };
 
+function activeMode(){return document.getElementById("srcMode").value;}
+function needMe(){var k=activeMode();return k==="me"||k==="both"||k==="bothS";}
+function needMid(){var k=activeMode();return k==="mid"||k==="both";}
+function needSrv(){var k=activeMode();return k==="fromServer"||k==="bothS";}
+
+function setStatus(t){document.getElementById("srvStatus").textContent=t;}
+
+window.onFile=function(){checkReady();};
+
 function checkReady(){
-  var hasTitle=currentMovie().title.length>1;
-  document.getElementById("renderBtn").disabled=!(hasTitle&&clipFile);
+  var ok=currentMovie().title.length>1;
+  if(needMe())ok=ok&&document.getElementById("clipFile").files.length>0;
+  if(needMid())ok=ok&&document.getElementById("movieFile").files.length>0;
+  if(needSrv())ok=ok&&serverReady;
+  document.getElementById("renderBtn").disabled=!ok;
 }
 
 window.copyCap=function(){
@@ -200,44 +240,120 @@ function loadPoster(m,cb){
   img.src=posterUrl(m.img);
 }
 
+function fail(t){
+  var e=document.getElementById("msg");e.style.display="block";e.textContent="⚠️ "+t;
+  document.getElementById("recNote").style.display="none";document.getElementById("prog").style.display="none";
+  var b=document.getElementById("renderBtn");b.disabled=false;b.textContent="⚡ Render my clip";
+}
+
+window.prepareSample=function(){
+  var m=currentMovie();
+  var url=String(m.downloadUrl||m.watchUrl||"").trim();
+  if(!url){setStatus("⚠️ Iyi movie nta file link ihagije kuri server — yongereho download link muri portal.");return;}
+  serverReady=false;checkReady();
+  setStatus("⏳ Reading the movie from the server (duration probe)…");
+  fetch("/api/clip?info=1&pin="+ADMIN_PIN+"&url="+encodeURIComponent(url))
+    .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||"Cannot read this link (#"+r.status+")");return j;});})
+    .then(function(j){serverInfo={url:url,duration:j.duration,start:j.start||60,host:j.host};buildServerSample();})
+    .catch(function(e){setStatus("⚠️ "+e.message);});
+};
+
+function buildServerSample(){
+  var start=Math.max(0,Math.round((serverInfo.start||60)+(parseFloat(document.getElementById("shiftSrv").value)||0)));
+  var u="/api/clip?pin="+ADMIN_PIN+"&url="+encodeURIComponent(serverInfo.url)+"&start="+start+"&dur="+MID_SECS;
+  serverReady=false;checkReady();
+  setStatus("⏳ Cutting "+MID_SECS+"s from the server (about 10–30s — depends on the file size)…");
+  fetch(u).then(function(r){
+    if(!r.ok)return r.json().then(function(j){throw new Error(j.error||"Cut failed (#"+r.status+")");});
+    return r.blob();
+  }).then(function(b){
+    var blobUrl=URL.createObjectURL(b);
+    serverEl=document.createElement("video");
+    serverEl.playsInline=true;serverEl.preload="auto";serverEl.src=blobUrl;
+    serverEl.onloadedmetadata=function(){
+      serverReady=true;checkReady();
+      setStatus("✅ Sample ready"+(serverInfo.duration?(" — movie length "+fmtT(serverInfo.duration)+", cut at "+fmtT(start)):"")+". Preview below — if the scene is boring, slide the window and press Prepare again.");
+      var pv=document.getElementById("srvPrev");pv.src=blobUrl;pv.style.display="block";
+    };
+    serverEl.onerror=function(){serverReady=false;checkReady();setStatus("⚠️ The cut sample could not be played back — that link may not be a real video file. Try the movie's downloadUrl.");};
+  }).catch(function(e){setStatus("⚠️ "+e.message);});
+}
+
+function fmtT(s){s=Math.round(s||0);var m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+"h ":"")+(h?String(m%60).padStart(2,"0"):m)+"m "+String(s%60).padStart(2,"0")+"s";}
+
 window.renderClip=function(){
   var m=currentMovie();
   var W=+document.getElementById("q").value,H=(W===1080?1920:1280);
   var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   var ctx=canvas.getContext("2d");
-  var INTRO=2.2,OUTRO=2.6;
-  var v=document.createElement("video");
-  v.src=URL.createObjectURL(clipFile);
-  v.playsInline=true;v.preload="auto";
-  v.onloadedmetadata=function(){
-    var CLIP=Math.min(v.duration||15,15);
-    start(canvas,ctx,v,m,W,H,INTRO,CLIP,OUTRO);
-  };
-  v.onerror=function(){fail("Could not read that video file. Try an MP4 recorded by your camera.");};
+  var useSrv=needSrv();
+  var meEl=null,movEl=null;
+  var meFile=needMe()?document.getElementById("clipFile").files[0]:null;
+  var movFile=needMid()?document.getElementById("movieFile").files[0]:null;
+  if(useSrv&&!serverEl){fail("Prepare the movie sample first (step 2).");return;}
+
+  function bothLoaded(){
+    var pending=0,done=0;
+    function step(){done++;if(done>=pending)build();}
+    if(meEl){pending++;meEl.onloadedmetadata=step;meEl.onerror=function(){fail("Could not read your 15s video file.");};}
+    if(movEl){
+      pending++;movEl.onloadedmetadata=step;
+      movEl.onerror=function(){fail("Could not read the full movie file. Big files work best in Chrome on a computer — or try the Fast 720 quality.");};
+    }
+    if(pending===0){build();return;}
+    function build(){
+      var CLIPMOV=0,CLIPME=0,midStart=0;
+      if(movEl){CLIPMOV=Math.min(MID_SECS,movEl.duration||MID_SECS);midStart=midPoint(movEl,CLIPMOV);}
+      if(meEl){CLIPME=Math.min(ME_SECS,meEl.duration||ME_SECS);}
+      preseek(movEl,midStart,function(){
+        start(canvas,ctx,m,W,H,[
+          meEl?{el:meEl,dur:CLIPME}:null,
+          movEl?{el:movEl,dur:CLIPMOV}:null
+        ].filter(Boolean));
+      });
+    }
+  }
+
+  if(meFile){meEl=document.createElement("video");meEl.src=URL.createObjectURL(meFile);meEl.playsInline=true;meEl.preload="auto";}
+  if(useSrv){movEl=serverEl;}
+  else if(movFile){movEl=document.createElement("video");movEl.src=URL.createObjectURL(movFile);movEl.playsInline=true;movEl.preload="auto";}
+  if(!meEl&&!movEl)return;
+  bothLoaded();
 };
 
-function fail(t){var e=document.getElementById("msg");e.style.display="block";e.textContent="⚠️ "+t;
-  document.getElementById("recNote").style.display="none";document.getElementById("prog").style.display="none";
-  var b=document.getElementById("renderBtn");b.disabled=false;b.textContent="⚡ Render my clip (≈20s, keep screen open)";}
+function midPoint(v,CLIP){
+  var dur=v.duration||0;
+  var mid=Math.max(0,dur/2-CLIP/2);
+  var sh=parseFloat(document.getElementById("shift").value)||0;
+  if(sh>600)sh=600;if(sh<-600)sh=-600;
+  return Math.min(Math.max(0,mid+sh),Math.max(0,dur-CLIP));
+}
 
-function start(canvas,ctx,v,m,W,H,INTRO,CLIP,OUTRO){
-  var TOTAL=INTRO+CLIP+OUTRO;
-  try{
-    if(!canvas.captureStream)return fail("This browser can't record canvas. Use Chrome.");
-  }catch(e){return fail("This browser can't record canvas. Use Chrome.");}
+function preseek(v,t,cb){
+  if(!v||!t){cb();return;}
+  var doneFlag=false;
+  function go(){if(doneFlag)return;doneFlag=true;v.removeEventListener("seeked",go);cb();}
+  v.addEventListener("seeked",go);
+  setTimeout(go,5000);
+  try{v.currentTime=t;}catch(e){go();}
+}
+
+function start(canvas,ctx,m,W,H,SEGS){
+  var CLIP_TOTAL=SEGS.reduce(function(a,s){return a+s.dur;},0);
+  var TOTAL=INTRO+CLIP_TOTAL+OUTRO;
+  if(!CLIP_TOTAL)return fail("No clip source selected.");
   var stream=null;
-  try{stream=canvas.captureStream(30);}catch(e){return fail("Recording stream failed. Use desktop Chrome.");}
+  try{stream=canvas.captureStream(30);}catch(e){return fail("Recording stream failed. Use Chrome.");}
 
-  var audioOK=false;
   try{
     var AC=window.AudioContext||window.webkitAudioContext;
     var audio=new AC();
     var dest=audio.createMediaStreamDestination();
-    var src=audio.createMediaElementSource(v);
-    src.connect(dest);src.connect(audio.destination);
+    SEGS.forEach(function(s){
+      try{var src=audio.createMediaElementSource(s.el);src.connect(dest);src.connect(audio.destination);}catch(e){}
+    });
     dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);});
-    audioOK=true;
-  }catch(e){audioOK=false;}
+  }catch(e){}
 
   var mimes=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"];
   var mime=mimes.find(function(x){return window.MediaRecorder&&MediaRecorder.isTypeSupported(x);});
@@ -247,7 +363,7 @@ function start(canvas,ctx,v,m,W,H,INTRO,CLIP,OUTRO){
   catch(e){return fail("Recorder failed to start.");}
   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
   rec.onstop=function(){
-    try{v.pause();}catch(e){}
+    SEGS.forEach(function(s){try{s.el.pause();}catch(e){}});
     var blob=new Blob(chunks,{type:mime});
     var ext=mime.indexOf("mp4")>-1?"mp4":"webm";
     var url=URL.createObjectURL(blob);
@@ -265,7 +381,7 @@ function start(canvas,ctx,v,m,W,H,INTRO,CLIP,OUTRO){
   };
 
   loadPoster(m,function(poster){
-    var t0=null,stopped=false;
+    var t0=null,stopped=false,curSeg=-1;
     function progress(p){document.getElementById("progIn").style.width=(p*100).toFixed(1)+"%";}
     function drawBG(){var g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,"#16356e");g.addColorStop(.55,"#0a2149");g.addColorStop(1,"#061433");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
     function cover(el,iw,ih,x,y,w,h){
@@ -282,25 +398,33 @@ function start(canvas,ctx,v,m,W,H,INTRO,CLIP,OUTRO){
       drawBG();
       if(poster)cover(poster,poster.width,poster.height,0,0,W,H);
       ctx.fillStyle="rgba(4,10,26,.45)";ctx.fillRect(0,0,W,H);
-      ctx.fillStyle="#FACC15";ctx.font="800 "+Math.round(W*.028)+"px Arial";ctx.textAlign="center";
+      ctx.textAlign="center";
+      ctx.fillStyle="#FACC15";ctx.font="800 "+Math.round(W*.028)+"px Arial";
       ctx.fillText("🇷🇼 AGASOBANUYE MU KINYARWANDA",W/2,H*.10);
       ctx.font="900 "+Math.round(W*.085)+"px 'Arial Black',Arial";
       var lines=wrap(m.title.toUpperCase(),W*.86);
       lines.forEach(function(l,i){ctx.fillStyle="#fff";ctx.fillText(l,W/2,H*.16+i*W*.10);});
       ctx.fillStyle="rgba(255,255,255,.85)";ctx.font="600 "+Math.round(W*.032)+"px Arial";
       ctx.fillText((m.type==="series"?"SERIES":"FILM")+(m.dubber?" • "+m.dubber.toUpperCase():""),W/2,H*.16+lines.length*W*.10+W*.02);
-      var p=elapsed/INTRO;
-      ctx.fillStyle="#FACC15";roundRect(W*.2,H*.92,W*.6*(p>1?1:p),10,6);ctx.fill();
+      var p=Math.min(1,elapsed/INTRO);
+      ctx.fillStyle="#FACC15";roundRect(W*.2,H*.92,W*.6*p,10,6);ctx.fill();
       ctx.fillStyle="rgba(250,204,21,.9)";ctx.font="800 "+Math.round(W*.04)+"px Arial";
       ctx.fillText("🔥 Camaflix Films",W/2,H*.875);
     }
-    function drawClip(){
-      try{cover(v,v.videoWidth,v.videoHeight,0,0,W,H);}catch(e){drawBG();}
+    function drawFrame(info){
+      ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+      var s=SEGS[info.seg];
+      try{cover(s.el,s.el.videoWidth,s.el.videoHeight,0,0,W,H);}catch(e){drawBG();}
       var g=ctx.createLinearGradient(0,0,0,H*.2);g.addColorStop(0,"rgba(6,20,51,.85)");g.addColorStop(1,"rgba(6,20,51,0)");
       ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.2);
-      ctx.fillStyle="#FACC15";ctx.font="800 "+Math.round(W*.042)+"px Arial";ctx.textAlign="center";
+      ctx.textAlign="center";
+      ctx.fillStyle="#FACC15";ctx.font="800 "+Math.round(W*.042)+"px Arial";
       var t=wrap(m.title.toUpperCase(),W*.9);
       if(t[0])ctx.fillText(t[0],W/2,H*.075);
+      var tag=info.isMe?"🎬 NANI UYU MUKINNYA?":("🎬 SCENE YA "+m.title.toUpperCase());
+      ctx.fillStyle="rgba(255,45,45,.92)";roundRect(W*.18,H*.083,W*.64,H*.05,10);ctx.fill();
+      ctx.fillStyle="#fff";ctx.font="700 "+Math.round(W*.03)+"px Arial";
+      ctx.fillText(tag,W/2,H*.119);
       var g2=ctx.createLinearGradient(0,H*.94,0,H);g2.addColorStop(0,"rgba(6,20,51,.8)");g2.addColorStop(1,"rgba(6,20,51,.95)");
       ctx.fillStyle=g2;ctx.fillRect(0,H*.94,W,H*.06);
       ctx.fillStyle="#FACC15";ctx.font="700 "+Math.round(W*.032)+"px Arial";
@@ -324,12 +448,33 @@ function start(canvas,ctx,v,m,W,H,INTRO,CLIP,OUTRO){
       ctx.fillStyle="#FACC15";ctx.font="700 "+Math.round(W*.036)+"px Arial";
       ctx.fillText("🔔 Sondera @CamaflixFilms",W/2,H*.90);
     }
+    function segmentAt(clipT){
+      var acc=0,meFirst=(activeMode()==="both");
+      for(var i=0;i<SEGS.length;i++){
+        if(clipT<acc+SEGS[i].dur)return {seg:i,isMe:activeMode()==="me"||(meFirst&&i===0)};
+        acc+=SEGS[i].dur;
+      }
+      return {seg:SEGS.length-1,isMe:activeMode()==="me"};
+    }
+    function syncPlayback(info){
+      if(curSeg!==info.seg){
+        SEGS.forEach(function(s,i){
+          if(i===info.seg){var p=s.el.play();if(p&&p.catch)p.catch(function(){});}
+          else try{s.el.pause();}catch(e){}
+        });
+        curSeg=info.seg;
+      }
+    }
     function loop(now){
       if(stopped)return;
       if(t0===null)t0=now;
       var el=(now-t0)/1000;
       if(el<=INTRO)drawIntro(el);
-      else if(el<=INTRO+CLIP)drawClip();
+      else if(el<=INTRO+CLIP_TOTAL){
+        var info=segmentAt(el-INTRO);
+        syncPlayback(info);
+        drawFrame(info);
+      }
       else drawOutro();
       progress(el/TOTAL);
       if(el>=TOTAL){stopped=true;finish();return;}
@@ -342,11 +487,9 @@ function start(canvas,ctx,v,m,W,H,INTRO,CLIP,OUTRO){
     document.getElementById("prog").style.display="block";
     document.getElementById("progIn").style.width="0";
     document.getElementById("recNote").style.display="block";
+    document.getElementById("msg").style.display="none";
     var b=document.getElementById("renderBtn");b.disabled=true;b.textContent="⏺ Recording clip…";
-    v.currentTime=0;
-    v.muted=false;
-    var pv=v.play();
-    if(pv&&pv.catch)pv.catch(function(){fail("Tap Render again — browser needs the tap to play your video sound.");});
+    SEGS.forEach(function(s){s.el.muted=false;});
     rec.start(250);
     requestAnimationFrame(loop);
   });
