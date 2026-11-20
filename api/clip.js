@@ -3,7 +3,7 @@ const ffmpegPath = require("ffmpeg-static");
 const { driveId } = require("../lib/player");
 
 const ADMIN_PIN = "cama2026";
-const MAX_DUR = 60;
+const MAX_DUR = 180;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 const TRUSTED = [
   "drive.google.com",
@@ -63,22 +63,16 @@ function probe(url, cb) {
 }
 
 function cutArgs(url, start, dur, re) {
-  if (re) {
-    return [
-      "-hide_banner", "-loglevel", "error",
-      "-ss", String(start), "-i", url, "-t", String(dur),
-      "-vf", "scale=-2:min(640\\,ih)",
-      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
-      "-c:a", "aac", "-ac", "2", "-b:a", "96k",
-      "-f", "mp4", "pipe:1",
-    ];
-  }
+  const long = dur > 60;
+  const preset = (re || long) ? "ultrafast" : "veryfast";
+  const crf = (re || long) ? "26" : "25";
+  const h = re ? 640 : 720;
   return [
     "-hide_banner", "-loglevel", "error",
     "-ss", String(start), "-i", url, "-t", String(dur),
-    "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
-    "-vf", "scale=-2:min(720\\,ih)",
-    "-c:a", "aac", "-b:a", "128k", "-ac", "2",
+    "-vf", "scale=-2:min(" + h + "\\,ih)",
+    "-c:v", "libx264", "-preset", preset, "-crf", crf,
+    "-c:a", "aac", "-ac", "2", "-b:a", long ? "96k" : "128k",
     "-f", "mp4", "pipe:1",
   ];
 }
@@ -125,7 +119,7 @@ module.exports = async (req, res) => {
     res.setHeader("Content-Disposition", 'inline; filename="camaflix-clip.mp4"');
     res.setHeader("X-Camaflix-Clip", JSON.stringify({ host: hostOf(url), re: !!q.re, start, dur, duration: duration || null }));
     let bytes = 0, err = "";
-    const kill = setTimeout(() => p.kill("SIGKILL"), 55000);
+    const kill = setTimeout(() => p.kill("SIGKILL"), 290000);
     p.stdout.on("data", (d) => { bytes += d.length; res.write(d); });
     p.stderr.on("data", (d) => (err += d.toString()));
     req.on("close", () => p.kill("SIGKILL"));

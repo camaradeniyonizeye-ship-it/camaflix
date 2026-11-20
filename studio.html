@@ -50,7 +50,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
 
 <div id="studio" style="display:none;width:100%;flex-direction:column;align-items:center">
   <h1>🎬 Trailer <span>Clip Studio</span></h1>
-  <p class="sub">Turns a real scene from the full movie (30s from the middle), optionally prefaced by your own 15-second video, into a branded vertical clip ready for TikTok &amp; YouTube Shorts.</p>
+  <p class="sub">Turns a real scene from the full movie (3 minutes from the middle by default — 1, 2 or 3 min selectable), optionally prefaced by your own 15-second video, into a branded vertical clip ready for TikTok &amp; YouTube Shorts/long-form.</p>
 
   <div class="card">
     <h2>1 · Pick the movie</h2>
@@ -66,10 +66,10 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
     <h2>2 · Clip source</h2>
     <label>Mode</label>
     <select id="srcMode" onchange="onMode()">
-      <option value="bothS" selected>My 15s video + 30s cut from the movie on the server (best)</option>
-      <option value="fromServer">30s cut from the middle of the movie on the server only</option>
-      <option value="both">My 15s video + 30s from a movie file on this device</option>
-      <option value="mid">30s from the middle of a movie file on this device</option>
+      <option value="bothS" selected>My 15s video + 3-min scene cut from the movie on the server (best)</option>
+      <option value="fromServer">3-min scene cut from the middle of the movie on the server only</option>
+      <option value="both">My 15s video + 3 min from a movie file on this device</option>
+      <option value="mid">3 min from the middle of a movie file on this device</option>
       <option value="me">My own 15-second video only</option>
     </select>
     <div id="meBox">
@@ -79,14 +79,16 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
     <div id="midBox">
       <label>Full movie file (the same one on your device that you upload to the cloud)</label>
       <input type="file" id="movieFile" accept="video/*" onchange="onFile()">
-      <label>Slide the 30s window from the middle (seconds, −600 to +600)</label>
+      <label>Slide the window from the middle (seconds, −600 to +600)</label>
       <input type="number" id="shift" value="0" min="-600" max="600" step="1">
     </div>
     <div id="srvBox" style="display:none">
-      <p style="font-size:13px;color:#c7d4ee;margin-top:6px">The 30 seconds are cut directly from the movie file stored in the cloud (Google Drive or a direct link) — nothing needs to be on your phone. Watch the preview, and if the scene is boring, slide the window and prepare again.</p>
+      <p style="font-size:13px;color:#c7d4ee;margin-top:6px">The scene is cut directly from the movie file stored in the cloud (Google Drive or a direct link) — nothing needs to be on your phone. Watch the preview, and if the scene is boring, slide the window and prepare again. Long cuts take a couple of minutes to prepare and to record — keep the screen open.</p>
       <button type="button" class="act" id="prepBtn" onclick="prepareSample()" style="margin-top:10px">⏳ Prepare movie sample</button>
+      <label>Clip length</label>
+      <select id="clipLen" onchange="onLen()"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180" selected>3 minutes (recommended)</option></select>
       <video id="srvPrev" controls playsinline style="display:none;width:100%;max-width:240px;border-radius:10px;margin-top:10px"></video>
-      <label>Slide the 30s window from the middle (seconds, −600 to +600)</label>
+      <label>Slide the window from the middle (seconds, −600 to +600)</label>
       <input type="number" id="shiftSrv" value="0" min="-600" max="600" step="1" onchange="if(serverInfo)buildServerSample()">
       <p id="srvStatus" style="font-size:13px;color:#9db1d6;margin-top:8px"></p>
     </div>
@@ -126,7 +128,7 @@ var SUPABASE_URL="https://tawnugozqkjukpchjehd.supabase.co";
 var SUPABASE_KEY="sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 var CAMA_LINK="https://camaflix.vercel.app";
 var ADMIN_PIN="cama2026";
-var ME_SECS=15, MID_SECS=30, INTRO=2.2, OUTRO=2.6;
+var ME_SECS=15, MID_SECS=180, CLIP_LEN=180, INTRO=2.2, OUTRO=2.6;
 var serverEl=null,serverInfo=null,serverReady=false;
 
 var MOVIES=[], sel=document.getElementById("movieSel");
@@ -260,9 +262,9 @@ window.prepareSample=function(){
 
 function buildServerSample(re){
   var start=Math.max(0,Math.round((serverInfo.start||60)+(parseFloat(document.getElementById("shiftSrv").value)||0)));
-  var u="/api/clip?pin="+ADMIN_PIN+"&url="+encodeURIComponent(serverInfo.url)+"&start="+start+"&dur="+MID_SECS+(re?"&re=1":"");
+  var u="/api/clip?pin="+ADMIN_PIN+"&url="+encodeURIComponent(serverInfo.url)+"&start="+start+"&dur="+CLIP_LEN+(re?"&re=1":"");
   serverReady=false;checkReady();
-  setStatus(re?"⏳ Re-encoding for phone compatibility (slower — up to a minute)…":"⏳ Cutting "+MID_SECS+"s from the server (about 10–30s — depends on the file size)…");
+  setStatus(re?"⏳ Re-encoding for phone compatibility (slower)…":"⏳ Cutting the clip from the server (a 3-min cut can take up to ~2 minutes — keep this screen open)…");
   fetch(u).then(function(r){
     if(!r.ok)return r.json().then(function(j){throw new Error(j.error||"Cut failed (#"+r.status+")");});
     return r.blob();
@@ -282,6 +284,8 @@ function buildServerSample(re){
     };
   }).catch(function(e){setStatus("⚠️ "+e.message);});
 }
+
+window.onLen=function(){CLIP_LEN=+document.getElementById("clipLen").value||180;if(serverInfo)buildServerSample();};
 
 function fmtT(s){s=Math.round(s||0);var m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+"h ":"")+(h?String(m%60).padStart(2,"0"):m)+"m "+String(s%60).padStart(2,"0")+"s";}
 
@@ -307,7 +311,7 @@ window.renderClip=function(){
     if(pending===0){build();return;}
     function build(){
       var CLIPMOV=0,CLIPME=0,midStart=0;
-      if(movEl){CLIPMOV=Math.min(MID_SECS,movEl.duration||MID_SECS);midStart=midPoint(movEl,CLIPMOV);}
+      if(movEl){var wantLen=needSrv()?CLIP_LEN:MID_SECS;CLIPMOV=Math.min(wantLen,movEl.duration||wantLen);midStart=needSrv()?0:midPoint(movEl,CLIPMOV);}
       if(meEl){CLIPME=Math.min(ME_SECS,meEl.duration||ME_SECS);}
       preseek(movEl,midStart,function(){
         start(canvas,ctx,m,W,H,[
