@@ -1,4 +1,4 @@
-const CACHE = "camaflix-shell-v4";
+const CACHE = "camaflix-shell-v5";
 const CORE = ["/", "/index.html", "/icon-192.png", "/icon-512.png", "/site.webmanifest", "/camaflix-watermark.png", "/whatsapp-icon.png"];
 
 self.addEventListener("install", (e) => {
