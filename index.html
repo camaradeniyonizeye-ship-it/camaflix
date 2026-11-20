@@ -7,6 +7,15 @@
 <title>Camaflix Films | Watch Agasobanuye for Free</title>
 <meta name="description" content="CamaFlix is Rwanda's #1 entertainment platform. Watch and download the best movies & series in Kinyarwanda, interpreted by Rocky, Giti, Sankara, Savimbi, Gaheza Simba and more. New movies every day. Watch anywhere, anytime. 🇷🇼🎬🔥">
 
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Camaflix Films">
+<meta property="og:title" content="Camaflix Films | Watch Agasobanuye for Free">
+<meta property="og:description" content="Rwanda's #1 entertainment platform 🇷🇼 — movies &amp; series interpreted in Kinyarwanda. New movies every day.">
+<meta property="og:url" content="https://camaflix.vercel.app/">
+<meta property="og:image" content="https://camaflix.vercel.app/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Camaflix Films | Watch Agasobanuye for Free">
+<meta name="twitter:image" content="https://camaflix.vercel.app/icon-512.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -3597,7 +3606,7 @@ async function adminQuickPublish(e) {
 
   if (shareWa && !editId) {
     const siteUrl = window.location.origin;
-    const slugName = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const slugName = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     const moviePageUrl = `${siteUrl}/#movie-${slugName}`;
     const partNote = hasTwoParts ? " (Part A & Part B)" : "";
 
@@ -4136,6 +4145,24 @@ toggleEpisodeInputs();
 generateEpisodeInputs();
 
 if (window.location.hash === "#owner-cama") show("ownerPortal");
+
+/* SEO deep links: /#movie-<slug> (WhatsApp, Google /m/<slug> redirects) */
+function movieSlugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+function tryOpenFromHash(){
+  const h=(window.location.hash||"").replace(/^#/,"");
+  if(!h.startsWith("movie-"))return true;
+  const slug=h.slice(6).replace(/^-+|-+$/g,"").toLowerCase();
+  if(!slug)return true;
+  const m=MOVIES.find(x=>movieSlugFor(x.title)===slug);
+  if(!m)return false;
+  openMovie(m.title);
+  return true;
+}
+window.addEventListener("hashchange",tryOpenFromHash);
+(function hashOpenLoop(){
+  if(tryOpenFromHash())return;
+  let tries=0;const t=setInterval(()=>{if(tryOpenFromHash()||++tries>=10)clearInterval(t);},700);
+})();
 
 /* PWA: service worker + install prompt */
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));

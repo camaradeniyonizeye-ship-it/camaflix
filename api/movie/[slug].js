@@ -1,0 +1,86 @@
+const { slugify } = require("../../lib/slug");
+
+const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
+const SITE = "https://camaflix.vercel.app";
+const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon,trailer&limit=1000';
+
+const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp)/;
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;")
+    .split('"').join("&quot;").split("'").join("&#39;");
+}
+
+function pageFor(m, slug) {
+  const title = m.title || "Camaflix Films";
+  const desc = (m.desc || "").trim() ||
+    title + " yasobanuwe mu Kinyarwanda na " + (m.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
+  const poster = m.img ? m.img : SITE + "/icon-512.png";
+  const year = m.year || "";
+  const dubber = m.dubber || "CamaFlix";
+  const watch = SITE + "/#movie-" + slugify(title);
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: title + " — Agasobanuwe mu Kinyarwanda",
+    description: desc,
+    thumbnailUrl: [poster],
+    uploadDate: (m.created_at || new Date().toISOString()),
+    embedUrl: watch,
+    url: SITE + "/m/" + slug
+  };
+  return '<!DOCTYPE html>\n<html lang="rw">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    '<title>' + esc(title) + " — Agasobanuwe mu Kinyarwanda | Camaflix Films</title>\n" +
+    '<meta name="description" content="' + esc(desc.slice(0, 300)) + '">\n' +
+    '<link rel="canonical" href="' + SITE + "/m/" + slug + '">\n' +
+    '<meta property="og:type" content="video.movie">\n' +
+    '<meta property="og:title" content="' + esc(title + " — Agasobanuwe mu Kinyarwanda") + '">\n' +
+    '<meta property="og:description" content="' + esc(desc.slice(0, 300)) + '">\n' +
+    '<meta property="og:image" content="' + esc(poster) + '">\n' +
+    '<meta property="og:url" content="' + SITE + "/m/" + slug + '">\n' +
+    '<meta name="twitter:card" content="summary_large_image">\n' +
+    '<meta name="twitter:title" content="' + esc(title) + '">\n' +
+    '<meta name="twitter:image" content="' + esc(poster) + '">\n' +
+    '<meta name="robots" content="index, follow">\n' +
+    '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +
+    '<style>body{background:#0a0a0a;color:#fff;font-family:system-ui,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}img{width:180px;border-radius:12px;display:block;margin:0 auto 14px}h1{font-size:20px;margin:6px 0}p{color:#bbb;max-width:460px;line-height:1.6}a{display:inline-block;margin-top:18px;background:#FACC15;color:#000;font-weight:900;padding:12px 22px;border-radius:12px;text-decoration:none;font-size:15px}</style>\n' +
+    "</head>\n<body>\n<div>\n" +
+    '<img src="' + esc(poster) + '" alt="' + esc(title) + '">\n' +
+    "<h1>" + esc(title) + (year ? " (" + esc(year) + ")" : "") + "</h1>\n" +
+    '<p style="color:#FACC15;font-weight:700">Yasobanuwe na ' + esc(dubber) + " — Kinyarwanda</p>\n" +
+    "<p>" + esc(desc.slice(0, 400)) + "</p>\n" +
+    '<a href="' + esc(watch) + '">▶ YIREBE UBU kuri Camaflix Films</a>\n' +
+    "</div>\n</body>\n</html>";
+}
+
+module.exports = async (req, res) => {
+  const slug = String((req.query && req.query.slug) || "").toLowerCase().replace(/^-+|-+$/g, "");
+  const ua = String(req.headers["user-agent"] || "").toLowerCase();
+  const isBot = BOT_RE.test(ua);
+  const deepLink = SITE + "/#movie-" + slug;
+
+  if (!slug) { res.statusCode = 302; res.setHeader("Location", SITE + "/"); return res.end(); }
+
+  try {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/movies?" + FIELDS, {
+      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+    });
+    const rows = r.ok ? await r.json() : [];
+    const m = rows.find(row => slugify(row.title) === slug);
+
+    if (!m) { res.statusCode = 302; res.setHeader("Location", SITE + "/"); return res.end(); }
+
+    if (!isBot) { res.statusCode = 302; res.setHeader("Location", SITE + "/#movie-" + slugify(m.title)); return res.end(); }
+
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate");
+    res.end(pageFor(m, slug));
+  } catch (e) {
+    res.statusCode = 302;
+    res.setHeader("Location", deepLink ? SITE + "/" : "/");
+    res.end();
+  }
+};
