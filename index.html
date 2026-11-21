@@ -475,7 +475,7 @@
           <a onclick="show('movies')">All Movies</a>
           <a onclick="show('dubbers')">Interpreters</a>
           <a onclick="show('about')">About Us</a>
-          <a onclick="show('tournament')">🏆 Tournament</a>
+          <a id="navTournament" onclick="show('tournament')" style="display:none">🏆 Tournament</a>
           <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
         </div>
       </div>
@@ -557,7 +557,7 @@
   </div>
 
   <div id="homeNotifs"></div>
-  <div class="trailers-promo" onclick="show('tournament')" style="background:linear-gradient(135deg,#6e4a06,#332103)">
+  <div class="trailers-promo" id="tourHomeBanner" onclick="show('tournament')" style="display:none;background:linear-gradient(135deg,#6e4a06,#332103)">
     <div class="tp-ico">🏆</div>
     <div class="tp-txt">
       <small>🏆 IRUSHANWA RYA WEEKEND</small>
@@ -975,7 +975,7 @@
     <h1 style="font-size:30px;margin-top:6px">IRUSHANWA RYA WEEKEND RIRAKOMEJE!</h1>
     <p style="color:#ffcc00;font-weight:700;margin-top:8px">Sangiza inshuti zawe CamaFlix, utsindire amafaranga kuri MoMo 💸</p>
   </div>
-  <div style="max-width:860px;margin:0 auto;padding:20px 20px 40px">
+  <div id="tournamentLive" style="max-width:860px;margin:0 auto;padding:20px 20px 40px">
     <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:20px">
       <div class="vip-card pop" style="max-width:190px"><h3>🥇 Uwa 1</h3><div class="price">10,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
       <div class="vip-card" style="max-width:190px"><h3>🥈 Uwa 2</h3><div class="price">5,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
@@ -1014,6 +1014,13 @@
       </table>
     </div>
     <p style="text-align:center;color:#999;font-size:13px;padding:6px 24px">Awards yashyirwaho n'umunsi wa kabiri (Monday) — amafaranga yokwe ku MoMo y'uwapimumye. Buri wese afite intera yiwe 🎯</p>
+  </div>
+  <div id="tournamentLocked" style="display:none;padding:70px 24px;text-align:center">
+    <div style="font-size:52px">⏳</div>
+    <h1 style="font-size:28px;margin-top:10px">IRUSHANWA RIRARANGIJE IYI SHENGU</h1>
+    <p style="color:#ffcc00;font-weight:700;margin-top:10px">Ritangira kuwa gatanu (FRIDAY) kandi rikomeza gushyikira ku cyumweru (SUNDAY).</p>
+    <p style="color:#999;font-size:14px;margin-top:8px">Tegereza — amafaranga ya MoMo arahari: 🥇 10,000 RWF • 🥈 5,000 RWF • 🥉 3,000 RWF • 4–10: VIP Week</p>
+    <p style="color:#999;font-size:13px;margin-top:6px">Subiza hano kuwa gatanu ugatangira ushishikaritse 🤩</p>
   </div>
 </div>
 
@@ -2448,7 +2455,7 @@ function show(id, push = true) {
     if (iframe) iframe.src = "";
   }
   if (id === "ownerPortal") refreshAdminUI();
-  if (id === "tournament") loadTournament();
+  if (id === "tournament") updateTournamentGate();
   if (id === "vipDash") loadVipDashboard();
   if (id !== "watch" && currentMovie) {
     currentMovie = null;
@@ -2706,6 +2713,26 @@ function saveVipProfile() {
 }
 
 /* --- WEEKEND TOURNAMENT --- */
+function tournamentActive() {
+  try {
+    if (new URLSearchParams(window.location.search || "").get("tour") === "force") return true;
+    const now = new Date(Date.now() + (new Date().getTimezoneOffset() + 120) * 60000);
+    const d = now.getDay();
+    return d === 5 || d === 6 || d === 0;
+  } catch (e) { return true; }
+}
+function updateTournamentGate() {
+  const on = tournamentActive();
+  const b = document.getElementById("tourHomeBanner");
+  if (b) b.style.display = on ? "flex" : "none";
+  const n = document.getElementById("navTournament");
+  if (n) n.style.display = on ? "" : "none";
+  const live = document.getElementById("tournamentLive");
+  const locked = document.getElementById("tournamentLocked");
+  if (live) live.style.display = on ? "" : "none";
+  if (locked) locked.style.display = on ? "none" : "block";
+  if (on) loadTournament();
+}
 function myRefCode() {
   let c = localStorage.getItem("camaflix_ref_code");
   if (!c) {
@@ -2745,6 +2772,7 @@ async function joinTournament() {
   } catch (e) { alert("Tournament join error: " + e.message); }
 }
 async function loadTournament() {
+  if (!tournamentActive()) return;
   const code = myRefCode();
   const linkBox = document.getElementById("tourLink");
   if (linkBox) linkBox.innerText = myReferralLink();
@@ -4477,6 +4505,7 @@ window.addEventListener("hashchange",tryOpenFromHash);
   },700);
 })();
 handleRefParam();
+updateTournamentGate();
 
 /* Nav URL routing: top-bar pages update the URL (#movies, #vip, #about, ...) and back/forward navigates */
 function applyHashPage(){
