@@ -8,6 +8,7 @@
   },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/watch/:path*", "destination": "/api/watch" },
     { "source": "/m/:slug", "destination": "/api/movie/:slug" },
     { "source": "/movies", "destination": "/api/page/movies" },
     { "source": "/series", "destination": "/api/page/series" },

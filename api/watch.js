@@ -1,0 +1,118 @@
+const fs = require("fs");
+const path = require("path");
+const { slugify } = require("../lib/slug");
+const { videoSource } = require("../lib/player");
+
+const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
+
+const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=1000';
+
+const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp)/;
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;")
+    .split('"').join("&quot;").split("'").join("&#39;");
+}
+
+function shellPath() {
+  return path.join(__dirname, "..", "index.html");
+}
+
+function injectHeroMeta(html, tags) {
+  let out = String(html);
+  out = out.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + esc(tags.title) + "</title>");
+  const swaps = [
+    [/(<meta property="og:title" content=")[^"]*(")/i, tags.ogTitle],
+    [/(<meta property="og:description" content=")[^"]*(")/i, tags.desc],
+    [/(<meta property="og:url" content=")[^"]*(")/i, tags.url],
+    [/(<meta property="og:image" content=")[^"]*(")/i, tags.image],
+    [/(<meta name="twitter:title" content=")[^"]*(")/i, tags.ogTitle],
+    [/(<meta name="twitter:image" content=")[^"]*(")/i, tags.image]
+  ];
+  swaps.forEach(function (sw) {
+    out = out.replace(sw[0], "$1" + esc(sw[1]).split("$").join("$$") + "$2");
+  });
+  return out.replace(/<\/head>/i, tags.headExtra + "</head>");
+}
+
+module.exports = async (req, res) => {
+  let html = null;
+  try {
+    html = await fs.promises.readFile(shellPath(), "utf8");
+  } catch (e) {}
+
+  const url = String(req.url || "").split("?")[0];
+  const seg = url.split("/").filter(Boolean);
+  const kind = (seg[1] || "").toLowerCase();
+  const slug = String(seg[2] || "").toLowerCase().replace(/^-+|-+$/g, "");
+  const season = seg[3] || "";
+  const epArg =parseInt(seg[4], 10) || parseInt(seg[3], 10) || 0;
+
+  const base = (req.headers && (req.headers["x-forwarded-host"] || req.headers.host)) || "camaflix.vercel.app";
+  const proto = ((req.headers && req.headers["x-forwarded-proto"]) || "https").split(",")[0];
+  const SITE = proto + "://" + base;
+
+  const notFound = function () {
+    if (html == null) { res.statusCode = 302; res.setHeader("Location", SITE + "/"); return res.end(); }
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.end(html);
+  };
+
+  if (!slug || !html) { return notFound(); }
+  if (kind !== "movie" && kind !== "tv" && kind !== "series") { return notFound(); }
+
+  const watchUrl = SITE + "/watch/" + (kind === "movie" ? "movie" : "tv") + "/" + slug +
+    (kind === "movie" ? "" : "/" + (season || "1") + "/" + (epArg || 1));
+
+  let m = null;
+  try {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/movies?" + FIELDS, {
+      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+    });
+    const rows = r.ok ? await r.json() : [];
+    m = rows.find(function (row) { return slugify(row.title) === slug; }) || null;
+  } catch (e) { m = null; }
+
+  const ua = String(req.headers["user-agent"] || "").toLowerCase();
+  const isBot = BOT_RE.test(ua);
+
+  if (m && isBot) {
+    const title = m.title || "Camaflix Films";
+    const isTv = kind !== "movie";
+    const epLabel = isTv && epArg ? " Episode " + epArg : "";
+    const desc = (m.desc || "").trim() ||
+      title + " yasobanuwe mu Kinyarwanda na " + (m.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
+    const poster = m.img ? m.img : SITE + "/icon-512.png";
+    const src = videoSource(m);
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      name: title + (epLabel ? epLabel : "") + " — Agasobanuwe mu Kinyarwanda",
+      description: desc,
+      thumbnailUrl: [poster],
+      uploadDate: (m.created_at || new Date().toISOString()),
+      embedUrl: (src && src.player) ? src.player : watchUrl,
+      url: watchUrl
+    };
+    const headExtra =
+      '<link rel="canonical" href="' + esc(watchUrl) + '">\n' +
+      '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n";
+    const injected = injectHeroMeta(html, {
+      title: title + (epLabel ? epLabel : "") + " — Agasobanuwe mu Kinyarwanda | Camaflix Films",
+      ogTitle: title + (epLabel ? epLabel : "") + " — Agasobanuwe mu Kinyarwanda",
+      desc: desc.slice(0, 300),
+      url: watchUrl,
+      image: poster,
+      headExtra: headExtra
+    });
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
+    return res.end(injected);
+  }
+
+  return notFound();
+};
