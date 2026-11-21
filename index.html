@@ -4025,16 +4025,7 @@ async function adminQuickPublish(e) {
     const moviePageUrl = `${siteUrl}/watch/${watchKind}/${slugName}`;
     const partNote = hasTwoParts ? " (Part A & Part B)" : "";
 
-    const waCaption =
-      (comingSoonFlag ? "⏳ COMING SOON — not yet translated\n\n" : "") +
-      `Dore indi nshya igeze kuri CamaFlix 🎬\n` +
-      `${meta.title}${partNote} (${year}) yasobanuwe na ${meta.dubber} mu Kinyarwanda. ${desc} Yirebe online cyangwa download 🎥\n\n` +
-      `Filme nshya igeze kuri Website! 🔥🔥🔥\n` +
-      `Filme Nshya: ${meta.title} 🎬\n` +
-      `Yasobanuwe na: ${meta.dubber} 🔥\n` +
-      `Yirebe yose kanda hano 👇👇👇\n` +
-      `${moviePageUrl}\n` +
-      `Niba uyikunze sangiza inshuti zawe bayirebe nawe, ni ubuntu 🙏`;
+    const waCaption = waCaptionFor({ title: meta.title, year, dubber: meta.dubber, desc, partNote, moviePageUrl, comingSoon: comingSoonFlag });
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(waCaption).catch(() => {});
@@ -4081,6 +4072,83 @@ async function adminQuickPublish(e) {
       alert("✅ Caption copied! Paste it into your CamaFlix WhatsApp Channel.");
     }
   }
+}
+
+/* ROTATING WHATSAPP CAPTIONS: every publish or re-share picks different
+   Kinyarwanda wording, so channel posts never look copy-pasted. */
+const WA_OPEN = [
+  "Dore iyi nshya yageze kuri CamaFlix \u{1f3ac}",
+  "Uyu munsi twabazaniye filme nshyashya \u{1f37f}",
+  "Amakuru masha! Indi nshya yinjiye kuri CamaFlix \u{1f525}",
+  "Twabiteguriye: iyi filme igeze ku rubuga \u{1f3a5}",
+  "Ubu ndi i CamaFlix naguhishurira ibishya \u{1f60e}",
+  "Filme nshya muri Zachu ubu \u{1f525}"
+];
+const WA_DUB = [
+  (i) => `${i.title}${i.partNote} (${i.year}) yasobanuwe na ${i.dubber} mu Kinyarwanda.`,
+  (i) => `Umusobanuzi: ${i.dubber}. ${i.title}${i.partNote} (${i.year}) isobanurwa mu Kinyarwanda.`,
+  (i) => `${i.dubber} yagisobanuriye ${i.title}${i.partNote} (${i.year}) mu Kinyarwanda.`,
+  (i) => `Agasobanuye cya ${i.dubber}: ${i.title}${i.partNote} (${i.year}) mu Kinyarwanda.`
+];
+const WA_CTA = [
+  "Yirebe online cyangwa download \u{1f3a5}",
+  "Reba online cyangwa Download, ni ubuntu \u{1f4b8}",
+  "Iyirebe ubu nyine, cyangwa uyikureho (download) \u{1f4e5}",
+  "Waiyireba online no kuyikuraho (download) \u{1f3ac}"
+];
+const WA_T_LABEL = ["Filme nshya: ", "Izina ryayo: ", "Amazina: "];
+const WA_D_LABEL = ["Yasobanuwe na: ", "Umusobanuzi: ", "Uyosobanuye: "];
+const WA_TAP = [
+  "Yirebe yose kanda hano \u{1f447}\u{1f447}\u{1f447}",
+  "Kanda hano uyirebe \u{1f447}\u{1f447}\u{1f447}",
+  "Fata hano uyifungure \u{1f447}\u{1f447}\u{1f447}"
+];
+const WA_FOOT = [
+  "Sura: camaflixfilms.vercel.app \u2014 zose uzirebe ntakiguzi \u{1f30d}",
+  "Zose ziri kuri camaflixfilms.vercel.app \u2014 ntakiguzi 100% \u{1f525}",
+  "camaflixfilms.vercel.app \u2014 ibishya buri munsi, ubuntu \u{1f525}"
+];
+const WA_SHARE = [
+  "Niba uyikunze, sangiza inshuti zawe bayirebe nawe, ni ubuntu \u{1f64f}",
+  "Kora share uzisangize nabandi nabo bagire ibyishyimwe \u{1f604}",
+  "Ishyire kuri Status yawe bose babibone \u{1f64c}",
+  "Sangiza mu matsinda yawe \u2014 ibyiza bisangirwa \u{1f64f}"
+];
+function wl(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function waCaptionFor(info) {
+  const t = info.title || "Filme";
+  const d = (info.desc || "").trim();
+  const shortDesc = d.length > 150 ? d.slice(0, 147).replace(/\s+\S*$/, "") + "..." : d;
+  return (info.comingSoon ? "\u23f3 COMING SOON \u2014 not yet translated\n\n" : "") +
+    wl(WA_OPEN) + "\n" +
+    wl(WA_DUB)(info) + (shortDesc ? " " + shortDesc : "") + "\n" +
+    wl(WA_CTA) + "\n\n" +
+    "\u{1f525} Filme nshya igeze kuri Website! \u{1f525}\n" +
+    wl(WA_T_LABEL) + t + " \u{1f3ac}\n" +
+    wl(WA_D_LABEL) + (info.dubber || "Camarade") + " \u{1f525}\n" +
+    wl(WA_TAP) + "\n" +
+    (info.moviePageUrl || "") + "\n\n" +
+    wl(WA_FOOT) + "\n" +
+    wl(WA_SHARE);
+}
+function adminShareWhatsapp(title) {
+  const m = MOVIES.find(x => x.title === title);
+  if (!m) return;
+  const parts = getMovieParts(m);
+  const slug = m.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const kind = (m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length)) ? "tv" : "movie";
+  const cap = waCaptionFor({
+    title: m.title,
+    year: m.year || "",
+    dubber: m.dubber || "",
+    desc: m.desc || "",
+    partNote: parts ? " (Part A & Part B)" : "",
+    moviePageUrl: window.location.origin + "/watch/" + kind + "/" + slug,
+    comingSoon: !!(m.comingSoon || m.coming_soon)
+  });
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cap).catch(() => {});
+  window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
+  alert("\u{1f4ff} Caption nshya yacopuye! Shyira poster ku Channel hanyuma ushyire caption.");
 }
 
 async function adminDeleteMovie(movieId) {
@@ -4465,7 +4533,7 @@ function refreshAdminUI() {
   document.getElementById("adminMoviesList").innerHTML = MOVIES.map(m => {
     const parts = getMovieParts(m);
     const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">PART A & B</span>` : "";
-    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="adminShareWhatsapp('${(m.title||"").replace(/'/g,"\\'")}')">\u{1f4ff} WA</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
   }).join("");
 
   document.getElementById("adminDubbersList").innerHTML = DUBBERS.map(d => {
