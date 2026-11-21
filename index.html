@@ -145,13 +145,14 @@
   .row-tag.series{background:#ffcc00;color:#000}
   .row-empty{color:#777;font-size:13px;padding:0 30px;margin:0}
   .row-head{display:flex;justify-content:space-between;align-items:center;padding:12px 30px 0;margin:0}
-  .dub-strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 30px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .dub-strip{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding:16px 30px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .dub-strip::-webkit-scrollbar{display:none}
-  .dub-strip-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;scroll-snap-align:start;width:88px}
+  .dub-strip-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;scroll-snap-align:start;width:132px;transition:transform .2s}
+  .dub-strip-item:hover{transform:translateY(-3px)}
   .dub-strip-item:active{transform:scale(.94)}
-  .dub-strip-item img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#1a1a1a;box-shadow:0 3px 10px rgba(0,0,0,.4)}
-  .dub-strip-item b{font-size:11px;color:#fff;text-align:center;line-height:1.2;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dub-strip-item small{background:#ff2d2d;color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:9px}
+  .dub-strip-item img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#1a1a1a;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  .dub-strip-item b{font-size:13px;color:#fff;text-align:center;line-height:1.25;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dub-strip-item small{background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:10px}
   .view-all{background:transparent;color:#ff2d2d;border:1px solid rgba(255,45,45,.5);border-radius:18px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.2s;min-height:36px}
   .view-all:hover{background:#ff2d2d;color:#fff;border-color:#ff2d2d}
   .load-more{grid-column:1 / -1;justify-self:center;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:22px;padding:12px 26px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s;min-height:44px}
