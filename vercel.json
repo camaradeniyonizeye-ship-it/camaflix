@@ -8,6 +8,14 @@
   },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/m/:slug", "destination": "/api/movie/:slug" }
+    { "source": "/m/:slug", "destination": "/api/movie/:slug" },
+    { "source": "/movies", "destination": "/api/page/movies" },
+    { "source": "/series", "destination": "/api/page/series" },
+    { "source": "/interpreters", "destination": "/api/page/interpreters" },
+    { "source": "/abasobanuzi", "destination": "/api/page/interpreters" },
+    { "source": "/vip", "destination": "/api/page/vip" },
+    { "source": "/about", "destination": "/api/page/about" },
+    { "source": "/privacy", "destination": "/api/page/privacy" },
+    { "source": "/terms", "destination": "/api/page/terms" }
   ]
 }

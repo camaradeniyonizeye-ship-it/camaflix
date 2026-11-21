@@ -2334,6 +2334,7 @@ function filterSeriesTab() {
   renderMovies();
 }
 
+const PAGE_TITLES={home:"Camaflix Films \u2014 Agasobanuye mu Kinyarwanda",movies:"All Movies & Series Agasobanuye \u2014 Camaflix Films",dubbers:"Abasobanuzi \u2014 Kinyarwanda Interpreters | Camaflix Films",about:"About Us \u2014 Camaflix Films",privacy:"Privacy Policy \u2014 Camaflix Films",terms:"Terms & Conditions \u2014 Camaflix Films",vip:"VIP Subscription \u2014 Camaflix Films",watch:"Camaflix Films"};
 function show(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   const target = document.getElementById(id) || document.getElementById("home");
@@ -2353,9 +2354,10 @@ function show(id) {
   window.scrollTo({top: 0, behavior: "smooth"});
   try {
     if (document.getElementById(id)) {
-      const h = "#" + id;
-      if (window.location.hash !== h) history.pushState(null, "", h);
+      const h = "/#" + id;
+      if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
     }
+    document.title = PAGE_TITLES[id] || document.title;
   } catch (e) {}
 }
 
@@ -2421,6 +2423,11 @@ function openMovie(title, autoPlay = false) {
   currentMovie = m;
   activeServer = 1;
   activePart = "A";
+  try {
+    const ms = movieSlugFor(m.title);
+    document.title = (m.title || "Camaflix") + (m.year ? " (" + m.year + ")" : "") + " \u2014 Agasobanuye mu Kinyarwanda | Camaflix Films";
+    if (ms && window.location.pathname !== "/m/" + ms) history.pushState(null, "", "/m/" + ms);
+  } catch (e) {}
   
   const parts = getMovieParts(m);
   document.getElementById("wTitle").innerText = parts ? `${m.title} (Part A)` : `${m.title}`;
@@ -4309,9 +4316,44 @@ document.addEventListener("click",function(e){
 var t=e.target;
 if(!t||!t.closest)return;
 if(t.closest('#ownerPortal, .admin-row, .logo'))return;
-if(t.closest('button,input,select,textarea,label,video,iframe,[role="button"],.notif-close,a:not([target="_blank"])'))return;
+if(t.closest('button,input,select,textarea,label,video,iframe,[role="button"],.notif-close,a,[onclick*="openMovie"]'))return;
 taps++;
 if(taps%5===0)fire();
 },true);})();</script>
+<script>(function(){
+var POP_URL="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2";
+if(window.camaflixAdFree&&window.camaflixAdFree())return;
+var ENABLE_AFTER=1000,REPEAT_DELAY=1000,armed=false;
+setTimeout(function(){armed=true;},ENABLE_AFTER);
+function slugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+document.addEventListener("click",function(e){
+if(!armed)return;
+var t=e.target;
+if(!t||!t.closest)return;
+if(t.closest('#ownerPortal, .admin-row, .logo'))return;
+if(t.closest('button,input,select,textarea,label,video,iframe,[role="button"],.notif-close'))return;
+if(t.closest('a[href^="mailto:"],a[href^="tel:"],a[href*="wa.me"],a[href*="whatsapp.com"],a[href*="youtube.com"],a[href*="tiktok.com"],a[href*="facebook.com"],a[href*="twitter.com"],a[href*="instagram.com"],a[href="#"]'))return;
+var now=Date.now();
+var last=0;
+try{last=parseInt(sessionStorage.getItem("camaflix_last_pop"),10)||0;}catch(err){}
+if(now-last<REPEAT_DELAY)return;
+var href="";
+var el=t;
+while(el&&el.nodeName!=="A"){el=el.parentElement;}
+if(el&&el.href){var raw=el.getAttribute("href")||"";if(raw&&raw.charAt(0)!=="#")href=el.href;}
+if(!href){
+var card=t.closest('[onclick*="openMovie"]');
+if(card){var mt=(card.getAttribute("onclick")||"").match(/openMovie\('((?:\\.|[^'])*)'/);
+if(mt){var slug=slugFor(mt[1].replace(/\\(.)/g,"$1"));if(slug)href=window.location.origin+"/m/"+slug;}}
+}
+if(!href)return;
+if(el)e.preventDefault();
+var w=window.open(href,"_blank");
+if(!w)return;
+e.stopPropagation();
+try{sessionStorage.setItem("camaflix_last_pop",String(now));}catch(err){}
+window.location.href=POP_URL;
+},true);
+})();</script>
 </body>
 </html>

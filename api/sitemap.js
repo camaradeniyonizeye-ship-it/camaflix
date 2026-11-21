@@ -31,6 +31,20 @@ module.exports = async (req, res) => {
     urls.push(
       "  <url><loc>" + SITE + "/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>"
     );
+    const SECTIONS = [
+      ["/movies", "daily", "0.9"],
+      ["/series", "weekly", "0.7"],
+      ["/interpreters", "weekly", "0.7"],
+      ["/vip", "monthly", "0.6"],
+      ["/about", "monthly", "0.4"],
+      ["/privacy", "yearly", "0.3"],
+      ["/terms", "yearly", "0.3"]
+    ];
+    for (const sec of SECTIONS) {
+      urls.push(
+        "  <url><loc>" + SITE + sec[0] + "</loc><changefreq>" + sec[1] + "</changefreq><priority>" + sec[2] + "</priority></url>"
+      );
+    }
     for (const row of rows) {
       const slug = slugify(row.title);
       if (!slug || seen.has(slug)) continue;
