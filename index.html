@@ -475,6 +475,7 @@
           <a onclick="show('movies')">All Movies</a>
           <a onclick="show('dubbers')">Interpreters</a>
           <a onclick="show('about')">About Us</a>
+          <a onclick="show('tournament')">🏆 Tournament</a>
           <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
         </div>
       </div>
@@ -556,6 +557,15 @@
   </div>
 
   <div id="homeNotifs"></div>
+  <div class="trailers-promo" onclick="show('tournament')" style="background:linear-gradient(135deg,#6e4a06,#332103)">
+    <div class="tp-ico">🏆</div>
+    <div class="tp-txt">
+      <small>🏆 IRUSHANWA RYA WEEKEND</small>
+      <b>Sangiza CamaFlix, tsindire amafaranga kuri MoMo 💸</b>
+      <span>Uwa 1: 10,000 RWF • Uwa 2: 5,000 RWF • Uwa 3: 3,000 RWF • 4–10: VIP Week</span>
+    </div>
+    <span class="tp-go">JOIN →</span>
+  </div>
   <div class="trailers-promo" id="trailersPromo" onclick="visitTrailersPromo()" style="display:none">
     <div class="tp-ico">🎬</div>
     <div class="tp-txt">
@@ -917,7 +927,94 @@
     </div>
     <p style="color:#999;font-size:12px;text-align:center;margin-top:8px">🔑 Enter the VIP token Camarade sent you on WhatsApp. It starts counting the moment you activate it and auto-expires when the pass ends.</p>
   </div>
+  <div style="text-align:center;padding:2px 0 20px"><button class="watch" style="padding:11px 20px" onclick="show('vipDash')">📊 My VIP Dashboard →</button></div>
   <p style="text-align:center;color:#999;font-size:13px;padding:14px 24px 24px">Instant activation within 2 minutes via <img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0798373539</b> (Camarade).</p>
+</div>
+
+<!-- VIP DASHBOARD -->
+<div id="vipDash" class="page">
+  <div style="padding:30px 20px;text-align:center">
+    <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">— MY ACCOUNT</small>
+    <h1 style="font-size:32px;margin-top:6px">📊 VIP Dashboard</h1>
+    <p style="color:#999;margin-top:8px">Manage your premium account — status, payments, profile.</p>
+  </div>
+  <div style="max-width:860px;margin:0 auto;padding:0 20px 40px">
+    <div class="table-box">
+      <div style="padding:16px"><b>💎 Subscription Status</b></div>
+      <div id="vipDashStatus" style="padding:0 16px 18px"></div>
+    </div>
+    <div class="table-box">
+      <div style="padding:16px"><b>🧾 Payment History</b></div>
+      <table>
+        <thead><tr><th>Date</th><th>Pass</th><th>Amount</th><th>Expires</th></tr></thead>
+        <tbody id="vipDashPayments"></tbody>
+      </table>
+    </div>
+    <div class="table-box">
+      <div style="padding:16px"><b>👤 Profile Settings</b></div>
+      <div style="padding:0 16px 18px">
+        <p style="color:#999;font-size:13px">Your device: <b id="vipDashDevice" style="color:#ffcc00"></b></p>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+          <input id="vipDashMomo" placeholder="Your MTN MoMo number (07...)" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
+          <button onclick="saveVipProfile()" style="background:#ffcc00;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer;min-height:42px">Save</button>
+        </div>
+        <p style="color:#999;font-size:12px;margin-top:8px">📱 Your MoMo number is used for VIP payments and tournament prize payouts.</p>
+      </div>
+    </div>
+    <div style="background:linear-gradient(135deg,#6e4a06,#141414);border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:18px;margin-top:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+      <div><b>🏆 Weekend Tournament</b><p style="color:#999;font-size:13px;margin-top:4px">Share your link — win up to 10,000 RWF on MoMo.</p></div>
+      <button class="watch" style="padding:10px 18px" onclick="show('tournament')">Join now →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOURNAMENT -->
+<div id="tournament" class="page">
+  <div style="padding:34px 20px;text-align:center;background:linear-gradient(160deg,#201602 0%,#0a0a0a 75%)">
+    <div style="font-size:50px">🏆</div>
+    <h1 style="font-size:30px;margin-top:6px">IRUSHANWA RYA WEEKEND RIRAKOMEJE!</h1>
+    <p style="color:#ffcc00;font-weight:700;margin-top:8px">Sangiza inshuti zawe CamaFlix, utsindire amafaranga kuri MoMo 💸</p>
+  </div>
+  <div style="max-width:860px;margin:0 auto;padding:20px 20px 40px">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:20px">
+      <div class="vip-card pop" style="max-width:190px"><h3>🥇 Uwa 1</h3><div class="price">10,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
+      <div class="vip-card" style="max-width:190px"><h3>🥈 Uwa 2</h3><div class="price">5,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
+      <div class="vip-card" style="max-width:190px"><h3>🥉 Uwa 3</h3><div class="price">3,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
+      <div class="vip-card" style="max-width:190px"><h3>🏅 Uwa 4 – 10</h3><div class="price">VIP Week</div><p style="color:#999;font-size:13px">HD • No Ads • 7 days</p></div>
+    </div>
+    <div class="table-box">
+      <div style="padding:16px"><b>❓ Uko bikora (How it works)</b></div>
+      <div style="padding:0 16px 18px;color:#ccc;font-size:14px;line-height:1.9">
+        <p><b style="color:#ffcc00">1.</b> Iyandikishe ku buntu hano (izina + numero ya MoMo), ubone link yawe bwite.</p>
+        <p><b style="color:#ffcc00">2.</b> Kanda "Sangiza kuri WhatsApp", uyishyire kuri Status no mu matsinda.</p>
+        <p><b style="color:#ffcc00">3.</b> Buri muntu ufungura link yawe akareba filme — ibara ku izina ryawe. Abenshi bagira akeenye amanota menshi.</p>
+      </div>
+    </div>
+    <div class="table-box">
+      <div style="padding:16px"><b>📝 Iyandikishe (Register)</b></div>
+      <div style="padding:0 16px 18px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input id="tourName" placeholder="Izina ryawe" style="flex:1;min-width:160px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
+          <input id="tourMomo" placeholder="Numero ya MoMo (07...)" style="flex:1;min-width:160px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
+          <button onclick="joinTournament()" style="background:#ffcc00;color:#000;border:none;padding:10px 18px;border-radius:20px;font-weight:800;cursor:pointer">REGISTER 🏆</button>
+          <button onclick="copyTourLink()" style="background:#1c1c1c;color:#fff;border:1px solid #333;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer">Copy link 🔗</button>
+          <button onclick="shareTournament()" style="background:#25D366;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer">Sangiza kuri WhatsApp 📣</button>
+        </div>
+        <p style="color:#999;font-size:13px;margin-top:12px"><span id="tourMyName"></span> • Amanota yawe: <b id="tourMyPoints" style="color:#ffcc00">0</b></p>
+        <p style="color:#999;font-size:12px;margin-top:6px">Link yawe: <span id="tourLink" style="color:#ffcc00;word-break:break-all"></span></p>
+      </div>
+    </div>
+    <div class="table-box">
+      <div style="padding:16px"><b>🏆 Leaderboard — Weekend</b></div>
+      <table>
+        <thead><tr><th>#</th><th>Player</th><th>People who watched</th></tr></thead>
+        <tbody id="tourLeaderboard"></tbody>
+      </table>
+    </div>
+    <p style="text-align:center;color:#999;font-size:13px;padding:6px 24px">Awards yashyirwaho n'umunsi wa kabiri (Monday) — amafaranga yokwe ku MoMo y'uwapimumye. Buri wese afite intera yiwe 🎯</p>
+  </div>
 </div>
 
 <!-- INVISIBLE OWNER ADMIN PORTAL -->
@@ -2334,8 +2431,8 @@ function filterSeriesTab() {
   renderMovies();
 }
 
-const PAGE_TITLES={home:"Camaflix Films \u2014 Agasobanuye mu Kinyarwanda",movies:"All Movies & Series Agasobanuye \u2014 Camaflix Films",dubbers:"Abasobanuzi \u2014 Kinyarwanda Interpreters | Camaflix Films",about:"About Us \u2014 Camaflix Films",privacy:"Privacy Policy \u2014 Camaflix Films",terms:"Terms & Conditions \u2014 Camaflix Films",vip:"VIP Subscription \u2014 Camaflix Films",watch:"Camaflix Films"};
-function show(id) {
+const PAGE_TITLES={home:"Camaflix Films \u2014 Agasobanuye mu Kinyarwanda",movies:"All Movies & Series Agasobanuye \u2014 Camaflix Films",dubbers:"Abasobanuzi \u2014 Kinyarwanda Interpreters | Camaflix Films",about:"About Us \u2014 Camaflix Films",privacy:"Privacy Policy \u2014 Camaflix Films",terms:"Terms & Conditions \u2014 Camaflix Films",vip:"VIP Subscription \u2014 Camaflix Films",vipDash:"My VIP Dashboard \u2014 Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament \u2014 Camaflix Films",watch:"Camaflix Films"};
+function show(id, push = true) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   const target = document.getElementById(id) || document.getElementById("home");
   target.classList.add("active");
@@ -2351,13 +2448,20 @@ function show(id) {
     if (iframe) iframe.src = "";
   }
   if (id === "ownerPortal") refreshAdminUI();
+  if (id === "tournament") loadTournament();
+  if (id === "vipDash") loadVipDashboard();
+  if (id !== "watch" && currentMovie) {
+    currentMovie = null;
+    document.title = DEFAULT_TITLE;
+  }
   window.scrollTo({top: 0, behavior: "smooth"});
+  if (push === false) return;
   try {
     if (document.getElementById(id)) {
       const h = "/#" + id;
       if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
     }
-    document.title = PAGE_TITLES[id] || document.title;
+    if (id !== "watch") document.title = PAGE_TITLES[id] || document.title;
   } catch (e) {}
 }
 
@@ -2417,16 +2521,17 @@ let currentMovie = null;
 let activeServer = 1;
 let activePart = "A";
 
-function openMovie(title, autoPlay = false) {
+function openMovie(title, autoPlay = false, opts = null) {
   const m = MOVIES.find(x => x.title === title) || MOVIES[0];
   if (!m) return;
   currentMovie = m;
   activeServer = 1;
   activePart = "A";
   try {
-    const ms = movieSlugFor(m.title);
-    document.title = (m.title || "Camaflix") + (m.year ? " (" + m.year + ")" : "") + " \u2014 Agasobanuye mu Kinyarwanda | Camaflix Films";
-    if (ms && window.location.pathname !== "/m/" + ms) history.pushState(null, "", "/m/" + ms);
+    setWatchTitle(m, "");
+    const wUrl = watchPathFor(m, 1);
+    if (opts && opts.push === false) history.replaceState(null, "", wUrl);
+    else if (wUrl && window.location.pathname !== wUrl) history.pushState(null, "", wUrl);
   } catch (e) {}
   
   const parts = getMovieParts(m);
@@ -2504,7 +2609,13 @@ function openMovie(title, autoPlay = false) {
 
   document.getElementById("relatedGrid").innerHTML = MOVIES.filter(x => x.title !== m.title).slice(0, 12).map(card).join("");
   renderMovieComments();
-  show("watch");
+  show("watch", false);
+  if (opts && opts.epNum && m.type === "series" && Array.isArray(m.episodes) && m.episodes.length) {
+    const eIdx = m.episodes.findIndex(e => (e.num || 0) === opts.epNum);
+    const ePos = eIdx >= 0 ? eIdx : (opts.epNum - 1 >= 0 && opts.epNum - 1 < m.episodes.length ? opts.epNum - 1 : -1);
+    if (ePos > 0) playEpisode(ePos, document.querySelectorAll(".ep-item")[ePos]);
+  }
+  awardReferral();
 }
 
 function switchMoviePart(part) {
@@ -2515,6 +2626,8 @@ function switchMoviePart(part) {
   document.getElementById("partBtnA").classList.toggle("active", part === "A");
   document.getElementById("partBtnB").classList.toggle("active", part === "B");
   document.getElementById("wTitle").innerText = `${currentMovie.title} (Part ${part})`;
+  try { history.replaceState(null, "", watchPathFor(currentMovie, 0)); } catch (e) {}
+  setWatchTitle(currentMovie, " (Part " + part + ")");
   switchServer(activeServer);
 }
 
@@ -2540,6 +2653,142 @@ function playEpisode(index, el) {
     wdlBtn.innerText = `⬇ Download ${epLabel} (Camaflix films)`;
   }
   setPlayerSrc(src);
+  try { history.replaceState(null, "", watchPathFor(currentMovie, ep.num || index + 1)); } catch (e) {}
+  setWatchTitle(currentMovie, " Episode " + (ep.num || index + 1));
+}
+
+/* --- VIP DASHBOARD --- */
+function vipStatusInfo() {
+  const st = vipExpiry();
+  if (st === null) return { emoji: "\u2b50", color: "#ffcc00", label: "VIP Active \u2014 Forever", note: "VIP yawe ntiyapfa \u2014 urakoze CamaFlix!" };
+  if (st === "none") return { emoji: "\u26a0\ufe0f", color: "#ff9999", label: "Not active yet", note: "Buy a VIP pass to unlock HD, zero ads and direct downloads." };
+  if (st === "expired") return { emoji: "\u23f3", color: "#ff9999", label: "Expired", note: "Renew your pass to bring VIP HD back." };
+  const d = new Date(st);
+  const days = Math.max(1, Math.ceil((d - Date.now()) / 86400000));
+  return { emoji: "\u2705", color: "#7CFC9A", label: "VIP Active", note: "Until " + d.toLocaleDateString() + " (" + days + " day" + (days > 1 ? "s" : "") + " left)" };
+}
+async function loadVipDashboard() {
+  const box = document.getElementById("vipDashStatus");
+  if (box) {
+    const i = vipStatusInfo();
+    box.innerHTML = '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
+      '<div style="font-size:30px">' + i.emoji + '</div>' +
+      '<div style="flex:1;min-width:200px">' +
+      '<div style="font-weight:800;font-size:16px;color:' + i.color + '">' + i.label + '</div>' +
+      '<div style="color:#999;font-size:13px;margin-top:3px">' + i.note + '</div></div>' +
+      '<button class="watch" style="padding:10px 16px" onclick="show(\u0027vip\u0027)">Upgrade \ud83d\udc8e</button></div>';
+  }
+  const dev = document.getElementById("vipDashDevice");
+  if (dev) dev.innerText = deviceId();
+  const momo = document.getElementById("vipDashMomo");
+  if (momo && !momo.value) momo.value = localStorage.getItem("camaflix_vip_momo") || "";
+  const tBody = document.getElementById("vipDashPayments");
+  if (tBody && _supabase) {
+    try {
+      const { data, error } = await _supabase.from('vip_subscribers').select('*').order('id', { ascending: false }).limit(100);
+      const mine = (data || []).filter(r => r.name && String(r.name).indexOf("Device " + String(deviceId()).slice(0, 10)) === 0);
+      if (!error && tBody) {
+        tBody.innerHTML = mine.length ? mine.map(s =>
+          '<tr><td>' + escapeHtml(s.created_at ? String(s.created_at).slice(0, 10) : "\u2014") + '</td>' +
+          '<td>' + escapeHtml(s.pass || "\u2014") + '</td>' +
+          '<td>' + escapeHtml(s.amount || "\u2014") + '</td>' +
+          '<td>' + escapeHtml(s.expires || "\u2014") + '</td></tr>').join("")
+          : '<tr><td colspan="4" style="color:#777">No payments found on this device yet. Buy a pass and activate your token \u2014 it shows here.</td></tr>';
+      }
+    } catch (e) {}
+  }
+}
+function saveVipProfile() {
+  const inp = document.getElementById("vipDashMomo");
+  if (!inp) return;
+  localStorage.setItem("camaflix_vip_momo", inp.value.trim());
+  alert("Profile saved \u2705");
+}
+
+/* --- WEEKEND TOURNAMENT --- */
+function myRefCode() {
+  let c = localStorage.getItem("camaflix_ref_code");
+  if (!c) {
+    c = "CF" + String(deviceId()).replace(/[^a-zA-Z0-9]/g, "").slice(-6).toUpperCase();
+    localStorage.setItem("camaflix_ref_code", c);
+  }
+  return c;
+}
+function myReferralLink() { return window.location.origin + "/?ref=" + myRefCode(); }
+function handleRefParam() {
+  try {
+    const r = new URLSearchParams(window.location.search || "").get("ref");
+    if (r && r !== myRefCode()) localStorage.setItem("camaflix_ref_by", r);
+  } catch (e) {}
+}
+async function awardReferral() {
+  try {
+    const by = localStorage.getItem("camaflix_ref_by");
+    if (!by || localStorage.getItem("camaflix_ref_awarded") === "1" || !_supabase) return;
+    const { error } = await _supabase.from('tournament_hits').insert([{ ref: by, device: deviceId() }]);
+    if (!error) localStorage.setItem("camaflix_ref_awarded", "1");
+  } catch (e) {}
+}
+async function joinTournament() {
+  if (!_supabase) { alert("Tournament needs internet \u2014 check your connection."); return; }
+  const nameEl = document.getElementById("tourName");
+  const momoEl = document.getElementById("tourMomo");
+  const name = ((nameEl && nameEl.value) || "").trim();
+  const momo = ((momoEl && momoEl.value) || "").trim();
+  if (!name || !momo) { alert("Andika izina ryawe na numero ya MoMo ubanza \ud83d\udcb8"); return; }
+  localStorage.setItem("camaflix_vip_momo", momo);
+  try {
+    const { error } = await _supabase.from('tournament_players').upsert([{ code: myRefCode(), name: name, momo: momo }], { onConflict: "code" });
+    if (error) { alert("Tournament join error: " + error.message); return; }
+    alert("\ud83c\udfc6 Wariyandikishije! Sangiza link yawe kuri WhatsApp \u2014 buri muntu areba filme ibara ku izina ryawe!");
+    loadTournament();
+  } catch (e) { alert("Tournament join error: " + e.message); }
+}
+async function loadTournament() {
+  const code = myRefCode();
+  const linkBox = document.getElementById("tourLink");
+  if (linkBox) linkBox.innerText = myReferralLink();
+  if (!_supabase) return;
+  const nameBox = document.getElementById("tourMyName");
+  const ptsBox = document.getElementById("tourMyPoints");
+  const lbBox = document.getElementById("tourLeaderboard");
+  try {
+    const { data: meRows } = await _supabase.from('tournament_players').select('*').eq('code', code);
+    const me = Array.isArray(meRows) && meRows[0];
+    if (me) {
+      const mEl = document.getElementById("tourMomo");
+      if (mEl && !mEl.value) mEl.value = me.momo || "";
+    }
+    if (nameBox) nameBox.innerText = me ? ("Izina: " + me.name) : "Ntabwo wariyandikishije \u2014 andika hano hejuru \ud83d\udc46";
+    const { data: hitsAll, error: e2 } = await _supabase.from('tournament_hits').select('ref, device').order('id', { ascending: false }).limit(1000);
+    if (e2) {
+      if (lbBox) lbBox.innerHTML = '<tr><td colspan="3" style="color:#777">Owner: run the tournament SQL from supabase_schema.sql in Supabase to activate the leaderboard.</td></tr>';
+      if (ptsBox) ptsBox.innerText = "0";
+      return;
+    }
+    const counts = {};
+    (hitsAll || []).forEach(h => { counts[h.ref] = (counts[h.ref] || 0) + 1; });
+    if (ptsBox) ptsBox.innerText = String(counts[code] || 0);
+    const { data: players } = await _supabase.from('tournament_players').select('*').limit(500);
+    const nameOf = {};
+    (players || []).forEach(p => { nameOf[p.code] = p.name; });
+    const medals = ["\ud83e\udd47", "\ud83e\udd48", "\ud83e\udd49"];
+    const board = Object.keys(counts).map(c => ({ code: c, n: counts[c], name: nameOf[c] || ("Player " + c.slice(-4)) }))
+      .sort((a, b) => b.n - a.n).slice(0, 10);
+    if (lbBox) lbBox.innerHTML = board.length ? board.map((r, i) =>
+      '<tr><td>' + (medals[i] || ("#" + (i + 1))) + '</td><td>' + escapeHtml(r.name) + '</td>' +
+      '<td><b style="color:#ffcc00">' + r.n + '</b></td></tr>').join("")
+      : '<tr><td colspan="3" style="color:#777">Nta nyarwanda yariyandikishije akiriya \u2014 aha ibara igihe abantu bafungura link zawe.</td></tr>';
+  } catch (e) {}
+}
+function shareTournament() {
+  const text = "\ud83c\udfc6 IRUSHANWA RYA WEEKEND kuri CamaFlix Films!\nSangiza link yawe, abantu barebe filme \u2014 ubaha amafaranga kuri MoMo \ud83d\udcb8\n" + myReferralLink();
+  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text), "_blank");
+}
+function copyTourLink() {
+  const l = myReferralLink();
+  if (navigator.clipboard) navigator.clipboard.writeText(l).then(() => alert("Link copied \u2705")).catch(() => {});
+  else alert("Link yawe: " + l);
 }
 
 const VIP_CODES = { "CAMA-VIP": 365 };
@@ -3640,7 +3889,8 @@ async function adminQuickPublish(e) {
   if (shareWa && !editId) {
     const siteUrl = window.location.origin;
     const slugName = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    const moviePageUrl = `${siteUrl}/#movie-${slugName}`;
+    const watchKind = type === "series" ? "tv" : "movie";
+    const moviePageUrl = `${siteUrl}/watch/${watchKind}/${slugName}`;
     const partNote = hasTwoParts ? " (Part A & Part B)" : "";
 
     const waCaption =
@@ -4179,8 +4429,22 @@ generateEpisodeInputs();
 
 if (window.location.hash === "#owner-cama") show("ownerPortal");
 
-/* SEO deep links: /#movie-<slug> (WhatsApp, Google /m/<slug> redirects) */
+/* SEO deep links: /#movie-<slug> (WhatsApp, Google /m/<slug> redirects) + /watch/... real watch URLs */
 function movieSlugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+const DEFAULT_TITLE = document.title;
+function watchPathFor(m, epNum){
+  const slug = movieSlugFor(m && m.title);
+  const hasParts = !!getMovieParts(m);
+  const isTv = !hasParts && ((m && m.type === "series") || (Array.isArray(m && m.episodes) && m.episodes.length > 0));
+  if (isTv) {
+    const n = (epNum && epNum > 0) ? epNum : (m.episodes && m.episodes[0] ? (m.episodes[0].num || 1) : 1);
+    return "/watch/tv/" + slug + "/1/" + n;
+  }
+  return "/watch/movie/" + slug;
+}
+function setWatchTitle(m, extra){
+  try { document.title = (m && m.title ? m.title : "CamaFlix") + (extra || "") + " \u2014 Agasobanuwe mu Kinyarwanda | Camaflix Films"; } catch (e) {}
+}
 function tryOpenFromHash(){
   const h=(window.location.hash||"").replace(/^#/,"");
   if(!h.startsWith("movie-"))return true;
@@ -4191,18 +4455,39 @@ function tryOpenFromHash(){
   openMovie(m.title);
   return true;
 }
+function tryOpenFromWatchPath(pushIt){
+  const path=window.location.pathname||"";
+  if(!path.startsWith("/watch/"))return false;
+  const seg=path.split("/").filter(Boolean);
+  const slug=String(seg[2]||"").toLowerCase().replace(/^-+|-+$/g,"");
+  if(!slug)return true;
+  const m=MOVIES.find(x=>movieSlugFor(x.title)===slug);
+  if(!m)return false;
+  const epA=parseInt(seg[3],10)||0;
+  const epNum=parseInt(seg[4],10)||epA;
+  openMovie(m.title,false,{push:!!pushIt,epNum:epNum});
+  return true;
+}
 window.addEventListener("hashchange",tryOpenFromHash);
 (function hashOpenLoop(){
   if(tryOpenFromHash())return;
-  let tries=0;const t=setInterval(()=>{if(tryOpenFromHash()||++tries>=10)clearInterval(t);},700);
+  if(tryOpenFromWatchPath(true))return;
+  let tries=0;const t=setInterval(()=>{if(tryOpenFromHash()||tryOpenFromWatchPath(true)||++tries>=10)clearInterval(t);},700);
 })();
+handleRefParam();
 
 /* Nav URL routing: top-bar pages update the URL (#movies, #vip, #about, ...) and back/forward navigates */
 function applyHashPage(){
+  const path=window.location.pathname||"/";
+  if(path.startsWith("/watch/")){ tryOpenFromWatchPath(false); return; }
   const h=(window.location.hash||"").replace(/^#/,"");
-  if(!h||h.startsWith("movie-")||h==="owner-cama")return;
+  if(!h){
+    if(document.title!==DEFAULT_TITLE){ currentMovie=null; document.title=DEFAULT_TITLE; show("home",false); }
+    return;
+  }
+  if(h.startsWith("movie-")||h==="owner-cama")return;
   const el=document.getElementById(h);
-  if(el&&el.classList.contains("page")&&!el.classList.contains("active"))show(h);
+  if(el&&el.classList.contains("page")&&!el.classList.contains("active"))show(h,false);
 }
 window.addEventListener("popstate",applyHashPage);
 if((window.location.hash||"").replace(/^#/,""))applyHashPage();

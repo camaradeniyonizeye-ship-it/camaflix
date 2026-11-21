@@ -29,7 +29,8 @@ function pageFor(m, slug, SITE) {
   const poster = m.img ? m.img : SITE + "/icon-512.png";
   const year = m.year || "";
   const dubber = m.dubber || "CamaFlix";
-  const watch = SITE + "/#movie-" + slugify(title);
+  const isTvKind = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
+  const watch = SITE + (isTvKind ? "/watch/tv/" + slug + "/1/1" : "/watch/movie/" + slug);
   const ld = {
     "@context": "https://schema.org",
     "@type": "VideoObject",
@@ -82,7 +83,12 @@ module.exports = async (req, res) => {
 
     if (!m) { res.statusCode = 302; res.setHeader("Location", SITE + "/"); return res.end(); }
 
-    if (!isBot) { res.statusCode = 302; res.setHeader("Location", SITE + "/#movie-" + slugify(m.title)); return res.end(); }
+    if (!isBot) {
+      const tvKind = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
+      res.statusCode = 302;
+      res.setHeader("Location", SITE + (tvKind ? "/watch/tv/" + slug + "/1/1" : "/watch/movie/" + slug));
+      return res.end();
+    }
 
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");

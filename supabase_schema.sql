@@ -454,3 +454,41 @@ with check (true);
 create policy "camaflix dubbers delete"
 on public.dubbers for delete
 using (true);
+
+-- ============================================================
+--  WEEKEND TOURNAMENT (joinTournament / leaderboard)
+--  Run this in the Supabase SQL editor to activate the
+--  Tournament page. Players register with code + name + MoMo;
+--  every visitor who lands on /?ref=CODE and opens a movie
+--  is counted once as a hit for that code.
+-- ============================================================
+create table if not exists public.tournament_players (
+  code text primary key,
+  name text not null,
+  momo text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.tournament_hits (
+  id bigint generated always as identity primary key,
+  ref text not null,
+  device text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists tournament_hits_ref_idx on public.tournament_hits (ref);
+
+alter table public.tournament_players enable row level security;
+alter table public.tournament_hits enable row level security;
+
+drop policy if exists "camaflix_tplayers_select" on public.tournament_players;
+create policy "camaflix_tplayers_select" on public.tournament_players for select to anon using (true);
+drop policy if exists "camaflix_tplayers_insert" on public.tournament_players;
+create policy "camaflix_tplayers_insert" on public.tournament_players for insert to anon with check (true);
+drop policy if exists "camaflix_tplayers_update" on public.tournament_players;
+create policy "camaflix_tplayers_update" on public.tournament_players for update to anon using (true);
+
+drop policy if exists "camaflix_thits_select" on public.tournament_hits;
+create policy "camaflix_thits_select" on public.tournament_hits for select to anon using (true);
+drop policy if exists "camaflix_thits_insert" on public.tournament_hits;
+create policy "camaflix_thits_insert" on public.tournament_hits for insert to anon with check (true);
