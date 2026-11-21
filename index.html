@@ -2053,6 +2053,7 @@ function playerSrc(u) {
   if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
   const driveId = str.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || str.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
   if (driveId) return `https://drive.google.com/file/d/${driveId[1]}/preview`;
+  if (isDirectFileUrl(str)) return "/api/download?u=" + encodeURIComponent(str) + "&f=" + encodeURIComponent(fileBaseName(str)) + "&inline=1";
   return str;
 }
 
@@ -2362,6 +2363,13 @@ function isDirectFileUrl(u){
   const s=String(u||"").toLowerCase();
   if(/\.(mp4|mkv|webm|mov|avi|m4v|mp3|m4a|aac|ogg|wav|3gp|ts)(\?|#|$)/.test(s))return true;
   return s.indexOf("drive.usercontent.google.com/download")!==-1;
+}
+function fileBaseName(u){
+  try{
+    const p=new URL(u).pathname.split("/").pop()||"";
+    const d=decodeURIComponent(p).replace(/[\\/:*?"<>|]+/g,"_");
+    return d.slice(0,100)||"Camaflix-Video.mp4";
+  }catch(e){return "Camaflix-Video.mp4";}
 }
 function downloadAnchor(href,filename){
   const a=document.createElement("a");
