@@ -4470,9 +4470,11 @@ function tryOpenFromWatchPath(pushIt){
 }
 window.addEventListener("hashchange",tryOpenFromHash);
 (function hashOpenLoop(){
-  if(tryOpenFromHash())return;
-  if(tryOpenFromWatchPath(true))return;
-  let tries=0;const t=setInterval(()=>{if(tryOpenFromHash()||tryOpenFromWatchPath(true)||++tries>=10)clearInterval(t);},700);
+  const isWatch=(window.location.pathname||"").startsWith("/watch/");
+  if(isWatch?tryOpenFromWatchPath(true):tryOpenFromHash())return;
+  let tries=0;const t=setInterval(()=>{
+    if((isWatch?tryOpenFromWatchPath(true):tryOpenFromHash())||++tries>=10)clearInterval(t);
+  },700);
 })();
 handleRefParam();
 
