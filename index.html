@@ -16,6 +16,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Camaflix Films | Watch Agasobanuye for Free">
 <meta name="twitter:image" content="https://camaflix.vercel.app/icon-512.png">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://camaflix.vercel.app/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Camaflix Films","alternateName":"CamaFlix","url":"https://camaflix.vercel.app/","description":"Rwanda's #1 entertainment platform - watch and download the best movies & series in Kinyarwanda, interpreted by Rocky, Giti, Sankara, Savimbi, Gaheza Simba and more.","inLanguage":["rw","en"],"publisher":{"@type":"Organization","name":"Camaflix Films","url":"https://camaflix.vercel.app/","logo":{"@type":"ImageObject","url":"https://camaflix.vercel.app/icon-512.png"}}}
+</script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -4263,6 +4268,7 @@ if (IS_IOS && !window.navigator.standalone && !installBannerRecentlyDismissed())
 </script>
 <script>(function(){
 function adFree(){
+if(/smart-tv|smarttv|googletv|appletv|hbbtv|netcast|webos|tizen|bravia|vizio|roku|firetv/i.test(navigator.userAgent))return true;
 try{
 if(localStorage.getItem("camaflix_owner_device")==="1")return true;
 var exp=Date.parse(localStorage.getItem("camaflix_vip_ok")||"");
@@ -4273,8 +4279,19 @@ return false;
 window.camaflixAdFree=adFree;
 if(adFree())return;
 var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="false";s.src=src;document.body.appendChild(s);};
-mk("https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b");
-mk("https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18");
+window.camaflixAds=function(fn){setTimeout(function(){try{fn();}catch(e){}},0);};
+(function(){
+var q=[function(){mk("https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b");},function(){mk("https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18");}];
+var ready=false;
+var evs=["scroll","pointerdown","touchstart","keydown"];
+function start(){
+if(ready)return;ready=true;
+evs.forEach(function(ev){window.removeEventListener(ev,start,true);});
+q.forEach(function(fn,i){setTimeout(function(){try{fn();}catch(e){}},i*120);});
+}
+evs.forEach(function(ev){window.addEventListener(ev,start,{capture:true,passive:true});});
+window.addEventListener("load",function(){setTimeout(start,3000);});
+})();
 })();</script>
 <script>(function(){
 if(window.camaflixAdFree&&window.camaflixAdFree())return;
