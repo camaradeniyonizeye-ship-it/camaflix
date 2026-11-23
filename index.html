@@ -4152,16 +4152,8 @@ async function adminQuickPublish(e) {
     try { moviePageUrl = siteUrl + watchPathFor(fullLocalMovie, 1); } catch (eWa0) { moviePageUrl = `${siteUrl}/watch/${watchKind}/${slugName}`; }
     const partNote = hasTwoParts ? " (Part A & Part B)" : "";
 
-    const waCaption =
-      (comingSoonFlag ? "⏳ COMING SOON — not yet translated\n\n" : "") +
-      `${moviePageUrl}\n\n` +
-      `Dore indi nshya igeze kuri CamaFlix 🎬\n` +
-      `${meta.title}${partNote} (${year}) yasobanuwe na ${meta.dubber} mu Kinyarwanda. ${desc} Yirebe online cyangwa download 🎥\n\n` +
-      `Filme nshya igeze kuri Website! 🔥🔥🔥\n` +
-      `Filme Nshya: ${meta.title} 🎬\n` +
-      `Yasobanuwe na: ${meta.dubber} 🔥\n` +
-      `Kanda link iri hejuru ubone ifoto ya filime + video 🔗\n` +
-      `Niba uyikunze sangiza inshuti zawe bayirebe nawe, ni ubuntu 🙏`;
+        let waCaption = waHookCaption({ title: meta.title + (partNote || ""), dubber: meta.dubber, genre: meta.genre }, moviePageUrl);
+    if (comingSoonFlag) waCaption = "⏳ COMING SOON — not yet translated\n\n" + waCaption;
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(waCaption).catch(() => {});
@@ -4171,6 +4163,209 @@ async function adminQuickPublish(e) {
 
     alert("✅ Caption copied! It starts with the movie link — paste it in your WhatsApp Channel and the poster preview card appears automatically. No photo download needed 🖼️");
   }
+}
+
+// ---------------- ROTATING WHATSAPP CAPTION HOOKS (auto-publish) ----------------
+// 120 general hooks + 10 weekend hooks + 60 horror hooks; [title]/[dubber]/[link] auto-filled.
+// Triple = [attention hook, emoji after the dubber name, closing share CTA].
+const WA_HOOKS = [
+  ["Iyi filme iraryoshye bidasanzwe! 🔥", "🎬", "Kora share uyisangize abandi nabo baryoherwe! 🔥🙌"],
+  ["Ntucikwe n’iyi filme irimo ibikorwa bikaze! 💥", "🔥", "Yisangize inshuti zawe murebane! 🍿🔥"],
+  ["Iyi ni yo filme y’icyumweru, urayikunda pe! 💯", "🎙️", "Kora share n’abandi bayibone! 🔥🚀"],
+  ["Wari utegereje filme irimo ubuhanga? Dore ngiyi! 🤩", "🔥", "Sangiza abandi uyu munezero! 🙌🔥"],
+  ["Iyi filme iratuma utava aho wicaye! 😱🔥", "🎬", "Kora share ufashe abandi kuryoherwa! 💥🥳"],
+  ["Ni filme ikoze neza cyane, ntuyicikwe! 👌🔥", "🎙️", "Yisangize bagenzi bawe bose! 📲🔥"],
+  ["Iyi filme irarenze pee, irimo amatsiko menshi! 🤯", "🔥", "Kora share murangize umunsi neza! 🙌✨"],
+  ["Niba ukunda filme zirimo imbaraga, iyi ni iyawe! 💪🔥", "🎬", "Sangiza inshuti zawe zirebe ibyiza! 🔥🎉"],
+  ["Iyi filme irakuryohera kuva itangiye kugeza irangiye! 😍", "🔥", "Kora share uyigeze ku bandi! 🚀🔥"],
+  ["Dore filme nshya yari itegerejwe na benshi! 🎉🔥", "🎙️", "Yisangize abakunzi ba filme bose! 🍿🙌"],
+  ["Ruhuka neza weekend ureba iyi filme nziza! 🛋️🔥", "🎬", "Kora share usangize abandi ibyishimo bya weekend! 🥳🔥"],
+  ["Weekend yawe iraba nziza cyane hamwe n’iyi filme! 🌟", "🔥", "Yisangize inshuti zawe mwishimane! 🙌🎉"],
+  ["Iri joro riraryoha cyane n’iyi filme nshya! 🌙🍿", "🎙️", "Kora share n’abandi baryoherwe n’ijoro! 🔥✨"],
+  ["Tangira weekend neza wirebera ibyiza gusa! 😎🔥", "🎬", "Sangiza abandi iyi filme batayicikwa! 🚀🙌"],
+  ["Nta handi ho kuruhukira hatari imbere y’iyi filme! 💆‍♂️🔥", "🔥", "Kora share mwishimane muri iyi weekend! 🥳💥"],
+  ["Iyi filme ni yo izagufasha kuruhuka neza uyu munsi! 🙌", "🎙️", "Yisangize abandi nabo bagire umunsi mwiza! 🔥😊"],
+  ["Icyumweru kirangiye neza, dore impano yawe ya weekend! 🎁🔥", "🎬", "Kora share uyisangize inshuti n’abavandimwe! 🎉🙌"],
+  ["Bitegure kuryoherwa n’iyi weekend ureba iyi filme! 🍿🔥", "🔥", "Sangiza abandi iyi nkuru nziza! 📲🔥"],
+  ["Uyu mugoroba uraba mwiza cyane hamwe n’iyi filme! 🌆✨", "🎙️", "Kora share n’abandi bayirebe! 🔥🙌"],
+  ["Wicara hasi utuze, iyi filme irakumara irungu! 😍🔥", "🎬", "Yisangize abandi mutangirane akanyamuneza! 🥳🔥"],
+  ["Intambara n’ibikorwa bikaze byose biri muri iyi filme! ⚔️🔥", "🎙️", "Kora share uyisangize abakunda action! 💥🙌"],
+  ["Iyi filme irimo imirwano iteye ubwoba n’ubuhanga! 🥊🔥", "🎬", "Yisangize inshuti zawe zirebe uyu muriro! 🔥🚀"],
+  ["Niba ukunda filme z’intambara n’ubutwari, iyi ntuyicikwe! 🛡️🔥", "🔥", "Kora share n’abandi babone ibi byiza! 🙌💥"],
+  ["Ibikorwa by’indashyikirwa birakomeje muri iyi filme! 💣🔥", "🎙️", "Sangiza bagenzi bawe iyi filme nshya! 📲🔥"],
+  ["Urugendo rutoroshye n’ibizazane bikomeye biri muri iyi filme! 🌊⚔️", "🎬", "Kora share uyigeze ku bakunzi ba filme! 🔥🥳"],
+  ["Iyi filme irimo umuvuduko n’amasasu menshi cyane! 🔫🔥", "🔥", "Yisangize abandi nabo baryoherwe! 💥🙌"],
+  ["Ubutwari burenze urugero buragaragara muri iyi filme! 🦁🔥", "🎙️", "Kora share murangize umunsi mwishimye! 🔥✨"],
+  ["Iyi ni filme irimo imbaraga nyinshi, irakuryohera pe! ⚡🔥", "🎬", "Sangiza inshuti zawe zose! 🚀🔥"],
+  ["Ntuzigere ucikwa n’iyi filme irimo ibikorwa bitangaje! 🤯💥", "🔥", "Kora share n’abandi bayibone! 🙌🔥"],
+  ["Urugamba rurakomeye cyane muri iyi filme nshya! 🗡️🔥", "🎙️", "Yisangize abandi murebane ibyiza! 🍿🔥"],
+  ["Umusobanuzi yayisobanuye neza cyane birenze! 🎙️🔥", "💯", "Kora share uyisangize abandi bakunda uyu musobanuzi! 🙌🔥"],
+  ["Iyo uyu musobanuzi akoze kuri filme biba ari ibindi bindi! 😍🔥", "🎬", "Yisangize abandi nabo bumve uburyohe! 🎧🔥"],
+  ["Agasobanuye karyoshye cyane kageze hanze! 🚀🔥", "🎙️", "Kora share ufashe abandi kutayicikwa! 🥳🙌"],
+  ["Iyi filme yasobanuwe mu buryo butangaje pee! 🤩🔥", "💯", "Sangiza inshuti zawe zirebe aka gasobanuye! 📲🔥"],
+  ["Nta muntu usobanura nk’uyu, iyirebere nawe! 👌🔥", "🎙️", "Kora share uyigeze ku bandi benshi! 🚀🙌"],
+  ["Uburyo iyi filme isobanuwe biratuma useka ukanaryoherwa! 😂🔥", "🎬", "Yisangize abandi mwishimane! 🥳🔥"],
+  ["Agasobanuye k’umwimerere karabonetse, yirebe nonaha! ⚡🔥", "🎙️", "Kora share n’abandi baryoherwe! 🙌✨"],
+  ["Umusobanuzi yongeye gukora ibitangaza muri iyi filme! 🌟🔥", "💯", "Sangiza bagenzi bawe iyi filme nziza! 🍿🔥"],
+  ["Iyi filme irasobanuwe neza ku rwego rwo hejuru! 🏆🔥", "🎙️", "Kora share uyisangize inshuti zawe! 🚀🙌"],
+  ["Ntucikwe n’aka gasobanuye gashya kageze ku rubuga! 💻🔥", "🎬", "Yisangize abandi bose bayibone! 🔥🎉"],
+  ["Iyi filme irimo inkuru ikora ku mutima cyane! ❤️🔥", "🎬", "Kora share uyisangize abandi nabo bayirebe! 🙌✨"],
+  ["Amatsiko ni yose kugeza ku munota wa nyuma w’iyi filme! 😱🔥", "🎙️", "Yisangize inshuti zawe zirebe uko birangira! 🍿🔥"],
+  ["Iyi ni inkuru itangaje cyane utagomba gucikwa! 📖🔥", "💯", "Kora share uyigeze ku bandi! 🚀🙌"],
+  ["Urukundo, agahinda n’intsinzi byose biri muri iyi filme! 💔❤️", "🎬", "Sangiza abandi iyi filme nziza cyane! 🔥😊"],
+  ["Iyi filme iragutungura cyane, ntushobora gukeka ibikurikiraho! 🤯🔥", "🎙️", "Kora share n’abandi bayirebe! 📲🔥"],
+  ["Ni filme yigisha byinshi kandi iryoheye ijisho! 👀✨", "💯", "Yisangize inshuti n’abavandimwe! 🙌🔥"],
+  ["Iyi nkuru irakomeye cyane, urayikunda pee! 😍🔥", "🎬", "Kora share mutangirane umunezero! 🥳🔥"],
+  ["Ntuzahumbya ureba iyi filme kuko buri segonda riraryoshye! ⏱️🔥", "🎙️", "Sangiza bagenzi bawe bose! 🚀🔥"],
+  ["Iyi filme irimo ubwenge n’amayeri atangaje! 🧠🔥", "💯", "Kora share ufashe abandi kuryoherwa! 🙌✨"],
+  ["Ihere ijisho iyi filme y’amateka atazibagirana! 🏛️🔥", "🎬", "Yisangize abandi nabo bishime! 🍿🔥"],
+  ["Yirebe nonaha, urayikunda cyane! 🔥💯", "🎙️", "Kora share uyisangize abandi! 🙌🔥"],
+  ["Filme nshya yageze hanze! 🚀🔥", "🎬", "Yisangize inshuti zawe zose! 📲🔥"],
+  ["Iyi ni yo filme igezweho ubu! 🌟🔥", "💯", "Kora share n’abandi bayibone! 🥳🙌"],
+  ["Ntucikwe n’iyi filme nziza! 😍🍿", "🎙️", "Sangiza abandi baryoherwe! 🔥✨"],
+  ["Dore filme iryoshye cyane yawe! 👌🔥", "🎬", "Kora share uyigeze ku bandi! 🚀🔥"],
+  ["Iyi filme irarenze pee! 🤯🔥", "💯", "Yisangize bagenzi bawe! 🙌🔥"],
+  ["Kanda urebe iyi filme nshya! 🎬🔥", "🎙️", "Kora share mwishimane! 🥳✨"],
+  ["Ibyiza biri hano, iyirebere! 🤩🔥", "💯", "Sangiza inshuti zawe! 📲🔥"],
+  ["Filme y’agatangaza irabonetse! 💥🔥", "🎬", "Kora share n’abandi bayirebe! 🙌🔥"],
+  ["Iyi filme irakuryohera byanze bikunze! 💯🔥", "🎙️", "Yisangize abandi mutangirane ibyishimo! 🥳🔥"],
+  ["Iyi filme irakumara agahinda useke wishime! 😂🔥", "🎙️", "Kora share uyisangize abandi baseke nabo! 🤣🙌"],
+  ["Niba ushaka guseka ugatembagara, reba iyi filme! 😆🎬", "🔥", "Yisangize inshuti zawe mwishimane! 🥳🔥"],
+  ["Iyi filme irimo urwenya rwinshi n’ibyishimo bitagira urugero! 😂✨", "🎙️", "Kora share ugire umunsi mwiza hamwe n’abandi! 🙌🔥"],
+  ["Nta muntu ureba iyi filme ngo abure guseka pee! 🤣💯", "🔥", "Sangiza bagenzi bawe ibi byishimo! 📲🔥"],
+  ["Iyi filme izatuma umunsi wawe uba mwiza cyane! 😁🔥", "🔥", "Kora share uyigeze ku bandi benshi! 🚀🥳"],
+  ["Urwenya n’ibikorwa bisekeje byuzuye muri iyi filme! 😆🍿", "🎙️", "Yisangize abandi nabo baryoherwe! 🔥🙌"],
+  ["Wibabara, kanda hano urebe iyi filme igushimishe! 😊🔥", "🎬", "Kora share ufashe inshuti zawe kuryoherwa! ✨🔥"],
+  ["Iyi ni filme yo kureba igihe ushaka kwishima gusa! 🎉😂", "🔥", "Sangiza abandi iyi filme iryoshye! 🙌🚀"],
+  ["Ibyishimo byose biri muri iyi filme nshya! 🥳🔥", "🎙️", "Kora share n’abandi bayibone! 💥😊"],
+  ["Iyi filme iragushimisha kuva ku munota wa mbere! 😄🔥", "🎬", "Yisangize abakunzi bawe bose! 🍿🙌"],
+  ["Iyi filme irimo amayobera ateye ubwoba n’amatsiko! 🕵️‍♂️🔥", "🎙️", "Kora share uyisangize abakunda ibitangaza! 🤯🙌"],
+  ["Ibintu bidasanzwe kandi bitangaje bibera muri iyi filme! 🌌🔥", "🎬", "Yisangize inshuti zawe zirebe aya mayobera! 🔮🔥"],
+  ["Ntushobora gutahura ibiri bubere muri iyi filme! 🧩😱", "🔥", "Kora share n’abandi bagerageze gutahura! 🚀🙌"],
+  ["Isi nshya n’ibitangaza birenze intekerezo biri muri iyi filme! 🚀✨", "🎙️", "Sangiza bagenzi bawe iyi filme itangaje! 📲🔥"],
+  ["Iyi filme irimo ubuhanga budasanzwe n’ibintu by’amayobera! 🌀🔥", "🎬", "Kora share uyigeze ku bandi! 🙌💥"],
+  ["Buri kintu cyose muri iyi filme kiratangaje cyane! 😲🔥", "🔥", "Yisangize abandi nabo batangare! 🤩🙌"],
+  ["Amabanga ahishwe aramenyekana muri iyi filme nshya! 🗝️🔥", "🎙️", "Kora share n’abandi bayirebe! 🍿🔥"],
+  ["Iyi filme irakujyana mu yindi si utigeze ubona! 🌍✨", "🎬", "Sangiza inshuti zawe zirebe ibi byiza! 🚀🔥"],
+  ["Ibintu biteye amatsiko menshi byuzuye muri iyi filme! 👀🔥", "🔥", "Kora share mwishimane muri iyi minsi! 🙌🥳"],
+  ["Ntuzahumbya kuko buri kantu kose gafite igisobanuro! 🔍🔥", "🎙️", "Yisangize abandi bose bayibone! 📲🔥"],
+  ["Abandi bose bamaze kuyireba, wowe urategereje iki? 🏃‍♂️🔥", "🎬", "Kora share uyisangize abatarayibona! 🚀🙌"],
+  ["Iyi filme iri kuvugisha benshi ubu, yirebe nawe! 🗣️🔥", "🔥", "Yisangize inshuti zawe zose! 📲💥"],
+  ["Ntuzabe uwa nyuma kureba iyi filme ikunzwe cyane! ⏳🔥", "🎙️", "Kora share ufashe abandi kutayicikwa! 🙌🔥"],
+  ["Yageze hanze nonaha! Kanda uyirebe mbere y’abandi! ⚡🎬", "💯", "Sangiza bagenzi bawe iyi nkuru ishyushye! 🔥🚀"],
+  ["Iyi ni yo filme abakunzi ba cinema bose bari gushaka! 🔎🔥", "🎙️", "Kora share uyigeze ku bandi! 🥳🙌"],
+  ["Niba utarayireba, uri gucikwa n’ibyiza byinshi pee! 😱🔥", "🎬", "Yisangize abandi nabo bayirebe ubu! 🍿🔥"],
+  ["Fata umwanya wawe nonaha wirebere iyi filme idasanzwe! ⏰🔥", "🔥", "Kora share n’abandi baryoherwe! 🙌✨"],
+  ["Iyi filme irashyushye cyane, yirebe utaracikwa! 🌡️🔥", "🎙️", "Sangiza inshuti zawe zirebe uyu muriro! 💥🔥"],
+  ["Dore icyo wari utegereje kuva kera, cyabonetse! 🎯🔥", "🎬", "Kora share uyisangize abandi bose! 🚀🙌"],
+  ["Kanda kuri link iri hasi aha utangire kuryoherwa ubu! 👇🔥", "💯", "Yisangize abandi mutangirane akanyamuneza! 🥳🔥"],
+  ["Iyi ni filme yo kurebana n’inshuti zawe mwishimye! 👯‍♂️🔥", "🎙️", "Kora share uyisangize abo mukunda kurebana! 🙌🍿"],
+  ["Ohereza iyi filme ku nshuti yawe ikunda ibyiza! 💌🔥", "🎬", "Sangiza abandi iyi filme nziza cyane! 🔥😊"],
+  ["Nta kintu cyiza nko kureba filme nziza hamwe n’abandi! 🤝🔥", "🔥", "Kora share uyigeze ku nshuti n’abavandimwe! 🎉🙌"],
+  ["Iyi filme izatuma mugira ibiganiro byiza n’inshuti zawe! 💬🔥", "🎙️", "Yisangize abandi nabo bayibone! 📲🔥"],
+  ["Sangiza abandi iyi filme kugira ngo nabo baryoherwe! 🎁🔥", "🎬", "Kora share mwishimane hamwe! 🥳✨"],
+  ["Iyi filme ni impano nziza ku bakunzi ba agasobanuye bose! 🎀🔥", "💯", "Yisangize abandi bose bayirebe! 🚀🙌"],
+  ["Wibagirwe ibindi byose, reba iyi filme hamwe n’abawe! 🏠🔥", "🎙️", "Kora share ugire umwanya mwiza! 🍿🔥"],
+  ["Inshuti nziza ishyira indi filme nziza nk’iyi! 😉🔥", "🎬", "Sangiza abandi batayicikwa! 🙌💥"],
+  ["Iyi filme iraryoshye ku buryo utayireba wenyine! 😍🔥", "🔥", "Kora share uyisangize abakunzi bawe! 📲🔥"],
+  ["Reba iyi filme maze ubwire n’abandi uburyo iryoshye! 🌟🔥", "🎙️", "Yisangize bagenzi bawe bose! 🎉🙌"],
+  ["Iyi ni filme ikoze ku rwego rwo hejuru cyane! 🏆🔥", "🎬", "Kora share uyisangize abakunda ibyiza! 🚀🙌"],
+  ["Amashusho meza n’inkuru iryoshye byose biri muri iyi filme! 🎥✨", "🔥", "Yisangize inshuti zawe zirebe ubwiza! 🍿🔥"],
+  ["Iyi filme irimo ubuhanga buhambaye utasanga ahandi! 💎🔥", "🎙️", "Kora share n’abandi baryoherwe! 🙌💥"],
+  ["Ni imwe muri filme nziza z’uyu mwaka, ntuyicikwe! 📅🔥", "💯", "Sangiza bagenzi bawe iyi filme y’amateka! 📲🔥"],
+  ["Buri gace k’iyi filme kararyoshye ku buryo butangaje! 👌🔥", "🎬", "Kora share uyigeze ku bandi benshi! 🥳🙌"],
+  ["Iyi filme ifite umwihariko wayo, iyirebere nawe! ✨🔥", "🔥", "Yisangize abandi nabo bishime! 🚀🔥"],
+  ["Nta mpamvu yo gushidikanya, iyi filme ni nziza cyane! 💯🎬", "🎙️", "Kora share ufashe abandi kuryoherwa! 🙌✨"],
+  ["Iyi filme irimo ubutumwa bukomeye n’ibikorwa biryoshye! 🌟🔥", "🔥", "Sangiza inshuti zawe zose! 🍿🔥"],
+  ["Filme iteye amabengeza kandi iryoheye buri wese! 😍🔥", "🎬", "Kora share n’abandi bayibone! 💥🙌"],
+  ["Iyi ni yo filme izakwibagiza umunaniro wose w’umunsi! 💆‍♀️🔥", "🎙️", "Yisangize abandi baruhuke neza! 🥳🔥"],
+  ["Kanda hano wirebere iyi filme itangaje! 👉🔥", "💯", "Kora share uyisangize abandi! 🚀🙌"],
+  ["Iyi filme irakunyura cyane pee! 😍🔥", "🎬", "Yisangize inshuti zawe! 📲🔥"],
+  ["Dore filme nshya iryoshye cyane uyu munsi! 🌟🔥", "🎙️", "Kora share mwishimane! 🥳🙌"],
+  ["Ntuyicikwe rwose, iraryoshye birenze! 🔥💯", "🔥", "Sangiza abandi baryoherwe! 🍿🔥"],
+  ["Filme ikunzwe cyane yageze hano! 🎉🔥", "🎬", "Kora share uyigeze ku bandi! 🚀✨"],
+  ["Iyi filme irimo uburyohe budasanzwe! 😋🔥", "🎙️", "Yisangize bagenzi bawe! 🙌🔥"],
+  ["Iyirebe ubu, ntuzabyicuza na gato! 👌🔥", "💯", "Kora share n’abandi bayirebe! 💥🔥"],
+  ["Ibyiza birakomeje, dore indi filme nziza! 🎬🔥", "🔥", "Sangiza inshuti zawe zose! 📲🙌"],
+  ["Filme y’agaciro kanini kuri wowe! 💎🔥", "🎙️", "Kora share mwishimane hamwe! 🥳🔥"],
+  ["Iyi filme irakuryohera by’ukuri, yirebe! ❤️🔥", "🎬", "Yisangize abandi mutangirane umunezero! 🙌✨"],
+];
+const WA_WEEKEND_HOOKS = [10,11,12,13,14,15,16,17,18,19]; // indexes into WA_HOOKS
+const WA_HORROR_HOOKS = [
+  ["Iyi filme iteye ubwoba birenze urugero! 😱👻", "🔥", "Kora share uyisangize abandi batinyuka kuyireba! 💀🙌"],
+  ["Niba ufite ubwoba bwinshi, iyi filme ntuyirebe wenyine! 😨🔥", "🎙️", "Yisangize inshuti zawe murebane niba mutinyuka! 👻💀"],
+  ["Iyi filme irakwibagiza ibitotsi iri joro! 👁️‍🗨️😱", "🔥", "Kora share n’abandi babone ubu bwoba! 💀🔥"],
+  ["Ubwoba bwose buri muri iyi filme nshya ya horror! 🩸👻", "🎬", "Sangiza abakunda filme ziteye ubwoba! 😱🔥"],
+  ["Iyi filme iratuma umutima wawe utera cyane! 💓😱", "🔥", "Kora share uyigeze ku bandi bose! 👻🙌"],
+  ["Witegure gutungurwa n’ubwoba budasanzwe muri iyi filme! 💀🔥", "🎙️", "Yisangize bagenzi bawe batinya! 😱📲"],
+  ["Iyi filme irimo amashusho ateye ubwoba cyane pee! 🧟‍♂️🔥", "🎬", "Kora share n’abandi bayirebe! 👻💥"],
+  ["Ntuzigere ureba iyi filme uzimije amatara! 💡😱", "🔥", "Sangiza inshuti zawe zikunda horror! 💀🔥"],
+  ["Iyi ni filme y’ubwoba izagukura umutima rwose! 🫀😨", "🎙️", "Kora share uyisangize abandi! 👻🙌"],
+  ["Ubwoba n’amatsiko byose biri muri iyi filme imwe! 😱🔥", "🎬", "Yisangize inshuti zawe mwishimane mu bwoba! 💀🍿"],
+  ["Ni bande batinyuka kureba iyi filme kugeza irangiye? 💪👻", "🔥", "Kora share uyohereze ku nshuti yawe wita intwari! 💀🔥"],
+  ["Niba wiyita umunyembaraga, gerageza urebe iyi filme! 😎😱", "🎙️", "Yisangize abandi turebe niba bayishobora! 👻💥"],
+  ["Iyi filme irarebwa n’abantu bafite umutima ukomeye gusa! 🧠💀", "🔥", "Kora share uyisangize abakunzi ba horror! 😱🙌"],
+  ["Wowe n’inshuti zawe mwabasha kureba iyi filme mutavuze induru? 🗣️👻", "🎬", "Sangiza abandi mupime ubutwari bwanyu! 💀🔥"],
+  ["Abafite imitima yoroshye ntibakande kuri iyi link! ⚠️😱", "🔥", "Kora share uyigeze ku batinyuka gusa! 👻🚀"],
+  ["Dore filme igiye kugaragaza utinyuka n’utinya hagati yanyu! 👀💀", "🎙️", "Yisangize bagenzi bawe bose! 😱📲"],
+  ["Ntushobora kureba iyi filme utikanga na rimwe! 🫣🔥", "🎬", "Kora share n’abandi bagerageze! 👻🙌"],
+  ["Iyi filme ni ikizamini gikomeye ku bakunda horror! 📝💀", "🔥", "Sangiza inshuti zawe zirebe niba zitsinda! 😱🔥"],
+  ["Uzatinyuka kuyireba iri joro wenyine? 🌙👻", "🎙️", "Kora share uyisangize abandi! 💀✨"],
+  ["Iyi filme irarenze, ariko bisaba kuba ukomeye ngo uyirangize! 💯😱", "🎬", "Yisangize abakunda ibintu bikaze! 👻🔥"],
+  ["Ijoro riraryoshye cyane n’iyi filme iteye ubwoba! 🌑👻", "🔥", "Kora share uyisangize abandi iri joro! 💀🔥"],
+  ["Mu mwijima w’ijoro, iyi filme iragutera ubwoba bwinshi! 🕯️😱", "🎙️", "Yisangize inshuti zawe zitararyama! 👻📲"],
+  ["Iyi ni yo filme nziza yo kureba mu gicuku! 🕛💀", "🔥", "Kora share n’abandi barare bakanuye! 😱🔥"],
+  ["Uyu mugoroba urarangira neza ureba iyi horror iryoshye! 🌆👻", "🎬", "Sangiza bagenzi bawe iyi filme nshya! 💀🙌"],
+  ["Iyo ijoro rigeze, filme nk’iyi ni yo iryoha cyane! 🌌😱", "🔥", "Kora share uyigeze ku bakunzi bawe! 👻🔥"],
+  ["Witegure ijoro ryuzuye ubwoba n’amatsiko menshi! 🦉💀", "🎙️", "Yisangize abandi murebane iri joro! 😱🍿"],
+  ["Iyi filme iratuma wumva buri kajwi kose mu nzu yawe! 🚪😨", "🎬", "Kora share n’abandi bayirebe! 👻🔥"],
+  ["Nta bitotsi biri buboneke nyuma yo kureba iyi filme! 🛏️😱", "🔥", "Sangiza inshuti zawe zikunda horror! 💀🚀"],
+  ["Ijoro ryawe rirahinduka iry’ubwoba hamwe n’iyi filme! 🌒👻", "🎙️", "Kora share uyisangize abandi! 😱🙌"],
+  ["Kanda hano wirebere iyi horror itangaje iri joro! 👇💀", "🎬", "Yisangize bagenzi bawe bose! 👻🔥"],
+  ["Imizimu n’ibintu biteye ubwoba byuzuye muri iyi filme! 👻🔥", "🎙️", "Kora share uyisangize abandi! 💀🙌"],
+  ["Iyi filme irimo imbaraga z’umwijima ziteye ubwoba! 🖤😱", "🔥", "Yisangize inshuti zawe zirebe ibi bitangaza! 👻💥"],
+  ["Ibintu bidasanzwe kandi biteye ubwoba bibera muri iyi nzu! 🏚️💀", "🎬", "Kora share n’abandi bayibone! 😱🔥"],
+  ["Umuvumo mubi uteye ubwoba uri muri iyi filme nshya! 🔮👻", "🔥", "Sangiza abakunda filme z’amayobera! 💀📲"],
+  ["Iyi filme irimo ibiremwa biteye ubwoba utigeze ubona! 👹🔥", "🎙️", "Kora share uyigeze ku bandi! 😱🙌"],
+  ["Amadayimoni n’intambara yo kurokoka biri muri iyi filme! ⚔️👻", "🎬", "Yisangize bagenzi bawe bose! 💀🔥"],
+  ["Buri kintu cyose muri iyi filme kirimo ubwoba n’amayobera! 🕸️😱", "🔥", "Kora share n’abandi baryoherwe! 👻✨"],
+  ["Ntushobora guhunga ubwoba buri muri iyi filme! 🏃‍♂️💀", "🎙️", "Sangiza inshuti zawe zirebe uko bigenda! 😱🔥"],
+  ["Iyi filme irakwereka ibintu biteye ubwoba birenze ibyo utekereza! 🤯👻", "🎬", "Kora share uyisangize abandi! 💀🙌"],
+  ["Inkuru iteye ubwoba cyane yageze mu gasobanuye! 🎙️😱", "🔥", "Yisangize abakunzi ba horror bose! 👻🔥"],
+  ["Urugamba rwo kurokoka rurakomeye muri iyi filme iteye ubwoba! 🔪😱", "🎬", "Kora share uyisangize abandi! 💀🔥"],
+  ["Buri segonda muri iyi filme rishobora kuba irya nyuma kuri bo! ⏳😨", "🔥", "Yisangize inshuti zawe zirebe niba barokoka! 👻🍿"],
+  ["Iyi filme irimo ubwoba, amaraso n’amatsiko menshi cyane! 🩸😱", "🎙️", "Kora share n’abandi bayirebe! 💀💥"],
+  ["Nta hantu ho kwihisha hahari muri iyi filme iteye ubwoba! 🙈🔥", "🎬", "Sangiza bagenzi bawe iyi horror ikaze! 👻🙌"],
+  ["Iyi filme iragutungura buri kanya, ntuzahumbya! 😳💀", "🔥", "Kora share uyigeze ku bandi! 😱📲"],
+  ["Ni bande bari burokoke kugeza ku musozo w’iyi filme? 🤔👻", "🎙️", "Yisangize inshuti zawe murebe uko birangira! 💀🔥"],
+  ["Iyi filme irimo ibikorwa biteye ubwoba n’ubwenge bwinshi! 🧠😱", "🎬", "Kora share n’abandi baryoherwe! 👻🙌"],
+  ["Witegure kwikanga cyane ureba iyi filme nshya! ⚡😨", "🔥", "Sangiza abandi iyi filme iteye ubwoba! 💀🔥"],
+  ["Ubwoba buriyongera uko filme ikomeza! 📈👻", "🎙️", "Kora share uyisangize inshuti zawe! 😱🚀"],
+  ["Iyi ni yo filme ya horror iryoshye cyane muri iyi minsi! 🏆💀", "🎬", "Yisangize abakunzi ba cinema bose! 👻🔥"],
+  ["Horror nshya iteye ubwoba yageze hanze! 👻🔥", "🎙️", "Kora share uyisangize abandi! 💀🙌"],
+  ["Iyi filme iragutera ubwoba pee! 😱🔥", "🎬", "Yisangize inshuti zawe! 👻📲"],
+  ["Ntucikwe n’iyi filme ya horror iryoshye cyane! 💀🍿", "🔥", "Sangiza abandi batinyuka! 😱🔥"],
+  ["Ubwoba bwinshi buri hano, iyirebere! 👁️👻", "🎙️", "Kora share uyigeze ku bandi! 💀🙌"],
+  ["Dore filme iteye ubwoba wari utegereje! 🩸🔥", "🎬", "Yisangize bagenzi bawe! 😱🔥"],
+  ["Iyi horror irarenze rwose! 🤯👻", "🔥", "Kora share n’abandi bayibone! 💀🚀"],
+  ["Kanda urebe iyi filme iteye ubwoba ubu! 👉😱", "🎙️", "Sangiza inshuti zawe zose! 👻🔥"],
+  ["Filme y’ubwoba idasanzwe irabonetse! 🧟‍♀️🔥", "🎬", "Kora share murebane mu bwoba! 💀🙌"],
+  ["Iyi filme irakwibagiza irungu n’ubwoba bwinshi! 😱✨", "🔥", "Yisangize abandi baryoherwe! 👻🔥"],
+  ["Yirebe nonaha niba utinya ntukande hano! 💀⚠️", "🎙️", "Kora share uyisangize abandi! 😱🙌"],
+];
+function waHookPool(m){
+  const hay = String((m && m.genre) || "") + " " + String((m && m.title) || "");
+  let wd = "";
+  try { wd = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Kigali", weekday: "short" }).format(new Date()); } catch (eWa1) { try { wd = new Date().toLocaleDateString("en-US", { weekday: "short" }); } catch (eWa2) {} }
+  if (WA_HORROR_HOOKS.length && /horror|terror|scary|thriller|supernatural|ubwoba/i.test(hay) && Math.random() < 0.85) return WA_HORROR_HOOKS;
+  if (/^(Fri|Sat|Sun)$/.test(wd) && Math.random() < 0.35) return (WA_WEEKEND_HOOKS.map(function (i) { return WA_HOOKS[i]; }));
+  return WA_HOOKS;
+}
+function waHookCaption(m, url){
+  const pool = waHookPool(m);
+  const h = pool[Math.floor(Math.random() * pool.length)] || ["Dore filme nshya! \ud83d\udd25", "\ud83c\udfac", "Kora share uyisangize abandi! \ud83d\udd25\ud83d\ude4c"];
+  const body = h[0] + "\nFilme Nshya: " + String((m && m.title) || "Filme nshya") + "\nUmusobanuzi: " + (String((m && m.dubber) || "") || "CamaFlix") + " " + h[1] + "\nKanda hano uyirebe \ud83d\udc47\ud83d\udc47\n" + String(url || "") + "\n" + h[2];
+  return body;
 }
 
 async function adminDeleteMovie(movieId) {
