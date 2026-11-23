@@ -1260,7 +1260,7 @@ body.fx-leaving #fxVeil{opacity:1}
         <div style="background:#142218;border:1px solid #25D366;padding:14px;border-radius:10px">
           <label style="color:#25D366;display:flex;align-items:center;gap:8px;cursor:pointer">
             <input type="checkbox" id="shareToWhatsApp" checked style="width:18px;height:18px">
-            <img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> Automatically share poster photo & clean caption to WhatsApp Channel on publish
+            <img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> Automatically share the movie link (poster shows as the WhatsApp preview card) & caption to WhatsApp Channel on publish
           </label>
         </div>
 
@@ -4148,18 +4148,19 @@ async function adminQuickPublish(e) {
     const siteUrl = window.location.origin;
     const slugName = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     const watchKind = type === "series" ? "tv" : "movie";
-    const moviePageUrl = `${siteUrl}/watch/${watchKind}/${slugName}`;
+    let moviePageUrl = "";
+    try { moviePageUrl = siteUrl + watchPathFor(fullLocalMovie, 1); } catch (eWa0) { moviePageUrl = `${siteUrl}/watch/${watchKind}/${slugName}`; }
     const partNote = hasTwoParts ? " (Part A & Part B)" : "";
 
     const waCaption =
       (comingSoonFlag ? "⏳ COMING SOON — not yet translated\n\n" : "") +
+      `${moviePageUrl}\n\n` +
       `Dore indi nshya igeze kuri CamaFlix 🎬\n` +
       `${meta.title}${partNote} (${year}) yasobanuwe na ${meta.dubber} mu Kinyarwanda. ${desc} Yirebe online cyangwa download 🎥\n\n` +
       `Filme nshya igeze kuri Website! 🔥🔥🔥\n` +
       `Filme Nshya: ${meta.title} 🎬\n` +
       `Yasobanuwe na: ${meta.dubber} 🔥\n` +
-      `Yirebe yose kanda hano 👇👇👇\n` +
-      `${moviePageUrl}\n` +
+      `Kanda link iri hejuru ubone ifoto ya filime + video 🔗\n` +
       `Niba uyikunze sangiza inshuti zawe bayirebe nawe, ni ubuntu 🙏`;
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4168,44 +4169,7 @@ async function adminQuickPublish(e) {
 
     window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
 
-    if (img) {
-      fetch(img)
-        .then(res => res.blob())
-        .then(async blob => {
-          const imgBitmap = await createImageBitmap(blob);
-          const canvas = document.createElement("canvas");
-          canvas.width = imgBitmap.width;
-          canvas.height = imgBitmap.height;
-          canvas.getContext("2d").drawImage(imgBitmap, 0, 0);
-
-          canvas.toBlob(async pngBlob => {
-            try {
-              await navigator.clipboard.write([
-                new ClipboardItem({ "image/png": pngBlob })
-              ]);
-              alert(
-                "✅ Poster photo copied! 1) Paste (Ctrl+V) in your WhatsApp Channel to attach the poster photo. 2) Paste your caption below it."
-              );
-            } catch (err) {
-              const dl = document.createElement("a");
-              dl.href = URL.createObjectURL(pngBlob);
-              dl.download = `${slugName}-poster.png`;
-              dl.click();
-              alert(
-                "✅ Caption copied & poster downloaded! Attach the downloaded poster in your WhatsApp Channel and paste the caption."
-              );
-            }
-          }, "image/png");
-        })
-        .catch(() => {
-          alert(
-            "✅ Caption copied! Right-click 'Copy Image' on the poster tab, then paste both photo and caption into your WhatsApp Channel."
-          );
-          window.open(img, "_blank");
-        });
-    } else {
-      alert("✅ Caption copied! Paste it into your CamaFlix WhatsApp Channel.");
-    }
+    alert("✅ Caption copied! It starts with the movie link — paste it in your WhatsApp Channel and the poster preview card appears automatically. No photo download needed 🖼️");
   }
 }
 

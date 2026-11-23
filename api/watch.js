@@ -20,6 +20,19 @@ function shellPath() {
   return path.join(__dirname, "..", "index.html");
 }
 
+// WhatsApp/Facebook link previews fetch og:image directly; raw Drive file URLs are HTML pages,
+// so convert them to Drive's thumbnail endpoint (public raw image bytes), like client posterUrl().
+function posterFor(img, site) {
+  const u = String(img || "").trim();
+  if (!u) return site + "/icon-512.png";
+  if (u.indexOf("drive.google.com") !== -1 || u.indexOf("googleusercontent.com") !== -1 || /^[-\w]{20,}$/.test(u)) {
+    const id = u.match(/[-\w]{20,}/);
+    if (id) return "https://drive.google.com/thumbnail?id=" + id[0] + "&sz=w600";
+  }
+  if (u.indexOf("http") === 0) return u;
+  return site + (u.charAt(0) === "/" ? u : "/" + u);
+}
+
 function injectHeroMeta(html, tags) {
   let out = String(html);
   out = out.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + esc(tags.title) + "</title>");
@@ -89,7 +102,7 @@ module.exports = async (req, res) => {
     const epLabel = isTv && epArg ? " Episode " + epArg : "";
     const desc = (m.desc || "").trim() ||
       title + " yasobanuwe mu Kinyarwanda na " + (m.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
-    const poster = m.img ? m.img : SITE + "/icon-512.png";
+    const poster = posterFor(m.img, SITE);
     const src = videoSource(m);
     const catLabel = isTv ? "Series" : "Movies";
     const catUrl = SITE + (isTv ? "/series" : "/movies");
