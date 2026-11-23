@@ -23,6 +23,10 @@ function shellPath() {
 function injectHeroMeta(html, tags) {
   let out = String(html);
   out = out.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + esc(tags.title) + "</title>");
+  if (tags.ogType) {
+    out = out.replace(/(<meta property="og:type" content=")[^"]*(")/i, "$1" + esc(tags.ogType).split("$").join("$$") + "$2");
+  }
+  out = out.replace(/(<link rel="canonical" href=")[^"]*(")/i, "$1" + esc(tags.url).split("$").join("$$") + "$2");
   const swaps = [
     [/(<meta property="og:title" content=")[^"]*(")/i, tags.ogTitle],
     [/(<meta property="og:description" content=")[^"]*(")/i, tags.desc],
@@ -87,18 +91,60 @@ module.exports = async (req, res) => {
       title + " yasobanuwe mu Kinyarwanda na " + (m.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
     const poster = m.img ? m.img : SITE + "/icon-512.png";
     const src = videoSource(m);
-    const ld = {
-      "@context": "https://schema.org",
+    const catLabel = isTv ? "Series" : "Movies";
+    const catUrl = SITE + (isTv ? "/series" : "/movies");
+    const seasonNo = parseInt(season, 10) || 1;
+
+    const videoNode = {
       "@type": "VideoObject",
       name: title + (epLabel ? epLabel : "") + " — Agasobanuwe mu Kinyarwanda",
       description: desc,
       thumbnailUrl: [poster],
       uploadDate: (m.created_at || new Date().toISOString()),
       embedUrl: (src && src.player) ? src.player : watchUrl,
-      url: watchUrl
+      url: watchUrl,
+      inLanguage: "rw"
     };
+
+    const movieNode = {
+      "@type": isTv ? "TVEpisode" : "Movie",
+      "@id": watchUrl + "#movie",
+      name: title,
+      description: desc,
+      image: poster,
+      url: watchUrl,
+      inLanguage: "rw",
+      trailer: videoNode
+    };
+    if (m.created_at) { movieNode.datePublished = m.created_at; }
+    if (isTv) {
+      movieNode.partOfSeason = {
+        "@type": "TVSeason",
+        seasonNumber: seasonNo,
+        partOfSeries: { "@type": "TVSeries", name: title, url: catUrl }
+      };
+      if (epArg) { movieNode.episodeNumber = epArg; }
+    }
+
+    const ld = {
+      "@context": "https://schema.org",
+      "@graph": [
+        movieNode,
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" },
+            { "@type": "ListItem", position: 2, name: catLabel, item: catUrl },
+            { "@type": "ListItem", position: 3, name: title, item: watchUrl }
+          ]
+        }
+      ]
+    };
+
     const headExtra =
-      '<link rel="canonical" href="' + esc(watchUrl) + '">\n' +
+      '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">\n' +
+      '<meta property="og:locale" content="rw_RW">\n' +
+      '<meta property="og:image:alt" content="' + esc(title) + '">\n' +
       '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n";
     const injected = injectHeroMeta(html, {
       title: title + (epLabel ? epLabel : "") + " — Agasobanuwe mu Kinyarwanda | Camaflix Films",
@@ -106,6 +152,7 @@ module.exports = async (req, res) => {
       desc: desc.slice(0, 300),
       url: watchUrl,
       image: poster,
+      ogType: isTv ? "video.episode" : "video.movie",
       headExtra: headExtra
     });
     res.statusCode = 200;
