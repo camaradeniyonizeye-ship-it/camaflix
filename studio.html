@@ -461,6 +461,12 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
         src.connect(dest);src.connect(audio.destination);
       }catch(e){}
     });
+    if(!SEGS.length){
+      var osc=audio.createOscillator();var gg=audio.createGain();
+      gg.gain.value=0;osc.connect(gg);gg.connect(dest);osc.start();
+      try{actx._introOsc&&actx._introOsc.stop();}catch(e){}
+      actx._introOsc=osc;
+    }
     dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);});
   }catch(e){}
 
@@ -474,6 +480,9 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
   rec.onerror=function(evt){if(!stopped){stopped=true;finish();fail("Recording error \u2014 try the Fast 720 quality.");}};
   rec.onstop=function(){
     SEGS.forEach(function(s){try{s.el.pause();}catch(e){}});
+    var sz=chunks.reduce(function(a,c){return a+c.size;},0);
+    if(sz<4096){try{actx&&actx._introOsc&&actx._introOsc.stop();}catch(e){}
+      return fail("Recording came out empty \u2014 press Render again. If it repeats, use desktop Chrome.");}
     var blob=new Blob(chunks,{type:mime});
     var ext=mime.indexOf("mp4")>-1?"mp4":"webm";
     var url=URL.createObjectURL(blob);
@@ -601,7 +610,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
     }
     function finish(){
       try{rec.stop();}catch(e){rec.onstop();}
-      stream.getTracks().forEach(function(t){t.stop();});
+      setTimeout(function(){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}},400);
     }
     document.getElementById("prog").style.display="block";
     document.getElementById("progIn").style.width="0";
