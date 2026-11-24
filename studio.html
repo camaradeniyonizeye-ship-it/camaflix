@@ -274,14 +274,22 @@ function fail(t){
 
 window.prepareSample=function(){
   var m=currentMovie();
-  var url=String(m.downloadUrl||m.watchUrl||"").trim();
-  if(!url){setStatus("⚠️ Iyi movie nta file link ihagije kuri server — yongereho download link muri portal.");return;}
-  serverReady=false;checkReady();
-  setStatus("⏳ Reading the movie from the server (duration probe)…");
-  fetch("/api/clip?info=1&pin="+ADMIN_PIN+"&url="+encodeURIComponent(url))
-    .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||"Cannot read this link (#"+r.status+")");return j;});})
-    .then(function(j){serverInfo={url:url,duration:j.duration,start:j.start||60,host:j.host};buildServerSample();})
-    .catch(function(e){setStatus("⚠️ "+e.message);});
+  var pri=String(m.downloadUrl||"").trim()||String(m.watchUrl||"").trim();
+  var altRaw=String(pri===String(m.downloadUrl||"").trim()?m.watchUrl:m.downloadUrl||"").trim();
+  var alt=(altRaw&&altRaw!==pri)?altRaw:"";
+  if(!pri){setStatus("⚠️ Iyi movie nta file link ihagije kuri server — yongereho download link muri portal.");return;}
+  var tryUrl=function(url,usingAlt){
+    serverReady=false;checkReady();
+    setStatus(usingAlt?"⏳ First link refused — trying the movie's other link…":"⏳ Reading the movie from the server (duration probe)…");
+    fetch("/api/clip?info=1&pin="+ADMIN_PIN+"&url="+encodeURIComponent(url))
+      .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||"Cannot read this link (#"+r.status+")");return j;});})
+      .then(function(j){serverInfo={url:url,duration:j.duration,start:j.start||60,host:j.host};buildServerSample();})
+      .catch(function(e){
+        if(!usingAlt&&alt){tryUrl(alt,true);return;}
+        setStatus("⚠️ "+e.message);
+      });
+  };
+  tryUrl(pri,false);
 };
 
 function buildServerSample(re){
