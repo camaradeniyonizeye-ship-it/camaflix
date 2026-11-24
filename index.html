@@ -2258,6 +2258,9 @@ function hideNoWatchPlaceholder() {
   const box = document.getElementById("noWatchBox");
   if (box) box.style.display = "none";
 }
+function trailerFallbackUrl(m) {
+  return ((m && (m.trailer || m.trailerUrl)) || "").trim();
+}
 
 /* --- SERIES EPISODE LAYOUT + NEW TAGS + HOME NOTIFICATION BANNER --- */
 function epIsNew(ep) {
@@ -3159,7 +3162,11 @@ function playEpisode(index, el) {
     wdlBtn.innerText = `⬇ Download ${epLabel} (Camaflix films)`;
   }
   if (src) { hideNoWatchPlaceholder(); setPlayerSrc(src); }
-  else { showNoWatchPlaceholder(`⬇ Episode ${ep.num || index + 1} watch link not added yet — Download it below.`); }
+  else {
+    const tf = trailerFallbackUrl(currentMovie);
+    if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
+    else { showNoWatchPlaceholder(`⬇ Episode ${ep.num || index + 1} watch link not added yet — Download it below.`); }
+  }
   try { history.replaceState(null, "", watchPathFor(currentMovie, ep.num || index + 1)); } catch (e) {}
   setWatchTitle(currentMovie, " Episode " + (ep.num || index + 1));
 }
@@ -3434,7 +3441,11 @@ function switchServer(serverNum) {
       return;
     }
     if (pw) { hideNoWatchPlaceholder(); setPlayerSrc(pw); }
-    else { showNoWatchPlaceholder(dlRaw ? `Watch link not added for Part ${activePart} yet — Download Part ${activePart} below.` : `Part ${activePart} links not added yet — coming soon.`); }
+    else {
+      const tf = trailerFallbackUrl(currentMovie);
+      if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
+      else { showNoWatchPlaceholder(dlRaw ? `Watch link not added for Part ${activePart} yet — Download Part ${activePart} below.` : `Part ${activePart} links not added yet — coming soon.`); }
+    }
     return;
   }
 
@@ -3460,7 +3471,11 @@ function switchServer(serverNum) {
   }
   const wSrc = watchSrcFor(currentMovie);
   if (wSrc) { hideNoWatchPlaceholder(); setPlayerSrc(wSrc); }
-  else { showNoWatchPlaceholder(dlRaw2 ? "⬇ Watch link not added yet — Download is available below." : "Links not added yet — coming soon."); }
+  else {
+    const tf = trailerFallbackUrl(currentMovie);
+    if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
+    else { showNoWatchPlaceholder(dlRaw2 ? "⬇ Watch link not added yet — Download is available below." : "Links not added yet — coming soon."); }
+  }
 }
 
 function openDubber(name) {
