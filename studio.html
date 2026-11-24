@@ -83,7 +83,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
       <input type="number" id="shift" value="0" min="-600" max="600" step="1">
     </div>
     <div id="srvBox" style="display:none">
-      <p style="font-size:13px;color:#c7d4ee;margin-top:6px">The scene is cut directly from the movie file stored in the cloud (Google Drive or a direct link) — nothing needs to be on your phone. Watch the preview, and if the scene is boring, slide the window and prepare again. Long cuts take a couple of minutes to prepare and to record — keep the screen open.</p>
+      <p style="font-size:13px;color:#c7d4ee;margin-top:6px">The scene is cut directly from the movie file stored in the cloud — a direct MP4 link, Google Drive, MediaFire or a stream link (hgcloud/hanerix/audinifer/vibuxer) all work — nothing needs to be on your phone. Watch the preview, and if the scene is boring, slide the window and prepare again. Long cuts take a couple of minutes to prepare and to record — keep the screen open.</p>
       <button type="button" class="act" id="prepBtn" onclick="prepareSample()" style="margin-top:10px">⏳ Prepare movie sample</button>
       <label>Clip length</label>
       <select id="clipLen" onchange="onLen()"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180" selected>3 minutes (recommended)</option></select>
@@ -130,77 +130,17 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+<script src="/captions.js"></script>
 <script>
 (function(){
 "use strict";
 var SUPABASE_URL="https://tawnugozqkjukpchjehd.supabase.co";
 var SUPABASE_KEY="sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-var CAMA_LINK="https://camaflix.vercel.app";
+var CAMA_LINK="https://camaflixfilms.vercel.app";
 var ADMIN_PIN="cama2026";
 var ME_SECS=15, MID_SECS=180, CLIP_LEN=180, INTRO=2.2, OUTRO=2.6;
-// Stop-Scrolling curiosity hooks (rotate in the auto-written clip caption).
-var CLIP_HOOKS = [
-"Ntuhite wimura iyi video utarebye ibibaye hano! 😱👇",
-"Wari uzi ko iyi filme iri kuvugisha benshi ubu? 🔥🎬",
-"Reba uko uyu mugabo yihoreye mu buryo butangaje! 🤯💥",
-"Ibi bintu bibera muri iyi filme biragukura umutima! 😨👻",
-"Nta muntu wari witeze ko birangira gutya pee! 😳🔥",
-"Tegereza urebe ikibaye ku munota wa nyuma! ⏳😱",
-"Iyi ni yo scene iryoshye kurusha izindi zose muri iyi filme! 💯🎬",
-"Wibaze nawe ari wowe bibayeho, wakora iki? 🤔🔥",
-"Abantu benshi ntibazi izina ry’iyi filme iryoshye gutya! 👀🍿",
-"Iyi filme irarenze rwose, reba aka gace gato! 🚀🔥",
-"Reba ukuntu abatsinze bose mu masegonda makeya! 🥊💥",
-"Iyo umuntu arakaye birenze urugero biba ibindi bindi! 😡🔥",
-"Nta muntu ukinisha uyu mugabo ngo bimugendekere neza! 💀👊",
-"Action z’ukuri ziri muri iyi filme ziratuma utahumbya! ⚡🎬",
-"Reba ubu buhanga bwo kurwana utasanga ahandi! 🥋🔥",
-"Umuntu umwe ahagarika abanzi bose wenyine! 💪💥",
-"Iyi mirwano irakaze ku rwego rwo hejuru pee! 🏆🔥",
-"Bamusuzuguye batekereza ko aciye bugufi, reba ibikurikiyeho! 😎🔥",
-"Amasasu n’imbaraga zidasanzwe muri aka gace! 🔫💥",
-"Niba ukunda filme za action, iyi ntuyicikwe rwose! 🚀🎬",
-"Ntuzigere ureba iyi filme uri wenyine iri joro! 👻😱",
-"Ibintu biteye ubwoba bibera muri iyi nzu biragutangaza! 🏚️💀",
-"Ni bande batinyuka kureba iyi filme kugeza irangiye? 💪😨",
-"Iyi scene itera ubwoba birenze urugero pee! 🩸😱",
-"Witegure kwikanga muri aya masegonda makeya! ⚡👻",
-"Nta bitotsi biri buboneke nyuma yo kureba iyi filme! 👁️💀",
-"Ibyo ubonye hano ni agace gato gusa k’ubwoba burimo! 😱🔥",
-"Ufite umutima woroshye ntukomeze kureba iyi video! ⚠️😨",
-"Ubwoba bwose buri muri iyi filme nshya ya horror! 🧟‍♂️🔥",
-"Kanda urebe uko barokoka iri joro riteye ubwoba! 🌙💀",
-"Iyi nkuru y’urukundo irakora ku mutima cyane pee! ❤️😭",
-"Urukundo rw’ukuri rutsinda ibizazane byose! 💕✨",
-"Reba uko urukundo rwabo rwahinduye ubuzima bwabo! 😍🔥",
-"Iyi scene iratuma wibaza byinshi ku rukundo rw’ubu! 💔🤔",
-"Nta muntu ureba iyi filme ngo abure kugira amarangamutima! 🥺❤️",
-"Urukundo rw’ibanga ruvumbuwe mu buryo butunguranye! 🤫❤️‍🔥",
-"Iyi ni yo filme y’urukundo iryoshye cyane muri iyi minsi! 🌹🎬",
-"Reba icyo yakoze kugira ngo arokore uwo akunda! 💖🔥",
-"Abakundana bose bakwiye kureba iyi filme rwose! 💑✨",
-"Ibishashi by’urukundo biri muri iyi filme birarenze! 🔥💋",
-"Umusobanuzi yaryoshye iyi filme ku buryo useka ugatembagara! 😂🎙️",
-"Umva amagambo y’umusobanuzi muri aka gace! 🤣🔥",
-"Iyo uyu musobanuzi akoze kuri filme biba ari ibindi bindi! 💯🎙️",
-"Aka gasobanuye karakumara irungu rwose uyu munsi! 😆🍿",
-"Ntushobora kumva uko abivuze ngo ubure guseka pee! 😂🔥",
-"Agasobanuye gashya kageze hanze, kanda urebe filme yose! 🚀🎬",
-"Uburyo iyi filme isobanuwe biratangaje cyane! 🤩🎙️",
-"Ohereza iyi video ku nshuti yawe ikunda agasobanuye! 📲😂",
-"Iyi filme irasekeje kuva itangiye kugeza irangiye! 🤣✨",
-"Umusobanuzi yongeye gukora ibitangaza muri iyi filme! 🔥🎙️",
-"Ushaka kureba filme yose irangiye? Kanda muri Bio! 👆🎬",
-"Izina rya filme n’aho uyisanga biri muri Bio / Comments! 👇🔥",
-"Kanda kuri link iri muri Bio uyirebe yose mu gasobanuye! 🚀🍿",
-"Ntucikwe! Filme yose iri ku rubuga rwacu nonaha! 💻🔥",
-"Andika muri comment niba wifuza izina ry’iyi filme! 💬👇",
-"Jya muri Bio ukande kuri link wirebere ibyiza byose! ✨📲",
-"Iyi filme yose iboneka ku rubuga rwacu mu mashusho meza! 🎥🔥",
-"Kora share n’abandi bamenye aho barebera iyi filme! 🙌🚀",
-"Kanda follow kugira ngo utazajya ucikwa n’uduce dushya! ➕🔥",
-"Reba filme yose ubu ngubu, link iri muri Bio! 💯👇",
-];
+// Caption hooks come from /captions.js (same genre pools as the site + WA caption auto-publish).
+
 var serverEl=null,serverInfo=null,serverReady=false;
 
 var MOVIES=[], sel=document.getElementById("movieSel");
@@ -227,7 +167,7 @@ function loadCatalog(){
   try{
     var sb=window.supabase&&supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
     if(!sb){fin([]);return;}
-    sb.from("movies").select("title,img,dubber,type,\"watchUrl\",\"downloadUrl\"").order("created_at",{ascending:false}).limit(100)
+    sb.from("movies").select("title,img,dubber,type,genre,country,\"watchUrl\",\"downloadUrl\"").order("created_at",{ascending:false}).limit(100)
       .then(function(r){fin(r&&r.data||[]);})
       .catch(function(){fin([]);});
   }catch(e){fin([]);}
@@ -299,12 +239,22 @@ window.copyCap=function(){
 
 function captionFor(m){
   var slug=slugify(m.title);
-  var hook=CLIP_HOOKS[Math.floor(Math.random()*CLIP_HOOKS.length)]||"Reba uyu mukino mu gasobanuye kuri Camaflix! 🔥";
+  var hook="Reba iyi filme mu gasobanuye kuri Camaflix! \ud83d\udd25";
+  var dubEmoji="\ud83c\udfac";
+  var cta="Kora share uyisangize abandi! \ud83d\udd25\ud83d\ude4c";
+  try{
+    var pool=(typeof waHookPoolStrict==="function")?waHookPoolStrict(m):(typeof waHookPool==="function"?waHookPool(m):null);
+    if(pool&&pool.length){
+      var h=pool[Math.floor(Math.random()*pool.length)];
+      if(h){hook=h[0]||hook;dubEmoji=h[1]||dubEmoji;cta=h[2]||cta;}
+    }
+  }catch(e){}
   return hook+"\n\n"+
-    "🎬 "+m.title.toUpperCase()+" — AGASOBANUYE MU KINYARWANDA 🇷🇼 🎤 "+(m.dubber||"Camaflix Films")+"\n\n"+
-    "🔗 Reba yose + download: "+CAMA_LINK+"/m/"+slug+"\n\n"+
-    "🔔 Sondera CamaflixFilms kubona buri film nshya isohoka!\n\n"+
-    "#agasobanuye #kinyarwanda #rwanda #rwandatiktok🇷🇼 #camaflix #ubuzimabwiza #film #movie";
+    "\ud83c\udfac "+m.title.toUpperCase()+" \u2014 AGASOBANUYE MU KINYARWANDA \ud83c\uddf7\ud83c\uddfc \ud83c\udfa4 "+(m.dubber||"Camaflix Films")+" "+dubEmoji+"\n\n"+
+    cta+"\n\n"+
+    "\ud83d\udd17 Reba yose + download: "+CAMA_LINK+"/m/"+slug+"\n\n"+
+    "\ud83d\udd14 Sondera CamaflixFilms kubona buri film nshya isohoka!\n\n"+
+    "#agasobanuye #kinyarwanda #rwanda #rwandatiktok\ud83c\uddf7\ud83c\uddfc #camaflix #ubuzimabwiza #film #movie";
 }
 
 function loadPoster(m,cb){
@@ -354,7 +304,7 @@ function buildServerSample(re){
     serverEl.onerror=function(){
       serverReady=false;checkReady();
       if(!re){buildServerSample(true);return;}
-      setStatus("⚠️ This movie's file cannot be cut/played (codec or broken link). If it's a Drive file, re-upload a normal MP4; MediaFire & Drive links both work — embed players (hgcloud/vsembed/hanerix/audinifer) do not.");
+      setStatus("⚠️ This link could not be cut this time — the host may have hiccupped. Press Prepare again; if it keeps failing, add a Google Drive or MediaFire download link for this movie in the portal.");
     };
   }).catch(function(e){setStatus("⚠️ "+e.message);});
 }
@@ -434,6 +384,8 @@ function preseek(v,t,cb){
 
 function start(canvas,ctx,m,W,H,SEGS,opts){
   opts=opts||{};
+  var WM=null;
+  try{WM=new Image();WM.src="camaflix-watermark.png";WM.onerror=function(){WM=null;};}catch(e){WM=null;}
   var CINEMATIC=!opts.introOnly&&!!opts.cinematic&&CIN.every(function(x){return x;});
   var introLen=opts.introOnly?30:(CINEMATIC?30:INTRO);
   var CLIP_TOTAL=SEGS.reduce(function(a,s){return a+s.dur;},0);
@@ -526,6 +478,12 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
       ctx.fillStyle=g2;ctx.fillRect(0,H*.94,W,H*.06);
       ctx.fillStyle="#FACC15";ctx.font="700 "+Math.round(W*.032)+"px Arial";
       ctx.fillText("Camaflix Films 🔥 agasobanuye",W/2,H*.985);
+      if(WM&&WM.complete&&WM.naturalWidth){
+        var ww=W*.26,wh=ww*WM.naturalHeight/WM.naturalWidth;
+        ctx.save();ctx.globalAlpha=.5;
+        try{ctx.drawImage(WM,(W-ww)/2,(H-wh)/2,ww,wh);}catch(e){}
+        ctx.restore();
+      }
     }
     function drawOutro(){
       drawBG();
@@ -536,7 +494,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
       ctx.fillStyle="#FACC15";ctx.font="900 "+Math.round(W*.058)+"px 'Arial Black',Arial";
       var slug=slugify(m.title);
       if(slug.length>34)slug=slug.slice(0,34)+"…";
-      ctx.fillText("camaflix.vercel.app",W/2,H*.51);
+      ctx.fillText("camaflixfilms.vercel.app",W/2,H*.51);
       ctx.fillStyle="#ff2d2d";roundRect(W*.22,H*.56,W*.56,H*.075,14);ctx.fill();
       ctx.fillStyle="#fff";ctx.font="800 "+Math.round(W*.042)+"px Arial";
       ctx.fillText("▶ DOWNLOAD / REBA",W/2,H*.612);
