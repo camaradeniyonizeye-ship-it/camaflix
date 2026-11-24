@@ -74,6 +74,48 @@ function unpackPacked(src) {
   return out;
 }
 
+function directCandidates(texts) {
+  const out = [];
+  texts.forEach((t) => {
+    if (!t) return;
+    const s = String(t).replace(/\\u002f/gi, "/").replace(/\\\//g, "/").replace(/&amp;/g, "&");
+    const re = /(https?:\/\/[^\s"'<>\\]+?\.(?:mp4|mkv|webm|mov|m4v)(?:\?[^\s"'<>\\]*)?)/gi;
+    let mm;
+    while ((mm = re.exec(s))) {
+      if (/---/i.test(mm[1]) || /\/api\//i.test(mm[1])) continue;
+      if (out.indexOf(mm[1]) < 0) out.push(mm[1]);
+    }
+  });
+  return out;
+}
+
+function variantPages(pageUrl) {
+  const out = [pageUrl];
+  try {
+    const u = new URL(pageUrl);
+    const id = u.pathname.split("/").filter(Boolean).pop();
+    if (id && /(^|\.)hgcloud\.to$/.test(u.hostname)) {
+      ["hanerix.com", "audinifer.com", "vibuxer.com"].forEach((h) => out.push("https://" + h + "/" + id));
+    }
+  } catch (e) {}
+  return out;
+}
+
+async function probeDirect(u, ref) {
+  const ctl = new AbortController();
+  const kill = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const r = await fetch(u, { headers: { "User-Agent": UA, Range: "bytes=0-2047", Referer: ref || "https://" + (new URL(u).host) + "/" }, redirect: "follow", signal: ctl.signal });
+    clearTimeout(kill);
+    if (!r.ok) return false;
+    const ct = (r.headers.get("content-type") || "").toLowerCase();
+    return !/text\/html|application\/json/.test(ct);
+  } catch (e) {
+    clearTimeout(kill);
+    return false;
+  }
+}
+
 function streamCandidates(pageUrl, texts) {
   let origin = "";
   try { origin = new URL(pageUrl).origin; } catch (e) {}
@@ -97,17 +139,27 @@ function streamCandidates(pageUrl, texts) {
 }
 
 async function resolveEmbed(pageUrl) {
-  const page = await fetchText(pageUrl, pageUrl);
-  if (!page) return null;
-  const cands = streamCandidates(pageUrl, [page, unpackPacked(page)]);
-  let origin = "";
-  try { origin = new URL(pageUrl).origin; } catch (e) {}
-  const refs = [pageUrl, origin];
-  for (const u of cands) {
-    for (const ref of refs) {
-      const body = await fetchText(u, ref, 12000);
-      if (body && body.slice(0, 7) === "#EXTM3U") {
-        return { url: u, header: "Referer: " + ref + "\r\nUser-Agent: " + UA + "\r\n" };
+  let packed;
+  try { packed = unpackPacked(await fetchText(pageUrl, pageUrl)); } catch (e) { packed = null; }
+  const pages = variantPages(pageUrl);
+  for (const pUrl of pages) {
+    const page = await fetchText(pUrl, pUrl);
+    if (!page) continue;
+    const cands = streamCandidates(pUrl, [page, packed, unpackPacked(page)].filter(Boolean)).slice(0, 8);
+    let origin = "";
+    try { origin = new URL(pUrl).origin; } catch (e) {}
+    const refs = [pUrl, origin];
+    for (const u of cands) {
+      for (const ref of refs) {
+        const body = await fetchText(u, ref, 12000);
+        if (body && body.slice(0, 7) === "#EXTM3U") {
+          return { url: u, header: "Referer: " + ref + "\r\nUser-Agent: " + UA + "\r\n" };
+        }
+      }
+    }
+    for (const u of directCandidates([page, packed])) {
+      if (await probeDirect(u, origin)) {
+        return { url: u, header: "Referer: " + origin + "\r\nUser-Agent: " + UA + "\r\n" };
       }
     }
   }
@@ -168,7 +220,7 @@ module.exports = async (req, res) => {
     if (!r2) {
       return json(400, {
         ok: false,
-        error: "Could not find a downloadable stream behind this embed link (" + c.host + "). If the movie still plays on its site, the host may have changed its player \u2014 add a Google Drive or MediaFire download link for this movie in the portal, then try again.",
+        error: "Could not find a downloadable stream behind this embed link (" + c.host + "). If the movie still plays on its site, the host may have changed its player \u2014 add a Google Drive download link for this movie in the portal, then try again.",
       });
     }
     url = r2.url;
