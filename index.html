@@ -352,6 +352,13 @@
   .quick-form label{display:block;font-size:12px;color:#bbb;margin-bottom:6px;font-weight:700}
   .quick-form input,.quick-form select,.quick-form textarea{width:100%;background:#0c0c0c;border:1px solid #2e2e2e;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;outline:none}
   .quick-form input:focus,.quick-form select:focus,.quick-form textarea:focus{border-color:#ff2d2d}
+  .cm-dash-movie{background:#101010;border:1px solid #242424;border-radius:12px;overflow:hidden;margin-bottom:10px}
+  .cm-dash-movhead{display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;font-weight:700;color:#fff;font-size:13px}
+  .cm-dash-movhead:hover{background:#181818}
+  .cm-dash-movhead.closed + .cm-dash-rows{display:none}
+  .cm-dash-rows{display:flex;flex-direction:column;gap:8px;padding:0 10px 10px}
+  .cm-chip{background:#ff2d2d;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;margin-left:auto}
+  .cm-dash-text{font-size:12px;color:#ddd;margin-top:2px;white-space:pre-wrap;word-break:break-word}
   .admin-list{display:flex;flex-direction:column;gap:10px}
   .admin-row{background:#141414;border:1px solid #242424;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .admin-row-info{display:flex;align-items:center;gap:12px}
@@ -1109,7 +1116,7 @@ body.fx-leaving #fxVeil{opacity:1}
       <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Subscribers Tracker (<span id="vipCountBadge">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
       <button class="admin-tab" onclick="switchAdminTab('tabAds',this)">📣 Ads Manager (<span id="adCountBadge">0</span>)</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">📌 Admin Comments</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">💬 Comments Dashboard (<span id="cmDashCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
     </div>
 
@@ -1416,6 +1423,14 @@ body.fx-leaving #fxVeil{opacity:1}
         <button type="button" class="watch" onclick="postAdminComment()" style="padding:10px 20px;font-size:13px">📌 Pin to ALL movies</button>
         <button type="button" class="admin-tab" onclick="syncLocalCommentsToCloud()" style="padding:10px 20px;font-size:13px">⬆️ Sync local comments to cloud</button>
       </div>
+      <b style="display:block;margin:22px 0 8px">💬 All visitor comments — read & delete</b>
+      <p style="font-size:12px;color:#999;margin-bottom:10px">Every comment posted on the site, newest first, grouped by movie. Tap a movie to open its comments, delete anything you don’t like.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <input id="cmDashSearch" placeholder="🔍 Search comment, name or movie..." onkeydown="if(event.key==='Enter'){event.preventDefault();renderCommentsDashboard();}" style="flex:1;min-width:220px;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none">
+        <button type="button" class="watch" onclick="renderCommentsDashboard()" style="padding:10px 20px;font-size:13px">🔄 Refresh</button>
+      </div>
+      <p id="cmDashSummary" style="font-size:12px;color:#999;margin-bottom:10px"></p>
+      <div class="admin-list" id="cmDashList"></div>
     </div>
 
     <!-- TAB 7: ACTIVITY LOG -->
@@ -3557,6 +3572,56 @@ async function postAdminComment() {
   logActivity(`Pinned admin comment posted on ALL ${MOVIES.length} movies.`);
   renderMovieComments();
 }
+async function renderCommentsDashboard() {
+  if (_supabase) {
+    try {
+      const { data, error } = await _supabase.from('comments').select('*').order('id', { ascending: false }).limit(1000);
+      if (!error && Array.isArray(data)) {
+        CLOUD_COMMENTS = data.map(c => ({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, ts: Date.parse(c.created_at) || 0, date: c.created_at ? new Date(c.created_at).toLocaleString() : "" }));
+      }
+    } catch (err) {}
+  }
+  const listEl = document.getElementById("cmDashList");
+  if (!listEl) return;
+  const searchEl = document.getElementById("cmDashSearch");
+  const search = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+  const byMovie = {};
+  CLOUD_COMMENTS.forEach(c => { const k = c.movie || "(no movie)"; (byMovie[k] = byMovie[k] || []).push(c); });
+  const movies = Object.keys(byMovie).sort((a, b) => byMovie[b].length - byMovie[a].length);
+  const badge = document.getElementById("cmDashCount");
+  if (badge) badge.innerText = CLOUD_COMMENTS.length;
+  const sumEl = document.getElementById("cmDashSummary");
+  if (sumEl) sumEl.innerHTML = `\U0001f4ac <b>${CLOUD_COMMENTS.length}</b> comment(s) across <b>${movies.length}</b> movie(s) \u2014 newest first.`;
+  const filtered = movies.filter(m => !search || m.toLowerCase().includes(search) || byMovie[m].some(c => (c.name || "").toLowerCase().includes(search) || (c.text || "").toLowerCase().includes(search)));
+  if (!filtered.length) { listEl.innerHTML = '<p style="color:#888;font-size:13px">No comments found.</p>'; return; }
+  listEl.innerHTML = filtered.map(m => `
+    <div class="cm-dash-movie">
+      <div class="cm-dash-movhead" onclick="this.classList.toggle('closed')">🎬 ${escapeHtml(m)} <span class="cm-chip">${byMovie[m].length}</span></div>
+      <div class="cm-dash-rows">${byMovie[m].map(cmRowHtml).join("")}</div>
+    </div>`).join("");
+}
+function cmRowHtml(c) {
+  return `<div class="admin-row" style="align-items:flex-start">
+    <div style="min-width:0;flex:1">
+      <div style="font-size:12px;font-weight:700;color:#FACC15">${escapeHtml(c.name || "Visitor")} <span style="color:#777;font-weight:400">• ${escapeHtml(c.date || timeAgo(c.ts))}${c.parent ? " • ↩ reply" : ""}</span></div>
+      <div class="cm-dash-text">${escapeHtml(c.text || "")}</div>
+    </div>
+    <button class="btn-del" onclick="adminDeleteComment(${c.id})">🗑️ Delete</button>
+  </div>`;
+}
+async function adminDeleteComment(id) {
+  if (!confirm("Delete this comment permanently from the cloud?")) return;
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('comments').delete().eq('id', id);
+      if (error) { alert("Supabase blocked the delete: " + error.message + "\nA delete policy for the comments table is needed in supabase_schema.sql."); return; }
+    } catch (err) { alert("Delete failed: " + err.message); return; }
+  }
+  CLOUD_COMMENTS = CLOUD_COMMENTS.filter(c => c.id !== id);
+  logActivity(`Deleted comment ID ${id} via Comments Dashboard.`);
+  renderCommentsDashboard();
+  if (currentMovie) renderMovieComments();
+}
 function renderMovieComments() {
   if (!currentMovie) return;
   const list = [...CLOUD_COMMENTS, ...COMMENTS]
@@ -3612,6 +3677,7 @@ function switchAdminTab(tabId, btn) {
   btn.classList.add("active");
   document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
   document.getElementById(tabId).classList.add("active");
+  if (tabId === "tabComments") renderCommentsDashboard();
 }
 
 function toggleEpisodeInputs() {
@@ -4111,22 +4177,16 @@ async function adminQuickPublish(e) {
     }
     const saveError = res.error;
     if (saveError) {
-      alert("Supabase Save Error: " + saveError.message);
-      logActivity(`Supabase save failed for "${meta.title}": ${saveError.message}`);
+      let localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+      localExtras = localExtras.filter(m => m.id !== targetId);
+      localExtras.unshift(fullLocalMovie);
+      localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
+      alert("Supabase Save Error: " + saveError.message + "\n\u2139 Movie kept on THIS device only \u2014 press \u2b06\ufe0f Sync local movies to cloud when the connection is back.");
+      logActivity(`Supabase save failed for "${meta.title}" \u2014 saved on this device only.`);
       return;
     }
   }
 
-  let localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
-  if (editId) {
-    localExtras = localExtras.map(m => m.id === targetId ? fullLocalMovie : m);
-    if (!localExtras.some(m => m.id === targetId)) {
-      localExtras.unshift(fullLocalMovie);
-    }
-  } else {
-    localExtras.unshift(fullLocalMovie);
-  }
-  localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
 
   logActivity(`${editId ? "Updated" : "Published"} movie: "${meta.title}" (${meta.dubber}).`);
   if (!editId) pushNotification(`🎬 New movie: ${meta.title} (${meta.dubber}) — watch now on Camaflix Films!`, meta.title);

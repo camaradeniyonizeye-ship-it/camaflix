@@ -103,10 +103,10 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
 
   <div class="card">
     <h2>2½ · CamaFlix cinematic intro</h2>
-    <p style="font-size:13px;color:#c7d4ee;margin-top:4px">Your 30s branded trailer: gold rays on the CF logo from the smoke, the "WATCH AGASOBANUYE FOR FREE" poster with drifting embers, a light sweep across the genre grid, the streaming-network + contact card, and the pulsing "WE CREATE FOR YOU" finale — film-strip transition, floating gold dust, slow camera push/pull.</p>
+    <p style="font-size:13px;color:#c7d4ee;margin-top:4px">The intro is a real pre-rendered video (1080x1920, 30s, with cinematic sound): all five reference scenes play with slow camera zoom, cross-fades and burn-in captions — nothing is rendered by your phone anymore.</p>
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="addIntro" checked> Add the 30s cinematic intro before the movie scene</label>
-    <button type="button" class="act" id="introBtn" onclick="renderIntroOnly()" style="margin-top:10px">🎬 Render 30s intro alone</button>
-    <small class="warn">The intro renders silently — add your own music track in TikTok/YouTube when posting. Keep the screen open; it records in real time (30s).</small>
+    <a class="act" id="introBtn" href="/videos/camaflix-intro-30s.mp4" download="camaflix-intro-30s.mp4" onclick="return introFallback(event)" style="display:flex;align-items:center;justify-content:center;text-decoration:none">⬇️ Download 30s intro (ready, with sound)</a>
+    <small class="warn">The intro has cinematic sound already baked in — no recording, no waiting: it downloads instantly and works on every phone.</small>
     <small class="warn">Note: intro (30s) + 3-min scene = 3:30 — YouTube Shorts caps at 3:00, so uncheck the intro (or pick a shorter clip) when posting a Short; 1–2-min scenes fit with the intro.</small>
   </div>
 
@@ -412,6 +412,7 @@ window.renderClip=function(){
       [meEl,movEl].forEach(function(el){if(el){try{el.currentTime=0;}catch(eE0){}try{el.playbackRate=1;}catch(eE1){}}});
       preseek(movEl,midStart,function(){
         start(canvas,ctx,m,W,H,[
+          INTROSEG,
           meEl?{el:meEl,dur:CLIPME}:null,
           movEl?{el:movEl,dur:CLIPMOV}:null
         ].filter(Boolean),{cinematic:document.getElementById("addIntro").checked});
@@ -425,8 +426,12 @@ window.renderClip=function(){
   if(!meEl&&!movEl)return;
   if(document.getElementById("addIntro").checked){
     var rb=document.getElementById("renderBtn");rb.disabled=true;
-    var rbTxt=rb.textContent;rb.textContent="\u23f3 Loading intro scenes\u2026";
-    ensureCin(function(){rb.disabled=false;rb.textContent=rbTxt;bothLoaded();});
+    var rbTxt=rb.textContent;rb.textContent="\u23f3 Loading intro video\u2026";
+    loadIntroVideo(function(ivel){
+      INTROSEG=ivel?{el:ivel,dur:Math.min(30,ivel.duration||30),intro:true}:null;
+      if(!ivel)rb.textContent="\u23f3 Loading intro scenes\u2026";
+      ensureCin(function(){rb.disabled=false;rb.textContent=rbTxt;bothLoaded();});
+    });
   } else bothLoaded();
 };
 
@@ -451,8 +456,8 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
   opts=opts||{};
   var WM=null;
   try{WM=new Image();WM.src="camaflix-watermark.png";WM.onerror=function(){WM=null;};}catch(e){WM=null;}
-  var CINEMATIC=!opts.introOnly&&!!opts.cinematic&&CIN.every(function(x){return x;});
-  var introLen=opts.introOnly?30:(CINEMATIC?30:INTRO);
+  var CINEMATIC=!opts.introOnly&&!INTROSEG&&!!opts.cinematic&&CIN.every(function(x){return x;});
+  var introLen=opts.introOnly?30:(INTROSEG?0:(CINEMATIC?30:INTRO));
   var CLIP_TOTAL=SEGS.reduce(function(a,s){return a+s.dur;},0);
   var TOTAL=opts.introOnly?30:(introLen+CLIP_TOTAL+OUTRO);
   if(!CLIP_TOTAL&&!opts.introOnly)return fail("No clip source selected.");
@@ -509,7 +514,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
     document.getElementById("resultCard").scrollIntoView({behavior:"smooth"});
     document.getElementById("recNote").style.display="none";
     var b=document.getElementById("renderBtn");b.disabled=false;b.textContent="⚡ Render again";
-    var ibt=document.getElementById("introBtn");ibt.disabled=false;ibt.textContent="🎬 Render 30s intro alone";
+    var ibt=document.getElementById("introBtn");ibt.textContent="\u2b07\ufe0f Download 30s intro (ready, with sound)";
   };
 
   loadPoster(m,function(poster){
@@ -547,6 +552,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
       ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
       var s=SEGS[info.seg];
       try{cover(s.el,s.el.videoWidth,s.el.videoHeight,0,0,W,H);}catch(e){drawBG();}
+      if(s.intro)return;
       var g=ctx.createLinearGradient(0,0,0,H*.2);g.addColorStop(0,"rgba(6,20,51,.85)");g.addColorStop(1,"rgba(6,20,51,0)");
       ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.2);
       ctx.textAlign="center";
@@ -639,6 +645,29 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
 }
 
 /* — CINEMATIC INTRO ENGINE — 0-6 CF logo from smoke · 6-12 agasobanuye poster + embers · 12-18 genre grid sweep · 18-24 network + contact · 24-30 WE CREATE FOR YOU — */
+var INTROV=null,INTROV_TRY=0,INTROSEG=null;
+function loadIntroVideo(cb){
+  if(INTROV){cb(INTROV);return;}
+  if(INTROV_TRY>=2){cb(null);return;}
+  INTROV_TRY++;
+  var v=document.createElement("video");
+  v.playsInline=true;v.preload="auto";
+  v.src="/videos/camaflix-intro-30s.mp4";
+  var fired=false;
+  function ok(){if(fired)return;fired=true;INTROV=v;cb(v);}
+  function bad(){if(fired)return;fired=true;cb(null);}
+  v.addEventListener("loadeddata",ok,{once:true});
+  v.onerror=bad;
+  setTimeout(function(){if(v.readyState>=2)ok();else{fired=true;cb(null);}},12000);
+}
+window.introFallback=function(ev){
+  if(ev)ev.preventDefault();
+  fetch("/videos/camaflix-intro-30s.mp4",{method:"HEAD"}).then(function(r){
+    if(r&&r.ok){var a=document.createElement("a");a.href="/videos/camaflix-intro-30s.mp4";a.download="camaflix-intro-30s.mp4";document.body.appendChild(a);a.click();a.remove();}
+    else{var ib=document.getElementById("introBtn");ib.textContent="\ud83c\udfac Rendering intro\u2026";renderIntroOnly();}
+  }).catch(function(){renderIntroOnly();});
+  return false;
+};
 var CIN=[null,null,null,null,null],DUST=[];
 var CINNAMES=["intro-scene1.jpg","intro-scene2.webp","intro-scene3.jpg","intro-scene4.jpg","intro-scene5.jpg"];
 var CINSTATE=[0,0,0,0,0];
