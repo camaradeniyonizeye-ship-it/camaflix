@@ -873,9 +873,8 @@ body.fx-leaving #fxVeil{opacity:1}
     <div class="controls-bar-row">
       <!-- PART A & PART B SWITCHER FOR 2-PART MOVIES -->
       <div class="part-bar" id="moviePartBar">
-        <span class="part-badge">🎬 2 PARTS</span>
-        <button class="part-tab active" id="partBtnA" onclick="switchMoviePart('A')">Part A</button>
-        <button class="part-tab" id="partBtnB" onclick="switchMoviePart('B')">Part B</button>
+        <span class="part-badge" id="partBarBadge">🎬 PARTS</span>
+        <span id="partTabs" style="display:flex;gap:2px;flex-wrap:wrap;justify-content:center"></span>
       </div>
 
       <!-- SERVER 1 & 2 SWITCHER -->
@@ -1138,10 +1137,10 @@ body.fx-leaving #fxVeil{opacity:1}
             </select>
           </div>
           <div id="moviePartsToggleWrap">
-            <label>2B. Does this movie have 2 parts (Part A & Part B)?</label>
-            <select id="qHasTwoParts" onchange="toggleMoviePartsInputs()">
+            <label>2B. Does this movie have multiple parts?</label>
+            <select id="qHasTwoParts" onchange="toggleMoviePartsInputs();generatePartInputs()">
               <option value="no" selected>No — Single Full Movie</option>
-              <option value="yes">Yes — 2 Parts (Part A & Part B)</option>
+              <option value="yes">Yes — 2, 3, 4... parts (Part A, B, C...)</option>
             </select>
           </div>
         </div>
@@ -1194,33 +1193,12 @@ body.fx-leaving #fxVeil{opacity:1}
 
         <!-- 2-PART MOVIE LINKS (PART A & PART B) -->
         <div id="movieTwoPartsFields" style="display:none;background:#181818;padding:16px;border-radius:10px;border:1px solid #ffcc00">
-          <label style="color:#ffcc00;font-size:14px;margin-bottom:10px">🎬 2-Part Movie Links (Part A & Part B)</label>
-          <div class="admin-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
-            <div>
-              <label>Part A — Server 1 Link</label>
-              <input id="qPartALink1" placeholder="https://...">
-            </div>
-            <div>
-              <label>Part A — Server 2 Link (Optional)</label>
-              <input id="qPartALink2" placeholder="https://...">
-            </div>
-            <div>
-              <label>Part B — Server 1 Link</label>
-              <input id="qPartBLink1" placeholder="https://...">
-            </div>
-            <div>
-              <label>Part B — Server 2 Link (Optional)</label>
-              <input id="qPartBLink2" placeholder="https://...">
-            </div>
-            <div>
-              <label>Part A — Direct Download Link (Optional)</label>
-              <input id="qPartADl" placeholder="https://... (real download file for Part A)">
-            </div>
-            <div>
-              <label>Part B — Direct Download Link (Optional)</label>
-              <input id="qPartBDl" placeholder="https://... (real download file for Part B)">
-            </div>
+          <label style="color:#ffcc00;font-size:14px;margin-bottom:10px">🎬 Multi-Part Movie Links (Part A, B, C...)</label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+            <input type="number" id="qPartCount" placeholder="Number of parts" min="2" max="26" value="2" oninput="generatePartInputs()" style="width:160px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:13px">
+            <small style="color:#aaa;font-size:12px">2 = the old Part A &amp; Part B. Part boxes appear automatically — up to 26 parts.</small>
           </div>
+          <div id="dynamicPartInputs" style="display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto"></div>
         </div>
         
         <!-- SERIES EPISODES GENERATOR -->
@@ -2307,18 +2285,30 @@ async function pushNotification(text, movieTitle) {
   loadNotificationsFromCloud();
 }
 
-function getMovieParts(m) {
+function partLetter(i) {
+  return "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] || String(i + 1);
+}
+function partIndex(letter) {
+  return "ABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(String(letter || "").toUpperCase());
+}
+function partCountFor(m) {
+  const l = getMoviePartsList(m);
+  return l ? l.length : 0;
+}
+function getMoviePartsList(m) {
   if (!m || m.type !== "movie") return null;
-  if (m.partA && m.partB) {
-    return { partA: m.partA, partB: m.partB };
+  if (Array.isArray(m.partList) && m.partList.length >= 2) return m.partList;
+  if (Array.isArray(m.episodes) && m.episodes.length >= 2 && (String(m.episodes[0].part || "") === "A" || String(m.episodes[0].part || "") === "1" || m.episodes[0].part === 1)) {
+    return m.episodes;
   }
-  if (Array.isArray(m.episodes) && m.episodes.length >= 2 && m.episodes[0].part === "A") {
-    return {
-      partA: m.episodes[0],
-      partB: m.episodes[1]
-    };
+  if (m.partA && m.partB) {
+    return [m.partA, m.partB];
   }
   return null;
+}
+function getMovieParts(m) {
+  const list = getMoviePartsList(m);
+  return list ? { partA: list[0], partB: list[1], list } : null;
 }
 
 function getVipUrls(m) {
@@ -2333,7 +2323,7 @@ function vipSplitHtml(m) {
   let labels = [];
   const parts = getMovieParts(m);
   if (parts) {
-    labels = ["Part A", "Part B"];
+    labels = parts.list.map((_, i) => `Part ${partLetter(i)}`);
   } else if (m.type === "series" && Array.isArray(m.episodes) && m.episodes.length) {
     labels = m.episodes.map((_, i) => `Ep ${i + 1}`);
   } else {
@@ -2564,7 +2554,7 @@ function rowCard(m) {
     const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
     tag = `<span class="row-tag series">${n ? n + (n === 1 ? " EPISODE" : " EPISODES") : "SERIES"}</span>`;
   } else if (getMovieParts(m)) {
-    tag = `<span class="row-tag">PART A &amp; B</span>`;
+    tag = `<span class="row-tag">${partCountFor(m) === 2 ? "PART A &amp; B" : partCountFor(m) + " PARTS"}</span>`;
   }
   return `<a class="row-card" href="${watchPathFor(m, 1)}">
     ${tag}
@@ -2595,7 +2585,7 @@ function card(m) {
     const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
     tag = `<span class="series-tag">${n ? n + (n === 1 ? " Episode" : " Episodes") : "SERIES"}</span>`;
   } else if (parts) {
-    tag = `<span class="part-tag">PART A & B</span>`;
+    tag = `<span class="part-tag">${parts.list.length === 2 ? "PART A & B" : parts.list.length + " PARTS"}</span>`;
   }
   return `<a class="card" href="${watchPathFor(m, 1)}">
     ${tag}
@@ -2740,7 +2730,7 @@ function initHeroSlideshow() {
     document.getElementById("heroTag").innerText = m.type === "series"
       ? "— 👑 FEATURED VIP SERIES • KINYARWANDA"
       : parts
-        ? "— 👑 FEATURED VIP PREMIERE • PART A & B"
+        ? (parts.list.length === 2 ? "— 👑 FEATURED VIP PREMIERE • PART A & B" : `— 👑 FEATURED VIP PREMIERE • ${parts.list.length} PARTS`)
         : "— 👑 FEATURED VIP PREMIERE";
     document.getElementById("heroWatchBtn").onclick = function(){ try { pressCardExit(watchPathFor(m, 1)); } catch (eHero0) { openMovie(m.title, true); } };
     markDl(document.getElementById("heroDownloadBtn"), absoluteUrl((parts ? parts.partA.downloadUrl : m.downloadUrl) || "#"), `${m.title}-Camaflix.mp4`);
@@ -2824,8 +2814,9 @@ function openMovie(title, autoPlay = false, opts = null) {
     partBar.style.display = "none";
   } else if (parts) {
     partBar.style.display = "flex";
-    document.getElementById("partBtnA").classList.add("active");
-    document.getElementById("partBtnB").classList.remove("active");
+    const badge = document.getElementById("partBarBadge");
+    if (badge) badge.innerText = `${parts.list.length} PARTS`;
+    renderPartTabs(parts.list);
   } else {
     partBar.style.display = "none";
   }
@@ -2873,13 +2864,24 @@ function openMovie(title, autoPlay = false, opts = null) {
   awardReferral();
 }
 
+function renderPartTabs(list) {
+  const wrap = document.getElementById("partTabs");
+  if (!wrap) return;
+  wrap.innerHTML = (list || []).map((_, i) => {
+    const L = partLetter(i);
+    return `<button class="part-tab${i === 0 ? " active" : ""}" id="partBtn_${i}" onclick="switchMoviePart('${L}')">Part ${L}</button>`;
+  }).join("");
+}
 function switchMoviePart(part) {
   if (!currentMovie) return;
   const parts = getMovieParts(currentMovie);
   if (!parts) return;
   activePart = part;
-  document.getElementById("partBtnA").classList.toggle("active", part === "A");
-  document.getElementById("partBtnB").classList.toggle("active", part === "B");
+  const pIdx = Math.max(partIndex(part), 0);
+  (parts.list || []).forEach((_, i) => {
+    const btn = document.getElementById("partBtn_" + i);
+    if (btn) btn.classList.toggle("active", i === pIdx);
+  });
   document.getElementById("wTitle").innerText = `${currentMovie.title} (Part ${part})`;
   try { history.replaceState(null, "", watchPathFor(currentMovie, 0)); } catch (e) {}
   setWatchTitle(currentMovie, " (Part " + part + ")");
@@ -3141,7 +3143,7 @@ function switchServer(serverNum) {
       return;
     }
     const parts = getMovieParts(currentMovie);
-    const vIdx = parts && activePart === "B" ? 1 : 0;
+    const vIdx = parts ? Math.max(partIndex(activePart), 0) : 0;
     setPlayerSrc(vips[Math.min(vIdx, vips.length - 1)]);
     return;
   }
@@ -3164,7 +3166,7 @@ function switchServer(serverNum) {
   // watermark burning. No other change needed.
 
   if (parts) {
-    const selectedPart = activePart === "B" ? parts.partB : parts.partA;
+    const selectedPart = parts.list[Math.max(partIndex(activePart), 0)] || parts.partA;
     markDl(dlBtn, currentMovie.downloadOverride || selectedPart.downloadUrl || selectedPart.watchUrl || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
     dlBtn.innerText = `⬇ Download Part ${activePart} (Camaflix films)`;
     if (serverNum === 2) {
@@ -3388,7 +3390,7 @@ function globalFilter() {
         <span class="fav-btn fav-btn-sm" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safe}',event)">♡</span>
         <span class="hit-info">
           <b>${m.title}</b>
-          <small>${getMovieParts(m) ? "🎬 2 Parts" : (m.type === "series" ? "📺 Series" : "🎬 Movie")}${m.year ? " • " + m.year : ""}</small>
+          <small>${partCountFor(m) ? `🎬 ${partCountFor(m)} Parts` : (m.type === "series" ? "📺 Series" : "🎬 Movie")}${m.year ? " • " + m.year : ""}</small>
           <small>${m.dubber ? `<b style="color:#ffcc00">${m.dubber}</b>` : ""}${m.dubber && uploadedAgo ? " • " : ""}${uploadedAgo}</small>
         </span>
       </a>`;
@@ -3749,6 +3751,28 @@ function toggleMoviePartsInputs() {
   document.getElementById("movieTwoPartsFields").style.display = hasTwoParts ? "block" : "none";
 }
 
+function generatePartInputs() {
+  const container = document.getElementById("dynamicPartInputs");
+  if (!container) return;
+  const count = Math.min(Math.max(parseInt(document.getElementById("qPartCount").value) || 2, 2), 26);
+  const previous = {};
+  container.querySelectorAll("input").forEach(i => { previous[i.id] = i.value; });
+  let html = "";
+  for (let i = 1; i <= count; i++) {
+    const L = partLetter(i - 1);
+    const val = k => escapeHtml(previous[`qPart${k}_${i}`] || "");
+    html += `<div style="border:1px solid #333;border-radius:8px;padding:10px">
+      <label style="color:#ffcc00;font-size:12px;margin-bottom:6px">Part ${L}</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <input id="qPartLink1_${i}" placeholder="Paste universal link for Part ${L} (Server 1)..." value="${val("Link1")}" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px">
+        <input id="qPartLink2_${i}" placeholder="Server 2 — optional backup (Part ${L})" value="${val("Link2")}" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px">
+      </div>
+      <input id="qPartDl_${i}" placeholder="Optional direct DOWNLOAD link (Part ${L})" value="${val("Dl")}" style="width:100%;box-sizing:border-box;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px">
+    </div>`;
+  }
+  container.innerHTML = html;
+}
+
 function generateEpisodeInputs() {
   const count = parseInt(document.getElementById("qEpCount").value) || 1;
   const container = document.getElementById("dynamicEpisodeInputs");
@@ -4019,14 +4043,20 @@ function editMovie(id) {
 
   const parts = getMovieParts(m);
   if (parts) {
+    const pList = parts.list || [parts.partA, parts.partB];
     document.getElementById("qHasTwoParts").value = "yes";
     toggleMoviePartsInputs();
-    document.getElementById("qPartALink1").value = parts.partA.watchUrl || parts.partA.downloadUrl || "";
-    document.getElementById("qPartALink2").value = parts.partA.server2Url || "";
-    document.getElementById("qPartADl").value = parts.partA.dl || "";
-    document.getElementById("qPartBLink1").value = parts.partB.watchUrl || parts.partB.downloadUrl || "";
-    document.getElementById("qPartBLink2").value = parts.partB.server2Url || "";
-    document.getElementById("qPartBDl").value = parts.partB.dl || "";
+    document.getElementById("qPartCount").value = Math.max(pList.length, 2);
+    generatePartInputs();
+    pList.forEach((p, idx) => {
+      const i = idx + 1;
+      const l1 = document.getElementById(`qPartLink1_${i}`);
+      const l2 = document.getElementById(`qPartLink2_${i}`);
+      const dlI = document.getElementById(`qPartDl_${i}`);
+      if (l1) l1.value = p.watchUrl || p.url || p.downloadUrl || "";
+      if (l2) l2.value = p.server2Url || "";
+      if (dlI) dlI.value = p.dl || "";
+    });
   } else if (m.type === "series" && m.episodes) {
     document.getElementById("qEpCount").value = m.episodes.length;
     generateEpisodeInputs();
@@ -4120,8 +4150,7 @@ async function adminQuickPublish(e) {
   let episodes = [];
   let watchUrl = "";
   let downloadUrl = "";
-  let partAObj = null;
-  let partBObj = null;
+  let partObjs = null;
   
   if (type === "series") {
     const count = parseInt(document.getElementById("qEpCount").value) || 1;
@@ -4138,32 +4167,28 @@ async function adminQuickPublish(e) {
     const firstDlVal = document.getElementById(`qEpDl_1`) ? document.getElementById(`qEpDl_1`).value.trim() : "";
     downloadUrl = firstDlVal ? parseUniversalLink(firstDlVal).downloadUrl : (firstEpVal ? parseUniversalLink(firstEpVal).downloadUrl : (telegramRaw || watchUrl));
   } else if (hasTwoParts) {
-    const pA1 = parseUniversalLink(document.getElementById("qPartALink1").value.trim());
-    const pA2 = parseUniversalLink(document.getElementById("qPartALink2").value.trim());
-    const pB1 = parseUniversalLink(document.getElementById("qPartBLink1").value.trim());
-    const pB2 = parseUniversalLink(document.getElementById("qPartBLink2").value.trim());
-
-    const pADl = parseUniversalLink(document.getElementById("qPartADl").value.trim()).downloadUrl;
-    const pBDl = parseUniversalLink(document.getElementById("qPartBDl").value.trim()).downloadUrl;
-    partAObj = {
-      part: "A",
-      title: "Part A",
-      watchUrl: pA1.watchUrl || pA2.watchUrl,
-      dl: pADl,
-      downloadUrl: pADl || pA1.downloadUrl || pA2.downloadUrl,
-      server2Url: pA2.watchUrl || ""
-    };
-    partBObj = {
-      part: "B",
-      title: "Part B",
-      watchUrl: pB1.watchUrl || pB2.watchUrl,
-      dl: pBDl,
-      downloadUrl: pBDl || pB1.downloadUrl || pB2.downloadUrl,
-      server2Url: pB2.watchUrl || ""
-    };
-    watchUrl = partAObj.watchUrl;
-    downloadUrl = partAObj.downloadUrl;
-    episodes = [partAObj, partBObj];
+    const pCount = Math.min(Math.max(parseInt(document.getElementById("qPartCount").value) || 2, 2), 26);
+    partObjs = [];
+    for (let i = 1; i <= pCount; i++) {
+      const L = partLetter(i - 1);
+      const l1Raw = document.getElementById(`qPartLink1_${i}`) ? document.getElementById(`qPartLink1_${i}`).value.trim() : "";
+      const l2Raw = document.getElementById(`qPartLink2_${i}`) ? document.getElementById(`qPartLink2_${i}`).value.trim() : "";
+      const dlRaw = document.getElementById(`qPartDl_${i}`) ? document.getElementById(`qPartDl_${i}`).value.trim() : "";
+      const l1 = parseUniversalLink(l1Raw);
+      const l2 = parseUniversalLink(l2Raw);
+      const pDl = parseUniversalLink(dlRaw).downloadUrl;
+      partObjs.push({
+        part: L,
+        title: `Part ${L}`,
+        watchUrl: l1.watchUrl || l2.watchUrl,
+        dl: pDl,
+        downloadUrl: pDl || l1.downloadUrl || l2.downloadUrl,
+        server2Url: l2.watchUrl || ""
+      });
+    }
+    watchUrl = partObjs[0].watchUrl;
+    downloadUrl = partObjs[0].downloadUrl;
+    episodes = partObjs;
   } else {
     const links = parseUniversalLink(driveRaw || telegramRaw);
     watchUrl = links.watchUrl;
@@ -4172,8 +4197,7 @@ async function adminQuickPublish(e) {
 
   if (!watchUrl && (downloadOverride || downloadUrl)) {
     watchUrl = parseUniversalLink(downloadOverride || downloadUrl).watchUrl || "";
-    if (partAObj && !partAObj.watchUrl) partAObj.watchUrl = watchUrl;
-    if (partBObj && !partBObj.watchUrl) partBObj.watchUrl = watchUrl;
+    if (partObjs) partObjs.forEach(p => { if (p && !p.watchUrl) p.watchUrl = watchUrl; });
   }
   
   const extraGenres = selectedExtraGenres();
@@ -4205,7 +4229,7 @@ async function adminQuickPublish(e) {
   const fullLocalMovie = {
     id: targetId,
     ...dbMoviePayload,
-    ...(hasTwoParts ? { partA: partAObj, partB: partBObj } : {})
+    ...(hasTwoParts && partObjs ? { partA: partObjs[0], partB: partObjs[1], partList: partObjs } : {})
   };
 
   if (_supabase) {
@@ -4253,7 +4277,7 @@ async function adminQuickPublish(e) {
     const watchKind = type === "series" ? "tv" : "movie";
     let moviePageUrl = "";
     try { moviePageUrl = siteUrl + watchPathFor(fullLocalMovie, 1); } catch (eWa0) { moviePageUrl = `${siteUrl}/watch/${watchKind}/${slugName}`; }
-    const partNote = hasTwoParts ? " (Part A & Part B)" : "";
+    const partNote = hasTwoParts ? (partObjs && partObjs.length > 2 ? ` (${partObjs.length} Parts)` : " (Part A & Part B)") : "";
 
         let waCaption = waHookCaption({ title: meta.title + (partNote || ""), dubber: meta.dubber, genre: (genre || meta.genre), country: (typeof country !== "undefined" ? country : ""), type: type }, moviePageUrl);
     if (comingSoonFlag) waCaption = "⏳ COMING SOON — not yet translated\n\n" + waCaption;
@@ -4670,7 +4694,7 @@ function renderAdminMoviesList() {
   const adminMatches = MOVIES.filter(m => !adminSearch || [m.title, m.dubber, m.year, m.country, m.genre, m.type].some(v => String(v || "").toLowerCase().includes(adminSearch)));
   listEl.innerHTML = adminMatches.length ? adminMatches.map(m => {
     const parts = getMovieParts(m);
-    const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">PART A & B</span>` : "";
+    const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">${parts.list.length > 2 ? parts.list.length + " PARTS" : "PART A & B"}</span>` : "";
     return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
   }).join("") : `<p style="color:#888;font-size:13px">No movie matches "${escapeHtml(adminSearch)}" in the cloud database.</p>`;
 }
