@@ -2511,7 +2511,7 @@ function paintFavBadge(){
 function renderFavorites(){
   const grid=document.getElementById("favGrid");if(!grid)return;
   const list=MOVIES.filter(m=>favSet.has(m.title));
-  grid.innerHTML=list.length?list.map(card).join(""):`<div class="empty-state" style="grid-column:1/-1">♥ Ntago ibikundwe birahari. Kanda urushinge rwa ♡ kuri filime iba urikunde uyishyire hano.</div>`;
+  grid.innerHTML=list.length?list.map(card).join(""):`<div class="empty-state" style="grid-column:1/-1">♥ No favourites yet. Tap the ♡ heart on a movie you love to add it here.</div>`;
   paintFavBadge();syncFavMarks();
 }
 /* keep hearts in sync across every re-render (mutation-safe, debounced) */
