@@ -364,7 +364,15 @@ window.renderIntroOnly=function(){
   var m=currentMovie();
   var W=+document.getElementById("q").value,H=(W===1080?1920:1280);
   var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
-  start(canvas,ctx0(canvas),m,W,H,[],{introOnly:true,cinematic:true});
+  var ib=document.getElementById("introBtn");
+  ib.disabled=true;var ibTxt=ib.textContent;ib.textContent="\u23f3 Loading intro scenes\u2026";
+  ensureCin(function(){
+    ib.disabled=false;ib.textContent=ibTxt;
+    var miss=0;CIN.forEach(function(c){if(!c)miss++;});
+    var sw=document.getElementById("msg");
+    if(miss&&sw){sw.style.display="block";sw.textContent="\u26a0\ufe0f "+miss+" intro scene pic(s) failed to load \u2014 those scenes show a plain background. Refresh the page to retry.";}
+    start(canvas,ctx0(canvas),m,W,H,[],{introOnly:true,cinematic:true});
+  });
 };
 
 function ctx0(canvas){return canvas.getContext("2d");}
@@ -415,7 +423,11 @@ window.renderClip=function(){
   if(useSrv){movEl=serverEl;}
   else if(movFile){movEl=document.createElement("video");movEl.src=URL.createObjectURL(movFile);movEl.playsInline=true;movEl.preload="auto";}
   if(!meEl&&!movEl)return;
-  bothLoaded();
+  if(document.getElementById("addIntro").checked){
+    var rb=document.getElementById("renderBtn");rb.disabled=true;
+    var rbTxt=rb.textContent;rb.textContent="\u23f3 Loading intro scenes\u2026";
+    ensureCin(function(){rb.disabled=false;rb.textContent=rbTxt;bothLoaded();});
+  } else bothLoaded();
 };
 
 function midPoint(v,CLIP){
@@ -497,6 +509,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
     document.getElementById("resultCard").scrollIntoView({behavior:"smooth"});
     document.getElementById("recNote").style.display="none";
     var b=document.getElementById("renderBtn");b.disabled=false;b.textContent="⚡ Render again";
+    var ibt=document.getElementById("introBtn");ibt.disabled=false;ibt.textContent="🎬 Render 30s intro alone";
   };
 
   loadPoster(m,function(poster){
@@ -617,6 +630,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
     document.getElementById("recNote").style.display="block";
     document.getElementById("msg").style.display="none";
     var b=document.getElementById("renderBtn");b.disabled=true;b.textContent="⏺ Recording clip…";
+    var ibt=document.getElementById("introBtn");if(opts.introOnly){ibt.disabled=true;ibt.textContent="⏺ Recording intro…";}
     SEGS.forEach(function(s){s.el.muted=false;});
     rec.start(250);
     if(!opts.introOnly&&!SEGS[0].el.paused)try{SEGS[0].el.pause();}catch(e){}
@@ -626,12 +640,32 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
 
 /* — CINEMATIC INTRO ENGINE — 0-6 CF logo from smoke · 6-12 agasobanuye poster + embers · 12-18 genre grid sweep · 18-24 network + contact · 24-30 WE CREATE FOR YOU — */
 var CIN=[null,null,null,null,null],DUST=[];
+var CINNAMES=["intro-scene1.jpg","intro-scene2.webp","intro-scene3.jpg","intro-scene4.jpg","intro-scene5.jpg"];
+var CINSTATE=[0,0,0,0,0];
 function preloadCinematic(){
-  ["intro-scene1.jpg","intro-scene2.webp","intro-scene3.jpg","intro-scene4.jpg","intro-scene5.jpg"].forEach(function(f,i){
+  CINNAMES.forEach(function(f,i){
+    if(CINSTATE[i])return;
+    CINSTATE[i]=1;
     var im=new Image();
-    im.onload=function(){CIN[i]=im;};
+    im.onload=function(){CIN[i]=im;CINSTATE[i]=2;};
+    im.onerror=function(){CINSTATE[i]=3;};
     im.src="/"+f;
   });
+}
+function ensureCin(cb){
+  var need=0,done=0;
+  function step(){done++;if(done>=need)cb();}
+  for(var i=0;i<CINNAMES.length;i++){
+    if(CIN[i]||CINSTATE[i]===3)continue;
+    need++;
+    (function(idx){
+      var im=new Image();
+      im.onload=function(){CIN[idx]=im;CINSTATE[idx]=2;step();};
+      im.onerror=function(){CINSTATE[idx]=3;step();};
+      im.src="/"+CINNAMES[idx];
+    })(i);
+  }
+  if(!need)cb();
 }
 function initDust(){
   if(DUST.length)return;
