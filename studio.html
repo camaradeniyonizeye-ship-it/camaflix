@@ -36,6 +36,8 @@ textarea{width:100%;min-height:120px;background:#0a1a3a;color:#e8eefc;border:1px
 #yt{background:#c00;color:#fff}
 #msg{font-size:13px;margin-top:10px;color:#ffd9d9;display:none;text-align:center}
 small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
+.backPortal{display:inline-flex;align-items:center;gap:6px;margin:4px auto 10px;padding:9px 18px;border-radius:99px;border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.10);color:var(--gold);text-decoration:none;font-size:13.5px;font-weight:700}
+.backPortal:active{background:rgba(250,204,21,.25)}
 </style>
 </head>
 <body>
@@ -49,6 +51,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
 </div>
 
 <div id="studio" style="display:none;width:100%;flex-direction:column;align-items:center">
+  <a class="backPortal" href="/">⬅️ Return to CamaFlix portal</a>
   <h1>🎬 Trailer <span>Clip Studio</span></h1>
   <p class="sub">Turns a real scene from the full movie (3 minutes from the middle by default — 1, 2 or 3 min selectable), optionally prefaced by your own 15-second video, into a branded vertical clip ready for TikTok &amp; YouTube Shorts/long-form.</p>
 
@@ -141,7 +144,7 @@ var ADMIN_PIN="cama2026";
 var ME_SECS=15, MID_SECS=120, CLIP_LEN=120, INTRO=2.2, OUTRO=2.6;
 // Caption hooks come from /captions.js (same genre pools as the site + WA caption auto-publish).
 
-var serverEl=null,serverInfo=null,serverReady=false;
+var serverEl=null,serverInfo=null,serverReady=false,ACTX=null;
 
 var MOVIES=[], sel=document.getElementById("movieSel");
 
@@ -305,6 +308,13 @@ function buildServerSample(re){
     serverEl=document.createElement("video");
     serverEl.playsInline=true;serverEl.preload="auto";serverEl.src=blobUrl;
     serverEl.onloadedmetadata=function(){
+      var d=serverEl.duration;
+      if(typeof d==="number"&&isFinite(d)&&d>0&&d<CLIP_LEN-15&&!re){
+        setStatus("\u23f3 The quick cut came back too short ("+Math.round(d)+"s) \u2014 re-encoding the full clip (slower)\u2026");
+        serverEl=null;
+        buildServerSample(true);
+        return;
+      }
       serverReady=true;checkReady();
       setStatus("✅ Sample ready"+(serverInfo.duration?(" — movie length "+fmtT(serverInfo.duration)+", cut at "+fmtT(start)):"")+". Preview below — if the scene is boring, slide the window and press Prepare again.");
       var pv=document.getElementById("srvPrev");pv.src=blobUrl;pv.style.display="block";
@@ -343,14 +353,21 @@ window.renderClip=function(){
   if(useSrv&&!serverEl){fail("Prepare the movie sample first (step 2).");return;}
 
   function bothLoaded(){
-    var pending=0,done=0;
-    function step(){done++;if(done>=pending)build();}
-    if(meEl){pending++;meEl.onloadeddata=step;meEl.onerror=function(){fail("Could not read your 15s video file.");};}
-    if(movEl){
-      pending++;movEl.onloadeddata=step;
-      movEl.onerror=function(){fail("Could not read the full movie file. Big files work best in Chrome on a computer — or try the Fast 720 quality.");};
+    var pending=0,done=0,failed=false,built=false;
+    function rbuild(){if(built||failed)return;built=true;build();}
+    function step(){done++;if(done>=pending)rbuild();}
+    function wire(el,errmsg){
+      pending++;
+      var fired=false;
+      var fin=function(){if(!fired){fired=true;step();}};
+      el.addEventListener("loadeddata",fin,{once:true});
+      el.onerror=function(){failed=true;fail(errmsg);};
+      if(el.readyState>=2)fin();
+      setTimeout(function(){if(el.readyState>=2)fin();},4000);
     }
-    if(pending===0){build();return;}
+    if(meEl)wire(meEl,"Could not read your 15s video file.");
+    if(movEl)wire(movEl,"Could not read the full movie file. Big files work best in Chrome on a computer — or try the Fast 720 quality.");
+    if(pending===0){rbuild();return;}
     function build(){
       var CLIPMOV=0,CLIPME=0,midStart=0;
       var durOf=function(el,fallback){try{var d=el.duration;return (typeof d==="number"&&isFinite(d)&&d>0)?d:fallback;}catch(e){return fallback;}};
@@ -404,10 +421,17 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
 
   try{
     var AC=window.AudioContext||window.webkitAudioContext;
-    var audio=new AC();
+    if(!ACTX)ACTX=new AC();
+    if(ACTX.state==="suspended"){try{ACTX.resume();}catch(e){}}
+    var audio=ACTX;
     var dest=audio.createMediaStreamDestination();
     SEGS.forEach(function(s){
-      try{var src=audio.createMediaElementSource(s.el);src.connect(dest);src.connect(audio.destination);}catch(e){}
+      try{
+        var src=s.el.__casrc;
+        if(!src){src=audio.createMediaElementSource(s.el);s.el.__casrc=src;}
+        try{src.disconnect();}catch(e){}
+        src.connect(dest);src.connect(audio.destination);
+      }catch(e){}
     });
     dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);});
   }catch(e){}
@@ -419,6 +443,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
   try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:(W===1080?9000000:6000000)});}
   catch(e){return fail("Recorder failed to start.");}
   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+  rec.onerror=function(evt){if(!stopped){stopped=true;finish();fail("Recording error \u2014 try the Fast 720 quality.");}};
   rec.onstop=function(){
     SEGS.forEach(function(s){try{s.el.pause();}catch(e){}});
     var blob=new Blob(chunks,{type:mime});
@@ -541,6 +566,8 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
       }
       else drawOutro();
       progress(el/TOTAL);
+      var rn=document.getElementById("recNote");
+      if(rn)rn.textContent="\u23fa "+fmtT(Math.max(0,TOTAL-el))+" left \u2014 do NOT close or lock the screen.";
       if(el>=TOTAL){stopped=true;finish();return;}
       requestAnimationFrame(loop);
     }

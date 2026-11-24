@@ -266,10 +266,28 @@ module.exports = async (req, res) => {
       p.on("close", (code) => { clearTimeout(kill); done(bytes, err.slice(-300), false, code); });
     };
 
-    runCut("copy", (bytes, err, spawnErr, code) => {
+    const runCopy = (done) => {
+      const p = spawn(ffmpegPath, cutArgs("copy", url, start, dur, q.re, hlsHeader), { stdio: ["ignore", "pipe", "pipe"] });
+      let bytes = 0, err = "";
+      const chunks = [];
+      const CAP = 240 * 1024 * 1024;
+      let capped = false;
+      const kill = setTimeout(() => p.kill("SIGKILL"), 290000);
+      p.stdout.on("data", (d) => {
+        bytes += d.length;
+        if (bytes <= CAP) chunks.push(d);
+        else capped = true;
+      });
+      p.stderr.on("data", (d) => (err += d.toString()));
+      req.on("close", () => p.kill("SIGKILL"));
+      p.on("error", (e) => { clearTimeout(kill); done([], 0, "ffmpeg failed: " + e.message, true, 0); });
+      p.on("close", (code) => { clearTimeout(kill); done(chunks, bytes, err.slice(-300), false, capped ? 1 : code); });
+    };
+
+    runCopy((chunks, bytes, err, spawnErr, code) => {
       if (reqClosed) return;
-      if (bytes) { if (!code) res.end(); return; }
-      if (spawnErr) return json(500, { ok: false, error: err });
+      if (!spawnErr && code === 0 && bytes) { chunks.forEach((c) => res.write(c)); res.end(); return; }
+      if (spawnErr && !bytes) return json(500, { ok: false, error: err });
       runCut("encode", (b2, err2, spawnErr2) => {
         if (reqClosed) return;
         if (b2) { res.end(); return; }
