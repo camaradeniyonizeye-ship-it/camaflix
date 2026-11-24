@@ -5,6 +5,7 @@ const { driveId } = require("../lib/player");
 const ADMIN_PIN = "cama2026";
 const MAX_DUR = 180;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
+const MOVCOPY = "+frag_keyframe+empty_moov";
 const TRUSTED = [
   "drive.google.com",
   "drive.usercontent.google.com",
@@ -49,8 +50,75 @@ async function resolveMediafire(u) {
   return m ? (m[1] || m[0]) : null;
 }
 
-function probe(url, cb) {
-  const p = spawn(ffmpegPath, ["-hide_banner", "-i", url], { stdio: ["ignore", "ignore", "pipe"] });
+function fetchText(u, referer, ms) {
+  const ctl = new AbortController();
+  const kill = setTimeout(() => ctl.abort(), ms || 15000);
+  return fetch(u, { headers: { "User-Agent": UA, "Referer": referer }, redirect: "follow", signal: ctl.signal })
+    .then((r) => { clearTimeout(kill); return r.ok ? r.text() : null; })
+    .catch(() => { clearTimeout(kill); return null; });
+}
+
+function unpackPacked(src) {
+  let out = src;
+  for (let i = 0; i < 3; i++) {
+    const m = out.match(/eval\(function\(p,a,c,k,e,[dr]?[^]{0,1500}?\}\('([\s\S]*?)',(\d+),(\d+),'([\s\S]*?)'\.split\('\|'\)/);
+    if (!m) break;
+    const radix = parseInt(m[2], 10) || 36;
+    const words = m[4].split("|");
+    out = m[1].replace(/\b[0-9a-zA-Z]+\b/g, (tok) => {
+      const idx = parseInt(tok, radix);
+      if (!isFinite(idx) || idx.toString(radix) !== tok || idx >= words.length) return tok;
+      return words[idx] || tok;
+    });
+  }
+  return out;
+}
+
+function streamCandidates(pageUrl, texts) {
+  let origin = "";
+  try { origin = new URL(pageUrl).origin; } catch (e) {}
+  const out = [];
+  texts.forEach((t) => {
+    if (!t) return;
+    const s = String(t).replace(/\\u002f/gi, "/").replace(/\\\//g, "/").replace(/&amp;/g, "&");
+    const grab = (re) => {
+      let mm;
+      while ((mm = re.exec(s))) {
+        let u = mm[1];
+        if (u.startsWith("//")) u = "https:" + u;
+        else if (u.startsWith("/")) u = origin + u;
+        if (/^https?:\/\//i.test(u) && out.indexOf(u) < 0) out.push(u);
+      }
+    };
+    grab(/(https?:\/\/[^\s"'<>\\]+?\.(?:m3u8|txt)(?:\?[^\s"'<>\\]*)?)/gi);
+    grab(/["'=\s](\/[^\s"'<>\\]+?\.(?:m3u8|txt)(?:\?[^\s"'<>\\]*)?)/gi);
+  });
+  return out;
+}
+
+async function resolveEmbed(pageUrl) {
+  const page = await fetchText(pageUrl, pageUrl);
+  if (!page) return null;
+  const cands = streamCandidates(pageUrl, [page, unpackPacked(page)]);
+  let origin = "";
+  try { origin = new URL(pageUrl).origin; } catch (e) {}
+  const refs = [pageUrl, origin];
+  for (const u of cands) {
+    for (const ref of refs) {
+      const body = await fetchText(u, ref, 12000);
+      if (body && body.slice(0, 7) === "#EXTM3U") {
+        return { url: u, header: "Referer: " + ref + "\r\nUser-Agent: " + UA + "\r\n" };
+      }
+    }
+  }
+  return null;
+}
+
+function probe(url, headers, cb) {
+  const args = [];
+  if (headers) args.push("-headers", headers);
+  args.push("-hide_banner", "-i", url);
+  const p = spawn(ffmpegPath, args, { stdio: ["ignore", "ignore", "pipe"] });
   let err = "";
   const kill = setTimeout(() => p.kill("SIGKILL"), 45000);
   p.stderr.on("data", (d) => (err += d));
@@ -62,19 +130,26 @@ function probe(url, cb) {
   });
 }
 
-function cutArgs(url, start, dur, re) {
+function cutArgs(mode, url, start, dur, re, headers) {
+  const args = ["-hide_banner", "-loglevel", "error"];
+  if (headers) args.push("-headers", headers);
+  args.push("-ss", String(start), "-i", url, "-t", String(dur));
+  if (mode === "copy") {
+    args.push("-c", "copy", "-movflags", MOVCOPY, "-f", "mp4", "pipe:1");
+    return args;
+  }
   const long = dur > 60;
   const preset = (re || long) ? "ultrafast" : "veryfast";
   const crf = (re || long) ? "26" : "25";
   const h = re ? 640 : 720;
-  return [
-    "-hide_banner", "-loglevel", "error",
-    "-ss", String(start), "-i", url, "-t", String(dur),
-    "-vf", "scale=-2:min(" + h + "\\,ih)",
+  args.push(
+    "-vf", "scale=-2:'min(" + h + ",ih)'",
     "-c:v", "libx264", "-preset", preset, "-crf", crf,
     "-c:a", "aac", "-ac", "2", "-b:a", long ? "96k" : "128k",
+    "-movflags", MOVCOPY,
     "-f", "mp4", "pipe:1",
-  ];
+  );
+  return args;
 }
 
 module.exports = async (req, res) => {
@@ -84,14 +159,20 @@ module.exports = async (req, res) => {
   const dur = Math.min(Math.max(+q.dur || 30, 5), MAX_DUR);
   const c = classify(q.url);
   if (!c) return json(400, { ok: false, error: "That is not a valid link." });
-  if (c.kind === "embed") {
-    return json(400, {
-      ok: false,
-      error: "This movie plays from an embed/stream player (" + c.host + ") — those hosts hide the real file and cannot be cut. Add a Google Drive or MediaFire download link for this movie in the portal, then try again.",
-    });
-  }
 
   let url = c.url;
+  let hlsHeader = null;
+  if (c.kind === "embed") {
+    const r2 = await resolveEmbed(c.url);
+    if (!r2) {
+      return json(400, {
+        ok: false,
+        error: "Could not find a downloadable stream behind this embed link (" + c.host + "). If the movie still plays on its site, the host may have changed its player \u2014 add a Google Drive or MediaFire download link for this movie in the portal, then try again.",
+      });
+    }
+    url = r2.url;
+    hlsHeader = r2.header;
+  }
   if (c.kind === "mediafire") {
     const direct = await resolveMediafire(url);
     if (!direct) {
@@ -103,7 +184,7 @@ module.exports = async (req, res) => {
     url = direct;
   }
 
-  probe(url, (duration, detail) => {
+  probe(url, hlsHeader, (duration, detail) => {
     let start = +q.start || 0;
     if (!q.start && duration) start = Math.max(0, Math.round(duration / 2 - dur / 2));
     if (duration) start = Math.min(start, Math.max(0, Math.round(duration - dur)));
@@ -113,27 +194,39 @@ module.exports = async (req, res) => {
       return res.setHeader("Cache-Control", "no-store").status(200).json({ ok: true, duration, start, dur, host: hostOf(url) });
     }
 
-    const p = spawn(ffmpegPath, cutArgs(url, start, dur, q.re), { stdio: ["ignore", "pipe", "pipe"] });
     res.setHeader("Content-Type", "video/mp4");
     res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("Content-Disposition", 'inline; filename="camaflix-clip.mp4"');
     res.setHeader("X-Camaflix-Clip", JSON.stringify({ host: hostOf(url), re: !!q.re, start, dur, duration: duration || null }));
-    let bytes = 0, err = "";
-    const kill = setTimeout(() => p.kill("SIGKILL"), 290000);
-    p.stdout.on("data", (d) => { bytes += d.length; res.write(d); });
-    p.stderr.on("data", (d) => (err += d.toString()));
-    req.on("close", () => p.kill("SIGKILL"));
-    p.on("error", (e) => { clearTimeout(kill); json(500, { ok: false, error: "ffmpeg failed: " + e.message }); });
-    p.on("close", (code) => {
-      clearTimeout(kill);
-      res.end();
-      if (!bytes) {
+
+    let reqClosed = false;
+    req.on("close", () => { reqClosed = true; });
+
+    const runCut = (mode, done) => {
+      const p = spawn(ffmpegPath, cutArgs(mode, url, start, dur, q.re, hlsHeader), { stdio: ["ignore", "pipe", "pipe"] });
+      let bytes = 0, err = "";
+      const kill = setTimeout(() => p.kill("SIGKILL"), 290000);
+      p.stdout.on("data", (d) => { bytes += d.length; res.write(d); });
+      p.stderr.on("data", (d) => (err += d.toString()));
+      req.on("close", () => p.kill("SIGKILL"));
+      p.on("error", (e) => { clearTimeout(kill); done(0, "ffmpeg failed: " + e.message, true); });
+      p.on("close", (code) => { clearTimeout(kill); done(bytes, err.slice(-300), false, code); });
+    };
+
+    runCut("copy", (bytes, err, spawnErr, code) => {
+      if (reqClosed) return;
+      if (bytes) { if (!code) res.end(); return; }
+      if (spawnErr) return json(500, { ok: false, error: err });
+      runCut("encode", (b2, err2, spawnErr2) => {
+        if (reqClosed) return;
+        if (b2) { res.end(); return; }
+        if (spawnErr2) return json(500, { ok: false, error: err2 });
         json(502, {
           ok: false,
-          error: "Empty cut — this file could not be decoded by the server. It may not be a real video, or the link requires login.",
-          detail: err.slice(-200),
+          error: "Empty cut \u2014 this file could not be decoded by the server. It may not be a real video, or the link requires login.",
+          detail: err2,
         });
-      }
+      });
     });
   });
 };

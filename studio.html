@@ -83,7 +83,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
       <input type="number" id="shift" value="0" min="-600" max="600" step="1">
     </div>
     <div id="srvBox" style="display:none">
-      <p style="font-size:13px;color:#c7d4ee;margin-top:6px">The scene is cut directly from the movie file stored in the cloud (Google Drive or a direct link) — nothing needs to be on your phone. Watch the preview, and if the scene is boring, slide the window and prepare again. Long cuts take a couple of minutes to prepare and to record — keep the screen open.</p>
+      <p style="font-size:13px;color:#c7d4ee;margin-top:6px">The scene is cut directly from the movie file stored in the cloud — a direct MP4 link, Google Drive, MediaFire or a stream link (hgcloud/hanerix/audinifer/vibuxer) all work — nothing needs to be on your phone. Watch the preview, and if the scene is boring, slide the window and prepare again. Long cuts take a couple of minutes to prepare and to record — keep the screen open.</p>
       <button type="button" class="act" id="prepBtn" onclick="prepareSample()" style="margin-top:10px">⏳ Prepare movie sample</button>
       <label>Clip length</label>
       <select id="clipLen" onchange="onLen()"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180" selected>3 minutes (recommended)</option></select>
@@ -135,7 +135,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
 "use strict";
 var SUPABASE_URL="https://tawnugozqkjukpchjehd.supabase.co";
 var SUPABASE_KEY="sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-var CAMA_LINK="https://camaflix.vercel.app";
+var CAMA_LINK="https://camaflixfilms.vercel.app";
 var ADMIN_PIN="cama2026";
 var ME_SECS=15, MID_SECS=180, CLIP_LEN=180, INTRO=2.2, OUTRO=2.6;
 // Stop-Scrolling curiosity hooks (rotate in the auto-written clip caption).
@@ -354,7 +354,7 @@ function buildServerSample(re){
     serverEl.onerror=function(){
       serverReady=false;checkReady();
       if(!re){buildServerSample(true);return;}
-      setStatus("⚠️ This movie's file cannot be cut/played (codec or broken link). If it's a Drive file, re-upload a normal MP4; MediaFire & Drive links both work — embed players (hgcloud/vsembed/hanerix/audinifer) do not.");
+      setStatus("⚠️ This link could not be cut this time — the host may have hiccupped. Press Prepare again; if it keeps failing, add a Google Drive or MediaFire download link for this movie in the portal.");
     };
   }).catch(function(e){setStatus("⚠️ "+e.message);});
 }
@@ -434,6 +434,8 @@ function preseek(v,t,cb){
 
 function start(canvas,ctx,m,W,H,SEGS,opts){
   opts=opts||{};
+  var WM=null;
+  try{WM=new Image();WM.src="camaflix-watermark.png";WM.onerror=function(){WM=null;};}catch(e){WM=null;}
   var CINEMATIC=!opts.introOnly&&!!opts.cinematic&&CIN.every(function(x){return x;});
   var introLen=opts.introOnly?30:(CINEMATIC?30:INTRO);
   var CLIP_TOTAL=SEGS.reduce(function(a,s){return a+s.dur;},0);
@@ -526,6 +528,12 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
       ctx.fillStyle=g2;ctx.fillRect(0,H*.94,W,H*.06);
       ctx.fillStyle="#FACC15";ctx.font="700 "+Math.round(W*.032)+"px Arial";
       ctx.fillText("Camaflix Films 🔥 agasobanuye",W/2,H*.985);
+      if(WM&&WM.complete&&WM.naturalWidth){
+        var ww=W*.26,wh=ww*WM.naturalHeight/WM.naturalWidth;
+        ctx.save();ctx.globalAlpha=.5;
+        try{ctx.drawImage(WM,(W-ww)/2,(H-wh)/2,ww,wh);}catch(e){}
+        ctx.restore();
+      }
     }
     function drawOutro(){
       drawBG();
@@ -536,7 +544,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
       ctx.fillStyle="#FACC15";ctx.font="900 "+Math.round(W*.058)+"px 'Arial Black',Arial";
       var slug=slugify(m.title);
       if(slug.length>34)slug=slug.slice(0,34)+"…";
-      ctx.fillText("camaflix.vercel.app",W/2,H*.51);
+      ctx.fillText("camaflixfilms.vercel.app",W/2,H*.51);
       ctx.fillStyle="#ff2d2d";roundRect(W*.22,H*.56,W*.56,H*.075,14);ctx.fill();
       ctx.fillStyle="#fff";ctx.font="800 "+Math.round(W*.042)+"px Arial";
       ctx.fillText("▶ DOWNLOAD / REBA",W/2,H*.612);
