@@ -126,6 +126,12 @@
   /* Sections & Filters */
   .section{padding:24px 30px 8px;display:flex;justify-content:space-between;align-items:center}
   .section h2{font-size:20px;border-left:4px solid #ff2d2d;padding-left:12px}
+  .gchip-strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .gchip{background:#15151b;border:1px solid #26262e;color:#ccc;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;min-height:34px}
+  .gchip:hover{border-color:#ff2d2d;color:#fff}
+  .gchip.active{background:#ff2d2d;border-color:#ff2d2d;color:#fff}
+  .gchip span{color:#888;font-weight:600;margin-left:5px}
+  .gchip.active span{color:#ffd6d6}
   .filters{display:flex;gap:10px;padding:14px 30px;flex-wrap:wrap;align-items:center}
   .filters button{background:#181818;color:#ccc;border:1px solid #282828;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
   .filters button:hover{border-color:#555;color:#fff}
@@ -503,7 +509,8 @@ body.fx-leaving #fxVeil{opacity:1}
   </div>
   <nav>
     <a id="nav-home" class="active" onclick="show('home')">Home</a>
-    <a id="nav-movies" onclick="show('movies')">Movies & Series (<span class="movieCountBadge">0</span>)</a>
+    <a id="nav-movies" onclick="show('movies')">🎬 Movies (<span class="movieCountBadge">0</span>)</a>
+    <a id="nav-series" onclick="show('series')">📺 Series (<span class="seriesCountBadge">0</span>)</a>
     <a id="nav-dubbers" onclick="show('dubbers')">Interpreters</a>
     <a id="nav-favorites" onclick="show('favorites')">❤️ My List</a>
     <a id="nav-about" onclick="show('about')">About Us</a>
@@ -561,7 +568,7 @@ body.fx-leaving #fxVeil{opacity:1}
     <span class="icon">🎬</span>
     <span>Movies</span>
   </a>
-  <a id="mnav-series" onclick="filterSeriesTab()">
+  <a id="mnav-series" onclick="show('series')">
     <span class="icon">📺</span>
     <span>Series</span>
   </a>
@@ -636,7 +643,7 @@ body.fx-leaving #fxVeil{opacity:1}
 
   <div class="section row-head">
     <h2>📺 Series &amp; Episodes</h2>
-    <button class="view-all" onclick="viewAllMovies('series')">View all →</button>
+    <button class="view-all" onclick="show('series')">View all →</button>
   </div>
   <div class="row" id="homeRowSeries"></div>
 
@@ -651,6 +658,12 @@ body.fx-leaving #fxVeil{opacity:1}
   </div>
   <div class="row rank-row" id="homeRowRank"></div>
 
+  <div class="section row-head">
+    <h2>🎭 Genres</h2>
+    <button class="view-all" onclick="show('movies')">All movies →</button>
+  </div>
+  <div class="gchip-strip gchipStrip" style="padding:0 30px 10px"></div>
+
   <div id="homeAds"></div>
 </div>
 
@@ -658,16 +671,16 @@ body.fx-leaving #fxVeil{opacity:1}
 <div id="movies" class="page">
   <div style="padding:25px 30px 0">
     <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— FULL CATALOG</small>
-    <h1 style="font-size:32px;margin:5px 0">Movies & Series (<span class="movieCountBadge">0</span>)</h1>
-    <p style="color:#999;font-size:13px">Watch and download content interpreted in Kinyarwanda</p>
+    <h1 style="font-size:32px;margin:5px 0">🎬 Movies (<span class="movieCountBadge">0</span>)</h1>
+    <p style="color:#999;font-size:13px">Filime zisobanuye ururimi — watch and download · <a onclick="show('series')" style="color:#ff4d4d;cursor:pointer;font-weight:800">📺 Browse Series →</a></p>
   </div>
-  <div class="filters">
+  <div class="gchip-strip gchipStrip" style="padding:0 30px"></div>
+  <div class="filters" id="moviesFilters">
     <button class="active" onclick="sortMovies('recent',this)">All</button>
-    <button onclick="sortMovies('series',this)">📺 Series Only</button>
     <button onclick="sortMovies('popular',this)">Most Popular</button>
     <button onclick="sortMovies('rated',this)">Top Rated</button>
     
-    <select id="mGenre" onchange="renderMovies()">
+    <span id="mGenreWrap"><select id="mGenre" onchange="renderMovies()">
       <option value="">All Genres</option>
       <option>Action</option>
       <option>Horror</option>
@@ -675,7 +688,7 @@ body.fx-leaving #fxVeil{opacity:1}
       <option>Comedy</option>
       <option>Drama</option>
       <option>Fantasy</option>
-    </select>
+    </select></span>
     
     <select id="mYear" onchange="renderMovies()">
       <option value="">All Years</option>
@@ -714,6 +727,29 @@ body.fx-leaving #fxVeil{opacity:1}
     </select>
   </div>
   <div class="grid" id="moviesGrid"></div>
+  <div id="moviesCatalogMount"></div>
+</div>
+
+<!-- SERIES CATALOG -->
+<div id="series" class="page">
+  <div style="padding:25px 30px 0">
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— SERIES ZONE</small>
+    <h1 style="font-size:32px;margin:5px 0">📺 Series (<span class="seriesCountBadge">0</span>)</h1>
+    <p style="color:#999;font-size:13px">Imikino n'amaseri agasobanuye mu Kinyarwanda · <a onclick="show('movies')" style="color:#ff4d4d;cursor:pointer;font-weight:800">🎬 Browse Movies →</a></p>
+    <div class="gchip-strip gchipStrip" style="padding:0 30px"></div>
+  </div>
+  <div id="seriesCatalogMount"></div>
+</div>
+
+<!-- GENRE PAGE -->
+<div id="genrePage" class="page">
+  <div style="padding:25px 30px 0">
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800" id="genrePageKicker">— GENRE</small>
+    <h1 style="font-size:32px;margin:5px 0" id="genrePageHead">🎭 Genre</h1>
+    <p style="color:#999;font-size:13px" id="genrePageSub"></p>
+    <div class="gchip-strip gchipStrip" style="padding:0 30px"></div>
+  </div>
+  <div id="genreCatalogMount"></div>
 </div>
 
 <!-- INTERPRETERS -->
@@ -1738,6 +1774,7 @@ function syncGenreDropdowns() {
     if (cur && genres.some(g => g === cur)) mSel.value = cur;
   }
   syncExtraGenreChips();
+  paintGenreChips();
 }
 
 function syncYearDropdown() {
@@ -2612,7 +2649,9 @@ function renderMovies() {
     (!d || (m.dubber && sameName(m.dubber, d)))
   );
   
-  if (currentMovieSort === "series") list = list.filter(m => m.type === "series");
+  const pageId = activePageId();
+  if (pageId === "series") list = list.filter(m => m.type === "series");
+  else if (pageId === "movies") list = list.filter(m => m.type !== "series");
   if (currentMovieSort === "popular") list.sort((a, b) => (b.views || 0) - (a.views || 0));
   if (currentMovieSort === "rated") list.sort((a, b) => displayRating(b).avg - displayRating(a).avg);
   
@@ -2639,8 +2678,9 @@ function loadMoreMovies() {
 }
 
 function viewAllMovies(sort) {
+  if (sort === "series") { show("series"); return; }
   show("movies");
-  const buttons = document.querySelectorAll("#movies .filters button");
+  const buttons = document.querySelectorAll("#moviesFilters button");
   let target = null;
   buttons.forEach(b => { const oc = (b.getAttribute && b.getAttribute("onclick")) || ""; if (oc.indexOf("sortMovies('" + sort + "'") !== -1) target = b; });
   sortMovies(sort, target);
@@ -2651,7 +2691,7 @@ function clearAllFilters() {
     const sel = document.getElementById(id);
     if (sel) sel.value = "";
   });
-  document.querySelectorAll("#movies .filters button").forEach((b, i) => {
+  document.querySelectorAll("#moviesFilters button").forEach((b, i) => {
     b.classList.toggle("active", i === 0);
   });
   currentMovieSort = "recent";
@@ -2659,51 +2699,125 @@ function clearAllFilters() {
 }
 
 function sortMovies(type, btn) {
-  document.querySelectorAll("#movies .filters button").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll("#moviesFilters button").forEach(b => b.classList.remove("active"));
   if(btn) btn.classList.add("active");
   currentMovieSort = type;
   renderMovies();
 }
 
 function filterSeriesTab() {
-  show("movies");
-  currentMovieSort = "series";
-  document.querySelectorAll("#movies .filters button").forEach((b, i) => {
-    if(i === 1) b.classList.add("active");
-    else b.classList.remove("active");
-  });
-  renderMovies();
+  show("series");
 }
 
-const PAGE_TITLES={home:"Camaflix Films \u2014 Agasobanuye mu Kinyarwanda",movies:"All Movies & Series Agasobanuye \u2014 Camaflix Films",dubbers:"Abasobanuzi \u2014 Kinyarwanda Interpreters | Camaflix Films",about:"About Us \u2014 Camaflix Films",privacy:"Privacy Policy \u2014 Camaflix Films",terms:"Terms & Conditions \u2014 Camaflix Films",vip:"VIP Subscription \u2014 Camaflix Films",vipDash:"My VIP Dashboard \u2014 Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament \u2014 Camaflix Films",watch:"Camaflix Films",favorites:"My List \u2014 Ibikundwe | Camaflix Films"};
+let currentGenrePageName = "";
+let suspendedGenre = null;
+function mountCatalog(mountId, mode) {
+  const bar = document.getElementById("moviesFilters");
+  const grid = document.getElementById("moviesGrid");
+  const mount = document.getElementById(mountId);
+  if (!mount || !bar || !grid) return;
+  mount.appendChild(bar);
+  mount.appendChild(grid);
+  const gSel = document.getElementById("mGenre");
+  const gWrap = document.getElementById("mGenreWrap");
+  if (gSel && gWrap) {
+    if (mode === "genre") {
+      if (suspendedGenre === null) suspendedGenre = gSel.value;
+      if (currentGenrePageName) {
+        const opt = [...gSel.options].find(o => o.value.toLowerCase() === currentGenrePageName.toLowerCase());
+        if (opt) gSel.value = opt.value;
+      }
+      gWrap.style.display = "none";
+    } else {
+      gWrap.style.display = "";
+      if (suspendedGenre !== null) {
+        const opt = [...gSel.options].find(o => o.value.toLowerCase() === String(suspendedGenre).toLowerCase());
+        gSel.value = opt ? opt.value : "";
+        suspendedGenre = null;
+      }
+    }
+  }
+  paintGenreChips();
+}
+function paintGenreChips() {
+  const cur = activePageId() === "genrePage" ? String(currentGenrePageName || "").toLowerCase() : "";
+  document.querySelectorAll(".gchipStrip").forEach(el => {
+    el.innerHTML = allGenres().map(g => {
+      const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === g.toLowerCase())).length;
+      const safe = String(g).replace(/'/g, "\'");
+      return `<button class="gchip${String(g).toLowerCase() === cur ? " active" : ""}" onclick="openGenrePage('${safe}')">${escapeHtml(g)}<span>${n}</span></button>`;
+    }).join("");
+  });
+}
+function openGenrePage(name) {
+  const clean = String(name || "").trim();
+  if (!clean) return;
+  currentGenrePageName = clean;
+  show("genrePage");
+  const head = document.getElementById("genrePageHead");
+  const sub = document.getElementById("genrePageSub");
+  const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === clean.toLowerCase())).length;
+  if (head) head.innerText = "🎭 " + clean;
+  if (sub) sub.innerHTML = n + " title" + (n === 1 ? "" : "s") + " \u2022 <a onclick=\"show('movies')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">🎬 All Movies \u2192</a> \u2022 <a onclick=\"show('series')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">📺 Series \u2192</a>";
+  renderMovies();
+  paintGenreChips();
+}
+function updateGenreUrl() {
+  const u = moviesUrlForFilters();
+  if (window.location.pathname + window.location.search + (window.location.hash || "") !== u) history.pushState(null, "", u);
+  document.title = moviesPageTitle();
+}
+function openGenreFromSlug(slug) {
+  const clean = String(slug || "").replace(/^-+|-+$/g, "").toLowerCase();
+  if (!clean) return false;
+  const g = allGenres().find(x => movieSlugFor(x) === clean);
+  if (!g) {
+    let tries = 0;
+    const iv = setInterval(() => {
+      const gg = allGenres().find(x => movieSlugFor(x) === clean);
+      if (gg || ++tries >= 5) { clearInterval(iv); if (gg) openGenrePage(gg); }
+    }, 700);
+    return false;
+  }
+  openGenrePage(g);
+  return true;
+}
+const PAGE_TITLES={home:"Camaflix Films \u2014 Agasobanuye mu Kinyarwanda",movies:"All Movies Agasobanuye \u2014 Camaflix Films",series:"Series Agasobanuye \u2014 Camaflix Films",dubbers:"Abasobanuzi \u2014 Kinyarwanda Interpreters | Camaflix Films",about:"About Us \u2014 Camaflix Films",privacy:"Privacy Policy \u2014 Camaflix Films",terms:"Terms & Conditions \u2014 Camaflix Films",vip:"VIP Subscription \u2014 Camaflix Films",vipDash:"My VIP Dashboard \u2014 Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament \u2014 Camaflix Films",watch:"Camaflix Films",favorites:"My List \u2014 Ibikundwe | Camaflix Films"};
 function activePageId() { const el = document.querySelector(".page.active"); return el ? el.id : "home"; }
 function moviesPageTitle() {
   const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
   const g = val("mGenre"), y = val("mYear"), c = val("mCountry"), d = val("mDubber");
-  if (!g && !y && !c && !d && currentMovieSort === "recent") return PAGE_TITLES.movies;
-  const kind = currentMovieSort === "series" ? "Series" : "Movies";
+  const mid = activePageId();
+  const onGenre = mid === "genrePage" && currentGenrePageName;
+  const kind = mid === "series" ? "Series" : "Movies";
+  const base = mid === "series" ? (PAGE_TITLES.series || "Series Agasobanuye \u2014 Camaflix Films") : PAGE_TITLES.movies;
   const sortLabel = currentMovieSort === "popular" ? "Most Popular " : currentMovieSort === "rated" ? "Top Rated " : "";
   const bits = [];
-  if (g) bits.push(g + " " + kind);
+  if (onGenre) bits.push(currentGenrePageName + " Movies");
+  else if (g) bits.push(g + " " + kind);
   if (y) bits.push(y);
   if (c) bits.push(c);
   if (d) bits.push("\u2022 " + d);
-  if (!bits.length) return sortLabel + kind + " Agasobanuye \u2014 Camaflix Films";
+  if (!bits.length) return sortLabel ? sortLabel + kind + " Agasobanuye \u2014 Camaflix Films" : base;
   return sortLabel + bits.join(" \u2022 ") + " Agasobanuye \u2014 Camaflix Films";
 }
 function moviesUrlForFilters() {
   const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
   const p = new URLSearchParams();
-  if (val("mGenre")) p.set("genre", val("mGenre"));
+  if (val("mGenre") && activePageId() !== "genrePage") p.set("genre", val("mGenre"));
   if (val("mYear")) p.set("year", val("mYear"));
   if (val("mCountry")) p.set("country", val("mCountry"));
   if (val("mDubber")) p.set("dubber", val("mDubber"));
   if (currentMovieSort && currentMovieSort !== "recent") p.set("sort", currentMovieSort);
   const qs = p.toString();
-  return "/" + (qs ? "?" + qs : "") + "#movies";
+  const mid = activePageId();
+  const hash = mid === "series" ? "#series" : mid === "genrePage" ? "#genre-" + (movieSlugFor(currentGenrePageName) || "page") : "#movies";
+  return "/" + (qs ? "?" + qs : "") + hash;
 }
 function syncMoviesUrl() {
   try {
+    const midNow = activePageId();
+    if (midNow !== "movies" && midNow !== "series" && midNow !== "genrePage") return;
     const h = moviesUrlForFilters();
     if (window.location.pathname + window.location.search + (window.location.hash || "") !== h) history.replaceState(null, "", h);
     document.title = moviesPageTitle();
@@ -2723,10 +2837,10 @@ function applyFiltersFromUrl() {
     }
   });
   const sort = (p.get("sort") || "").trim();
-  if (["series", "popular", "rated"].includes(sort)) {
+  if (["popular", "rated"].includes(sort)) {
     currentMovieSort = sort;
-    const idx = { series: 1, popular: 2, rated: 3 }[sort];
-    document.querySelectorAll("#movies .filters button").forEach((b, i) => b.classList.toggle("active", i === idx));
+    const idx = { popular: 1, rated: 2 }[sort];
+    document.querySelectorAll("#moviesFilters button").forEach((b, i) => b.classList.toggle("active", i === idx));
     touched = true;
   }
   if (touched) { renderMovies(); return true; }
@@ -2777,6 +2891,9 @@ function show(id, push = true) {
   if (id === "ownerPortal") refreshAdminUI();
   if (id === "tournament") updateTournamentGate();
   if (id === "vipDash") loadVipDashboard();
+  if (id === "movies") { mountCatalog("moviesCatalogMount", "movies"); renderMovies(); }
+  if (id === "series") { mountCatalog("seriesCatalogMount", "series"); renderMovies(); }
+  if (id === "genrePage") mountCatalog("genreCatalogMount", "genre");
   if (id === "favorites") renderFavorites();
   if (id !== "watch" && currentMovie) {
     currentMovie = null;
@@ -2786,6 +2903,7 @@ function show(id, push = true) {
   if (push === false) return;
   try {
     if (id === "dubberProfile") { updateDubberUrl(); return; }
+    if (id === "genrePage") { updateGenreUrl(); return; }
     if (document.getElementById(id)) {
       const h = "/#" + id;
       if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
@@ -4844,7 +4962,10 @@ function renderVipTables() {
 function renderAllCatalogs() {
   const promo = document.getElementById("trailersPromo");
   if (promo && localStorage.getItem("camaflix_promo_hidden_v1") !== "1") promo.style.display = "";
-  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = MOVIES.length);
+  const moviesOnlyCount = MOVIES.filter(m => m.type !== "series").length;
+  const seriesOnlyCount = MOVIES.filter(m => m.type === "series").length;
+  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = moviesOnlyCount);
+  document.querySelectorAll(".seriesCountBadge").forEach(el => el.innerText = seriesOnlyCount);
   loadNotificationsFromCloud();
   const dubCountEl = document.getElementById("dubbersCountBadge");
   if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
@@ -4869,6 +4990,7 @@ function renderAllCatalogs() {
   }
   syncYearDropdown();
   renderMovies();
+  paintGenreChips();
   document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
     const safeName = d.name.replace(/'/g, "\\'");
@@ -4910,6 +5032,7 @@ function setWatchTitle(m, extra){
 function tryOpenFromHash(){
   const h=(window.location.hash||"").replace(/^#/,"");
   if(h.startsWith("dubber-"))return openDubberFromSlug(h.slice(7));
+  if(h.startsWith("genre-"))return openGenreFromSlug(h.slice(6));
   if(!h.startsWith("movie-"))return true;
   const slug=h.slice(6).replace(/^-+|-+$/g,"").toLowerCase();
   if(!slug)return true;
@@ -4952,6 +5075,7 @@ function applyHashPage(){
     return;
   }
   if(h.startsWith("dubber-")){ openDubberFromSlug(h.slice(7)); return; }
+  if(h.startsWith("genre-")){ openGenreFromSlug(h.slice(6)); return; }
   if(h.startsWith("movie-")||h==="owner-cama")return;
   const el=document.getElementById(h);
   if(el&&el.classList.contains("page")&&!el.classList.contains("active"))show(h,false);
