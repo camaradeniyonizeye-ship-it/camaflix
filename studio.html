@@ -23,7 +23,9 @@ button.act:disabled{opacity:.4;cursor:not-allowed}
 .poster-prev{width:120px;border-radius:10px;display:block;margin:8px auto}
 #pinCard{margin-top:12vh}
 #pinErr{color:var(--red);font-size:13px;display:none;margin-top:8px;text-align:center}
-#prog{height:8px;border-radius:6px;background:#0a1a3a;overflow:hidden;margin-top:12px;display:none}
+#prog,#cutProg{height:8px;border-radius:6px;background:#0a1a3a;overflow:hidden;margin-top:12px;display:none}
+#cutProgIn{height:100%;width:0;background:linear-gradient(90deg,#2dd4bf,#FACC15);transition:width .25s}
+#cutPct{font-size:12px;color:#9db1d6;margin-top:4px;text-align:center;display:none}
 #progIn{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .2s}
 #recNote{font-size:12px;color:#9db1d6;margin-top:8px;display:none;text-align:center}
 video#out{width:100%;max-width:320px;border-radius:12px;display:none;margin:10px auto}
@@ -36,6 +38,8 @@ textarea{width:100%;min-height:120px;background:#0a1a3a;color:#e8eefc;border:1px
 #yt{background:#c00;color:#fff}
 #msg{font-size:13px;margin-top:10px;color:#ffd9d9;display:none;text-align:center}
 small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
+.backPortal{display:inline-flex;align-items:center;gap:6px;margin:4px auto 10px;padding:9px 18px;border-radius:99px;border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.10);color:var(--gold);text-decoration:none;font-size:13.5px;font-weight:700}
+.backPortal:active{background:rgba(250,204,21,.25)}
 </style>
 </head>
 <body>
@@ -49,6 +53,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
 </div>
 
 <div id="studio" style="display:none;width:100%;flex-direction:column;align-items:center">
+  <a class="backPortal" href="/">⬅️ Return to CamaFlix portal</a>
   <h1>🎬 Trailer <span>Clip Studio</span></h1>
   <p class="sub">Turns a real scene from the full movie (3 minutes from the middle by default — 1, 2 or 3 min selectable), optionally prefaced by your own 15-second video, into a branded vertical clip ready for TikTok &amp; YouTube Shorts/long-form.</p>
 
@@ -91,6 +96,8 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
       <label>Slide the window from the middle (seconds, −600 to +600)</label>
       <input type="number" id="shiftSrv" value="0" min="-600" max="600" step="1" onchange="if(serverInfo)buildServerSample()">
       <p id="srvStatus" style="font-size:13px;color:#9db1d6;margin-top:8px"></p>
+  <div id="cutProg"><div id="cutProgIn"></div></div>
+  <p id="cutPct"></p>
     </div>
   </div>
 
@@ -141,7 +148,7 @@ var ADMIN_PIN="cama2026";
 var ME_SECS=15, MID_SECS=120, CLIP_LEN=120, INTRO=2.2, OUTRO=2.6;
 // Caption hooks come from /captions.js (same genre pools as the site + WA caption auto-publish).
 
-var serverEl=null,serverInfo=null,serverReady=false;
+var serverEl=null,serverInfo=null,serverReady=false,ACTX=null;
 
 var MOVIES=[], sel=document.getElementById("movieSel");
 
@@ -283,7 +290,7 @@ window.prepareSample=function(){
     setStatus(usingAlt?"⏳ First link refused — trying the movie's other link…":"⏳ Reading the movie from the server (duration probe)…");
     fetch("/api/clip?info=1&pin="+ADMIN_PIN+"&url="+encodeURIComponent(url))
       .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||"Cannot read this link (#"+r.status+")");return j;});})
-      .then(function(j){serverInfo={url:url,duration:j.duration,start:j.start||60,host:j.host};buildServerSample();})
+      .then(function(j){serverInfo={url:url,duration:j.duration,start:j.start||60,host:j.host,bps:j.bps||null};buildServerSample();})
       .catch(function(e){
         if(!usingAlt&&alt){tryUrl(alt,true);return;}
         setStatus("⚠️ "+e.message);
@@ -297,24 +304,55 @@ function buildServerSample(re){
   var u="/api/clip?pin="+ADMIN_PIN+"&url="+encodeURIComponent(serverInfo.url)+"&start="+start+"&dur="+CLIP_LEN+(re?"&re=1":"");
   serverReady=false;checkReady();
   setStatus(re?"⏳ Re-encoding for phone compatibility (slower)…":"⏳ Cutting the clip from the server (a 3-min cut can take up to ~2 minutes — keep this screen open)…");
+  var bar=document.getElementById("cutProg"),barIn=document.getElementById("cutProgIn"),pctEl=document.getElementById("cutPct");
+  var barShow=function(p){
+    bar.style.display=(p==null)?"none":"block";
+    pctEl.style.display=(p==null)?"none":"block";
+    if(p==null)return;
+    barIn.style.width=Math.min(100,p)+"%";
+    pctEl.textContent=Math.min(100,Math.floor(p))+"%";
+  };
+  var bps=serverInfo.bps?(serverInfo.bps*1000):312500;
+  var estB=Math.max(bps,300000)*CLIP_LEN/8+400000;
+  setStatus((re?"⏳ Re-encoding the full clip (slower)…":"✂️ Cutting the clip from the server…")+" keep this screen open");
   fetch(u).then(function(r){
     if(!r.ok)return r.json().then(function(j){throw new Error(j.error||"Cut failed (#"+r.status+")");});
-    return r.blob();
+    if(!r.body||!r.body.getReader)return r.blob();
+    var chunks=[],got=0,last=-1;
+    var reader=r.body.getReader();
+    function pump(){
+      return reader.read().then(function(d){
+        if(d.done)return new Blob(chunks);
+        chunks.push(d.value);got+=d.value.length;
+        var pct=Math.min(97,Math.floor(got/estB*100));
+        if(pct!==last){last=pct;barShow(pct);}
+        return pump();
+      });
+    }
+    return pump();
   }).then(function(b){
     var blobUrl=URL.createObjectURL(b);
     serverEl=document.createElement("video");
     serverEl.playsInline=true;serverEl.preload="auto";serverEl.src=blobUrl;
     serverEl.onloadedmetadata=function(){
+      var d=serverEl.duration;
+      if(typeof d==="number"&&isFinite(d)&&d>0&&d<CLIP_LEN-15&&!re){
+        setStatus("\u23f3 The quick cut came back too short ("+Math.round(d)+"s) \u2014 re-encoding the full clip (slower)\u2026");
+        serverEl=null;
+        buildServerSample(true);
+        return;
+      }
       serverReady=true;checkReady();
       setStatus("✅ Sample ready"+(serverInfo.duration?(" — movie length "+fmtT(serverInfo.duration)+", cut at "+fmtT(start)):"")+". Preview below — if the scene is boring, slide the window and press Prepare again.");
       var pv=document.getElementById("srvPrev");pv.src=blobUrl;pv.style.display="block";
     };
     serverEl.onerror=function(){
       serverReady=false;checkReady();
+      barShow(null);
       if(!re){buildServerSample(true);return;}
-      setStatus("⚠️ This link could not be cut this time — the host may have hiccupped. Press Prepare again; if it keeps failing, add a Google Drive or MediaFire download link for this movie in the portal.");
+      setStatus("⚠️ This link could not be cut this time — the host may have hiccupped. Press Prepare again; if it keeps failing, add a Google Drive download link for this movie in the portal.");
     };
-  }).catch(function(e){setStatus("⚠️ "+e.message);});
+  }).catch(function(e){barShow(null);setStatus("⚠️ "+e.message);});
 }
 
 window.onLen=function(){CLIP_LEN=+document.getElementById("clipLen").value||120;if(serverInfo)buildServerSample();};
@@ -326,7 +364,15 @@ window.renderIntroOnly=function(){
   var m=currentMovie();
   var W=+document.getElementById("q").value,H=(W===1080?1920:1280);
   var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
-  start(canvas,ctx0(canvas),m,W,H,[],{introOnly:true,cinematic:true});
+  var ib=document.getElementById("introBtn");
+  ib.disabled=true;var ibTxt=ib.textContent;ib.textContent="\u23f3 Loading intro scenes\u2026";
+  ensureCin(function(){
+    ib.disabled=false;ib.textContent=ibTxt;
+    var miss=0;CIN.forEach(function(c){if(!c)miss++;});
+    var sw=document.getElementById("msg");
+    if(miss&&sw){sw.style.display="block";sw.textContent="\u26a0\ufe0f "+miss+" intro scene pic(s) failed to load \u2014 those scenes show a plain background. Refresh the page to retry.";}
+    start(canvas,ctx0(canvas),m,W,H,[],{introOnly:true,cinematic:true});
+  });
 };
 
 function ctx0(canvas){return canvas.getContext("2d");}
@@ -343,14 +389,21 @@ window.renderClip=function(){
   if(useSrv&&!serverEl){fail("Prepare the movie sample first (step 2).");return;}
 
   function bothLoaded(){
-    var pending=0,done=0;
-    function step(){done++;if(done>=pending)build();}
-    if(meEl){pending++;meEl.onloadeddata=step;meEl.onerror=function(){fail("Could not read your 15s video file.");};}
-    if(movEl){
-      pending++;movEl.onloadeddata=step;
-      movEl.onerror=function(){fail("Could not read the full movie file. Big files work best in Chrome on a computer — or try the Fast 720 quality.");};
+    var pending=0,done=0,failed=false,built=false;
+    function rbuild(){if(built||failed)return;built=true;build();}
+    function step(){done++;if(done>=pending)rbuild();}
+    function wire(el,errmsg){
+      pending++;
+      var fired=false;
+      var fin=function(){if(!fired){fired=true;step();}};
+      el.addEventListener("loadeddata",fin,{once:true});
+      el.onerror=function(){failed=true;fail(errmsg);};
+      if(el.readyState>=2)fin();
+      setTimeout(function(){if(el.readyState>=2)fin();},4000);
     }
-    if(pending===0){build();return;}
+    if(meEl)wire(meEl,"Could not read your 15s video file.");
+    if(movEl)wire(movEl,"Could not read the full movie file. Big files work best in Chrome on a computer — or try the Fast 720 quality.");
+    if(pending===0){rbuild();return;}
     function build(){
       var CLIPMOV=0,CLIPME=0,midStart=0;
       var durOf=function(el,fallback){try{var d=el.duration;return (typeof d==="number"&&isFinite(d)&&d>0)?d:fallback;}catch(e){return fallback;}};
@@ -370,7 +423,11 @@ window.renderClip=function(){
   if(useSrv){movEl=serverEl;}
   else if(movFile){movEl=document.createElement("video");movEl.src=URL.createObjectURL(movFile);movEl.playsInline=true;movEl.preload="auto";}
   if(!meEl&&!movEl)return;
-  bothLoaded();
+  if(document.getElementById("addIntro").checked){
+    var rb=document.getElementById("renderBtn");rb.disabled=true;
+    var rbTxt=rb.textContent;rb.textContent="\u23f3 Loading intro scenes\u2026";
+    ensureCin(function(){rb.disabled=false;rb.textContent=rbTxt;bothLoaded();});
+  } else bothLoaded();
 };
 
 function midPoint(v,CLIP){
@@ -404,11 +461,24 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
 
   try{
     var AC=window.AudioContext||window.webkitAudioContext;
-    var audio=new AC();
+    if(!ACTX)ACTX=new AC();
+    if(ACTX.state==="suspended"){try{ACTX.resume();}catch(e){}}
+    var audio=ACTX;
     var dest=audio.createMediaStreamDestination();
     SEGS.forEach(function(s){
-      try{var src=audio.createMediaElementSource(s.el);src.connect(dest);src.connect(audio.destination);}catch(e){}
+      try{
+        var src=s.el.__casrc;
+        if(!src){src=audio.createMediaElementSource(s.el);s.el.__casrc=src;}
+        try{src.disconnect();}catch(e){}
+        src.connect(dest);src.connect(audio.destination);
+      }catch(e){}
     });
+    if(!SEGS.length){
+      var osc=audio.createOscillator();var gg=audio.createGain();
+      gg.gain.value=0;osc.connect(gg);gg.connect(dest);osc.start();
+      try{actx._introOsc&&actx._introOsc.stop();}catch(e){}
+      actx._introOsc=osc;
+    }
     dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);});
   }catch(e){}
 
@@ -419,8 +489,12 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
   try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:(W===1080?9000000:6000000)});}
   catch(e){return fail("Recorder failed to start.");}
   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+  rec.onerror=function(evt){if(!stopped){stopped=true;finish();fail("Recording error \u2014 try the Fast 720 quality.");}};
   rec.onstop=function(){
     SEGS.forEach(function(s){try{s.el.pause();}catch(e){}});
+    var sz=chunks.reduce(function(a,c){return a+c.size;},0);
+    if(sz<4096){try{actx&&actx._introOsc&&actx._introOsc.stop();}catch(e){}
+      return fail("Recording came out empty \u2014 press Render again. If it repeats, use desktop Chrome.");}
     var blob=new Blob(chunks,{type:mime});
     var ext=mime.indexOf("mp4")>-1?"mp4":"webm";
     var url=URL.createObjectURL(blob);
@@ -435,6 +509,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
     document.getElementById("resultCard").scrollIntoView({behavior:"smooth"});
     document.getElementById("recNote").style.display="none";
     var b=document.getElementById("renderBtn");b.disabled=false;b.textContent="⚡ Render again";
+    var ibt=document.getElementById("introBtn");ibt.disabled=false;ibt.textContent="🎬 Render 30s intro alone";
   };
 
   loadPoster(m,function(poster){
@@ -541,18 +616,21 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
       }
       else drawOutro();
       progress(el/TOTAL);
+      var rn=document.getElementById("recNote");
+      if(rn)rn.textContent="\u23fa "+fmtT(Math.max(0,TOTAL-el))+" left \u2014 do NOT close or lock the screen.";
       if(el>=TOTAL){stopped=true;finish();return;}
       requestAnimationFrame(loop);
     }
     function finish(){
       try{rec.stop();}catch(e){rec.onstop();}
-      stream.getTracks().forEach(function(t){t.stop();});
+      setTimeout(function(){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}},400);
     }
     document.getElementById("prog").style.display="block";
     document.getElementById("progIn").style.width="0";
     document.getElementById("recNote").style.display="block";
     document.getElementById("msg").style.display="none";
     var b=document.getElementById("renderBtn");b.disabled=true;b.textContent="⏺ Recording clip…";
+    var ibt=document.getElementById("introBtn");if(opts.introOnly){ibt.disabled=true;ibt.textContent="⏺ Recording intro…";}
     SEGS.forEach(function(s){s.el.muted=false;});
     rec.start(250);
     if(!opts.introOnly&&!SEGS[0].el.paused)try{SEGS[0].el.pause();}catch(e){}
@@ -562,12 +640,32 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
 
 /* — CINEMATIC INTRO ENGINE — 0-6 CF logo from smoke · 6-12 agasobanuye poster + embers · 12-18 genre grid sweep · 18-24 network + contact · 24-30 WE CREATE FOR YOU — */
 var CIN=[null,null,null,null,null],DUST=[];
+var CINNAMES=["intro-scene1.jpg","intro-scene2.webp","intro-scene3.jpg","intro-scene4.jpg","intro-scene5.jpg"];
+var CINSTATE=[0,0,0,0,0];
 function preloadCinematic(){
-  ["intro-scene1.jpg","intro-scene2.webp","intro-scene3.jpg","intro-scene4.jpg","intro-scene5.jpg"].forEach(function(f,i){
+  CINNAMES.forEach(function(f,i){
+    if(CINSTATE[i])return;
+    CINSTATE[i]=1;
     var im=new Image();
-    im.onload=function(){CIN[i]=im;};
+    im.onload=function(){CIN[i]=im;CINSTATE[i]=2;};
+    im.onerror=function(){CINSTATE[i]=3;};
     im.src="/"+f;
   });
+}
+function ensureCin(cb){
+  var need=0,done=0;
+  function step(){done++;if(done>=need)cb();}
+  for(var i=0;i<CINNAMES.length;i++){
+    if(CIN[i]||CINSTATE[i]===3)continue;
+    need++;
+    (function(idx){
+      var im=new Image();
+      im.onload=function(){CIN[idx]=im;CINSTATE[idx]=2;step();};
+      im.onerror=function(){CINSTATE[idx]=3;step();};
+      im.src="/"+CINNAMES[idx];
+    })(i);
+  }
+  if(!need)cb();
 }
 function initDust(){
   if(DUST.length)return;

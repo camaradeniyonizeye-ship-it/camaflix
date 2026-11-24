@@ -14,6 +14,17 @@ const TRUSTED = [
 ];
 const MEDIA_RE = /\.(mp4|mkv|mov|webm|avi|m4v|ogv)([?#]|$)/i;
 
+function copiedSecs(err) {
+  let best = 0, mm;
+  const re = /out_time_us=(\d+(?:\.\d+)?)/g;
+  while ((mm = re.exec(err))) best = +mm[1] / 1e6;
+  if (!best) {
+    const re2 = /out_time_ms=(\d+(?:\.\d+)?)/g;
+    while ((mm = re2.exec(err))) best = Math.max(best, +mm[1] / 1e6);
+  }
+  return best;
+}
+
 function hostOf(u) {
   try { return new URL(u).hostname; } catch (e) { return ""; }
 }
@@ -178,12 +189,13 @@ function probe(url, headers, cb) {
   p.on("close", () => {
     clearTimeout(kill);
     const m = err.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
-    cb(m ? 3600 * (+m[1]) + 60 * (+m[2]) + +m[3] : null, err.slice(-300));
+    const bm = err.match(/bitrate:\s*(\d+)\s*kb\/s/i);
+    cb(m ? 3600 * (+m[1]) + 60 * (+m[2]) + +m[3] : null, err.slice(-300), bm ? +bm[1] : null);
   });
 }
 
 function cutArgs(mode, url, start, dur, re, headers) {
-  const args = ["-hide_banner", "-loglevel", "error"];
+  const args = ["-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:2"];
   if (/^https?:/.test(url)) args.push("-rw_timeout", "30000000", "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5");
   if (headers) args.push("-headers", headers);
   args.push("-ss", String(start), "-i", url, "-t", String(dur));
@@ -237,14 +249,14 @@ module.exports = async (req, res) => {
     url = direct;
   }
 
-  probe(url, hlsHeader, (duration, detail) => {
+  probe(url, hlsHeader, (duration, detail, bpsK) => {
     let start = +q.start || 0;
     if (!q.start && duration) start = Math.max(0, Math.round(duration / 2 - dur / 2));
     if (duration) start = Math.min(start, Math.max(0, Math.round(duration - dur)));
     else if (!start) start = 60;
 
     if (q.info) {
-      return res.setHeader("Cache-Control", "no-store").status(200).json({ ok: true, duration, start, dur, host: hostOf(url) });
+      return res.setHeader("Cache-Control", "no-store").status(200).json({ ok: true, duration, start, dur, host: hostOf(url), bps: bpsK || null });
     }
 
     res.setHeader("Content-Type", "video/mp4");
@@ -266,10 +278,33 @@ module.exports = async (req, res) => {
       p.on("close", (code) => { clearTimeout(kill); done(bytes, err.slice(-300), false, code); });
     };
 
-    runCut("copy", (bytes, err, spawnErr, code) => {
+    const runCopy = (done) => {
+      const p = spawn(ffmpegPath, cutArgs("copy", url, start, dur, q.re, hlsHeader), { stdio: ["ignore", "pipe", "pipe"] });
+      let bytes = 0, err = "";
+      const chunks = [];
+      const CAP = 240 * 1024 * 1024;
+      let capped = false;
+      const kill = setTimeout(() => p.kill("SIGKILL"), 290000);
+      p.stdout.on("data", (d) => {
+        bytes += d.length;
+        if (bytes <= CAP) chunks.push(d);
+        else capped = true;
+      });
+      p.stderr.on("data", (d) => (err += d.toString()));
+      req.on("close", () => p.kill("SIGKILL"));
+      p.on("error", (e) => { clearTimeout(kill); done([], 0, "ffmpeg failed: " + e.message, true, 0); });
+      p.on("close", (code) => {
+        clearTimeout(kill);
+        const secs = copiedSecs(err);
+        const full = !capped && code === 0 && bytes > 0 && secs >= Math.max(1, dur * 0.8);
+        done(chunks, bytes, err.slice(-300) + (bytes && !full ? " [copy incomplete: " + Math.round(secs) + "s/" + dur + "s]" : ""), false, full ? 0 : 1);
+      });
+    };
+
+    runCopy((chunks, bytes, err, spawnErr, code) => {
       if (reqClosed) return;
-      if (bytes) { if (!code) res.end(); return; }
-      if (spawnErr) return json(500, { ok: false, error: err });
+      if (!spawnErr && code === 0 && bytes) { chunks.forEach((c) => res.write(c)); res.end(); return; }
+      if (spawnErr && !bytes) return json(500, { ok: false, error: err });
       runCut("encode", (b2, err2, spawnErr2) => {
         if (reqClosed) return;
         if (b2) { res.end(); return; }
