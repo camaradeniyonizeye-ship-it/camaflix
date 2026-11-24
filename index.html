@@ -1286,6 +1286,7 @@ body.fx-leaving #fxVeil{opacity:1}
           <button class="ghost" onclick="loadMoviesFromCloud()">🔄 Refresh Database</button>
         </div>
       </div>
+      <input id="adminMoviesSearch" placeholder="🔍 Search a movie to update — title, interpreter, year, country, genre..." oninput="renderAdminMoviesList()" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:14px">
       <div class="admin-list" id="adminMoviesList"></div>
     </div>
 
@@ -2132,7 +2133,7 @@ function absoluteUrl(u) {
 }
 
 const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com)\/(?:e\/)?([a-zA-Z0-9]+)/i;
-const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer)\.(?:to|com)/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer)\.(?:to|com)|vsembed\.com/i;
 
 function playerSrc(u) {
   const str = absoluteUrl(u);
@@ -2199,6 +2200,15 @@ function parseUniversalLink(rawInput) {
   const hg = input.match(STREAM_HOST_EMBED);
   if (hg) {
     return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: input };
+  }
+
+  // VSEmbed — watch: /e/{id} or /watch/{id}; download: /download/{id}
+  const vs = input.match(/vsembed\.com\/(?:e|watch|embed|download)\/([a-zA-Z0-9_-]+)/i);
+  if (vs) {
+    return {
+      watchUrl: `https://vsembed.com/e/${vs[1]}`,
+      downloadUrl: `https://vsembed.com/download/${vs[1]}`
+    };
   }
 
   // Any other direct video URL (mp4, m3u8, embed iframe)
@@ -3600,14 +3610,53 @@ async function renderCommentsDashboard() {
       <div class="cm-dash-rows">${byMovie[m].map(cmRowHtml).join("")}</div>
     </div>`).join("");
 }
+let cmDashReplyTo = null;
 function cmRowHtml(c) {
+  const replying = cmDashReplyTo === c.id;
   return `<div class="admin-row" style="align-items:flex-start">
     <div style="min-width:0;flex:1">
       <div style="font-size:12px;font-weight:700;color:#FACC15">${escapeHtml(c.name || "Visitor")} <span style="color:#777;font-weight:400">• ${escapeHtml(c.date || timeAgo(c.ts))}${c.parent ? " • ↩ reply" : ""}</span></div>
       <div class="cm-dash-text">${escapeHtml(c.text || "")}</div>
+      ${replying ? `<div class="quick-form" style="margin-top:10px;padding:12px">
+        <textarea id="dashReplyText_${c.id}" rows="2" placeholder="Reply as CamaFlix Admin..." maxlength="400" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:8px 10px;border-radius:8px;font-size:12px;outline:none"></textarea>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="watch" onclick="cmDashSubmitReply(${c.id})" style="padding:8px 16px;font-size:12px">↩ Post reply</button>
+          <button type="button" class="ghost" onclick="cmDashToggleReply(${c.id})" style="padding:8px 16px;font-size:12px">Cancel</button>
+        </div>
+      </div>` : ""}
     </div>
-    <button class="btn-del" onclick="adminDeleteComment(${c.id})">🗑️ Delete</button>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+      <button class="watch" style="padding:6px 12px;font-size:12px" onclick="cmDashToggleReply(${c.id})">↩ Reply</button>
+      <button class="btn-del" onclick="adminDeleteComment(${c.id})">🗑️ Delete</button>
+    </div>
   </div>`;
+}
+function cmDashToggleReply(id) {
+  cmDashReplyTo = cmDashReplyTo === id ? null : id;
+  renderCommentsDashboard().then(() => {
+    if (cmDashReplyTo !== null) {
+      const box = document.getElementById("dashReplyText_" + cmDashReplyTo);
+      if (box) box.focus();
+    }
+  });
+}
+async function cmDashSubmitReply(id) {
+  const c = CLOUD_COMMENTS.find(x => x.id === id);
+  if (!c) { alert("This comment is no longer in the list — refresh the dashboard."); return; }
+  const box = document.getElementById("dashReplyText_" + id);
+  const text = box ? box.value.trim() : "";
+  if (!text) { alert("Write the reply first."); return; }
+  if (!_supabase) { alert("Cloud not connected on this device — the reply cannot be saved."); return; }
+  try {
+    const reply = { movie: c.movie, name: ADMIN_COMMENT_NAME, text, parent: id };
+    const { data, error } = await _supabase.from('comments').insert([reply]).select();
+    if (error) { alert("Supabase blocked the reply: " + error.message + "\nAn insert policy for the comments table is needed in supabase_schema.sql."); return; }
+    (data || []).forEach(r => CLOUD_COMMENTS.unshift({ id: r.id, movie: r.movie, name: r.name, text: r.text, parent: r.parent || null, ts: Date.parse(r.created_at) || Date.now(), date: r.created_at ? new Date(r.created_at).toLocaleString() : "" }));
+  } catch (err) { alert("Reply failed: " + err.message); return; }
+  cmDashReplyTo = null;
+  logActivity(`Replied to comment ID ${id} on "${c.movie}" via Comments Dashboard.`);
+  renderCommentsDashboard();
+  if (currentMovie) renderMovieComments();
 }
 async function adminDeleteComment(id) {
   if (!confirm("Delete this comment permanently from the cloud?")) return;
@@ -4598,11 +4647,7 @@ function refreshAdminUI() {
 
   document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `<div class="admin-row" style="background:#111"><div style="font-size:13px;color:#ccc">⚡ ${escapeHtml(l.text)}</div><div style="font-size:11px;color:#777">${l.date}</div></div>`).join("");
   
-  document.getElementById("adminMoviesList").innerHTML = MOVIES.map(m => {
-    const parts = getMovieParts(m);
-    const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">PART A & B</span>` : "";
-    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
-  }).join("");
+  renderAdminMoviesList();
 
   document.getElementById("adminDubbersList").innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
@@ -4616,6 +4661,18 @@ function refreshAdminUI() {
   renderVipTables();
   renderAdminAds();
   loadVipFromCloud().then(() => renderVipTables());
+}
+
+function renderAdminMoviesList() {
+  const listEl = document.getElementById("adminMoviesList");
+  if (!listEl) return;
+  const adminSearch = ((document.getElementById("adminMoviesSearch") || {}).value || "").trim().toLowerCase();
+  const adminMatches = MOVIES.filter(m => !adminSearch || [m.title, m.dubber, m.year, m.country, m.genre, m.type].some(v => String(v || "").toLowerCase().includes(adminSearch)));
+  listEl.innerHTML = adminMatches.length ? adminMatches.map(m => {
+    const parts = getMovieParts(m);
+    const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">PART A & B</span>` : "";
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
+  }).join("") : `<p style="color:#888;font-size:13px">No movie matches "${escapeHtml(adminSearch)}" in the cloud database.</p>`;
 }
 
 function renderVipTables() {
