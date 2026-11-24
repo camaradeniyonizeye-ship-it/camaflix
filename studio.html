@@ -23,7 +23,9 @@ button.act:disabled{opacity:.4;cursor:not-allowed}
 .poster-prev{width:120px;border-radius:10px;display:block;margin:8px auto}
 #pinCard{margin-top:12vh}
 #pinErr{color:var(--red);font-size:13px;display:none;margin-top:8px;text-align:center}
-#prog{height:8px;border-radius:6px;background:#0a1a3a;overflow:hidden;margin-top:12px;display:none}
+#prog,#cutProg{height:8px;border-radius:6px;background:#0a1a3a;overflow:hidden;margin-top:12px;display:none}
+#cutProgIn{height:100%;width:0;background:linear-gradient(90deg,#2dd4bf,#FACC15);transition:width .25s}
+#cutPct{font-size:12px;color:#9db1d6;margin-top:4px;text-align:center;display:none}
 #progIn{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .2s}
 #recNote{font-size:12px;color:#9db1d6;margin-top:8px;display:none;text-align:center}
 video#out{width:100%;max-width:320px;border-radius:12px;display:none;margin:10px auto}
@@ -94,6 +96,8 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
       <label>Slide the window from the middle (seconds, −600 to +600)</label>
       <input type="number" id="shiftSrv" value="0" min="-600" max="600" step="1" onchange="if(serverInfo)buildServerSample()">
       <p id="srvStatus" style="font-size:13px;color:#9db1d6;margin-top:8px"></p>
+  <div id="cutProg"><div id="cutProgIn"></div></div>
+  <p id="cutPct"></p>
     </div>
   </div>
 
@@ -286,7 +290,7 @@ window.prepareSample=function(){
     setStatus(usingAlt?"⏳ First link refused — trying the movie's other link…":"⏳ Reading the movie from the server (duration probe)…");
     fetch("/api/clip?info=1&pin="+ADMIN_PIN+"&url="+encodeURIComponent(url))
       .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||"Cannot read this link (#"+r.status+")");return j;});})
-      .then(function(j){serverInfo={url:url,duration:j.duration,start:j.start||60,host:j.host};buildServerSample();})
+      .then(function(j){serverInfo={url:url,duration:j.duration,start:j.start||60,host:j.host,bps:j.bps||null};buildServerSample();})
       .catch(function(e){
         if(!usingAlt&&alt){tryUrl(alt,true);return;}
         setStatus("⚠️ "+e.message);
@@ -300,9 +304,32 @@ function buildServerSample(re){
   var u="/api/clip?pin="+ADMIN_PIN+"&url="+encodeURIComponent(serverInfo.url)+"&start="+start+"&dur="+CLIP_LEN+(re?"&re=1":"");
   serverReady=false;checkReady();
   setStatus(re?"⏳ Re-encoding for phone compatibility (slower)…":"⏳ Cutting the clip from the server (a 3-min cut can take up to ~2 minutes — keep this screen open)…");
+  var bar=document.getElementById("cutProg"),barIn=document.getElementById("cutProgIn"),pctEl=document.getElementById("cutPct");
+  var barShow=function(p){
+    bar.style.display=(p==null)?"none":"block";
+    pctEl.style.display=(p==null)?"none":"block";
+    if(p==null)return;
+    barIn.style.width=Math.min(100,p)+"%";
+    pctEl.textContent=Math.min(100,Math.floor(p))+"%";
+  };
+  var bps=serverInfo.bps?(serverInfo.bps*1000):312500;
+  var estB=Math.max(bps,300000)*CLIP_LEN/8+400000;
+  setStatus((re?"⏳ Re-encoding the full clip (slower)…":"✂️ Cutting the clip from the server…")+" keep this screen open");
   fetch(u).then(function(r){
     if(!r.ok)return r.json().then(function(j){throw new Error(j.error||"Cut failed (#"+r.status+")");});
-    return r.blob();
+    if(!r.body||!r.body.getReader)return r.blob();
+    var chunks=[],got=0,last=-1;
+    var reader=r.body.getReader();
+    function pump(){
+      return reader.read().then(function(d){
+        if(d.done)return new Blob(chunks);
+        chunks.push(d.value);got+=d.value.length;
+        var pct=Math.min(97,Math.floor(got/estB*100));
+        if(pct!==last){last=pct;barShow(pct);}
+        return pump();
+      });
+    }
+    return pump();
   }).then(function(b){
     var blobUrl=URL.createObjectURL(b);
     serverEl=document.createElement("video");
@@ -321,10 +348,11 @@ function buildServerSample(re){
     };
     serverEl.onerror=function(){
       serverReady=false;checkReady();
+      barShow(null);
       if(!re){buildServerSample(true);return;}
-      setStatus("⚠️ This link could not be cut this time — the host may have hiccupped. Press Prepare again; if it keeps failing, add a Google Drive or MediaFire download link for this movie in the portal.");
+      setStatus("⚠️ This link could not be cut this time — the host may have hiccupped. Press Prepare again; if it keeps failing, add a Google Drive download link for this movie in the portal.");
     };
-  }).catch(function(e){setStatus("⚠️ "+e.message);});
+  }).catch(function(e){barShow(null);setStatus("⚠️ "+e.message);});
 }
 
 window.onLen=function(){CLIP_LEN=+document.getElementById("clipLen").value||120;if(serverInfo)buildServerSample();};
