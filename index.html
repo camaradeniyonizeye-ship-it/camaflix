@@ -126,6 +126,12 @@
   /* Sections & Filters */
   .section{padding:24px 30px 8px;display:flex;justify-content:space-between;align-items:center}
   .section h2{font-size:20px;border-left:4px solid #ff2d2d;padding-left:12px}
+  .gchip-strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .gchip{background:#15151b;border:1px solid #26262e;color:#ccc;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;min-height:34px}
+  .gchip:hover{border-color:#ff2d2d;color:#fff}
+  .gchip.active{background:#ff2d2d;border-color:#ff2d2d;color:#fff}
+  .gchip span{color:#888;font-weight:600;margin-left:5px}
+  .gchip.active span{color:#ffd6d6}
   .filters{display:flex;gap:10px;padding:14px 30px;flex-wrap:wrap;align-items:center}
   .filters button{background:#181818;color:#ccc;border:1px solid #282828;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
   .filters button:hover{border-color:#555;color:#fff}
@@ -166,6 +172,7 @@
   .coming-soon-box .soon-icon{font-size:46px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
   .coming-soon-box h3{color:#ff2d2d;font-size:clamp(20px,4vw,30px);font-weight:900;margin:10px 0 6px;letter-spacing:3px;text-shadow:0 2px 12px rgba(0,0,0,.9)}
   .coming-soon-box p{color:#eee;font-size:14px;max-width:420px;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.95)}
+  #noWatchBox h3{color:#facc15 !important}
   .row-tag.soon,.part-tag.soon,.series-tag.soon{background:#000;border:1px solid #ffcc00;color:#ffcc00}
   .catalog-cta{margin:6px 30px 26px;background:#141414;border:1px solid #26262a;border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;transition:.2s}
   .catalog-cta:hover{border-color:#444}
@@ -289,11 +296,9 @@
   .reply-bar b{color:#fff}
   .reply-bar button{background:none;border:none;color:#ff4d4d;cursor:pointer;font-size:12px;font-weight:700;padding:0;margin-left:auto}
   .comment-item{display:flex;gap:10px;padding:14px 2px;border-bottom:1px solid #1e1e22}
-  .comment-item.admin-comment{background:linear-gradient(135deg,rgba(22,53,110,.35),rgba(6,20,51,.2));border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:12px;margin-bottom:10px}
   .admin-badge{background:linear-gradient(135deg,#ffa62b,#ff5e00);color:#fff;font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 8px;border-radius:8px;display:inline-flex;align-items:center;text-transform:uppercase}
   .comment-item:last-child{border-bottom:none}
   .comment-item .comment-avatar{width:36px;height:36px}
-.comment-item.admin-comment .comment-avatar{border:2px solid #FACC15;box-shadow:0 0 10px rgba(250,204,21,.35)}
   .comment-body{flex:1;min-width:0}
   .comment-head{display:flex;gap:8px;align-items:baseline;font-size:12px;color:#888;margin-bottom:3px}
   .comment-head b{color:#fff;font-size:13px}
@@ -505,7 +510,8 @@ body.fx-leaving #fxVeil{opacity:1}
   </div>
   <nav>
     <a id="nav-home" class="active" onclick="show('home')">Home</a>
-    <a id="nav-movies" onclick="show('movies')">Movies & Series (<span class="movieCountBadge">0</span>)</a>
+    <a id="nav-movies" onclick="show('movies')">🎬 Movies (<span class="movieCountBadge">0</span>)</a>
+    <a id="nav-series" onclick="show('series')">📺 Series (<span class="seriesCountBadge">0</span>)</a>
     <a id="nav-dubbers" onclick="show('dubbers')">Interpreters</a>
     <a id="nav-favorites" onclick="show('favorites')">❤️ My List</a>
     <a id="nav-about" onclick="show('about')">About Us</a>
@@ -563,7 +569,7 @@ body.fx-leaving #fxVeil{opacity:1}
     <span class="icon">🎬</span>
     <span>Movies</span>
   </a>
-  <a id="mnav-series" onclick="filterSeriesTab()">
+  <a id="mnav-series" onclick="show('series')">
     <span class="icon">📺</span>
     <span>Series</span>
   </a>
@@ -638,7 +644,7 @@ body.fx-leaving #fxVeil{opacity:1}
 
   <div class="section row-head">
     <h2>📺 Series &amp; Episodes</h2>
-    <button class="view-all" onclick="viewAllMovies('series')">View all →</button>
+    <button class="view-all" onclick="show('series')">View all →</button>
   </div>
   <div class="row" id="homeRowSeries"></div>
 
@@ -653,6 +659,12 @@ body.fx-leaving #fxVeil{opacity:1}
   </div>
   <div class="row rank-row" id="homeRowRank"></div>
 
+  <div class="section row-head">
+    <h2>🎭 Genres</h2>
+    <button class="view-all" onclick="show('movies')">All movies →</button>
+  </div>
+  <div class="gchip-strip gchipStrip" style="padding:0 30px 10px"></div>
+
   <div id="homeAds"></div>
 </div>
 
@@ -660,16 +672,16 @@ body.fx-leaving #fxVeil{opacity:1}
 <div id="movies" class="page">
   <div style="padding:25px 30px 0">
     <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— FULL CATALOG</small>
-    <h1 style="font-size:32px;margin:5px 0">Movies & Series (<span class="movieCountBadge">0</span>)</h1>
-    <p style="color:#999;font-size:13px">Watch and download content interpreted in Kinyarwanda</p>
+    <h1 style="font-size:32px;margin:5px 0">🎬 Movies (<span class="movieCountBadge">0</span>)</h1>
+    <p style="color:#999;font-size:13px">Filime zisobanuye ururimi — watch and download · <a onclick="show('series')" style="color:#ff4d4d;cursor:pointer;font-weight:800">📺 Browse Series →</a></p>
   </div>
-  <div class="filters">
+  <div class="gchip-strip gchipStrip" style="padding:0 30px"></div>
+  <div class="filters" id="moviesFilters">
     <button class="active" onclick="sortMovies('recent',this)">All</button>
-    <button onclick="sortMovies('series',this)">📺 Series Only</button>
     <button onclick="sortMovies('popular',this)">Most Popular</button>
     <button onclick="sortMovies('rated',this)">Top Rated</button>
     
-    <select id="mGenre" onchange="renderMovies()">
+    <span id="mGenreWrap"><select id="mGenre" onchange="renderMovies()">
       <option value="">All Genres</option>
       <option>Action</option>
       <option>Horror</option>
@@ -677,7 +689,7 @@ body.fx-leaving #fxVeil{opacity:1}
       <option>Comedy</option>
       <option>Drama</option>
       <option>Fantasy</option>
-    </select>
+    </select></span>
     
     <select id="mYear" onchange="renderMovies()">
       <option value="">All Years</option>
@@ -716,6 +728,29 @@ body.fx-leaving #fxVeil{opacity:1}
     </select>
   </div>
   <div class="grid" id="moviesGrid"></div>
+  <div id="moviesCatalogMount"></div>
+</div>
+
+<!-- SERIES CATALOG -->
+<div id="series" class="page">
+  <div style="padding:25px 30px 0">
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— SERIES ZONE</small>
+    <h1 style="font-size:32px;margin:5px 0">📺 Series (<span class="seriesCountBadge">0</span>)</h1>
+    <p style="color:#999;font-size:13px">Imikino n'amaseri agasobanuye mu Kinyarwanda · <a onclick="show('movies')" style="color:#ff4d4d;cursor:pointer;font-weight:800">🎬 Browse Movies →</a></p>
+    <div class="gchip-strip gchipStrip" style="padding:0 30px"></div>
+  </div>
+  <div id="seriesCatalogMount"></div>
+</div>
+
+<!-- GENRE PAGE -->
+<div id="genrePage" class="page">
+  <div style="padding:25px 30px 0">
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800" id="genrePageKicker">— GENRE</small>
+    <h1 style="font-size:32px;margin:5px 0" id="genrePageHead">🎭 Genre</h1>
+    <p style="color:#999;font-size:13px" id="genrePageSub"></p>
+    <div class="gchip-strip gchipStrip" style="padding:0 30px"></div>
+  </div>
+  <div id="genreCatalogMount"></div>
 </div>
 
 <!-- INTERPRETERS -->
@@ -867,15 +902,19 @@ body.fx-leaving #fxVeil{opacity:1}
           <h3>COMING SOON</h3>
           <p>This movie is being interpreted in Kinyarwanda. It will be available here very soon — check back!</p>
         </div>
+        <div class="coming-soon-box" id="noWatchBox" style="display:none">
+          <div class="soon-icon">⬇</div>
+          <h3>WATCH LINK SOON</h3>
+          <p id="noWatchMsg">Watch link not added yet — use the Download button below.</p>
+        </div>
       </div>
     </div>
 
     <div class="controls-bar-row">
       <!-- PART A & PART B SWITCHER FOR 2-PART MOVIES -->
       <div class="part-bar" id="moviePartBar">
-        <span class="part-badge">🎬 2 PARTS</span>
-        <button class="part-tab active" id="partBtnA" onclick="switchMoviePart('A')">Part A</button>
-        <button class="part-tab" id="partBtnB" onclick="switchMoviePart('B')">Part B</button>
+        <span class="part-badge" id="partBarBadge">🎬 PARTS</span>
+        <span id="partTabs" style="display:flex;gap:2px;flex-wrap:wrap;justify-content:center"></span>
       </div>
 
       <!-- SERVER 1 & 2 SWITCHER -->
@@ -1138,10 +1177,10 @@ body.fx-leaving #fxVeil{opacity:1}
             </select>
           </div>
           <div id="moviePartsToggleWrap">
-            <label>2B. Does this movie have 2 parts (Part A & Part B)?</label>
-            <select id="qHasTwoParts" onchange="toggleMoviePartsInputs()">
+            <label>2B. Does this movie have multiple parts?</label>
+            <select id="qHasTwoParts" onchange="toggleMoviePartsInputs();generatePartInputs()">
               <option value="no" selected>No — Single Full Movie</option>
-              <option value="yes">Yes — 2 Parts (Part A & Part B)</option>
+              <option value="yes">Yes — 2, 3, 4... parts (Part A, B, C...)</option>
             </select>
           </div>
         </div>
@@ -1194,33 +1233,12 @@ body.fx-leaving #fxVeil{opacity:1}
 
         <!-- 2-PART MOVIE LINKS (PART A & PART B) -->
         <div id="movieTwoPartsFields" style="display:none;background:#181818;padding:16px;border-radius:10px;border:1px solid #ffcc00">
-          <label style="color:#ffcc00;font-size:14px;margin-bottom:10px">🎬 2-Part Movie Links (Part A & Part B)</label>
-          <div class="admin-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
-            <div>
-              <label>Part A — Server 1 Link</label>
-              <input id="qPartALink1" placeholder="https://...">
-            </div>
-            <div>
-              <label>Part A — Server 2 Link (Optional)</label>
-              <input id="qPartALink2" placeholder="https://...">
-            </div>
-            <div>
-              <label>Part B — Server 1 Link</label>
-              <input id="qPartBLink1" placeholder="https://...">
-            </div>
-            <div>
-              <label>Part B — Server 2 Link (Optional)</label>
-              <input id="qPartBLink2" placeholder="https://...">
-            </div>
-            <div>
-              <label>Part A — Direct Download Link (Optional)</label>
-              <input id="qPartADl" placeholder="https://... (real download file for Part A)">
-            </div>
-            <div>
-              <label>Part B — Direct Download Link (Optional)</label>
-              <input id="qPartBDl" placeholder="https://... (real download file for Part B)">
-            </div>
+          <label style="color:#ffcc00;font-size:14px;margin-bottom:10px">🎬 Multi-Part Movie Links (Part A, B, C...)</label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+            <input type="number" id="qPartCount" placeholder="Number of parts" min="2" max="26" value="2" oninput="generatePartInputs()" style="width:160px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:13px">
+            <small style="color:#aaa;font-size:12px">2 = the old Part A &amp; Part B. Part boxes appear automatically — up to 26 parts.</small>
           </div>
+          <div id="dynamicPartInputs" style="display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto"></div>
         </div>
         
         <!-- SERIES EPISODES GENERATOR -->
@@ -1286,6 +1304,7 @@ body.fx-leaving #fxVeil{opacity:1}
           <button class="ghost" onclick="loadMoviesFromCloud()">🔄 Refresh Database</button>
         </div>
       </div>
+      <input id="adminMoviesSearch" placeholder="🔍 Search a movie to update — title, interpreter, year, country, genre..." oninput="renderAdminMoviesList()" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:14px">
       <div class="admin-list" id="adminMoviesList"></div>
     </div>
 
@@ -1761,6 +1780,7 @@ function syncGenreDropdowns() {
     if (cur && genres.some(g => g === cur)) mSel.value = cur;
   }
   syncExtraGenreChips();
+  paintGenreChips();
 }
 
 function syncYearDropdown() {
@@ -1936,6 +1956,7 @@ async function loadMoviesFromCloud() {
     syncGenreDropdowns();
     syncCountryDropdowns();
     syncYearDropdown();
+    applyFiltersFromUrl();
     renderAllCatalogs();
     initHeroSlideshow();
     refreshAdminUI();
@@ -1963,6 +1984,7 @@ async function loadMoviesFromCloud() {
   syncGenreDropdowns();
   syncCountryDropdowns();
   syncYearDropdown();
+  applyFiltersFromUrl();
   renderAllCatalogs();
   initHeroSlideshow();
   refreshAdminUI();
@@ -2132,7 +2154,7 @@ function absoluteUrl(u) {
 }
 
 const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com)\/(?:e\/)?([a-zA-Z0-9]+)/i;
-const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer)\.(?:to|com)/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer)\.(?:to|com)|vsembed\.com/i;
 
 function playerSrc(u) {
   const str = absoluteUrl(u);
@@ -2201,8 +2223,43 @@ function parseUniversalLink(rawInput) {
     return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: input };
   }
 
+  // VSEmbed — watch: /e/{id} or /watch/{id}; download: /download/{id}
+  const vs = input.match(/vsembed\.com\/(?:e|watch|embed|download)\/([a-zA-Z0-9_-]+)/i);
+  if (vs) {
+    return {
+      watchUrl: `https://vsembed.com/e/${vs[1]}`,
+      downloadUrl: `https://vsembed.com/download/${vs[1]}`
+    };
+  }
+
   // Any other direct video URL (mp4, m3u8, embed iframe)
   return { watchUrl: input, downloadUrl: input };
+}
+
+function partWatchableUrl(p) {
+  if (!p) return "";
+  const direct = (p.watchUrl || p.url || "").trim();
+  if (direct) return direct;
+  return parseUniversalLink((p.downloadUrl || p.dl || "")).watchUrl || "";
+}
+function showNoWatchPlaceholder(context) {
+  const iframe = document.getElementById("drivePlayer");
+  if (iframe) iframe.removeAttribute("src");
+  const msg = document.getElementById("noWatchMsg");
+  if (msg) msg.innerText = context || "Watch link not added yet — use the Download button below.";
+  const box = document.getElementById("noWatchBox");
+  if (box) box.style.display = "flex";
+  const s2 = document.getElementById("serverBtn2");
+  if (s2) s2.style.display = "none";
+  const s1 = document.getElementById("serverBtn1");
+  if (s1) s1.style.display = "none";
+}
+function hideNoWatchPlaceholder() {
+  const box = document.getElementById("noWatchBox");
+  if (box) box.style.display = "none";
+}
+function trailerFallbackUrl(m) {
+  return ((m && (m.trailer || m.trailerUrl)) || "").trim();
 }
 
 /* --- SERIES EPISODE LAYOUT + NEW TAGS + HOME NOTIFICATION BANNER --- */
@@ -2297,18 +2354,30 @@ async function pushNotification(text, movieTitle) {
   loadNotificationsFromCloud();
 }
 
-function getMovieParts(m) {
+function partLetter(i) {
+  return "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] || String(i + 1);
+}
+function partIndex(letter) {
+  return "ABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(String(letter || "").toUpperCase());
+}
+function partCountFor(m) {
+  const l = getMoviePartsList(m);
+  return l ? l.length : 0;
+}
+function getMoviePartsList(m) {
   if (!m || m.type !== "movie") return null;
-  if (m.partA && m.partB) {
-    return { partA: m.partA, partB: m.partB };
+  if (Array.isArray(m.partList) && m.partList.length >= 2) return m.partList;
+  if (Array.isArray(m.episodes) && m.episodes.length >= 2 && (String(m.episodes[0].part || "") === "A" || String(m.episodes[0].part || "") === "1" || m.episodes[0].part === 1)) {
+    return m.episodes;
   }
-  if (Array.isArray(m.episodes) && m.episodes.length >= 2 && m.episodes[0].part === "A") {
-    return {
-      partA: m.episodes[0],
-      partB: m.episodes[1]
-    };
+  if (m.partA && m.partB) {
+    return [m.partA, m.partB];
   }
   return null;
+}
+function getMovieParts(m) {
+  const list = getMoviePartsList(m);
+  return list ? { partA: list[0], partB: list[1], list } : null;
 }
 
 function getVipUrls(m) {
@@ -2323,7 +2392,7 @@ function vipSplitHtml(m) {
   let labels = [];
   const parts = getMovieParts(m);
   if (parts) {
-    labels = ["Part A", "Part B"];
+    labels = parts.list.map((_, i) => `Part ${partLetter(i)}`);
   } else if (m.type === "series" && Array.isArray(m.episodes) && m.episodes.length) {
     labels = m.episodes.map((_, i) => `Ep ${i + 1}`);
   } else {
@@ -2554,7 +2623,7 @@ function rowCard(m) {
     const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
     tag = `<span class="row-tag series">${n ? n + (n === 1 ? " EPISODE" : " EPISODES") : "SERIES"}</span>`;
   } else if (getMovieParts(m)) {
-    tag = `<span class="row-tag">PART A &amp; B</span>`;
+    tag = `<span class="row-tag">${partCountFor(m) === 2 ? "PART A &amp; B" : partCountFor(m) + " PARTS"}</span>`;
   }
   return `<a class="row-card" href="${watchPathFor(m, 1)}">
     ${tag}
@@ -2585,7 +2654,7 @@ function card(m) {
     const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
     tag = `<span class="series-tag">${n ? n + (n === 1 ? " Episode" : " Episodes") : "SERIES"}</span>`;
   } else if (parts) {
-    tag = `<span class="part-tag">PART A & B</span>`;
+    tag = `<span class="part-tag">${parts.list.length === 2 ? "PART A & B" : parts.list.length + " PARTS"}</span>`;
   }
   return `<a class="card" href="${watchPathFor(m, 1)}">
     ${tag}
@@ -2612,13 +2681,16 @@ function renderMovies() {
     (!d || (m.dubber && sameName(m.dubber, d)))
   );
   
-  if (currentMovieSort === "series") list = list.filter(m => m.type === "series");
+  const pageId = activePageId();
+  if (pageId === "series") list = list.filter(m => m.type === "series");
+  else if (pageId === "movies") list = list.filter(m => m.type !== "series");
   if (currentMovieSort === "popular") list.sort((a, b) => (b.views || 0) - (a.views || 0));
   if (currentMovieSort === "rated") list.sort((a, b) => displayRating(b).avg - displayRating(a).avg);
   
   moviesFiltered = list;
   moviesShown = MOVIES_PAGE_SIZE;
   paintMovies();
+  syncMoviesUrl();
 }
 
 const MOVIES_PAGE_SIZE = 24;
@@ -2638,8 +2710,9 @@ function loadMoreMovies() {
 }
 
 function viewAllMovies(sort) {
+  if (sort === "series") { show("series"); return; }
   show("movies");
-  const buttons = document.querySelectorAll("#movies .filters button");
+  const buttons = document.querySelectorAll("#moviesFilters button");
   let target = null;
   buttons.forEach(b => { const oc = (b.getAttribute && b.getAttribute("onclick")) || ""; if (oc.indexOf("sortMovies('" + sort + "'") !== -1) target = b; });
   sortMovies(sort, target);
@@ -2650,7 +2723,7 @@ function clearAllFilters() {
     const sel = document.getElementById(id);
     if (sel) sel.value = "";
   });
-  document.querySelectorAll("#movies .filters button").forEach((b, i) => {
+  document.querySelectorAll("#moviesFilters button").forEach((b, i) => {
     b.classList.toggle("active", i === 0);
   });
   currentMovieSort = "recent";
@@ -2658,23 +2731,180 @@ function clearAllFilters() {
 }
 
 function sortMovies(type, btn) {
-  document.querySelectorAll("#movies .filters button").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll("#moviesFilters button").forEach(b => b.classList.remove("active"));
   if(btn) btn.classList.add("active");
   currentMovieSort = type;
   renderMovies();
 }
 
 function filterSeriesTab() {
-  show("movies");
-  currentMovieSort = "series";
-  document.querySelectorAll("#movies .filters button").forEach((b, i) => {
-    if(i === 1) b.classList.add("active");
-    else b.classList.remove("active");
-  });
-  renderMovies();
+  show("series");
 }
 
-const PAGE_TITLES={home:"Camaflix Films \u2014 Agasobanuye mu Kinyarwanda",movies:"All Movies & Series Agasobanuye \u2014 Camaflix Films",dubbers:"Abasobanuzi \u2014 Kinyarwanda Interpreters | Camaflix Films",about:"About Us \u2014 Camaflix Films",privacy:"Privacy Policy \u2014 Camaflix Films",terms:"Terms & Conditions \u2014 Camaflix Films",vip:"VIP Subscription \u2014 Camaflix Films",vipDash:"My VIP Dashboard \u2014 Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament \u2014 Camaflix Films",watch:"Camaflix Films",favorites:"My List \u2014 Ibikundwe | Camaflix Films"};
+let currentGenrePageName = "";
+let suspendedGenre = null;
+function mountCatalog(mountId, mode) {
+  const bar = document.getElementById("moviesFilters");
+  const grid = document.getElementById("moviesGrid");
+  const mount = document.getElementById(mountId);
+  if (!mount || !bar || !grid) return;
+  mount.appendChild(bar);
+  mount.appendChild(grid);
+  const gSel = document.getElementById("mGenre");
+  const gWrap = document.getElementById("mGenreWrap");
+  if (gSel && gWrap) {
+    if (mode === "genre") {
+      if (suspendedGenre === null) suspendedGenre = gSel.value;
+      if (currentGenrePageName) {
+        const opt = [...gSel.options].find(o => o.value.toLowerCase() === currentGenrePageName.toLowerCase());
+        if (opt) gSel.value = opt.value;
+      }
+      gWrap.style.display = "none";
+    } else {
+      gWrap.style.display = "";
+      if (suspendedGenre !== null) {
+        const opt = [...gSel.options].find(o => o.value.toLowerCase() === String(suspendedGenre).toLowerCase());
+        gSel.value = opt ? opt.value : "";
+        suspendedGenre = null;
+      }
+    }
+  }
+  paintGenreChips();
+}
+function paintGenreChips() {
+  const cur = activePageId() === "genrePage" ? String(currentGenrePageName || "").toLowerCase() : "";
+  document.querySelectorAll(".gchipStrip").forEach(el => {
+    el.innerHTML = allGenres().map(g => {
+      const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === g.toLowerCase())).length;
+      const safe = String(g).replace(/'/g, "\'");
+      return `<button class="gchip${String(g).toLowerCase() === cur ? " active" : ""}" onclick="openGenrePage('${safe}')">${escapeHtml(g)}<span>${n}</span></button>`;
+    }).join("");
+  });
+}
+function openGenrePage(name) {
+  const clean = String(name || "").trim();
+  if (!clean) return;
+  currentGenrePageName = clean;
+  show("genrePage");
+  const head = document.getElementById("genrePageHead");
+  const sub = document.getElementById("genrePageSub");
+  const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === clean.toLowerCase())).length;
+  if (head) head.innerText = "🎭 " + clean;
+  if (sub) sub.innerHTML = n + " title" + (n === 1 ? "" : "s") + " \u2022 <a onclick=\"show('movies')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">🎬 All Movies \u2192</a> \u2022 <a onclick=\"show('series')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">📺 Series \u2192</a>";
+  renderMovies();
+  paintGenreChips();
+}
+function updateGenreUrl() {
+  const u = moviesUrlForFilters();
+  if (window.location.pathname + window.location.search + (window.location.hash || "") !== u) history.pushState(null, "", u);
+  document.title = moviesPageTitle();
+}
+function openGenreFromSlug(slug) {
+  const clean = String(slug || "").replace(/^-+|-+$/g, "").toLowerCase();
+  if (!clean) return false;
+  const g = allGenres().find(x => movieSlugFor(x) === clean);
+  if (!g) {
+    let tries = 0;
+    const iv = setInterval(() => {
+      const gg = allGenres().find(x => movieSlugFor(x) === clean);
+      if (gg || ++tries >= 5) { clearInterval(iv); if (gg) openGenrePage(gg); }
+    }, 700);
+    return false;
+  }
+  openGenrePage(g);
+  return true;
+}
+const PAGE_TITLES={home:"Camaflix Films \u2014 Agasobanuye mu Kinyarwanda",movies:"All Movies Agasobanuye \u2014 Camaflix Films",series:"Series Agasobanuye \u2014 Camaflix Films",dubbers:"Abasobanuzi \u2014 Kinyarwanda Interpreters | Camaflix Films",about:"About Us \u2014 Camaflix Films",privacy:"Privacy Policy \u2014 Camaflix Films",terms:"Terms & Conditions \u2014 Camaflix Films",vip:"VIP Subscription \u2014 Camaflix Films",vipDash:"My VIP Dashboard \u2014 Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament \u2014 Camaflix Films",watch:"Camaflix Films",favorites:"My List \u2014 Ibikundwe | Camaflix Films"};
+function activePageId() { const el = document.querySelector(".page.active"); return el ? el.id : "home"; }
+function moviesPageTitle() {
+  const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
+  const g = val("mGenre"), y = val("mYear"), c = val("mCountry"), d = val("mDubber");
+  const mid = activePageId();
+  const onGenre = mid === "genrePage" && currentGenrePageName;
+  const kind = mid === "series" ? "Series" : "Movies";
+  const base = mid === "series" ? (PAGE_TITLES.series || "Series Agasobanuye \u2014 Camaflix Films") : PAGE_TITLES.movies;
+  const sortLabel = currentMovieSort === "popular" ? "Most Popular " : currentMovieSort === "rated" ? "Top Rated " : "";
+  const bits = [];
+  if (onGenre) bits.push(currentGenrePageName + " Movies");
+  else if (g) bits.push(g + " " + kind);
+  if (y) bits.push(y);
+  if (c) bits.push(c);
+  if (d) bits.push("\u2022 " + d);
+  if (!bits.length) return sortLabel ? sortLabel + kind + " Agasobanuye \u2014 Camaflix Films" : base;
+  return sortLabel + bits.join(" \u2022 ") + " Agasobanuye \u2014 Camaflix Films";
+}
+function moviesUrlForFilters() {
+  const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
+  const p = new URLSearchParams();
+  if (val("mGenre") && activePageId() !== "genrePage") p.set("genre", val("mGenre"));
+  if (val("mYear")) p.set("year", val("mYear"));
+  if (val("mCountry")) p.set("country", val("mCountry"));
+  if (val("mDubber")) p.set("dubber", val("mDubber"));
+  if (currentMovieSort && currentMovieSort !== "recent") p.set("sort", currentMovieSort);
+  const qs = p.toString();
+  const mid = activePageId();
+  const hash = mid === "series" ? "#series" : mid === "genrePage" ? "#genre-" + (movieSlugFor(currentGenrePageName) || "page") : "#movies";
+  return "/" + (qs ? "?" + qs : "") + hash;
+}
+function syncMoviesUrl() {
+  try {
+    const midNow = activePageId();
+    if (midNow !== "movies" && midNow !== "series" && midNow !== "genrePage") return;
+    const h = moviesUrlForFilters();
+    if (window.location.pathname + window.location.search + (window.location.hash || "") !== h) history.replaceState(null, "", h);
+    document.title = moviesPageTitle();
+  } catch (e) {}
+}
+function applyFiltersFromUrl() {
+  const p = new URLSearchParams(window.location.search || "");
+  const map = { genre: "mGenre", year: "mYear", country: "mCountry", dubber: "mDubber" };
+  let touched = false;
+  Object.keys(map).forEach(k => {
+    const v = (p.get(k) || "").trim();
+    if (!v) return;
+    const el = document.getElementById(map[k]);
+    if (el) {
+      const opt = [...el.options].find(o => (o.value || "").toLowerCase() === v.toLowerCase() || (o.text || "").toLowerCase() === v.toLowerCase());
+      if (opt) { el.value = opt.value; touched = true; }
+    }
+  });
+  const sort = (p.get("sort") || "").trim();
+  if (["popular", "rated"].includes(sort)) {
+    currentMovieSort = sort;
+    const idx = { popular: 1, rated: 2 }[sort];
+    document.querySelectorAll("#moviesFilters button").forEach((b, i) => b.classList.toggle("active", i === idx));
+    touched = true;
+  }
+  if (touched) { renderMovies(); return true; }
+  const q = (p.get("q") || "").trim();
+  if (q) {
+    const inp = document.getElementById("globalSearch");
+    if (inp) { inp.value = q; toggleSearchBar(); }
+    return true;
+  }
+  return false;
+}
+function updateDubberUrl() {
+  const el = document.getElementById("dpName");
+  const name = el ? el.innerText : "";
+  const h = "/#dubber-" + (movieSlugFor(name) || "profile");
+  if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
+  document.title = name ? name + " \u2014 Abasobanuzi | Camaflix Films" : "Interpreter \u2014 Camaflix Films";
+}
+function openDubberFromSlug(slug) {
+  const clean = String(slug || "").replace(/^-+|-+$/g, "").toLowerCase();
+  const d = DUBBERS.find(x => movieSlugFor(x.name) === clean);
+  if (!d) {
+    let t = 0;
+    const iv = setInterval(() => {
+      const dd = DUBBERS.find(x => movieSlugFor(x.name) === clean);
+      if (dd || ++t >= 5) { clearInterval(iv); if (dd) openDubber(dd.name); }
+    }, 700);
+    return false;
+  }
+  openDubber(d.name);
+  return true;
+}
 function show(id, push = true) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   const target = document.getElementById(id) || document.getElementById("home");
@@ -2693,6 +2923,9 @@ function show(id, push = true) {
   if (id === "ownerPortal") refreshAdminUI();
   if (id === "tournament") updateTournamentGate();
   if (id === "vipDash") loadVipDashboard();
+  if (id === "movies") { mountCatalog("moviesCatalogMount", "movies"); renderMovies(); }
+  if (id === "series") { mountCatalog("seriesCatalogMount", "series"); renderMovies(); }
+  if (id === "genrePage") mountCatalog("genreCatalogMount", "genre");
   if (id === "favorites") renderFavorites();
   if (id !== "watch" && currentMovie) {
     currentMovie = null;
@@ -2701,11 +2934,16 @@ function show(id, push = true) {
   window.scrollTo({top: 0, behavior: "smooth"});
   if (push === false) return;
   try {
+    if (id === "dubberProfile") { updateDubberUrl(); return; }
+    if (id === "genrePage") { updateGenreUrl(); return; }
     if (document.getElementById(id)) {
       const h = "/#" + id;
       if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
     }
-    if (id !== "watch") document.title = PAGE_TITLES[id] || document.title;
+    if (id !== "watch") {
+      document.title = PAGE_TITLES[id] || document.title;
+      if (id === "movies") syncMoviesUrl();
+    }
   } catch (e) {}
 }
 
@@ -2730,10 +2968,19 @@ function initHeroSlideshow() {
     document.getElementById("heroTag").innerText = m.type === "series"
       ? "— 👑 FEATURED VIP SERIES • KINYARWANDA"
       : parts
-        ? "— 👑 FEATURED VIP PREMIERE • PART A & B"
+        ? (parts.list.length === 2 ? "— 👑 FEATURED VIP PREMIERE • PART A & B" : `— 👑 FEATURED VIP PREMIERE • ${parts.list.length} PARTS`)
         : "— 👑 FEATURED VIP PREMIERE";
     document.getElementById("heroWatchBtn").onclick = function(){ try { pressCardExit(watchPathFor(m, 1)); } catch (eHero0) { openMovie(m.title, true); } };
-    markDl(document.getElementById("heroDownloadBtn"), absoluteUrl((parts ? parts.partA.downloadUrl : m.downloadUrl) || "#"), `${m.title}-Camaflix.mp4`);
+    const heroPart = parts ? parts.partA : null;
+    const heroDlBase = heroPart
+      ? (heroPart.downloadUrl || parseUniversalLink(heroPart.dl || partWatchableUrl(heroPart)).downloadUrl || "")
+      : (m.downloadUrl || parseUniversalLink(watchSrcFor(m) || parseUniversalLink((m.episodes && m.episodes[0] && (m.episodes[0].dl || m.episodes[0].url)) || "").watchUrl || "").downloadUrl || "");
+    const heroDlRaw = m.downloadOverride || heroDlBase;
+    const hdBtn = document.getElementById("heroDownloadBtn");
+    markDl(hdBtn, heroDlRaw || "#", `${m.title}-Camaflix.mp4`);
+    if (hdBtn) hdBtn.style.display = heroDlRaw ? "" : "none";
+    const htBtn = document.getElementById("heroTrailerBtn");
+    if (htBtn) htBtn.style.display = (m.trailer || m.trailerUrl || "").trim() ? "" : "none";
     document.getElementById("heroTrailerBtn").onclick = () => openHeroTrailer(m.title);
     heroIndex = (heroIndex + 1) % heroMovies.length;
   }
@@ -2794,6 +3041,9 @@ function openMovie(title, autoPlay = false, opts = null) {
   const soon = !!(m.comingSoon || m.coming_soon);
   document.getElementById("comingSoonBox").style.display = soon ? "flex" : "none";
   document.getElementById("wDownloadBtn").style.display = soon ? "none" : "";
+  const trailerLink0 = (m.trailer || m.trailerUrl || "").trim();
+  const wTB = document.getElementById("wTrailerBtn");
+  if (wTB) wTB.style.display = (!soon && trailerLink0) ? "" : "none";
   document.getElementById("wSoonBtn").style.display = soon ? "inline-flex" : "none";
   document.getElementById("serverBar").style.display = soon ? "none" : "";
   const soonPoster = document.getElementById("soonPoster");
@@ -2814,8 +3064,9 @@ function openMovie(title, autoPlay = false, opts = null) {
     partBar.style.display = "none";
   } else if (parts) {
     partBar.style.display = "flex";
-    document.getElementById("partBtnA").classList.add("active");
-    document.getElementById("partBtnB").classList.remove("active");
+    const badge = document.getElementById("partBarBadge");
+    if (badge) badge.innerText = `${parts.list.length} PARTS`;
+    renderPartTabs(parts.list);
   } else {
     partBar.style.display = "none";
   }
@@ -2863,13 +3114,24 @@ function openMovie(title, autoPlay = false, opts = null) {
   awardReferral();
 }
 
+function renderPartTabs(list) {
+  const wrap = document.getElementById("partTabs");
+  if (!wrap) return;
+  wrap.innerHTML = (list || []).map((_, i) => {
+    const L = partLetter(i);
+    return `<button class="part-tab${i === 0 ? " active" : ""}" id="partBtn_${i}" onclick="switchMoviePart('${L}')">Part ${L}</button>`;
+  }).join("");
+}
 function switchMoviePart(part) {
   if (!currentMovie) return;
   const parts = getMovieParts(currentMovie);
   if (!parts) return;
   activePart = part;
-  document.getElementById("partBtnA").classList.toggle("active", part === "A");
-  document.getElementById("partBtnB").classList.toggle("active", part === "B");
+  const pIdx = Math.max(partIndex(part), 0);
+  (parts.list || []).forEach((_, i) => {
+    const btn = document.getElementById("partBtn_" + i);
+    if (btn) btn.classList.toggle("active", i === pIdx);
+  });
   document.getElementById("wTitle").innerText = `${currentMovie.title} (Part ${part})`;
   try { history.replaceState(null, "", watchPathFor(currentMovie, 0)); } catch (e) {}
   setWatchTitle(currentMovie, " (Part " + part + ")");
@@ -2885,7 +3147,8 @@ function playEpisode(index, el) {
   document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
   if (el) el.classList.add("active");
   const iframe = document.getElementById("drivePlayer");
-  let src = (activeServer === 2 && currentMovie.telegramUrl) ? currentMovie.telegramUrl : ep.url;
+  let src = (activeServer === 2 && currentMovie.telegramUrl && !ep.url) ? currentMovie.telegramUrl : ep.url;
+  if (!src) src = parseUniversalLink(ep.dl || ep.downloadUrl || "").watchUrl || "";
   if (activeServer === "vip") {
     const vips = getVipUrls(currentMovie);
     if (vips.length) src = vips[Math.min(index, vips.length - 1)];
@@ -2895,9 +3158,15 @@ function playEpisode(index, el) {
     const dlSrc = (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadUrl || parseUniversalLink(ep.url || "").downloadUrl || ep.url || "#";
     const epLabel = ep.title || `Episode ${index + 1}`;
     markDl(wdlBtn, dlSrc, `${currentMovie.title}-${epLabel}-Camaflix.mp4`);
+    wdlBtn.style.display = (dlSrc && dlSrc !== "#") ? "" : "none";
     wdlBtn.innerText = `⬇ Download ${epLabel} (Camaflix films)`;
   }
-  setPlayerSrc(src);
+  if (src) { hideNoWatchPlaceholder(); setPlayerSrc(src); }
+  else {
+    const tf = trailerFallbackUrl(currentMovie);
+    if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
+    else { showNoWatchPlaceholder(`⬇ Episode ${ep.num || index + 1} watch link not added yet — Download it below.`); }
+  }
   try { history.replaceState(null, "", watchPathFor(currentMovie, ep.num || index + 1)); } catch (e) {}
   setWatchTitle(currentMovie, " Episode " + (ep.num || index + 1));
 }
@@ -3122,6 +3391,7 @@ function switchServer(serverNum) {
       return;
     }
     activeServer = "vip";
+    hideNoWatchPlaceholder();
     const badge = document.getElementById("serverBadgeVip");
     if (badge) badge.classList.add("vip-active");
     document.getElementById("serverBtn1").classList.remove("active");
@@ -3131,7 +3401,7 @@ function switchServer(serverNum) {
       return;
     }
     const parts = getMovieParts(currentMovie);
-    const vIdx = parts && activePart === "B" ? 1 : 0;
+    const vIdx = parts ? Math.max(partIndex(activePart), 0) : 0;
     setPlayerSrc(vips[Math.min(vIdx, vips.length - 1)]);
     return;
   }
@@ -3154,38 +3424,57 @@ function switchServer(serverNum) {
   // watermark burning. No other change needed.
 
   if (parts) {
-    const selectedPart = activePart === "B" ? parts.partB : parts.partA;
-    markDl(dlBtn, currentMovie.downloadOverride || selectedPart.downloadUrl || selectedPart.watchUrl || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
+    const selectedPart = parts.list[Math.max(partIndex(activePart), 0)] || parts.partA;
+    const pw = partWatchableUrl(selectedPart);
+    const dlRaw = currentMovie.downloadOverride || selectedPart.downloadUrl || parseUniversalLink(selectedPart.dl || pw || "").downloadUrl || "";
+    markDl(dlBtn, dlRaw || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
+    dlBtn.style.display = dlRaw ? "" : "none";
     dlBtn.innerText = `⬇ Download Part ${activePart} (Camaflix films)`;
+    const s1 = document.getElementById("serverBtn1");
+    const s2 = document.getElementById("serverBtn2");
+    if (s1) s1.style.display = pw ? "" : "none";
+    if (s2) s2.style.display = selectedPart.server2Url ? "" : "none";
     if (serverNum === 2) {
-      if (!selectedPart.server2Url) {
-        alert(`Server 2 is not added for Part ${activePart} yet. Switching to Server 1.`);
-        switchServer(1);
-        return;
-      }
+      if (!selectedPart.server2Url) { switchServer(1); return; }
+      hideNoWatchPlaceholder();
       setPlayerSrc(selectedPart.server2Url);
-    } else {
-      setPlayerSrc(selectedPart.watchUrl);
+      return;
+    }
+    if (pw) { hideNoWatchPlaceholder(); setPlayerSrc(pw); }
+    else {
+      const tf = trailerFallbackUrl(currentMovie);
+      if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
+      else { showNoWatchPlaceholder(dlRaw ? `Watch link not added for Part ${activePart} yet — Download Part ${activePart} below.` : `Part ${activePart} links not added yet — coming soon.`); }
     }
     return;
   }
 
-  markDl(dlBtn, currentMovie.downloadOverride || currentMovie.downloadUrl || "#", `${currentMovie.title}-Camaflix.mp4`);
+  const dlRaw2 = currentMovie.downloadOverride || currentMovie.downloadUrl || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
+  markDl(dlBtn, dlRaw2 || "#", `${currentMovie.title}-Camaflix.mp4`);
+  dlBtn.style.display = dlRaw2 ? "" : "none";
   dlBtn.innerText = "⬇ Download (Camaflix films)";
 
+  const s1b = document.getElementById("serverBtn1");
+  const s2b = document.getElementById("serverBtn2");
+  const hasEpisodes = currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0;
+  if (s1b) s1b.style.display = (hasEpisodes || watchSrcFor(currentMovie)) ? "" : "none";
+  if (s2b) s2b.style.display = currentMovie.telegramUrl ? "" : "none";
   if (serverNum === 2) {
-    if (!currentMovie.telegramUrl) {
-      alert("Server 2 is not added for this title yet. Switching to Server 1.");
-      switchServer(1);
-      return;
-    }
+    if (!currentMovie.telegramUrl) { switchServer(1); return; }
+    hideNoWatchPlaceholder();
     setPlayerSrc(currentMovie.telegramUrl);
-  } else {
-    if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
-      playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
-    } else {
-      setPlayerSrc(watchSrcFor(currentMovie));
-    }
+    return;
+  }
+  if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
+    playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
+    return;
+  }
+  const wSrc = watchSrcFor(currentMovie);
+  if (wSrc) { hideNoWatchPlaceholder(); setPlayerSrc(wSrc); }
+  else {
+    const tf = trailerFallbackUrl(currentMovie);
+    if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
+    else { showNoWatchPlaceholder(dlRaw2 ? "⬇ Watch link not added yet — Download is available below." : "Links not added yet — coming soon."); }
   }
 }
 
@@ -3362,6 +3651,13 @@ function searchMatchMovie(m, q) {
 function globalFilter() {
   const q = document.getElementById("globalSearch").value.trim().toLowerCase();
   const box = document.getElementById("searchResults");
+  if (searchUrlSnapshot !== null) {
+    try {
+      if (q) history.replaceState(null, "", "/?q=" + encodeURIComponent(q));
+      else history.replaceState(null, "", searchUrlSnapshot.split("?")[0]);
+      if (q) document.title = "Search: " + q + " \u2014 Camaflix Films";
+    } catch (e) {}
+  }
   if (!q) { box.innerHTML = `<div class="empty-state" style="grid-column:1/-1">Start typing a movie title, interpreter or genre...</div>`; return; }
   let matches;
   if (q.includes("agasobanuye")) matches = MOVIES;
@@ -3378,7 +3674,7 @@ function globalFilter() {
         <span class="fav-btn fav-btn-sm" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safe}',event)">♡</span>
         <span class="hit-info">
           <b>${m.title}</b>
-          <small>${getMovieParts(m) ? "🎬 2 Parts" : (m.type === "series" ? "📺 Series" : "🎬 Movie")}${m.year ? " • " + m.year : ""}</small>
+          <small>${partCountFor(m) ? `🎬 ${partCountFor(m)} Parts` : (m.type === "series" ? "📺 Series" : "🎬 Movie")}${m.year ? " • " + m.year : ""}</small>
           <small>${m.dubber ? `<b style="color:#ffcc00">${m.dubber}</b>` : ""}${m.dubber && uploadedAgo ? " • " : ""}${uploadedAgo}</small>
         </span>
       </a>`;
@@ -3386,6 +3682,7 @@ function globalFilter() {
     : `<div class="empty-state" style="grid-column:1/-1">No content found for "<b>${escapeHtml(q)}</b>".</div>`;
 }
 
+let searchUrlSnapshot = null;
 function toggleSearchBar() {
   const ov = document.getElementById("searchOverlay");
   if (!ov) return;
@@ -3393,10 +3690,12 @@ function toggleSearchBar() {
   ov.style.display = opening ? "flex" : "none";
   if (opening) {
     document.body.style.overflow = "hidden";
+    if (activePageId() !== "watch") searchUrlSnapshot = window.location.pathname + window.location.search + (window.location.hash || "");
     setTimeout(() => document.getElementById("globalSearch").focus(), 50);
     globalFilter();
   } else {
     document.body.style.overflow = "";
+    restoreAfterSearch();
   }
 }
 
@@ -3404,6 +3703,16 @@ function closeSearchBar() {
   const ov = document.getElementById("searchOverlay");
   if (ov) ov.style.display = "none";
   document.body.style.overflow = "";
+  restoreAfterSearch();
+}
+function restoreAfterSearch() {
+  if (searchUrlSnapshot === null) return;
+  try { history.replaceState(null, "", searchUrlSnapshot); } catch (e) {}
+  const id = activePageId();
+  if (id === "dubberProfile") updateDubberUrl();
+  else if (id === "movies") document.title = moviesPageTitle();
+  else document.title = PAGE_TITLES[id] || DEFAULT_TITLE;
+  searchUrlSnapshot = null;
 }
 
 function escapeHtml(str) {
@@ -3600,14 +3909,53 @@ async function renderCommentsDashboard() {
       <div class="cm-dash-rows">${byMovie[m].map(cmRowHtml).join("")}</div>
     </div>`).join("");
 }
+let cmDashReplyTo = null;
 function cmRowHtml(c) {
+  const replying = cmDashReplyTo === c.id;
   return `<div class="admin-row" style="align-items:flex-start">
     <div style="min-width:0;flex:1">
       <div style="font-size:12px;font-weight:700;color:#FACC15">${escapeHtml(c.name || "Visitor")} <span style="color:#777;font-weight:400">• ${escapeHtml(c.date || timeAgo(c.ts))}${c.parent ? " • ↩ reply" : ""}</span></div>
       <div class="cm-dash-text">${escapeHtml(c.text || "")}</div>
+      ${replying ? `<div class="quick-form" style="margin-top:10px;padding:12px">
+        <textarea id="dashReplyText_${c.id}" rows="2" placeholder="Reply as CamaFlix Admin..." maxlength="400" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:8px 10px;border-radius:8px;font-size:12px;outline:none"></textarea>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="watch" onclick="cmDashSubmitReply(${c.id})" style="padding:8px 16px;font-size:12px">↩ Post reply</button>
+          <button type="button" class="ghost" onclick="cmDashToggleReply(${c.id})" style="padding:8px 16px;font-size:12px">Cancel</button>
+        </div>
+      </div>` : ""}
     </div>
-    <button class="btn-del" onclick="adminDeleteComment(${c.id})">🗑️ Delete</button>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+      <button class="watch" style="padding:6px 12px;font-size:12px" onclick="cmDashToggleReply(${c.id})">↩ Reply</button>
+      <button class="btn-del" onclick="adminDeleteComment(${c.id})">🗑️ Delete</button>
+    </div>
   </div>`;
+}
+function cmDashToggleReply(id) {
+  cmDashReplyTo = cmDashReplyTo === id ? null : id;
+  renderCommentsDashboard().then(() => {
+    if (cmDashReplyTo !== null) {
+      const box = document.getElementById("dashReplyText_" + cmDashReplyTo);
+      if (box) box.focus();
+    }
+  });
+}
+async function cmDashSubmitReply(id) {
+  const c = CLOUD_COMMENTS.find(x => x.id === id);
+  if (!c) { alert("This comment is no longer in the list — refresh the dashboard."); return; }
+  const box = document.getElementById("dashReplyText_" + id);
+  const text = box ? box.value.trim() : "";
+  if (!text) { alert("Write the reply first."); return; }
+  if (!_supabase) { alert("Cloud not connected on this device — the reply cannot be saved."); return; }
+  try {
+    const reply = { movie: c.movie, name: ADMIN_COMMENT_NAME, text, parent: id };
+    const { data, error } = await _supabase.from('comments').insert([reply]).select();
+    if (error) { alert("Supabase blocked the reply: " + error.message + "\nAn insert policy for the comments table is needed in supabase_schema.sql."); return; }
+    (data || []).forEach(r => CLOUD_COMMENTS.unshift({ id: r.id, movie: r.movie, name: r.name, text: r.text, parent: r.parent || null, ts: Date.parse(r.created_at) || Date.now(), date: r.created_at ? new Date(r.created_at).toLocaleString() : "" }));
+  } catch (err) { alert("Reply failed: " + err.message); return; }
+  cmDashReplyTo = null;
+  logActivity(`Replied to comment ID ${id} on "${c.movie}" via Comments Dashboard.`);
+  renderCommentsDashboard();
+  if (currentMovie) renderMovieComments();
 }
 async function adminDeleteComment(id) {
   if (!confirm("Delete this comment permanently from the cloud?")) return;
@@ -3632,7 +3980,7 @@ function renderMovieComments() {
   top.sort((a, b) => (isPinnedAdminComment(b) ? 1 : 0) - (isPinnedAdminComment(a) ? 1 : 0) || (b.ts || 0) - (a.ts || 0));
   const repliesOf = id => list.filter(c => c.parent === id);
   const renderOne = c => { const pinned = isPinnedAdminComment(c); return `
-    <div class="comment-item${pinned ? " admin-comment" : ""}">
+    <div class="comment-item">
       ${avatarHtml(c.name)}
       <div class="comment-body">
         <div class="comment-head"><b>${escapeHtml(c.name)}</b>${pinned ? '<span class="admin-badge">☑ PINNED • ADMIN</span>' : ""}<span>${timeAgo(c.ts) || escapeHtml(c.date || "")}</span></div>
@@ -3698,6 +4046,28 @@ function toggleMoviePartsInputs() {
   const hasTwoParts = document.getElementById("qHasTwoParts").value === "yes";
   document.getElementById("movieSingleLinkFields").style.display = hasTwoParts ? "none" : "block";
   document.getElementById("movieTwoPartsFields").style.display = hasTwoParts ? "block" : "none";
+}
+
+function generatePartInputs() {
+  const container = document.getElementById("dynamicPartInputs");
+  if (!container) return;
+  const count = Math.min(Math.max(parseInt(document.getElementById("qPartCount").value) || 2, 2), 26);
+  const previous = {};
+  container.querySelectorAll("input").forEach(i => { previous[i.id] = i.value; });
+  let html = "";
+  for (let i = 1; i <= count; i++) {
+    const L = partLetter(i - 1);
+    const val = k => escapeHtml(previous[`qPart${k}_${i}`] || "");
+    html += `<div style="border:1px solid #333;border-radius:8px;padding:10px">
+      <label style="color:#ffcc00;font-size:12px;margin-bottom:6px">Part ${L}</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <input id="qPartLink1_${i}" placeholder="Paste universal link for Part ${L} (Server 1)..." value="${val("Link1")}" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px">
+        <input id="qPartLink2_${i}" placeholder="Server 2 — optional backup (Part ${L})" value="${val("Link2")}" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px">
+      </div>
+      <input id="qPartDl_${i}" placeholder="Optional direct DOWNLOAD link (Part ${L})" value="${val("Dl")}" style="width:100%;box-sizing:border-box;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px">
+    </div>`;
+  }
+  container.innerHTML = html;
 }
 
 function generateEpisodeInputs() {
@@ -3970,14 +4340,20 @@ function editMovie(id) {
 
   const parts = getMovieParts(m);
   if (parts) {
+    const pList = parts.list || [parts.partA, parts.partB];
     document.getElementById("qHasTwoParts").value = "yes";
     toggleMoviePartsInputs();
-    document.getElementById("qPartALink1").value = parts.partA.watchUrl || parts.partA.downloadUrl || "";
-    document.getElementById("qPartALink2").value = parts.partA.server2Url || "";
-    document.getElementById("qPartADl").value = parts.partA.dl || "";
-    document.getElementById("qPartBLink1").value = parts.partB.watchUrl || parts.partB.downloadUrl || "";
-    document.getElementById("qPartBLink2").value = parts.partB.server2Url || "";
-    document.getElementById("qPartBDl").value = parts.partB.dl || "";
+    document.getElementById("qPartCount").value = Math.max(pList.length, 2);
+    generatePartInputs();
+    pList.forEach((p, idx) => {
+      const i = idx + 1;
+      const l1 = document.getElementById(`qPartLink1_${i}`);
+      const l2 = document.getElementById(`qPartLink2_${i}`);
+      const dlI = document.getElementById(`qPartDl_${i}`);
+      if (l1) l1.value = p.watchUrl || p.url || p.downloadUrl || "";
+      if (l2) l2.value = p.server2Url || "";
+      if (dlI) dlI.value = p.dl || "";
+    });
   } else if (m.type === "series" && m.episodes) {
     document.getElementById("qEpCount").value = m.episodes.length;
     generateEpisodeInputs();
@@ -4071,8 +4447,7 @@ async function adminQuickPublish(e) {
   let episodes = [];
   let watchUrl = "";
   let downloadUrl = "";
-  let partAObj = null;
-  let partBObj = null;
+  let partObjs = null;
   
   if (type === "series") {
     const count = parseInt(document.getElementById("qEpCount").value) || 1;
@@ -4089,32 +4464,28 @@ async function adminQuickPublish(e) {
     const firstDlVal = document.getElementById(`qEpDl_1`) ? document.getElementById(`qEpDl_1`).value.trim() : "";
     downloadUrl = firstDlVal ? parseUniversalLink(firstDlVal).downloadUrl : (firstEpVal ? parseUniversalLink(firstEpVal).downloadUrl : (telegramRaw || watchUrl));
   } else if (hasTwoParts) {
-    const pA1 = parseUniversalLink(document.getElementById("qPartALink1").value.trim());
-    const pA2 = parseUniversalLink(document.getElementById("qPartALink2").value.trim());
-    const pB1 = parseUniversalLink(document.getElementById("qPartBLink1").value.trim());
-    const pB2 = parseUniversalLink(document.getElementById("qPartBLink2").value.trim());
-
-    const pADl = parseUniversalLink(document.getElementById("qPartADl").value.trim()).downloadUrl;
-    const pBDl = parseUniversalLink(document.getElementById("qPartBDl").value.trim()).downloadUrl;
-    partAObj = {
-      part: "A",
-      title: "Part A",
-      watchUrl: pA1.watchUrl || pA2.watchUrl,
-      dl: pADl,
-      downloadUrl: pADl || pA1.downloadUrl || pA2.downloadUrl,
-      server2Url: pA2.watchUrl || ""
-    };
-    partBObj = {
-      part: "B",
-      title: "Part B",
-      watchUrl: pB1.watchUrl || pB2.watchUrl,
-      dl: pBDl,
-      downloadUrl: pBDl || pB1.downloadUrl || pB2.downloadUrl,
-      server2Url: pB2.watchUrl || ""
-    };
-    watchUrl = partAObj.watchUrl;
-    downloadUrl = partAObj.downloadUrl;
-    episodes = [partAObj, partBObj];
+    const pCount = Math.min(Math.max(parseInt(document.getElementById("qPartCount").value) || 2, 2), 26);
+    partObjs = [];
+    for (let i = 1; i <= pCount; i++) {
+      const L = partLetter(i - 1);
+      const l1Raw = document.getElementById(`qPartLink1_${i}`) ? document.getElementById(`qPartLink1_${i}`).value.trim() : "";
+      const l2Raw = document.getElementById(`qPartLink2_${i}`) ? document.getElementById(`qPartLink2_${i}`).value.trim() : "";
+      const dlRaw = document.getElementById(`qPartDl_${i}`) ? document.getElementById(`qPartDl_${i}`).value.trim() : "";
+      const l1 = parseUniversalLink(l1Raw);
+      const l2 = parseUniversalLink(l2Raw);
+      const pDl = parseUniversalLink(dlRaw).downloadUrl;
+      partObjs.push({
+        part: L,
+        title: `Part ${L}`,
+        watchUrl: l1.watchUrl || l2.watchUrl,
+        dl: pDl,
+        downloadUrl: pDl || l1.downloadUrl || l2.downloadUrl,
+        server2Url: l2.watchUrl || ""
+      });
+    }
+    watchUrl = partObjs[0].watchUrl;
+    downloadUrl = partObjs[0].downloadUrl;
+    episodes = partObjs;
   } else {
     const links = parseUniversalLink(driveRaw || telegramRaw);
     watchUrl = links.watchUrl;
@@ -4123,8 +4494,7 @@ async function adminQuickPublish(e) {
 
   if (!watchUrl && (downloadOverride || downloadUrl)) {
     watchUrl = parseUniversalLink(downloadOverride || downloadUrl).watchUrl || "";
-    if (partAObj && !partAObj.watchUrl) partAObj.watchUrl = watchUrl;
-    if (partBObj && !partBObj.watchUrl) partBObj.watchUrl = watchUrl;
+    if (partObjs) partObjs.forEach(p => { if (p && !p.watchUrl) p.watchUrl = watchUrl; });
   }
   
   const extraGenres = selectedExtraGenres();
@@ -4156,7 +4526,7 @@ async function adminQuickPublish(e) {
   const fullLocalMovie = {
     id: targetId,
     ...dbMoviePayload,
-    ...(hasTwoParts ? { partA: partAObj, partB: partBObj } : {})
+    ...(hasTwoParts && partObjs ? { partA: partObjs[0], partB: partObjs[1], partList: partObjs } : {})
   };
 
   if (_supabase) {
@@ -4204,7 +4574,7 @@ async function adminQuickPublish(e) {
     const watchKind = type === "series" ? "tv" : "movie";
     let moviePageUrl = "";
     try { moviePageUrl = siteUrl + watchPathFor(fullLocalMovie, 1); } catch (eWa0) { moviePageUrl = `${siteUrl}/watch/${watchKind}/${slugName}`; }
-    const partNote = hasTwoParts ? " (Part A & Part B)" : "";
+    const partNote = hasTwoParts ? (partObjs && partObjs.length > 2 ? ` (${partObjs.length} Parts)` : " (Part A & Part B)") : "";
 
         let waCaption = waHookCaption({ title: meta.title + (partNote || ""), dubber: meta.dubber, genre: (genre || meta.genre), country: (typeof country !== "undefined" ? country : ""), type: type }, moviePageUrl);
     if (comingSoonFlag) waCaption = "⏳ COMING SOON — not yet translated\n\n" + waCaption;
@@ -4598,11 +4968,7 @@ function refreshAdminUI() {
 
   document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `<div class="admin-row" style="background:#111"><div style="font-size:13px;color:#ccc">⚡ ${escapeHtml(l.text)}</div><div style="font-size:11px;color:#777">${l.date}</div></div>`).join("");
   
-  document.getElementById("adminMoviesList").innerHTML = MOVIES.map(m => {
-    const parts = getMovieParts(m);
-    const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">PART A & B</span>` : "";
-    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
-  }).join("");
+  renderAdminMoviesList();
 
   document.getElementById("adminDubbersList").innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
@@ -4616,6 +4982,18 @@ function refreshAdminUI() {
   renderVipTables();
   renderAdminAds();
   loadVipFromCloud().then(() => renderVipTables());
+}
+
+function renderAdminMoviesList() {
+  const listEl = document.getElementById("adminMoviesList");
+  if (!listEl) return;
+  const adminSearch = ((document.getElementById("adminMoviesSearch") || {}).value || "").trim().toLowerCase();
+  const adminMatches = MOVIES.filter(m => !adminSearch || [m.title, m.dubber, m.year, m.country, m.genre, m.type].some(v => String(v || "").toLowerCase().includes(adminSearch)));
+  listEl.innerHTML = adminMatches.length ? adminMatches.map(m => {
+    const parts = getMovieParts(m);
+    const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">${parts.list.length > 2 ? parts.list.length + " PARTS" : "PART A & B"}</span>` : "";
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
+  }).join("") : `<p style="color:#888;font-size:13px">No movie matches "${escapeHtml(adminSearch)}" in the cloud database.</p>`;
 }
 
 function renderVipTables() {
@@ -4655,7 +5033,10 @@ function renderVipTables() {
 function renderAllCatalogs() {
   const promo = document.getElementById("trailersPromo");
   if (promo && localStorage.getItem("camaflix_promo_hidden_v1") !== "1") promo.style.display = "";
-  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = MOVIES.length);
+  const moviesOnlyCount = MOVIES.filter(m => m.type !== "series").length;
+  const seriesOnlyCount = MOVIES.filter(m => m.type === "series").length;
+  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = moviesOnlyCount);
+  document.querySelectorAll(".seriesCountBadge").forEach(el => el.innerText = seriesOnlyCount);
   loadNotificationsFromCloud();
   const dubCountEl = document.getElementById("dubbersCountBadge");
   if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
@@ -4680,6 +5061,7 @@ function renderAllCatalogs() {
   }
   syncYearDropdown();
   renderMovies();
+  paintGenreChips();
   document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
     const safeName = d.name.replace(/'/g, "\\'");
@@ -4700,6 +5082,7 @@ toggleEpisodeInputs();
 generateEpisodeInputs();
 
 if (window.location.hash === "#owner-cama") show("ownerPortal");
+applyFiltersFromUrl();
 
 /* SEO deep links: /#movie-<slug> (WhatsApp, Google /m/<slug> redirects) + /watch/... real watch URLs */
 function movieSlugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
@@ -4719,6 +5102,8 @@ function setWatchTitle(m, extra){
 }
 function tryOpenFromHash(){
   const h=(window.location.hash||"").replace(/^#/,"");
+  if(h.startsWith("dubber-"))return openDubberFromSlug(h.slice(7));
+  if(h.startsWith("genre-"))return openGenreFromSlug(h.slice(6));
   if(!h.startsWith("movie-"))return true;
   const slug=h.slice(6).replace(/^-+|-+$/g,"").toLowerCase();
   if(!slug)return true;
@@ -4760,6 +5145,8 @@ function applyHashPage(){
     if(document.title!==DEFAULT_TITLE){ currentMovie=null; document.title=DEFAULT_TITLE; show("home",false); }
     return;
   }
+  if(h.startsWith("dubber-")){ openDubberFromSlug(h.slice(7)); return; }
+  if(h.startsWith("genre-")){ openGenreFromSlug(h.slice(6)); return; }
   if(h.startsWith("movie-")||h==="owner-cama")return;
   const el=document.getElementById(h);
   if(el&&el.classList.contains("page")&&!el.classList.contains("active"))show(h,false);
