@@ -5530,7 +5530,7 @@ if(mt){var slug=slugFor(mt[1].replace(/\\(.)/g,"$1"));if(slug)href=window.locati
 if(!href)return;
 if(el)e.preventDefault();
 var w=window.open(href,"_blank");
-if(!w)return;
+if(!w){window.location.href=href;return;}
 e.stopPropagation();
 try{window.__cfNavPending=false;}catch(err){}
 try{sessionStorage.setItem("camaflix_last_pop",String(now));}catch(err){}
