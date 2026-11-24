@@ -86,7 +86,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
       <p style="font-size:13px;color:#c7d4ee;margin-top:6px">The scene is cut directly from the movie file stored in the cloud — a direct MP4 link, Google Drive, MediaFire or a stream link (hgcloud/hanerix/audinifer/vibuxer) all work — nothing needs to be on your phone. Watch the preview, and if the scene is boring, slide the window and prepare again. Long cuts take a couple of minutes to prepare and to record — keep the screen open.</p>
       <button type="button" class="act" id="prepBtn" onclick="prepareSample()" style="margin-top:10px">⏳ Prepare movie sample</button>
       <label>Clip length</label>
-      <select id="clipLen" onchange="onLen()"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180" selected>3 minutes (recommended)</option></select>
+      <select id="clipLen" onchange="onLen()"><option value="60">1 minute</option><option value="120" selected>2 minutes (recommended)</option><option value="180">3 minutes</option></select>
       <video id="srvPrev" controls playsinline style="display:none;width:100%;max-width:240px;border-radius:10px;margin-top:10px"></video>
       <label>Slide the window from the middle (seconds, −600 to +600)</label>
       <input type="number" id="shiftSrv" value="0" min="-600" max="600" step="1" onchange="if(serverInfo)buildServerSample()">
@@ -138,7 +138,7 @@ var SUPABASE_URL="https://tawnugozqkjukpchjehd.supabase.co";
 var SUPABASE_KEY="sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 var CAMA_LINK="https://camaflixfilms.vercel.app";
 var ADMIN_PIN="cama2026";
-var ME_SECS=15, MID_SECS=180, CLIP_LEN=180, INTRO=2.2, OUTRO=2.6;
+var ME_SECS=15, MID_SECS=120, CLIP_LEN=120, INTRO=2.2, OUTRO=2.6;
 // Caption hooks come from /captions.js (same genre pools as the site + WA caption auto-publish).
 
 var serverEl=null,serverInfo=null,serverReady=false;
@@ -317,7 +317,7 @@ function buildServerSample(re){
   }).catch(function(e){setStatus("⚠️ "+e.message);});
 }
 
-window.onLen=function(){CLIP_LEN=+document.getElementById("clipLen").value||180;if(serverInfo)buildServerSample();};
+window.onLen=function(){CLIP_LEN=+document.getElementById("clipLen").value||120;if(serverInfo)buildServerSample();};
 
 function fmtT(s){s=Math.round(s||0);var m=Math.floor(s/60),h=Math.floor(m/60);return (h?h+"h ":"")+(h?String(m%60).padStart(2,"0"):m)+"m "+String(s%60).padStart(2,"0")+"s";}
 
