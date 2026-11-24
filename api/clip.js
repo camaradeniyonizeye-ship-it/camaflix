@@ -132,6 +132,7 @@ function probe(url, headers, cb) {
 
 function cutArgs(mode, url, start, dur, re, headers) {
   const args = ["-hide_banner", "-loglevel", "error"];
+  if (/^https?:/.test(url)) args.push("-rw_timeout", "30000000", "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5");
   if (headers) args.push("-headers", headers);
   args.push("-ss", String(start), "-i", url, "-t", String(dur));
   if (mode === "copy") {
