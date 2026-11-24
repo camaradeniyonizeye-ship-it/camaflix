@@ -289,11 +289,9 @@
   .reply-bar b{color:#fff}
   .reply-bar button{background:none;border:none;color:#ff4d4d;cursor:pointer;font-size:12px;font-weight:700;padding:0;margin-left:auto}
   .comment-item{display:flex;gap:10px;padding:14px 2px;border-bottom:1px solid #1e1e22}
-  .comment-item.admin-comment{background:linear-gradient(135deg,rgba(22,53,110,.35),rgba(6,20,51,.2));border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:12px;margin-bottom:10px}
   .admin-badge{background:linear-gradient(135deg,#ffa62b,#ff5e00);color:#fff;font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 8px;border-radius:8px;display:inline-flex;align-items:center;text-transform:uppercase}
   .comment-item:last-child{border-bottom:none}
   .comment-item .comment-avatar{width:36px;height:36px}
-.comment-item.admin-comment .comment-avatar{border:2px solid #FACC15;box-shadow:0 0 10px rgba(250,204,21,.35)}
   .comment-body{flex:1;min-width:0}
   .comment-head{display:flex;gap:8px;align-items:baseline;font-size:12px;color:#888;margin-bottom:3px}
   .comment-head b{color:#fff;font-size:13px}
@@ -1915,6 +1913,7 @@ async function loadMoviesFromCloud() {
     syncGenreDropdowns();
     syncCountryDropdowns();
     syncYearDropdown();
+    applyFiltersFromUrl();
     renderAllCatalogs();
     initHeroSlideshow();
     refreshAdminUI();
@@ -1942,6 +1941,7 @@ async function loadMoviesFromCloud() {
   syncGenreDropdowns();
   syncCountryDropdowns();
   syncYearDropdown();
+  applyFiltersFromUrl();
   renderAllCatalogs();
   initHeroSlideshow();
   refreshAdminUI();
@@ -2619,6 +2619,7 @@ function renderMovies() {
   moviesFiltered = list;
   moviesShown = MOVIES_PAGE_SIZE;
   paintMovies();
+  syncMoviesUrl();
 }
 
 const MOVIES_PAGE_SIZE = 24;
@@ -2675,6 +2676,89 @@ function filterSeriesTab() {
 }
 
 const PAGE_TITLES={home:"Camaflix Films \u2014 Agasobanuye mu Kinyarwanda",movies:"All Movies & Series Agasobanuye \u2014 Camaflix Films",dubbers:"Abasobanuzi \u2014 Kinyarwanda Interpreters | Camaflix Films",about:"About Us \u2014 Camaflix Films",privacy:"Privacy Policy \u2014 Camaflix Films",terms:"Terms & Conditions \u2014 Camaflix Films",vip:"VIP Subscription \u2014 Camaflix Films",vipDash:"My VIP Dashboard \u2014 Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament \u2014 Camaflix Films",watch:"Camaflix Films",favorites:"My List \u2014 Ibikundwe | Camaflix Films"};
+function activePageId() { const el = document.querySelector(".page.active"); return el ? el.id : "home"; }
+function moviesPageTitle() {
+  const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
+  const g = val("mGenre"), y = val("mYear"), c = val("mCountry"), d = val("mDubber");
+  if (!g && !y && !c && !d && currentMovieSort === "recent") return PAGE_TITLES.movies;
+  const kind = currentMovieSort === "series" ? "Series" : "Movies";
+  const sortLabel = currentMovieSort === "popular" ? "Most Popular " : currentMovieSort === "rated" ? "Top Rated " : "";
+  const bits = [];
+  if (g) bits.push(g + " " + kind);
+  if (y) bits.push(y);
+  if (c) bits.push(c);
+  if (d) bits.push("\u2022 " + d);
+  if (!bits.length) return sortLabel + kind + " Agasobanuye \u2014 Camaflix Films";
+  return sortLabel + bits.join(" \u2022 ") + " Agasobanuye \u2014 Camaflix Films";
+}
+function moviesUrlForFilters() {
+  const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
+  const p = new URLSearchParams();
+  if (val("mGenre")) p.set("genre", val("mGenre"));
+  if (val("mYear")) p.set("year", val("mYear"));
+  if (val("mCountry")) p.set("country", val("mCountry"));
+  if (val("mDubber")) p.set("dubber", val("mDubber"));
+  if (currentMovieSort && currentMovieSort !== "recent") p.set("sort", currentMovieSort);
+  const qs = p.toString();
+  return "/" + (qs ? "?" + qs : "") + "#movies";
+}
+function syncMoviesUrl() {
+  try {
+    const h = moviesUrlForFilters();
+    if (window.location.pathname + window.location.search + (window.location.hash || "") !== h) history.replaceState(null, "", h);
+    document.title = moviesPageTitle();
+  } catch (e) {}
+}
+function applyFiltersFromUrl() {
+  const p = new URLSearchParams(window.location.search || "");
+  const map = { genre: "mGenre", year: "mYear", country: "mCountry", dubber: "mDubber" };
+  let touched = false;
+  Object.keys(map).forEach(k => {
+    const v = (p.get(k) || "").trim();
+    if (!v) return;
+    const el = document.getElementById(map[k]);
+    if (el) {
+      const opt = [...el.options].find(o => (o.value || "").toLowerCase() === v.toLowerCase() || (o.text || "").toLowerCase() === v.toLowerCase());
+      if (opt) { el.value = opt.value; touched = true; }
+    }
+  });
+  const sort = (p.get("sort") || "").trim();
+  if (["series", "popular", "rated"].includes(sort)) {
+    currentMovieSort = sort;
+    const idx = { series: 1, popular: 2, rated: 3 }[sort];
+    document.querySelectorAll("#movies .filters button").forEach((b, i) => b.classList.toggle("active", i === idx));
+    touched = true;
+  }
+  if (touched) { renderMovies(); return true; }
+  const q = (p.get("q") || "").trim();
+  if (q) {
+    const inp = document.getElementById("globalSearch");
+    if (inp) { inp.value = q; toggleSearchBar(); }
+    return true;
+  }
+  return false;
+}
+function updateDubberUrl() {
+  const el = document.getElementById("dpName");
+  const name = el ? el.innerText : "";
+  const h = "/#dubber-" + (movieSlugFor(name) || "profile");
+  if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
+  document.title = name ? name + " \u2014 Abasobanuzi | Camaflix Films" : "Interpreter \u2014 Camaflix Films";
+}
+function openDubberFromSlug(slug) {
+  const clean = String(slug || "").replace(/^-+|-+$/g, "").toLowerCase();
+  const d = DUBBERS.find(x => movieSlugFor(x.name) === clean);
+  if (!d) {
+    let t = 0;
+    const iv = setInterval(() => {
+      const dd = DUBBERS.find(x => movieSlugFor(x.name) === clean);
+      if (dd || ++t >= 5) { clearInterval(iv); if (dd) openDubber(dd.name); }
+    }, 700);
+    return false;
+  }
+  openDubber(d.name);
+  return true;
+}
 function show(id, push = true) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   const target = document.getElementById(id) || document.getElementById("home");
@@ -2701,11 +2785,15 @@ function show(id, push = true) {
   window.scrollTo({top: 0, behavior: "smooth"});
   if (push === false) return;
   try {
+    if (id === "dubberProfile") { updateDubberUrl(); return; }
     if (document.getElementById(id)) {
       const h = "/#" + id;
       if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
     }
-    if (id !== "watch") document.title = PAGE_TITLES[id] || document.title;
+    if (id !== "watch") {
+      document.title = PAGE_TITLES[id] || document.title;
+      if (id === "movies") syncMoviesUrl();
+    }
   } catch (e) {}
 }
 
@@ -3374,6 +3462,13 @@ function searchMatchMovie(m, q) {
 function globalFilter() {
   const q = document.getElementById("globalSearch").value.trim().toLowerCase();
   const box = document.getElementById("searchResults");
+  if (searchUrlSnapshot !== null) {
+    try {
+      if (q) history.replaceState(null, "", "/?q=" + encodeURIComponent(q));
+      else history.replaceState(null, "", searchUrlSnapshot.split("?")[0]);
+      if (q) document.title = "Search: " + q + " \u2014 Camaflix Films";
+    } catch (e) {}
+  }
   if (!q) { box.innerHTML = `<div class="empty-state" style="grid-column:1/-1">Start typing a movie title, interpreter or genre...</div>`; return; }
   let matches;
   if (q.includes("agasobanuye")) matches = MOVIES;
@@ -3398,6 +3493,7 @@ function globalFilter() {
     : `<div class="empty-state" style="grid-column:1/-1">No content found for "<b>${escapeHtml(q)}</b>".</div>`;
 }
 
+let searchUrlSnapshot = null;
 function toggleSearchBar() {
   const ov = document.getElementById("searchOverlay");
   if (!ov) return;
@@ -3405,10 +3501,12 @@ function toggleSearchBar() {
   ov.style.display = opening ? "flex" : "none";
   if (opening) {
     document.body.style.overflow = "hidden";
+    if (activePageId() !== "watch") searchUrlSnapshot = window.location.pathname + window.location.search + (window.location.hash || "");
     setTimeout(() => document.getElementById("globalSearch").focus(), 50);
     globalFilter();
   } else {
     document.body.style.overflow = "";
+    restoreAfterSearch();
   }
 }
 
@@ -3416,6 +3514,16 @@ function closeSearchBar() {
   const ov = document.getElementById("searchOverlay");
   if (ov) ov.style.display = "none";
   document.body.style.overflow = "";
+  restoreAfterSearch();
+}
+function restoreAfterSearch() {
+  if (searchUrlSnapshot === null) return;
+  try { history.replaceState(null, "", searchUrlSnapshot); } catch (e) {}
+  const id = activePageId();
+  if (id === "dubberProfile") updateDubberUrl();
+  else if (id === "movies") document.title = moviesPageTitle();
+  else document.title = PAGE_TITLES[id] || DEFAULT_TITLE;
+  searchUrlSnapshot = null;
 }
 
 function escapeHtml(str) {
@@ -3683,7 +3791,7 @@ function renderMovieComments() {
   top.sort((a, b) => (isPinnedAdminComment(b) ? 1 : 0) - (isPinnedAdminComment(a) ? 1 : 0) || (b.ts || 0) - (a.ts || 0));
   const repliesOf = id => list.filter(c => c.parent === id);
   const renderOne = c => { const pinned = isPinnedAdminComment(c); return `
-    <div class="comment-item${pinned ? " admin-comment" : ""}">
+    <div class="comment-item">
       ${avatarHtml(c.name)}
       <div class="comment-body">
         <div class="comment-head"><b>${escapeHtml(c.name)}</b>${pinned ? '<span class="admin-badge">☑ PINNED • ADMIN</span>' : ""}<span>${timeAgo(c.ts) || escapeHtml(c.date || "")}</span></div>
@@ -4781,6 +4889,7 @@ toggleEpisodeInputs();
 generateEpisodeInputs();
 
 if (window.location.hash === "#owner-cama") show("ownerPortal");
+applyFiltersFromUrl();
 
 /* SEO deep links: /#movie-<slug> (WhatsApp, Google /m/<slug> redirects) + /watch/... real watch URLs */
 function movieSlugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
@@ -4800,6 +4909,7 @@ function setWatchTitle(m, extra){
 }
 function tryOpenFromHash(){
   const h=(window.location.hash||"").replace(/^#/,"");
+  if(h.startsWith("dubber-"))return openDubberFromSlug(h.slice(7));
   if(!h.startsWith("movie-"))return true;
   const slug=h.slice(6).replace(/^-+|-+$/g,"").toLowerCase();
   if(!slug)return true;
@@ -4841,6 +4951,7 @@ function applyHashPage(){
     if(document.title!==DEFAULT_TITLE){ currentMovie=null; document.title=DEFAULT_TITLE; show("home",false); }
     return;
   }
+  if(h.startsWith("dubber-")){ openDubberFromSlug(h.slice(7)); return; }
   if(h.startsWith("movie-")||h==="owner-cama")return;
   const el=document.getElementById(h);
   if(el&&el.classList.contains("page")&&!el.classList.contains("active"))show(h,false);
