@@ -652,20 +652,29 @@ function preloadCinematic(){
     im.src="/"+f;
   });
 }
+var CINTRY=[0,0,0,0,0];
 function ensureCin(cb){
-  var need=0,done=0;
-  function step(){done++;if(done>=need)cb();}
-  for(var i=0;i<CINNAMES.length;i++){
-    if(CIN[i]||CINSTATE[i]===3)continue;
-    need++;
-    (function(idx){
-      var im=new Image();
-      im.onload=function(){CIN[idx]=im;CINSTATE[idx]=2;step();};
-      im.onerror=function(){CINSTATE[idx]=3;step();};
-      im.src="/"+CINNAMES[idx];
-    })(i);
+  var need=0,done=0,fired=0;
+  function fin(rx,ok){
+    CINSTATE[rx]=ok?2:3;done++;
+    if(done>=need&&!fired++){cb();}
   }
-  if(!need)cb();
+  function attempt(idx,tr){
+    CINTRY[idx]=tr;
+    CINSTATE[idx]=1;
+    var im=new Image();
+    im.onload=function(){CIN[idx]=im;fin(idx,true);};
+    im.onerror=function(){
+      if(tr<2){CINSTATE[idx]=0;setTimeout(function(){attempt(idx,tr+1);},60);}
+      else fin(idx,false);
+    };
+    im.src="/"+CINNAMES[idx]+(tr>0?"?r=2":"");
+  }
+  for(var i=0;i<CINNAMES.length;i++){
+    if(!CIN[i]){need++;attempt(i,Math.min(CINTRY[i],1));}
+  }
+  if(!need){cb();return;}
+  setTimeout(function(){if(!fired){fired=1;cb();}},20000);
 }
 function initDust(){
   if(DUST.length)return;
