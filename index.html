@@ -154,7 +154,8 @@
   .row-card:hover{transform:translateY(-3px)}
   .row-card img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
   .row-card h4{font-size:13px;color:#fff;margin:8px 0 0;line-height:1.35;overflow-wrap:break-word;word-break:break-word}
-  .row-card .dubber-pill{margin-top:6px;transform:scale(.92);transform-origin:left center}
+  .row-card p{font-size:10.5px;color:#999;margin-top:2px}
+  .row-card .dubber-pill{margin-top:4px;transform:scale(.92);transform-origin:left center}
   .row-tag{position:absolute;top:8px;left:8px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;z-index:2}
   .row-tag.series{background:#ffcc00;color:#000}
   .row-empty{color:#777;font-size:13px;padding:0 30px;margin:0}
@@ -480,7 +481,7 @@
   }
 a.card,a.row-card,a.search-hit{color:inherit;text-decoration:none}
 .card.is-pressed,.row-card.is-pressed,.search-hit.is-pressed{transform:scale(1.07);box-shadow:0 0 0 3px rgba(255,204,0,.9),0 0 30px rgba(255,204,0,.5);z-index:7}
-#fxVeil{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 38%,rgba(255,204,0,.16) 0%,rgba(0,0,0,.86) 80%);transition:opacity .2s ease-in}
+#fxVeil{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 38%,rgba(255,204,0,.16) 0%,rgba(0,0,0,.86) 80%);transition:opacity .1s ease-in}
 body.fx-leaving #fxVeil{opacity:1}
   /* ---- MY LIST HEART ---- */
   .fav-btn{position:absolute;top:8px;right:8px;z-index:6;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;color:#fff;cursor:pointer;transition:transform .15s ease,background .2s ease,border-color .2s ease}
@@ -2206,9 +2207,29 @@ function setPlayerBoxAspect(ratio) {
     wrap.style.removeProperty("padding-top");
   }
 }
+function armSeekRecovery(video, srcBase) {
+  const base = String(srcBase || "").split("#")[0];
+  video.onseeking = function() {
+    clearTimeout(video.__seekTimer);
+    video.__seekTarget = video.currentTime;
+    video.__seekTimer = setTimeout(function() {
+      if (!video || !video.seeking) return;
+      const t = video.__seekTarget || 0;
+      if ((video.__seekFixes || 0) >= 2) {
+        clearTimeout(video.__seekTimer);
+        try { video.pause(); } catch (e) {}
+        return;
+      }
+      video.__seekFixes = (video.__seekFixes || 0) + 1;
+      video.src = base + "#t=" + Math.max(0, Math.floor(t));
+      try { video.play(); } catch (e) {}
+    }, 4000);
+  };
+  video.onseeked = function() { clearTimeout(video.__seekTimer); };
+}
 function stopDirectVideo() {
   const v = document.getElementById("driveVideo");
-  if (v) { v.onloadedmetadata = null; v.onerror = null; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
+  if (v) { v.onloadedmetadata = null; v.onerror = null; v.onseeking = null; v.onseeked = null; clearTimeout(v.__seekTimer); v.__seekFixes = 0; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
   setPlayerBoxAspect(0);
 }
 function setPlayerSrc(u) {
@@ -2223,6 +2244,7 @@ function setPlayerSrc(u) {
     video.onloadedmetadata = function() {
       const w = video.videoWidth || 0, h = video.videoHeight || 0;
       setPlayerBoxAspect(w && h ? w / h : 0);
+      video.__seekFixes = 0;
     };
     video.onerror = function() {
       video.onloadedmetadata = null; video.onerror = null;
@@ -2231,6 +2253,7 @@ function setPlayerSrc(u) {
       iframe.src = final;
     };
     setPlayerBoxAspect(0);
+    armSeekRecovery(video, final);
     video.src = final;
     iframe.removeAttribute("src");
   } else {
@@ -2552,7 +2575,7 @@ function pressCardExit(href){
       if(!window.__cfNavPending)return;
       window.__cfNavPending=false;
       try{window.location.href=href;}catch(e){}
-    },230);
+    },60);
   }catch(e){try{window.location.href=href;}catch(e2){}}
 }
 document.addEventListener("click",function(e){
@@ -2671,6 +2694,19 @@ function rankCard(m,n){
 
 function rowCard(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
+  let meta = "";
+  if (m.comingSoon || m.coming_soon) {
+    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span>`;
+  } else if (m.type === "series") {
+    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
+    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">${n ? n + (n === 1 ? " Episode" : " Episodes") : "Series"}</span>`;
+  } else if (getMovieParts(m)) {
+    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">${partCountFor(m) === 2 ? "Part A & B" : partCountFor(m) + " Parts"}</span>`;
+  } else if (m.genre) {
+    meta = `${m.year} • ${m.country || "Rwanda"} • <span class="meta-red">${m.genre}</span>`;
+  } else {
+    meta = `${m.year} • ${m.country || "Rwanda"}`;
+  }
   if (m.comingSoon || m.coming_soon) {
     return `<a class="row-card" href="${watchPathFor(m, 1)}">
     <span class="row-tag soon">⏳ COMING SOON</span>
@@ -2678,6 +2714,7 @@ function rowCard(m) {
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <h4>${escapeHtml(m.title)}</h4>
+    <p>${meta}</p>
     ${renderDubberBadge(m.dubber)}
   </a>`;
   }
@@ -2694,6 +2731,7 @@ function rowCard(m) {
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <h4>${escapeHtml(m.title)}</h4>
+    <p>${meta}</p>
     ${renderDubberBadge(m.dubber)}
   </a>`;
 }
@@ -5330,10 +5368,10 @@ return false;
 }
 window.camaflixAdFree=adFree;
 if(adFree())return;
-var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="false";s.src=src;document.body.appendChild(s);};
+var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="false";s.async=true;try{s.fetchPriority="high";}catch(e){}s.src=src;document.body.appendChild(s);};
 window.camaflixAds=function(fn){setTimeout(function(){try{fn();}catch(e){}},0);};
 (function(){
-var q=[function(){mk("https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b");},function(){mk("https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18");}];
+var q=[function(){mk("https://bauval.org/21/979eb1c2d61355553e965ed45782e0c4");},function(){mk("https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b");},function(){mk("https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18");}];
 var ready=false;
 var evs=["scroll","pointerdown","touchstart","keydown"];
 function start(){
@@ -5418,6 +5456,7 @@ try{sessionStorage.setItem("camaflix_last_pop",String(now));}catch(err){}
 window.location.href=POP_URL;
 },true);
 })();</script>
+  <div id="container-979eb1c2d61355553e965ed45782e0c4"></div>
   <div id="fxVeil"></div>
 <!-- FLOATING WHATSAPP -->
 <a class="wa-fab" href="https://wa.me/250798373539?text=Muraho%20CamaFlix%20Films" target="_blank" rel="noopener" aria-label="Twandikire kuri WhatsApp">
