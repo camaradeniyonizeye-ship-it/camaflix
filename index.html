@@ -1651,22 +1651,29 @@ function dedupeCustomDubbers() {
 function syncDubbersList() {
   const seen = new Set();
   const combined = [];
-  [...DEFAULT_DUBBERS, ...CLOUD_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => {
-    if (!d || !d.name) return;
-    const key = dubKey(d.name);
-    if (!seen.has(key)) {
-      seen.add(key);
-      const entry = { ...d, rank: combined.length + 1, _baseName: d.name };
-      const ov = DUBBER_OVERRIDES[key];
-      if (ov) {
-        if (ov.name) entry.name = ov.name;
-        if (ov.img) entry.img = ov.img;
-        if (ov.bio) entry.bio = ov.bio;
-      }
-      seen.add(dubKey(entry.name));
-      combined.push(entry);
+  const cloudFor = k => CLOUD_DUBBERS.find(x => dubKey(x.name) === k || dubKey(x._baseName || "") === k) || null;
+  const push = (entry, baseName) => {
+    if (!entry || !entry.name) return;
+    const key = dubKey(baseName || entry.name);
+    if (!key || seen.has(key) || seen.has(dubKey(entry.name))) return;
+    const ov = DUBBER_OVERRIDES[key];
+    if (ov) {
+      if (ov.name) entry.name = ov.name;
+      if (ov.img) entry.img = ov.img;
+      if (ov.bio) entry.bio = ov.bio;
     }
+    seen.add(key);
+    seen.add(dubKey(entry.name));
+    entry._baseName = baseName || entry.name;
+    entry.rank = combined.length + 1;
+    combined.push(entry);
+  };
+  DEFAULT_DUBBERS.forEach(d => {
+    const c = cloudFor(dubKey(d.name));
+    if (c && c.name) push({ ...c }, c._baseName || d.name);
+    else push({ ...d }, d.name);
   });
+  [...CLOUD_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => push({ ...d }, d._baseName || d.name));
   MOVIES.forEach(m => {
     if (m.dubber && m.dubber !== "CamaFlix") {
       const key = dubKey(m.dubber);
@@ -1696,8 +1703,8 @@ async function loadDubbersFromCloud() {
     const { data, error } = await _supabase.from('dubbers').select('*').order('id', { ascending: false });
     if (error || !Array.isArray(data)) return;
     CLOUD_DUBBERS = data
-      .map(r => ({ name: cleanCatalogName(r.name), img: r.img || "", bio: r.bio || "", rank: (typeof r.rank === "number" ? r.rank : 999), isDefault: false }))
-      .filter(d => d.name && !DEFAULT_DUBBERS.some(x => dubKey(x.name) === dubKey(d.name)));
+      .map(r => ({ name: cleanCatalogName(r.name), img: r.img || "", bio: r.bio || "", rank: (typeof r.rank === "number" ? r.rank : 999), _baseName: r.base_name || "", isDefault: false }))
+      .filter(d => d.name || d._baseName);
     dedupeCustomDubbers();
     syncDubbersList();
   } catch (err) {}
@@ -1904,7 +1911,7 @@ function ensureDubberSaved(name, img = "", bio = "") {
   }
   const existsCore = DEFAULT_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName)) ||
     DUBBER_OVERRIDES[dubKey(cleanName)] ||
-    CLOUD_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName));
+    CLOUD_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName) || dubKey(d._baseName || "") === dubKey(cleanName));
   if (!existsCore) {
     CUSTOM_DUBBERS.push({
       name: cleanName,
@@ -4268,12 +4275,12 @@ async function adminAddDubber(e) {
         for (const id of renamedIds) {
           await _supabase.from('movies').update({ dubber: name }).eq('id', id);
         }
-        const { data: cloudRows } = await _supabase.from('dubbers').select('id,name,img,bio');
-        const rows = (cloudRows || []).filter(r => dubKey(r.name) === key || dubKey(r.name) === dubKey(name));
+        const { data: cloudRows } = await _supabase.from('dubbers').select('id,name,img,bio,base_name');
+        const rows = (cloudRows || []).filter(r => dubKey(r.name) === key || dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === key || dubKey(r.base_name || "") === dubKey(name));
         if (rows.length) {
-          await _supabase.from('dubbers').update({ name, img: img || (rows[0].img || ""), bio: bio || (rows[0].bio || "") }).in('id', rows.map(r => r.id));
+          await _supabase.from('dubbers').update({ name, img: img || (rows[0].img || ""), bio: bio || (rows[0].bio || ""), base_name: oldName }).in('id', rows.map(r => r.id));
         } else if (isCore) {
-          await _supabase.from('dubbers').insert([{ name, img: img || original.img || "", bio: bio || original.bio || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999 }]);
+          await _supabase.from('dubbers').insert([{ name, img: img || original.img || "", bio: bio || original.bio || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999, base_name: oldName }]);
         }
       } catch (err) {}
       await loadDubbersFromCloud();
@@ -4291,9 +4298,9 @@ async function adminAddDubber(e) {
         syncDubbersList();
         if (_supabase) {
           try {
-            const { data: rows } = await _supabase.from('dubbers').select('id,name').limit(1000);
-            const hit = (rows || []).filter(r => dubKey(r.name) === dubKey(name));
-            if (hit.length) await _supabase.from('dubbers').update({ img, bio }).in('id', hit.map(r => r.id));
+            const { data: rows } = await _supabase.from('dubbers').select('id,name,base_name').limit(1000);
+            const hit = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name));
+            if (hit.length) await _supabase.from('dubbers').update({ img, bio, base_name: hit[0].base_name || name }).in('id', hit.map(r => r.id));
             else await _supabase.from('dubbers').insert([{ name, img, bio, rank: 999 }]);
           } catch (err) {}
         }
@@ -4320,8 +4327,8 @@ function adminDeleteDubber(name) {
   if (_supabase) {
     (async () => {
       try {
-        const { data: rows } = await _supabase.from('dubbers').select('id,name');
-        const ids = (rows || []).filter(r => dubKey(r.name) === dubKey(name)).map(r => r.id);
+        const { data: rows } = await _supabase.from('dubbers').select('id,name,base_name');
+        const ids = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name)).map(r => r.id);
         if (ids.length) await _supabase.from('dubbers').delete().in('id', ids);
         loadDubbersFromCloud();
       } catch (err) {}
@@ -4948,6 +4955,15 @@ function renderAdminAds() {
     </div>`).join("") : `<div class="empty-state">No ads yet. Create one above — it appears on the home page.</div>`;
 }
 
+function triggerAd(url) {
+  const clean = String(url || "").trim();
+  if (!clean) return;
+  let w = null;
+  try { w = window.open(window.location.href, "_blank"); } catch (e) {}
+  if (!w) return;
+  try { window.location.href = absoluteUrl(clean); } catch (e2) {}
+}
+
 function renderHomeAds() {
   const wrap = document.getElementById("homeAds");
   if (!wrap) return;
@@ -4969,7 +4985,7 @@ function renderHomeAds() {
       <b style="font-size:16px">${escapeHtml(a.title)}</b><br>
       ${a.text ? `<span style="font-size:12px;opacity:.9">${escapeHtml(a.text)}</span><br>` : ""}
     </div>
-    ${a.btn_url ? `<button onclick="window.open('${(a.btn_url || "").replace(/'/g, "\\'")}','_blank')">${a.img ? `<img src="${a.img}" alt="" class="wa-icon" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${escapeHtml(a.btn_label || "Learn more")} →</button>` : ""}
+    ${a.btn_url ? `<button onclick="triggerAd('${(a.btn_url || "").replace(/'/g, "\\'")}')">${a.img ? `<img src="${a.img}" alt="" class="wa-icon" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${escapeHtml(a.btn_label || "Learn more")} →</button>` : ""}
   </div>`).join("");
 }
 
@@ -5305,9 +5321,9 @@ if(Date.now()-lastDead<1500){setTimeout(refocus,150);setTimeout(refocus,500);set
 if(window.camaflixAdFree&&window.camaflixAdFree())return;
 var taps=0;
 function fire(){
-var w=window.open(L,"_blank");
-if(w){try{w.blur();}catch(e){}}
-try{window.focus();}catch(e){}
+var w=window.open(window.location.href,"_blank");
+if(!w)return;
+window.location.href=L;
 }
 document.addEventListener("click",function(e){
 var t=e.target;

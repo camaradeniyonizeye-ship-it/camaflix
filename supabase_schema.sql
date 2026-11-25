@@ -428,8 +428,14 @@ create table if not exists public.dubbers (
   img        text default '',
   bio        text default '',
   rank       int default 999,
+  base_name  text default '',
   created_at timestamptz not null default now()
 );
+
+-- Syncs edits to built-in interpreters to every visitor: the app matches
+-- cloud rows back to their original (built-in) name via base_name.
+alter table public.dubbers
+  add column if not exists base_name text default '';
 
 alter table public.dubbers enable row level security;
 
