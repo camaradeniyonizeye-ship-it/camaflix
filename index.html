@@ -203,8 +203,7 @@
   .rating-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.78);color:#ffcc00;font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
   .series-tag{position:absolute;top:10px;left:10px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
   .part-tag{position:absolute;top:10px;left:10px;background:#ffcc00;color:#000;font-size:10px;font-weight:900;padding:3px 7px;border-radius:6px;z-index:2}
-  .genre-tag{position:absolute;bottom:10px;left:10px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 7px;border-radius:6px;z-index:2;text-transform:uppercase;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .rank-card .genre-tag{left:auto;right:10px}
+  .meta-red{color:#ff4d4d;font-weight:700}
 
   /* Detail / Watch Page */
   .breadcrumb{padding:16px 30px;color:#999;font-size:12px}
@@ -2634,7 +2633,6 @@ function rowCard(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
   if (m.comingSoon || m.coming_soon) {
     return `<a class="row-card" href="${watchPathFor(m, 1)}">
-    ${m.genre ? `<span class="genre-tag">${escapeHtml(m.genre)}</span>` : ""}
     <span class="row-tag soon">⏳ COMING SOON</span>
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
@@ -2652,7 +2650,6 @@ function rowCard(m) {
   }
   return `<a class="row-card" href="${watchPathFor(m, 1)}">
     ${tag}
-    ${m.genre ? `<span class="genre-tag">${escapeHtml(m.genre)}</span>` : ""}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
@@ -2666,13 +2663,12 @@ function card(m) {
   const parts = getMovieParts(m);
   if (m.comingSoon || m.coming_soon) {
     return `<a class="card" href="${watchPathFor(m, 1)}">
-    ${m.genre ? `<span class="genre-tag">${escapeHtml(m.genre)}</span>` : ""}
     <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">⏳ COMING SOON</span>
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <h3>${m.title}</h3>
-    <p>${m.year} • ${m.country || 'Rwanda'} • ${m.genre}</p>
+    <p>${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span></p>
     ${renderDubberBadge(m.dubber)}
   </a>`;
   }
@@ -2683,14 +2679,22 @@ function card(m) {
   } else if (parts) {
     tag = `<span class="part-tag">${parts.list.length === 2 ? "PART A & B" : parts.list.length + " PARTS"}</span>`;
   }
+  let redInfo = "";
+  if (m.type === "series") {
+    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
+    redInfo = n ? n + (n === 1 ? " Episode" : " Episodes") : "Series";
+  } else if (parts) {
+    redInfo = parts.list.length === 2 ? "Part A & B" : parts.list.length + " Parts";
+  } else if (m.genre) {
+    redInfo = m.genre;
+  }
   return `<a class="card" href="${watchPathFor(m, 1)}">
     ${tag}
-    ${m.genre ? `<span class="genre-tag">${escapeHtml(m.genre)}</span>` : ""}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <h3>${m.title}</h3>
-    <p>${m.year} • ${m.country || 'Rwanda'} • ${m.genre}</p>
+    <p>${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""}${redInfo ? " • <span class=\"meta-red\">" + redInfo + "</span>" : ""}</p>
     ${renderDubberBadge(m.dubber)}
   </a>`;
 }
