@@ -213,6 +213,7 @@
   .player-box{background:#000;border-radius:12px;overflow:hidden;border:1px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.8);margin-bottom:14px;width:100%;position:relative}
   .player-frame-wrap{position:relative;width:100%;padding-top:56.25%;background:#000;overflow:hidden}
   .player-frame-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto}
+  .player-frame-wrap video{position:absolute;top:0;left:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
 
   /* Camaflix Films Watermark — dead-center, semi-transparent, non-blocking */
   .camaflix-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:transparent;border:none;box-shadow:none;opacity:0.15;width:clamp(64px,12vw,140px);height:auto;z-index:16;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.55))}
@@ -906,6 +907,7 @@ body.fx-leaving #fxVeil{opacity:1}
       <div class="player-box">
       <div class="player-frame-wrap">
         <iframe id="drivePlayer" src="" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <video id="driveVideo" controls playsinline preload="metadata" style="display:none"></video>
         <img class="soon-poster" id="soonPoster" alt="" draggable="false" style="display:none">
         <img class="camaflix-watermark" src="/camaflix-watermark.png" alt="Camaflix Films" draggable="false">
         <span class="soon-trailer-tag" id="soonTrailerTag" style="display:none">⏳ COMING SOON — TRAILER</span>
@@ -2193,11 +2195,48 @@ function watchSrcFor(m) {
   return dl.watchUrl || "";
 }
 
+function setPlayerBoxAspect(ratio) {
+  const wrap = document.querySelector(".player-frame-wrap");
+  if (!wrap) return;
+  if (ratio && ratio > 0 && isFinite(ratio)) {
+    wrap.style.paddingTop = "0";
+    wrap.style.aspectRatio = String(Math.min(6, Math.max(0.25, ratio)));
+  } else {
+    wrap.style.removeProperty("aspect-ratio");
+    wrap.style.removeProperty("padding-top");
+  }
+}
+function stopDirectVideo() {
+  const v = document.getElementById("driveVideo");
+  if (v) { v.onloadedmetadata = null; v.onerror = null; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
+  setPlayerBoxAspect(0);
+}
 function setPlayerSrc(u) {
   const final = playerSrc(u);
-  document.getElementById("drivePlayer").src = final;
+  const iframe = document.getElementById("drivePlayer");
+  const video = document.getElementById("driveVideo");
   const bar = document.getElementById("playerHelpBar");
   if (bar) bar.style.display = STREAM_HOST_HELP.test(final) ? "flex" : "none";
+  if (!iframe) return;
+  if (final && video && isDirectFileUrl(final)) {
+    video.style.display = "block";
+    video.onloadedmetadata = function() {
+      const w = video.videoWidth || 0, h = video.videoHeight || 0;
+      setPlayerBoxAspect(w && h ? w / h : 0);
+    };
+    video.onerror = function() {
+      video.onloadedmetadata = null; video.onerror = null;
+      video.removeAttribute("src"); video.style.display = "none";
+      setPlayerBoxAspect(0);
+      iframe.src = final;
+    };
+    setPlayerBoxAspect(0);
+    video.src = final;
+    iframe.removeAttribute("src");
+  } else {
+    stopDirectVideo();
+    iframe.src = final;
+  }
 }
 
 function parseUniversalLink(rawInput) {
@@ -2263,6 +2302,7 @@ function partWatchableUrl(p) {
   return parseUniversalLink((p.downloadUrl || p.dl || "")).watchUrl || "";
 }
 function showNoWatchPlaceholder(context) {
+  stopDirectVideo();
   const iframe = document.getElementById("drivePlayer");
   if (iframe) iframe.removeAttribute("src");
   const msg = document.getElementById("noWatchMsg");
@@ -2972,6 +3012,7 @@ function show(id, push = true) {
   if (id !== "watch") {
     const iframe = document.getElementById("drivePlayer");
     if (iframe) iframe.src = "";
+    stopDirectVideo();
   }
   if (id === "ownerPortal") refreshAdminUI();
   if (id === "tournament") updateTournamentGate();
