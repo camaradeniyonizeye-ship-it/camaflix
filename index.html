@@ -2207,9 +2207,29 @@ function setPlayerBoxAspect(ratio) {
     wrap.style.removeProperty("padding-top");
   }
 }
+function armSeekRecovery(video, srcBase) {
+  const base = String(srcBase || "").split("#")[0];
+  video.onseeking = function() {
+    clearTimeout(video.__seekTimer);
+    video.__seekTarget = video.currentTime;
+    video.__seekTimer = setTimeout(function() {
+      if (!video || !video.seeking) return;
+      const t = video.__seekTarget || 0;
+      if ((video.__seekFixes || 0) >= 2) {
+        clearTimeout(video.__seekTimer);
+        try { video.pause(); } catch (e) {}
+        return;
+      }
+      video.__seekFixes = (video.__seekFixes || 0) + 1;
+      video.src = base + "#t=" + Math.max(0, Math.floor(t));
+      try { video.play(); } catch (e) {}
+    }, 4000);
+  };
+  video.onseeked = function() { clearTimeout(video.__seekTimer); };
+}
 function stopDirectVideo() {
   const v = document.getElementById("driveVideo");
-  if (v) { v.onloadedmetadata = null; v.onerror = null; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
+  if (v) { v.onloadedmetadata = null; v.onerror = null; v.onseeking = null; v.onseeked = null; clearTimeout(v.__seekTimer); v.__seekFixes = 0; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
   setPlayerBoxAspect(0);
 }
 function setPlayerSrc(u) {
@@ -2224,6 +2244,7 @@ function setPlayerSrc(u) {
     video.onloadedmetadata = function() {
       const w = video.videoWidth || 0, h = video.videoHeight || 0;
       setPlayerBoxAspect(w && h ? w / h : 0);
+      video.__seekFixes = 0;
     };
     video.onerror = function() {
       video.onloadedmetadata = null; video.onerror = null;
@@ -2232,6 +2253,7 @@ function setPlayerSrc(u) {
       iframe.src = final;
     };
     setPlayerBoxAspect(0);
+    armSeekRecovery(video, final);
     video.src = final;
     iframe.removeAttribute("src");
   } else {
