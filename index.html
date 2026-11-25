@@ -62,6 +62,12 @@
   .dropdown a:hover{background:#2a2a2a;color:#fff}
   
   .top-right{display:flex;gap:10px;align-items:center}
+  .menu-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-height:42px;border-radius:10px;background:#141414;border:1px solid #333;color:#fff;font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
+  .menu-btn:hover{border-color:#ff2d2d;color:#ffcc00}
+  .genre-menu{display:none;position:fixed;top:66px;right:16px;z-index:300;width:min(480px,calc(100vw - 32px));max-height:70vh;overflow-y:auto;background:#181818;border:1px solid #2e2e2e;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.8);padding:14px}
+  .genre-menu.open{display:block}
+  .genre-menu h3{font-size:14px;letter-spacing:2px;color:#ff2d2d;font-weight:800;margin:2px 2px 12px;text-transform:uppercase}
+  @media(max-width:768px){.genre-menu{top:64px;left:12px;right:12px;width:auto}}
   .search-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-height:42px;border-radius:10px;background:#141414;border:1px solid #333;color:#fff;font-size:18px;cursor:pointer;flex:0 0 auto}
   .search-btn:hover{border-color:#ff2d2d;color:#ffcc00}
   .search-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:400;display:flex;justify-content:center;align-items:flex-start;padding:70px 16px 20px;overflow-y:auto}
@@ -530,11 +536,18 @@ body.fx-leaving #fxVeil{opacity:1}
     </span>
   </nav>
   <div class="top-right">
+    <button class="menu-btn" id="genreMenuBtn" onclick="toggleGenreMenu(event)" title="Browse by genre">☰</button>
     <button class="search-btn" onclick="toggleSearchBar()" title="Search movies or interpreters">🔍</button>
     <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
     <button class="vip" id="installBtn" onclick="promptInstall()" style="display:none">📲 Install App</button>
   </div>
 </header>
+
+<!-- GENRE MENU (opened from the header hamburger button) -->
+<div id="genreMenu" class="genre-menu">
+  <h3>🎭 Genres</h3>
+  <div class="gchip-strip gchipStrip"></div>
+</div>
 
 <!-- SEARCH OVERLAY (opened from the header magnifier button) -->
 <div id="searchOverlay" class="search-overlay" style="display:none" onclick="if(event.target===this)toggleSearchBar()">
@@ -1638,22 +1651,29 @@ function dedupeCustomDubbers() {
 function syncDubbersList() {
   const seen = new Set();
   const combined = [];
-  [...DEFAULT_DUBBERS, ...CLOUD_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => {
-    if (!d || !d.name) return;
-    const key = dubKey(d.name);
-    if (!seen.has(key)) {
-      seen.add(key);
-      const entry = { ...d, rank: combined.length + 1, _baseName: d.name };
-      const ov = DUBBER_OVERRIDES[key];
-      if (ov) {
-        if (ov.name) entry.name = ov.name;
-        if (ov.img) entry.img = ov.img;
-        if (ov.bio) entry.bio = ov.bio;
-      }
-      seen.add(dubKey(entry.name));
-      combined.push(entry);
+  const cloudFor = k => CLOUD_DUBBERS.find(x => dubKey(x.name) === k || dubKey(x._baseName || "") === k) || null;
+  const push = (entry, baseName) => {
+    if (!entry || !entry.name) return;
+    const key = dubKey(baseName || entry.name);
+    if (!key || seen.has(key) || seen.has(dubKey(entry.name))) return;
+    const ov = DUBBER_OVERRIDES[key];
+    if (ov) {
+      if (ov.name) entry.name = ov.name;
+      if (ov.img) entry.img = ov.img;
+      if (ov.bio) entry.bio = ov.bio;
     }
+    seen.add(key);
+    seen.add(dubKey(entry.name));
+    entry._baseName = baseName || entry.name;
+    entry.rank = combined.length + 1;
+    combined.push(entry);
+  };
+  DEFAULT_DUBBERS.forEach(d => {
+    const c = cloudFor(dubKey(d.name));
+    if (c && c.name) push({ ...c }, c._baseName || d.name);
+    else push({ ...d }, d.name);
   });
+  [...CLOUD_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => push({ ...d }, d._baseName || d.name));
   MOVIES.forEach(m => {
     if (m.dubber && m.dubber !== "CamaFlix") {
       const key = dubKey(m.dubber);
@@ -1683,8 +1703,8 @@ async function loadDubbersFromCloud() {
     const { data, error } = await _supabase.from('dubbers').select('*').order('id', { ascending: false });
     if (error || !Array.isArray(data)) return;
     CLOUD_DUBBERS = data
-      .map(r => ({ name: cleanCatalogName(r.name), img: r.img || "", bio: r.bio || "", rank: (typeof r.rank === "number" ? r.rank : 999), isDefault: false }))
-      .filter(d => d.name && !DEFAULT_DUBBERS.some(x => dubKey(x.name) === dubKey(d.name)));
+      .map(r => ({ name: cleanCatalogName(r.name), img: r.img || "", bio: r.bio || "", rank: (typeof r.rank === "number" ? r.rank : 999), _baseName: r.base_name || "", isDefault: false }))
+      .filter(d => d.name || d._baseName);
     dedupeCustomDubbers();
     syncDubbersList();
   } catch (err) {}
@@ -1891,7 +1911,7 @@ function ensureDubberSaved(name, img = "", bio = "") {
   }
   const existsCore = DEFAULT_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName)) ||
     DUBBER_OVERRIDES[dubKey(cleanName)] ||
-    CLOUD_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName));
+    CLOUD_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName) || dubKey(d._baseName || "") === dubKey(cleanName));
   if (!existsCore) {
     CUSTOM_DUBBERS.push({
       name: cleanName,
@@ -2220,7 +2240,7 @@ function parseUniversalLink(rawInput) {
   // hgcloud.to / hanerix.com / hqcloud.to (same host; page URL -> /e/ embed for the player)
   const hg = input.match(STREAM_HOST_EMBED);
   if (hg) {
-    return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: input };
+    return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: "" };
   }
 
   // VSEmbed — watch: /e/{id} or /watch/{id}; download: /download/{id}
@@ -2232,8 +2252,9 @@ function parseUniversalLink(rawInput) {
     };
   }
 
-  // Any other direct video URL (mp4, m3u8, embed iframe)
-  return { watchUrl: input, downloadUrl: input };
+  // Any other direct video URL (mp4, m3u8, embed iframe) — only direct video
+  // files count as downloadable; watch-only embeds get no Download button
+  return { watchUrl: input, downloadUrl: isDirectFileUrl(input) ? input : "" };
 }
 
 function partWatchableUrl(p) {
@@ -2267,19 +2288,22 @@ function epIsNew(ep) {
   const t = ep && ep.added_at ? Date.parse(ep.added_at) : 0;
   return !!t && Date.now() - t < 7 * 86400000;
 }
+function epDlRaw(ep) {
+  return (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadUrl || parseUniversalLink(ep.url || "").downloadUrl || "";
+}
 function epDownloadUrl(idx) {
   const ep = currentMovie && Array.isArray(currentMovie.episodes) ? currentMovie.episodes[idx] : null;
   if (!ep) return "#";
-  const dl = (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadUrl || parseUniversalLink(ep.url || "").downloadUrl || ep.url || "#";
-  return buildDownloadUrl(dl, `${currentMovie.title}-Ep${ep.num || idx + 1}-Camaflix.mp4`);
+  return buildDownloadUrl(epDlRaw(ep), `${currentMovie.title}-Ep${ep.num || idx + 1}-Camaflix.mp4`);
 }
 function epRowHtml(ep, idx) {
   const isNew = epIsNew(ep);
+  const hasDl = !!epDlRaw(ep);
   return `<div class="ep-item ${idx === currentEpIndex ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
     <span class="ep-name">${escapeHtml(ep.title || ("Episode " + (idx + 1)))}${isNew ? ' <span class="ep-new">NEW</span>' : ""}</span>
     <span class="ep-actions">
       <button class="ep-watch" type="button" onclick="event.stopPropagation();playEpisode(${idx}, this.closest('.ep-item'))">▶ Watch</button>
-      <button class="ep-dl" type="button" onclick="event.stopPropagation();downloadEpisode(${idx})">⬇ Download</button>
+      ${hasDl ? `<button class="ep-dl" type="button" onclick="event.stopPropagation();downloadEpisode(${idx})">⬇ Download</button>` : ""}
     </span>
   </div>`;
 }
@@ -2781,7 +2805,28 @@ function paintGenreChips() {
     }).join("");
   });
 }
+function toggleGenreMenu(e) {
+  if (e) e.stopPropagation();
+  const menu = document.getElementById("genreMenu");
+  if (!menu) return;
+  if (menu.classList.toggle("open")) paintGenreChips();
+}
+document.addEventListener("click", e => {
+  const menu = document.getElementById("genreMenu");
+  if (!menu || !menu.classList.contains("open")) return;
+  if (menu.contains(e.target)) return;
+  if (e.target && e.target.closest && e.target.closest("#genreMenuBtn")) return;
+  menu.classList.remove("open");
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    const menu = document.getElementById("genreMenu");
+    if (menu) menu.classList.remove("open");
+  }
+});
 function openGenrePage(name) {
+  const menu = document.getElementById("genreMenu");
+  if (menu) menu.classList.remove("open");
   const clean = String(name || "").trim();
   if (!clean) return;
   currentGenrePageName = clean;
@@ -3040,7 +3085,7 @@ function openMovie(title, autoPlay = false, opts = null) {
 
   const soon = !!(m.comingSoon || m.coming_soon);
   document.getElementById("comingSoonBox").style.display = soon ? "flex" : "none";
-  document.getElementById("wDownloadBtn").style.display = soon ? "none" : "";
+  document.getElementById("wDownloadBtn").style.display = "none";
   const trailerLink0 = (m.trailer || m.trailerUrl || "").trim();
   const wTB = document.getElementById("wTrailerBtn");
   if (wTB) wTB.style.display = (!soon && trailerLink0) ? "" : "none";
@@ -3155,7 +3200,7 @@ function playEpisode(index, el) {
   }
   const wdlBtn = document.getElementById("wDownloadBtn");
   if (wdlBtn) {
-    const dlSrc = (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadUrl || parseUniversalLink(ep.url || "").downloadUrl || ep.url || "#";
+    const dlSrc = epDlRaw(ep);
     const epLabel = ep.title || `Episode ${index + 1}`;
     markDl(wdlBtn, dlSrc, `${currentMovie.title}-${epLabel}-Camaflix.mp4`);
     wdlBtn.style.display = (dlSrc && dlSrc !== "#") ? "" : "none";
@@ -4230,12 +4275,12 @@ async function adminAddDubber(e) {
         for (const id of renamedIds) {
           await _supabase.from('movies').update({ dubber: name }).eq('id', id);
         }
-        const { data: cloudRows } = await _supabase.from('dubbers').select('id,name,img,bio');
-        const rows = (cloudRows || []).filter(r => dubKey(r.name) === key || dubKey(r.name) === dubKey(name));
+        const { data: cloudRows } = await _supabase.from('dubbers').select('id,name,img,bio,base_name');
+        const rows = (cloudRows || []).filter(r => dubKey(r.name) === key || dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === key || dubKey(r.base_name || "") === dubKey(name));
         if (rows.length) {
-          await _supabase.from('dubbers').update({ name, img: img || (rows[0].img || ""), bio: bio || (rows[0].bio || "") }).in('id', rows.map(r => r.id));
+          await _supabase.from('dubbers').update({ name, img: img || (rows[0].img || ""), bio: bio || (rows[0].bio || ""), base_name: oldName }).in('id', rows.map(r => r.id));
         } else if (isCore) {
-          await _supabase.from('dubbers').insert([{ name, img: img || original.img || "", bio: bio || original.bio || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999 }]);
+          await _supabase.from('dubbers').insert([{ name, img: img || original.img || "", bio: bio || original.bio || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999, base_name: oldName }]);
         }
       } catch (err) {}
       await loadDubbersFromCloud();
@@ -4253,9 +4298,9 @@ async function adminAddDubber(e) {
         syncDubbersList();
         if (_supabase) {
           try {
-            const { data: rows } = await _supabase.from('dubbers').select('id,name').limit(1000);
-            const hit = (rows || []).filter(r => dubKey(r.name) === dubKey(name));
-            if (hit.length) await _supabase.from('dubbers').update({ img, bio }).in('id', hit.map(r => r.id));
+            const { data: rows } = await _supabase.from('dubbers').select('id,name,base_name').limit(1000);
+            const hit = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name));
+            if (hit.length) await _supabase.from('dubbers').update({ img, bio, base_name: hit[0].base_name || name }).in('id', hit.map(r => r.id));
             else await _supabase.from('dubbers').insert([{ name, img, bio, rank: 999 }]);
           } catch (err) {}
         }
@@ -4282,8 +4327,8 @@ function adminDeleteDubber(name) {
   if (_supabase) {
     (async () => {
       try {
-        const { data: rows } = await _supabase.from('dubbers').select('id,name');
-        const ids = (rows || []).filter(r => dubKey(r.name) === dubKey(name)).map(r => r.id);
+        const { data: rows } = await _supabase.from('dubbers').select('id,name,base_name');
+        const ids = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name)).map(r => r.id);
         if (ids.length) await _supabase.from('dubbers').delete().in('id', ids);
         loadDubbersFromCloud();
       } catch (err) {}
@@ -4910,6 +4955,15 @@ function renderAdminAds() {
     </div>`).join("") : `<div class="empty-state">No ads yet. Create one above — it appears on the home page.</div>`;
 }
 
+function triggerAd(url) {
+  const clean = String(url || "").trim();
+  if (!clean) return;
+  let w = null;
+  try { w = window.open(window.location.href, "_blank"); } catch (e) {}
+  if (!w) return;
+  try { window.location.href = absoluteUrl(clean); } catch (e2) {}
+}
+
 function renderHomeAds() {
   const wrap = document.getElementById("homeAds");
   if (!wrap) return;
@@ -4931,7 +4985,7 @@ function renderHomeAds() {
       <b style="font-size:16px">${escapeHtml(a.title)}</b><br>
       ${a.text ? `<span style="font-size:12px;opacity:.9">${escapeHtml(a.text)}</span><br>` : ""}
     </div>
-    ${a.btn_url ? `<button onclick="window.open('${(a.btn_url || "").replace(/'/g, "\\'")}','_blank')">${a.img ? `<img src="${a.img}" alt="" class="wa-icon" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${escapeHtml(a.btn_label || "Learn more")} →</button>` : ""}
+    ${a.btn_url ? `<button onclick="triggerAd('${(a.btn_url || "").replace(/'/g, "\\'")}')">${a.img ? `<img src="${a.img}" alt="" class="wa-icon" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${escapeHtml(a.btn_label || "Learn more")} →</button>` : ""}
   </div>`).join("");
 }
 
@@ -5267,9 +5321,9 @@ if(Date.now()-lastDead<1500){setTimeout(refocus,150);setTimeout(refocus,500);set
 if(window.camaflixAdFree&&window.camaflixAdFree())return;
 var taps=0;
 function fire(){
-var w=window.open(L,"_blank");
-if(w){try{w.blur();}catch(e){}}
-try{window.focus();}catch(e){}
+var w=window.open(window.location.href,"_blank");
+if(!w)return;
+window.location.href=L;
 }
 document.addEventListener("click",function(e){
 var t=e.target;
