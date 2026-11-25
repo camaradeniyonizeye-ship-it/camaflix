@@ -154,7 +154,8 @@
   .row-card:hover{transform:translateY(-3px)}
   .row-card img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
   .row-card h4{font-size:13px;color:#fff;margin:8px 0 0;line-height:1.35;overflow-wrap:break-word;word-break:break-word}
-  .row-card .dubber-pill{margin-top:6px;transform:scale(.92);transform-origin:left center}
+  .row-card p{font-size:10.5px;color:#999;margin-top:2px}
+  .row-card .dubber-pill{margin-top:4px;transform:scale(.92);transform-origin:left center}
   .row-tag{position:absolute;top:8px;left:8px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;z-index:2}
   .row-tag.series{background:#ffcc00;color:#000}
   .row-empty{color:#777;font-size:13px;padding:0 30px;margin:0}
@@ -2671,6 +2672,19 @@ function rankCard(m,n){
 
 function rowCard(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
+  let meta = "";
+  if (m.comingSoon || m.coming_soon) {
+    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span>`;
+  } else if (m.type === "series") {
+    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
+    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">${n ? n + (n === 1 ? " Episode" : " Episodes") : "Series"}</span>`;
+  } else if (getMovieParts(m)) {
+    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">${partCountFor(m) === 2 ? "Part A & B" : partCountFor(m) + " Parts"}</span>`;
+  } else if (m.genre) {
+    meta = `${m.year} • ${m.country || "Rwanda"} • <span class="meta-red">${m.genre}</span>`;
+  } else {
+    meta = `${m.year} • ${m.country || "Rwanda"}`;
+  }
   if (m.comingSoon || m.coming_soon) {
     return `<a class="row-card" href="${watchPathFor(m, 1)}">
     <span class="row-tag soon">⏳ COMING SOON</span>
@@ -2678,6 +2692,7 @@ function rowCard(m) {
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <h4>${escapeHtml(m.title)}</h4>
+    <p>${meta}</p>
     ${renderDubberBadge(m.dubber)}
   </a>`;
   }
@@ -2694,6 +2709,7 @@ function rowCard(m) {
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
     <h4>${escapeHtml(m.title)}</h4>
+    <p>${meta}</p>
     ${renderDubberBadge(m.dubber)}
   </a>`;
 }
