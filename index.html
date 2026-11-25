@@ -2698,8 +2698,7 @@ function rowCard(m) {
   if (m.comingSoon || m.coming_soon) {
     meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span>`;
   } else if (m.type === "series") {
-    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
-    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">${n ? n + (n === 1 ? " Episode" : " Episodes") : "Series"}</span>`;
+    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • <span class=\"meta-red\">" + m.genre + "</span>" : ""}`;
   } else if (getMovieParts(m)) {
     meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">${partCountFor(m) === 2 ? "Part A & B" : partCountFor(m) + " Parts"}</span>`;
   } else if (m.genre) {
@@ -2759,8 +2758,7 @@ function card(m) {
   }
   let redInfo = "";
   if (m.type === "series") {
-    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
-    redInfo = n ? n + (n === 1 ? " Episode" : " Episodes") : "Series";
+    redInfo = m.genre || "";
   } else if (parts) {
     redInfo = parts.list.length === 2 ? "Part A & B" : parts.list.length + " Parts";
   } else if (m.genre) {
