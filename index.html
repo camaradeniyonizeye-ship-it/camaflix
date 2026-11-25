@@ -480,7 +480,7 @@
   }
 a.card,a.row-card,a.search-hit{color:inherit;text-decoration:none}
 .card.is-pressed,.row-card.is-pressed,.search-hit.is-pressed{transform:scale(1.07);box-shadow:0 0 0 3px rgba(255,204,0,.9),0 0 30px rgba(255,204,0,.5);z-index:7}
-#fxVeil{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 38%,rgba(255,204,0,.16) 0%,rgba(0,0,0,.86) 80%);transition:opacity .2s ease-in}
+#fxVeil{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 38%,rgba(255,204,0,.16) 0%,rgba(0,0,0,.86) 80%);transition:opacity .1s ease-in}
 body.fx-leaving #fxVeil{opacity:1}
   /* ---- MY LIST HEART ---- */
   .fav-btn{position:absolute;top:8px;right:8px;z-index:6;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;color:#fff;cursor:pointer;transition:transform .15s ease,background .2s ease,border-color .2s ease}
@@ -2552,7 +2552,7 @@ function pressCardExit(href){
       if(!window.__cfNavPending)return;
       window.__cfNavPending=false;
       try{window.location.href=href;}catch(e){}
-    },230);
+    },60);
   }catch(e){try{window.location.href=href;}catch(e2){}}
 }
 document.addEventListener("click",function(e){
@@ -5330,10 +5330,10 @@ return false;
 }
 window.camaflixAdFree=adFree;
 if(adFree())return;
-var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="false";s.src=src;document.body.appendChild(s);};
+var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="false";s.async=true;try{s.fetchPriority="high";}catch(e){}s.src=src;document.body.appendChild(s);};
 window.camaflixAds=function(fn){setTimeout(function(){try{fn();}catch(e){}},0);};
 (function(){
-var q=[function(){mk("https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b");},function(){mk("https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18");}];
+var q=[function(){mk("https://bauval.org/21/979eb1c2d61355553e965ed45782e0c4");},function(){mk("https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b");},function(){mk("https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18");}];
 var ready=false;
 var evs=["scroll","pointerdown","touchstart","keydown"];
 function start(){
@@ -5418,6 +5418,7 @@ try{sessionStorage.setItem("camaflix_last_pop",String(now));}catch(err){}
 window.location.href=POP_URL;
 },true);
 })();</script>
+  <div id="container-979eb1c2d61355553e965ed45782e0c4"></div>
   <div id="fxVeil"></div>
 <!-- FLOATING WHATSAPP -->
 <a class="wa-fab" href="https://wa.me/250798373539?text=Muraho%20CamaFlix%20Films" target="_blank" rel="noopener" aria-label="Twandikire kuri WhatsApp">
