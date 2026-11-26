@@ -160,8 +160,8 @@ module.exports = async (req, res) => {
       '<meta property="og:image:alt" content="' + esc(title) + '">\n' +
       '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n";
     const injected = injectHeroMeta(html, {
-      title: title + (epLabel ? epLabel : "") + " | Agasobanuwe mu Kinyarwanda | Camaflix Films",
-      ogTitle: title + (epLabel ? epLabel : "") + " | Agasobanuwe mu Kinyarwanda",
+      title: title + (m.year ? " (" + m.year + ")" : "") + (epLabel ? epLabel : "") + " | Agasobanuwe mu Kinyarwanda | Camaflix Films",
+      ogTitle: title + (m.year ? " (" + m.year + ")" : "") + (epLabel ? epLabel : "") + " | Agasobanuwe mu Kinyarwanda",
       desc: desc.slice(0, 300),
       url: watchUrl,
       image: poster,

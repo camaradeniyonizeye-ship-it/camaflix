@@ -1178,6 +1178,22 @@ body.fx-leaving #fxVeil{opacity:1}
       <button class="admin-tab" onclick="switchAdminTab('tabAds',this)">📣 Ads Manager (<span id="adCountBadge">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">💬 Comments Dashboard (<span id="cmDashCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabLinks',this)">🔗 Direct Links</button>
+    </div>
+
+    <!-- TAB 8: BULK DIRECT-LINK IMPORT & SOURCE AUDIT -->
+    <div id="tabLinks" class="admin-panel">
+      <form class="quick-form" onsubmit="importDirectLinks(event)">
+        <div>
+          <label>Bulk direct links — one per line: <b>Movie Title | URL</b> (also accepts <b>Title =&gt; URL</b>, <b>Title -&gt; URL</b>, or TAB). Direct .mp4/.mkv/.webm links play fast-start, fully seekable, no third-party host.</label>
+          <textarea id="bulkLinksInput" rows="8" placeholder="Other Mommy | https://example.com/movie.mp4&#10;Runner | https://example.com/runner.mp4"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="watch" type="submit">🔗 Import Links to Cloud</button>
+          <button class="ghost" type="button" onclick="auditSources()">🩺 Audit All Sources</button>
+        </div>
+      </form>
+      <div id="bulkLinksResult" style="margin-top:14px"></div>
     </div>
 
     <!-- TAB 1: PUBLISH TO CLOUD WITH 2-PART MOVIE & WHATSAPP AUTO-SHARE -->
@@ -4189,6 +4205,90 @@ function switchAdminTab(tabId, btn) {
   document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
   document.getElementById(tabId).classList.add("active");
   if (tabId === "tabComments") renderCommentsDashboard();
+}
+
+function escAdminHtml(s) {
+  return String(s || "").replace(/[&<>"]/g, function(c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+
+function parseBulkLinksLine(line) {
+  const parts = String(line || "").split(/\s*\|\s*|\s+=>\s*|\s+->\s*|\t+/);
+  if (parts.length < 2) return null;
+  const title = parts[0].trim();
+  const url = parts.slice(1).join(" ").trim();
+  if (!title || !url || !/^https?:\/\//i.test(url)) return null;
+  return { title: title, url: url };
+}
+
+async function importDirectLinks(ev) {
+  if (ev) ev.preventDefault();
+  const box = document.getElementById("bulkLinksInput");
+  const out = document.getElementById("bulkLinksResult");
+  if (!box || !out) return;
+  const lines = String(box.value || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) {
+    out.innerHTML = '<p style="color:#f87171">Paste at least one line: <b>Title | https://...mp4</b></p>';
+    return;
+  }
+  let updated = 0, missing = 0, invalid = 0, failed = 0;
+  let rows = "";
+  for (const line of lines) {
+    const item = parseBulkLinksLine(line);
+    if (!item) {
+      invalid++;
+      rows += '<div style="color:#fbbf24">\u26a0 Could not read line: <b>' + escAdminHtml(line.slice(0, 80)) + '</b> \u2014 use <b>Title | https://...</b></div>';
+      continue;
+    }
+    const m = MOVIES.find(x => sameName(x.title, item.title));
+    if (!m) {
+      missing++;
+      rows += '<div style="color:#fbbf24">\u26a0 Movie not found: <b>' + escAdminHtml(item.title) + '</b> \u2014 the title must match the published title exactly.</div>';
+      continue;
+    }
+    if (_supabase) {
+      const res = await _supabase.from('movies').update({ watchUrl: item.url }).eq('id', m.id);
+      if (res && res.error) {
+        failed++;
+        rows += '<div style="color:#f87171">\u2716 Cloud error for <b>' + escAdminHtml(item.title) + '</b>: ' + escAdminHtml(res.error.message || "unknown") + '</div>';
+        continue;
+      }
+    }
+    m.watchUrl = item.url;
+    updated++;
+    const kind = isDirectFileUrl(playerSrc(item.url)) ? "\u26a1 direct \u2014 fast-start, seekable" : "\u25b6 embed player";
+    rows += '<div style="color:#25D366">\u2714 Updated <b>' + escAdminHtml(item.title) + '</b> \u2014 ' + kind + '</div>';
+  }
+  const summary = '<p style="font-weight:800;margin:10px 0 6px">Done: ' + updated + ' updated \u00b7 ' + missing + ' not found \u00b7 ' + invalid + ' invalid \u00b7 ' + failed + ' failed</p>';
+  out.innerHTML = summary + rows;
+  try { renderMovies(); } catch (e) {}
+  if (updated > 0) logActivity("Bulk-imported " + updated + " direct link(s) in Owner Portal.");
+}
+
+function auditSources() {
+  const out = document.getElementById("bulkLinksResult");
+  if (!out) return;
+  if (!MOVIES.length) {
+    out.innerHTML = '<p style="color:#fbbf24">Catalog is empty \u2014 open the site home first so MOVIES loads.</p>';
+    return;
+  }
+  const direct = [], embed = [], none = [];
+  MOVIES.forEach(m => {
+    const src = watchSrcFor(m);
+    const final = src ? playerSrc(src) : "";
+    if (!final) none.push(m.title || "(untitled)");
+    else if (isDirectFileUrl(final)) direct.push(m.title || "(untitled)");
+    else embed.push(m.title || "(untitled)");
+  });
+  const list = arr => arr.length
+    ? arr.slice(0, 25).map(t => "\u2022 " + escAdminHtml(t)).join("<br>") + (arr.length > 25 ? "<br>\u2026and " + (arr.length - 25) + " more" : "")
+    : "\u2014";
+  out.innerHTML =
+    '<p style="font-weight:800">Source health: ' + MOVIES.length + ' titles \u2014 <span style="color:#25D366">' + direct.length + ' direct \u26a1</span> \u00b7 <span style="color:#60a5fa">' + embed.length + ' embed \u25b6</span> \u00b7 <span style="color:#f87171">' + none.length + ' no source \u2716</span></p>' +
+    '<p style="font-weight:700;margin:8px 0 2px">Direct (fast-start, seekable)</p><div>' + list(direct) + '</div>' +
+    '<p style="font-weight:700;margin:8px 0 2px">Third-party embeds</p><div>' + list(embed) + '</div>' +
+    '<p style="font-weight:700;margin:8px 0 2px">Missing source</p><div>' + list(none) + '</div>';
 }
 
 function toggleEpisodeInputs() {
