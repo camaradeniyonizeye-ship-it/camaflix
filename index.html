@@ -308,6 +308,7 @@
   .admin-badge{background:linear-gradient(135deg,#ffa62b,#ff5e00);color:#fff;font-size:9px;font-weight:900;letter-spacing:1px;padding:2px 8px;border-radius:8px;display:inline-flex;align-items:center;text-transform:uppercase}
   .comment-item:last-child{border-bottom:none}
   .comment-item .comment-avatar{width:36px;height:36px}
+  .comment-avatar img,.wm-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
   .comment-body{flex:1;min-width:0}
   .comment-head{display:flex;gap:8px;align-items:baseline;font-size:12px;color:#888;margin-bottom:3px}
   .comment-head b{color:#fff;font-size:13px}
@@ -2571,13 +2572,11 @@ function pressCardExit(href){
     if(window.__cfNavPending)return;
     window.__cfNavPending=true;
     document.body.classList.add("fx-leaving");
-    setTimeout(function(){
-      if(!window.__cfNavPending)return;
-      window.__cfNavPending=false;
-      try{window.location.href=href;}catch(e){}
-    },60);
+    try{window.location.href=href;}catch(e){}
+    setTimeout(function(){ window.__cfNavPending=false; },400);
   }catch(e){try{window.location.href=href;}catch(e2){}}
 }
+
 document.addEventListener("click",function(e){
   if(e.target&&e.target.closest&&e.target.closest("[data-fav]"))return;
   const card=e.target&&e.target.closest?e.target.closest("a.card,a.row-card,a.search-hit"):null;
@@ -3860,6 +3859,9 @@ function nameHue(name) {
 
 function avatarHtml(name) {
   const n = ((name || "").trim() || "Guest");
+  if (n.toLowerCase() === ADMIN_COMMENT_NAME.toLowerCase()) {
+    return `<span class="comment-avatar wm-avatar" title="${escapeHtml(n)}"><img src="/camaflix-watermark.png" alt="${escapeHtml(n)}" loading="lazy"></span>`;
+  }
   const shown = n.length > 12 ? n.slice(0, 11) + "…" : n;
   const fs = n.length <= 3 ? 15 : n.length <= 7 ? 11 : 9;
   return `<span class="comment-avatar" style="background:hsl(${nameHue(n)},45%,32%);font-size:${fs}px" title="${escapeHtml(n)}">${escapeHtml(shown)}</span>`;
@@ -3884,6 +3886,11 @@ function updateMeAvatar() {
   const el = document.getElementById("meAvatar");
   if (!el) return;
   const n = document.getElementById("cName").value.trim() || "Me";
+  if (n.toLowerCase() === ADMIN_COMMENT_NAME.toLowerCase()) {
+    el.innerHTML = `<img src="/camaflix-watermark.png" alt="${escapeHtml(n)}">`;
+    el.style.background = "#000";
+    return;
+  }
   el.innerText = n.charAt(0).toUpperCase();
   el.style.background = `hsl(${nameHue(n)},45%,32%)`;
 }
