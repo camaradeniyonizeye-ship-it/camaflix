@@ -12,6 +12,7 @@
   },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/robots.txt", "destination": "/api/robots" },
     { "source": "/watch/:path*", "destination": "/api/watch" },
     { "source": "/m/:slug", "destination": "/api/movie/:slug" },
     { "source": "/dubber/:slug", "destination": "/api/dubber/:slug" },

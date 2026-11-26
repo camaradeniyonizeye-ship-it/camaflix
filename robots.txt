@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /studio.html
 
-Sitemap: https://camaflix.vercel.app/sitemap.xml
+Sitemap: https://camaflixfilms.vercel.app/sitemap.xml

@@ -5,10 +5,11 @@ const { videoSource } = require("../lib/player");
 
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
+const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
 
 const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=1000';
 
-const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp)/;
+const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -67,9 +68,7 @@ module.exports = async (req, res) => {
   const season = seg[3] || "";
   const epArg =parseInt(seg[4], 10) || parseInt(seg[3], 10) || 0;
 
-  const base = (req.headers && (req.headers["x-forwarded-host"] || req.headers.host)) || "camaflix.vercel.app";
-  const proto = ((req.headers && req.headers["x-forwarded-proto"]) || "https").split(",")[0];
-  const SITE = proto + "://" + base;
+  const SITE = CANONICAL_HOST;
 
   const notFound = function () {
     if (html == null) { res.statusCode = 302; res.setHeader("Location", SITE + "/"); return res.end(); }
@@ -171,6 +170,7 @@ module.exports = async (req, res) => {
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
+    res.setHeader("X-Robots-Tag", "index, follow, max-image-preview:large");
     return res.end(injected);
   }
 
