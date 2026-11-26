@@ -3199,7 +3199,8 @@ function openMovie(title, autoPlay = false, opts = null) {
   document.getElementById("wCountryBadge").innerText = m.country || "Rwanda";
   document.getElementById("wDesc").innerText = m.desc;
 
-  const soon = !!(m.comingSoon || m.coming_soon);
+  const hasSeasonEps = m.type === "series" && Array.isArray(m.episodes) && m.episodes.length > 0;
+  const soon = !!(m.comingSoon || m.coming_soon) || (!watchSrcFor(m) && !parts && !hasSeasonEps);
   document.getElementById("comingSoonBox").style.display = soon ? "flex" : "none";
   document.getElementById("wDownloadBtn").style.display = "none";
   const trailerLink0 = (m.trailer || m.trailerUrl || "").trim();
@@ -4714,13 +4715,22 @@ async function adminQuickPublish(e) {
   
   if (type === "series") {
     const count = parseInt(document.getElementById("qEpCount").value) || 1;
+    const prevMovie = editId ? MOVIES.find(x => String(x.id) === String(editId)) : null;
+    const prevEps = (prevMovie && Array.isArray(prevMovie.episodes)) ? prevMovie.episodes : [];
     for (let i = 1; i <= count; i++) {
-      const linkInput = document.getElementById(`qEpLink_${i}`);
-      const linkVal = linkInput ? linkInput.value.trim() : "";
-      const dlInput = document.getElementById(`qEpDl_${i}`);
-      const dlVal = dlInput ? dlInput.value.trim() : "";
-      const parsed = parseUniversalLink(linkVal || telegramRaw || "https://drive.google.com");
-      episodes.push({ num: i, title: `Episode ${i}`, url: parsed.watchUrl, dl: dlVal, added_at: i === count ? new Date().toISOString() : null });
+      const linkVal = document.getElementById(`qEpLink_${i}`) ? document.getElementById(`qEpLink_${i}`).value.trim() : "";
+      const dlVal = document.getElementById(`qEpDl_${i}`) ? document.getElementById(`qEpDl_${i}`).value.trim() : "";
+      const prevEp = prevEps[i - 1];
+      if (!linkVal) {
+        if (prevEp) episodes.push({ ...prevEp, num: i });
+        continue;
+      }
+      const parsed = parseUniversalLink(linkVal || telegramRaw);
+      if (prevEp && (prevEp.url || "") === parsed.watchUrl) {
+        episodes.push({ ...prevEp, num: i, dl: dlVal || prevEp.dl || "" });
+      } else {
+        episodes.push({ num: i, title: `Episode ${i}`, url: parsed.watchUrl, dl: dlVal, added_at: new Date().toISOString() });
+      }
     }
     watchUrl = episodes.length > 0 ? episodes[0].url : "";
     const firstEpVal = document.getElementById(`qEpLink_1`) ? document.getElementById(`qEpLink_1`).value.trim() : "";
