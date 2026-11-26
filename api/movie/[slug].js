@@ -33,6 +33,7 @@ function pageFor(m, slug, SITE) {
   const poster = m.img ? m.img : SITE + "/icon-512.png";
   const year = m.year || "";
   const dubber = m.dubber || "CamaFlix";
+  const fullTitle = title + (year ? " (" + year + ")" : "");
   const isTvKind = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
   const watch = SITE + (isTvKind ? "/watch/tv/" + slug + "/1/1" : "/watch/movie/" + slug);
   const ld = {
@@ -46,16 +47,16 @@ function pageFor(m, slug, SITE) {
     url: SITE + "/m/" + slug
   };
   return '<!DOCTYPE html>\n<html lang="rw">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-    '<title>' + esc(title) + " | Agasobanuwe mu Kinyarwanda | Camaflix Films</title>\n" +
+    '<title>' + esc(fullTitle) + " | Agasobanuwe mu Kinyarwanda | Camaflix Films</title>\n" +
     '<meta name="description" content="' + esc(desc.slice(0, 300)) + '">\n' +
     '<link rel="canonical" href="' + SITE + "/m/" + slug + '">\n' +
     '<meta property="og:type" content="video.movie">\n' +
-    '<meta property="og:title" content="' + esc(title + " | Agasobanuwe mu Kinyarwanda") + '">\n' +
+    '<meta property="og:title" content="' + esc(fullTitle + " | Agasobanuwe mu Kinyarwanda") + '">\n' +
     '<meta property="og:description" content="' + esc(desc.slice(0, 300)) + '">\n' +
     '<meta property="og:image" content="' + esc(poster) + '">\n' +
     '<meta property="og:url" content="' + SITE + "/m/" + slug + '">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n' +
-    '<meta name="twitter:title" content="' + esc(title) + '">\n' +
+    '<meta name="twitter:title" content="' + esc(fullTitle) + '">\n' +
     '<meta name="twitter:image" content="' + esc(poster) + '">\n' +
     '<meta name="robots" content="index, follow">\n' +
     '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +

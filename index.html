@@ -175,6 +175,7 @@
   .player-help-bar{background:#142218;border:1px solid #25D366;color:#d3f9dd;font-size:13px;font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;line-height:1.5}
   .soon-poster{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:8;pointer-events:none;user-select:none}
   .soon-trailer-tag{position:absolute;top:12px;left:12px;z-index:17;background:rgba(0,0,0,.72);border:1px solid #ffcc00;color:#ffcc00;font-weight:800;font-size:11px;letter-spacing:1.5px;padding:5px 10px;border-radius:8px;pointer-events:none}
+.direct-badge{position:absolute;top:12px;right:12px;z-index:17;background:rgba(0,0,0,.72);border:1px solid #25D366;color:#25D366;font-weight:800;font-size:11px;letter-spacing:1.5px;padding:5px 10px;border-radius:8px;pointer-events:none;display:none;align-items:center;gap:6px}
   .coming-soon-box{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(5,5,5,.38) 0%,rgba(5,5,5,.5) 55%,rgba(5,5,5,.88) 100%);z-index:15;text-align:center;padding:20px}
   .coming-soon-box .soon-icon{font-size:46px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
   .coming-soon-box h3{color:#ff2d2d;font-size:clamp(20px,4vw,30px);font-weight:900;margin:10px 0 6px;letter-spacing:3px;text-shadow:0 2px 12px rgba(0,0,0,.9)}
@@ -914,10 +915,11 @@ body.fx-leaving #fxVeil{opacity:1}
       <div class="player-box">
       <div class="player-frame-wrap">
         <iframe id="drivePlayer" src="" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-        <video id="driveVideo" controls playsinline preload="metadata" style="display:none"></video>
+        <video id="driveVideo" controls playsinline preload="metadata" controlsList="nodownload noplaybackrate" disablePictureInPicture style="display:none"></video>
         <img class="soon-poster" id="soonPoster" alt="" draggable="false" style="display:none">
         <img class="camaflix-watermark" src="/camaflix-watermark.png" alt="Camaflix Films" draggable="false">
         <span class="soon-trailer-tag" id="soonTrailerTag" style="display:none">⏳ COMING SOON — TRAILER</span>
+        <span class="direct-badge" id="directBadge">⚡ DIRECT VIDEO • FAST START • SEEKABLE</span>
         <div class="coming-soon-box" id="comingSoonBox" style="display:none">
           <div class="soon-icon">⏳</div>
           <h3>COMING SOON</h3>
@@ -1178,6 +1180,22 @@ body.fx-leaving #fxVeil{opacity:1}
       <button class="admin-tab" onclick="switchAdminTab('tabAds',this)">📣 Ads Manager (<span id="adCountBadge">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">💬 Comments Dashboard (<span id="cmDashCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabLinks',this)">🔗 Direct Links</button>
+    </div>
+
+    <!-- TAB 8: BULK DIRECT-LINK IMPORT & SOURCE AUDIT -->
+    <div id="tabLinks" class="admin-panel">
+      <form class="quick-form" onsubmit="importDirectLinks(event)">
+        <div>
+          <label>Bulk direct links — one per line: <b>Movie Title | URL</b> (also accepts <b>Title =&gt; URL</b>, <b>Title -&gt; URL</b>, or TAB). Direct .mp4/.mkv/.webm links play fast-start, fully seekable, no third-party host.</label>
+          <textarea id="bulkLinksInput" rows="8" placeholder="Other Mommy | https://example.com/movie.mp4&#10;Runner | https://example.com/runner.mp4"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="watch" type="submit">🔗 Import Links to Cloud</button>
+          <button class="ghost" type="button" onclick="auditSources()">🩺 Audit All Sources</button>
+        </div>
+      </form>
+      <div id="bulkLinksResult" style="margin-top:14px"></div>
     </div>
 
     <!-- TAB 1: PUBLISH TO CLOUD WITH 2-PART MOVIE & WHATSAPP AUTO-SHARE -->
@@ -2234,6 +2252,8 @@ function armSeekRecovery(video, srcBase) {
   video.onseeked = function() { clearTimeout(video.__seekTimer); };
 }
 function stopDirectVideo() {
+  const db = document.getElementById("directBadge");
+  if (db) db.style.display = "none";
   const v = document.getElementById("driveVideo");
   if (v) { v.onloadedmetadata = null; v.onerror = null; v.onseeking = null; v.onseeked = null; clearTimeout(v.__seekTimer); v.__seekFixes = 0; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
   setPlayerBoxAspect(0);
@@ -2245,8 +2265,11 @@ function setPlayerSrc(u) {
   const bar = document.getElementById("playerHelpBar");
   if (bar) bar.style.display = STREAM_HOST_HELP.test(final) ? "flex" : "none";
   if (!iframe) return;
+  const dbadge = document.getElementById("directBadge");
+  if (dbadge) dbadge.style.display = "none";
   if (final && video && isDirectFileUrl(final)) {
     video.style.display = "block";
+    if (dbadge) dbadge.style.display = "flex";
     video.onloadedmetadata = function() {
       const w = video.videoWidth || 0, h = video.videoHeight || 0;
       setPlayerBoxAspect(w && h ? w / h : 0);
@@ -4189,6 +4212,90 @@ function switchAdminTab(tabId, btn) {
   document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
   document.getElementById(tabId).classList.add("active");
   if (tabId === "tabComments") renderCommentsDashboard();
+}
+
+function escAdminHtml(s) {
+  return String(s || "").replace(/[&<>"]/g, function(c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+
+function parseBulkLinksLine(line) {
+  const parts = String(line || "").split(/\s*\|\s*|\s+=>\s*|\s+->\s*|\t+/);
+  if (parts.length < 2) return null;
+  const title = parts[0].trim();
+  const url = parts.slice(1).join(" ").trim();
+  if (!title || !url || !/^https?:\/\//i.test(url)) return null;
+  return { title: title, url: url };
+}
+
+async function importDirectLinks(ev) {
+  if (ev) ev.preventDefault();
+  const box = document.getElementById("bulkLinksInput");
+  const out = document.getElementById("bulkLinksResult");
+  if (!box || !out) return;
+  const lines = String(box.value || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) {
+    out.innerHTML = '<p style="color:#f87171">Paste at least one line: <b>Title | https://...mp4</b></p>';
+    return;
+  }
+  let updated = 0, missing = 0, invalid = 0, failed = 0;
+  let rows = "";
+  for (const line of lines) {
+    const item = parseBulkLinksLine(line);
+    if (!item) {
+      invalid++;
+      rows += '<div style="color:#fbbf24">\u26a0 Could not read line: <b>' + escAdminHtml(line.slice(0, 80)) + '</b> \u2014 use <b>Title | https://...</b></div>';
+      continue;
+    }
+    const m = MOVIES.find(x => sameName(x.title, item.title));
+    if (!m) {
+      missing++;
+      rows += '<div style="color:#fbbf24">\u26a0 Movie not found: <b>' + escAdminHtml(item.title) + '</b> \u2014 the title must match the published title exactly.</div>';
+      continue;
+    }
+    if (_supabase) {
+      const res = await _supabase.from('movies').update({ watchUrl: item.url }).eq('id', m.id);
+      if (res && res.error) {
+        failed++;
+        rows += '<div style="color:#f87171">\u2716 Cloud error for <b>' + escAdminHtml(item.title) + '</b>: ' + escAdminHtml(res.error.message || "unknown") + '</div>';
+        continue;
+      }
+    }
+    m.watchUrl = item.url;
+    updated++;
+    const kind = isDirectFileUrl(playerSrc(item.url)) ? "\u26a1 direct \u2014 fast-start, seekable" : "\u25b6 embed player";
+    rows += '<div style="color:#25D366">\u2714 Updated <b>' + escAdminHtml(item.title) + '</b> \u2014 ' + kind + '</div>';
+  }
+  const summary = '<p style="font-weight:800;margin:10px 0 6px">Done: ' + updated + ' updated \u00b7 ' + missing + ' not found \u00b7 ' + invalid + ' invalid \u00b7 ' + failed + ' failed</p>';
+  out.innerHTML = summary + rows;
+  try { renderMovies(); } catch (e) {}
+  if (updated > 0) logActivity("Bulk-imported " + updated + " direct link(s) in Owner Portal.");
+}
+
+function auditSources() {
+  const out = document.getElementById("bulkLinksResult");
+  if (!out) return;
+  if (!MOVIES.length) {
+    out.innerHTML = '<p style="color:#fbbf24">Catalog is empty \u2014 open the site home first so MOVIES loads.</p>';
+    return;
+  }
+  const direct = [], embed = [], none = [];
+  MOVIES.forEach(m => {
+    const src = watchSrcFor(m);
+    const final = src ? playerSrc(src) : "";
+    if (!final) none.push(m.title || "(untitled)");
+    else if (isDirectFileUrl(final)) direct.push(m.title || "(untitled)");
+    else embed.push(m.title || "(untitled)");
+  });
+  const list = arr => arr.length
+    ? arr.slice(0, 25).map(t => "\u2022 " + escAdminHtml(t)).join("<br>") + (arr.length > 25 ? "<br>\u2026and " + (arr.length - 25) + " more" : "")
+    : "\u2014";
+  out.innerHTML =
+    '<p style="font-weight:800">Source health: ' + MOVIES.length + ' titles \u2014 <span style="color:#25D366">' + direct.length + ' direct \u26a1</span> \u00b7 <span style="color:#60a5fa">' + embed.length + ' embed \u25b6</span> \u00b7 <span style="color:#f87171">' + none.length + ' no source \u2716</span></p>' +
+    '<p style="font-weight:700;margin:8px 0 2px">Direct (fast-start, seekable)</p><div>' + list(direct) + '</div>' +
+    '<p style="font-weight:700;margin:8px 0 2px">Third-party embeds</p><div>' + list(embed) + '</div>' +
+    '<p style="font-weight:700;margin:8px 0 2px">Missing source</p><div>' + list(none) + '</div>';
 }
 
 function toggleEpisodeInputs() {
