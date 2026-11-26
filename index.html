@@ -390,6 +390,11 @@
 
   .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;padding:20px}
   .modal-bg.open{display:flex}
+  .pic-viewer{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:500;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+  .pic-viewer img{max-width:92vw;max-height:86vh;border-radius:16px;border:2px solid #2e2e2e;box-shadow:0 10px 40px rgba(0,0,0,.85);animation:pv-pop .18s ease-out;background:#111}
+  .pic-viewer .pv-hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:#aaa;font-size:13px;font-weight:700}
+  @keyframes pv-pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .expandable-pic{cursor:zoom-in}
   .modal{background:#181818;border:1px solid #333;border-radius:16px;max-width:420px;width:100%;padding:24px;text-align:center}
   .modal h3{font-size:20px;margin-bottom:8px}
   .modal p{color:#bbb;font-size:14px;line-height:1.5;margin-bottom:14px}
@@ -785,7 +790,7 @@ body.fx-leaving #fxVeil{opacity:1}
 <div id="dubberProfile" class="page">
   <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('dubbers')">Interpreters</a> › <b style="color:#fff" id="dpName2">Rocky Kimomo</b></div>
   <div class="profile">
-    <img class="avatar" id="dpImg" alt="Interpreter" referrerpolicy="no-referrer">
+    <img class="avatar expandable-pic" id="dpImg" alt="Interpreter" referrerpolicy="no-referrer" onclick="event.stopPropagation();expandPic(this.src,this.alt)" title="Tap to view full photo">
     <div>
       <small style="color:#ffcc00;font-weight:800">🔥 VERIFIED INTERPRETER ✔</small>
       <h1 id="dpName" style="font-size:34px;margin:6px 0">Rocky Kimomo</h1>
@@ -3607,6 +3612,16 @@ function switchServer(serverNum) {
   }
 }
 
+function expandPic(src, name) {
+  const v = document.getElementById("picViewer");
+  if (!v || !src) return;
+  const img = v.querySelector("img");
+  img.style.display = "";
+  img.src = src;
+  img.alt = name || "Photo";
+  v.style.display = "flex";
+}
+
 function openDubber(name) {
   const d = findDubber(name) || {name, bio: `Titles interpreted by ${name} on CamaFlix.`, img: "/icon-192.png"};
   document.getElementById("dpName").innerText = d.name;
@@ -5048,6 +5063,7 @@ function renderAdminAds() {
 }
 
 function triggerAd(url) {
+  try { if (window.camaflixAdFree && window.camaflixAdFree()) return; } catch (eAd0) {}
   const clean = String(url || "").trim();
   if (!clean) return;
   let w = null;
@@ -5059,6 +5075,7 @@ function triggerAd(url) {
 function renderHomeAds() {
   const wrap = document.getElementById("homeAds");
   if (!wrap) return;
+  try { if (window.camaflixAdFree && window.camaflixAdFree()) { wrap.style.display = "none"; return; } } catch (eAd1) {}
   const activeAds = ADS.filter(a => a.active !== false);
   if (!activeAds.length) {
     wrap.innerHTML = `<div class="ad">
@@ -5202,7 +5219,7 @@ function renderAllCatalogs() {
     dubStrip.innerHTML = DUBBERS.map(d => {
       const stripCount = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
       const stripName = d.name.replace(/'/g, "\'");
-      return `<div class="dub-strip-item" onclick="openDubber('${stripName}')"><img src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><b>${escapeHtml(d.name)}</b><small>${stripCount} movies</small></div>`;
+      return `<div class="dub-strip-item" onclick="openDubber('${stripName}')"><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.stopPropagation();expandPic(this.src,this.alt)"><b>${escapeHtml(d.name)}</b><small>${stripCount} movies</small></div>`;
     }).join("");
   }
   syncYearDropdown();
@@ -5211,7 +5228,7 @@ function renderAllCatalogs() {
   document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
     const safeName = d.name.replace(/'/g, "\\'");
-    return `<div class="dub-card" onclick="openDubber('${safeName}')"><span class="rank">#${d.rank}</span><img src="${d.img}" alt="${escapeHtml(d.name)}" referrerpolicy="no-referrer"><h3>${escapeHtml(d.name)} ✔</h3><p>${count} titles</p><small>${escapeHtml(d.bio)}</small><button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button></div>`;
+    return `<div class="dub-card" onclick="openDubber('${safeName}')"><span class="rank">#${d.rank}</span><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" referrerpolicy="no-referrer" onclick="event.stopPropagation();expandPic(this.src,this.alt)"><h3>${escapeHtml(d.name)} ✔</h3><p>${count} titles</p><small>${escapeHtml(d.bio)}</small><button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button></div>`;
   }).join("");
 }
 
@@ -5385,7 +5402,7 @@ evs.forEach(function(ev){window.removeEventListener(ev,start,true);});
 q.forEach(function(fn,i){setTimeout(function(){try{fn();}catch(e){}},i*120);});
 }
 evs.forEach(function(ev){window.addEventListener(ev,start,{capture:true,passive:true});});
-window.addEventListener("load",function(){setTimeout(start,3000);});
+window.addEventListener("load",function(){setTimeout(start,10000);});
 })();
 })();</script>
 <script>(function(){
@@ -5428,7 +5445,7 @@ if(taps%5===0)fire();
 <script>(function(){
 var POP_URL="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2";
 if(window.camaflixAdFree&&window.camaflixAdFree())return;
-var ENABLE_AFTER=1000,REPEAT_DELAY=1000,armed=false;
+var ENABLE_AFTER=5000,REPEAT_DELAY=1000,armed=false;
 setTimeout(function(){armed=true;},ENABLE_AFTER);
 function slugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 document.addEventListener("click",function(e){
@@ -5440,6 +5457,13 @@ if(t.closest('button,input,select,textarea,label,video,iframe,[role="button"],.n
 if(t.closest('a[href^="mailto:"],a[href^="tel:"],a[href*="wa.me"],a[href*="whatsapp.com"],a[href*="youtube.com"],a[href*="tiktok.com"],a[href*="facebook.com"],a[href*="twitter.com"],a[href*="instagram.com"],a[href="#"],a[data-dl]'))return;
 var now=Date.now();
 var last=0;
+var firstSessionPop=false;
+try{firstSessionPop=!sessionStorage.getItem("camaflix_popped_ever");}
+catch(err){}
+if(firstSessionPop){
+try{sessionStorage.setItem("camaflix_popped_ever","1");}catch(err){}
+return;
+}
 try{last=parseInt(sessionStorage.getItem("camaflix_last_pop"),10)||0;}catch(err){}
 if(now-last<REPEAT_DELAY)return;
 var href="";
@@ -5463,6 +5487,7 @@ window.location.href=POP_URL;
 })();</script>
   <div id="container-979eb1c2d61355553e965ed45782e0c4"></div>
   <div id="fxVeil"></div>
+  <div id="picViewer" class="pic-viewer" onclick="this.style.display='none'"><img alt="Photo" referrerpolicy="no-referrer" onerror="this.style.display='none'"><div class="pv-hint">Tap anywhere to close</div></div>
 <!-- FLOATING WHATSAPP -->
 <a class="wa-fab" href="https://wa.me/250798373539?text=Muraho%20CamaFlix%20Films" target="_blank" rel="noopener" aria-label="Twandikire kuri WhatsApp">
   <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
