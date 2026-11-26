@@ -11,7 +11,7 @@ function originFor(req) {
   const proto = (req.headers["x-forwarded-proto"] || "https").split(",")[0];
   return proto + "://" + host;
 }
-const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=1000';
+const FIELDS = 'select=title,img,"desc",dubber,genre,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=1000';
 
 const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp)/;
 
@@ -22,7 +22,11 @@ function esc(s) {
 }
 
 function pageFor(m, slug, SITE) {
-  const src = videoSource(m);
+  const src = videoSource(m);  const genres = String(m.genre || "").trim();
+  const genreLinks = genres.split(",").map(g => g.trim()).filter(Boolean).map(g => {
+    const gs = slugify(g);
+    return gs ? '<a href="' + SITE + "/genre/" + esc(gs) + '" style="color:#FACC15">' + esc(g) + "</a>" : "";
+  }).filter(Boolean).join(" \u2022 ");
   const title = m.title || "Camaflix Films";
   const desc = (m.desc || "").trim() ||
     title + " yasobanuwe mu Kinyarwanda na " + (m.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
@@ -60,6 +64,7 @@ function pageFor(m, slug, SITE) {
     '<img src="' + esc(poster) + '" alt="' + esc(title) + '">\n' +
     "<h1>" + esc(title) + (year ? " (" + esc(year) + ")" : "") + "</h1>\n" +
     '<p style="color:#FACC15;font-weight:700">Yasobanuwe na <a href="' + esc(SITE + "/dubber/" + slugify(dubber)) + '" style="color:#FACC15">' + esc(dubber) + " — Kinyarwanda</p>\n" +
+    (genreLinks ? "<p>&#127917; Icyiciro: " + genreLinks + "</p>\n" : "") +
     "<p>" + esc(desc.slice(0, 400)) + "</p>\n" +
     '<a href="' + esc(watch) + '">▶ YIREBE UBU kuri Camaflix Films</a>\n' +
     "</div>\n</body>\n</html>";

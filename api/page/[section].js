@@ -2,7 +2,7 @@ const { slugify } = require("../../lib/slug");
 
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon&limit=1000';
+const FIELDS = 'select=title,img,"desc",dubber,genre,year,rating,type,created_at,coming_soon&limit=1000';
 
 function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
@@ -135,6 +135,26 @@ function ctas() {
   return '<a class="btn" href="/">&#9654; REBA NONAHA kuri Camaflix app</a>';
 }
 
+function genreChips(rows, SITE) {
+  const gSeen = new Set();
+  const chips = [];
+  for (const m of rows) {
+    const g = String(m.genre || "").trim();
+    if (!g) continue;
+    for (const part of g.split(",")) {
+      const name = part.trim();
+      if (!name) continue;
+      const gs = slugify(name);
+      if (!gs || gSeen.has(gs)) continue;
+      gSeen.add(gs);
+      chips.push('<a class="chip" href="/genre/' + esc(gs) + '">' + esc(name) + "</a>");
+    }
+  }
+  return chips.length
+    ? "<h2>Ibyiciro (Genres)</h2>" + chips.join("") + ""
+    : "";
+}
+
 function moviesPage(rows, SITE, onlySeries) {
   const list = rows.filter(m => onlySeries ? (m.type === "series") : (m.type !== "series"));
   const kindLabel = onlySeries ? "Amaseries yose" : "Filime zose";
@@ -148,6 +168,7 @@ function moviesPage(rows, SITE, onlySeries) {
     "<h1>" + esc(kindLabel) + "</h1>" +
     "<p>" + esc(list.length) + (onlySeries ? " series" : " filime") + " yasobanuwe mu Kinyarwanda. Kanda kuri filime ubone yose — kubuntu, nta konti.</p>" +
     ctas() +
+    genreChips(list, SITE) +
     '<div class="grid">' + cards + "</div>";
   return { title: title, desc: desc, main: main, ld: [itemList(kindLabel, list, SITE), breadcrumb(onlySeries ? "Series" : "Movies", SITE)] };
 }

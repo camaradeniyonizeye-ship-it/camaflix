@@ -22,7 +22,7 @@ module.exports = async (req, res) => {
   const SITE = originFor(req);
   try {
     const r = await fetch(
-      SUPABASE_URL + '/rest/v1/movies?select=title,img,"desc",dubber,created_at,trailer,"watchUrl"&order=created_at.desc&limit=1000',
+      SUPABASE_URL + '/rest/v1/movies?select=title,img,"desc",dubber,genre,created_at,trailer,"watchUrl"&order=created_at.desc&limit=1000',
       { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } }
     );
     const rows = r.ok ? await r.json() : [];
@@ -99,6 +99,15 @@ module.exports = async (req, res) => {
     for (const d of dubRows) pushDub(d.name);
     for (const row of rows) {
       if (row.dubber) pushDub(row.dubber);
+    }
+    const genreSeens = new Set();
+    for (const row of rows) {
+      const gs = slugify(String(row.genre || "").trim());
+      if (!gs || genreSeens.has(gs)) continue;
+      genreSeens.add(gs);
+      urls.push(
+        "  <url><loc>" + SITE + "/genre/" + gs + "</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>"
+      );
     }
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/xml; charset=utf-8");
