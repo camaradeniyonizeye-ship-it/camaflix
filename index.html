@@ -4648,6 +4648,16 @@ function resetPublishForm() {
   if (upStatus) upStatus.innerText = "";
   const pf = document.getElementById("publishForm");
   if (pf) pf.reset();
+  const htp = document.getElementById("qHasTwoParts");
+  if (htp) htp.value = "no";
+  const pc = document.getElementById("qPartCount");
+  if (pc) pc.value = 2;
+  const ec = document.getElementById("qEpCount");
+  if (ec) ec.value = 1;
+  const dpi = document.getElementById("dynamicPartInputs");
+  if (dpi) dpi.innerHTML = "";
+  generatePartInputs();
+  toggleMoviePartsInputs();
   syncGenreDropdowns();
   syncCountryDropdowns();
   document.getElementById("qGenre").value = "Action";
