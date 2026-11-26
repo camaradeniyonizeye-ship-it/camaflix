@@ -1198,7 +1198,7 @@ body.fx-leaving #fxVeil{opacity:1}
 
     <!-- TAB 1: PUBLISH TO CLOUD WITH 2-PART MOVIE & WHATSAPP AUTO-SHARE -->
     <div id="tabUpload" class="admin-panel active">
-      <form class="quick-form" onsubmit="adminQuickPublish(event)">
+      <form class="quick-form" id="publishForm" onsubmit="adminQuickPublish(event)">
         <!-- Hidden input for edit ID -->
         <input type="hidden" id="editMovieId" value="">
         <div>
@@ -4646,7 +4646,8 @@ function resetPublishForm() {
   if (qwTrailerReset) qwTrailerReset.value = "";
   const upStatus = document.getElementById("qPosterUploadStatus");
   if (upStatus) upStatus.innerText = "";
-  document.querySelector(".quick-form").reset();
+  const pf = document.getElementById("publishForm");
+  if (pf) pf.reset();
   syncGenreDropdowns();
   syncCountryDropdowns();
   document.getElementById("qGenre").value = "Action";
