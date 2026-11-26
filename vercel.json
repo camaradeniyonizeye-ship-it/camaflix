@@ -14,6 +14,8 @@
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/watch/:path*", "destination": "/api/watch" },
     { "source": "/m/:slug", "destination": "/api/movie/:slug" },
+    { "source": "/dubber/:slug", "destination": "/api/dubber/:slug" },
+    { "source": "/genre/:slug", "destination": "/api/genre/:slug" },
     { "source": "/movies", "destination": "/api/page/movies" },
     { "source": "/series", "destination": "/api/page/series" },
     { "source": "/interpreters", "destination": "/api/page/interpreters" },

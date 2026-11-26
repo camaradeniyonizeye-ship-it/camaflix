@@ -110,7 +110,7 @@ module.exports = async (req, res) => {
 
     const videoNode = {
       "@type": "VideoObject",
-      name: title + (epLabel ? epLabel : "") + " — Agasobanuwe mu Kinyarwanda",
+      name: title + (epLabel ? epLabel : "") + " | Agasobanuwe mu Kinyarwanda",
       description: desc,
       thumbnailUrl: [poster],
       uploadDate: (m.created_at || new Date().toISOString()),
@@ -160,8 +160,8 @@ module.exports = async (req, res) => {
       '<meta property="og:image:alt" content="' + esc(title) + '">\n' +
       '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n";
     const injected = injectHeroMeta(html, {
-      title: title + (epLabel ? epLabel : "") + " — Agasobanuwe mu Kinyarwanda | Camaflix Films",
-      ogTitle: title + (epLabel ? epLabel : "") + " — Agasobanuwe mu Kinyarwanda",
+      title: title + (epLabel ? epLabel : "") + " | Agasobanuwe mu Kinyarwanda | Camaflix Films",
+      ogTitle: title + (epLabel ? epLabel : "") + " | Agasobanuwe mu Kinyarwanda",
       desc: desc.slice(0, 300),
       url: watchUrl,
       image: poster,

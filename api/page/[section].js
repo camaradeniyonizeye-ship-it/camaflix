@@ -2,7 +2,7 @@ const { slugify } = require("../../lib/slug");
 
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon&limit=1000';
+const FIELDS = 'select=title,img,"desc",dubber,genre,year,rating,type,created_at,coming_soon&limit=1000';
 
 function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
@@ -135,10 +135,30 @@ function ctas() {
   return '<a class="btn" href="/">&#9654; REBA NONAHA kuri Camaflix app</a>';
 }
 
+function genreChips(rows, SITE) {
+  const gSeen = new Set();
+  const chips = [];
+  for (const m of rows) {
+    const g = String(m.genre || "").trim();
+    if (!g) continue;
+    for (const part of g.split(",")) {
+      const name = part.trim();
+      if (!name) continue;
+      const gs = slugify(name);
+      if (!gs || gSeen.has(gs)) continue;
+      gSeen.add(gs);
+      chips.push('<a class="chip" href="/genre/' + esc(gs) + '">' + esc(name) + "</a>");
+    }
+  }
+  return chips.length
+    ? "<h2>Ibyiciro (Genres)</h2>" + chips.join("") + ""
+    : "";
+}
+
 function moviesPage(rows, SITE, onlySeries) {
   const list = rows.filter(m => onlySeries ? (m.type === "series") : (m.type !== "series"));
   const kindLabel = onlySeries ? "Amaseries yose" : "Filime zose";
-  const title = kindLabel + " — Agasobanuwe mu Kinyarwanda | Camaflix Films";
+  const title = kindLabel + " | Agasobanuwe mu Kinyarwanda | Camaflix Films";
   const desc = (onlySeries
     ? "Reba amaseries yose yasobanuwe mu Kinyarwanda kuri Camaflix Films. "
     : "Reba filime zose nidini nyinshi yasobanuwe mu Kinyarwanda kuri Camaflix Films. ") +
@@ -148,6 +168,7 @@ function moviesPage(rows, SITE, onlySeries) {
     "<h1>" + esc(kindLabel) + "</h1>" +
     "<p>" + esc(list.length) + (onlySeries ? " series" : " filime") + " yasobanuwe mu Kinyarwanda. Kanda kuri filime ubone yose — kubuntu, nta konti.</p>" +
     ctas() +
+    genreChips(list, SITE) +
     '<div class="grid">' + cards + "</div>";
   return { title: title, desc: desc, main: main, ld: [itemList(kindLabel, list, SITE), breadcrumb(onlySeries ? "Series" : "Movies", SITE)] };
 }
@@ -160,7 +181,7 @@ function interpretersPage(rows, SITE) {
     groups[d].push(m);
   }
   const names = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
-  const title = "Abasobanuzi bose — Agasobanuwe mu Kinyarwanda | Camaflix Films";
+  const title = "Abasobanuzi bose | Agasobanuwe mu Kinyarwanda | Camaflix Films";
   const desc = "Abasobanuzi bose ba Camaflix Films — filime zose nidini nyinshi yasobanuwe na " + names.slice(0, 5).join(", ") + " n'abandi. Reba kubuntu.";
   const blocks = names.map(d => {
     const ms = groups[d];
@@ -169,7 +190,7 @@ function interpretersPage(rows, SITE) {
       return slug ? '<a class="chip" href="/m/' + esc(slug) + '">' + esc(m.title) + "</a>" : "";
     }).filter(Boolean).join("");
     return '<div class="dub-block" id="' + esc(slugify(d)) + '">' +
-      "<h2>&#127908; " + esc(d) + " (" + ms.length + ')</h2>' + chips +
+      "<h2>&#127908; <a href=\"/dubber/" + esc(slugify(d)) + "\" style=\"color:#FACC15;text-decoration:none\">" + esc(d) + "</a> (" + ms.length + ')</h2>' + chips +
       (ms.length > 40 ? '<p style="font-size:12px">N\'izindi ' + (ms.length - 40) + " filime kuri app.</p>" : "") +
       "</div>";
   }).join("\n");
@@ -185,14 +206,14 @@ function interpretersPage(rows, SITE) {
     itemListElement: names.slice(0, 200).map((d, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: { "@type": "Person", name: d, jobTitle: "Umusobanuzi (voice-over interpreter)" }
+      item: { "@type": "Person", name: d, jobTitle: "Umusobanuzi (voice-over interpreter)", url: SITE + "/dubber/" + slugify(d) }
     }))
   }, breadcrumb("Abasobanuzi", SITE)];
   return { title: title, desc: desc, main: main, ld: ld };
 }
 
 function vipPage(SITE) {
-  const title = "VIP — HD,zero ads, direct downloads | Camaflix Films";
+  const title = "VIP | HD,zero ads, direct downloads | Camaflix Films";
   const desc = "Gura VIP kuri Camaflix Films: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF — HD, nta matangazo, download. MTN MoMo 0798373539.";
   const main =
     "<h1>&#128081; Upgrade to CamaFlix VIP</h1>" +
@@ -216,7 +237,7 @@ function vipPage(SITE) {
 }
 
 function aboutPage(SITE) {
-  const title = "About Us — Camaflix Films | Agasobanuye mu Kinyarwanda";
+  const title = "About Us | Camaflix Films | Agasobanuye mu Kinyarwanda";
   const desc = "Camaflix Films: agasobanuye ka kinyarwanda ka mbere — filime, amseries nidini nyinshi, abasobanuzi bakomeye, reba kubuntu.";
   const main =
     "<h1>ABOUT US</h1>" +
