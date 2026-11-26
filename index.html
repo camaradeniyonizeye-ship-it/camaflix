@@ -3023,6 +3023,17 @@ function updateDubberUrl() {
   const h = "/#dubber-" + (movieSlugFor(name) || "profile");
   if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
   document.title = name ? name + " \u2014 Abasobanuzi | Camaflix Films" : "Interpreter \u2014 Camaflix Films";
+  try {
+    const md = document.querySelector('meta[name="description"]');
+    if (md && name) md.setAttribute("content", name + " \u2014 umusobanuzi w'amafilime mu Kinyarwanda kuri Camaflix Films. Reba filime ze zose kubuntu.");
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = "https://camaflix.vercel.app/dubber/" + (movieSlugFor(name) || "profile");
+  } catch (eSeoDub) {}
 }
 function openDubberFromSlug(slug) {
   const clean = String(slug || "").replace(/^-+|-+$/g, "").toLowerCase();

@@ -26,6 +26,16 @@ module.exports = async (req, res) => {
       { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } }
     );
     const rows = r.ok ? await r.json() : [];
+    let dubRows = [];
+    try {
+      const rd = await fetch(
+        SUPABASE_URL + '/rest/v1/dubbers?select=name,base_name&order=id.asc&limit=1000',
+        { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } }
+      );
+      dubRows = rd.ok ? await rd.json() : [];
+    } catch (eDub) {
+      dubRows = [];
+    }
     const seen = new Set();
     const urls = [];
     urls.push(
@@ -76,6 +86,19 @@ module.exports = async (req, res) => {
           "  <url><loc>" + SITE + "/m/" + slug + "</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>"
         );
       }
+    }
+    const dubSeens = new Set();
+    const pushDub = (name) => {
+      const ds = slugify(name);
+      if (!ds || dubSeens.has(ds)) return;
+      dubSeens.add(ds);
+      urls.push(
+        "  <url><loc>" + SITE + "/dubber/" + ds + "</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>"
+      );
+    };
+    for (const d of dubRows) pushDub(d.name);
+    for (const row of rows) {
+      if (row.dubber) pushDub(row.dubber);
     }
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/xml; charset=utf-8");

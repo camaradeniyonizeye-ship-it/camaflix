@@ -169,7 +169,7 @@ function interpretersPage(rows, SITE) {
       return slug ? '<a class="chip" href="/m/' + esc(slug) + '">' + esc(m.title) + "</a>" : "";
     }).filter(Boolean).join("");
     return '<div class="dub-block" id="' + esc(slugify(d)) + '">' +
-      "<h2>&#127908; " + esc(d) + " (" + ms.length + ')</h2>' + chips +
+      "<h2>&#127908; <a href=\"/dubber/" + esc(slugify(d)) + "\" style=\"color:#FACC15;text-decoration:none\">" + esc(d) + "</a> (" + ms.length + ')</h2>' + chips +
       (ms.length > 40 ? '<p style="font-size:12px">N\'izindi ' + (ms.length - 40) + " filime kuri app.</p>" : "") +
       "</div>";
   }).join("\n");
@@ -185,7 +185,7 @@ function interpretersPage(rows, SITE) {
     itemListElement: names.slice(0, 200).map((d, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: { "@type": "Person", name: d, jobTitle: "Umusobanuzi (voice-over interpreter)" }
+      item: { "@type": "Person", name: d, jobTitle: "Umusobanuzi (voice-over interpreter)", url: SITE + "/dubber/" + slugify(d) }
     }))
   }, breadcrumb("Abasobanuzi", SITE)];
   return { title: title, desc: desc, main: main, ld: ld };

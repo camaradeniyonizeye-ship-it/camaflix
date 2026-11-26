@@ -59,7 +59,7 @@ function pageFor(m, slug, SITE) {
     "</head>\n<body>\n<div>\n" +
     '<img src="' + esc(poster) + '" alt="' + esc(title) + '">\n' +
     "<h1>" + esc(title) + (year ? " (" + esc(year) + ")" : "") + "</h1>\n" +
-    '<p style="color:#FACC15;font-weight:700">Yasobanuwe na ' + esc(dubber) + " — Kinyarwanda</p>\n" +
+    '<p style="color:#FACC15;font-weight:700">Yasobanuwe na <a href="' + esc(SITE + "/dubber/" + slugify(dubber)) + '" style="color:#FACC15">' + esc(dubber) + " — Kinyarwanda</p>\n" +
     "<p>" + esc(desc.slice(0, 400)) + "</p>\n" +
     '<a href="' + esc(watch) + '">▶ YIREBE UBU kuri Camaflix Films</a>\n' +
     "</div>\n</body>\n</html>";
