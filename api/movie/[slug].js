@@ -46,11 +46,11 @@ function pageFor(m, slug, SITE) {
     url: SITE + "/m/" + slug
   };
   return '<!DOCTYPE html>\n<html lang="rw">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-    '<title>' + esc(title) + " — Agasobanuwe mu Kinyarwanda | Camaflix Films</title>\n" +
+    '<title>' + esc(title) + " | Agasobanuwe mu Kinyarwanda | Camaflix Films</title>\n" +
     '<meta name="description" content="' + esc(desc.slice(0, 300)) + '">\n' +
     '<link rel="canonical" href="' + SITE + "/m/" + slug + '">\n' +
     '<meta property="og:type" content="video.movie">\n' +
-    '<meta property="og:title" content="' + esc(title + " — Agasobanuwe mu Kinyarwanda") + '">\n' +
+    '<meta property="og:title" content="' + esc(title + " | Agasobanuwe mu Kinyarwanda") + '">\n' +
     '<meta property="og:description" content="' + esc(desc.slice(0, 300)) + '">\n' +
     '<meta property="og:image" content="' + esc(poster) + '">\n' +
     '<meta property="og:url" content="' + SITE + "/m/" + slug + '">\n' +

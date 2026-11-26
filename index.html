@@ -2947,7 +2947,7 @@ function openGenreFromSlug(slug) {
   openGenrePage(g);
   return true;
 }
-const PAGE_TITLES={home:"Camaflix Films \u2014 Agasobanuye mu Kinyarwanda",movies:"All Movies Agasobanuye \u2014 Camaflix Films",series:"Series Agasobanuye \u2014 Camaflix Films",dubbers:"Abasobanuzi \u2014 Kinyarwanda Interpreters | Camaflix Films",about:"About Us \u2014 Camaflix Films",privacy:"Privacy Policy \u2014 Camaflix Films",terms:"Terms & Conditions \u2014 Camaflix Films",vip:"VIP Subscription \u2014 Camaflix Films",vipDash:"My VIP Dashboard \u2014 Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament \u2014 Camaflix Films",watch:"Camaflix Films",favorites:"My List \u2014 Ibikundwe | Camaflix Films"};
+const PAGE_TITLES={home:"Camaflix Films | Agasobanuye mu Kinyarwanda",movies:"All Movies Agasobanuye | Camaflix Films",series:"Series Agasobanuye | Camaflix Films",dubbers:"Abasobanuzi | Kinyarwanda Interpreters | Camaflix Films",about:"About Us | Camaflix Films",privacy:"Privacy Policy | Camaflix Films",terms:"Terms & Conditions | Camaflix Films",vip:"VIP Subscription | Camaflix Films",vipDash:"My VIP Dashboard | Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament | Camaflix Films",watch:"Camaflix Films",favorites:"My List | Ibikundwe | Camaflix Films"};
 function activePageId() { const el = document.querySelector(".page.active"); return el ? el.id : "home"; }
 function moviesPageTitle() {
   const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
@@ -2955,16 +2955,16 @@ function moviesPageTitle() {
   const mid = activePageId();
   const onGenre = mid === "genrePage" && currentGenrePageName;
   const kind = mid === "series" ? "Series" : "Movies";
-  const base = mid === "series" ? (PAGE_TITLES.series || "Series Agasobanuye \u2014 Camaflix Films") : PAGE_TITLES.movies;
+  const base = mid === "series" ? (PAGE_TITLES.series || "Series Agasobanuye | Camaflix Films") : PAGE_TITLES.movies;
   const sortLabel = currentMovieSort === "popular" ? "Most Popular " : currentMovieSort === "rated" ? "Top Rated " : "";
   const bits = [];
   if (onGenre) bits.push(currentGenrePageName + " Movies");
   else if (g) bits.push(g + " " + kind);
   if (y) bits.push(y);
   if (c) bits.push(c);
-  if (d) bits.push("\u2022 " + d);
-  if (!bits.length) return sortLabel ? sortLabel + kind + " Agasobanuye \u2014 Camaflix Films" : base;
-  return sortLabel + bits.join(" \u2022 ") + " Agasobanuye \u2014 Camaflix Films";
+  if (d) bits.push(d);
+  if (!bits.length) return sortLabel ? sortLabel + kind + " Agasobanuye | Camaflix Films" : base;
+  return sortLabel + bits.join(" | ") + " Agasobanuye | Camaflix Films";
 }
 function moviesUrlForFilters() {
   const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
@@ -3022,7 +3022,7 @@ function updateDubberUrl() {
   const name = el ? el.innerText : "";
   const h = "/#dubber-" + (movieSlugFor(name) || "profile");
   if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
-  document.title = name ? name + " \u2014 Abasobanuzi | Camaflix Films" : "Interpreter \u2014 Camaflix Films";
+  document.title = name ? name + " | Abasobanuzi | Camaflix Films" : "Interpreter | Camaflix Films";
   try {
     const md = document.querySelector('meta[name="description"]');
     if (md && name) md.setAttribute("content", name + " \u2014 umusobanuzi w'amafilime mu Kinyarwanda kuri Camaflix Films. Reba filime ze zose kubuntu.");
@@ -3810,7 +3810,7 @@ function globalFilter() {
     try {
       if (q) history.replaceState(null, "", "/?q=" + encodeURIComponent(q));
       else history.replaceState(null, "", searchUrlSnapshot.split("?")[0]);
-      if (q) document.title = "Search: " + q + " \u2014 Camaflix Films";
+      if (q) document.title = "Search: " + q + " | Camaflix Films";
     } catch (e) {}
   }
   if (!q) { box.innerHTML = `<div class="empty-state" style="grid-column:1/-1">Start typing a movie title, interpreter or genre...</div>`; return; }
@@ -5272,7 +5272,7 @@ function watchPathFor(m, epNum){
   return "/watch/movie/" + slug;
 }
 function setWatchTitle(m, extra){
-  try { document.title = (m && m.title ? m.title : "CamaFlix") + (extra || "") + " \u2014 Agasobanuwe mu Kinyarwanda | Camaflix Films"; } catch (e) {}
+  try { document.title = (m && m.title ? m.title : "CamaFlix") + (extra || "") + " | Agasobanuwe mu Kinyarwanda | Camaflix Films"; } catch (e) {}
 }
 function tryOpenFromHash(){
   const h=(window.location.hash||"").replace(/^#/,"");

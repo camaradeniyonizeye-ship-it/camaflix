@@ -73,13 +73,13 @@ function genrePage(name, works, req, reqSlug) {
   }).filter(Boolean).join("\n");
 
   return '<!DOCTYPE html>\n<html lang="rw">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-    "<title>" + esc(name) + " Movies \u2014 Agasobanuwe mu Kinyarwanda | Camaflix Films</title>\n" +
+    "<title>" + esc(name) + " Movies | Agasobanuwe mu Kinyarwanda | Camaflix Films</title>\n" +
     '<meta name="description" content="' + esc(desc) + '">\n' +
     '<meta name="robots" content="index, follow">\n' +
     '<link rel="canonical" href="' + esc(url) + '">\n' +
     '<link rel="icon" href="/icon-512.png">\n' +
     '<meta property="og:type" content="website">\n' +
-    '<meta property="og:title" content="' + esc(name) + " Movies \u2014 Agasobanuwe mu Kinyarwanda\">\n" +
+    '<meta property="og:title" content="' + esc(name) + " Movies | Agasobanuwe mu Kinyarwanda\">\n" +
     '<meta property="og:description" content="' + esc(desc) + '">\n' +
     '<meta property="og:url" content="' + esc(url) + '">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n' +

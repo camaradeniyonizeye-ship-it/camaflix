@@ -158,7 +158,7 @@ function genreChips(rows, SITE) {
 function moviesPage(rows, SITE, onlySeries) {
   const list = rows.filter(m => onlySeries ? (m.type === "series") : (m.type !== "series"));
   const kindLabel = onlySeries ? "Amaseries yose" : "Filime zose";
-  const title = kindLabel + " — Agasobanuwe mu Kinyarwanda | Camaflix Films";
+  const title = kindLabel + " | Agasobanuwe mu Kinyarwanda | Camaflix Films";
   const desc = (onlySeries
     ? "Reba amaseries yose yasobanuwe mu Kinyarwanda kuri Camaflix Films. "
     : "Reba filime zose nidini nyinshi yasobanuwe mu Kinyarwanda kuri Camaflix Films. ") +
@@ -181,7 +181,7 @@ function interpretersPage(rows, SITE) {
     groups[d].push(m);
   }
   const names = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
-  const title = "Abasobanuzi bose — Agasobanuwe mu Kinyarwanda | Camaflix Films";
+  const title = "Abasobanuzi bose | Agasobanuwe mu Kinyarwanda | Camaflix Films";
   const desc = "Abasobanuzi bose ba Camaflix Films — filime zose nidini nyinshi yasobanuwe na " + names.slice(0, 5).join(", ") + " n'abandi. Reba kubuntu.";
   const blocks = names.map(d => {
     const ms = groups[d];
@@ -213,7 +213,7 @@ function interpretersPage(rows, SITE) {
 }
 
 function vipPage(SITE) {
-  const title = "VIP — HD,zero ads, direct downloads | Camaflix Films";
+  const title = "VIP | HD,zero ads, direct downloads | Camaflix Films";
   const desc = "Gura VIP kuri Camaflix Films: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF — HD, nta matangazo, download. MTN MoMo 0798373539.";
   const main =
     "<h1>&#128081; Upgrade to CamaFlix VIP</h1>" +
@@ -237,7 +237,7 @@ function vipPage(SITE) {
 }
 
 function aboutPage(SITE) {
-  const title = "About Us — Camaflix Films | Agasobanuye mu Kinyarwanda";
+  const title = "About Us | Camaflix Films | Agasobanuye mu Kinyarwanda";
   const desc = "Camaflix Films: agasobanuye ka kinyarwanda ka mbere — filime, amseries nidini nyinshi, abasobanuzi bakomeye, reba kubuntu.";
   const main =
     "<h1>ABOUT US</h1>" +
