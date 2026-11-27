@@ -3,17 +3,16 @@ const { videoSource } = require("../../lib/player");
 
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-const SITE = "https://camaflix.vercel.app";
+const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
+const SITE = CANONICAL_HOST;
 
 function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
-  if (!host) return SITE;
-  const proto = (req.headers["x-forwarded-proto"] || "https").split(",")[0];
-  return proto + "://" + host;
+  return CANONICAL_HOST;
 }
 const FIELDS = 'select=title,img,"desc",dubber,genre,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=1000';
 
-const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp)/;
+const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -21,7 +20,7 @@ function esc(s) {
     .split('"').join("&quot;").split("'").join("&#39;");
 }
 
-function pageFor(m, slug, SITE) {
+function pageFor(m, slug, SITE, allRows) {
   const src = videoSource(m);  const genres = String(m.genre || "").trim();
   const genreLinks = genres.split(",").map(g => g.trim()).filter(Boolean).map(g => {
     const gs = slugify(g);
@@ -46,6 +45,20 @@ function pageFor(m, slug, SITE) {
     embedUrl: (src && src.player) ? src.player : watch,
     url: SITE + "/m/" + slug
   };
+  const pool = Array.isArray(allRows) ? allRows.filter(r => r && slugify(r.title) && slugify(r.title) !== slug) : [];
+  const mGenre = String(m.genre || "").toLowerCase();
+  pool.sort((a, b) => {
+    const as = String(a.genre || "").toLowerCase() === mGenre ? 0 : 1;
+    const bs = String(b.genre || "").toLowerCase() === mGenre ? 0 : 1;
+    return as - bs;
+  });
+  const related = pool.slice(0, 10).map(r =>
+    '<a href="' + SITE + "/m/" + slugify(r.title) + '" style="display:inline-block;margin:4px 6px;padding:6px 12px;background:#161616;border:1px solid #333;border-radius:10px;color:#eee;text-decoration:none;font-size:13px">' + esc(r.title) + "</a>"
+  ).join("\n");
+  const relatedHtml = related
+    ? '\n<h2 style="font-size:15px;margin:24px 0 8px">Ibindi bisobanuwe kuri CamaFlix</h2>\n<div style="max-width:560px">' + related + "</div>\n"
+    : "";
+
   return '<!DOCTYPE html>\n<html lang="rw">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
     '<title>' + esc(fullTitle) + " | Agasobanuwe mu Kinyarwanda | Camaflix Films</title>\n" +
     '<meta name="description" content="' + esc(desc.slice(0, 300)) + '">\n' +
@@ -68,6 +81,7 @@ function pageFor(m, slug, SITE) {
     (genreLinks ? "<p>&#127917; Icyiciro: " + genreLinks + "</p>\n" : "") +
     "<p>" + esc(desc.slice(0, 400)) + "</p>\n" +
     '<a href="' + esc(watch) + '">▶ YIREBE UBU kuri Camaflix Films</a>\n' +
+    relatedHtml +
     "</div>\n</body>\n</html>";
 }
 
@@ -99,7 +113,8 @@ module.exports = async (req, res) => {
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
-    res.end(pageFor(m, slug, SITE));
+    res.setHeader("X-Robots-Tag", "index, follow, max-image-preview:large");
+    res.end(pageFor(m, slug, SITE, rows));
   } catch (e) {
     res.statusCode = 302;
     res.setHeader("Location", deepLink ? SITE + "/" : "/");

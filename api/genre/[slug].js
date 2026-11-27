@@ -2,17 +2,16 @@ const { slugify } = require("../../lib/slug");
 
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-const SITE = "https://camaflix.vercel.app";
+const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
+const SITE = CANONICAL_HOST;
 const MOVIES_Q = "/rest/v1/movies?select=title,img,\"desc\",genre,dubber,year,type,created_at,coming_soon&order=created_at.desc&limit=1000";
 
 function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
-  if (!host) return SITE;
-  const proto = (req.headers["x-forwarded-proto"] || "https").split(",")[0];
-  return proto + "://" + host;
+  return CANONICAL_HOST;
 }
 
-const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp)/;
+const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -149,6 +148,7 @@ module.exports = async (req, res) => {
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
+    res.setHeader("X-Robots-Tag", "index, follow, max-image-preview:large");
     res.end(genrePage(name, works, req, reqSlug));
   } catch (e) {
     res.statusCode = 302;

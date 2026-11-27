@@ -9,13 +9,12 @@ function esc(s) {
 
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-const SITE = "https://camaflix.vercel.app";
+const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
+const SITE = CANONICAL_HOST;
 
 function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
-  if (!host) return SITE;
-  const proto = (req.headers["x-forwarded-proto"] || "https").split(",")[0];
-  return proto + "://" + host;
+  return CANONICAL_HOST;
 }
 
 module.exports = async (req, res) => {
@@ -68,6 +67,7 @@ module.exports = async (req, res) => {
         const pub = row.created_at || new Date().toISOString();
         urls.push(
           "  <url><loc>" + SITE + "/m/" + slug + "</loc><changefreq>weekly</changefreq><priority>0.8</priority>\n" +
+          "    <lastmod>" + esc(pub) + "</lastmod>\n" +
           "    <video:video>\n" +
           "      <video:thumbnail_loc>" + esc(thumb) + "</video:thumbnail_loc>\n" +
           "      <video:title>" + esc(title) + " — Agasobanuwe mu Kinyarwanda</video:title>\n" +
@@ -82,8 +82,9 @@ module.exports = async (req, res) => {
           "  </url>"
         );
       } else {
+        const pub = row.created_at || new Date().toISOString();
         urls.push(
-          "  <url><loc>" + SITE + "/m/" + slug + "</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>"
+          "  <url><loc>" + SITE + "/m/" + slug + "</loc><changefreq>weekly</changefreq><priority>0.8</priority><lastmod>" + esc(pub) + "</lastmod></url>"
         );
       }
     }
