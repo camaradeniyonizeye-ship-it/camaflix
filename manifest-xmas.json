@@ -1,0 +1,23 @@
+{
+  "name": "Camaflix Films",
+  "short_name": "Camaflix",
+  "description": "Watch Agasobanuye movies and series for free on Camaflix Films",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b224a",
+  "theme_color": "#0b224a",
+  "icons": [
+    {
+      "src": "/icon-xmas.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-xmas.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "maskable"
+    }
+  ]
+}

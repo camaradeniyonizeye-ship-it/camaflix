@@ -304,24 +304,24 @@
   /* Double-tap seek pulse */
   .seek-pulse{position:absolute;top:24%;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;z-index:5;pointer-events:none}
 
-  .notif-banner{position:relative;display:flex;width:100%;background:linear-gradient(135deg,#0b224a 0%,#06142e 100%);border-radius:18px;overflow:hidden;margin:6px 30px 18px;box-shadow:0 16px 40px rgba(0,0,0,.6);color:#fff;transition:opacity .3s ease,transform .3s ease}
-  .notif-banner .notif-poster-wrap{position:relative;width:34%;min-height:88px;flex-shrink:0;background:#0e2a5c}
+  .notif-banner{position:relative;display:flex;align-items:center;width:100%;min-height:76px;background:linear-gradient(135deg,#0b224a 0%,#06142e 100%);border:1px solid rgba(250,204,21,.45);border-radius:14px;overflow:hidden;margin:6px 30px 14px;box-shadow:0 4px 14px rgba(0,0,0,.45);color:#fff;transition:opacity .3s ease,transform .3s ease}
+  .notif-banner .notif-poster-wrap{position:relative;width:64px;min-height:76px;flex-shrink:0;align-self:stretch;background:#0e2a5c}
   .notif-banner .notif-poster-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(11,34,74,0) 35%,#0b224a 100%)}
   .notif-banner .notif-poster{width:100%;height:100%;object-fit:cover;display:block}
-  .notif-content{flex:1;padding:9px 18px 9px 8px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
-  .notif-header{display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;padding-right:36px}
+  .notif-content{flex:1;min-width:0;padding:10px 14px 10px 12px;display:flex;flex-direction:row;align-items:center;gap:12px;position:relative;z-index:2}
+  .notif-header{display:flex;align-items:center;gap:6px;margin-bottom:3px;padding-right:28px}
   .notif-banner .notif-bell{width:17px;height:17px;fill:#FACC15;flex-shrink:0;margin-top:1px;transform-origin:50% 10%;animation:bellSwing 2.2s ease-in-out infinite}
   @keyframes bellSwing{0%,100%{transform:rotate(0deg)}10%{transform:rotate(18deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-10deg)}50%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}70%{transform:rotate(0deg)}}
-  .notif-banner .notif-title{flex:1;font-size:15px;font-weight:800;line-height:1.15;color:#fff}
+  .notif-banner .notif-title{flex:1;font-size:14px;font-weight:800;line-height:1.2;color:#fff}
   .notif-banner .notif-title span{color:#FACC15}
-  .notif-banner .notif-desc{font-size:12px;line-height:1.35;color:#cbd5e1;margin-bottom:7px}
+  .notif-banner .notif-desc{font-size:12px;line-height:1.35;color:#cbd5e1;margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .notif-banner .notif-desc strong{color:#fff;font-weight:700}
-  .notif-watch{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#FACC15;border:none;color:#000;font-weight:800;padding:8px 14px;border-radius:10px;cursor:pointer;font-size:12px;width:100%;transition:all .2s ease}
+  .notif-watch{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#FACC15;border:none;color:#000;font-weight:900;letter-spacing:.5px;padding:9px 16px;border-radius:20px;cursor:pointer;font-size:12px;width:auto;flex-shrink:0;transition:all .2s ease}
   .notif-watch:hover{background:#fde047}
   .notif-watch:focus-visible{background:#fde047;border:3px solid #fff;box-shadow:0 0 0 4px rgba(250,204,21,.45);outline:none;transform:scale(1.02)}
-  .notif-close{position:absolute;top:6px;right:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:50%;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer;transition:all .2s ease;z-index:3}
+  .notif-close{position:absolute;top:8px;right:8px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:50%;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer;transition:all .2s ease;z-index:3}
   .notif-close:hover{color:#fff;background:rgba(255,255,255,.16);border-color:#FACC15}
-  @media (max-width:640px){.notif-banner .notif-poster-wrap{width:30%;min-height:85px}}
+  @media (max-width:640px){.notif-banner .notif-poster-wrap{width:52px;min-height:68px}}
   @media (prefers-reduced-motion:reduce){.notif-banner .notif-bell{animation:none}}
   
   .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap}
@@ -510,8 +510,8 @@
     .row-head{padding:10px 16px 0}
     .view-all{padding:6px 12px;font-size:11px;min-height:34px}
     .catalog-cta{margin:12px 16px}
-    .notif-banner{margin:12px 16px;flex-wrap:wrap;gap:10px}
-    .notif-watch{flex:1 1 100%}
+    .notif-banner{margin:6px 16px 14px;flex-wrap:nowrap;gap:8px}
+    .notif-watch{flex:0 0 auto;font-size:11px;padding:8px 12px}
     .row{padding:10px 16px 18px}
     .row-empty{padding:0 16px}
     .hero-meta{justify-content:center}
@@ -6011,6 +6011,15 @@ function motionOk() { return !(window.matchMedia && matchMedia("(prefers-reduced
 function enableTheme() {
   if (document.body.classList.contains("christmas-theme")) return;
   document.body.classList.add("christmas-theme");
+  /* Swap app icon (launcher/splash manifest) and favicons to the Santa-hat edition */
+  try {
+    var man = document.querySelector('link[rel="manifest"]');
+    if (man) man.setAttribute("href", "/manifest-xmas.json");
+    var apple = document.querySelector('link[rel="apple-touch-icon"]');
+    if (apple) apple.setAttribute("href", "/icon-xmas.svg");
+    var favSvg = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+    if (favSvg) favSvg.setAttribute("href", "/icon-xmas.svg");
+  } catch (e) {}
   try {
     xmasBanner = document.createElement("div");
     xmasBanner.className = "xmas-banner";
