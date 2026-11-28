@@ -591,7 +591,159 @@ body.fx-leaving #fxVeil{opacity:1}
   #toggle-snow-btn{position:fixed;bottom:20px;right:20px;z-index:10000;background:#165b33;color:#fff;border:2px solid #f8b229;border-radius:50%;width:45px;height:45px;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.4);display:none}
   body.christmas-theme #toggle-snow-btn{display:block}
   @media (prefers-reduced-motion:reduce){#xmas-snow-canvas,#toggle-snow-btn{display:none}}
-  /* ===== END CHRISTMAS THEME ===== */
+  
+  /* ===== PRO CHRISTMAS THEME (v2) ===== */
+  /* Scoped to body.christmas-theme so it only applies when the holiday theme is ON. */
+  body.christmas-theme {
+    --px-bg: #07090d;
+    --px-surface: rgba(16, 21, 30, 0.88);
+    --px-modal-bg: rgba(12, 16, 24, 0.94);
+    --px-red: #b91c1c;
+    --px-red-dark: #7f1d1d;
+    --px-red-glow: rgba(185, 28, 28, 0.45);
+    --px-green: #064e3b;
+    --px-gold: #e5c158;
+    --px-gold-bright: #fde047;
+    --px-gold-border: rgba(229, 193, 88, 0.38);
+    --px-text: #f8fafc;
+  }
+  body.christmas-theme {
+    background-color: var(--px-bg) !important;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(185, 28, 28, 0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 0%, rgba(6, 78, 59, 0.22) 0%, transparent 50%) !important;
+  }
+  /* Frosted header + micro fairy-light trim */
+  body.christmas-theme header,
+  body.christmas-theme nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(7, 9, 13, 0.88) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--px-gold-border) !important;
+  }
+  body.christmas-theme header::after,
+  body.christmas-theme nav::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-image:
+      radial-gradient(circle, var(--px-gold) 1.5px, transparent 2px),
+      radial-gradient(circle, #ef4444 1.5px, transparent 2px),
+      radial-gradient(circle, #10b981 1.5px, transparent 2px);
+    background-size: 90px 2px;
+    background-position: 0 0, 30px 0, 60px 0;
+  }
+  /* Hero showcase frame */
+  body.christmas-theme .hero,
+  body.christmas-theme .hero-banner {
+    border: 1px solid var(--px-gold-border) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75) !important;
+    background-image: linear-gradient(95deg, #07090d 18%, rgba(7, 9, 13, 0.72) 60%, rgba(6, 78, 59, 0.35) 100%) !important;
+  }
+  /* Pro VIP / verified / holiday badges */
+  body.christmas-theme .vip,
+  body.christmas-theme .badge-vip,
+  body.christmas-theme .verified-badge,
+  body.christmas-theme .holiday-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    background: linear-gradient(135deg, rgba(229, 193, 88, 0.22), rgba(185, 28, 28, 0.25)) !important;
+    border: 1px solid var(--px-gold) !important;
+    color: var(--px-gold-bright) !important;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    box-shadow: 0 0 12px rgba(229, 193, 88, 0.2);
+  }
+  /* Primary watch & action buttons */
+  body.christmas-theme .notif-watch,
+  body.christmas-theme .ep-dl,
+  body.christmas-theme .watch-btn {
+    background: linear-gradient(135deg, var(--px-red), var(--px-red-dark)) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 4px 20px var(--px-red-glow) !important;
+  }
+  /* Section headings */
+  body.christmas-theme h2,
+  body.christmas-theme .section-title {
+    border-left: 3px solid var(--px-red);
+    padding-left: 12px;
+  }
+  /* Frost-rim movie cards */
+  body.christmas-theme .card,
+  body.christmas-theme .movie-card,
+  body.christmas-theme .media-card,
+  body.christmas-theme .row-card {
+    position: relative;
+    background: var(--px-surface) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  body.christmas-theme .card::before,
+  body.christmas-theme .movie-card::before,
+  body.christmas-theme .media-card::before,
+  body.christmas-theme .row-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+    z-index: 2;
+  }
+  body.christmas-theme .card:hover,
+  body.christmas-theme .movie-card:hover,
+  body.christmas-theme .media-card:hover,
+  body.christmas-theme .row-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--px-gold) !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8), 0 0 15px rgba(229, 193, 88, 0.16) !important;
+  }
+  /* Metadata tags */
+  body.christmas-theme .meta,
+  body.christmas-theme .movie-meta,
+  body.christmas-theme .card-meta,
+  body.christmas-theme .row-tag {
+    color: var(--px-gold) !important;
+  }
+  /* Pro glassmorphism modals */
+  body.christmas-theme .modal,
+  body.christmas-theme .modal-content,
+  body.christmas-theme .popup-box {
+    position: relative;
+    background: var(--px-modal-bg) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--px-gold) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 25px rgba(229, 193, 88, 0.18) !important;
+    color: var(--px-text) !important;
+    overflow: hidden;
+  }
+  body.christmas-theme .modal::before,
+  body.christmas-theme .modal-content::before,
+  body.christmas-theme .popup-box::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--px-red), var(--px-gold), var(--px-green));
+  }
+  /* ===== END PRO CHRISTMAS THEME ===== */
+/* ===== END CHRISTMAS THEME ===== */
   </style>
 <script>
 /* SMART-TV / 10-FOOT MODE: big UI on televisions and TV sticks */
@@ -6087,7 +6239,7 @@ window.addEventListener("load", function() {
     });
   } catch (e) {}
 });
-})();</script>})();</script>
+})();</script>
 </body>
 </html>
 
