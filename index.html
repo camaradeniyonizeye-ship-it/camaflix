@@ -268,7 +268,27 @@
   .rate-info{font-size:12px;color:#888}
   .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
   .chip{display:inline-flex;align-items:center;gap:clamp(6px,1vw,10px);background:#1a1a20;border:1px solid #333;border-radius:clamp(14px,2vw,20px);padding:clamp(7px,1.2vw,12px) clamp(10px,1.8vw,18px);font-size:clamp(12px,1.4vw,15px);color:#ccc;cursor:pointer;min-height:clamp(36px,4.5vw,46px);user-select:none}
-  .chip input{width:clamp(16px,2vw,22px);height:clamp(16px,2vw,22px);min-width:clamp(16px,2vw,22px);min-height:clamp(16px,2vw,22px);margin:0;accent-color:#ff2d2d;flex:0 0 auto}
+  
+  /* CUSTOM CHECKBOX STYLE (dark theme, fixes white unchecked boxes on Android) */
+  input[type="checkbox"]{
+    appearance:none;-webkit-appearance:none;-moz-appearance:none;
+    width:clamp(18px,2.4vw,22px);height:clamp(18px,2.4vw,22px);
+    min-width:18px;min-height:18px;
+    margin:0;flex:0 0 auto;
+    border:2px solid #555;border-radius:6px;background:#101014;
+    display:inline-grid;place-content:center;cursor:pointer;vertical-align:middle;
+    transition:background .15s ease,border-color .15s ease,box-shadow .15s ease;
+  }
+  input[type="checkbox"]::before{
+    content:"";width:60%;height:60%;
+    clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%);
+    background:#fff;transform:scale(0);transform-origin:center;transition:transform .15s ease;
+  }
+  input[type="checkbox"]:checked{background:#ff2d2d;border-color:#ff2d2d;box-shadow:0 0 8px rgba(255,45,45,.45)}
+  input[type="checkbox"]:checked::before{transform:scale(1)}
+  input[type="checkbox"]:hover{border-color:#ff2d2d}
+  body.christmas-theme input[type="checkbox"]:checked{background:var(--px-red,#b91c1c);border-color:var(--px-gold,#e5c158)}
+.chip input{width:clamp(16px,2vw,22px);height:clamp(16px,2vw,22px);min-width:clamp(16px,2vw,22px);min-height:clamp(16px,2vw,22px);margin:0;accent-color:#ff2d2d;flex:0 0 auto}
   .chip-row{gap:clamp(8px,1.2vw,12px)}
   .chip:has(input:checked){border-color:#ff2d2d;color:#fff;background:#241010}
 
