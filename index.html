@@ -305,21 +305,21 @@
   .seek-pulse{position:absolute;top:24%;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;z-index:5;pointer-events:none}
 
   .notif-banner{position:relative;display:flex;width:100%;background:linear-gradient(135deg,#0b224a 0%,#06142e 100%);border-radius:18px;overflow:hidden;margin:6px 30px 18px;box-shadow:0 16px 40px rgba(0,0,0,.6);color:#fff;transition:opacity .3s ease,transform .3s ease}
-  .notif-banner .notif-poster-wrap{position:relative;width:34%;min-height:95px;flex-shrink:0;background:#0e2a5c}
+  .notif-banner .notif-poster-wrap{position:relative;width:34%;min-height:88px;flex-shrink:0;background:#0e2a5c}
   .notif-banner .notif-poster-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(11,34,74,0) 35%,#0b224a 100%)}
   .notif-banner .notif-poster{width:100%;height:100%;object-fit:cover;display:block}
-  .notif-content{flex:1;padding:18px 18px 18px 8px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
-  .notif-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;padding-right:36px}
-  .notif-banner .notif-bell{width:26px;height:26px;fill:#FACC15;flex-shrink:0;margin-top:2px;transform-origin:50% 10%;animation:bellSwing 2.2s ease-in-out infinite}
+  .notif-content{flex:1;padding:9px 18px 9px 8px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+  .notif-header{display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;padding-right:36px}
+  .notif-banner .notif-bell{width:17px;height:17px;fill:#FACC15;flex-shrink:0;margin-top:1px;transform-origin:50% 10%;animation:bellSwing 2.2s ease-in-out infinite}
   @keyframes bellSwing{0%,100%{transform:rotate(0deg)}10%{transform:rotate(18deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-10deg)}50%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}70%{transform:rotate(0deg)}}
-  .notif-banner .notif-title{flex:1;font-size:18px;font-weight:800;line-height:1.18;color:#fff}
+  .notif-banner .notif-title{flex:1;font-size:15px;font-weight:800;line-height:1.15;color:#fff}
   .notif-banner .notif-title span{color:#FACC15}
-  .notif-banner .notif-desc{font-size:13px;line-height:1.45;color:#cbd5e1;margin-bottom:14px}
+  .notif-banner .notif-desc{font-size:12px;line-height:1.35;color:#cbd5e1;margin-bottom:7px}
   .notif-banner .notif-desc strong{color:#fff;font-weight:700}
-  .notif-watch{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#FACC15;border:none;color:#000;font-weight:800;padding:12px 18px;border-radius:12px;cursor:pointer;font-size:14px;width:100%;transition:all .2s ease}
+  .notif-watch{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#FACC15;border:none;color:#000;font-weight:800;padding:8px 14px;border-radius:10px;cursor:pointer;font-size:12px;width:100%;transition:all .2s ease}
   .notif-watch:hover{background:#fde047}
   .notif-watch:focus-visible{background:#fde047;border:3px solid #fff;box-shadow:0 0 0 4px rgba(250,204,21,.45);outline:none;transform:scale(1.02)}
-  .notif-close{position:absolute;top:10px;right:10px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:50%;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer;transition:all .2s ease;z-index:3}
+  .notif-close{position:absolute;top:6px;right:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:50%;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer;transition:all .2s ease;z-index:3}
   .notif-close:hover{color:#fff;background:rgba(255,255,255,.16);border-color:#FACC15}
   @media (max-width:640px){.notif-banner .notif-poster-wrap{width:30%;min-height:85px}}
   @media (prefers-reduced-motion:reduce){.notif-banner .notif-bell{animation:none}}
