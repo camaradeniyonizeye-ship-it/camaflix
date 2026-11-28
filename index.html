@@ -156,11 +156,8 @@
   .filters select{background:#181818;color:#fff;border:1px solid #333;padding:8px 14px;border-radius:20px;font-size:13px;outline:none;cursor:pointer}
 
   /* Fresh (new) card highlight */
-  .row-card.fresh-card,.card.fresh-card{animation:freshPulse 2.4s ease-in-out infinite}
-  .row-card.fresh-card img,.card.fresh-card img{outline:2px solid rgba(250,204,21,.85);outline-offset:-2px}
-  .row-tag.new{background:#FACC15;color:#000;font-weight:800}
-  @keyframes freshPulse{0%,100%{box-shadow:0 0 0 2px rgba(250,204,21,.9),0 10px 26px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 3px rgba(253,224,71,1),0 12px 30px rgba(250,204,21,.35)}}
-  @media (prefers-reduced-motion:reduce){.row-card.fresh-card,.card.fresh-card{animation:none;box-shadow:0 0 0 2px #FACC15}}
+  .row-card.fresh-card img,.card.fresh-card img{outline:2px solid #ff2d2d;outline-offset:-2px;box-shadow:0 0 18px rgba(255,45,45,.5),0 0 0 4px rgba(11,34,74,.55)}
+  .row-tag.new{background:#0b224a;color:#fff;border:1px solid #ff2d2d;font-weight:800}
 
   /* Ad Banner */
   .ad{margin:12px 30px;background:linear-gradient(90deg,#002b99,#005ce6);padding:18px 24px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
@@ -270,8 +267,9 @@
   .rate-star.on,.rate-star:hover{color:#ffcc00}
   .rate-info{font-size:12px;color:#888}
   .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-  .chip{display:inline-flex;align-items:center;gap:6px;background:#1a1a20;border:1px solid #333;border-radius:16px;padding:6px 12px;font-size:12px;color:#ccc;cursor:pointer;min-height:32px;user-select:none}
-  .chip input{width:auto;margin:0;accent-color:#ff2d2d}
+  .chip{display:inline-flex;align-items:center;gap:clamp(6px,1vw,10px);background:#1a1a20;border:1px solid #333;border-radius:clamp(14px,2vw,20px);padding:clamp(7px,1.2vw,12px) clamp(10px,1.8vw,18px);font-size:clamp(12px,1.4vw,15px);color:#ccc;cursor:pointer;min-height:clamp(36px,4.5vw,46px);user-select:none}
+  .chip input{width:clamp(16px,2vw,22px);height:clamp(16px,2vw,22px);min-width:clamp(16px,2vw,22px);min-height:clamp(16px,2vw,22px);margin:0;accent-color:#ff2d2d;flex:0 0 auto}
+  .chip-row{gap:clamp(8px,1.2vw,12px)}
   .chip:has(input:checked){border-color:#ff2d2d;color:#fff;background:#241010}
 
   .episodes-box{background:#121216;border:1px solid #24242a;border-radius:12px;padding:16px;margin-bottom:20px}
@@ -306,7 +304,7 @@
   /* Double-tap seek pulse */
   .seek-pulse{position:absolute;top:24%;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;z-index:5;pointer-events:none}
 
-  .notif-banner{position:relative;display:flex;width:100%;max-width:680px;background:linear-gradient(135deg,#0b224a 0%,#06142e 100%);border-radius:18px;overflow:hidden;margin:6px auto 18px;box-shadow:0 16px 40px rgba(0,0,0,.6);color:#fff;transition:opacity .3s ease,transform .3s ease}
+  .notif-banner{position:relative;display:flex;width:100%;background:linear-gradient(135deg,#0b224a 0%,#06142e 100%);border-radius:18px;overflow:hidden;margin:6px 30px 18px;box-shadow:0 16px 40px rgba(0,0,0,.6);color:#fff;transition:opacity .3s ease,transform .3s ease}
   .notif-banner .notif-poster-wrap{position:relative;width:34%;min-height:190px;flex-shrink:0;background:#0e2a5c}
   .notif-banner .notif-poster-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(11,34,74,0) 35%,#0b224a 100%)}
   .notif-banner .notif-poster{width:100%;height:100%;object-fit:cover;display:block}
@@ -559,7 +557,21 @@ body.fx-leaving #fxVeil{opacity:1}
   html.tv .mobile-bottom-nav{display:none!important}
   html.tv .row-card{flex:0 0 230px}
   html.tv .wa-fab{display:none}
-</style>
+
+  /* ===== CHRISTMAS THEME (active Dec 15 - Jan 7) ===== */
+  body.christmas header{background:linear-gradient(135deg,#6e0f0f 0%,#0d1f4d 55%,#0d3b1e 100%)!important}
+  body.christmas .logo{filter:drop-shadow(0 0 10px rgba(250,204,21,.45))}
+  body.christmas .vip{background:linear-gradient(135deg,#c62828,#2e7d32)}
+  body.christmas .notif-banner{border:1px solid rgba(250,204,21,.5)}
+  body.christmas .notif-watch{background:linear-gradient(135deg,#c62828,#2e7d32);color:#fff}
+  body.christmas .row-tag.new{background:#c62828;border-color:#FACC15}
+  body.christmas .menu-btn.active,body.christmas .menu-btn:hover{border-color:#c62828;color:#FACC15}
+  .xmas-snow{position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden}
+  .xmas-snow span{position:absolute;top:-6vh;color:#fff;animation:xmasFall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.55)}
+  @keyframes xmasFall{to{transform:translateY(115vh) rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.xmas-snow{display:none}}
+  /* ===== END CHRISTMAS THEME ===== */
+  </style>
 <script>
 /* SMART-TV / 10-FOOT MODE: big UI on televisions and TV sticks */
 (function(){try{if(/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[BSMKT]|CrKey|GoogleTV|Android TV|Roku|Viera|AppleTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search)){document.documentElement.classList.add("tv");}}catch(e){}})();
@@ -5931,6 +5943,29 @@ v.addEventListener("dblclick", function(e){
   var r = v.getBoundingClientRect();
   seekRel(e.clientX - r.left < r.width / 2 ? -10 : 10);
 });
+})();</script>
+<script>(function(){
+var on = false;
+try {
+  var d = new Date(), m = d.getMonth(), day = d.getDate();
+  on = (m === 11 && day >= 15) || (m === 0 && day <= 7) || localStorage.getItem("camaflix_xmas_force") === "1";
+} catch (e) {}
+if (!on) return;
+if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { document.body.classList.add("christmas"); return; }
+document.body.classList.add("christmas");
+try {
+  var wrap = document.createElement("div"); wrap.className = "xmas-snow";
+  for (var i = 0; i < 40; i++) {
+    var f = document.createElement("span"); f.textContent = "\u2744";
+    f.style.left = (Math.random() * 100) + "vw";
+    f.style.animationDuration = (7 + Math.random() * 9) + "s";
+    f.style.animationDelay = (-Math.random() * 14) + "s";
+    f.style.fontSize = (10 + Math.random() * 14) + "px";
+    f.style.opacity = (0.45 + Math.random() * 0.55);
+    wrap.appendChild(f);
+  }
+  document.body.appendChild(wrap);
+} catch (e) {}
 })();</script>
 </body>
 </html>
