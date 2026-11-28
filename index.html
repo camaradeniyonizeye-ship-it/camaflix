@@ -730,42 +730,42 @@ body.fx-leaving #fxVeil{opacity:1}
     <span id="mGenreWrap"><select id="mGenre" onchange="renderMovies()">
       <option value="">All Genres</option>
       <option>Action</option>
-      <option>Horror</option>
-      <option>Sci-Fi</option>
       <option>Comedy</option>
       <option>Drama</option>
       <option>Fantasy</option>
+      <option>Horror</option>
+      <option>Sci-Fi</option>
     </select></span>
     
     <select id="mYear" onchange="renderMovies()">
       <option value="">All Years</option>
-      <option value="2026">2026</option>
-      <option value="2025">2025</option>
-      <option value="2021">2021</option>
-      <option value="2019">2019</option>
-      <option value="2017">2017</option>
       <option value="2014">2014</option>
+      <option value="2017">2017</option>
+      <option value="2019">2019</option>
+      <option value="2021">2021</option>
+      <option value="2025">2025</option>
+      <option value="2026">2026</option>
     </select>
 
     <select id="mCountry" onchange="renderMovies()">
       <option value="">All Countries</option>
-      <option value="Rwanda">Rwanda</option>
-      <option value="South Korea">South Korea</option>
-      <option value="USA">USA</option>
-      <option value="India">India</option>
-      <option value="UK">United Kingdom (UK)</option>
-      <option value="Nigeria">Nigeria</option>
-      <option value="France">France</option>
-      <option value="China">China</option>
-      <option value="Japan">Japan</option>
-      <option value="Spain">Spain</option>
-      <option value="Turkey">Turkey</option>
-      <option value="Mexico">Mexico</option>
       <option value="Brazil">Brazil</option>
+      <option value="China">China</option>
+      <option value="France">France</option>
+      <option value="India">India</option>
+      <option value="Japan">Japan</option>
       <option value="Kenya">Kenya</option>
-      <option value="Tanzania">Tanzania</option>
-      <option value="Uganda">Uganda</option>
+      <option value="Mexico">Mexico</option>
+      <option value="Nigeria">Nigeria</option>
+      <option value="Rwanda">Rwanda</option>
       <option value="South Africa">South Africa</option>
+      <option value="South Korea">South Korea</option>
+      <option value="Spain">Spain</option>
+      <option value="Tanzania">Tanzania</option>
+      <option value="Turkey">Turkey</option>
+      <option value="Uganda">Uganda</option>
+      <option value="UK">United Kingdom (UK)</option>
+      <option value="USA">USA</option>
       
     </select>
 
@@ -1764,7 +1764,7 @@ function populateDubberDropdown() {
   if (!sel) return;
   const currentVal = sel.value;
   sel.innerHTML = `<option value="">All Interpreters</option>` +
-    DUBBERS.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join("");
+    DUBBERS.slice().sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" })).map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join("");
   if (currentVal) sel.value = currentVal;
 }
 
@@ -1817,7 +1817,7 @@ function allGenres() {
   MOVIES.forEach(m => movieGenreList(m).forEach(g => {
     if (!list.some(x => x.toLowerCase() === g.toLowerCase())) list.push(g);
   }));
-  return list;
+  return list.sort((a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: "base" }));
 }
 
 function allCountries() {
@@ -1829,7 +1829,7 @@ function allCountries() {
   MOVIES.forEach(m => movieCountryList(m).forEach(c => {
     if (!list.some(x => x.v.toLowerCase() === c.toLowerCase())) list.push({v: c, l: c});
   }));
-  return list;
+  return list.sort((a, b) => String(a.l).localeCompare(String(b.l), undefined, { sensitivity: "base" }));
 }
 
 function syncGenreDropdowns() {
