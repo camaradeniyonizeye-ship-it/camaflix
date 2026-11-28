@@ -1,5 +1,5 @@
 const CACHE = "camaflix-shell-v6";
-const IMG_CACHE = "camaflix-media-v6";
+const ASSET_CACHE = "camaflix-assets-v1";
 const CORE = ["/", "/index.html", "/icon-192.png", "/icon-512.png", "/site.webmanifest", "/camaflix-watermark.png", "/whatsapp-icon.png"];
 
 self.addEventListener("install", (e) => {
@@ -9,44 +9,43 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== IMG_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== ASSET_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-function withTimeout(promise, ms) {
-  return Promise.race([
-    promise,
-    new Promise((resolve) => setTimeout(() => resolve(null), ms))
-  ]);
+/* Network with 4s timeout, then cache; cache-first never blocks the UI */
+function netThenCache(req, ms) {
+  return new Promise((resolve) => {
+    let done = false;
+    fetch(req).then((res) => {
+      if (!done) { done = true; resolve(res); }
+      if (res && res.ok && (req.url.startsWith(self.location.origin) || /fonts\\.(googleapis|gstatic)\\.com/.test(req.url))) {
+        const store = /\\.(png|jpe?g|webp|gif|svg|ico|woff2?)($|\\?)/.test(new URL(req.url).pathname) || /fonts\\.(googleapis|gstatic)\\.com/.test(req.url) ? ASSET_CACHE : CACHE;
+        const copy = res.clone();
+        caches.open(store).then((c) => c.put(req, copy));
+      }
+    }).catch(() => { if (!done) { done = true; resolve(undefined); } });
+    setTimeout(() => {
+      if (!done) {
+        done = true;
+        caches.match(req).then((m) => resolve(m || undefined));
+      }
+    }, ms);
+  });
 }
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
-  const url = req.url;
-  const sameOrigin = url.startsWith(self.location.origin);
-  if (req.destination === "image" || req.destination === "font" || /fonts\.(googleapis|gstatic)\.com/.test(url)) {
-    e.respondWith(
-      caches.open(IMG_CACHE).then((cache) =>
-        cache.match(req).then((m) => m || fetch(req).then((res) => {
-          if (res && (res.ok || res.type === "opaque")) cache.put(req, res.clone());
-          return res;
-        }))
-      )
-    );
-    return;
-  }
-  if (!sameOrigin) return;
+  const url = new URL(req.url);
+  const sameOrigin = req.url.startsWith(self.location.origin);
+  const isFont = /fonts\\.(googleapis|gstatic)\\.com/.test(req.url);
+  if (!sameOrigin && !isFont) return;
   e.respondWith(
-    withTimeout(fetch(req), 3500)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req).then((m) => m || (req.mode === "navigate" ? caches.match("/index.html") : undefined)))
+    netThenCache(req, 4000).then((res) => {
+      if (res) return res;
+      return caches.match(req).then((m) => m || caches.match("/index.html"));
+    })
   );
 });
