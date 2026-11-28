@@ -558,18 +558,38 @@ body.fx-leaving #fxVeil{opacity:1}
   html.tv .row-card{flex:0 0 230px}
   html.tv .wa-fab{display:none}
 
-  /* ===== CHRISTMAS THEME (active Dec 15 - Jan 7) ===== */
-  body.christmas header{background:linear-gradient(135deg,#6e0f0f 0%,#0d1f4d 55%,#0d3b1e 100%)!important}
-  body.christmas .logo{filter:drop-shadow(0 0 10px rgba(250,204,21,.45))}
-  body.christmas .vip{background:linear-gradient(135deg,#c62828,#2e7d32)}
-  body.christmas .notif-banner{border:1px solid rgba(250,204,21,.5)}
-  body.christmas .notif-watch{background:linear-gradient(135deg,#c62828,#2e7d32);color:#fff}
-  body.christmas .row-tag.new{background:#c62828;border-color:#FACC15}
-  body.christmas .menu-btn.active,body.christmas .menu-btn:hover{border-color:#c62828;color:#FACC15}
-  .xmas-snow{position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden}
-  .xmas-snow span{position:absolute;top:-6vh;color:#fff;animation:xmasFall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.55)}
-  @keyframes xmasFall{to{transform:translateY(115vh) rotate(360deg)}}
-  @media (prefers-reduced-motion:reduce){.xmas-snow{display:none}}
+  /* =========================================
+     CAMAFLIX CHRISTMAS THEME OVERRIDES
+     Active Dec 15 - Jan 7 (or camaflix_xmas_force=1)
+     ========================================= */
+  body.christmas-theme{
+    --xmas-red:#d42426;
+    --xmas-dark-red:#8b0000;
+    --xmas-green:#165b33;
+    --xmas-gold:#f8b229;
+    --xmas-snow:#ffffff;
+    --bg-holiday-tint:#0b131e;
+    background-color:var(--bg-holiday-tint);
+    background-image:radial-gradient(circle at top,#142838 0%,#0b131e 70%)
+  }
+  body.christmas-theme header,body.christmas-theme nav{border-bottom:2px solid var(--xmas-gold)!important;box-shadow:0 4px 20px rgba(212,36,38,.25)}
+  body.christmas-theme header .logo::after{content:"🎅";font-size:1.2rem;margin-left:6px;display:inline-block;transform:rotate(12deg)}
+  .xmas-banner{display:none;background:linear-gradient(90deg,var(--xmas-dark-red),var(--xmas-red),var(--xmas-green));color:var(--xmas-snow);text-align:center;padding:8px 16px;font-size:.9rem;font-weight:600;letter-spacing:.5px;border-bottom:1px solid var(--xmas-gold);position:relative;z-index:1000}
+  .xmas-banner span{color:var(--xmas-gold);font-weight:700}
+  body.christmas-theme .xmas-banner{display:block}
+  body.christmas-theme .card,body.christmas-theme .row-card{border:1px solid rgba(248,178,41,.25);transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease;position:relative;overflow:hidden}
+  body.christmas-theme .card:hover,body.christmas-theme .row-card:hover{transform:translateY(-6px);border-color:var(--xmas-gold);box-shadow:0 10px 25px rgba(212,36,38,.35),0 0 12px rgba(248,178,41,.3)}
+  body.christmas-theme .row-tag.new{background:var(--xmas-red);border-color:var(--xmas-gold);color:#fff}
+  body.christmas-theme .notif-watch,body.christmas-theme .ep-dl,body.christmas-theme .vip{background:linear-gradient(135deg,var(--xmas-red) 0%,var(--xmas-dark-red) 100%)!important;border:1px solid var(--xmas-gold)!important;color:#fff!important;box-shadow:0 4px 12px rgba(212,36,38,.4)}
+  body.christmas-theme .notif-watch:hover,body.christmas-theme .ep-dl:hover,body.christmas-theme .vip:hover{background:linear-gradient(135deg,var(--xmas-green) 0%,#0d3b20 100%)!important;border-color:#fff!important}
+  body.christmas-theme #globalSearch{border:1px solid var(--xmas-gold);background-color:rgba(255,255,255,.08)}
+  body.christmas-theme .filters button.active{background-color:var(--xmas-green)!important;border-color:var(--xmas-gold)!important;color:#fff!important}
+  body.christmas-theme .modal{border:2px solid var(--xmas-gold);box-shadow:0 0 30px rgba(212,36,38,.5)}
+  body.christmas-theme footer{border-top:2px solid var(--xmas-green);background:linear-gradient(180deg,#0b131e 0%,#071911 100%)}
+  #xmas-snow-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
+  #toggle-snow-btn{position:fixed;bottom:20px;right:20px;z-index:10000;background:#165b33;color:#fff;border:2px solid #f8b229;border-radius:50%;width:45px;height:45px;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.4);display:none}
+  body.christmas-theme #toggle-snow-btn{display:block}
+  @media (prefers-reduced-motion:reduce){#xmas-snow-canvas,#toggle-snow-btn{display:none}}
   /* ===== END CHRISTMAS THEME ===== */
   </style>
 <script>
@@ -5951,22 +5971,74 @@ try {
   on = (m === 11 && day >= 15) || (m === 0 && day <= 7) || localStorage.getItem("camaflix_xmas_force") === "1";
 } catch (e) {}
 if (!on) return;
-if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { document.body.classList.add("christmas"); return; }
-document.body.classList.add("christmas");
+document.body.classList.add("christmas-theme");
+if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+/* Holiday announcement banner under the header */
 try {
-  var wrap = document.createElement("div"); wrap.className = "xmas-snow";
-  for (var i = 0; i < 40; i++) {
-    var f = document.createElement("span"); f.textContent = "\u2744";
-    f.style.left = (Math.random() * 100) + "vw";
-    f.style.animationDuration = (7 + Math.random() * 9) + "s";
-    f.style.animationDelay = (-Math.random() * 14) + "s";
-    f.style.fontSize = (10 + Math.random() * 14) + "px";
-    f.style.opacity = (0.45 + Math.random() * 0.55);
-    wrap.appendChild(f);
-  }
-  document.body.appendChild(wrap);
+  var b = document.createElement("div");
+  b.className = "xmas-banner";
+  b.innerHTML = "\ud83c\udf84 Merry Christmas & Happy Holidays! Enjoy festive Agasobanuye blockbusters on <span>Camaflix</span> \ud83c\udf81";
+  var h = document.querySelector("header");
+  if (h && h.parentNode) h.parentNode.insertBefore(b, h.nextSibling);
 } catch (e) {}
-})();</script>
+/* Falling snow canvas + toggle (low-end friendly) */
+var canvas = document.createElement("canvas");
+canvas.id = "xmas-snow-canvas";
+var toggleBtn = document.createElement("button");
+toggleBtn.id = "toggle-snow-btn";
+toggleBtn.title = "Toggle Snow";
+toggleBtn.textContent = "\u2744\ufe0f";
+document.body.appendChild(canvas);
+document.body.appendChild(toggleBtn);
+var ctx = canvas.getContext("2d");
+var width = (canvas.width = window.innerWidth);
+var height = (canvas.height = window.innerHeight);
+var isMobile = width < 768;
+var maxFlakes = isMobile ? 35 : 80;
+var snowActive = true;
+try { snowActive = localStorage.getItem("camaflix_snow") !== "off"; } catch (e) {}
+var flakes = [];
+for (var i = 0; i < maxFlakes; i++) {
+  flakes.push({ x: Math.random() * width, y: Math.random() * height, r: Math.random() * 3 + 1, d: Math.random() * maxFlakes, speed: Math.random() * 1 + 0.5 });
+}
+var angle = 0;
+var rafId = null;
+function moveSnow() {
+  angle += 0.01;
+  for (var i = 0; i < maxFlakes; i++) {
+    var f = flakes[i];
+    f.y += f.speed;
+    f.x += Math.sin(angle + f.d) * 0.5;
+    if (f.y > height) { flakes[i] = { x: Math.random() * width, y: -5, r: f.r, d: f.d, speed: f.speed }; }
+  }
+}
+function drawSnow() {
+  ctx.clearRect(0, 0, width, height);
+  if (!snowActive) { rafId = null; return; }
+  ctx.fillStyle = "rgba(255,255,255,0.8)";
+  ctx.beginPath();
+  for (var i = 0; i < maxFlakes; i++) {
+    var f = flakes[i];
+    ctx.moveTo(f.x, f.y);
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+  }
+  ctx.fill();
+  moveSnow();
+  rafId = requestAnimationFrame(drawSnow);
+}
+window.addEventListener("resize", function() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+});
+toggleBtn.style.opacity = snowActive ? "1" : "0.5";
+toggleBtn.addEventListener("click", function() {
+  snowActive = !snowActive;
+  try { localStorage.setItem("camaflix_snow", snowActive ? "on" : "off"); } catch (e) {}
+  toggleBtn.style.opacity = snowActive ? "1" : "0.5";
+  if (snowActive && rafId === null) drawSnow();
+});
+if (snowActive) drawSnow();
+})();</script>})();</script>
 </body>
 </html>
 
