@@ -1271,6 +1271,22 @@ body.fx-leaving #fxVeil{opacity:1}
       <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">💬 Comments Dashboard (<span id="cmDashCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
       <button class="admin-tab" onclick="switchAdminTab('tabLinks',this)">🔗 Direct Links</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabChristmas',this)">🎄 Christmas Theme</button>
+    </div>
+
+    <!-- TAB 9: CHRISTMAS THEME SWITCH -->
+    <div id="tabChristmas" class="admin-panel">
+      <b style="display:block;margin-bottom:14px">🎄 Christmas Theme Switch</b>
+      <p style="color:#bbb;font-size:13px;line-height:1.6;margin-bottom:14px">
+        AUTO runs Dec 15 – Jan 7 for every visitor. ON forces the theme site-wide (once the settings table is created in Supabase; until then it applies on this device).
+        Current: <b id="xmasStatus">checking…</b>
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="watch" style="width:auto" onclick="setXmasTheme('auto')">AUTO (Seasonal)</button>
+        <button class="watch" style="width:auto" onclick="setXmasTheme('on')">🎄 ON NOW</button>
+        <button class="watch" style="width:auto" onclick="setXmasTheme('off')">OFF</button>
+      </div>
+      <p style="color:#888;font-size:12px;margin-top:14px">Includes: festive header, 🎅 logo badge, holiday banner, canvas snowfall (visitor can toggle ❄️), gold-red buttons and card glows.</p>
     </div>
 
     <!-- TAB 8: BULK DIRECT-LINK IMPORT & SOURCE AUDIT -->
@@ -4519,8 +4535,30 @@ function switchAdminTab(tabId, btn) {
   document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
   document.getElementById(tabId).classList.add("active");
   if (tabId === "tabComments") renderCommentsDashboard();
+  if (tabId === "tabChristmas") updateXmasStatus();
 }
 
+function xmasLocalState() {
+  try { return localStorage.getItem("camaflix_xmas_force") || "auto"; } catch (e) { return "auto"; }
+}
+function updateXmasStatus(savedCloud) {
+  const el = document.getElementById("xmasStatus");
+  if (!el) return;
+  const local = xmasLocalState();
+  const label = local === "1" ? "Forced ON" : local === "0" ? "Forced OFF" : "Auto (Dec 15 – Jan 7)";
+  const cloud = savedCloud ? " • saved site-wide ✔" : (window._supabase ? " • synced from cloud" : " • this device only");
+  el.innerText = label + cloud;
+}
+function setXmasTheme(mode) {
+  try {
+    if (mode === "auto") localStorage.removeItem("camaflix_xmas_force");
+    else localStorage.setItem("camaflix_xmas_force", mode === "on" ? "1" : "0");
+  } catch (e) {}
+  if (window._supabase) {
+    try { _supabase.from("settings").upsert({ key: "xmas_theme", value: mode }).then(function() { updateXmasStatus(true); }); } catch (e) {}
+  }
+  location.reload();
+}
 function escAdminHtml(s) {
   return String(s || "").replace(/[&<>"]/g, function(c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -5965,79 +6003,80 @@ v.addEventListener("dblclick", function(e){
 });
 })();</script>
 <script>(function(){
-var on = false;
-try {
-  var d = new Date(), m = d.getMonth(), day = d.getDate();
-  on = (m === 11 && day >= 15) || (m === 0 && day <= 7) || localStorage.getItem("camaflix_xmas_force") === "1";
-} catch (e) {}
-if (!on) return;
-document.body.classList.add("christmas-theme");
-if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-/* Holiday announcement banner under the header */
-try {
-  var b = document.createElement("div");
-  b.className = "xmas-banner";
-  b.innerHTML = "\ud83c\udf84 Merry Christmas & Happy Holidays! Enjoy festive Agasobanuye blockbusters on <span>Camaflix</span> \ud83c\udf81";
-  var h = document.querySelector("header");
-  if (h && h.parentNode) h.parentNode.insertBefore(b, h.nextSibling);
-} catch (e) {}
-/* Falling snow canvas + toggle (low-end friendly) */
-var canvas = document.createElement("canvas");
-canvas.id = "xmas-snow-canvas";
-var toggleBtn = document.createElement("button");
-toggleBtn.id = "toggle-snow-btn";
-toggleBtn.title = "Toggle Snow";
-toggleBtn.textContent = "\u2744\ufe0f";
-document.body.appendChild(canvas);
-document.body.appendChild(toggleBtn);
-var ctx = canvas.getContext("2d");
-var width = (canvas.width = window.innerWidth);
-var height = (canvas.height = window.innerHeight);
-var isMobile = width < 768;
-var maxFlakes = isMobile ? 35 : 80;
-var snowActive = true;
-try { snowActive = localStorage.getItem("camaflix_snow") !== "off"; } catch (e) {}
-var flakes = [];
-for (var i = 0; i < maxFlakes; i++) {
-  flakes.push({ x: Math.random() * width, y: Math.random() * height, r: Math.random() * 3 + 1, d: Math.random() * maxFlakes, speed: Math.random() * 1 + 0.5 });
-}
-var angle = 0;
-var rafId = null;
-function moveSnow() {
-  angle += 0.01;
-  for (var i = 0; i < maxFlakes; i++) {
-    var f = flakes[i];
-    f.y += f.speed;
-    f.x += Math.sin(angle + f.d) * 0.5;
-    if (f.y > height) { flakes[i] = { x: Math.random() * width, y: -5, r: f.r, d: f.d, speed: f.speed }; }
-  }
+var SEASONAL = false;
+try { var d = new Date(), m = d.getMonth(), dd = d.getDate(); SEASONAL = (m === 11 && dd >= 15) || (m === 0 && dd <= 7); } catch (e) {}
+var xmasBanner = null, xmasCanvas = null, xmasBtn = null, rafId = null, xctx = null, xw = 0, xh = 0, flakes = [], xangle = 0, snowActive = true;
+function motionOk() { return !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
+function enableTheme() {
+  if (document.body.classList.contains("christmas-theme")) return;
+  document.body.classList.add("christmas-theme");
+  try {
+    xmasBanner = document.createElement("div");
+    xmasBanner.className = "xmas-banner";
+    xmasBanner.innerHTML = "\ud83c\udf84 Merry Christmas & Happy Holidays! Enjoy festive Agasobanuye blockbusters on <span>Camaflix</span> \ud83c\udf81";
+    var h = document.querySelector("header");
+    if (h && h.parentNode) h.parentNode.insertBefore(xmasBanner, h.nextSibling);
+  } catch (e) {}
+  if (!motionOk()) return;
+  try {
+    xmasCanvas = document.createElement("canvas"); xmasCanvas.id = "xmas-snow-canvas";
+    xmasBtn = document.createElement("button"); xmasBtn.id = "toggle-snow-btn"; xmasBtn.title = "Toggle Snow"; xmasBtn.textContent = "\u2744\ufe0f";
+    document.body.appendChild(xmasCanvas); document.body.appendChild(xmasBtn);
+    xctx = xmasCanvas.getContext("2d");
+    xw = xmasCanvas.width = window.innerWidth; xh = xmasCanvas.height = window.innerHeight;
+    var isMobile = xw < 768, maxFlakes = isMobile ? 35 : 80;
+    for (var i = 0; i < maxFlakes; i++) flakes.push({ x: Math.random() * xw, y: Math.random() * xh, r: Math.random() * 3 + 1, d: Math.random() * maxFlakes, speed: Math.random() + 0.5 });
+    try { snowActive = localStorage.getItem("camaflix_snow") !== "off"; } catch (e) {}
+    xmasBtn.style.opacity = snowActive ? "1" : "0.5";
+    xmasBtn.addEventListener("click", function() {
+      snowActive = !snowActive;
+      try { localStorage.setItem("camaflix_snow", snowActive ? "on" : "off"); } catch (e) {}
+      xmasBtn.style.opacity = snowActive ? "1" : "0.5";
+      if (snowActive && rafId === null) drawSnow();
+    });
+    window.addEventListener("resize", function() { xw = xmasCanvas.width = window.innerWidth; xh = xmasCanvas.height = window.innerHeight; });
+    drawSnow();
+  } catch (e) {}
 }
 function drawSnow() {
-  ctx.clearRect(0, 0, width, height);
+  xctx.clearRect(0, 0, xw, xh);
   if (!snowActive) { rafId = null; return; }
-  ctx.fillStyle = "rgba(255,255,255,0.8)";
-  ctx.beginPath();
-  for (var i = 0; i < maxFlakes; i++) {
+  xctx.fillStyle = "rgba(255,255,255,0.8)";
+  xctx.beginPath();
+  for (var i = 0; i < flakes.length; i++) {
     var f = flakes[i];
-    ctx.moveTo(f.x, f.y);
-    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+    xctx.moveTo(f.x, f.y);
+    xctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
   }
-  ctx.fill();
-  moveSnow();
+  xctx.fill();
+  xangle += 0.01;
+  for (var j = 0; j < flakes.length; j++) {
+    var fl = flakes[j];
+    fl.y += fl.speed;
+    fl.x += Math.sin(xangle + fl.d) * 0.5;
+    if (fl.y > xh) { flakes[j] = { x: Math.random() * xw, y: -5, r: fl.r, d: fl.d, speed: fl.speed }; }
+  }
   rafId = requestAnimationFrame(drawSnow);
 }
-window.addEventListener("resize", function() {
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
+function disableTheme() {
+  document.body.classList.remove("christmas-theme");
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  [xmasBanner, xmasCanvas, xmasBtn].forEach(function(el) { if (el && el.parentNode) el.parentNode.removeChild(el); });
+  xmasBanner = xmasCanvas = xmasBtn = null;
+}
+var force = null;
+try { force = localStorage.getItem("camaflix_xmas_force"); } catch (e) {}
+if (force === "1" || (force !== "0" && SEASONAL)) enableTheme();
+window.addEventListener("load", function() {
+  if (!window._supabase) return;
+  try {
+    _supabase.from("settings").select("value").eq("key", "xmas_theme").limit(1).then(function(res) {
+      var v = res && res.data && res.data[0] && res.data[0].value;
+      if (v === "on") enableTheme();
+      else if (v === "off") disableTheme();
+    });
+  } catch (e) {}
 });
-toggleBtn.style.opacity = snowActive ? "1" : "0.5";
-toggleBtn.addEventListener("click", function() {
-  snowActive = !snowActive;
-  try { localStorage.setItem("camaflix_snow", snowActive ? "on" : "off"); } catch (e) {}
-  toggleBtn.style.opacity = snowActive ? "1" : "0.5";
-  if (snowActive && rafId === null) drawSnow();
-});
-if (snowActive) drawSnow();
 })();</script>})();</script>
 </body>
 </html>

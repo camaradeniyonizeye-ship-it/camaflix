@@ -498,3 +498,19 @@ drop policy if exists "camaflix_thits_select" on public.tournament_hits;
 create policy "camaflix_thits_select" on public.tournament_hits for select to anon using (true);
 drop policy if exists "camaflix_thits_insert" on public.tournament_hits;
 create policy "camaflix_thits_insert" on public.tournament_hits for insert to anon with check (true);
+
+-- ============================================
+-- SITE SETTINGS (key/value) — used by the Owner Portal
+-- e.g. xmas_theme = on | off | auto
+-- ============================================
+CREATE TABLE IF NOT EXISTS settings (
+  key text PRIMARY KEY,
+  value text,
+  updated_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE settings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "public read settings" ON settings FOR SELECT USING (true);
+CREATE POLICY "public insert settings" ON settings FOR INSERT WITH CHECK (true);
+CREATE POLICY "public update settings" ON settings FOR UPDATE USING (true);
