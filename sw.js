@@ -1,4 +1,5 @@
-const CACHE = "camaflix-shell-v5";
+const CACHE = "camaflix-shell-v6";
+const IMG_CACHE = "camaflix-media-v6";
 const CORE = ["/", "/index.html", "/icon-192.png", "/icon-512.png", "/site.webmanifest", "/camaflix-watermark.png", "/whatsapp-icon.png"];
 
 self.addEventListener("install", (e) => {
@@ -8,16 +9,37 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== IMG_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((resolve) => setTimeout(() => resolve(null), ms))
+  ]);
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || !req.url.startsWith(self.location.origin)) return;
+  if (req.method !== "GET") return;
+  const url = req.url;
+  const sameOrigin = url.startsWith(self.location.origin);
+  if (req.destination === "image" || req.destination === "font" || /fonts\.(googleapis|gstatic)\.com/.test(url)) {
+    e.respondWith(
+      caches.open(IMG_CACHE).then((cache) =>
+        cache.match(req).then((m) => m || fetch(req).then((res) => {
+          if (res && (res.ok || res.type === "opaque")) cache.put(req, res.clone());
+          return res;
+        }))
+      )
+    );
+    return;
+  }
+  if (!sameOrigin) return;
   e.respondWith(
-    fetch(req)
+    withTimeout(fetch(req), 3500)
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
@@ -25,6 +47,6 @@ self.addEventListener("fetch", (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then((m) => m || caches.match("/index.html")))
+      .catch(() => caches.match(req).then((m) => m || (req.mode === "navigate" ? caches.match("/index.html") : undefined)))
   );
 });

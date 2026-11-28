@@ -281,6 +281,24 @@
   .ep-dl{background:#0a0a0a;color:#eee;border:1px solid #333;padding:8px 14px;border-radius:18px;font-size:12px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
   .ep-dl:hover{border-color:#ffcc00;color:#ffcc00}
 
+  /* Skeleton loaders */
+  .skeleton{background:linear-gradient(90deg,#15151b 25%,#20202a 37%,#15151b 63%);background-size:400% 100%;animation:skShimmer 1.3s ease infinite;border-radius:10px;display:inline-block}
+  @keyframes skShimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
+  .sk-card{width:130px;height:230px;flex:0 0 auto}
+  /* Continue watching */
+  .resume-wrap{display:inline-flex;flex-direction:column}
+  .resume-bar{height:4px;background:#333;border-radius:2px;margin:6px 0 4px;overflow:hidden;width:130px}
+  .resume-bar i{display:block;height:100%;background:#ff2d2d}
+  /* Offline toast */
+  #offlineToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a1010;border:1px solid #ff2d2d;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;font-weight:700;z-index:500;display:none;white-space:nowrap}
+  /* Search history + groups */
+  .search-history{display:flex;flex-wrap:wrap;gap:8px;padding:6px 4px 14px;grid-column:1/-1;align-items:center}
+  .search-history button{background:#15151b;border:1px solid #2e2e36;color:#ccc;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;min-height:36px}
+  .search-history button:hover{border-color:#ff2d2d;color:#fff}
+  .search-group-h{color:#ff2d2d;font-weight:800;letter-spacing:1px;font-size:12px;margin:8px 4px 2px;text-transform:uppercase}
+  /* Double-tap seek pulse */
+  .seek-pulse{position:absolute;top:24%;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;z-index:5;pointer-events:none}
+
   .notif-banner{position:relative;display:flex;width:100%;max-width:680px;background:linear-gradient(135deg,#0b224a 0%,#06142e 100%);border-radius:18px;overflow:hidden;margin:6px auto 18px;box-shadow:0 16px 40px rgba(0,0,0,.6);color:#fff;transition:opacity .3s ease,transform .3s ease}
   .notif-banner .notif-poster-wrap{position:relative;width:34%;min-height:190px;flex-shrink:0;background:#0e2a5c}
   .notif-banner .notif-poster-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(11,34,74,0) 35%,#0b224a 100%)}
@@ -655,7 +673,9 @@ body.fx-leaving #fxVeil{opacity:1}
     </div>
   </div>
 
-  <div id="homeNotifs"></div>
+  <div id="offlineToast">⚠ You are offline — showing saved content</div>
+
+<div id="homeNotifs"></div>
   <div class="trailers-promo" id="tourHomeBanner" onclick="show('tournament')" style="display:none;background:linear-gradient(135deg,#6e4a06,#332103)">
     <div class="tp-ico">🏆</div>
     <div class="tp-txt">
@@ -677,11 +697,16 @@ body.fx-leaving #fxVeil{opacity:1}
   </div>
 
 
+  <div class="section row-head" id="resumeHead" style="display:none">
+    <h2>▶ Continue Watching</h2>
+  </div>
+  <div class="row" id="homeRowResume" style="display:none"></div>
+
   <div class="section row-head">
     <h2>🔥 New on Camaflix</h2>
     <button class="view-all" onclick="viewAllMovies('recent')">View all →</button>
   </div>
-  <div class="row" id="homeRowNew"></div>
+  <div class="row" id="homeRowNew"><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span></div>
 
   <div class="section row-head">
     <h2>🎤 Interpreters</h2>
@@ -693,13 +718,13 @@ body.fx-leaving #fxVeil{opacity:1}
     <h2>📺 Series &amp; Episodes</h2>
     <button class="view-all" onclick="show('series')">View all →</button>
   </div>
-  <div class="row" id="homeRowSeries"></div>
+  <div class="row" id="homeRowSeries"><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span></div>
 
   <div class="section row-head">
     <h2>⭐ Top Rated</h2>
     <button class="view-all" onclick="viewAllMovies('rated')">View all →</button>
   </div>
-  <div class="row" id="homeRowTop"></div>
+  <div class="row" id="homeRowTop"><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span></div>
   <div class="section row-head">
     <h2>🔥 Top 10 Iyimbere</h2>
     <button class="view-all" onclick="viewAllMovies('rated')">View all →</button>
@@ -1006,6 +1031,9 @@ body.fx-leaving #fxVeil{opacity:1}
     </div>
 
     <p class="desc" id="wDesc" style="color:#bbb;line-height:1.6;font-size:14px;margin-bottom:20px"></p>
+
+    <div class="section row-head" id="relatedHead" style="display:none"><h2>🔎 More Like This</h2></div>
+    <div class="row" id="relatedRow" style="display:none"></div>
 
     <div class="comments-box">
       <h3>💬 Comments (<span id="movieCommentCount">0</span>)</h3>
@@ -2254,6 +2282,161 @@ function setPlayerBoxAspect(ratio) {
     wrap.style.removeProperty("padding-top");
   }
 }
+/* --- CONTINUE WATCHING + PLAYER UX + FUZZY SEARCH HELPERS --- */
+function normTxt(s) { return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+function lev1(a, b) {
+  if (a === b) return true;
+  if (a.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, diff = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    diff++; if (diff > 1) return false;
+    if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+  }
+  if (i < a.length || j < b.length) diff++;
+  return diff <= 1;
+}
+const PROGRESS_KEY = "camaflix_progress_v1";
+let __lastSave = 0;
+function loadProgressMap() { try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch (e) { return {}; } }
+function saveProgress(title, pos, dur) {
+  if (!title || !pos || !dur || dur < 60) return;
+  const ratio = pos / dur;
+  if (ratio < 0.02 || ratio > 0.95) return;
+  const now = Date.now();
+  if (now - __lastSave < 5000) return;
+  __lastSave = now;
+  try {
+    const map = loadProgressMap();
+    map[title] = { p: Math.floor(pos), d: Math.floor(dur), ts: now };
+    const keys = Object.keys(map);
+    if (keys.length > 40) keys.sort((a, b) => (map[a].ts || 0) - (map[b].ts || 0)).slice(0, keys.length - 40).forEach(k => delete map[k]);
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+function getProgress(title) { if (!title) return null; const e = loadProgressMap()[title]; return e || null; }
+function clearProgress(title) { try { const map = loadProgressMap(); delete map[title]; localStorage.setItem(PROGRESS_KEY, JSON.stringify(map)); } catch (e) {} }
+function armPlayerExtras(video) {
+  if (!video || video.__extrasArmed) return;
+  video.__extrasArmed = true;
+  video.addEventListener("loadedmetadata", () => {
+    try {
+      const t = currentMovie && currentMovie.title;
+      const e = getProgress(t);
+      if (e && e.d && e.p > 15 && e.p / e.d < 0.95 && video.duration && Math.abs(video.duration - e.d) / e.d < 0.2) video.currentTime = Math.max(0, e.p - 5);
+    } catch (err) {}
+  });
+  video.addEventListener("timeupdate", () => { try { saveProgress(currentMovie && currentMovie.title, video.currentTime, video.duration); } catch (err) {} });
+  video.addEventListener("ended", () => { try { clearProgress(currentMovie && currentMovie.title); } catch (err) {} });
+  let lastTap = 0, lastX = 0, pulse = null;
+  const seekBy = (s) => {
+    if (!isFinite(video.duration)) return;
+    video.currentTime = Math.min(Math.max(0, video.currentTime + s), video.duration || 0);
+    if (pulse) pulse.remove();
+    pulse = document.createElement("span");
+    pulse.className = "seek-pulse";
+    pulse.style[s < 0 ? "left" : "right"] = "12%";
+    pulse.textContent = s > 0 ? "+10s" : "-10s";
+    if (video.parentElement) video.parentElement.appendChild(pulse);
+    setTimeout(() => { if (pulse) { pulse.remove(); pulse = null; } }, 600);
+  };
+  video.addEventListener("touchend", (ev) => {
+    const now = Date.now();
+    const x = (ev.changedTouches && ev.changedTouches[0] && ev.changedTouches[0].clientX) || 0;
+    const rect = video.getBoundingClientRect();
+    if (now - lastTap < 350 && Math.abs(x - lastX) < 80) {
+      const third = rect.width / 3;
+      if (x - rect.left < third) seekBy(-10);
+      else if (x - rect.left > third * 2) seekBy(10);
+      lastTap = 0;
+    } else { lastTap = now; lastX = x; }
+  }, { passive: true });
+  video.addEventListener("dblclick", (ev) => {
+    const rect = video.getBoundingClientRect();
+    const third = rect.width / 3;
+    if (ev.clientX - rect.left < third) seekBy(-10);
+    else if (ev.clientX - rect.left > third * 2) seekBy(10);
+  });
+  let stallTimer = null, stallPos = -1;
+  const clearStall = () => { clearTimeout(stallTimer); stallTimer = null; };
+  video.addEventListener("waiting", () => {
+    clearStall();
+    stallPos = video.currentTime;
+    stallTimer = setTimeout(() => {
+      if (video.paused || video.ended || video.seeking) return;
+      if (Math.abs(video.currentTime - stallPos) > 0.5) return;
+      if ((video.__stallFixes || 0) >= 2) return;
+      video.__stallFixes = (video.__stallFixes || 0) + 1;
+      const base = String(video.currentSrc || "").split("#")[0];
+      if (!base || !isDirectFileUrl(base)) return;
+      const t = Math.max(0, Math.floor(video.currentTime));
+      video.src = base + "#t=" + t;
+      try { video.play(); } catch (e) {}
+    }, 9000);
+  });
+  ["playing", "pause", "ended", "seeking"].forEach(evName => video.addEventListener(evName, clearStall));
+  video.addEventListener("playing", () => { video.__stallFixes = 0; });
+}
+function renderResumeRow() {
+  const head = document.getElementById("resumeHead");
+  const row = document.getElementById("homeRowResume");
+  if (!head || !row) return;
+  const map = loadProgressMap();
+  const entries = Object.keys(map)
+    .map(t => ({ t, e: map[t], m: MOVIES.find(x => x.title === t) }))
+    .filter(x => x.m && x.e && x.e.d && x.e.p > 15 && x.e.p / x.e.d < 0.95)
+    .sort((a, b) => (b.e.ts || 0) - (a.e.ts || 0))
+    .slice(0, 12);
+  if (!entries.length) { head.style.display = "none"; row.style.display = "none"; row.innerHTML = ""; return; }
+  head.style.display = ""; row.style.display = "";
+  row.innerHTML = entries.map(x => {
+    const pct = Math.min(100, Math.round((x.e.p / x.e.d) * 100));
+    const mins = Math.max(1, Math.round((x.e.d - x.e.p) / 60));
+    return `<div class="resume-wrap">${rowCard(x.m)}<div class="resume-bar"><i style="width:${pct}%"></i></div><small style="color:#888;font-size:11px">${pct}% • ${mins} min left</small></div>`;
+  }).join("");
+}
+function renderRelated() {
+  const head = document.getElementById("relatedHead");
+  const row = document.getElementById("relatedRow");
+  if (!head || !row || !currentMovie) return;
+  const cur = currentMovie;
+  const genres = movieGenreList(cur).map(g => String(g).toLowerCase());
+  const score = m => {
+    if (m.title === cur.title) return -1;
+    let s = 0;
+    movieGenreList(m).forEach(g => { if (genres.includes(String(g).toLowerCase())) s += 2; });
+    if (sameName(m.dubber, cur.dubber)) s += 1;
+    if (normTxt(m.country) && normTxt(m.country) === normTxt(cur.country)) s += 1;
+    return s;
+  };
+  const rel = MOVIES.map(m => ({ m, s: score(m) })).filter(x => x.s >= 2).sort((a, b) => b.s - a.s).slice(0, 12).map(x => x.m);
+  if (!rel.length) { head.style.display = "none"; row.style.display = "none"; row.innerHTML = ""; return; }
+  head.style.display = ""; row.style.display = "";
+  row.innerHTML = rel.map(m => rowCard(m)).join("");
+}
+const SEARCH_HIST_KEY = "camaflix_search_history_v1";
+function searchHistory() { try { return JSON.parse(localStorage.getItem(SEARCH_HIST_KEY)) || []; } catch (e) { return []; } }
+function rememberSearch() {
+  try {
+    const el = document.getElementById("globalSearch");
+    const q = normTxt(el ? el.value : "");
+    if (!q || q.length < 2) return;
+    let h = searchHistory();
+    h = [q].concat(h.filter(x => x !== q)).slice(0, 8);
+    localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(h));
+  } catch (e) {}
+}
+function useHistoryChip(q) {
+  const inp = document.getElementById("globalSearch");
+  if (inp) { inp.value = q; globalFilter(); try { inp.focus(); } catch (e) {} }
+}
+function searchScore(m, q) {
+  const t = normTxt(m.title), qq = normTxt(q);
+  if (t === qq) return 0;
+  if (t.startsWith(qq)) return 1;
+  if (t.includes(qq)) return 2;
+  return 3;
+}
 function armSeekRecovery(video, srcBase) {
   const base = String(srcBase || "").split("#")[0];
   video.onseeking = function() {
@@ -2301,6 +2484,7 @@ function setPlayerSrc(u) {
     };
     setPlayerBoxAspect(0);
     armSeekRecovery(video, final);
+    armPlayerExtras(video);
     video.src = final;
     iframe.removeAttribute("src");
   } else {
@@ -3239,6 +3423,7 @@ function openMovie(title, autoPlay = false, opts = null) {
   document.getElementById("wYear").innerText = m.year;
   document.getElementById("wCountryBadge").innerText = m.country || "Rwanda";
   document.getElementById("wDesc").innerText = m.desc;
+  renderRelated();
 
   const hasSeasonEps = m.type === "series" && Array.isArray(m.episodes) && m.episodes.length > 0;
   const soon = !!(m.comingSoon || m.coming_soon) || (!watchSrcFor(m) && !parts && !hasSeasonEps);
@@ -3858,7 +4043,12 @@ function searchMatchMovie(m, q) {
     ...(Array.isArray(m.countries) ? m.countries : []),
     m.country, m.year || "", m.desc
   ].join(" ").toLowerCase().replace(/\s+/g, "");
-  return hay.includes(q.replace(/\s+/g, ""));
+  const qq = q.replace(/\s+/g, "");
+  if (hay.includes(qq)) return true;
+  const words = hay.split(/[^a-z0-9]+/).filter(Boolean);
+  const tokens = normTxt(q).split(" ").filter(t => t.length >= 2);
+  if (!tokens.length) return false;
+  return tokens.every(t => words.some(w => w.startsWith(t) || (t.length >= 4 && lev1(t, w))));
 }
 
 function globalFilter() {
@@ -3871,15 +4061,28 @@ function globalFilter() {
       if (q) document.title = "Search: " + q + " | Camaflix Films";
     } catch (e) {}
   }
-  if (!q) { box.innerHTML = `<div class="empty-state" style="grid-column:1/-1">Start typing a movie title, interpreter or genre...</div>`; return; }
+  if (!q) {
+    const hist = searchHistory();
+    box.innerHTML = hist.length
+      ? `<div class="search-history"><span class="search-group-h">Recent searches</span>${hist.map(h => `<button data-q="${escapeHtml(h)}" onclick="useHistoryChip(this.dataset.q)">${escapeHtml(h)}</button>`).join("")}</div>`
+      : `<div class="empty-state" style="grid-column:1/-1">Start typing a movie title, interpreter or genre...</div>`;
+    return;
+  }
   let matches;
-  if (q.includes("agasobanuye")) matches = MOVIES;
+  if (q.includes("agasobanuye")) matches = MOVIES.slice();
   else matches = MOVIES.filter(m => searchMatchMovie(m, q));
-  box.innerHTML = matches.length
+  matches.sort((a, b) => searchScore(a, q) - searchScore(b, q));
+  const dubHits = DUBBERS.filter(d => {
+    const n = normTxt(d.name).replace(/\s+/g, "");
+    const nq = normTxt(q).replace(/\s+/g, "");
+    return n.includes(nq) || (nq.length >= 4 && lev1(nq, n));
+  }).slice(0, 4);
+  if (!matches.length && !dubHits.length) { box.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No content found for "<b>${escapeHtml(q)}</b>".</div>`; return; }
+  box.innerHTML = (matches.length
     ? matches.map(m => {
         const safe = escapeHtml(m.title).replace(/'/g, "\\'");
         const uploadedAgo = timeAgo(m.created_at || m.added_at || null) || "";
-        return `<a class="search-hit" href="${watchPathFor(m, 1)}" onclick="event.stopPropagation();closeSearchBar()">
+        return `<a class="search-hit" href="${watchPathFor(m, 1)}" onclick="event.stopPropagation();rememberSearch();closeSearchBar()">
         <span class="hit-poster">
           <img src="${posterUrl(m.img, 300)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safe}')">
           <span class="hit-badge">${escapeHtml(String(m.genre || (Array.isArray(m.genres) ? m.genres[0] : "") || (m.type === "series" ? "Series" : "Movie")).toUpperCase())}</span>
@@ -3891,8 +4094,14 @@ function globalFilter() {
           <small>${m.dubber ? `<b style="color:#ffcc00">${m.dubber}</b>` : ""}${m.dubber && uploadedAgo ? " • " : ""}${uploadedAgo}</small>
         </span>
       </a>`;
-      }).join("")
-    : `<div class="empty-state" style="grid-column:1/-1">No content found for "<b>${escapeHtml(q)}</b>".</div>`;
+      }).join("") : "")
+    + (dubHits.length ? `<div class="search-group-h">🎤 Interpreters</div>` + dubHits.map(d => {
+        const safeD = escapeHtml(d.name).replace(/'/g, "\\'");
+        return `<a class="search-hit" href="#" onclick="event.preventDefault();event.stopPropagation();rememberSearch();closeSearchBar();openDubber('${safeD}')">
+        <span class="hit-poster"><img src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span>
+        <span class="hit-info"><b>${escapeHtml(d.name)}</b><small>🎤 Interpreter</small></span>
+      </a>`;
+      }).join("") : "");
 }
 
 let searchUrlSnapshot = null;
@@ -5380,6 +5589,7 @@ function renderAllCatalogs() {
   const homeNew = MOVIES.slice(0, 12);
   const homeSeries = MOVIES.filter(m => m.type === "series").slice(0, 12);
   const homeTop = [...MOVIES].sort((a, b) => displayRating(b).avg - displayRating(a).avg).slice(0, 12);
+  renderResumeRow();
   document.getElementById("homeRowNew").innerHTML = homeNew.length ? homeNew.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
   document.getElementById("homeRowSeries").innerHTML = homeSeries.length ? homeSeries.map(rowCard).join("") : `<p class="row-empty">No series yet.</p>`;
   document.getElementById("homeRowTop").innerHTML = homeTop.length ? homeTop.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
@@ -5496,6 +5706,10 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
 let deferredInstall = null;
 const installBtnEl = document.getElementById("installBtn");
 
+try { const v = (parseInt(localStorage.getItem("camaflix_visits_v1") || "0", 10) || 0) + 1; localStorage.setItem("camaflix_visits_v1", String(v)); } catch (e) {}
+window.addEventListener("offline", () => { const t = document.getElementById("offlineToast"); if (t) t.style.display = "block"; });
+window.addEventListener("online", () => { const t = document.getElementById("offlineToast"); if (t) t.style.display = "none"; });
+if (!navigator.onLine) { const t = document.getElementById("offlineToast"); if (t) t.style.display = "block"; }
 function installBannerRecentlyDismissed() {
   try {
     const off = +(localStorage.getItem("camaflix_install_banner_off") || 0);
@@ -5505,6 +5719,9 @@ function installBannerRecentlyDismissed() {
 
 function maybeShowInstallBanner() {
   if (installBannerRecentlyDismissed()) return;
+  let visits = 0;
+  try { visits = parseInt(localStorage.getItem("camaflix_visits_v1") || "0", 10) || 0; } catch (e) {}
+  if (visits < 2) return;
   const el = document.getElementById("installBanner");
   if (el) el.style.display = "flex";
 }
