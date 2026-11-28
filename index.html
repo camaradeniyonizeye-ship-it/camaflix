@@ -270,13 +270,26 @@
   .ep-dl{background:#0a0a0a;color:#eee;border:1px solid #333;padding:8px 14px;border-radius:18px;font-size:12px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
   .ep-dl:hover{border-color:#ffcc00;color:#ffcc00}
 
-  .notif-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#16356e,#061433);border:none;border-radius:14px;margin:6px 30px 18px;padding:12px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
-  .notif-banner .notif-text{flex:1;font-size:13px;font-weight:700;color:#fff;line-height:1.4}
-  .notif-banner .notif-text small{display:block;color:#FACC15;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:3px}
-  .notif-watch{background:#FACC15;border:none;color:#000;font-weight:800;padding:9px 14px;border-radius:18px;cursor:pointer;font-size:12px;min-height:38px;white-space:nowrap}
-  .notif-close{background:none;border:none;color:rgba(255,255,255,.6);font-size:14px;cursor:pointer;min-height:32px;padding:0 6px}
-  .notif-banner .notif-bell{font-size:22px;flex-shrink:0;line-height:1}
-  .notif-banner .notif-poster{width:44px;height:60px;object-fit:cover;border-radius:8px;flex-shrink:0;display:block;background:#0e2a5c;border:1px solid rgba(250,204,21,.5);animation:posterFade 2.6s ease-in-out infinite}
+  .notif-banner{position:relative;display:flex;width:100%;max-width:680px;background:linear-gradient(135deg,#0b224a 0%,#06142e 100%);border-radius:18px;overflow:hidden;margin:6px auto 18px;box-shadow:0 16px 40px rgba(0,0,0,.6);color:#fff;transition:opacity .3s ease,transform .3s ease}
+  .notif-banner .notif-poster-wrap{position:relative;width:34%;min-height:190px;flex-shrink:0;background:#0e2a5c}
+  .notif-banner .notif-poster-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(11,34,74,0) 35%,#0b224a 100%)}
+  .notif-banner .notif-poster{width:100%;height:100%;object-fit:cover;display:block}
+  .notif-content{flex:1;padding:18px 18px 18px 8px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+  .notif-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;padding-right:36px}
+  .notif-banner .notif-bell{width:26px;height:26px;fill:#FACC15;flex-shrink:0;margin-top:2px;transform-origin:50% 10%;animation:bellSwing 2.2s ease-in-out infinite}
+  @keyframes bellSwing{0%,100%{transform:rotate(0deg)}10%{transform:rotate(18deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-10deg)}50%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}70%{transform:rotate(0deg)}}
+  .notif-banner .notif-title{flex:1;font-size:18px;font-weight:800;line-height:1.18;color:#fff}
+  .notif-banner .notif-title span{color:#FACC15}
+  .notif-banner .notif-desc{font-size:13px;line-height:1.45;color:#cbd5e1;margin-bottom:14px}
+  .notif-banner .notif-desc strong{color:#fff;font-weight:700}
+  .notif-watch{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#FACC15;border:none;color:#000;font-weight:800;padding:12px 18px;border-radius:12px;cursor:pointer;font-size:14px;width:100%;transition:all .2s ease}
+  .notif-watch:hover{background:#fde047}
+  .notif-watch:focus-visible{background:#fde047;border:3px solid #fff;box-shadow:0 0 0 4px rgba(250,204,21,.45);outline:none;transform:scale(1.02)}
+  .notif-close{position:absolute;top:10px;right:10px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:50%;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer;transition:all .2s ease;z-index:3}
+  .notif-close:hover{color:#fff;background:rgba(255,255,255,.16);border-color:#FACC15}
+  @media (max-width:640px){.notif-banner .notif-poster-wrap{width:30%;min-height:170px}}
+  @media (prefers-reduced-motion:reduce){.notif-banner .notif-bell{animation:none}}
+  
   .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap}
   .trailers-promo:hover{border-color:#FACC15;transform:translateY(-2px)}
   .trailers-promo .tp-ico{width:46px;height:46px;border-radius:12px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.5);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
@@ -2417,17 +2430,24 @@ function renderHomeNotifs() {
   wrap.innerHTML = items.slice(0, 2).map(n => {
     const mov = MOVIES.find(x => x.title === n.movie);
     const pic = (mov && mov.img)
-      ? `<img class="notif-poster" src="${posterUrl(mov.img, 120)}" alt="${escapeHtml(n.movie || "New movie")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="notif-bell">🔔</span>`
-      : `<span class="notif-bell" style="font-size:22px">🔔</span>`;
+      ? `<div class="notif-poster-wrap"><img class="notif-poster" src="${posterUrl(mov.img, 300)}" alt="${escapeHtml(n.movie || "New movie")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></div>`
+      : ``;
     return `
     <div class="notif-banner">
       ${pic}
-      <div class="notif-text"><small>NEW ON CAMAFLIX</small>${escapeHtml(n.text || "")}</div>
-      ${n.movie ? `<button class="notif-watch" onclick="openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</button>` : ""}
-      <button class="notif-close" title="Dismiss" onclick="dismissNotification(${n.id})">✕</button>
+      <div class="notif-content">
+        <div class="notif-header">
+          <svg class="notif-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+          <div class="notif-title">New <span>Episode Added!</span></div>
+        </div>
+        <div class="notif-desc"><strong>${escapeHtml(n.movie || "New on Camaflix")}</strong> — ${escapeHtml(n.text || "")}</div>
+        ${n.movie ? `<button class="notif-watch" onclick="openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</button>` : ""}
+      </div>
+      <button class="notif-close" title="Dismiss" aria-label="Close notification" onclick="dismissNotification(${n.id})">✕</button>
     </div>`;
   }).join("");
 }
+
 function dismissNotification(id) {
   let seen = [];
   try { seen = JSON.parse(localStorage.getItem("camaflix_notifs_seen_v1")) || []; } catch (e) {}
