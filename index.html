@@ -774,7 +774,225 @@ body.fx-leaving #fxVeil{opacity:1}
   }
   /* ===== END PRO CHRISTMAS THEME ===== */
 /* ===== END CHRISTMAS THEME ===== */
-  </style>
+  
+/* =========================================================
+   CAMAFLIX CHRISTMAS EDITION (LIGHTS + SNOW + TREES + FRAMES)
+   ========================================================= */
+:root {
+  --xmas-frame-1: url('/assets/xmas-frames/frame-gold.jpg');
+  --xmas-frame-2: url('/assets/xmas-frames/frame-red-gold.jpg');
+  --xmas-frame-3: url('/assets/xmas-frames/frame-snow-gifts.jpg');
+  --xmas-frame-4: url('/assets/xmas-frames/frame-bells.jpg');
+}
+
+/* 1. Header Twinkling String Lights & Toggle */
+.xmas-lights {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 0 10px;
+  pointer-events: none;
+  user-select: none;
+  position: sticky;
+  top: 60px;
+  z-index: 49;
+  background: transparent;
+  height: 18px;
+  overflow: hidden;
+  margin-bottom: -18px;
+}
+.xmas-bulb {
+  width: 9px;
+  height: 13px;
+  border-radius: 50%;
+  position: relative;
+  top: 1px;
+  animation: xmasBulbGlow 1.6s infinite alternate;
+}
+.xmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 2px;
+  width: 5px;
+  height: 4px;
+  background: #2a2a2a;
+  border-radius: 2px;
+}
+.xmas-bulb:nth-child(4n+1) { background: #ff2d2d; box-shadow: 0 0 10px #ff2d2d, 0 0 18px rgba(255,45,45,.6); animation-delay: 0s; }
+.xmas-bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 0 10px #22c55e, 0 0 18px rgba(34,197,94,.6); animation-delay: .4s; }
+.xmas-bulb:nth-child(4n+3) { background: #ffcc00; box-shadow: 0 0 10px #ffcc00, 0 0 18px rgba(255,204,0,.6); animation-delay: .8s; }
+.xmas-bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 10px #38bdf8, 0 0 18px rgba(56,189,248,.6); animation-delay: 1.2s; }
+@keyframes xmasBulbGlow {
+  from { opacity: .4; transform: scale(.88); }
+  to { opacity: 1; transform: scale(1.12); }
+}
+
+.xmas-hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #133822, #2b1111);
+  border: 1px solid rgba(255,204,0,.45);
+  color: #ffcc00;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  gap: 5px;
+  white-space: nowrap;
+  transition: .2s;
+}
+.xmas-hdr-btn:hover { border-color: #ffcc00; transform: translateY(-1px); }
+
+/* 2. Dense Realistic Crystal Snowfall */
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  overflow: hidden;
+}
+.xmas-flake-wrap {
+  position: absolute;
+  top: -45px;
+  will-change: transform;
+  animation: xmasFall linear infinite;
+}
+.xmas-flake-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 5px rgba(210,240,255,.8));
+  animation: xmasSway ease-in-out infinite alternate;
+}
+@keyframes xmasFall {
+  0% { transform: translate3d(0, -45px, 0); }
+  100% { transform: translate3d(0, 108vh, 0); }
+}
+@keyframes xmasSway {
+  0% { transform: translateX(-24px) rotate(0deg); }
+  100% { transform: translateX(24px) rotate(200deg); }
+}
+
+/* 3. Hero Christmas Trees & Frame */
+.hero {
+  border-bottom: 1px solid rgba(255,204,0,.22);
+  box-shadow: inset 0 -30px 70px rgba(20,65,35,.22);
+}
+.hero-inner { position: relative; }
+.hero-poster-wrap {
+  position: relative;
+  display: inline-flex;
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--xmas-frame-1) center / cover no-repeat;
+  box-shadow: 0 20px 50px rgba(0,0,0,.9), 0 0 24px rgba(255,204,0,.25);
+  flex-shrink: 0;
+}
+.hero-poster-wrap .hero-poster {
+  position: relative;
+  z-index: 2;
+  border-radius: 14px;
+  border: 2px solid rgba(255,204,0,.55) !important;
+}
+.hero-xmas-tree {
+  position: absolute;
+  bottom: -14px;
+  width: 118px;
+  height: 152px;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,.85));
+}
+.hero-xmas-tree.left { left: -18px; }
+.hero-xmas-tree.right { right: -12px; width: 96px; height: 124px; opacity: .92; }
+
+.tree-ornament { animation: ornamentTwinkle 1.5s infinite alternate; }
+.tree-ornament.o2 { animation-delay: .5s; }
+.tree-ornament.o3 { animation-delay: 1s; }
+@keyframes ornamentTwinkle {
+  from { opacity: .55; }
+  to { opacity: 1; filter: brightness(1.4); }
+}
+
+/* 4. Movie Cards (.row-card & .card) Snow, Tree & Frames */
+.row-card, .card { position: relative; }
+.row-card::before, .card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  height: 6px;
+  background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(210,238,255,.35) 70%, transparent);
+  border-radius: 12px 12px 50% 50%;
+  z-index: 3;
+  pointer-events: none;
+}
+.row-card:hover img, .card:hover img {
+  border-color: #ffcc00 !important;
+  box-shadow: 0 6px 20px rgba(34,197,94,.28), 0 0 14px rgba(255,45,45,.35);
+}
+.card-xmas-tree {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 32px;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.9));
+}
+.xmas-card-frame {
+  position: absolute;
+  inset: -4px;
+  border-radius: 16px;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 3;
+  opacity: .92;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  padding: 11px;
+  transition: transform .2s ease, opacity .2s ease;
+}
+.xmas-frame-v1 { background-image: var(--xmas-frame-1); }
+.xmas-frame-v2 { background-image: var(--xmas-frame-2); }
+.xmas-frame-v3 { background-image: var(--xmas-frame-3); }
+.xmas-frame-v4 { background-image: var(--xmas-frame-4); }
+.row-card:hover .xmas-card-frame, .card:hover .xmas-card-frame {
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+/* Toggle-off State */
+body.no-xmas .xmas-lights,
+body.no-xmas .xmas-snow,
+body.no-xmas .hero-xmas-tree,
+body.no-xmas .card-xmas-tree,
+body.no-xmas .xmas-card-frame,
+body.no-xmas .row-card::before,
+body.no-xmas .card::before { display: none !important; }
+body.no-xmas .hero { border-bottom: none; box-shadow: none; }
+body.no-xmas .hero-poster-wrap { padding: 0; background: none; box-shadow: none; }
+
+@media (max-width: 768px) {
+  .xmas-lights { top: 58px; }
+  .hero-xmas-tree.left { width: 76px; height: 98px; left: 4px; bottom: -6px; }
+  .hero-xmas-tree.right { display: none; }
+  .xmas-flake-wrap:nth-child(n+28) { display: none; }
+  .xmas-hdr-btn span { display: none; }
+  .hero-poster-wrap { padding: 10px; border-radius: 18px; }
+  .xmas-card-frame { padding: 8px; inset: -3px; }
+}
+
+</style>
 <script>
 /* SMART-TV / 10-FOOT MODE: big UI on televisions and TV sticks */
 (function(){try{if(/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[BSMKT]|CrKey|GoogleTV|Android TV|Roku|Viera|AppleTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search)){document.documentElement.classList.add("tv");}}catch(e){}})();
@@ -809,12 +1027,33 @@ body.fx-leaving #fxVeil{opacity:1}
     </span>
   </nav>
   <div class="top-right">
+    <button type="button" class="xmas-hdr-btn" id="xmasToggleBtn" onclick="toggleXmas()" title="Toggle Christmas Theme">🎄 <span>Xmas</span></button>
     <button class="menu-btn" id="genreMenuBtn" onclick="toggleGenreMenu(event)" title="Browse by genre">☰</button>
     <button class="search-btn" onclick="toggleSearchBar()" title="Search movies or interpreters">🔍</button>
     <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
     <button class="vip" id="installBtn" onclick="promptInstall()" style="display:none">📲 Install App</button>
   </div>
 </header>
+<div class="xmas-lights" aria-hidden="true">
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+</div>
 
 <!-- GENRE MENU (opened from the header hamburger button) -->
 <div id="genreMenu" class="genre-menu">
@@ -6270,6 +6509,183 @@ window.addEventListener("load", function() {
   } catch (e) {}
 });
 })();</script>
+<script>
+(function () {
+  const frameClasses = ['xmas-frame-v1', 'xmas-frame-v2', 'xmas-frame-v3', 'xmas-frame-v4'];
+
+  const flakeSVGs = [
+    `<svg class="xmas-flake-svg" viewBox="0 0 64 64" fill="none">
+      <g stroke="#ffffff" stroke-width="2.6" stroke-linecap="round">
+        <line x1="32" y1="4" x2="32" y2="60"/>
+        <line x1="7.8" y1="18" x2="56.2" y2="46"/>
+        <line x1="56.2" y1="18" x2="7.8" y2="46"/>
+        <polyline points="24,12 32,20 40,12"/>
+        <polyline points="24,52 32,44 40,52"/>
+        <polyline points="11,27 20,25 18,16"/>
+        <polyline points="46,48 44,39 53,37"/>
+        <polyline points="46,16 44,25 53,27"/>
+        <polyline points="11,37 20,39 18,48"/>
+        <polygon points="32,23 39.8,27.5 39.8,36.5 32,41 24.2,36.5 24.2,27.5" stroke-width="1.8" fill="rgba(200,235,255,0.2)"/>
+      </g>
+    </svg>`,
+    `<svg class="xmas-flake-svg" viewBox="0 0 64 64" fill="none">
+      <g stroke="#e0f4ff" stroke-width="2.4" stroke-linecap="round">
+        <line x1="32" y1="3" x2="32" y2="61"/>
+        <line x1="6.9" y1="17.5" x2="57.1" y2="46.5"/>
+        <line x1="57.1" y1="17.5" x2="6.9" y2="46.5"/>
+        <polyline points="26,10 32,16 38,10"/>
+        <polyline points="22,17 32,25 42,17"/>
+        <polyline points="26,54 32,48 38,54"/>
+        <polyline points="22,47 32,39 42,47"/>
+        <circle cx="32" cy="32" r="5" fill="rgba(255,255,255,0.25)"/>
+      </g>
+    </svg>`,
+    `<svg class="xmas-flake-svg" viewBox="0 0 64 64" fill="none">
+      <g stroke="#ffffff" stroke-width="2.8" stroke-linecap="round">
+        <line x1="32" y1="6" x2="32" y2="58"/>
+        <line x1="9.5" y1="19" x2="54.5" y2="45"/>
+        <line x1="54.5" y1="19" x2="9.5" y2="45"/>
+        <line x1="25" y1="14" x2="39" y2="14"/>
+        <line x1="25" y1="50" x2="39" y2="50"/>
+        <line x1="14" y1="26" x2="21" y2="18"/>
+        <line x1="43" y1="46" x2="50" y2="38"/>
+        <line x1="43" y1="18" x2="50" y2="26"/>
+        <line x1="14" y1="38" x2="21" y2="46"/>
+      </g>
+    </svg>`
+  ];
+
+  const treeSVG = `
+    <svg viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="42" y="106" width="16" height="18" rx="3" fill="#5c3317"/>
+      <polygon points="50,14 14,56 86,56" fill="#15803d"/>
+      <polygon points="50,34 10,82 90,82" fill="#166534"/>
+      <polygon points="50,56 6,108 94,108" fill="#14532d"/>
+      <path d="M32 36 Q50 42 68 36" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+      <path d="M22 64 Q50 72 78 64" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
+      <path d="M16 92 Q50 102 84 92" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+      <path d="M28 48 Q50 58 72 48" stroke="#ffcc00" stroke-width="2" stroke-dasharray="3 3"/>
+      <path d="M20 75 Q50 88 80 75" stroke="#ffcc00" stroke-width="2.2" stroke-dasharray="3 3"/>
+      <circle class="tree-ornament o1" cx="42" cy="44" r="3.6" fill="#ff2d2d"/>
+      <circle class="tree-ornament o2" cx="60" cy="48" r="3.6" fill="#ffcc00"/>
+      <circle class="tree-ornament o3" cx="32" cy="70" r="4" fill="#38bdf8"/>
+      <circle class="tree-ornament o1" cx="54" cy="72" r="4" fill="#ff2d2d"/>
+      <circle class="tree-ornament o2" cx="70" cy="74" r="3.8" fill="#ffcc00"/>
+      <circle class="tree-ornament o3" cx="25" cy="96" r="4.2" fill="#ffcc00"/>
+      <circle class="tree-ornament o1" cx="48" cy="98" r="4.5" fill="#ff2d2d"/>
+      <circle class="tree-ornament o2" cx="74" cy="96" r="4.2" fill="#38bdf8"/>
+      <polygon points="50,2 53,10 62,10 55,15 58,23 50,18 42,23 45,15 38,10 47,10" fill="#ffcc00"/>
+    </svg>`;
+
+  // Spawn 55 crystal snowflakes
+  const snowContainer = document.createElement('div');
+  snowContainer.className = 'xmas-snow';
+  snowContainer.setAttribute('aria-hidden', 'true');
+
+  for (let i = 0; i < 55; i++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'xmas-flake-wrap';
+    wrap.innerHTML = flakeSVGs[i % flakeSVGs.length];
+
+    const size = Math.round(11 + Math.random() * 21);
+    wrap.style.width = size + 'px';
+    wrap.style.height = size + 'px';
+    wrap.style.left = (Math.random() * 100) + 'vw';
+    wrap.style.opacity = (0.4 + (size / 32) * 0.58).toFixed(2);
+
+    const fallDuration = (14 - (size / 32) * 5 + Math.random() * 4).toFixed(1);
+    const swayDuration = (2.6 + Math.random() * 2.8).toFixed(1);
+
+    wrap.style.animationDuration = fallDuration + 's';
+    wrap.style.animationDelay = (-Math.random() * fallDuration) + 's';
+
+    const svg = wrap.querySelector('.xmas-flake-svg');
+    svg.style.animationDuration = swayDuration + 's';
+    svg.style.animationDelay = (-Math.random() * swayDuration) + 's';
+
+    snowContainer.appendChild(wrap);
+  }
+  document.body.appendChild(snowContainer);
+
+  // Frame hero poster & add hero trees
+  const heroPoster = document.querySelector('.hero-poster');
+  if (heroPoster && !heroPoster.parentElement.classList.contains('hero-poster-wrap')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'hero-poster-wrap';
+    heroPoster.parentNode.insertBefore(wrap, heroPoster);
+    wrap.appendChild(heroPoster);
+  }
+
+  const heroInner = document.querySelector('.hero-inner');
+  if (heroInner) {
+    if (!heroInner.querySelector('.hero-xmas-tree.left')) {
+      const leftTree = document.createElement('div');
+      leftTree.className = 'hero-xmas-tree left';
+      leftTree.setAttribute('aria-hidden', 'true');
+      leftTree.innerHTML = treeSVG;
+      heroInner.appendChild(leftTree);
+    }
+    if (!heroInner.querySelector('.hero-xmas-tree.right')) {
+      const rightTree = document.createElement('div');
+      rightTree.className = 'hero-xmas-tree right';
+      rightTree.setAttribute('aria-hidden', 'true');
+      rightTree.innerHTML = treeSVG;
+      heroInner.appendChild(rightTree);
+    }
+  }
+
+  // Decorate cards with tree ornament & cycling frames
+  let frameIndex = 0;
+  function decorateCards(root) {
+    const cards = (root || document).querySelectorAll('.row-card, .card');
+    cards.forEach((card) => {
+      if (!card.querySelector('.card-xmas-tree')) {
+        const badge = document.createElement('div');
+        badge.className = 'card-xmas-tree';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.innerHTML = treeSVG;
+        card.appendChild(badge);
+      }
+      if (!card.querySelector('.xmas-card-frame')) {
+        const frame = document.createElement('div');
+        frame.className = 'xmas-card-frame ' + frameClasses[frameIndex % frameClasses.length];
+        frame.setAttribute('aria-hidden', 'true');
+        frameIndex++;
+        card.appendChild(frame);
+      }
+    });
+  }
+
+  decorateCards(document);
+
+  const observer = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      for (const node of m.addedNodes) {
+        if (node.nodeType === 1) {
+          if (node.matches && node.matches('.row-card, .card')) {
+            decorateCards(node.parentElement || document);
+          } else if (node.querySelectorAll) {
+            decorateCards(node);
+          }
+        }
+      }
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  if (localStorage.getItem('camaflix_xmas_off') === '1') {
+    document.body.classList.add('no-xmas');
+  }
+})();
+
+window.toggleXmas = function () {
+  document.body.classList.toggle('no-xmas');
+  localStorage.setItem(
+    'camaflix_xmas_off',
+    document.body.classList.contains('no-xmas') ? '1' : '0'
+  );
+};
+</script>
 </body>
 </html>
 
