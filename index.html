@@ -546,6 +546,16 @@
     .admin-wrap{padding:16px}
     .quick-form{padding:16px}
     .quick-form input,.quick-form select,.quick-form textarea{min-height:42px;font-size:14px}
+  /* CHIP CHECKBOX SIZE FIX: form-wide input sizing was inflating checkboxes inside chips */
+  .quick-form input[type="checkbox"]{
+    width:clamp(14px,1.8vw,18px) !important;
+    height:clamp(14px,1.8vw,18px) !important;
+    min-height:0 !important;
+    padding:0 !important;
+    border-radius:6px;
+    box-sizing:border-box;
+    flex:0 0 auto;
+  }
     .admin-grid{grid-template-columns:1fr !important}
     .admin-tabs{gap:8px}
     .admin-tab{min-height:40px;padding:9px 14px}
