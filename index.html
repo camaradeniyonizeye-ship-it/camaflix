@@ -1067,6 +1067,12 @@ body.fx-leaving #fxVeil{opacity:1}
           <h3>WATCH LINK SOON</h3>
           <p id="noWatchMsg">Watch link not added yet — use the Download button below.</p>
         </div>
+        <div class="coming-soon-box" id="webpageBox" style="display:none">
+          <div class="soon-icon">🔗</div>
+          <h3 style="color:#facc15 !important">NOT A VIDEO LINK</h3>
+          <p id="webpageMsg">This link opens a website page, not a video player.</p>
+          <button id="webpageOpenBtn" class="watch" type="button" style="width:auto;padding:10px 22px;margin-top:10px;min-height:42px">▶ Open in new tab</button>
+        </div>
       </div>
     </div>
 
@@ -2366,8 +2372,8 @@ function absoluteUrl(u) {
   return "https://" + str.replace(/^\/+/, "");
 }
 
-const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com)\/(?:e\/)?([a-zA-Z0-9]+)/i;
-const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer)\.(?:to|com)|vsembed\.com/i;
+const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com|niramirus\.com)\/(?!f\/)(?:e\/)?([a-zA-Z0-9]+)/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus)\.(?:to|com)|vsembed\.com/i;
 
 function playerSrc(u) {
   const str = absoluteUrl(u);
@@ -2377,6 +2383,12 @@ function playerSrc(u) {
   if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
   const driveId = str.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || str.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
   if (driveId) return `https://drive.google.com/file/d/${driveId[1]}/preview`;
+  const dm = str.match(/dailymotion\.com\/video\/([a-zA-Z0-9]+)/i) || str.match(/dai\.ly\/([a-zA-Z0-9]+)/i);
+  if (dm) return `https://www.dailymotion.com/embed/video/${dm[1]}`;
+  const okr = str.match(/ok\.ru\/video\/([0-9]+)/i);
+  if (okr) return `https://ok.ru/videoembed/${okr[1]}`;
+  const vs2 = str.match(/vsembed\.com\/(?!e\/|watch\/|embed\/|download\/)\??([a-zA-Z0-9_-]+)/i);
+  if (vs2) return `https://vsembed.com/e/${vs2[1]}`;
   return str;
 }
 
@@ -2592,9 +2604,29 @@ function armSeekRecovery(video, srcBase) {
   });
 }
 function stopDirectVideo() {
+  hideWebpageBox();
   const v = document.getElementById("driveVideo");
   if (v) { v.onloadedmetadata = null; v.onerror = null; v.onseeking = null; v.onseeked = null; clearTimeout(v.__seekTimer); v.__seekFixes = 0; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
   setPlayerBoxAspect(0);
+}
+function isEmbedPlayerUrl(u) {
+  const s = String(u || "");
+  if (STREAM_HOST_EMBED.test(s)) return true;
+  if (/vsembed\.com\/(e|watch|embed)\//i.test(s)) return true;
+  if (/youtube(-nocookie)?\.com\/embed\//i.test(s)) return true;
+  if (/youtu\.be\//i.test(s)) return true;
+  if (/drive\.google\.com\/file\/d\//i.test(s)) return true;
+  if (/mega\.nz\/embed\//i.test(s)) return true;
+  if (/t\.me\//i.test(s) || /telegram\.org/i.test(s)) return true;
+  if (/agasobanuyenow\.com\/embed\//i.test(s)) return true;
+  if (/dailymotion\.com\/embed\//i.test(s)) return true;
+  if (/ok\.ru\/videoembed\//i.test(s)) return true;
+  if (/\/embed(\/|\?|$|\.php)/i.test(s)) return true;
+  return false;
+}
+function hideWebpageBox() {
+  const b = document.getElementById("webpageBox");
+  if (b) b.style.display = "none";
 }
 function setPlayerSrc(u) {
   const final = playerSrc(u);
@@ -2621,9 +2653,20 @@ function setPlayerSrc(u) {
     armPlayerExtras(video);
     video.src = final;
     iframe.removeAttribute("src");
-  } else {
+  } else if (final && isEmbedPlayerUrl(final)) {
     stopDirectVideo();
     iframe.src = final;
+  } else {
+    stopDirectVideo();
+    iframe.removeAttribute("src");
+    const wbox = document.getElementById("webpageBox");
+    if (wbox) {
+      wbox.style.display = "flex";
+      const wmsg = document.getElementById("webpageMsg");
+      if (wmsg) wmsg.innerText = "This link opens a website page, not a video player. Tap the button below to open it in a new tab.";
+      const wbtn = document.getElementById("webpageOpenBtn");
+      if (wbtn) wbtn.onclick = function () { try { window.open(final, "_blank", "noopener"); } catch (e) { window.open(final, "_blank"); } };
+    }
   }
 }
 
