@@ -992,6 +992,21 @@ body.no-xmas .hero-poster-wrap { padding: 0; background: none; box-shadow: none;
   .xmas-card-frame { padding: 8px; inset: -3px; }
 }
 
+/* Mobile: top-right header buttons must auto-scale to fit small screens */
+@media (max-width: 480px) {
+  header { padding: 8px 10px; gap: 6px; }
+  .top-right { gap: 6px; }
+  .top-right > * { flex: 0 1 auto; min-width: 0; }
+  .menu-btn, .search-btn { width: 36px; height: 36px; min-height: 36px; font-size: 17px; border-radius: 9px; }
+  .vip { padding: 6px 9px; min-height: 32px; font-size: 10.5px; border-radius: 16px; }
+  .xmas-hdr-btn { height: 36px; padding: 0 8px; font-size: 13px; gap: 3px; border-radius: 9px; }
+  .logo { font-size: 18px; }
+  .logo img { width: 26px; height: 26px; }
+}
+@media (max-width: 350px) {
+  .top-right { flex-wrap: wrap; justify-content: flex-end; }
+}
+
 </style>
 <script>
 /* SMART-TV / 10-FOOT MODE: big UI on televisions and TV sticks */

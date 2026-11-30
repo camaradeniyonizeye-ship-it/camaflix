@@ -32,14 +32,6 @@ function pageFor(m, slug, SITE, allRows) {
   const poster = m.img ? m.img : SITE + "/icon-512.png";
   const year = m.year || "";
   const dubber = m.dubber || "CamaFlix";
-  const dubbers = [];
-  (Array.isArray(allRows) ? allRows : []).forEach(r => {
-    if (r && slugify(r.title) === slug && r.dubber && !dubbers.some(d => d.toLowerCase() === String(r.dubber).toLowerCase())) dubbers.push(String(r.dubber));
-  });
-  if (!dubbers.length) dubbers.push(dubber);
-  const dubberLinks = dubbers.map(d =>
-    '<a href="' + esc(SITE + "/dubber/" + slugify(d)) + '" style="color:#FACC15">' + esc(d) + "</a>"
-  ).join(" \u0026 ");
   const fullTitle = title + (year ? " (" + year + ")" : "");
   const isTvKind = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
   const watch = SITE + (isTvKind ? "/watch/tv/" + slug + "/1/1" : "/watch/movie/" + slug);
@@ -85,7 +77,7 @@ function pageFor(m, slug, SITE, allRows) {
     "</head>\n<body>\n<div>\n" +
     '<img src="' + esc(poster) + '" alt="' + esc(title) + '">\n' +
     "<h1>" + esc(title) + (year ? " (" + esc(year) + ")" : "") + "</h1>\n" +
-    '<p style="color:#FACC15;font-weight:700">Yasobanuwe na ' + dubberLinks + " — Kinyarwanda</p>\n" +
+    '<p style="color:#FACC15;font-weight:700">Yasobanuwe na <a href="' + esc(SITE + "/dubber/" + slugify(dubber)) + '" style="color:#FACC15">' + esc(dubber) + " — Kinyarwanda</a></p>\n" +
     (genreLinks ? "<p>&#127917; Icyiciro: " + genreLinks + "</p>\n" : "") +
     "<p>" + esc(desc.slice(0, 400)) + "</p>\n" +
     '<a href="' + esc(watch) + '">▶ YIREBE UBU kuri Camaflix Films</a>\n' +
