@@ -1324,6 +1324,16 @@ body.fx-leaving #fxVeil{opacity:1}
       <button class="admin-tab" onclick="switchAdminTab('tabChristmas',this)">🎄 Christmas Theme</button>
     </div>
 
+    <!-- INSTANT SEARCH INDEXING (compact, always visible in Owner Portal) -->
+    <div style="background:#141414;border:1px solid #242424;border-radius:14px;padding:14px 16px;margin:14px 0 4px">
+      <b style="display:block;margin-bottom:8px">⚡ Instant Search Indexing</b>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input type="url" id="manual-index-url" placeholder="Paste full movie or interpreter URL..." style="flex:1;min-width:220px;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:#fff">
+        <button type="button" id="manual-index-btn" class="watch" style="width:auto;min-height:42px">Index Now</button>
+      </div>
+      <div id="manual-index-status" style="font-size:12px;margin-top:6px;color:#888"></div>
+    </div>
+
     <!-- TAB 9: CHRISTMAS THEME SWITCH -->
     <div id="tabChristmas" class="admin-panel">
       <b style="display:block;margin-bottom:14px">🎄 Christmas Theme Switch</b>
@@ -4590,6 +4600,50 @@ function lockAdmin() {
   show("home");
 }
 
+async function notifySearchEngines(movieUrl) {
+  if (!movieUrl || !/^https?:\/\//i.test(movieUrl)) return;
+  try {
+    const pGoogle = fetch("/api/google-index", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: movieUrl })
+    }).then(r => r.json()).catch(() => null);
+    const pIndexNow = fetch("https://api.indexnow.org/indexnow?url=" + encodeURIComponent(movieUrl) + "&key=camaflix2026key").catch(() => null);
+    const [gRes] = await Promise.all([pGoogle, pIndexNow]);
+    if (gRes && gRes.ok) logActivity("\u26a1 Search indexing ping sent for " + movieUrl + " (Google accepted).");
+    else logActivity("\u26a1 Indexing ping sent for " + movieUrl + " \u2014 Google: " + (gRes && gRes.error ? gRes.error : "no response") + ". IndexNow pinged in parallel.");
+  } catch (e) { console.warn("notifySearchEngines failed:", e); }
+}
+
+async function runManualIndex() {
+  const input = document.getElementById("manual-index-url");
+  const btn = document.getElementById("manual-index-btn");
+  const status = document.getElementById("manual-index-status");
+  const url = (input && input.value.trim()) || window.location.origin;
+  if (btn) btn.disabled = true;
+  if (status) { status.innerText = "Submitting to Google & IndexNow..."; status.style.color = "#ccc"; }
+  try {
+    const pGoogle = fetch("/api/google-index", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url })
+    }).then(r => r.json()).catch(err => ({ ok: false, error: err.message }));
+    const pIndexNow = fetch("https://api.indexnow.org/indexnow?url=" + encodeURIComponent(url) + "&key=camaflix2026key").catch(() => null);
+    const [gRes] = await Promise.all([pGoogle, pIndexNow]);
+    if (gRes && gRes.ok) {
+      if (status) { status.innerText = "Indexed request sent successfully!"; status.style.color = "#4ade80"; }
+      logActivity("\u26a1 Manual index request sent: " + url);
+    } else {
+      if (status) { status.innerText = "Error: " + ((gRes && gRes.error) || "Google indexing request failed"); status.style.color = "#f87171"; }
+    }
+  } catch (err) {
+    if (status) { status.innerText = "Error: " + err.message; status.style.color = "#f87171"; }
+  }
+  if (btn) btn.disabled = false;
+}
+const manualIndexBtn = document.getElementById("manual-index-btn");
+if (manualIndexBtn) manualIndexBtn.addEventListener("click", runManualIndex);
+
 function switchAdminTab(tabId, btn) {
   document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
@@ -5255,6 +5309,13 @@ async function adminQuickPublish(e) {
 
 
   logActivity(`${editId ? "Updated" : "Published"} movie: "${meta.title}" (${meta.dubber}).`);
+  try {
+    const idxKind = type === "series" ? "tv" : "movie";
+    const idxSlug = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    let idxUrl = window.location.origin + "/watch/" + idxKind + "/" + idxSlug;
+    try { idxUrl = window.location.origin + watchPathFor(fullLocalMovie, 1); } catch (eIdx0) {}
+    notifySearchEngines(idxUrl);
+  } catch (eIdx) {}
   if (!editId) pushNotification(`🎬 New movie: ${meta.title} (${meta.dubber}) — watch now on Camaflix Films!`, meta.title);
   await loadMoviesFromCloud();
   resetPublishForm();
