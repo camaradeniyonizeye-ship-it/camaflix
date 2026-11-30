@@ -7,7 +7,7 @@
   "background_color": "#0b224a",
   "theme_color": "#0b224a",
   "icons": [
-    { "src": "/1npk1cvtrmpaz.jpg", "type": "image/jpeg", "sizes": "512x512", "purpose": "any" },
-    { "src": "/1npk1cvtrmpaz.jpg", "type": "image/jpeg", "sizes": "512x512", "purpose": "maskable" }
+    { "src": "/assets/xmas-logo.jpg", "type": "image/jpeg", "sizes": "512x512", "purpose": "any" },
+    { "src": "/assets/xmas-logo.jpg", "type": "image/jpeg", "sizes": "512x512", "purpose": "maskable" }
   ]
 }
