@@ -1188,7 +1188,7 @@ body.fx-leaving #fxVeil{opacity:1}
       <input id="vipCodeInput" placeholder="Enter your VIP token" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
       <button onclick="activateVipDevice()" style="background:#ffcc00;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer;min-height:42px">Activate 👑</button>
     </div>
-    <p style="color:#999;font-size:12px;text-align:center;margin-top:8px">🔑 Enter the VIP token Camarade sent you on WhatsApp. It starts counting the moment you activate it and auto-expires when the pass ends.</p>
+    <p style="color:#999;font-size:12px;text-align:center;margin-top:8px">🔑 Enter the VIP token Camarade sent you on WhatsApp. It starts counting the moment you activate it and auto-expires when the pass ends. 📱 One token works on ONE device — extra devices need Camarade's approval.</p>
   </div>
   <div style="text-align:center;padding:2px 0 20px"><button class="watch" style="padding:11px 20px" onclick="show('vipDash')">📊 My VIP Dashboard →</button></div>
   <p style="text-align:center;color:#999;font-size:13px;padding:14px 24px 24px">Instant activation within 2 minutes via <img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0798373539</b> (Camarade).</p>
@@ -1573,6 +1573,7 @@ body.fx-leaving #fxVeil{opacity:1}
               <th>Customer</th>
               <th>Pass</th>
               <th>Status</th>
+              <th>Device</th>
               <th>Send</th>
               <th>Action</th>
             </tr>
@@ -3879,10 +3880,20 @@ async function activateVipDevice() {
     const tok = Array.isArray(data) && data[0];
     if (!tok) { alert("Wrong VIP code. Pay via MTN MoMo (0798373539) and confirm on WhatsApp to receive your token from Camarade."); return; }
     let expMs = tok.expires_at ? Date.parse(tok.expires_at) : 0;
+    const myDev = deviceId();
+    if (tok.activated_at && expMs) {
+      const bound = tok.device_id || "";
+      const approved = String(tok.extra_devices || "").split(",").map(x => x.trim()).filter(Boolean);
+      if (bound && bound !== myDev && !approved.includes(myDev)) {
+        try { if (tok.pending_device !== myDev) await _supabase.from('vip_tokens').update({ pending_device: myDev }).eq('id', tok.id); } catch (e) {}
+        alert("\ud83d\udd12 This VIP token is already active on another device.\n\nTo use it here too (or move it here), WhatsApp Camarade (0798373539) \u2014 this device's approval request is saved on the token.\n\nAfter Camarade approves it, enter the token here again.");
+        return;
+      }
+    }
     if (!tok.activated_at || !expMs) {
       expMs = Date.now() + (tok.days || 1) * 86400000;
       const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days", amount: "" };
-      await _supabase.from('vip_tokens').update({ activated_at: new Date().toISOString(), expires_at: new Date(expMs).toISOString() }).eq('id', tok.id);
+      await _supabase.from('vip_tokens').update({ activated_at: new Date().toISOString(), expires_at: new Date(expMs).toISOString(), device_id: myDev }).eq('id', tok.id);
       await _supabase.from('vip_subscribers').insert([{
         name: tok.customer || ("Device " + String(deviceId()).slice(0, 10)),
         pass: "👑 " + plan.label + " (Token " + tok.code + ")",
@@ -5349,8 +5360,46 @@ function sendVipToken(code) {
   const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days" };
   const digits = (tok.customer || "").replace(/\D/g, "");
   const phone = digits.length >= 9 ? digits.replace(/^0+/, "250") : "";
-  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! 🎥 Your CamaFlix VIP token is ready:\n\n👑 ${code} — ${plan.label}\n⏳ It activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n▶️ Watch Agasobanuye movies in HD: https://camaflix-films.vercel.app\n\nEnjoy! — Camarade`;
+  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! 🎥 Your CamaFlix VIP token is ready:\n\n👑 ${code} — ${plan.label}\n⏳ It activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n\U0001f4f1 1 token = 1 device. To use it on another device, WhatsApp Camarade for approval.\n▶️ Watch Agasobanuye movies in HD: https://camaflix-films.vercel.app\n\nEnjoy! — Camarade`;
   window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+async function approveVipTokenDevice(id) {
+  const tok = TOKENS.find(t => t.id === id);
+  if (!tok || !tok.pending_device) { alert("No pending device request on this token."); return; }
+  const dev = tok.pending_device;
+  const extras = String(tok.extra_devices || "").split(",").map(x => x.trim()).filter(Boolean);
+  if (!extras.includes(dev)) extras.push(dev);
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('vip_tokens').update({ extra_devices: extras.join(","), pending_device: null }).eq('id', id);
+      if (error) { alert("Supabase Save Error: " + error.message); return; }
+    } catch (err) { alert("Supabase Save Error: " + err.message); return; }
+  }
+  tok.extra_devices = extras.join(",");
+  tok.pending_device = null;
+  saveTokensLocal();
+  logActivity(`VIP token ${tok.code}: approved device \u2026${dev.slice(-8)}.`);
+  renderVipTables();
+  alert("\u2705 Device approved. Tell the customer to enter the token on that device again.");
+}
+
+async function resetVipTokenDevice(id) {
+  const tok = TOKENS.find(t => t.id === id);
+  if (!tok) return;
+  if (!confirm("Unbind all devices from token " + tok.code + "?\n\nThe current device loses VIP access and the token can be activated fresh on one device.")) return;
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('vip_tokens').update({ device_id: null, pending_device: null }).eq('id', id);
+      if (error) { alert("Supabase Save Error: " + error.message); return; }
+    } catch (err) { alert("Supabase Save Error: " + err.message); return; }
+  }
+  tok.device_id = null;
+  tok.pending_device = null;
+  tok.extra_devices = "";
+  saveTokensLocal();
+  logActivity(`VIP token ${tok.code}: devices unbound.`);
+  renderVipTables();
 }
 
 async function deleteVipToken(id) {
@@ -5711,10 +5760,19 @@ function renderVipTables() {
       <td>${escapeHtml(t.customer || "—")}</td>
       <td>${escapeHtml(plan.label)}</td>
       <td>${st.badge}</td>
+      <td>${(() => {
+        const last8 = s => s ? "\ud83d\udcf1 \u2026" + String(s).slice(-8) : "\u2014";
+        const extras = String(t.extra_devices || "").split(",").map(x => x.trim()).filter(Boolean);
+        let cell = escapeHtml(last8(t.device_id));
+        if (extras.length) cell += " \u00b7 \u2705" + extras.length;
+        if (t.pending_device) cell += `<br>\u23f3 \u2026${String(t.pending_device).slice(-8)} <button class="ghost" style="padding:3px 8px;font-size:11px" onclick="approveVipTokenDevice(${t.id})">\u2705 Approve</button>`;
+        if (t.device_id || t.pending_device) cell += ` <button class="ghost" style="padding:3px 8px;font-size:11px" title="Unbind all devices" onclick="resetVipTokenDevice(${t.id})">\u267b\ufe0f</button>`;
+        return cell;
+      })()}</td>
       <td><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="sendVipToken('${t.code}')">📲 WhatsApp</button></td>
       <td><button class="btn-del" onclick="deleteVipToken(${t.id})">Delete</button></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="6" style="color:#777;font-size:12px;padding:10px">No tokens yet. Generate one above and send it on WhatsApp.</td></tr>`;
+  }).join("") || `<tr><td colspan="7" style="color:#777;font-size:12px;padding:10px">No tokens yet. Generate one above and send it on WhatsApp.</td></tr>`;
 
   document.getElementById("grantTableBody").innerHTML = GRANTS.map(g => `
     <tr>
