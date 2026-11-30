@@ -6098,30 +6098,40 @@ window.toggleXmas = function () {
 };
 })();</script>
 <style id="camaflix-pro-xmas">
-:is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.card,.movie-card,.media-card,.poster-card,[class*="card"]){border:none!important;outline:none!important;box-shadow:0 8px 22px rgba(0,0,0,.65)!important}
-:is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.movie-card,.media-card,.poster-card,.poster-box,.poster-wrapper,.card,.row-card){position:relative;overflow:hidden}
-:is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.movie-card,.media-card,.poster-card,.poster-box,.poster-wrapper,.card,.row-card)::before{content:"";position:absolute;top:-2px;left:-4%;width:108%;height:15px;z-index:6;pointer-events:none;background:radial-gradient(16px 10px at 10% 0,#fff 70%,rgba(224,242,254,.7) 95%,transparent),radial-gradient(22px 12px at 35% 0,#f8fafc 75%,rgba(186,230,253,.65) 95%,transparent),radial-gradient(18px 11px at 62% 0,#fff 70%,rgba(224,242,254,.7) 95%,transparent),radial-gradient(24px 13px at 85% 0,#f8fafc 75%,rgba(186,230,253,.65) 95%,transparent),linear-gradient(180deg,rgba(255,255,255,.92),rgba(224,242,254,.35) 55%,transparent);filter:drop-shadow(0 3px 6px rgba(125,211,252,.55))}
-:is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.movie-card,.media-card,.poster-card,.poster-box,.poster-wrapper,.card,.row-card)::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;box-shadow:inset 0 6px 12px rgba(255,255,255,.35),inset 0 0 16px rgba(125,211,252,.25)}
-.poster-corner-decor{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;border-radius:inherit}
-.poster-corner-decor .decor-tr{position:absolute;top:-2px;right:-2px;width:54px;height:54px;transform:scaleX(-1);filter:drop-shadow(0 2px 4px rgba(0,0,0,.65))}
-.poster-corner-decor .decor-bl{position:absolute;bottom:-2px;left:-2px;width:46px;height:46px;transform:scaleX(-1);filter:drop-shadow(0 -2px 4px rgba(0,0,0,.65))}
-.poster-shutter-flash{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden;border-radius:inherit}
-.poster-shutter-flash::before,.poster-shutter-flash::after{content:"";position:absolute;left:0;width:100%;height:52%;background:linear-gradient(180deg,#07090d,#1e293b);animation:shutterSnap .34s cubic-bezier(.22,1,.36,1) forwards}
-.poster-shutter-flash::before{top:0;transform-origin:top;border-bottom:1px solid rgba(255,255,255,.85)}
-.poster-shutter-flash::after{bottom:0;transform-origin:bottom;border-top:1px solid rgba(255,255,255,.85)}
-@keyframes shutterSnap{0%{transform:scaleY(0);opacity:.95}45%{transform:scaleY(1);opacity:1}100%{transform:scaleY(0);opacity:0}}
-.screen-edge-snow{display:none;position:fixed;inset:0;z-index:9990;pointer-events:none;box-shadow:inset 0 12px 24px -8px rgba(255,255,255,.65),inset 0 -14px 28px -10px rgba(186,230,253,.6)}
-.screen-edge-snow::before,.screen-edge-snow::after{content:"";position:absolute;left:0;width:100%;height:14px;background-repeat:repeat-x}
-.screen-edge-snow::before{top:0;background-size:110px 14px;background-image:radial-gradient(28px 12px at 14px 0,rgba(255,255,255,.92) 65%,transparent),radial-gradient(38px 14px at 58px 0,rgba(224,242,254,.88) 65%,transparent)}
-.screen-edge-snow::after{bottom:0;background-size:120px 14px;background-image:radial-gradient(32px 12px at 20px 14px,rgba(255,255,255,.88) 65%,transparent),radial-gradient(42px 15px at 68px 14px,rgba(186,230,253,.82) 65%,transparent)}
-:is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) .screen-edge-snow{display:block}
-.desktop-xmas-deco{display:none;position:fixed;bottom:10px;z-index:9992;pointer-events:none;opacity:.92}
-@media(min-width:1024px){:is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) .desktop-xmas-deco{display:block}}
-.deco-iceman{left:16px;width:80px;height:110px;filter:drop-shadow(0 0 12px rgba(125,211,252,.55))}
-.deco-tree{right:16px;width:90px;height:122px;filter:drop-shadow(0 0 14px rgba(16,185,129,.45))}
-@keyframes bulbGlow{0%,100%{opacity:1}50%{opacity:.35}}
-.bulb-a{animation:bulbGlow 1.8s infinite}.bulb-b{animation:bulbGlow 2.4s infinite .6s}
-#xmas-dense-snow{position:fixed;inset:0;width:100vw;height:100vh;z-index:9991;pointer-events:none}
+  /* 1. Custom Holiday Image Background with Dark Cinema Readability Overlay */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) body{
+    background:linear-gradient(180deg,rgba(7,9,13,.76) 0%,rgba(7,9,13,.84) 55%,rgba(7,9,13,.92) 100%),url('/xmas-bg.jpg') center/cover fixed no-repeat!important;
+  }
+  /* 2. Remove heavy frames on cards */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.card,.movie-card,.media-card,.poster-card,[class*="card"]){border:none!important;outline:none!important;box-shadow:0 8px 22px rgba(0,0,0,.65)!important}
+  /* 3. Frosted snow caps on movie posters */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.movie-card,.media-card,.poster-card,.poster-box,.poster-wrapper,.card,.row-card){position:relative;overflow:hidden}
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.movie-card,.media-card,.poster-card,.poster-box,.poster-wrapper,.card,.row-card)::before{content:"";position:absolute;top:-2px;left:-4%;width:108%;height:15px;z-index:6;pointer-events:none;background:radial-gradient(16px 10px at 10% 0,#fff 70%,rgba(224,242,254,.7) 95%,transparent),radial-gradient(22px 12px at 35% 0,#f8fafc 75%,rgba(186,230,253,.65) 95%,transparent),radial-gradient(18px 11px at 62% 0,#fff 70%,rgba(224,242,254,.7) 95%,transparent),radial-gradient(24px 13px at 85% 0,#f8fafc 75%,rgba(186,230,253,.65) 95%,transparent),linear-gradient(180deg,rgba(255,255,255,.92),rgba(224,242,254,.35) 55%,transparent);filter:drop-shadow(0 3px 6px rgba(125,211,252,.55))}
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.movie-card,.media-card,.poster-card,.poster-box,.poster-wrapper,.card,.row-card)::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;box-shadow:inset 0 6px 12px rgba(255,255,255,.35),inset 0 0 16px rgba(125,211,252,.25)}
+  /* 4. Reversed Corner Red Ribbon (Top-Right) & Holly (Bottom-Left) */
+  .poster-corner-decor{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;border-radius:inherit}
+  .poster-corner-decor .decor-tr{position:absolute;top:-2px;right:-2px;width:54px;height:54px;transform:scaleX(-1);filter:drop-shadow(0 2px 4px rgba(0,0,0,.65))}
+  .poster-corner-decor .decor-bl{position:absolute;bottom:-2px;left:-2px;width:46px;height:46px;transform:scaleX(-1);filter:drop-shadow(0 -2px 4px rgba(0,0,0,.65))}
+  /* 5. Poster click shutter */
+  .poster-shutter-flash{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden;border-radius:inherit}
+  .poster-shutter-flash::before,.poster-shutter-flash::after{content:"";position:absolute;left:0;width:100%;height:52%;background:linear-gradient(180deg,#07090d,#1e293b);animation:shutterSnap .34s cubic-bezier(.22,1,.36,1) forwards}
+  .poster-shutter-flash::before{top:0;transform-origin:top;border-bottom:1px solid rgba(255,255,255,.85)}
+  .poster-shutter-flash::after{bottom:0;transform-origin:bottom;border-top:1px solid rgba(255,255,255,.85)}
+  @keyframes shutterSnap{0%{transform:scaleY(0);opacity:.95}45%{transform:scaleY(1);opacity:1}100%{transform:scaleY(0);opacity:0}}
+  /* 6. Screen edge snow caps */
+  .screen-edge-snow{display:none;position:fixed;inset:0;z-index:9990;pointer-events:none;box-shadow:inset 0 12px 24px -8px rgba(255,255,255,.65),inset 0 -14px 28px -10px rgba(186,230,253,.6)}
+  .screen-edge-snow::before,.screen-edge-snow::after{content:"";position:absolute;left:0;width:100%;height:14px;background-repeat:repeat-x}
+  .screen-edge-snow::before{top:0;background-size:110px 14px;background-image:radial-gradient(28px 12px at 14px 0,rgba(255,255,255,.92) 65%,transparent),radial-gradient(38px 14px at 58px 0,rgba(224,242,254,.88) 65%,transparent)}
+  .screen-edge-snow::after{bottom:0;background-size:120px 14px;background-image:radial-gradient(32px 12px at 20px 14px,rgba(255,255,255,.88) 65%,transparent),radial-gradient(42px 15px at 68px 14px,rgba(186,230,253,.82) 65%,transparent)}
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) .screen-edge-snow{display:block}
+  /* 7. Desktop-only Ice Man & Tree */
+  .desktop-xmas-deco{display:none;position:fixed;bottom:10px;z-index:9992;pointer-events:none;opacity:.92}
+  @media(min-width:1024px){:is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) .desktop-xmas-deco{display:block}}
+  .deco-iceman{left:16px;width:80px;height:110px;filter:drop-shadow(0 0 12px rgba(125,211,252,.55))}
+  .deco-tree{right:16px;width:90px;height:122px;filter:drop-shadow(0 0 14px rgba(16,185,129,.45))}
+  @keyframes bulbGlow{0%,100%{opacity:1}50%{opacity:.35}}
+  .bulb-a{animation:bulbGlow 1.8s infinite}.bulb-b{animation:bulbGlow 2.4s infinite .6s}
+  #xmas-dense-snow{position:fixed;inset:0;width:100vw;height:100vh;z-index:9991;pointer-events:none}
 </style>
 <div class="screen-edge-snow" aria-hidden="true"></div>
 <canvas id="xmas-dense-snow" aria-hidden="true"></canvas>
