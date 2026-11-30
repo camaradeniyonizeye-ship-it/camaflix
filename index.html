@@ -86,6 +86,17 @@
   .search-row{display:flex;gap:10px;align-items:center}
   .search-row input{flex:1;background:#181818;border:2px solid #ff2d2d;color:#fff;padding:12px 16px;border-radius:12px;outline:none;font-size:16px;min-height:46px}
   .search-results{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:calc(100vh - 200px);overflow-y:auto;padding-bottom:20px}
+  /* MOBILE FIX: search bar must shrink, never overflow horizontally */
+  @media(max-width:768px){
+    .search-panel{max-width:100%}
+    .search-row{min-width:0}
+    .search-row input{flex:1 1 auto;min-width:0;width:auto;padding:11px 12px;border-radius:10px}
+    .search-row .ghost{flex:0 0 auto;padding:10px 12px;min-height:42px}
+  }
+  @media(max-width:360px){
+    .search-row{flex-wrap:wrap}
+    .search-row input{flex:1 1 100%}
+  }
   .search-hit{display:block;position:relative;background:#141414;border:1px solid #262626;border-radius:12px;cursor:pointer;transition:transform .2s,border-color .2s;overflow:hidden}
   .search-hit:hover{border-color:#ff2d2d;background:#1c1010;transform:translateY(-3px)}
   .search-hit .hit-poster{position:relative;display:block;z-index:0}
@@ -5379,13 +5390,18 @@ async function adminQuickPublish(e) {
         let waCaption = waHookCaption({ title: meta.title + (partNote || ""), dubber: meta.dubber, genre: (genre || meta.genre), country: (typeof country !== "undefined" ? country : ""), type: type }, moviePageUrl);
     if (comingSoonFlag) waCaption = "⏳ COMING SOON — not yet translated\n\n" + waCaption;
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(waCaption).catch(() => {});
+    if (navigator.share) {
+      /* Mobile: open the native share sheet with the caption prefilled —
+         the poster preview card appears automatically, and the user can
+         pick WhatsApp (channel, status or chat) directly. */
+      navigator.share({ title: "Camaflix Films", text: waCaption }).catch(() => {});
+    } else {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(waCaption).catch(() => {});
+      }
+      window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(waCaption), "_blank");
+      alert("✅ Caption copied! It starts with the movie link — paste it in your WhatsApp Channel and the poster preview card appears automatically. No photo download needed 🖼️");
     }
-
-    window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
-
-    alert("✅ Caption copied! It starts with the movie link — paste it in your WhatsApp Channel and the poster preview card appears automatically. No photo download needed 🖼️");
   }
 }
 
