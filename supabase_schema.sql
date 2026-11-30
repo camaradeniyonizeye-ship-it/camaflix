@@ -514,3 +514,14 @@ ALTER TABLE settings ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "public read settings" ON settings FOR SELECT USING (true);
 CREATE POLICY "public insert settings" ON settings FOR INSERT WITH CHECK (true);
 CREATE POLICY "public update settings" ON settings FOR UPDATE USING (true);
+
+-- ============================================================
+-- VIP TOKEN DEVICE LOCK (one token = one device unless approved)
+-- device_id      : device the token was first activated on
+-- extra_devices  : comma-separated device ids Camarade approved
+-- pending_device : latest device asking for approval
+-- Run this in the Supabase SQL editor (idempotent).
+-- ============================================================
+alter table public.vip_tokens add column if not exists device_id text null;
+alter table public.vip_tokens add column if not exists extra_devices text default '';
+alter table public.vip_tokens add column if not exists pending_device text null;

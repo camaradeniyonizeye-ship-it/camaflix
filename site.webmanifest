@@ -9,6 +9,6 @@
   "theme_color": "#ff2d2d",
   "background_color": "#0a0a0a",
   "icons": [
-    { "src": "/1npk1cvtrmpaz.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any maskable" }
+    { "src": "/assets/xmas-logo.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any maskable" }
   ]
 }

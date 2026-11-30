@@ -1,5 +1,6 @@
 {
   "dependencies": {
-    "ffmpeg-static": "^5.2.0"
+    "ffmpeg-static": "^5.2.0",
+    "googleapis": "^144.0.0"
   }
 }
