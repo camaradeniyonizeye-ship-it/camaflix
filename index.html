@@ -966,9 +966,15 @@ body.fx-leaving #fxVeil{opacity:1}
 .xmas-frame-v2 { background-image: var(--xmas-frame-2); }
 .xmas-frame-v3 { background-image: var(--xmas-frame-3); }
 .xmas-frame-v4 { background-image: var(--xmas-frame-4); }
-.row-card:hover .xmas-card-frame, .card:hover .xmas-card-frame {
+.filters button { position: relative; }
+.filters .xmas-card-frame {
+  inset: -4px;
+  border-radius: 20px;
+  padding: 7px;
+}
+.filters button:hover .xmas-card-frame {
   opacity: 1;
-  transform: scale(1.02);
+  transform: scale(1.04);
 }
 
 /* Toggle-off State */
@@ -1002,9 +1008,22 @@ body.no-xmas .hero-poster-wrap { padding: 0; background: none; box-shadow: none;
   .xmas-hdr-btn { height: 36px; padding: 0 8px; font-size: 13px; gap: 3px; border-radius: 9px; }
   .logo { font-size: 18px; }
   .logo img { width: 26px; height: 26px; }
+  p, h1, h2, h3, b, span { overflow-wrap: break-word; }
+  .hero-poster { width: 180px; height: 266px; }
+  .hero h1 { font-size: 24px; }
+  .row-head h2 { font-size: 17px; }
+  .modal { max-width: calc(100vw - 24px); }
+  .admin-row { padding: 10px 12px; }
+  .admin-row-info, .admin-row-info > div { min-width: 0; }
+  .comment-item > div:last-child { min-width: 0; }
+  .ep-item { padding: 9px 10px; }
+  .ad, .trailers-promo, .notif-banner, .catalog-cta { margin-left: 16px; margin-right: 16px; }
+  img, video { max-width: 100%; }
 }
 @media (max-width: 350px) {
   .top-right { flex-wrap: wrap; justify-content: flex-end; }
+  .hero-poster { width: 150px; height: 222px; }
+  .action-btn { flex: 1 1 100%; }
 }
 
 </style>
@@ -6649,7 +6668,7 @@ window.addEventListener("load", function() {
     }
   }
 
-  // Decorate cards with tree ornament & cycling frames
+  // Tree ornament on cards; festive frames ONLY on the filter pills
   let frameIndex = 0;
   function decorateCards(root) {
     const cards = (root || document).querySelectorAll('.row-card, .card');
@@ -6661,26 +6680,35 @@ window.addEventListener("load", function() {
         badge.innerHTML = treeSVG;
         card.appendChild(badge);
       }
-      if (!card.querySelector('.xmas-card-frame')) {
+    });
+  }
+  function decorateFilters(root) {
+    const btns = (root || document).querySelectorAll('.filters button');
+    btns.forEach((btn) => {
+      if (!btn.querySelector('.xmas-card-frame')) {
         const frame = document.createElement('div');
         frame.className = 'xmas-card-frame ' + frameClasses[frameIndex % frameClasses.length];
         frame.setAttribute('aria-hidden', 'true');
         frameIndex++;
-        card.appendChild(frame);
+        btn.appendChild(frame);
       }
     });
   }
 
   decorateCards(document);
+  decorateFilters(document);
 
   const observer = new MutationObserver((mutations) => {
     for (const m of mutations) {
       for (const node of m.addedNodes) {
         if (node.nodeType === 1) {
-          if (node.matches && node.matches('.row-card, .card')) {
+          if (node.matches && node.matches('.filters button')) {
+            decorateFilters(node.parentElement || document);
+          } else if (node.matches && node.matches('.row-card, .card')) {
             decorateCards(node.parentElement || document);
           } else if (node.querySelectorAll) {
             decorateCards(node);
+            decorateFilters(node);
           }
         }
       }
