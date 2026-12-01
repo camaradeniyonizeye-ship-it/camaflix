@@ -295,10 +295,17 @@
     clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%);
     background:#fff;transform:scale(0);transform-origin:center;transition:transform .15s ease;
   }
-  input[type="checkbox"]:checked{background:#ff2d2d;border-color:#ff2d2d;box-shadow:0 0 8px rgba(255,45,45,.45)}
-  input[type="checkbox"]:checked::before{transform:scale(1)}
+  input[type="checkbox"]:checked{background:linear-gradient(135deg,#ff4a4a,#d61f1f);border-color:#ff2d2d;box-shadow:none}
+  input[type="checkbox"]:checked::before{transform:scale(1);width:68%;height:68%}
   input[type="checkbox"]:hover{border-color:#ff2d2d}
   body.christmas-theme input[type="checkbox"]:checked{background:var(--px-red,#b91c1c);border-color:var(--px-gold,#e5c158)}
+  /* DESKTOP CHECKMARK POLISH: crisp uniform size, no blur, checked chip lights up */
+  @media (min-width:641px){
+    input[type="checkbox"]{width:18px;height:18px;min-width:18px;min-height:18px;border-radius:5px;transition:background .12s ease,border-color .12s ease}
+    .chip input[type="checkbox"],.quick-form input[type="checkbox"]{width:17px;height:17px;min-width:17px;min-height:17px}
+  }
+  .chip:has(input:checked){background:linear-gradient(135deg,rgba(255,45,45,.18),rgba(255,45,45,.07));border-color:#ff2d2d;color:#fff;box-shadow:0 0 10px rgba(255,45,45,.22)}
+  body.christmas-theme .chip:has(input:checked){background:linear-gradient(135deg,rgba(185,28,28,.28),rgba(185,28,28,.1));border-color:var(--px-gold,#e5c158);box-shadow:0 0 10px rgba(229,193,88,.25)}
 .chip input{width:clamp(16px,2vw,22px);height:clamp(16px,2vw,22px);min-width:clamp(16px,2vw,22px);min-height:clamp(16px,2vw,22px);margin:0;accent-color:#ff2d2d;flex:0 0 auto}
   .chip-row{gap:clamp(8px,1.2vw,12px)}
   .chip:has(input:checked){border-color:#ff2d2d;color:#fff;background:#241010}
@@ -354,6 +361,13 @@
   .notif-close:hover{color:#fff;background:rgba(255,255,255,.16);border-color:#FACC15}
   @media (max-width:640px){.notif-banner .notif-poster-wrap{width:52px;min-height:68px}}
   @media (prefers-reduced-motion:reduce){.notif-banner .notif-bell{animation:none}}
+  /* UNIFORM DESKTOP BANNER HEIGHT: movie notifications & trailers promo always identical size */
+  @media (min-width:641px){
+    .notif-banner{height:84px;min-height:84px}
+    .notif-banner .notif-poster-wrap{min-height:0;height:100%}
+    .trailers-promo{min-height:84px;align-content:center}
+    .notif-banner .notif-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
   
   .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap}
   .trailers-promo:hover{border-color:#FACC15;transform:translateY(-2px)}
@@ -1077,12 +1091,6 @@ body.fx-leaving #fxVeil{opacity:1}
           <div class="soon-icon">⬇</div>
           <h3>WATCH LINK SOON</h3>
           <p id="noWatchMsg">Watch link not added yet — use the Download button below.</p>
-        </div>
-        <div class="coming-soon-box" id="webpageBox" style="display:none">
-          <div class="soon-icon">🔗</div>
-          <h3 style="color:#facc15 !important">NOT A VIDEO LINK</h3>
-          <p id="webpageMsg">This link opens a website page, not a video player.</p>
-          <button id="webpageOpenBtn" class="watch" type="button" style="width:auto;padding:10px 22px;margin-top:10px;min-height:42px">▶ Open in new tab</button>
         </div>
       </div>
     </div>
@@ -2396,7 +2404,7 @@ function playerSrc(u) {
   if (driveId) return `https://drive.google.com/file/d/${driveId[1]}/preview`;
   const dm = str.match(/dailymotion\.com\/video\/([a-zA-Z0-9]+)/i) || str.match(/dai\.ly\/([a-zA-Z0-9]+)/i);
   if (dm) return `https://www.dailymotion.com/embed/video/${dm[1]}`;
-  const okr = str.match(/ok\.ru\/video\/([0-9]+)/i);
+  const okr = str.match(/ok\.ru\/video\/([a-zA-Z0-9_-]+)/i);
   if (okr) return `https://ok.ru/videoembed/${okr[1]}`;
   const vs2 = str.match(/vsembed\.com\/(?!e\/|watch\/|embed\/|download\/)\??([a-zA-Z0-9_-]+)/i);
   if (vs2) return `https://vsembed.com/e/${vs2[1]}`;
@@ -2417,8 +2425,18 @@ function playerSrc(u) {
   // Instagram post/reel
   const ig = str.match(/instagram\.com\/(?:p|reel)\/([a-zA-Z0-9_-]+)/i);
   if (ig) return `https://www.instagram.com/p/${ig[1]}/embed`;
+  // Google Photos share links -> embedded player form
+  const gp = str.match(/photos\.app\.goo\.gl\/([a-zA-Z0-9]+)/i) || str.match(/photos\.google\.com\/share\/([a-zA-Z0-9_-]+)/i);
+  if (gp) return `https://photos.google.com/share/${gp[1]}/embed`;
   // OneDrive / 1drv (page link -> embed player)
   if (/(?:1drv\.ms|onedrive\.live\.com)\//i.test(str)) return str.replace(/\/redir/i, "/embed").replace(/\/view/i, "/embed");
+  // Mega.nz file links -> embed player (same transform the publisher applies)
+  if (/mega\.nz\//i.test(str) && !/mega\.nz\/embed\//i.test(str)) {
+    let megaEmbed = str;
+    if (str.includes("mega.nz/file/")) megaEmbed = str.replace("mega.nz/file/", "mega.nz/embed/");
+    else if (str.includes("mega.nz/#!")) megaEmbed = str.replace("mega.nz/#!", "mega.nz/embed/#!");
+    return megaEmbed;
+  }
   // Dropbox share link -> direct-playable file link (stays in the page player)
   if (/dropbox\.com/i.test(str)) return str.replace(/([?&])dl=0/, "$1dl=1").replace(/([?&])raw=0/, "$1raw=1").replace("www.dropbox.com", "dl.dropboxusercontent.com");
   return str;
@@ -2636,33 +2654,9 @@ function armSeekRecovery(video, srcBase) {
   });
 }
 function stopDirectVideo() {
-  hideWebpageBox();
   const v = document.getElementById("driveVideo");
   if (v) { v.onloadedmetadata = null; v.onerror = null; v.onseeking = null; v.onseeked = null; clearTimeout(v.__seekTimer); v.__seekFixes = 0; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
   setPlayerBoxAspect(0);
-}
-function isEmbedPlayerUrl(u) {
-  const s = String(u || "");
-  if (STREAM_HOST_EMBED.test(s)) return true;
-  if (/vsembed\.com\/(e|watch|embed)\//i.test(s)) return true;
-  if (/youtube(-nocookie)?\.com\/embed\//i.test(s)) return true;
-  if (/youtu\.be\//i.test(s)) return true;
-  if (/drive\.google\.com\/file\/d\//i.test(s)) return true;
-  if (/mega\.nz\/embed\//i.test(s)) return true;
-  if (/t\.me\//i.test(s) || /telegram\.org/i.test(s)) return true;
-  if (/agasobanuyenow\.com\/embed\//i.test(s)) return true;
-  if (/dailymotion\.com\/embed\//i.test(s)) return true;
-  if (/player\.vimeo\.com\/video\//i.test(s)) return true;
-  if (/streamable\.com\/e\//i.test(s)) return true;
-  if (/facebook\.com\/plugins\/video\.php/i.test(s)) return true;
-  if (/platform\.twitter\.com\/embed\//i.test(s)) return true;
-  if (/ok\.ru\/videoembed\//i.test(s)) return true;
-  if (/\/embed(\/|\?|$|\.php)/i.test(s)) return true;
-  return false;
-}
-function hideWebpageBox() {
-  const b = document.getElementById("webpageBox");
-  if (b) b.style.display = "none";
 }
 function setPlayerSrc(u) {
   const final = playerSrc(u);
@@ -2689,25 +2683,14 @@ function setPlayerSrc(u) {
     armPlayerExtras(video);
     video.src = final;
     iframe.removeAttribute("src");
-  } else if (final && isEmbedPlayerUrl(final)) {
+  } else if (final && /^https?:/i.test(final)) {
+    /* UNIVERSAL LINK RESPONDER: EVERY link is transformed into its embedded form
+       and played right here in the page player — no "open in new tab" fallback. */
     stopDirectVideo();
     iframe.src = final;
   } else {
     stopDirectVideo();
-    /* FALLBACK EMBED: unknown links still load inside the page player (iframe) instead of opening a new tab. */
-    if (final && /^https?:/i.test(final)) {
-      iframe.src = final;
-    } else {
     iframe.removeAttribute("src");
-    const wbox = document.getElementById("webpageBox");
-    if (wbox) {
-      wbox.style.display = "flex";
-      const wmsg = document.getElementById("webpageMsg");
-      if (wmsg) wmsg.innerText = "This link opens a website page, not a video player. Tap the button below to open it in a new tab.";
-      const wbtn = document.getElementById("webpageOpenBtn");
-      if (wbtn) wbtn.onclick = function () { try { window.open(final, "_blank", "noopener"); } catch (e) { window.open(final, "_blank"); } };
-    }
-    }
   }
 }
 
@@ -4150,6 +4133,71 @@ function copyWatchLink() {
   }
 }
 
+/* WhatsApp auto-share prompt (Owner Portal): the native share sheet only opens
+   inside a real user tap, so after publishing we show this prompt — tapping the
+   green button gives the fresh gesture mobile browsers require. */
+function showWhatsAppSharePrompt(waCaption) {
+  const prev = document.getElementById("waSharePromptOverlay");
+  if (prev) prev.remove();
+  const ov = document.createElement("div");
+  ov.id = "waSharePromptOverlay";
+  ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px";
+  const box = document.createElement("div");
+  box.style.cssText = "background:#101410;border:1px solid #25D366;border-radius:16px;max-width:430px;width:100%;padding:20px 18px;text-align:center;font-family:inherit;box-shadow:0 18px 60px rgba(0,0,0,.7);position:relative";
+  const h = document.createElement("div");
+  h.textContent = "📢 Movie is live! Share it now";
+  h.style.cssText = "color:#25D366;font-weight:800;font-size:17px;margin-bottom:10px";
+  const p = document.createElement("div");
+  p.textContent = waCaption;
+  p.style.cssText = "background:#0a0d0a;border:1px solid #2c3a2c;border-radius:10px;color:#ddd;font-size:12.5px;line-height:1.5;text-align:left;max-height:130px;overflow:auto;padding:10px 12px;white-space:pre-wrap;word-break:break-word;margin-bottom:14px";
+  const btnRow = document.createElement("div");
+  btnRow.style.cssText = "display:flex;gap:8px;justify-content:center;flex-wrap:wrap";
+  const shareBtn = document.createElement("button");
+  shareBtn.textContent = "Share on WhatsApp 📣";
+  shareBtn.style.cssText = "background:#25D366;color:#000;border:none;border-radius:22px;padding:12px 22px;font-weight:800;font-size:15px;cursor:pointer;min-height:44px";
+  const copyBtn = document.createElement("button");
+  copyBtn.textContent = "Copy caption";
+  copyBtn.style.cssText = "background:#1c1f1c;color:#eee;border:1px solid #3a4a3a;border-radius:22px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px";
+  const closeBtn = document.createElement("button");
+  closeBtn.textContent = "✕";
+  closeBtn.setAttribute("aria-label", "Close");
+  closeBtn.style.cssText = "background:transparent;color:#888;border:none;font-size:18px;cursor:pointer;padding:6px 10px;position:absolute;top:8px;right:12px";
+  const openWa = function () {
+    const u = "https://api.whatsapp.com/send?text=" + encodeURIComponent(waCaption);
+    try { window.open(u, "_blank"); } catch (e) { location.href = u; }
+  };
+  shareBtn.onclick = async function () {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Camaflix Films", text: waCaption });
+      } else {
+        openWa();
+      }
+    } catch (err) {
+      if (!err || err.name !== "AbortError") {
+        if (navigator.clipboard && navigator.clipboard.writeText) { try { navigator.clipboard.writeText(waCaption); } catch (e2) {} }
+        openWa();
+      }
+    }
+    ov.remove();
+  };
+  copyBtn.onclick = function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(waCaption).then(function () { copyBtn.textContent = "✔ Copied!"; setTimeout(function () { copyBtn.textContent = "Copy caption"; }, 1800); }).catch(function () { openWa(); });
+    } else { openWa(); }
+  };
+  closeBtn.onclick = function () { ov.remove(); };
+  ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+  box.appendChild(closeBtn);
+  box.appendChild(h);
+  box.appendChild(p);
+  btnRow.appendChild(shareBtn);
+  btnRow.appendChild(copyBtn);
+  box.appendChild(btnRow);
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+}
+
 function shareMovie() {
   const text = watchShareText();
   if (navigator.share) navigator.share({title: "Camaflix Films", text}).catch(() => {});
@@ -5420,18 +5468,10 @@ async function adminQuickPublish(e) {
         let waCaption = waHookCaption({ title: meta.title + (partNote || ""), dubber: meta.dubber, genre: (genre || meta.genre), country: (typeof country !== "undefined" ? country : ""), type: type }, moviePageUrl);
     if (comingSoonFlag) waCaption = "⏳ COMING SOON — not yet translated\n\n" + waCaption;
 
-    if (navigator.share) {
-      /* Mobile: open the native share sheet with the caption prefilled —
-         the poster preview card appears automatically, and the user can
-         pick WhatsApp (channel, status or chat) directly. */
-      navigator.share({ title: "Camaflix Films", text: waCaption }).catch(() => {});
-    } else {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(waCaption).catch(() => {});
-      }
-      window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(waCaption), "_blank");
-      alert("✅ Caption copied! It starts with the movie link — paste it in your WhatsApp Channel and the poster preview card appears automatically. No photo download needed 🖼️");
-    }
+    /* Mobile fix: navigator.share must run inside a fresh user tap — calling it
+       here (after several awaits) gets rejected with NotAllowedError. Show a
+       tap-to-share prompt instead so the share sheet opens reliably. */
+    showWhatsAppSharePrompt(waCaption);
   }
 }
 
@@ -6305,49 +6345,89 @@ window.toggleXmas = function () {
   applyHook();
 };
 })();</script>
-<style id="camaflix-pro-xmas">
-  /* 1. Custom Holiday Image Background with Dark Cinema Readability Overlay */
-  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) body{
-    background:linear-gradient(180deg,rgba(7,9,13,.76) 0%,rgba(7,9,13,.84) 55%,rgba(7,9,13,.92) 100%),url('/xmas-bg.jpg') center/cover fixed no-repeat!important;
+<style id="camaflix-ultra-light-xmas">
+  /* 1. Warm Holiday Bokeh Navbar & Hero Accent (Matches 2nd Image) */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(header,.navbar) {
+    background-color: #090b10 !important;
+    background-image:
+      radial-gradient(circle 14px at 10% 35%, rgba(251, 146, 60, 0.38), transparent),
+      radial-gradient(circle 10px at 26% 72%, rgba(239, 68, 68, 0.34), transparent),
+      radial-gradient(circle 16px at 48% 25%, rgba(45, 212, 191, 0.3), transparent),
+      radial-gradient(circle 12px at 72% 68%, rgba(250, 204, 21, 0.34), transparent),
+      radial-gradient(circle 15px at 90% 30%, rgba(244, 114, 182, 0.3), transparent) !important;
+    border-bottom: 1px solid rgba(165, 243, 252, 0.25) !important;
   }
-  /* 2. Remove heavy frames on cards */
-  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.card,.movie-card,.media-card,.poster-card,[class*="card"]){border:none!important;outline:none!important;box-shadow:0 8px 22px rgba(0,0,0,.65)!important}
-  /* 3. Frosted snow caps on movie posters */
-  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.movie-card,.media-card,.poster-card,.poster-box,.poster-wrapper,.card,.row-card){position:relative;overflow:hidden}
-  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.movie-card,.media-card,.poster-card,.poster-box,.poster-wrapper,.card,.row-card)::before{content:"";position:absolute;top:-2px;left:-4%;width:108%;height:15px;z-index:6;pointer-events:none;background:radial-gradient(16px 10px at 10% 0,#fff 70%,rgba(224,242,254,.7) 95%,transparent),radial-gradient(22px 12px at 35% 0,#f8fafc 75%,rgba(186,230,253,.65) 95%,transparent),radial-gradient(18px 11px at 62% 0,#fff 70%,rgba(224,242,254,.7) 95%,transparent),radial-gradient(24px 13px at 85% 0,#f8fafc 75%,rgba(186,230,253,.65) 95%,transparent),linear-gradient(180deg,rgba(255,255,255,.92),rgba(224,242,254,.35) 55%,transparent);filter:drop-shadow(0 3px 6px rgba(125,211,252,.55))}
-  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(.movie-card,.media-card,.poster-card,.poster-box,.poster-wrapper,.card,.row-card)::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;box-shadow:inset 0 6px 12px rgba(255,255,255,.35),inset 0 0 16px rgba(125,211,252,.25)}
-  /* 4. Reversed Corner Red Ribbon (Top-Right) & Holly (Bottom-Left) */
-  .poster-corner-decor{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;border-radius:inherit}
-  .poster-corner-decor .decor-tr{position:absolute;top:-2px;right:-2px;width:54px;height:54px;transform:scaleX(-1);filter:drop-shadow(0 2px 4px rgba(0,0,0,.65))}
-  .poster-corner-decor .decor-bl{position:absolute;bottom:-2px;left:-2px;width:46px;height:46px;transform:scaleX(-1);filter:drop-shadow(0 -2px 4px rgba(0,0,0,.65))}
-  /* 5. Poster click shutter */
-  .poster-shutter-flash{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden;border-radius:inherit}
-  .poster-shutter-flash::before,.poster-shutter-flash::after{content:"";position:absolute;left:0;width:100%;height:52%;background:linear-gradient(180deg,#07090d,#1e293b);animation:shutterSnap .34s cubic-bezier(.22,1,.36,1) forwards}
-  .poster-shutter-flash::before{top:0;transform-origin:top;border-bottom:1px solid rgba(255,255,255,.85)}
-  .poster-shutter-flash::after{bottom:0;transform-origin:bottom;border-top:1px solid rgba(255,255,255,.85)}
-  @keyframes shutterSnap{0%{transform:scaleY(0);opacity:.95}45%{transform:scaleY(1);opacity:1}100%{transform:scaleY(0);opacity:0}}
-  /* 6. Screen edge snow caps */
-  .screen-edge-snow{display:none;position:fixed;inset:0;z-index:9990;pointer-events:none;box-shadow:inset 0 12px 24px -8px rgba(255,255,255,.65),inset 0 -14px 28px -10px rgba(186,230,253,.6)}
-  .screen-edge-snow::before,.screen-edge-snow::after{content:"";position:absolute;left:0;width:100%;height:14px;background-repeat:repeat-x}
-  .screen-edge-snow::before{top:0;background-size:110px 14px;background-image:radial-gradient(28px 12px at 14px 0,rgba(255,255,255,.92) 65%,transparent),radial-gradient(38px 14px at 58px 0,rgba(224,242,254,.88) 65%,transparent)}
-  .screen-edge-snow::after{bottom:0;background-size:120px 14px;background-image:radial-gradient(32px 12px at 20px 14px,rgba(255,255,255,.88) 65%,transparent),radial-gradient(42px 15px at 68px 14px,rgba(186,230,253,.82) 65%,transparent)}
-  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) .screen-edge-snow{display:block}
-  /* 7. Desktop-only Ice Man & Tree */
-  .desktop-xmas-deco{display:none;position:fixed;bottom:10px;z-index:9992;pointer-events:none;opacity:.92}
-  @media(min-width:1024px){:is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) .desktop-xmas-deco{display:block}}
-  .deco-iceman{left:16px;width:80px;height:110px;filter:drop-shadow(0 0 12px rgba(125,211,252,.55))}
-  .deco-tree{right:16px;width:90px;height:122px;filter:drop-shadow(0 0 14px rgba(16,185,129,.45))}
-  @keyframes bulbGlow{0%,100%{opacity:1}50%{opacity:.35}}
-  .bulb-a{animation:bulbGlow 1.8s infinite}.bulb-b{animation:bulbGlow 2.4s infinite .6s}
-  #xmas-dense-snow{position:fixed;inset:0;width:100vw;height:100vh;z-index:9991;pointer-events:none}
+
+  /* 2. Iridescent Frosted Glass Logo (Matches 1st & 2nd Images) */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
+  :is(.logo,.brand,.brand-logo,.brand-title) {
+    background: linear-gradient(125deg, #ffffff 10%, #6ee7b7 35%, #a5f3fc 62%, #f9a8d4 88%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.72);
+    filter: drop-shadow(0 0 8px rgba(165, 243, 252, 0.55));
+    font-weight: 800 !important;
+  }
+
+  /* 3. Iridescent Ice Glass Active Buttons, Pills & Search Input */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
+  :is(.btn-primary,.watch-btn,button.active,.nav-links a.active,.nav-menu a.active) {
+    background: linear-gradient(135deg, rgba(165, 243, 252, 0.22), rgba(249, 168, 212, 0.18), rgba(110, 231, 183, 0.2)) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.55) !important;
+    box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.65), 0 0 12px rgba(165, 243, 252, 0.35) !important;
+  }
+
+  /* 4. Ultra-Light Poster-Only Ice Frame + Snow Cap & Icicles */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
+  :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"]) {
+    position: relative !important;
+    overflow: visible !important;
+    border: 3px solid #e0f2fe !important;
+    border-radius: 8px !important;
+    box-shadow: inset 0 0 10px rgba(186, 230, 253, 0.65) !important;
+  }
+
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
+  :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"])::before {
+    content: "";
+    position: absolute;
+    top: -5px; left: -3px; right: -3px; height: 14px;
+    z-index: 5; pointer-events: none;
+    background: linear-gradient(180deg, #ffffff 55%, #bae6fd 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 45%, 88% 95%, 76% 40%, 58% 90%, 44% 40%, 24% 95%, 12% 42%, 0 75%);
+  }
+
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
+  :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"])::after {
+    content: "";
+    position: absolute;
+    bottom: -12px; left: -3px; right: -3px; height: 15px;
+    z-index: 5; pointer-events: none;
+    background: linear-gradient(180deg, #f0f9ff 40%, #7dd3fc 100%);
+    clip-path: polygon(0 0, 100% 0, 92% 90%, 84% 30%, 72% 100%, 62% 28%, 48% 88%, 38% 30%, 22% 95%, 12% 30%, 0 70%);
+  }
+
+  /* 5. Lightweight CSS-Only Falling Snow */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9990;
+    background-image:
+      radial-gradient(2px 2px at 20% 30%, #fff 60%, transparent 100%),
+      radial-gradient(2px 2px at 65% 70%, #e0f2fe 60%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 85% 20%, #fff 60%, transparent 100%);
+    background-size: 220px 220px;
+    animation: fastSnow 8s linear infinite;
+  }
+
+  @keyframes fastSnow {
+    to { background-position: 30px 220px, -20px 220px, 15px 220px; }
+  }
 </style>
-<div class="screen-edge-snow" aria-hidden="true"></div>
-<canvas id="xmas-dense-snow" aria-hidden="true"></canvas>
-<svg class="desktop-xmas-deco deco-iceman" viewBox="0 0 100 135" aria-hidden="true"><circle cx="50" cy="102" r="26" fill="#e0f2fe"/><circle cx="50" cy="64" r="19" fill="#f0f9ff"/><circle cx="50" cy="34" r="14" fill="#fff"/><path d="M36 45Q50 51 64 45L66 51Q50 57 34 51Z" fill="#dc2626"/><path d="M56 48L63 68 55 70 50 50Z" fill="#b91c1c"/><rect x="33" y="19" width="34" height="4" rx="2" fill="#0f172a"/><rect x="39" y="5" width="22" height="15" rx="2" fill="#0f172a"/><circle cx="45" cy="31" r="1.8" fill="#0f172a"/><circle cx="55" cy="31" r="1.8" fill="#0f172a"/><polygon points="50,34 62,36 50,38" fill="#f97316"/><path d="M31 62L12 50M69 62L88 50" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/></svg>
-<svg class="desktop-xmas-deco deco-tree" viewBox="0 0 110 145" aria-hidden="true"><rect x="47" y="118" width="16" height="18" rx="2" fill="#451a03"/><polygon points="55,48 16,118 94,118" fill="#047857"/><polygon points="55,32 23,90 87,90" fill="#059669"/><polygon points="55,16 31,62 79,62" fill="#10b981"/><polygon points="55,3 58,11 66,11 60,16 62,24 55,19 48,24 50,16 44,11 52,11" fill="#fde047"/><circle class="bulb-a" cx="46" cy="52" r="3" fill="#ef4444"/><circle class="bulb-b" cx="64" cy="55" r="3" fill="#fde047"/><circle class="bulb-b" cx="40" cy="80" r="3.4" fill="#38bdf8"/><circle class="bulb-a" cx="56" cy="76" r="3.4" fill="#ef4444"/><circle class="bulb-a" cx="33" cy="108" r="3.8" fill="#fde047"/><circle class="bulb-b" cx="72" cy="106" r="3.8" fill="#ef4444"/></svg>
-<script id="camaflix-xmas-fx">
-(()=>{const isX=()=>[document.documentElement,document.body].some(e=>e&&(["christmas-mode","xmas-active","xmas","christmas"].some(c=>e.classList.contains(c))||e.dataset.theme==="christmas"));const svg=`<svg class="decor-tr" viewBox="0 0 80 80"><path d="M12 28Q26 18 38 30Q24 38 12 28Z" fill="#15803d"/><path d="M22 14Q36 8 44 22Q30 28 22 14Z" fill="#166534"/><path d="M8 38Q16 52 28 46Q24 34 8 38Z" fill="#15803d"/><path d="M16 18C4 6 0 22 14 22 0 24 4 38 16 24Z" fill="#dc2626"/><path d="M20 18C34 6 38 22 22 22 36 24 32 38 20 24Z" fill="#ef4444"/><path d="M15 23L4 44 11 42 18 25Z" fill="#b91c1c"/><path d="M21 22L48 26 44 20 22 19Z" fill="#dc2626"/><circle cx="18" cy="21" r="4" fill="#991b1b"/><circle cx="28" cy="34" r="2.6" fill="#ef4444"/><circle cx="33" cy="31" r="2.4" fill="#dc2626"/><circle cx="31" cy="38" r="2.3" fill="#f87171"/></svg><svg class="decor-bl" viewBox="0 0 70 70"><path d="M62 42Q46 34 38 48Q50 56 62 42Z" fill="#15803d"/><path d="M48 64Q36 52 46 38Q58 48 48 64Z" fill="#166534"/><path d="M64 56Q50 66 42 56Q52 48 64 56Z" fill="#15803d"/><circle cx="46" cy="48" r="2.7" fill="#ef4444"/><circle cx="52" cy="45" r="2.5" fill="#dc2626"/><circle cx="51" cy="52" r="2.4" fill="#f87171"/></svg>`;const dec=()=>{const a=isX();document.querySelectorAll(".movie-card,.media-card,.poster-card,.card,.row-card").forEach(c=>{let d=c.querySelector(".poster-corner-decor");if(a&&!d){d=document.createElement("div");d.className="poster-corner-decor";d.innerHTML=svg;c.appendChild(d)}else if(!a&&d)d.remove()})};setInterval(dec,1200);dec();document.addEventListener("click",e=>{if(!isX())return;const c=e.target.closest(".movie-card,.media-card,.poster-card,.card,[data-movie-id]");if(!c)return;const s2=document.createElement("div");s2.className="poster-shutter-flash";c.appendChild(s2);setTimeout(()=>s2.remove(),380)},true);const off=document.createElement("canvas");off.width=off.height=36;const oc=off.getContext("2d");oc.strokeStyle="#fff";oc.shadowColor="#7dd3fc";oc.shadowBlur=6;oc.lineWidth=1.5;oc.lineCap="round";for(let i=0;i<6;i++){oc.save();oc.translate(18,18);oc.rotate(Math.PI/3*i);oc.beginPath();oc.moveTo(0,0);oc.lineTo(0,-11);oc.stroke();oc.beginPath();oc.moveTo(0,-7);oc.lineTo(-3,-9.5);oc.moveTo(0,-7);oc.lineTo(3,-9.5);oc.stroke();oc.beginPath();oc.moveTo(0,-4);oc.lineTo(-2,-6);oc.moveTo(0,-4);oc.lineTo(2,-6);oc.stroke();oc.restore()}const cv=document.getElementById("xmas-dense-snow"),cx=cv.getContext("2d");let w=cv.width=innerWidth,h=cv.height=innerHeight;addEventListener("resize",()=>{w=cv.width=innerWidth;h=cv.height=innerHeight});const fl=Array.from({length:innerWidth<640?95:150},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()*7+7,sy:Math.random()*1.1+.45,sx:(Math.random()-.5)*.35,a:Math.random()*6.28,sp:(Math.random()-.5)*.025,o:Math.random()*.55+.4}));(function lp(){cx.clearRect(0,0,w,h);if(isX())for(const f of fl){cx.save();cx.globalAlpha=f.o;cx.translate(f.x,f.y);cx.rotate(f.a);cx.drawImage(off,-f.s/2,-f.s/2,f.s,f.s);cx.restore();f.y+=f.sy;f.x+=f.sx+Math.sin(f.y*.015)*.2;f.a+=f.sp;if(f.y>h+12){f.y=-12;f.x=Math.random()*w}if(f.x>w+12)f.x=-12;if(f.x<-12)f.x=w+12}requestAnimationFrame(lp)})()})();
-</script>
 </body>
 </html>
 
