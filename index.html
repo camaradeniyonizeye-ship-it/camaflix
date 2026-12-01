@@ -295,10 +295,17 @@
     clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%);
     background:#fff;transform:scale(0);transform-origin:center;transition:transform .15s ease;
   }
-  input[type="checkbox"]:checked{background:#ff2d2d;border-color:#ff2d2d;box-shadow:0 0 8px rgba(255,45,45,.45)}
-  input[type="checkbox"]:checked::before{transform:scale(1)}
+  input[type="checkbox"]:checked{background:linear-gradient(135deg,#ff4a4a,#d61f1f);border-color:#ff2d2d;box-shadow:none}
+  input[type="checkbox"]:checked::before{transform:scale(1);width:68%;height:68%}
   input[type="checkbox"]:hover{border-color:#ff2d2d}
   body.christmas-theme input[type="checkbox"]:checked{background:var(--px-red,#b91c1c);border-color:var(--px-gold,#e5c158)}
+  /* DESKTOP CHECKMARK POLISH: crisp uniform size, no blur, checked chip lights up */
+  @media (min-width:641px){
+    input[type="checkbox"]{width:18px;height:18px;min-width:18px;min-height:18px;border-radius:5px;transition:background .12s ease,border-color .12s ease}
+    .chip input[type="checkbox"],.quick-form input[type="checkbox"]{width:17px;height:17px;min-width:17px;min-height:17px}
+  }
+  .chip:has(input:checked){background:linear-gradient(135deg,rgba(255,45,45,.18),rgba(255,45,45,.07));border-color:#ff2d2d;color:#fff;box-shadow:0 0 10px rgba(255,45,45,.22)}
+  body.christmas-theme .chip:has(input:checked){background:linear-gradient(135deg,rgba(185,28,28,.28),rgba(185,28,28,.1));border-color:var(--px-gold,#e5c158);box-shadow:0 0 10px rgba(229,193,88,.25)}
 .chip input{width:clamp(16px,2vw,22px);height:clamp(16px,2vw,22px);min-width:clamp(16px,2vw,22px);min-height:clamp(16px,2vw,22px);margin:0;accent-color:#ff2d2d;flex:0 0 auto}
   .chip-row{gap:clamp(8px,1.2vw,12px)}
   .chip:has(input:checked){border-color:#ff2d2d;color:#fff;background:#241010}
@@ -354,6 +361,13 @@
   .notif-close:hover{color:#fff;background:rgba(255,255,255,.16);border-color:#FACC15}
   @media (max-width:640px){.notif-banner .notif-poster-wrap{width:52px;min-height:68px}}
   @media (prefers-reduced-motion:reduce){.notif-banner .notif-bell{animation:none}}
+  /* UNIFORM DESKTOP BANNER HEIGHT: movie notifications & trailers promo always identical size */
+  @media (min-width:641px){
+    .notif-banner{height:84px;min-height:84px}
+    .notif-banner .notif-poster-wrap{min-height:0;height:100%}
+    .trailers-promo{min-height:84px;align-content:center}
+    .notif-banner .notif-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
   
   .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap}
   .trailers-promo:hover{border-color:#FACC15;transform:translateY(-2px)}
@@ -6306,14 +6320,40 @@ window.toggleXmas = function () {
 };
 })();</script>
 <style id="camaflix-ultra-light-xmas">
-  /* 1. Kill heavy backdrop-filters, multi-shadows & canvas bloat when Xmas is active */
-  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(header,.navbar,.modal-content,.card,.movie-card) {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
+  /* 1. Warm Holiday Bokeh Navbar & Hero Accent (Matches 2nd Image) */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(header,.navbar) {
+    background-color: #090b10 !important;
+    background-image:
+      radial-gradient(circle 14px at 10% 35%, rgba(251, 146, 60, 0.38), transparent),
+      radial-gradient(circle 10px at 26% 72%, rgba(239, 68, 68, 0.34), transparent),
+      radial-gradient(circle 16px at 48% 25%, rgba(45, 212, 191, 0.3), transparent),
+      radial-gradient(circle 12px at 72% 68%, rgba(250, 204, 21, 0.34), transparent),
+      radial-gradient(circle 15px at 90% 30%, rgba(244, 114, 182, 0.3), transparent) !important;
+    border-bottom: 1px solid rgba(165, 243, 252, 0.25) !important;
   }
 
-  /* 2. Ultra-light poster-only ice border (GPU-friendly solid border + single inset glow) */
+  /* 2. Iridescent Frosted Glass Logo (Matches 1st & 2nd Images) */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
+  :is(.logo,.brand,.brand-logo,.brand-title) {
+    background: linear-gradient(125deg, #ffffff 10%, #6ee7b7 35%, #a5f3fc 62%, #f9a8d4 88%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.72);
+    filter: drop-shadow(0 0 8px rgba(165, 243, 252, 0.55));
+    font-weight: 800 !important;
+  }
+
+  /* 3. Iridescent Ice Glass Active Buttons, Pills & Search Input */
+  :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
+  :is(.btn-primary,.watch-btn,button.active,.nav-links a.active,.nav-menu a.active) {
+    background: linear-gradient(135deg, rgba(165, 243, 252, 0.22), rgba(249, 168, 212, 0.18), rgba(110, 231, 183, 0.2)) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.55) !important;
+    box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.65), 0 0 12px rgba(165, 243, 252, 0.35) !important;
+  }
+
+  /* 4. Ultra-Light Poster-Only Ice Frame + Snow Cap & Icicles */
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
   :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"]) {
     position: relative !important;
@@ -6323,7 +6363,6 @@ window.toggleXmas = function () {
     box-shadow: inset 0 0 10px rgba(186, 230, 253, 0.65) !important;
   }
 
-  /* 3. Lightweight top snow cap (1 gradient + 1 clip-path, no drop-shadow filters) */
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
   :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"])::before {
     content: "";
@@ -6334,7 +6373,6 @@ window.toggleXmas = function () {
     clip-path: polygon(0 0, 100% 0, 100% 45%, 88% 95%, 76% 40%, 58% 90%, 44% 40%, 24% 95%, 12% 42%, 0 75%);
   }
 
-  /* 4. Lightweight bottom icicles under poster */
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
   :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"])::after {
     content: "";
@@ -6345,14 +6383,13 @@ window.toggleXmas = function () {
     clip-path: polygon(0 0, 100% 0, 92% 90%, 84% 30%, 72% 100%, 62% 28%, 48% 88%, 38% 30%, 22% 95%, 12% 30%, 0 70%);
   }
 
-  /* 5. Pure GPU-accelerated snowfall on body::after (zero extra HTML tags or JS needed) */
+  /* 5. Lightweight CSS-Only Falling Snow */
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) body::after {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 9990;
-    will-change: transform;
     background-image:
       radial-gradient(2px 2px at 20% 30%, #fff 60%, transparent 100%),
       radial-gradient(2px 2px at 65% 70%, #e0f2fe 60%, transparent 100%),
