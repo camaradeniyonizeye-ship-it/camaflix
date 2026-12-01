@@ -9,8 +9,6 @@ const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
 
 const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=1000';
 
-const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
-
 function esc(s) {
   return String(s == null ? "" : s)
     .split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;")
@@ -92,10 +90,7 @@ module.exports = async (req, res) => {
     m = rows.find(function (row) { return slugify(row.title) === slug; }) || null;
   } catch (e) { m = null; }
 
-  const ua = String(req.headers["user-agent"] || "").toLowerCase();
-  const isBot = BOT_RE.test(ua);
-
-  if (m && isBot) {
+  if (m) {
     const title = m.title || "Camaflix Films";
     const isTv = kind !== "movie";
     const epLabel = isTv && epArg ? " Episode " + epArg : "";

@@ -118,6 +118,7 @@ module.exports = async (req, res) => {
   const reqSlug = String((req.query && req.query.slug) || "").toLowerCase().replace(/^-+|-+$/g, "");
   const ua = String(req.headers["user-agent"] || "").toLowerCase();
   const isBot = BOT_RE.test(ua);
+  res.setHeader("Vary", "User-Agent");
   const SITE = originFor(req);
 
   if (!reqSlug) { res.statusCode = 302; res.setHeader("Location", SITE + "/movies"); return res.end(); }
