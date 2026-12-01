@@ -241,7 +241,7 @@
   .breadcrumb{padding:16px 30px;color:#999;font-size:12px}
   .breadcrumb a{color:#999;cursor:pointer;text-decoration:none}.breadcrumb a:hover{color:#fff}
 
-  .watch-container{width:100%;max-width:960px;margin:0 auto;padding:0 20px 30px}
+  .watch-container{width:100%;max-width:1520px;margin:0 auto;padding:16px 3%}
   .player-box{background:#000;border-radius:12px;overflow:hidden;border:1px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.8);margin-bottom:14px;width:100%;position:relative}
   .player-frame-wrap{position:relative;width:100%;padding-top:56.25%;background:#000;overflow:hidden}
   .player-frame-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:auto}
@@ -425,8 +425,8 @@
   .watch-split{display:block}
   .watch-main-col{min-width:0}
   .watch-side-col{display:none;margin-top:16px}
-  .side-head{font-size:15px;font-weight:800;margin:0 0 10px;color:#fff}
-  #relatedSideList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .watch-side-col h3{font-size:1.25rem;font-weight:700;margin:0 0 14px;color:#fff}
+  #relatedSideList{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
   .side-card{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:#fff;transition:transform .2s}
   .side-card:hover{transform:translateY(-2px)}
   .side-card:hover .side-poster{box-shadow:0 0 0 2px #FACC15}
@@ -438,10 +438,9 @@
   .side-sub{display:block;font-size:10px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
   .side-sub b{color:#ddd;font-weight:700}
   @media(min-width:1024px){
-    .watch-container{max-width:1200px}
-    .watch-split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+    .watch-split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
     .watch-main-col{min-width:0}
-    .watch-side-col{display:block;min-width:0;position:sticky;top:74px;max-height:calc(100vh - 90px);overflow-y:auto;padding-right:2px}
+    .watch-side-col{display:block;min-width:0}
     #relatedHead,#relatedRow{display:none!important}
   }
 
@@ -472,7 +471,29 @@
   .cf-pin-btn:hover,.cf-pin-btn.is-pinned{color:#f87171}
   .cf-pinned-label{display:flex;align-items:center;gap:5px;font-size:.75rem;color:#94a3b8;margin-left:44px;margin-bottom:4px}
   .comment-replies{margin-left:0;margin-top:.9rem;padding-left:.85rem;border-left:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:.9rem}
-  @media(max-width:600px){.comments-box{padding:.85rem}.comment-text a{min-height:28px}}
+  /* cf- layout classes (wired to the live renderer) */
+  .comments-box{max-width:860px;margin:2rem auto 0}
+  .cf-comment-form{background:rgba(18,20,26,.88);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:1rem;margin-bottom:1.75rem}
+  .cf-input,.cf-textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:.7rem .85rem;color:#f8fafc;font-size:.9rem;font-family:inherit;outline:none;margin-bottom:.75rem;box-sizing:border-box}
+  .cf-input:focus,.cf-textarea:focus{border-color:#e50914}
+  .cf-textarea{resize:vertical}
+  .cf-submit-btn{display:inline-flex;align-items:center;gap:6px;background:#e50914;color:#fff;border:none;border-radius:6px;padding:.6rem 1.1rem;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .2s ease;min-height:42px}
+  .cf-submit-btn:hover{background:#b91c1c}
+  .cf-comment-row{display:flex;align-items:flex-start;gap:12px;min-width:0}
+  .cf-avatar{width:32px;height:32px;border-radius:50%;background:#27272a;color:#e4e4e7;font-size:.82rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;text-transform:uppercase;overflow:hidden;white-space:nowrap}
+  .cf-avatar.is-admin{background:#fff;border:2px solid #e50914;overflow:hidden}
+  .cf-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .cf-author{font-size:.88rem;font-weight:700;color:#fff}
+  .cf-admin-badge{display:inline-flex;align-items:center;font-size:.74rem;font-weight:700;color:#f87171}
+  .cf-time{font-size:.76rem;color:#71717a}
+  .cf-text{font-size:.9rem;color:#e4e4e7;line-height:1.45;word-break:break-word;overflow-wrap:anywhere;margin:0 0 6px}
+  .cf-text a{color:#f87171;text-decoration:underline;text-underline-offset:2px;word-break:break-all;display:inline-flex;align-items:center;gap:3px;padding:2px 0}
+  .cf-text a::after{content:"\2197";font-size:.72rem;opacity:.85}
+  .cf-text a:hover{color:#fca5a5}
+  .cf-reply-btn{background:none;border:none;padding:2px 0;color:#a1a1aa;font-size:.78rem;font-weight:600;cursor:pointer;min-height:0}
+  .cf-reply-btn:hover{color:#fff}
+  .cf-replies{margin-top:.9rem;padding-left:.85rem;border-left:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:.9rem}
+  @media(max-width:600px){.comment-text a{min-height:28px}}
 
   /* Interpreters */
   .profile{display:flex;gap:24px;padding:10px 30px 24px;align-items:center}
@@ -1214,7 +1235,7 @@ body.fx-leaving #fxVeil{opacity:1}
     <p class="desc" id="wDesc" style="color:#bbb;line-height:1.6;font-size:14px;margin-bottom:20px"></p>
     </div>
     <aside class="watch-side-col" id="watchSideCol">
-      <h3 class="side-head">🔍 More Like This</h3>
+      <h3 style="font-size:1.25rem;font-weight:700;margin:0 0 14px;color:#fff;">More Films</h3>
       <div id="relatedSideList"></div>
     </aside>
     </div>
@@ -1224,16 +1245,16 @@ body.fx-leaving #fxVeil{opacity:1}
 
     <div class="comments-box">
       <h3>💬 Comments (<span id="movieCommentCount">0</span>)</h3>
-      <form class="comment-form" onsubmit="submitComment(event)">
+      <form class="comment-form cf-comment-form" onsubmit="submitComment(event)">
         <div class="comment-input-row">
           <span class="comment-avatar" id="meAvatar">M</span>
           <div class="comment-fields">
-            <input id="cName" placeholder="Your Name" required maxlength="40" oninput="updateMeAvatar()">
-            <textarea id="cText" rows="2" placeholder="Share your thoughts..." required maxlength="300"></textarea>
+            <input id="cName" class="cf-input" placeholder="Your Name" required maxlength="40" oninput="updateMeAvatar()">
+            <textarea id="cText" class="cf-textarea" rows="2" placeholder="Share your thoughts..." required maxlength="300"></textarea>
           </div>
         </div>
         <div class="reply-bar" id="replyBar" style="display:none">Replying to <b id="replyBarName"></b><button type="button" onclick="cancelReply()">✕ Cancel</button></div>
-        <button type="submit" class="comment-post-btn">Post comment</button>
+        <button type="submit" class="comment-post-btn cf-submit-btn">Post comment</button>
       </form>
       <div id="movieCommentsList"></div>
     </div>
@@ -4534,11 +4555,11 @@ function nameHue(name) {
 function avatarHtml(name) {
   const n = ((name || "").trim() || "Guest");
   if (n.toLowerCase() === ADMIN_COMMENT_NAME.toLowerCase()) {
-    return `<span class="comment-avatar wm-avatar" title="${escapeHtml(n)}"><img src="/camaflix-watermark.png" alt="${escapeHtml(n)}" loading="lazy"></span>`;
+    return `<span class="comment-avatar cf-avatar is-admin wm-avatar" title="${escapeHtml(n)}"><img src="/camaflix-watermark.png" alt="${escapeHtml(n)}" loading="lazy"></span>`;
   }
   const shown = n.length > 12 ? n.slice(0, 11) + "…" : n;
   const fs = n.length <= 3 ? 15 : n.length <= 7 ? 11 : 9;
-  return `<span class="comment-avatar" style="background:hsl(${nameHue(n)},45%,32%);font-size:${fs}px" title="${escapeHtml(n)}">${escapeHtml(shown)}</span>`;
+  return `<span class="comment-avatar cf-avatar" style="background:hsl(${nameHue(n)},45%,32%);font-size:${fs}px" title="${escapeHtml(n)}">${escapeHtml(shown)}</span>`;
 }
 
 async function syncLocalCommentsToCloud() {
@@ -4795,13 +4816,13 @@ function renderMovieComments() {
     const pinBtn = isAdminUnlocked ? `<button type="button" class="cf-pin-btn${c.is_pinned ? " is-pinned" : ""}" onclick="toggleCommentPin(${c.id})">${c.is_pinned ? "📌 Unpin" : "📌 Pin"}</button>` : "";
     return `
     ${c.is_pinned ? '<div class="cf-pinned-label">📌 Pinned</div>' : ""}
-    <div class="comment-item">
+    <div class="comment-item cf-comment-row">
       ${avatarHtml(c.name)}
       <div class="comment-body">
-        <div class="comment-head"><b>${escapeHtml(c.name)}</b>${pinned ? '<span class="admin-badge">PINNED • ADMIN</span>' : ""}<span>${timeAgo(c.ts) || escapeHtml(c.date || "")}</span></div>
-        <div class="comment-text">${escapeHtml(c.text)}</div>
-        <div class="cf-actions-row"><button class="comment-reply-btn" onclick="startReply(${c.id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}')">↳ Reply</button>${pinBtn}</div>
-        ${repliesOf(c.id).length ? `<div class="comment-replies">${repliesOf(c.id).map(renderOne).join("")}</div>` : ""}
+        <div class="comment-head"><b class="cf-author">${escapeHtml(c.name)}</b>${pinned ? '<span class="admin-badge cf-admin-badge">PINNED • ADMIN</span>' : ""}<span class="cf-time">${timeAgo(c.ts) || escapeHtml(c.date || "")}</span></div>
+        <div class="comment-text cf-text">${escapeHtml(c.text)}</div>
+        <div class="cf-actions-row"><button class="comment-reply-btn cf-reply-btn" onclick="startReply(${c.id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}')">↳ Reply</button>${pinBtn}</div>
+        ${repliesOf(c.id).length ? `<div class="comment-replies cf-replies">${repliesOf(c.id).map(renderOne).join("")}</div>` : ""}
       </div>
     </div>`;
   };
