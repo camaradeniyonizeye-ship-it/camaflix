@@ -2480,13 +2480,16 @@ function renderDubberBadge(dubberName, large = false) {
 }
 
 function absoluteUrl(u) {
-  const str = (u || "").trim();
+  let str = (u || "").trim();
+  /* URLs pasted from chat/docs often get a newline right after "https" — repair the scheme
+     (browsers strip CR/LF/TAB from URLs, so only the colon break matters here) */
+  str = str.replace(/^(https?|ftp)\s*:/i, "$1:");
   if (!str || /^(https?|ftp):/i.test(str) || str.startsWith("//")) return str;
   return "https://" + str.replace(/^\/+/, "");
 }
 
-const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com|niramirus\.com)\/(?!f\/)(?:e\/)?([a-zA-Z0-9]+)/i;
-const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus)\.(?:to|com)|vsembed\.com/i;
+const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com|niramirus\.com|ghbrisk\.com|hglink\.to|iplayerhls\.com)\/(?!f\/)(?:e\/)?([a-zA-Z0-9]+)/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com/i;
 
 function playerSrc(u) {
   const str = absoluteUrl(u);
@@ -2533,6 +2536,21 @@ function playerSrc(u) {
   }
   // Dropbox share link -> direct-playable file link (stays in the page player)
   if (/dropbox\.com/i.test(str)) return str.replace(/([?&])dl=0/, "$1dl=1").replace(/([?&])raw=0/, "$1raw=1").replace("www.dropbox.com", "dl.dropboxusercontent.com");
+  // Agasobanuyenow page URL -> embedded player form (never iframe the full site page)
+  const aga = str.match(/agasobanuyenow\.com\/(movie|movies|series)\/([^/?#]+)/i);
+  if (aga) return `https://agasobanuyenow.com/embed/${/^s/i.test(aga[1]) ? "series" : "movie"}/${aga[2]}`;
+  // Agasobanuyestore safelink -> base64 payload is the direct MP4 (plays in the page player)
+  const sl = str.match(/agasobanuyestore\.com\/safelink\?url=([A-Za-z0-9_-]+)/i);
+  if (sl) {
+    try {
+      let b64 = sl[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const dec = atob(b64);
+      if (/^https?:/i.test(dec)) return dec;
+    } catch (e) {}
+  }
+  // MediaFire is a download host, not a player — never iframe its landing page
+  if (/mediafire\.com/i.test(str)) return "";
   return str;
 }
 
@@ -2839,9 +2857,9 @@ function parseUniversalLink(rawInput) {
     return { watchUrl: embedUrl, downloadUrl: input };
   }
 
-  // MediaFire
+  // MediaFire — download host only; a landing page must never go into the player
   if (input.includes("mediafire.com")) {
-    return { watchUrl: input, downloadUrl: input };
+    return { watchUrl: "", downloadUrl: input };
   }
 
   // Telegram
