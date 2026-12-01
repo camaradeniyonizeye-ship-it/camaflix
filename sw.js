@@ -1,4 +1,4 @@
-const CACHE = "camaflix-shell-v13";
+const CACHE = "camaflix-shell-v15";
 const ASSET_CACHE = "camaflix-assets-v1";
 const CORE = ["/", "/index.html", "/icon-192.png", "/icon-512.png", "/site.webmanifest", "/camaflix-watermark.png", "/whatsapp-icon.png"];
 
