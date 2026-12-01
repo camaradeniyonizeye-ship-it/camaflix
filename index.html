@@ -6298,17 +6298,33 @@ window.camaflixAdFree=adFree;
 if(adFree())return;
 var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="false";s.async=true;try{s.fetchPriority="high";}catch(e){}s.src=src;document.body.appendChild(s);};
 window.camaflixAds=function(fn){setTimeout(function(){try{fn();}catch(e){}},0);};
+window.camaflixOpenTab=function(u){
+var w=null;try{w=window.open(u,"_blank");}catch(e0){}
+if(w)return true;
+try{
+var a=document.createElement("a");
+a.href=u;a.target="_blank";a.rel="noopener";
+a.style.display="none";
+(document.body||document.documentElement).appendChild(a);
+a.click();
+setTimeout(function(){try{a.parentNode&&a.parentNode.removeChild(a);}catch(e1){}},2000);
+return true;
+}catch(e2){}
+return false;
+};
 (function(){
 var q=[function(){mk("https://bauval.org/21/979eb1c2d61355553e965ed45782e0c4");},function(){mk("https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b");},function(){mk("https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18");}];
-var ready=false;
+var ready=false,taps=0,fresh=false;
+try{fresh=!sessionStorage.getItem("camaflix_popped_ever");}catch(eFresh){}
+var NEED=fresh?3:1,FALLBACK=fresh?30000:10000;
 var evs=["scroll","pointerdown","touchstart","keydown"];
 function start(){
-if(ready)return;ready=true;
+if(ready)return;taps++;if(taps<NEED)return;ready=true;
 evs.forEach(function(ev){window.removeEventListener(ev,start,true);});
 q.forEach(function(fn,i){setTimeout(function(){try{fn();}catch(e){}},i*120);});
 }
 evs.forEach(function(ev){window.addEventListener(ev,start,{capture:true,passive:true});});
-window.addEventListener("load",function(){setTimeout(start,10000);});
+window.addEventListener("load",function(){setTimeout(start,FALLBACK);});
 })();
 })();</script>
 <script>(function(){
@@ -6336,8 +6352,8 @@ if(Date.now()-lastDead<1500){setTimeout(refocus,150);setTimeout(refocus,500);set
 if(window.camaflixAdFree&&window.camaflixAdFree())return;
 var taps=0;
 function fire(){
-var w=window.open(window.location.href,"_blank");
-if(!w)return;
+if(!window.camaflixOpenTab(window.location.href))return;
+try{sessionStorage.setItem("camaflix_last_pop",String(Date.now()));}catch(errP5){}
 window.location.href=L;
 }
 document.addEventListener("click",function(e){
@@ -6383,8 +6399,7 @@ if(mt){var slug=slugFor(mt[1].replace(/\\(.)/g,"$1"));if(slug)href=window.locati
 }
 if(!href)return;
 if(el)e.preventDefault();
-var w=window.open(href,"_blank");
-if(!w){window.location.href=href;return;}
+if(!window.camaflixOpenTab(href)){window.location.href=href;return;}
 e.stopPropagation();
 try{window.__cfNavPending=false;}catch(err){}
 try{sessionStorage.setItem("camaflix_last_pop",String(now));}catch(err){}
