@@ -1092,12 +1092,6 @@ body.fx-leaving #fxVeil{opacity:1}
           <h3>WATCH LINK SOON</h3>
           <p id="noWatchMsg">Watch link not added yet — use the Download button below.</p>
         </div>
-        <div class="coming-soon-box" id="webpageBox" style="display:none">
-          <div class="soon-icon">🔗</div>
-          <h3 style="color:#facc15 !important">NOT A VIDEO LINK</h3>
-          <p id="webpageMsg">This link opens a website page, not a video player.</p>
-          <button id="webpageOpenBtn" class="watch" type="button" style="width:auto;padding:10px 22px;margin-top:10px;min-height:42px">▶ Open in new tab</button>
-        </div>
       </div>
     </div>
 
@@ -2410,7 +2404,7 @@ function playerSrc(u) {
   if (driveId) return `https://drive.google.com/file/d/${driveId[1]}/preview`;
   const dm = str.match(/dailymotion\.com\/video\/([a-zA-Z0-9]+)/i) || str.match(/dai\.ly\/([a-zA-Z0-9]+)/i);
   if (dm) return `https://www.dailymotion.com/embed/video/${dm[1]}`;
-  const okr = str.match(/ok\.ru\/video\/([0-9]+)/i);
+  const okr = str.match(/ok\.ru\/video\/([a-zA-Z0-9_-]+)/i);
   if (okr) return `https://ok.ru/videoembed/${okr[1]}`;
   const vs2 = str.match(/vsembed\.com\/(?!e\/|watch\/|embed\/|download\/)\??([a-zA-Z0-9_-]+)/i);
   if (vs2) return `https://vsembed.com/e/${vs2[1]}`;
@@ -2431,8 +2425,18 @@ function playerSrc(u) {
   // Instagram post/reel
   const ig = str.match(/instagram\.com\/(?:p|reel)\/([a-zA-Z0-9_-]+)/i);
   if (ig) return `https://www.instagram.com/p/${ig[1]}/embed`;
+  // Google Photos share links -> embedded player form
+  const gp = str.match(/photos\.app\.goo\.gl\/([a-zA-Z0-9]+)/i) || str.match(/photos\.google\.com\/share\/([a-zA-Z0-9_-]+)/i);
+  if (gp) return `https://photos.google.com/share/${gp[1]}/embed`;
   // OneDrive / 1drv (page link -> embed player)
   if (/(?:1drv\.ms|onedrive\.live\.com)\//i.test(str)) return str.replace(/\/redir/i, "/embed").replace(/\/view/i, "/embed");
+  // Mega.nz file links -> embed player (same transform the publisher applies)
+  if (/mega\.nz\//i.test(str) && !/mega\.nz\/embed\//i.test(str)) {
+    let megaEmbed = str;
+    if (str.includes("mega.nz/file/")) megaEmbed = str.replace("mega.nz/file/", "mega.nz/embed/");
+    else if (str.includes("mega.nz/#!")) megaEmbed = str.replace("mega.nz/#!", "mega.nz/embed/#!");
+    return megaEmbed;
+  }
   // Dropbox share link -> direct-playable file link (stays in the page player)
   if (/dropbox\.com/i.test(str)) return str.replace(/([?&])dl=0/, "$1dl=1").replace(/([?&])raw=0/, "$1raw=1").replace("www.dropbox.com", "dl.dropboxusercontent.com");
   return str;
@@ -2650,33 +2654,9 @@ function armSeekRecovery(video, srcBase) {
   });
 }
 function stopDirectVideo() {
-  hideWebpageBox();
   const v = document.getElementById("driveVideo");
   if (v) { v.onloadedmetadata = null; v.onerror = null; v.onseeking = null; v.onseeked = null; clearTimeout(v.__seekTimer); v.__seekFixes = 0; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
   setPlayerBoxAspect(0);
-}
-function isEmbedPlayerUrl(u) {
-  const s = String(u || "");
-  if (STREAM_HOST_EMBED.test(s)) return true;
-  if (/vsembed\.com\/(e|watch|embed)\//i.test(s)) return true;
-  if (/youtube(-nocookie)?\.com\/embed\//i.test(s)) return true;
-  if (/youtu\.be\//i.test(s)) return true;
-  if (/drive\.google\.com\/file\/d\//i.test(s)) return true;
-  if (/mega\.nz\/embed\//i.test(s)) return true;
-  if (/t\.me\//i.test(s) || /telegram\.org/i.test(s)) return true;
-  if (/agasobanuyenow\.com\/embed\//i.test(s)) return true;
-  if (/dailymotion\.com\/embed\//i.test(s)) return true;
-  if (/player\.vimeo\.com\/video\//i.test(s)) return true;
-  if (/streamable\.com\/e\//i.test(s)) return true;
-  if (/facebook\.com\/plugins\/video\.php/i.test(s)) return true;
-  if (/platform\.twitter\.com\/embed\//i.test(s)) return true;
-  if (/ok\.ru\/videoembed\//i.test(s)) return true;
-  if (/\/embed(\/|\?|$|\.php)/i.test(s)) return true;
-  return false;
-}
-function hideWebpageBox() {
-  const b = document.getElementById("webpageBox");
-  if (b) b.style.display = "none";
 }
 function setPlayerSrc(u) {
   const final = playerSrc(u);
@@ -2703,25 +2683,14 @@ function setPlayerSrc(u) {
     armPlayerExtras(video);
     video.src = final;
     iframe.removeAttribute("src");
-  } else if (final && isEmbedPlayerUrl(final)) {
+  } else if (final && /^https?:/i.test(final)) {
+    /* UNIVERSAL LINK RESPONDER: EVERY link is transformed into its embedded form
+       and played right here in the page player — no "open in new tab" fallback. */
     stopDirectVideo();
     iframe.src = final;
   } else {
     stopDirectVideo();
-    /* FALLBACK EMBED: unknown links still load inside the page player (iframe) instead of opening a new tab. */
-    if (final && /^https?:/i.test(final)) {
-      iframe.src = final;
-    } else {
     iframe.removeAttribute("src");
-    const wbox = document.getElementById("webpageBox");
-    if (wbox) {
-      wbox.style.display = "flex";
-      const wmsg = document.getElementById("webpageMsg");
-      if (wmsg) wmsg.innerText = "This link opens a website page, not a video player. Tap the button below to open it in a new tab.";
-      const wbtn = document.getElementById("webpageOpenBtn");
-      if (wbtn) wbtn.onclick = function () { try { window.open(final, "_blank", "noopener"); } catch (e) { window.open(final, "_blank"); } };
-    }
-    }
   }
 }
 
