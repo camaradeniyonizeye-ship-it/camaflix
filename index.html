@@ -137,6 +137,7 @@
   .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0a0a0a 8%,rgba(10,10,10,.55) 50%,rgba(10,10,10,.8) 100%)}
   .hero-inner{position:relative;z-index:2;padding:10px 24px;display:flex;gap:36px;align-items:center;justify-content:center;max-width:1040px;width:100%;margin:0 auto}
   .hero-poster{cursor:pointer;width:250px;height:370px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.25);box-shadow:0 20px 50px rgba(0,0,0,.9);flex-shrink:0}
+  .hero-poster-wrap{display:block;position:relative;flex-shrink:0;max-width:100%}
   .hero-content{max-width:580px}
   .hero small{color:#ff2d2d;letter-spacing:2px;font-weight:800;font-size:12px}
   .hero h1{font-size:42px;margin:8px 0;line-height:1.1}
@@ -216,6 +217,7 @@
   .card{cursor:pointer;position:relative;transition:transform .2s}
   .card:hover{transform:translateY(-4px)}
   .card img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
+  .card-poster{display:block;position:relative}
   .card h3{font-size:15px;margin:10px 0 3px;line-height:1.35;overflow-wrap:break-word;word-break:break-word}
   .card p{font-size:12px;color:#999;margin-bottom:3px}
   .card small{color:#ff4d4d;font-weight:600;font-size:12px;display:block}
@@ -365,11 +367,13 @@
   @media (min-width:641px){
     .notif-banner{height:84px;min-height:84px}
     .notif-banner .notif-poster-wrap{min-height:0;height:100%}
-    .trailers-promo{min-height:84px;align-content:center}
+    .trailers-promo{height:84px;min-height:84px;flex-wrap:nowrap;overflow:hidden;align-content:center}
+    .trailers-promo .tp-txt{min-width:0}
+    .trailers-promo .tp-txt b,.trailers-promo .tp-txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .notif-banner .notif-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   }
   
-  .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap}
+  .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap;min-height:76px}
   .trailers-promo:hover{border-color:#FACC15;transform:translateY(-2px)}
   .trailers-promo .tp-ico{width:46px;height:46px;border-radius:12px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.5);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
   .trailers-promo .tp-txt{flex:1;min-width:180px}
@@ -783,7 +787,7 @@ body.fx-leaving #fxVeil{opacity:1}
           <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
         </div>
       </div>
-      <img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" fetchpriority="high" referrerpolicy="no-referrer">
+      <span class="hero-poster-wrap"><img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" fetchpriority="high" referrerpolicy="no-referrer"></span>
     </div>
   </div>
 
@@ -3129,7 +3133,7 @@ function renderFavorites(){
 /* ---------------- NETFLIX-STYLE TOP 10 RANK ROW ---------------- */
 function rankCard(m,n){
   try{
-    return rowCard(m).replace('class="row-card"','class="row-card rank-card"',1).replace("<img",`<span class="rank-num">${n}</span>`+"<img",1);
+    return rowCard(m).replace('class="row-card"','class="row-card rank-card"',1).replace('<span class="card-poster">',`<span class="rank-num">${n}</span>`+'<span class="card-poster">',1);
   }catch(e){return "";}
 }
 
@@ -3153,7 +3157,7 @@ function rowCard(m) {
     <span class="row-tag soon">⏳ COMING SOON</span>
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h4>${escapeHtml(m.title)}</h4>
     <p>${meta}</p>
     ${renderDubberBadge(m.dubber)}
@@ -3170,7 +3174,7 @@ function rowCard(m) {
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}${tag}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h4>${escapeHtml(m.title)}</h4>
     <p>${meta}</p>
     ${renderDubberBadge(m.dubber)}
@@ -3186,7 +3190,7 @@ function card(m) {
     <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">⏳ COMING SOON</span>
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span></p>
     ${renderDubberBadge(m.dubber)}
@@ -3211,7 +3215,7 @@ function card(m) {
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}${tag}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre && redInfo !== m.genre ? " • " + m.genre : ""}${redInfo ? " • <span class=\"meta-red\">" + redInfo + "</span>" : ""}</p>
     ${renderDubberBadge(m.dubber)}
@@ -6345,6 +6349,171 @@ window.toggleXmas = function () {
   applyHook();
 };
 })();</script>
+<style id="camaflix-full-cinema-intros">
+#cf-rot-intro {
+  position: fixed; inset: 0; z-index: 99999;
+  background: radial-gradient(circle at center, #0c1322 0%, #030407 85%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow: hidden; pointer-events: none; perspective: 1000px;
+  animation: cfFadeExit 0.6s ease forwards 2.5s;
+}
+/* 1. Netflix */
+.cf-nf-letter {
+  position: relative; z-index: 3; font-family: 'Arial Black', Impact, sans-serif;
+  font-size: clamp(7rem, 22vw, 14rem); font-weight: 900; color: #e50914;
+  text-shadow: 0 3px 0 #990000, 0 6px 0 #5c0000, 0 0 50px rgba(229, 9, 20, 0.9);
+  animation: cfNfZoom 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.cf-nf-ribbons {
+  position: absolute; inset: -25%; z-index: 2; opacity: 0;
+  background: repeating-linear-gradient(90deg, #e50914 0 8px, #ff5252 8px 13px, transparent 13px 22px, #b91c1c 22px 32px, #fbbf24 32px 35px, transparent 35px 48px, #38bdf8 48px 51px, transparent 51px 72px);
+  filter: blur(0.6px) saturate(1.3);
+  animation: cfRibbonTunnel 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+/* 2. Working Title */
+.cf-wt-mist {
+  position: absolute; inset: -20%;
+  background: radial-gradient(ellipse, rgba(56, 189, 248, 0.22), rgba(30, 58, 138, 0.15) 45%, transparent 72%);
+  filter: blur(24px); animation: cfPopScale 2.5s ease-out forwards;
+}
+.cf-wt-title {
+  position: relative; z-index: 3; font-family: Georgia, serif;
+  font-size: clamp(2rem, 7vw, 4.5rem); font-weight: 900; letter-spacing: 10px;
+  color: transparent;
+  background: linear-gradient(115deg, #334155 15%, #94a3b8 34%, #fff 48%, #fde047 52%, #475569 82%);
+  background-size: 240% 100%; -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.95));
+  animation: cfWtSweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.cf-wt-sub { position: relative; z-index: 3; margin-top: 10px; font-size: 0.85rem; letter-spacing: 9px; color: #cbd5e1; }
+/* 3. Universal */
+.cf-univ-flare {
+  position: absolute; top: 26%; width: 420px; height: 120px;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.95), rgba(253,224,71,0.55) 35%, transparent 70%);
+  filter: blur(12px); animation: cfPopScale 2.4s ease forwards;
+}
+.cf-univ-globe {
+  position: absolute; width: clamp(250px, 50vw, 390px); height: clamp(250px, 50vw, 390px);
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at 60% 45%, rgba(16,185,129,0.35) 0 18px, transparent 18px 46px),
+              radial-gradient(circle at 35% 30%, #38bdf8, #0284c7 42%, #081226 78%);
+  box-shadow: 0 0 65px rgba(56, 189, 248, 0.6), inset -28px -28px 50px rgba(2, 6, 23, 0.95);
+  animation: cfPopScale 2.4s ease forwards;
+}
+.cf-univ-ring {
+  position: absolute; width: clamp(330px, 68vw, 560px); height: clamp(100px, 20vw, 170px);
+  border-radius: 50%; border: 3px solid #fde047; box-shadow: 0 0 28px rgba(253, 224, 71, 0.8);
+  transform: rotate(-14deg); animation: cfRingPop 2.4s ease forwards;
+}
+/* 4. Paramount */
+.cf-para-sky { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(251,146,60,0.32), rgba(30,58,138,0.45) 45%, #040711 80%); }
+.cf-para-peak {
+  position: absolute; bottom: 22%; width: 0; height: 0;
+  border-left: 140px solid transparent; border-right: 140px solid transparent; border-bottom: 210px solid #1e3a8a;
+  filter: drop-shadow(0 0 35px rgba(96, 165, 250, 0.65)); animation: cfPopScale 2.4s ease forwards;
+}
+.cf-para-peak::after {
+  content: ""; position: absolute; left: -48px; top: 0; width: 0; height: 0;
+  border-left: 48px solid transparent; border-right: 48px solid transparent; border-bottom: 72px solid #fff;
+}
+.cf-para-stars { position: absolute; width: 340px; height: 340px; animation: cfRingPop 2.4s ease forwards; }
+/* 5. Columbia Pictures */
+.cf-col-rays {
+  position: absolute; width: 650px; height: 650px; border-radius: 50%; filter: blur(2px);
+  background: repeating-conic-gradient(from 0deg, rgba(254, 240, 138, 0.35) 0deg 6deg, transparent 6deg 16deg);
+  animation: cfRaySpin 2.5s linear forwards;
+}
+.cf-col-torch {
+  position: absolute; top: 24%; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, #fff, #fef08a 30%, rgba(249, 115, 22, 0.45) 65%, transparent 80%);
+  box-shadow: 0 0 80px #fde047, 0 0 120px #f97316; animation: cfPopScale 2.4s ease forwards;
+}
+.cf-studio-title {
+  position: relative; z-index: 5; font-family: Georgia, serif;
+  font-size: clamp(1.9rem, 6.5vw, 3.8rem); font-weight: 900; letter-spacing: 8px; color: #fff;
+  text-shadow: 0 3px 0 #1e293b, 0 6px 24px #000, 0 0 30px rgba(253, 224, 71, 0.5);
+  animation: cfPopScale 2.4s ease forwards;
+}
+@keyframes cfNfZoom { 0%{opacity:0;transform:scale(.7)} 25%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(5);filter:blur(8px)} }
+@keyframes cfRibbonTunnel { 0%,30%{opacity:0;transform:scaleX(.2)} 60%{opacity:1;transform:scaleX(1.15)} 100%{opacity:0;transform:scaleX(2.8)} }
+@keyframes cfWtSweep { 0%{background-position:150% 0;opacity:0;transform:scale(1.1)} 35%{opacity:1} 100%{background-position:-40% 0;opacity:0;transform:scale(1)} }
+@keyframes cfPopScale { 0%{opacity:0;transform:scale(.75)} 30%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(1.4)} }
+@keyframes cfRingPop { 0%{opacity:0;transform:rotate(-26deg) scale(.72)} 35%{opacity:1;transform:rotate(-14deg) scale(1)} 100%{opacity:0;transform:rotate(-2deg) scale(1.4)} }
+@keyframes cfRaySpin { 0%{opacity:0;transform:rotate(0deg) scale(.75)} 30%{opacity:1} 100%{opacity:0;transform:rotate(45deg) scale(1.45)} }
+@keyframes cfFadeExit { to { opacity: 0; visibility: hidden; } }
+</style>
+
+<div id="cf-rot-intro" aria-hidden="true"></div>
+
+<script>
+(function () {
+  const box = document.getElementById("cf-rot-intro");
+  if (!box) return;
+  if (sessionStorage.getItem("camaflix_intro_seen")) { box.remove(); return; }
+  sessionStorage.setItem("camaflix_intro_seen", "1");
+
+  const idx = parseInt(localStorage.getItem("camaflix_intro_idx") || "0", 10) % 5;
+  localStorage.setItem("camaflix_intro_idx", String((idx + 1) % 5));
+
+  let stars = '<svg class="cf-para-stars" viewBox="0 0 340 340">';
+  for (let s = 0; s < 22; s++) {
+    const a = (-205 + s * 10.5) * Math.PI / 180;
+    const x = (170 + 138 * Math.cos(a)).toFixed(1), y = (185 + 138 * Math.sin(a)).toFixed(1);
+    stars += `<circle cx="${x}" cy="${y}" r="3.2" fill="#fde047"/>`;
+  }
+  stars += '</svg>';
+
+  const htmls = [
+    '<div class="cf-nf-ribbons"></div><div class="cf-nf-letter">C</div>',
+    '<div class="cf-wt-mist"></div><div class="cf-wt-title">CAMAFLIX</div><div class="cf-wt-sub">FILMS</div>',
+    '<div class="cf-univ-flare"></div><div class="cf-univ-globe"></div><div class="cf-univ-ring"></div><div class="cf-studio-title">CAMAFLIX</div>',
+    '<div class="cf-para-sky"></div>' + stars + '<div class="cf-para-peak"></div><div class="cf-studio-title">CAMAFLIX</div>',
+    '<div class="cf-col-rays"></div><div class="cf-col-torch"></div><div class="cf-studio-title">CAMAFLIX</div>'
+  ];
+  box.innerHTML = htmls[idx];
+
+  function playAudio() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      if (ctx.state === "suspended") ctx.resume();
+      const t = ctx.currentTime;
+      const echo = ctx.createDelay(); echo.delayTime.value = 0.16;
+      const fb = ctx.createGain(); fb.gain.value = 0.3;
+      echo.connect(fb); fb.connect(echo); echo.connect(ctx.destination);
+
+      const v = (d, tp, f1, f2, dur, vol) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = tp; o.frequency.setValueAtTime(f1, t + d);
+        o.frequency.exponentialRampToValueAtTime(f2, t + d + dur);
+        g.gain.setValueAtTime(0.001, t + d);
+        g.gain.exponentialRampToValueAtTime(vol, t + d + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d + dur);
+        o.connect(g); g.connect(ctx.destination); g.connect(echo);
+        o.start(t + d); o.stop(t + d + dur);
+      };
+
+      if (idx === 0) {
+        v(0, "triangle", 118, 46, 0.28, 0.65); v(0.22, "triangle", 98, 35, 1.35, 0.85);
+      } else if (idx === 1) {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => v(i * 0.12, "sine", f, f, 1.5, 0.2));
+      } else if (idx === 2) {
+        v(0, "sine", 65.4, 65.4, 1.7, 0.5); v(0.15, "sawtooth", 196, 196, 1.6, 0.18); v(0.35, "triangle", 261.6, 261.6, 1.6, 0.28);
+      } else if (idx === 3) {
+        [261.6, 329.6, 392, 493.9, 659.3, 784].forEach((f, i) => v(i * 0.11, "sine", f, f, 1.3, 0.22));
+      } else {
+        v(0, "sine", 73.4, 73.4, 1.8, 0.5); v(0.15, "triangle", 146.8, 146.8, 1.7, 0.28); v(0.3, "sine", 293.7, 293.7, 1.6, 0.25);
+      }
+    } catch (e) {}
+  }
+
+  playAudio();
+  document.addEventListener("pointerdown", playAudio, { once: true });
+  setTimeout(() => box.remove(), 3100);
+})();
+</script>
+
 <style id="camaflix-ultra-light-xmas">
   /* 1. Warm Holiday Bokeh Navbar & Hero Accent (Matches 2nd Image) */
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"]) :is(header,.navbar) {
@@ -6381,7 +6550,8 @@ window.toggleXmas = function () {
 
   /* 4. Ultra-Light Poster-Only Ice Frame + Snow Cap & Icicles */
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
-  :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"]) {
+  :is(.card-poster,.hero-poster-wrap) {
+    display: block !important;
     position: relative !important;
     overflow: visible !important;
     border: 3px solid #e0f2fe !important;
@@ -6390,7 +6560,7 @@ window.toggleXmas = function () {
   }
 
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
-  :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"])::before {
+  :is(.card-poster,.hero-poster-wrap)::before {
     content: "";
     position: absolute;
     top: -5px; left: -3px; right: -3px; height: 14px;
@@ -6400,7 +6570,7 @@ window.toggleXmas = function () {
   }
 
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
-  :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"])::after {
+  :is(.card-poster,.hero-poster-wrap)::after {
     content: "";
     position: absolute;
     bottom: -12px; left: -3px; right: -3px; height: 15px;

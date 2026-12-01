@@ -90,6 +90,7 @@ module.exports = async (req, res) => {
   const slug = String((req.query && req.query.slug) || "").toLowerCase().replace(/^-+|-+$/g, "");
   const ua = String(req.headers["user-agent"] || "").toLowerCase();
   const isBot = BOT_RE.test(ua);
+  res.setHeader("Vary", "User-Agent");
   const deepLink = SITE + "/#movie-" + slug;
 
   if (!slug) { res.statusCode = 302; res.setHeader("Location", SITE + "/"); return res.end(); }
