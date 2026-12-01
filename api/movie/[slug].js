@@ -10,7 +10,7 @@ function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
   return CANONICAL_HOST;
 }
-const FIELDS = 'select=title,img,"desc",dubber,genre,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=1000';
+const FIELDS = 'select=title,img,"desc",dubber,genre,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=2000';
 
 const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
 
@@ -30,6 +30,10 @@ function pageFor(m, slug, SITE, allRows) {
   const desc = (m.desc || "").trim() ||
     title + " yasobanuwe mu Kinyarwanda na " + (m.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
   const poster = m.img ? m.img : SITE + "/icon-512.png";
+  const posterType = /\.png(\?|$)/i.test(poster) ? "image/png" : "image/jpeg";
+  const isIconPoster = poster.indexOf("icon-512.png") !== -1;
+  const posterW = isIconPoster ? "512" : "480";
+  const posterH = isIconPoster ? "512" : "720";
   const year = m.year || "";
   const dubber = m.dubber || "CamaFlix";
   const fullTitle = title + (year ? " (" + year + ")" : "");
@@ -67,6 +71,10 @@ function pageFor(m, slug, SITE, allRows) {
     '<meta property="og:title" content="' + esc(fullTitle + " | Agasobanuwe mu Kinyarwanda") + '">\n' +
     '<meta property="og:description" content="' + esc(desc.slice(0, 300)) + '">\n' +
     '<meta property="og:image" content="' + esc(poster) + '">\n' +
+    '<meta property="og:image:secure_url" content="' + esc(poster) + '">\n' +
+    '<meta property="og:image:type" content="' + posterType + '">\n' +
+    '<meta property="og:image:width" content="' + posterW + '">\n' +
+    '<meta property="og:image:height" content="' + posterH + '">\n' +
     '<meta property="og:url" content="' + SITE + "/m/" + slug + '">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta name="twitter:title" content="' + esc(fullTitle) + '">\n' +
@@ -85,6 +93,30 @@ function pageFor(m, slug, SITE, allRows) {
     "</div>\n</body>\n</html>";
 }
 
+// Catalog rows are shared across warm invocations so WhatsApp's crawler (short
+// fetch timeout) always gets a fast response; one retry guards transient errors.
+let _rowsCache = { rows: null, at: 0 };
+async function fetchCatalogRows() {
+  if (_rowsCache.rows && Date.now() - _rowsCache.at < 60000) return _rowsCache.rows;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(SUPABASE_URL + "/rest/v1/movies?" + FIELDS, {
+        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+      });
+      if (r.ok) {
+        const rows = await r.json();
+        if (Array.isArray(rows) && rows.length) {
+          _rowsCache.rows = rows;
+          _rowsCache.at = Date.now();
+          return rows;
+        }
+      }
+    } catch (e) {}
+    if (i === 0) { await new Promise(function (res) { setTimeout(res, 400); }); }
+  }
+  return _rowsCache.rows || [];
+}
+
 module.exports = async (req, res) => {
   const SITE = originFor(req);
   const slug = String((req.query && req.query.slug) || "").toLowerCase().replace(/^-+|-+$/g, "");
@@ -96,10 +128,7 @@ module.exports = async (req, res) => {
   if (!slug) { res.statusCode = 302; res.setHeader("Location", SITE + "/"); return res.end(); }
 
   try {
-    const r = await fetch(SUPABASE_URL + "/rest/v1/movies?" + FIELDS, {
-      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
-    });
-    const rows = r.ok ? await r.json() : [];
+    const rows = await fetchCatalogRows();
     const m = rows.find(row => slugify(row.title) === slug);
 
     if (!m) { res.statusCode = 302; res.setHeader("Location", SITE + "/"); return res.end(); }
