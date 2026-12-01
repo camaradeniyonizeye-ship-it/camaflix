@@ -426,21 +426,22 @@
   .watch-main-col{min-width:0}
   .watch-side-col{display:none;margin-top:16px}
   .side-head{font-size:15px;font-weight:800;margin:0 0 10px;color:#fff}
-  .side-item{display:flex;gap:10px;align-items:center;background:#101014;border:1px solid #232328;border-radius:10px;padding:8px;margin-bottom:8px;text-decoration:none;color:#fff;transition:border-color .2s,transform .2s}
-  .side-item:hover{border-color:#FACC15;transform:translateY(-2px)}
-  .side-thumb{width:92px;height:56px;border-radius:6px;overflow:hidden;flex-shrink:0;background:#000}
-  .side-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .side-info{flex:1;min-width:0}
-  .side-info b{display:block;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .side-info small{display:block;font-size:11px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-  .side-info .meta-red{color:#ff4d4d;font-weight:700}
-  .side-info .dubber-pill{transform:scale(.92);transform-origin:left center;margin-top:3px}
-  .side-go{background:#FACC15;color:#000;font-weight:900;font-size:11px;padding:7px 12px;border-radius:16px;flex-shrink:0;white-space:nowrap}
+  #relatedSideList{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .side-card{display:flex;flex-direction:column;min-width:0;text-decoration:none;color:#fff;transition:transform .2s}
+  .side-card:hover{transform:translateY(-2px)}
+  .side-card:hover .side-poster{box-shadow:0 0 0 2px #FACC15}
+  .side-poster{position:relative;display:block;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#000}
+  .side-poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .side-badge{position:absolute;top:6px;left:6px;z-index:2;background:#ff2d2d;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side-badge.soon{background:#000;border:1px solid #ffcc00;color:#ffcc00}
+  .side-title{display:block;font-size:12px;font-weight:800;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side-sub{display:block;font-size:10px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .side-sub b{color:#ddd;font-weight:700}
   @media(min-width:1024px){
     .watch-container{max-width:1200px}
-    .watch-split{display:flex;gap:20px;align-items:flex-start}
-    .watch-main-col{flex:1}
-    .watch-side-col{display:block;width:330px;flex-shrink:0;position:sticky;top:74px;max-height:calc(100vh - 90px);overflow-y:auto;padding-right:2px}
+    .watch-split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+    .watch-main-col{min-width:0}
+    .watch-side-col{display:block;min-width:0;position:sticky;top:74px;max-height:calc(100vh - 90px);overflow-y:auto;padding-right:2px}
     #relatedHead,#relatedRow{display:none!important}
   }
 
@@ -2680,12 +2681,15 @@ function sideItem(m) {
   else if (m.type === "series") redInfo = m.genre || "Series";
   else if (getMovieParts(m)) redInfo = partCountFor(m) === 2 ? "Part A & B" : partCountFor(m) + " Parts";
   else redInfo = m.genre || "";
-  const meta = (m.year || "") + " • " + (m.country || "Rwanda") + (redInfo ? ' • <span class="meta-red">' + escapeHtml(redInfo) + "</span>" : "");
-  return '<a class="side-item" href="' + watchPathFor(m, 1) + '">' +
-    '<span class="side-thumb"><img src="' + posterUrl(m.img, 300) + '" alt="' + escapeHtml(m.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster(\'' + safeTitle + '\')"></span>' +
-    '<span class="side-info"><b>' + escapeHtml(m.title) + '</b><small>' + meta + '</small>' + renderDubberBadge(m.dubber) + '</span>' +
-    '<span class="side-go">\u25B6 Watch</span>' +
-  '</a>';
+  const badgeCls = (m.comingSoon || m.coming_soon) ? "side-badge soon" : "side-badge";
+  const ago = m.created_at ? timeAgo(m.created_at) : "";
+  const sub = (m.dubber ? "<b>" + escapeHtml(m.dubber) + "</b>" : "") + (ago ? (m.dubber ? " • " : "") + ago : "");
+  return '<a class="side-card" href="' + watchPathFor(m, 1) + '">' +
+    '<span class="side-poster"><img src="' + posterUrl(m.img, 400) + '" alt="' + escapeHtml(m.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster(\'' + safeTitle + '\')">' +
+    (redInfo ? '<span class="' + badgeCls + '">' + escapeHtml(redInfo) + "</span>" : "") + "</span>" +
+    '<b class="side-title">' + escapeHtml(m.title) + "</b>" +
+    (sub ? '<small class="side-sub">' + sub + "</small>" : "") +
+  "</a>";
 }
 const SEARCH_HIST_KEY = "camaflix_search_history_v1";
 function searchHistory() { try { return JSON.parse(localStorage.getItem(SEARCH_HIST_KEY)) || []; } catch (e) { return []; } }
