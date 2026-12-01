@@ -6284,6 +6284,7 @@ if (IS_IOS && !window.navigator.standalone && !installBannerRecentlyDismissed())
   maybeShowInstallBanner();
 }
 </script>
+<!-- Ads: destination opens in a new tab, the old tab becomes the ad; fresh devices get a 3-interaction grace before ad scripts load (PR #79) -->
 <script>(function(){
 function adFree(){
 if(/smart-tv|smarttv|googletv|appletv|hbbtv|netcast|web0s|webos|tizen|bravia|vizio|roku|firetv|aft[bsmkt]|crkey|android tv|viera/i.test(navigator.userAgent))return true;
