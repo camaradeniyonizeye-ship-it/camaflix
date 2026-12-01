@@ -107,8 +107,12 @@ create table if not exists public.comments (
   name text not null,
   text text not null,
   parent bigint,
+  is_pinned boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+-- migration for existing databases: pinned comments (admin Pin/Unpin)
+alter table public.comments add column if not exists is_pinned boolean not null default false;
 
 alter table public.comments enable row level security;
 
@@ -120,6 +124,12 @@ create policy "camaflix_comments_select"
 drop policy if exists "camaflix_comments_insert" on public.comments;
 create policy "camaflix_comments_insert"
   on public.comments for insert to anon
+  with check (true);
+
+drop policy if exists "camaflix_comments_update" on public.comments;
+create policy "camaflix_comments_update"
+  on public.comments for update to anon
+  using (true)
   with check (true);
 
 -- ============================================================
