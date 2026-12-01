@@ -395,7 +395,7 @@
   @keyframes posterFade{0%,100%{opacity:.45;filter:brightness(.75) saturate(.7)}50%{opacity:1;filter:brightness(1.1) saturate(1.25)}}
 
 
-  .comments-box{background:#121216;border:1px solid #24242a;border-radius:12px;padding:20px;margin-top:20px}
+  .comments-box{margin-top:20px}
   .comments-box h3{font-size:17px;margin-bottom:12px}
   .comment-form{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
   .comment-input-row{display:flex;gap:10px;align-items:flex-start}
@@ -445,7 +445,7 @@
   }
 
   /* ===== DARK CINEMA COMMENTS LAYOUT (pixel design) ===== */
-  .comments-box{max-width:860px;margin:2rem auto 0;background:rgba(18,20,26,.88);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:1.25rem}
+  .comments-box{max-width:860px;margin:2rem auto 0}
   .comments-box h3{font-size:1.15rem;font-weight:700;margin-bottom:1rem}
   .comment-fields input,.comment-fields textarea{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:.7rem .85rem;font-size:.9rem;color:#f8fafc}
   .comment-fields input:focus,.comment-fields textarea:focus{border-color:#e50914}
@@ -476,6 +476,7 @@
   .cf-comment-form{background:rgba(18,20,26,.88);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:1rem;margin-bottom:1.75rem}
   .cf-input,.cf-textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:.7rem .85rem;color:#f8fafc;font-size:.9rem;font-family:inherit;outline:none;margin-bottom:.75rem;box-sizing:border-box}
   .cf-input:focus,.cf-textarea:focus{border-color:#e50914}
+  #cName{background:rgba(255,255,255,.04)!important;color:#f8fafc!important;border:1px solid rgba(255,255,255,.08)!important}
   .cf-textarea{resize:vertical}
   .cf-submit-btn{display:inline-flex;align-items:center;gap:6px;background:#e50914;color:#fff;border:none;border-radius:6px;padding:.6rem 1.1rem;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .2s ease;min-height:42px}
   .cf-submit-btn:hover{background:#b91c1c}
@@ -1233,6 +1234,17 @@ body.fx-leaving #fxVeil{opacity:1}
     </div>
 
     <p class="desc" id="wDesc" style="color:#bbb;line-height:1.6;font-size:14px;margin-bottom:20px"></p>
+
+    <div class="comments-box">
+      <h3>💬 Comments (<span id="movieCommentCount">0</span>)</h3>
+      <form class="comment-form cf-comment-form" onsubmit="submitComment(event)">
+        <input id="cName" class="cf-input" placeholder="Your Name" required maxlength="40" oninput="updateMeAvatar()">
+        <textarea id="cText" class="cf-textarea" rows="2" placeholder="Share your thoughts..." required maxlength="300"></textarea>
+        <div class="reply-bar" id="replyBar" style="display:none">Replying to <b id="replyBarName"></b><button type="button" onclick="cancelReply()">✕ Cancel</button></div>
+        <button type="submit" class="comment-post-btn cf-submit-btn">Post comment</button>
+      </form>
+      <div id="movieCommentsList"></div>
+    </div>
     </div>
     <aside class="watch-side-col" id="watchSideCol">
       <h3 style="font-size:1.25rem;font-weight:700;margin:0 0 14px;color:#fff;">More Films</h3>
@@ -1242,22 +1254,6 @@ body.fx-leaving #fxVeil{opacity:1}
 
     <div class="section row-head" id="relatedHead" style="display:none"><h2>🔎 More Like This</h2></div>
     <div class="row" id="relatedRow" style="display:none"></div>
-
-    <div class="comments-box">
-      <h3>💬 Comments (<span id="movieCommentCount">0</span>)</h3>
-      <form class="comment-form cf-comment-form" onsubmit="submitComment(event)">
-        <div class="comment-input-row">
-          <span class="comment-avatar" id="meAvatar">M</span>
-          <div class="comment-fields">
-            <input id="cName" class="cf-input" placeholder="Your Name" required maxlength="40" oninput="updateMeAvatar()">
-            <textarea id="cText" class="cf-textarea" rows="2" placeholder="Share your thoughts..." required maxlength="300"></textarea>
-          </div>
-        </div>
-        <div class="reply-bar" id="replyBar" style="display:none">Replying to <b id="replyBarName"></b><button type="button" onclick="cancelReply()">✕ Cancel</button></div>
-        <button type="submit" class="comment-post-btn cf-submit-btn">Post comment</button>
-      </form>
-      <div id="movieCommentsList"></div>
-    </div>
   </div>
 
   <div class="section"><h2>More on CamaFlix</h2></div>
@@ -4557,9 +4553,8 @@ function avatarHtml(name) {
   if (n.toLowerCase() === ADMIN_COMMENT_NAME.toLowerCase()) {
     return `<span class="comment-avatar cf-avatar is-admin wm-avatar" title="${escapeHtml(n)}"><img src="/camaflix-watermark.png" alt="${escapeHtml(n)}" loading="lazy"></span>`;
   }
-  const shown = n.length > 12 ? n.slice(0, 11) + "…" : n;
-  const fs = n.length <= 3 ? 15 : n.length <= 7 ? 11 : 9;
-  return `<span class="comment-avatar cf-avatar" style="background:hsl(${nameHue(n)},45%,32%);font-size:${fs}px" title="${escapeHtml(n)}">${escapeHtml(shown)}</span>`;
+  const initial = n.charAt(0).toUpperCase();
+  return `<span class="comment-avatar cf-avatar" style="background:#27272a;font-size:15px" title="${escapeHtml(n)}">${escapeHtml(initial)}</span>`;
 }
 
 async function syncLocalCommentsToCloud() {
