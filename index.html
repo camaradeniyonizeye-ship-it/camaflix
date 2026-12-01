@@ -137,6 +137,7 @@
   .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#0a0a0a 8%,rgba(10,10,10,.55) 50%,rgba(10,10,10,.8) 100%)}
   .hero-inner{position:relative;z-index:2;padding:10px 24px;display:flex;gap:36px;align-items:center;justify-content:center;max-width:1040px;width:100%;margin:0 auto}
   .hero-poster{cursor:pointer;width:250px;height:370px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.25);box-shadow:0 20px 50px rgba(0,0,0,.9);flex-shrink:0}
+  .hero-poster-wrap{display:block;position:relative;flex-shrink:0;max-width:100%}
   .hero-content{max-width:580px}
   .hero small{color:#ff2d2d;letter-spacing:2px;font-weight:800;font-size:12px}
   .hero h1{font-size:42px;margin:8px 0;line-height:1.1}
@@ -216,6 +217,7 @@
   .card{cursor:pointer;position:relative;transition:transform .2s}
   .card:hover{transform:translateY(-4px)}
   .card img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
+  .card-poster{display:block;position:relative}
   .card h3{font-size:15px;margin:10px 0 3px;line-height:1.35;overflow-wrap:break-word;word-break:break-word}
   .card p{font-size:12px;color:#999;margin-bottom:3px}
   .card small{color:#ff4d4d;font-weight:600;font-size:12px;display:block}
@@ -365,11 +367,13 @@
   @media (min-width:641px){
     .notif-banner{height:84px;min-height:84px}
     .notif-banner .notif-poster-wrap{min-height:0;height:100%}
-    .trailers-promo{min-height:84px;align-content:center}
+    .trailers-promo{height:84px;min-height:84px;flex-wrap:nowrap;overflow:hidden;align-content:center}
+    .trailers-promo .tp-txt{min-width:0}
+    .trailers-promo .tp-txt b,.trailers-promo .tp-txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .notif-banner .notif-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   }
   
-  .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap}
+  .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap;min-height:76px}
   .trailers-promo:hover{border-color:#FACC15;transform:translateY(-2px)}
   .trailers-promo .tp-ico{width:46px;height:46px;border-radius:12px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.5);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
   .trailers-promo .tp-txt{flex:1;min-width:180px}
@@ -783,7 +787,7 @@ body.fx-leaving #fxVeil{opacity:1}
           <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
         </div>
       </div>
-      <img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" fetchpriority="high" referrerpolicy="no-referrer">
+      <span class="hero-poster-wrap"><img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" fetchpriority="high" referrerpolicy="no-referrer"></span>
     </div>
   </div>
 
@@ -3129,7 +3133,7 @@ function renderFavorites(){
 /* ---------------- NETFLIX-STYLE TOP 10 RANK ROW ---------------- */
 function rankCard(m,n){
   try{
-    return rowCard(m).replace('class="row-card"','class="row-card rank-card"',1).replace("<img",`<span class="rank-num">${n}</span>`+"<img",1);
+    return rowCard(m).replace('class="row-card"','class="row-card rank-card"',1).replace('<span class="card-poster">',`<span class="rank-num">${n}</span>`+'<span class="card-poster">',1);
   }catch(e){return "";}
 }
 
@@ -3153,7 +3157,7 @@ function rowCard(m) {
     <span class="row-tag soon">⏳ COMING SOON</span>
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h4>${escapeHtml(m.title)}</h4>
     <p>${meta}</p>
     ${renderDubberBadge(m.dubber)}
@@ -3170,7 +3174,7 @@ function rowCard(m) {
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}${tag}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h4>${escapeHtml(m.title)}</h4>
     <p>${meta}</p>
     ${renderDubberBadge(m.dubber)}
@@ -3186,7 +3190,7 @@ function card(m) {
     <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">⏳ COMING SOON</span>
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span></p>
     ${renderDubberBadge(m.dubber)}
@@ -3211,7 +3215,7 @@ function card(m) {
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}${tag}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre && redInfo !== m.genre ? " • " + m.genre : ""}${redInfo ? " • <span class=\"meta-red\">" + redInfo + "</span>" : ""}</p>
     ${renderDubberBadge(m.dubber)}
@@ -6381,7 +6385,8 @@ window.toggleXmas = function () {
 
   /* 4. Ultra-Light Poster-Only Ice Frame + Snow Cap & Icicles */
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
-  :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"]) {
+  :is(.card-poster,.hero-poster-wrap) {
+    display: block !important;
     position: relative !important;
     overflow: visible !important;
     border: 3px solid #e0f2fe !important;
@@ -6390,7 +6395,7 @@ window.toggleXmas = function () {
   }
 
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
-  :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"])::before {
+  :is(.card-poster,.hero-poster-wrap)::before {
     content: "";
     position: absolute;
     top: -5px; left: -3px; right: -3px; height: 14px;
@@ -6400,7 +6405,7 @@ window.toggleXmas = function () {
   }
 
   :is(html,body):is(.christmas-mode,.xmas-active,.xmas,.christmas,[data-theme="christmas"])
-  :is(.poster-box,.poster-wrapper,.card-poster,.movie-poster,.card,.row-card,[class*="poster"])::after {
+  :is(.card-poster,.hero-poster-wrap)::after {
     content: "";
     position: absolute;
     bottom: -12px; left: -3px; right: -3px; height: 15px;
