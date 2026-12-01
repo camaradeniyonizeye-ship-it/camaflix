@@ -6462,6 +6462,7 @@ window.toggleXmas = function () {
   applyHook();
 };
 })();</script>
+<!-- Rotating cinematic studio intro: 4.8s hold per view, 4.9s exit, once per session, rotates via localStorage (PR #80) -->
 <style id="camaflix-theater-intros">
 #cf-rot-intro{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle,#0e1628 0%,#030407 88%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;animation:cfExit 1.1s ease forwards 4.9s}
 #cf-skip-intro{position:absolute;bottom:24px;right:24px;z-index:20;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#e2e8f0;font-size:.78rem;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer}
