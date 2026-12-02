@@ -109,7 +109,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
 /* Idle prefetch of the other MPA pages so the first navigation to each is instant */
 setTimeout(function () {
   try {
-    var pages = ["/movies", "/series", "/abasobanuzi", "/about", "/vip", "/privacy", "/terms"];
+    var pages = ["/movies", "/series", "/abasobanuzi", "/about", "/vip", "/privacy", "/terms", "/search"];
     var here = window.location.pathname || "/";
     for (var i = 0; i < pages.length; i++) {
       if (here !== pages[i]) fetch(pages[i], { headers: { Accept: "text/html" } }).catch(function () {});
