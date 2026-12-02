@@ -163,7 +163,7 @@ function posterUrl(url, size = 400) {
   if (!u) return u;
   if (u.includes("drive.google.com") || u.includes("googleusercontent.com")) {
     const idMatch = u.match(/[-\w]{20,}/);
-    if (idMatch) return `https://drive.google.com/thumbnail?id=${idMatch[0]}&sz=w${size}`;
+    if (idMatch) return `https://lh3.googleusercontent.com/d/${idMatch[0]}=w${size}`;
   }
   return u;
 }
