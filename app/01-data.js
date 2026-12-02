@@ -50,6 +50,16 @@ async function loadMoviesFromCloud() {
     refreshAdminUI();
     return;
   }
+  if (!cachedCloud.length) {
+    // Fast first paint: show local + default catalog immediately, cloud data replaces it when it arrives
+    MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+    syncDubbersList();
+    syncGenreDropdowns();
+    syncCountryDropdowns();
+    syncYearDropdown();
+    renderAllCatalogs();
+    initHeroSlideshow();
+  }
   if (cachedCloud.length) {
     MOVIES = [...localExtras, ...cachedCloud].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
     syncDubbersList();
@@ -58,7 +68,9 @@ async function loadMoviesFromCloud() {
     refreshAdminUI();
   }
   try {
-    const { data, error } = await _supabase.from('movies').select('*').order('id', { ascending: false });
+    const cloudFetch = _supabase.from('movies').select('*').order('id', { ascending: false });
+    const cloudTimeout = new Promise(res => setTimeout(() => res({ data: null, error: { message: 'cloud timeout' } }), 8000));
+    const { data, error } = await Promise.race([cloudFetch, cloudTimeout]);
     if (error || !data || data.length === 0) {
       if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
     } else {
