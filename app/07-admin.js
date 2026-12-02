@@ -183,7 +183,9 @@ function auditSources() {
 }
 
 function toggleEpisodeInputs() {
-  const type = document.getElementById("qType").value;
+  const qType = document.getElementById("qType");
+  if (!qType) return;
+  const type = qType.value;
   const isSeries = type === "series";
   document.getElementById("seriesEpisodesSection").style.display = isSeries ? "block" : "none";
   document.getElementById("moviePartsToggleWrap").style.display = isSeries ? "none" : "block";
@@ -197,7 +199,9 @@ function toggleEpisodeInputs() {
 }
 
 function toggleMoviePartsInputs() {
-  const hasTwoParts = document.getElementById("qHasTwoParts").value === "yes";
+  const qHasTwoParts = document.getElementById("qHasTwoParts");
+  if (!qHasTwoParts) return;
+  const hasTwoParts = qHasTwoParts.value === "yes";
   document.getElementById("movieSingleLinkFields").style.display = hasTwoParts ? "none" : "block";
   document.getElementById("movieTwoPartsFields").style.display = hasTwoParts ? "block" : "none";
 }
@@ -225,8 +229,10 @@ function generatePartInputs() {
 }
 
 function generateEpisodeInputs() {
-  const count = parseInt(document.getElementById("qEpCount").value) || 1;
+  const qEpCount = document.getElementById("qEpCount");
   const container = document.getElementById("dynamicEpisodeInputs");
+  if (!qEpCount || !container) return;
+  const count = parseInt(qEpCount.value) || 1;
   const previous = {};
   container.querySelectorAll("input").forEach(i => { previous[i.id] = i.value; });
   container.innerHTML = "";
@@ -1185,7 +1191,9 @@ async function loadVipFromCloud() {
 }
 
 function refreshAdminUI() {
-  document.getElementById("adminLockBox").style.display = isAdminUnlocked ? "none" : "block";
+  const lockBox = document.getElementById("adminLockBox");
+  if (!lockBox) return;
+  lockBox.style.display = isAdminUnlocked ? "none" : "block";
   document.getElementById("adminDashboard").style.display = isAdminUnlocked ? "block" : "none";
   if (!isAdminUnlocked) return;
   
