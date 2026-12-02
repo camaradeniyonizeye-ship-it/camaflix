@@ -381,7 +381,7 @@ try{populateDubberDropdown();}catch(e){}
 const SPA_ROUTES = { home: "/", movies: "/movies", series: "/series", dubbers: "/abasobanuzi", about: "/about", privacy: "/privacy", terms: "/terms", vip: "/vip" };
 function show(id, push = true) {
   if (id === "ownerPortal") ensureOwnerPortal();
-  if (!document.getElementById(id)) { window.location.href = SPA_ROUTES[id] || ("/" + id.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()); return; }
+  if (!document.getElementById(id)) { window.location.href = SPA_ROUTES[id] || ("/#" + id); return; }
   const prevId = activePageId();
   const CATALOG_PAGES = ["movies", "series", "genrePage"];
   if (CATALOG_PAGES.includes(prevId) && !CATALOG_PAGES.includes(id) && id !== "watch") {
