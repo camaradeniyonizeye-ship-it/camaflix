@@ -13,10 +13,23 @@ generateEpisodeInputs();
 if (window.location.hash === "#owner-cama") show("ownerPortal");
 applyFiltersFromUrl();
 
+/* MPA: catalog pages are real .html files now — mount the filter bar/grid for the active page */
+(function(){
+  try {
+    const ap = activePageId();
+    if (ap === "movies") mountCatalog("moviesCatalogMount", "movies");
+    else if (ap === "series") mountCatalog("seriesCatalogMount", "series");
+  } catch (e) {}
+})();
+
 /* SEO deep links: /#movie-<slug> (WhatsApp, Google /m/<slug> redirects) + /watch/... real watch URLs */
 function movieSlugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 const DEFAULT_TITLE = document.title;
 function watchPathFor(m, epNum){
+  if (epNum && epNum > 1) return watchEpPathFor(m, epNum);
+  return "/watch/" + movieSlugFor(m && m.title);
+}
+function watchEpPathFor(m, epNum){
   const slug = movieSlugFor(m && m.title);
   const hasParts = !!getMovieParts(m);
   const isTv = !hasParts && ((m && m.type === "series") || (Array.isArray(m && m.episodes) && m.episodes.length > 0));
@@ -27,7 +40,7 @@ function watchPathFor(m, epNum){
   return "/watch/movie/" + slug;
 }
 function setWatchTitle(m, extra){
-  try { document.title = (m && m.title ? m.title : "CamaFlix") + (extra || "") + " | Agasobanuwe mu Kinyarwanda | Camaflix Films"; } catch (e) {}
+  try { document.title = (m && m.title ? m.title : "Camaflix Films") + (extra || "") + " | Camaflix Films"; } catch (e) {}
 }
 function tryOpenFromHash(){
   const h=(window.location.hash||"").replace(/^#/,"");
@@ -45,7 +58,9 @@ function tryOpenFromWatchPath(pushIt){
   const path=window.location.pathname||"";
   if(!path.startsWith("/watch/"))return false;
   const seg=path.split("/").filter(Boolean);
-  const slug=String(seg[2]||"").toLowerCase().replace(/^-+|-+$/g,"");
+  const kind=String(seg[1]||"").toLowerCase();
+  const slugRaw=(kind==="movie"||kind==="tv")?seg[2]:seg[1];
+  const slug=String(slugRaw||"").toLowerCase().replace(/^-+|-+$/g,"");
   if(!slug)return true;
   const m=MOVIES.find(x=>movieSlugFor(x.title)===slug);
   if(!m)return false;

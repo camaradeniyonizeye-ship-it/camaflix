@@ -220,6 +220,10 @@ function handlePosterPaste(e) {
 /* CARD PRESS TRANSITION + REAL WATCH LINKS (shows in Chrome history) */
 function movieSlugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 function watchPathFor(m, epNum){
+  if (epNum && epNum > 1) return watchEpPathFor(m, epNum);
+  return "/watch/" + movieSlugFor(m && m.title);
+}
+function watchEpPathFor(m, epNum){
   const slug = movieSlugFor(m && m.title);
   const hasParts = !!getMovieParts(m);
   const isTv = !hasParts && ((m && m.type === "series") || (Array.isArray(m && m.episodes) && m.episodes.length > 0));
@@ -377,7 +381,7 @@ function rowCard(m) {
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h4>${escapeHtml(m.title)}</h4>
     <p>${meta}</p>
-    ${renderDubberBadge(m.dubber)}
+    ${renderDubberBadge(m.dubber, false, false)}
   </a>`;
   }
   let tag = "";
@@ -394,7 +398,7 @@ function rowCard(m) {
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h4>${escapeHtml(m.title)}</h4>
     <p>${meta}</p>
-    ${renderDubberBadge(m.dubber)}
+    ${renderDubberBadge(m.dubber, false, false)}
   </a>`;
 }
 
@@ -410,7 +414,7 @@ function card(m) {
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span></p>
-    ${renderDubberBadge(m.dubber)}
+    ${renderDubberBadge(m.dubber, false, false)}
   </a>`;
   }
   let tag = "";
@@ -435,7 +439,7 @@ function card(m) {
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre && redInfo !== m.genre ? " • " + m.genre : ""}${redInfo ? " • <span class=\"meta-red\">" + redInfo + "</span>" : ""}</p>
-    ${renderDubberBadge(m.dubber)}
+    ${renderDubberBadge(m.dubber, false, false)}
   </a>`;
 }
 

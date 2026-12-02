@@ -65,7 +65,7 @@ function updateTournamentGate() {
   const locked = document.getElementById("tournamentLocked");
   if (live) live.style.display = on ? "" : "none";
   if (locked) locked.style.display = on ? "none" : "block";
-  if (on) loadTournament();
+  if (on && live) loadTournament();
 }
 function myRefCode() {
   let c = localStorage.getItem("camaflix_ref_code");
@@ -330,6 +330,8 @@ function expandPic(src, name) {
 }
 
 function openDubber(name) {
+  const target = "/interpreter/" + dubberSlugFor(name);
+  if (window.location.pathname !== target) { window.location.href = target; return; }
   const d = findDubber(name) || {name, bio: `Titles interpreted by ${name} on CamaFlix.`, img: "/icon-192.png"};
   document.getElementById("dpName").innerText = d.name;
   document.getElementById("dpName2").innerText = d.name;

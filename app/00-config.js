@@ -190,6 +190,10 @@ function sameName(a, b) {
   return String(a || "").replace(/\s+/g, "").toLowerCase() === String(b || "").replace(/\s+/g, "").toLowerCase();
 }
 
+function dubberSlugFor(name) {
+  return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
 function movieGenreList(m) {
   const raw = [...(Array.isArray(m.genres) ? m.genres : []), m.genre];
   const out = [];

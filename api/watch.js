@@ -1,199 +1,216 @@
-const fs = require("fs");
-const path = require("path");
-const { slugify } = require("../lib/slug");
+const { SITE, esc, slugify, posterFor, renderPage, sendNotFound, fetchCatalogRows } = require("../lib/layout");
 const { videoSource } = require("../lib/player");
 
-const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
-const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
-
-const FIELDS = 'select=title,img,"desc",dubber,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=2000';
-
-function esc(s) {
-  return String(s == null ? "" : s)
-    .split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;")
-    .split('"').join("&quot;").split("'").join("&#39;");
+function watchCard(m) {
+  const slug = slugify(m.title);
+  const poster = posterFor(m.img);
+  const year = m.year || "";
+  const country = m.country || "Rwanda";
+  const genre = m.genre || "";
+  return `<a class="card" href="/watch/${esc(slug)}">
+    <span class="card-poster"><img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span>
+    <h3>${esc(m.title)}</h3>
+    <p>${esc(year)} \u2022 ${esc(country)}${genre ? " \u2022 " + esc(genre) : ""}</p>
+  </a>`;
 }
 
-function shellPath() {
-  return path.join(__dirname, "..", "index.html");
-}
-
-// WhatsApp/Facebook link previews fetch og:image directly; raw Drive file URLs are HTML pages,
-// so convert them to Drive's thumbnail endpoint (public raw image bytes), like client posterUrl().
-function posterFor(img, site) {
-  const u = String(img || "").trim();
-  if (!u) return site + "/icon-512.png";
-  if (u.indexOf("drive.google.com") !== -1 || u.indexOf("googleusercontent.com") !== -1 || /^[-\w]{20,}$/.test(u)) {
-    const id = u.match(/[-\w]{20,}/);
-    if (id) return "https://drive.google.com/thumbnail?id=" + id[0] + "&sz=w600";
-  }
-  if (u.indexOf("http") === 0) return u;
-  return site + (u.charAt(0) === "/" ? u : "/" + u);
-}
-
-function injectHeroMeta(html, tags) {
-  let out = String(html);
-  out = out.replace(/<title>[\s\S]*?<\/title>/i, "<title>" + esc(tags.title) + "</title>");
-  if (tags.ogType) {
-    out = out.replace(/(<meta property="og:type" content=")[^"]*(")/i, "$1" + esc(tags.ogType).split("$").join("$$") + "$2");
-  }
-  out = out.replace(/(<link rel="canonical" href=")[^"]*(")/i, "$1" + esc(tags.url).split("$").join("$$") + "$2");
-  const swaps = [
-    [/(<meta property="og:title" content=")[^"]*(")/i, tags.ogTitle],
-    [/(<meta property="og:description" content=")[^"]*(")/i, tags.desc],
-    [/(<meta property="og:url" content=")[^"]*(")/i, tags.url],
-    [/(<meta property="og:image" content=")[^"]*(")/i, tags.image],
-    [/(<meta name="twitter:title" content=")[^"]*(")/i, tags.ogTitle],
-    [/(<meta name="twitter:image" content=")[^"]*(")/i, tags.image]
-  ];
-  swaps.forEach(function (sw) {
-    out = out.replace(sw[0], "$1" + esc(sw[1]).split("$").join("$$") + "$2");
+function relatedMovies(rows, m) {
+  const genres = String(m.genre || "").split(",").map(function (g) { return g.trim().toLowerCase(); }).filter(Boolean);
+  const pool = rows.filter(function (r) {
+    if (!r || slugify(r.title) === slugify(m.title)) return false;
+    const rg = String(r.genre || "").toLowerCase();
+    return genres.some(function (g) { return g && rg.indexOf(g) !== -1; });
   });
-  return out.replace(/<\/head>/i, tags.headExtra + "</head>");
-}
-
-// Catalog rows are shared across warm invocations so WhatsApp's crawler (short
-// fetch timeout) always gets a fast response; one retry guards transient errors.
-let _rowsCache = { rows: null, at: 0 };
-async function fetchCatalogRows() {
-  if (_rowsCache.rows && Date.now() - _rowsCache.at < 60000) return _rowsCache.rows;
-  for (let i = 0; i < 2; i++) {
-    try {
-      const r = await fetch(SUPABASE_URL + "/rest/v1/movies?" + FIELDS, {
-        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
-      });
-      if (r.ok) {
-        const rows = await r.json();
-        if (Array.isArray(rows) && rows.length) {
-          _rowsCache.rows = rows;
-          _rowsCache.at = Date.now();
-          return rows;
-        }
-      }
-    } catch (e) {}
-    if (i === 0) { await new Promise(function (res) { setTimeout(res, 400); }); }
-  }
-  return _rowsCache.rows || [];
+  const fallback = rows.filter(function (r) { return r && slugify(r.title) !== slugify(m.title) && (r.type || "movie") === (m.type || "movie"); });
+  const list = (pool.length >= 4 ? pool : pool.concat(fallback)).slice(0, 6);
+  return list.filter(function (r, i, a) { return a.indexOf(r) === i; }).slice(0, 6);
 }
 
 module.exports = async (req, res) => {
-  let html = null;
-  try {
-    html = await fs.promises.readFile(shellPath(), "utf8");
-  } catch (e) {}
-
+  const q = req.query || {};
   const url = String(req.url || "").split("?")[0];
   const seg = url.split("/").filter(Boolean);
   const kind = (seg[1] || "").toLowerCase();
-  const slug = String(seg[2] || "").toLowerCase().replace(/^-+|-+$/g, "");
-  const season = seg[3] || "";
-  const epArg =parseInt(seg[4], 10) || parseInt(seg[3], 10) || 0;
+  const pathSlugRaw = (kind === "movie" || kind === "tv" || kind === "series") ? seg[2] : seg[1];
+  const slugParam = String(q.slug || "").toLowerCase().replace(/^-+|-+$/g, "");
+  const idParam = parseInt(q.id, 10) || 0;
+  const slug = slugParam || String(pathSlugRaw || "").toLowerCase().replace(/^-+|-+$/g, "");
 
-  const SITE = CANONICAL_HOST;
-
-  const notFound = function () {
-    if (html == null) { res.statusCode = 302; res.setHeader("Location", SITE + "/"); return res.end(); }
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
-    return res.end(html);
-  };
-
-  if (!slug || !html) { return notFound(); }
-  if (kind !== "movie" && kind !== "tv" && kind !== "series") { return notFound(); }
-
-  const watchUrl = SITE + "/watch/" + (kind === "movie" ? "movie" : "tv") + "/" + slug +
-    (kind === "movie" ? "" : "/" + (season || "1") + "/" + (epArg || 1));
+  if (!slug && !idParam) return sendNotFound(res, "No movie was requested. Pick a title from the catalog to start watching.");
 
   const rows = await fetchCatalogRows();
-  const m = rows.find(function (row) { return slugify(row.title) === slug; }) || null;
+  if (!rows.length) return sendNotFound(res, "The catalog is temporarily unavailable. Please try again in a minute.");
 
-  if (m) {
-    const title = m.title || "Camaflix Films";
-    const isTv = kind !== "movie";
-    const epLabel = isTv && epArg ? " Episode " + epArg : "";
-    const desc = (m.desc || "").trim() ||
-      title + " yasobanuwe mu Kinyarwanda na " + (m.dubber || "CamaFlix") + " — yirebe na download kuri Camaflix Films.";
-    const poster = posterFor(m.img, SITE);
-    const posterType = /\.png(\?|$)/i.test(poster) ? "image/png" : "image/jpeg";
-    const isIconPoster = poster.indexOf("icon-512.png") !== -1;
-    const posterW = isIconPoster ? "512" : "480";
-    const posterH = isIconPoster ? "512" : "720";
-    const src = videoSource(m);
-    const catLabel = isTv ? "Series" : "Movies";
-    const catUrl = SITE + (isTv ? "/series" : "/movies");
-    const seasonNo = parseInt(season, 10) || 1;
-
-    const videoNode = {
-      "@type": "VideoObject",
-      name: title + (epLabel ? epLabel : "") + " | Agasobanuwe mu Kinyarwanda",
-      description: desc,
-      thumbnailUrl: [poster],
-      uploadDate: (m.created_at || new Date().toISOString()),
-      embedUrl: (src && src.player) ? src.player : watchUrl,
-      url: watchUrl,
-      inLanguage: "rw"
-    };
-
-    const movieNode = {
-      "@type": isTv ? "TVEpisode" : "Movie",
-      "@id": watchUrl + "#movie",
-      name: title,
-      description: desc,
-      image: poster,
-      url: watchUrl,
-      inLanguage: "rw",
-      trailer: videoNode
-    };
-    if (m.created_at) { movieNode.datePublished = m.created_at; }
-    if (isTv) {
-      movieNode.partOfSeason = {
-        "@type": "TVSeason",
-        seasonNumber: seasonNo,
-        partOfSeries: { "@type": "TVSeries", name: title, url: catUrl }
-      };
-      if (epArg) { movieNode.episodeNumber = epArg; }
-    }
-
-    const ld = {
-      "@context": "https://schema.org",
-      "@graph": [
-        movieNode,
-        {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" },
-            { "@type": "ListItem", position: 2, name: catLabel, item: catUrl },
-            { "@type": "ListItem", position: 3, name: title, item: watchUrl }
-          ]
-        }
-      ]
-    };
-
-    const headExtra =
-      '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">\n' +
-      '<meta property="og:locale" content="rw_RW">\n' +
-      '<meta property="og:image:secure_url" content="' + esc(poster) + '">\n' +
-      '<meta property="og:image:type" content="' + posterType + '">\n' +
-      '<meta property="og:image:width" content="' + posterW + '">\n' +
-      '<meta property="og:image:height" content="' + posterH + '">\n' +
-      '<meta property="og:image:alt" content="' + esc(title) + '">\n' +
-      '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n";
-    const injected = injectHeroMeta(html, {
-      title: title + (m.year ? " (" + m.year + ")" : "") + (epLabel ? epLabel : "") + " | Agasobanuwe mu Kinyarwanda | Camaflix Films",
-      ogTitle: title + (m.year ? " (" + m.year + ")" : "") + (epLabel ? epLabel : "") + " | Agasobanuwe mu Kinyarwanda",
-      desc: desc.slice(0, 300),
-      url: watchUrl,
-      image: poster,
-      ogType: isTv ? "video.episode" : "video.movie",
-      headExtra: headExtra
-    });
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
-    res.setHeader("X-Robots-Tag", "index, follow, max-image-preview:large");
-    return res.end(injected);
+  let m = null;
+  if (idParam) m = rows.find(function (r) { return parseInt(r.id, 10) === idParam; }) || null;
+  if (!m && slug) {
+    m = rows.find(function (r) { return slugify(r.title) === slug; })
+      || rows.find(function (r) { return parseInt(r.id, 10) === parseInt(slug, 10); })
+      || null;
   }
+  if (!m) return sendNotFound(res, "This movie or series is not available on Camaflix Films. It may have been removed or the link is wrong.");
 
-  return notFound();
+  const title = m.title || "Camaflix Films";
+  const isTv = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
+  const canonicalSlug = slugify(title);
+  const watchUrl = SITE + "/watch/" + canonicalSlug;
+  const catLabel = isTv ? "Series" : "Movies";
+  const catUrl = SITE + (isTv ? "/series" : "/movies");
+  const year = m.year || "";
+  const country = m.country || "Rwanda";
+  const genre = m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "");
+  const dubber = (m.dubber || "").trim() || "CamaFlix Team";
+  const dubberSlug = String(dubber).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const desc = (m.desc || "").trim() ||
+    "Watch " + title + (year ? " (" + year + ")" : "") + " interpreted in Kinyarwanda by " + dubber + ". Stream or download on Camaflix Films.";
+  const metaDesc = "Watch " + title + (year ? " (" + year + ")" : "") + " \u2014 " + (genre || "Movie") + " from " + country +
+    ", interpreted by " + dubber + ". Stream or download on Camaflix Films.";
+  const poster = posterFor(m.img);
+  const kindWord = isTv ? "Series" : "Movie";
+  const pageTitle = title + (year ? " (" + year + ")" : "") + " - Watch Full " + kindWord + " | Camaflix Films";
+  const src = videoSource(m);
+
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": isTv ? "TVSeries" : "Movie",
+    name: title,
+    image: poster,
+    description: desc,
+    url: watchUrl,
+    inLanguage: "rw",
+    actor: { "@type": "Person", name: dubber, jobTitle: "Film Interpreter", url: SITE + "/interpreter/" + dubberSlug },
+    potentialAction: {
+      "@type": "WatchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: watchUrl,
+        actionPlatform: ["http://schema.org/DesktopWebPlatform", "http://schema.org/MobileWebPlatform"]
+      }
+    }
+  };
+  if (genre) ld.genre = genre;
+  if (year) ld.dateCreated = String(year);
+  const headExtra =
+    '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +
+    '<meta property="og:locale" content="rw_RW">\n';
+
+  const related = relatedMovies(rows, m);
+  const relatedHtml = related.length
+    ? related.map(watchCard).join("")
+    : "<p class=\"row-empty\">Nothing here yet.</p>";
+
+  const body = `<div id="watch" class="page active">
+  <div class="breadcrumb"><a href="/">Home</a> \u203A <a href="${esc(catUrl)}">${esc(catLabel)}</a> \u203A <b style="color:#fff" id="wTitle2">${esc(title)}</b></div>
+
+  <div class="watch-container">
+    <div class="watch-split" id="watchSplit">
+    <div class="watch-main-col">
+    <div class="player-help-bar" id="playerHelpBar" style="display:none">\uD83D\uDCDE Having trouble watching? Message us on WhatsApp and we will help you: <a href="https://wa.me/250798373539" target="_blank" style="color:#25D366;font-weight:800">+250 798373539</a></div>
+      <div class="player-box">
+      <div class="player-frame-wrap">
+        <iframe id="drivePlayer" src="${esc((src && src.player) || "")}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <video id="driveVideo" controls playsinline preload="metadata" style="display:none"></video>
+        <img class="soon-poster" id="soonPoster" alt="" draggable="false" style="display:none">
+        <img class="camaflix-watermark" src="/camaflix-watermark.png" alt="Camaflix Films" draggable="false">
+        <span class="soon-trailer-tag" id="soonTrailerTag" style="display:none">\u23F3 COMING SOON \u2014 TRAILER</span>
+        <div class="coming-soon-box" id="comingSoonBox" style="display:none">
+          <div class="soon-icon">\u23F3</div>
+          <h3>COMING SOON</h3>
+          <p>This movie is being interpreted in Kinyarwanda. It will be available here very soon \u2014 check back!</p>
+        </div>
+        <div class="coming-soon-box" id="noWatchBox" style="display:none">
+          <div class="soon-icon">\u2B07</div>
+          <h3>WATCH LINK SOON</h3>
+          <p id="noWatchMsg">Watch link not added yet \u2014 use the Download button below.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-bar-row">
+      <div class="part-bar" id="moviePartBar">
+        <span class="part-badge" id="partBarBadge">\uD83C\uDFAC PARTS</span>
+        <span id="partTabs" style="display:flex;gap:2px;flex-wrap:wrap;justify-content:center"></span>
+      </div>
+
+      <div class="server-bar" id="serverBar">
+        <span class="server-badge clickable" id="serverBadgeVip" title="VIP HD server \u2014 VIP subscribers only" onclick="switchServer('vip')">\uD83D\uDC51 VIP HD</span>
+        <button class="server-tab active" id="serverBtn1" onclick="switchServer(1)">Server 1 \u2022 HD</button>
+        <button class="server-tab" id="serverBtn2" onclick="switchServer(2)">Server 2 \u2022 HD</button>
+      </div>
+    </div>
+
+    <div class="watch-title-meta">
+      <div>
+        <h1 id="wTitle">${esc(title)}</h1>
+        <div class="watch-meta-sub">
+          <span id="wDubberPill"><a class="dubber-pill large" href="/interpreter/${esc(dubberSlug)}"><img class="dubber-pill-avatar" src="${esc(poster)}" alt="${esc(dubber)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${esc(dubber)}</span></a></span>
+          <span>\u2022</span>
+          <span id="wYear">${esc(year || "New")}</span>
+          <span>\u2022</span>
+          <span id="wCountryBadge">${esc(country)}</span>
+          <span>\u2022</span>
+          <span>${esc(genre || kindWord)}</span>
+          <span>\u2022</span>
+          <span id="wRating">\u2B50 ${esc(m.rating || "New")}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rate-box" id="rateBox"></div>
+
+    <div class="action-buttons-row">
+      <span class="action-btn soon-btn" id="wSoonBtn" style="display:none">\u23F3 Coming Soon</span>
+      <a class="action-btn trailer-btn" id="wTrailerBtn" href="#" onclick="playTrailerHere();return false;">\u25B6 Trailer</a>
+      <a class="action-btn download" id="wDownloadBtn" href="#" target="_blank">\u2B07 Download (Camaflix films)</a>
+      <button class="action-btn" id="wLikeBtn" onclick="toggleLike()">\uD83E\uDD0D Like</button>
+      <button class="action-btn" id="wShareBtn" onclick="shareMovie()" title="Share" aria-label="Share"><svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><line x1="8.2" y1="10.8" x2="15.8" y2="6.2"/><line x1="8.2" y1="13.2" x2="15.8" y2="17.8"/></g></svg> Share</button>
+      <button class="action-btn" onclick="reportIssue()">\uD83D\uDEA9 Report</button>
+    </div>
+
+    <div class="episodes-box" id="episodesSidebar" style="display:none">
+      <h3><span>\uD83D\uDCFA Episodes</span><small id="epCountBadge" style="color:#aaa">0 Ep</small></h3>
+      <div class="ep-grid" id="episodesList"></div>
+    </div>
+
+    <p class="desc" id="wDesc" style="color:#bbb;line-height:1.6;font-size:14px;margin-bottom:20px">${esc(desc)}</p>
+
+    <div class="comments-box">
+      <h3>\uD83D\uDCAC Comments (<span id="movieCommentCount">0</span>)</h3>
+      <form class="comment-form cf-comment-form" onsubmit="submitComment(event)">
+        <input id="cName" class="cf-input" placeholder="Your Name" required maxlength="40" oninput="updateMeAvatar()">
+        <textarea id="cText" class="cf-textarea" rows="2" placeholder="Share your thoughts..." required maxlength="300"></textarea>
+        <div class="reply-bar" id="replyBar" style="display:none">Replying to <b id="replyBarName"></b><button type="button" onclick="cancelReply()">\u2715 Cancel</button></div>
+        <button type="submit" class="comment-post-btn cf-submit-btn">Post comment</button>
+      </form>
+      <div id="movieCommentsList"></div>
+    </div>
+    </div>
+    <aside class="watch-side-col" id="watchSideCol">
+      <h3 style="font-size:1.25rem;font-weight:700;margin:0 0 14px;color:#fff;">More Films</h3>
+      <div id="relatedSideList"></div>
+    </aside>
+    </div>
+
+    <div class="section row-head" id="relatedHead"><h2>\uD83D\uDD0E More Like This</h2></div>
+    <div class="row" id="relatedRow" style="display:none"></div>
+  </div>
+
+  <div class="section"><h2>More on Camaflix</h2></div>
+  <div class="grid" id="relatedGrid">${relatedHtml}</div>
+</div>`;
+
+  res.statusCode = 200;
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
+  res.setHeader("X-Robots-Tag", "index, follow, max-image-preview:large");
+  res.end(renderPage({
+    title: pageTitle,
+    description: metaDesc,
+    url: watchUrl,
+    ogImage: poster,
+    ogType: isTv ? "video.tv_show" : "video.movie",
+    active: isTv ? "series" : "movies",
+    headExtra: headExtra,
+    body: body
+  }));
 };

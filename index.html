@@ -4,23 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Camaflix Films | Watch Agasobanuye for Free</title>
+<title>Camaflix Films | Watch Movies & Series in Kinyarwanda</title>
 <meta name="description" content="CamaFlix is Rwanda's #1 entertainment platform. Watch and download the best movies & series in Kinyarwanda, interpreted by Rocky, Giti, Sankara, Savimbi, Gaheza Simba and more. New movies every day. Watch anywhere, anytime. 🇷🇼🎬🔥">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Camaflix Films">
-<meta property="og:title" content="Camaflix Films | Watch Agasobanuye for Free">
+<meta property="og:title" content="Camaflix Films | Watch Movies & Series in Kinyarwanda">
 <meta property="og:description" content="Rwanda's #1 entertainment platform 🇷🇼 — movies &amp; series interpreted in Kinyarwanda. New movies every day.">
-<meta property="og:url" content="https://camaflix.vercel.app/">
-<meta property="og:image" content="https://camaflix.vercel.app/icon-512.png">
+<meta property="og:url" content="https://camaflixfilms.vercel.app/">
+<meta property="og:image" content="https://camaflixfilms.vercel.app/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Camaflix Films | Watch Agasobanuye for Free">
-<meta name="twitter:image" content="https://camaflix.vercel.app/icon-512.png">
+<meta name="twitter:title" content="Camaflix Films | Watch Movies & Series in Kinyarwanda">
+<meta name="twitter:image" content="https://camaflixfilms.vercel.app/icon-512.png">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-<meta name="keywords" content="CamaFlix,Agasobanuye,Agasobanuye free,Watch Agasobanuye,Kinyarwanda movies,Filime nyarwanda,Rwanda movies,Ikinamico,Reba filime,Ubucuruzi bw'amafilime,movies,series,trending">
-<link rel="canonical" href="https://camaflix.vercel.app/">
+<meta name="keywords" content="Camaflix,Camaflix Films,Watch Agasobanuye,Kinyarwanda movies,Rwanda movies,movies,series,trending">
+<link rel="canonical" href="https://camaflixfilms.vercel.app/">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"Camaflix Films","alternateName":"CamaFlix","url":"https://camaflix.vercel.app/","description":"Rwanda's #1 entertainment platform - watch and download the best movies & series in Kinyarwanda, interpreted by Rocky, Giti, Sankara, Savimbi, Gaheza Simba and more.","inLanguage":["rw","en"],"publisher":{"@type":"Organization","name":"Camaflix Films","url":"https://camaflix.vercel.app/","logo":{"@type":"ImageObject","url":"https://camaflix.vercel.app/icon-512.png"}}}
+{"@context":"https://schema.org","@type":"WebSite","name":"Camaflix Films","alternateName":"CamaFlix","url":"https://camaflixfilms.vercel.app/","description":"Watch and download the best movies and series interpreted in Kinyarwanda. Stream on Camaflix Films.","inLanguage":["rw","en"],"publisher":{"@type":"Organization","name":"Camaflix Films","url":"https://camaflixfilms.vercel.app/","logo":{"@type":"ImageObject","url":"https://camaflixfilms.vercel.app/icon-512.png"}},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://camaflixfilms.vercel.app/movies?q={search_term_string}"},"query-input":"required name=search_term_string"}}}
 </script>
 <link rel="icon" type="image/jpeg" href="/assets/xmas-logo.jpg">
 <link rel="apple-touch-icon" href="/assets/xmas-logo.jpg">
@@ -52,20 +52,20 @@
     <b>Camaflix</b><span>Films</span>
   </div>
   <nav>
-    <a id="nav-home" class="active" onclick="show('home')">Home</a>
-    <a id="nav-movies" onclick="show('movies')">🎬 Movies (<span class="movieCountBadge">0</span>)</a>
-    <a id="nav-series" onclick="show('series')">📺 Series (<span class="seriesCountBadge">0</span>)</a>
-    <a id="nav-dubbers" onclick="show('dubbers')">Interpreters</a>
+    <a id="nav-home" class="active" href="/">Home</a>
+    <a id="nav-movies" href="/movies">🎬 Movies (<span class="movieCountBadge">0</span>)</a>
+    <a id="nav-series" href="/series">📺 Series (<span class="seriesCountBadge">0</span>)</a>
+    <a id="nav-dubbers" href="/interpreters">Interpreters</a>
     <a id="nav-favorites" onclick="show('favorites')">❤️ My List</a>
-    <a id="nav-about" onclick="show('about')">About Us</a>
+    <a id="nav-about" href="/about">About Us</a>
     <span class="more">
       <a>More ▾</a>
       <div class="dropdown">
         <div class="dropdown-inner">
-          <a onclick="show('home')">Home</a>
-          <a onclick="show('movies')">All Movies</a>
-          <a onclick="show('dubbers')">Interpreters</a>
-          <a onclick="show('about')">About Us</a>
+          <a href="/">Home</a>
+          <a href="/movies">All Movies</a>
+          <a href="/interpreters">Interpreters</a>
+          <a href="/about">About Us</a>
           <a id="navTournament" onclick="show('tournament')" style="display:none">🏆 Tournament</a>
           <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
         </div>
@@ -76,7 +76,7 @@
     <button type="button" class="xmas-hdr-btn" id="xmasToggleBtn" onclick="toggleXmas()" title="Toggle Christmas Theme">🎄 <span>Xmas</span></button>
     <button class="menu-btn" id="genreMenuBtn" onclick="toggleGenreMenu(event)" title="Browse by genre">☰</button>
     <button class="search-btn" onclick="toggleSearchBar()" title="Search movies or interpreters">🔍</button>
-    <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
+    <button class="vip" onclick="location.href='/vip'">👑 Buy VIP</button>
     <button class="vip" id="installBtn" onclick="promptInstall()" style="display:none">📲 Install App</button>
   </div>
 </header>
@@ -113,19 +113,19 @@
 
 <!-- MOBILE BOTTOM NAVIGATION (All Red Active State) -->
 <div class="mobile-bottom-nav">
-  <a id="mnav-home" class="active" onclick="show('home')">
+  <a id="mnav-home" class="active" href="/">
     <span class="icon">🏠</span>
     <span>Home</span>
   </a>
-  <a id="mnav-movies" onclick="show('movies')">
+  <a id="mnav-movies" href="/movies">
     <span class="icon">🎬</span>
     <span>Movies</span>
   </a>
-  <a id="mnav-series" onclick="show('series')">
+  <a id="mnav-series" href="/series">
     <span class="icon">📺</span>
     <span>Series</span>
   </a>
-  <a id="mnav-dubbers" onclick="show('dubbers')">
+  <a id="mnav-dubbers" href="/interpreters">
     <span class="icon">🎙️</span>
     <span>Interpreters</span>
   </a>
@@ -133,7 +133,7 @@
     <span class="icon">❤️</span>
     <span>My List</span>
   </a>
-  <a id="mnav-vip" onclick="show('vip')">
+  <a id="mnav-vip" href="/vip">
     <span class="icon">👑</span>
     <span>VIP</span>
   </a>
@@ -153,7 +153,7 @@
           <button class="watch" id="heroWatchBtn" onclick="">▶ Watch Now</button>
           <button class="trailer-btn" id="heroTrailerBtn" onclick="">▶ Trailer</button>
           <a class="ghost" id="heroDownloadBtn" href="#" target="_blank">⬇ Download</a>
-          <button class="vip" onclick="show('vip')">👑 Buy VIP</button>
+          <button class="vip" onclick="location.href='/vip'">👑 Buy VIP</button>
         </div>
       </div>
       <span class="hero-poster-wrap"><img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" fetchpriority="high" referrerpolicy="no-referrer"></span>
@@ -177,7 +177,7 @@
     <div class="tp-txt">
       <small>NEW — CAMAFLIX TRAILERS</small>
       <b>Watch every movie trailer first 🍿</b>
-      <span>Kinyarwanda agasobanuye trailers — the moment they drop.</span>
+      <span>Kinyarwanda-interpreted trailers — the moment they drop.</span>
     </div>
     <span class="tp-go">VISIT →</span>
     <button class="tp-x" aria-label="Dismiss" onclick="dismissTrailersPromo(event)">✕</button>
@@ -197,13 +197,13 @@
 
   <div class="section row-head">
     <h2>🎤 Interpreters</h2>
-    <button class="view-all" onclick="show('dubbers')">View all →</button>
+    <button class="view-all" onclick="location.href='/interpreters'">View all →</button>
   </div>
   <div class="dub-strip" id="homeDubStrip"></div>
 
   <div class="section row-head">
     <h2>📺 Series &amp; Episodes</h2>
-    <button class="view-all" onclick="show('series')">View all →</button>
+    <button class="view-all" onclick="location.href='/series'">View all →</button>
   </div>
   <div class="row" id="homeRowSeries"><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span></div>
 
@@ -220,7 +220,7 @@
 
   <div class="section row-head">
     <h2>🎭 Genres</h2>
-    <button class="view-all" onclick="show('movies')">All movies →</button>
+    <button class="view-all" onclick="location.href='/movies'">All movies →</button>
   </div>
   <div class="gchip-strip gchipStrip" style="padding:0 30px 10px"></div>
 
@@ -228,295 +228,11 @@
 </div>
 
 <!-- MOVIES / SERIES CATALOG -->
-<div id="movies" class="page">
-  <div style="padding:25px 30px 0">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— FULL CATALOG</small>
-    <h1 style="font-size:32px;margin:5px 0">🎬 Movies (<span class="movieCountBadge">0</span>)</h1>
-    <p style="color:#999;font-size:13px">Filime zisobanuye ururimi — watch and download · <a onclick="show('series')" style="color:#ff4d4d;cursor:pointer;font-weight:800">📺 Browse Series →</a></p>
-  </div>
-  <div class="filters" id="moviesFilters">
-    <button class="active" onclick="sortMovies('recent',this)">All</button>
-    <button onclick="sortMovies('popular',this)">Most Popular</button>
-    <button onclick="sortMovies('rated',this)">Top Rated</button>
-    
-    <span id="mGenreWrap"><select id="mGenre" onchange="renderMovies()"></select></span>
-    
-    <select id="mYear" onchange="renderMovies()"></select>
-
-    <select id="mCountry" onchange="renderMovies()"></select>
-
-    <select id="mDubber" onchange="renderMovies()">
-      <option value="">All Interpreters</option>
-    </select>
-  </div>
-  <div class="grid" id="moviesGrid"></div>
-  <div id="moviesCatalogMount"></div>
-</div>
-
-<!-- SERIES CATALOG -->
-<div id="series" class="page">
-  <div style="padding:25px 30px 0">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— SERIES ZONE</small>
-    <h1 style="font-size:32px;margin:5px 0">📺 Series (<span class="seriesCountBadge">0</span>)</h1>
-    <p style="color:#999;font-size:13px">Imikino n'amaseri agasobanuye mu Kinyarwanda · <a onclick="show('movies')" style="color:#ff4d4d;cursor:pointer;font-weight:800">🎬 Browse Movies →</a></p>
-  </div>
-  <div id="seriesCatalogMount"></div>
-</div>
-
-<!-- GENRE PAGE -->
-<div id="genrePage" class="page">
-  <div style="padding:25px 30px 0">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800" id="genrePageKicker">— GENRE</small>
-    <h1 style="font-size:32px;margin:5px 0" id="genrePageHead">🎭 Genre</h1>
-    <p style="color:#999;font-size:13px" id="genrePageSub"></p>
-
-  </div>
-  <div id="genreCatalogMount"></div>
-</div>
-
-<!-- INTERPRETERS -->
-<div id="dubbers" class="page">
-  <div style="padding:25px 30px">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— INTERPRETERS • 2026</small>
-    <h1 style="font-size:32px;margin:5px 0">CamaFlix Interpreters (<span id="dubbersCountBadge">0</span>)</h1>
-    <p style="color:#999;line-height:1.6;max-width:650px;font-size:14px">
-      Watch movies interpreted in Kinyarwanda by your favorite Rwandan interpreters.
-    </p>
-  </div>
-  <div class="section"><h2>Featured Interpreters</h2></div>
-  <div class="dub-grid" id="dubbersGrid"></div>
-</div>
-
-<!-- INTERPRETER PROFILE -->
-<div id="dubberProfile" class="page">
-  <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('dubbers')">Interpreters</a> › <b style="color:#fff" id="dpName2">Rocky Kimomo</b></div>
-  <div class="profile">
-    <img class="avatar expandable-pic" id="dpImg" alt="Interpreter" referrerpolicy="no-referrer" onclick="event.stopPropagation();expandPic(this.src,this.alt)" title="Tap to view full photo">
-    <div>
-      <small style="color:#ffcc00;font-weight:800">🔥 VERIFIED INTERPRETER ✔</small>
-      <h1 id="dpName" style="font-size:34px;margin:6px 0">Rocky Kimomo</h1>
-      <div style="color:#ccc;font-size:13px"><b id="dpCount">0</b> titles on CamaFlix</div>
-      <p id="dpBio" style="color:#999;line-height:1.6;max-width:600px;font-size:14px;margin-top:8px"></p>
-      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
-        <button class="watch" id="dpLatestBtn">▶ Watch Now</button>
-        <button class="ghost" onclick="show('movies')">☰ All Movies</button>
-        <button class="ghost" id="dpFollow" onclick="toggleFollow(this)">+ Follow</button>
-      </div>
-    </div>
-  </div>
-  <div class="section"><h2 id="dpTitle">Titles Interpreted</h2></div>
-  <div class="grid" id="dpGrid"></div>
-</div>
-
-<!-- ABOUT US (Official CamaFlix Copy) -->
-<div id="about" class="page">
-  <div class="about-container">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— ABOUT US</small>
-    <h1 style="margin-top:6px">ABOUT US - CamaFlix</h1>
-    <p>🎬 <b>Welcome to CamaFlix 🇷🇼</b></p>
-    <p>CamaFlix is Rwanda's #1 Home of Entertainment! Your movies, your series, your language, your vibe - all in one place. 🔥</p>
-    <p>We started CamaFlix with one simple dream: 👉 Every Rwandan should watch the best movies in the world, in Kinyarwanda, without stress, without expensive subscriptions.</p>
-    <p>And today, that dream is REAL! 💪</p>
-
-    <h2>WHAT WE DO</h2>
-    <p>🍿 <b>MOVIES</b> - Hollywood, Bollywood, Nollywood, Indian, Korean, Action, Horror, Comedy, Drama...</p>
-    <p>📺 <b>SERIES</b> - Complete seasons, all episodes, no waiting!</p>
-    <p>🎙️ <b>KINYARWANDA INTERPRETATION</b> - By the BEST voices you love:</p>
-    <p style="padding-left:15px">• Rocky Kimomo 🔥<br>• Junior Giti 🔥<br>• Sankara Da Premier 🔥<br>• Savimbi 🔥<br>• Gaheza Simba 🔥<br>• And many more...</p>
-    <p>⬇️ <b>DOWNLOAD & WATCH OFFLINE</b> - No internet? No problem!</p>
-    <p>📱 <b>WATCH ANYWHERE</b> - On your phone, tablet, or TV.</p>
-    <p>💰 <b>AFFORDABLE</b> - Made for everyone.</p>
-
-    <h2>WHY CAMAFLIX?</h2>
-    <p>❤️ We love movies like you do.</p>
-    <p>🇷🇼 We are 100% Rwandan.</p>
-    <p>🎙️ We interpret in a way you UNDERSTAND and ENJOY.</p>
-    <p>🔥 We update EVERY DAY with new movies and series.</p>
-    <p>🤝 We listen to YOU - request a movie, we bring it!</p>
-
-    <div class="about-stats">
-      <div class="about-stat-box">
-        <b>2,756 movies</b>
-        <p>Interpreted in Kinyarwanda, with more added daily.</p>
-      </div>
-      <div class="about-stat-box">
-        <b>677 series</b>
-        <p>New episodes added frequently.</p>
-      </div>
-      <div class="about-stat-box">
-        <b>51 interpreters</b>
-        <p>Each interpreter has their own movies page.</p>
-      </div>
-    </div>
-
-    <h2>OUR MISSION</h2>
-    <p>To make entertainment EASY, FUN, and ACCESSIBLE for every Rwandan, in Kinyarwanda, with love. ❤️</p>
-
-    <h2>OUR VISION</h2>
-    <p>To become Africa's biggest entertainment platform - made in Rwanda, for the world. 🌍🔥</p>
-
-    <h2>JOIN THE FAMILY</h2>
-    <p>📲 Follow us, share CamaFlix to your friends, and let's grow together! One family. One platform. Endless entertainment. 🎬❤️</p>
-    <p><b>CamaFlix - Watch. Download. Enjoy.</b></p>
-
-    <h2>Contact Us</h2>
-    <p>Have questions, feedback, or a movie you want us to add? Contact us via <a href="https://wa.me/250798373539" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp +250 798 373 539</a> (Camarade), or <a onclick="show('vip')">VIP page</a>.</p>
-    <p>Follow our <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a> to get new movies as soon as they drop on the platform.</p>
-  </div>
-</div>
-
-<!-- PRIVACY POLICY -->
-<div id="privacy" class="page">
-  <div class="about-container">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— LEGAL</small>
-    <h1 style="margin-top:6px">PRIVACY POLICY</h1>
-    <p><b>Last updated: 2026</b></p>
-    <p>Camaflix Films respects your privacy. This policy explains what we store and why.</p>
-    <h2>WHAT WE COLLECT</h2>
-    <p>• <b>No accounts, no personal sign-up.</b> You never give us your name, email or password to watch.</p>
-    <p>• <b>Device ID</b> — a random code stored in your browser so we can remember your likes, ratings, comments name and VIP status on your device.</p>
-    <p>• <b>Content you post</b> — comments, likes and ratings you choose to publish are stored in our cloud database so everyone can see them.</p>
-    <p>• <b>VIP subscriptions</b> — if you subscribe, the name you gave us, your token and expiry date are stored to manage your access.</p>
-    <h2>WHAT WE DON'T DO</h2>
-    <p>• We do not sell or share your data with anyone.</p>
-    <p>• We do not track you across other websites.</p>
-    <p>• We do not ask for payment details — VIP payments are made via MTN MoMo directly.</p>
-    <h2>REMOVE MY DATA</h2>
-    <p>Want your comments or data removed? Message us on <a href="https://wa.me/250798373539" target="_blank" style="color:#25D366;font-weight:800">WhatsApp</a> and we will delete them as soon as possible.</p>
-  </div>
-</div>
-
-<!-- TERMS & CONDITIONS -->
-<div id="terms" class="page">
-  <div class="about-container">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— LEGAL</small>
-    <h1 style="margin-top:6px">TERMS &amp; CONDITIONS</h1>
-    <p><b>Last updated: 2026</b></p>
-    <p>By using Camaflix Films you agree to these simple terms.</p>
-    <h2>1. CONTENT</h2>
-    <p>All movies and series on Camaflix Films are hosted by third-party servers, not by us. We provide Kinyarwanda interpretation and convenient access only. If you own content listed here and want it removed, contact us on <a href="https://wa.me/250798373539" target="_blank" style="color:#25D366;font-weight:800">WhatsApp</a> or use the Report button on any movie page and we will remove it quickly.</p>
-    <h2>2. FAIR USE</h2>
-    <p>Enjoy unlimited watching and downloading for personal use only. Don't re-upload, resell or automate access to Camaflix Films.</p>
-    <h2>3. VIP PASSES</h2>
-    <p>VIP passes are activated by token and expire automatically at the end of the paid period. Payments via MTN MoMo are final; a pass can be renewed any time.</p>
-    <h2>4. COMMENTS</h2>
-    <p>Be respectful. Comments that are abusive, illegal or spam can be removed without notice.</p>
-    <h2>5. CHANGES</h2>
-    <p>We may update these terms at any time. Continued use of the site means you accept the current version.</p>
-  </div>
-</div>
-
-<!-- WATCH / DETAIL -->
-<div id="watch" class="page">
-  <div class="breadcrumb"><a onclick="show('home')">Home</a> › <a onclick="show('movies')">Movies</a> › <b style="color:#fff" id="wTitle2">Title</b></div>
-  
-  <div class="watch-container">
-    <div class="watch-split" id="watchSplit">
-    <div class="watch-main-col">
-    <div class="player-help-bar" id="playerHelpBar" style="display:none">📞 Hello Niba kureba filme byanze twandikire kuri whatsapp tugufashe <a href="https://wa.me/250798373539" target="_blank" style="color:#25D366;font-weight:800">+250 798373539</a></div>
-      <div class="player-box">
-      <div class="player-frame-wrap">
-        <iframe id="drivePlayer" src="" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-        <video id="driveVideo" controls playsinline preload="metadata" style="display:none"></video>
-        <img class="soon-poster" id="soonPoster" alt="" draggable="false" style="display:none">
-        <img class="camaflix-watermark" src="/camaflix-watermark.png" alt="Camaflix Films" draggable="false">
-        <span class="soon-trailer-tag" id="soonTrailerTag" style="display:none">⏳ COMING SOON — TRAILER</span>
-        <div class="coming-soon-box" id="comingSoonBox" style="display:none">
-          <div class="soon-icon">⏳</div>
-          <h3>COMING SOON</h3>
-          <p>This movie is being interpreted in Kinyarwanda. It will be available here very soon — check back!</p>
-        </div>
-        <div class="coming-soon-box" id="noWatchBox" style="display:none">
-          <div class="soon-icon">⬇</div>
-          <h3>WATCH LINK SOON</h3>
-          <p id="noWatchMsg">Watch link not added yet — use the Download button below.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="controls-bar-row">
-      <!-- PART A & PART B SWITCHER FOR 2-PART MOVIES -->
-      <div class="part-bar" id="moviePartBar">
-        <span class="part-badge" id="partBarBadge">🎬 PARTS</span>
-        <span id="partTabs" style="display:flex;gap:2px;flex-wrap:wrap;justify-content:center"></span>
-      </div>
-
-      <!-- SERVER 1 & 2 SWITCHER -->
-      <div class="server-bar" id="serverBar">
-        <span class="server-badge clickable" id="serverBadgeVip" title="VIP HD server — VIP subscribers only" onclick="switchServer('vip')">👑 VIP HD</span>
-        <button class="server-tab active" id="serverBtn1" onclick="switchServer(1)">Server 1 • HD</button>
-        <button class="server-tab" id="serverBtn2" onclick="switchServer(2)">Server 2 • HD</button>
-      </div>
-    </div>
-
-    <div class="watch-title-meta">
-      <div>
-        <h1 id="wTitle">Title</h1>
-        <div class="watch-meta-sub">
-          <span id="wDubberPill"></span>
-          <span>•</span>
-          <span id="wYear">2026</span>
-          <span>•</span>
-          <span id="wCountryBadge">Rwanda</span>
-          <span>•</span>
-          <span><b>👑 VIP HD</b></span>
-          <span>•</span>
-          <span id="wRating">⭐ 8.9</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="rate-box" id="rateBox"></div>
-
-    <div class="action-buttons-row">
-      <!-- Download watermark: wDownloadBtn routes through buildDownloadUrl(). Set WATERMARK_WORKER_URL in the script below to your backend FFmpeg endpoint to burn the watermark server-side; leave it empty to keep direct links. -->
-      <span class="action-btn soon-btn" id="wSoonBtn" style="display:none">⏳ Coming Soon</span>
-      <a class="action-btn trailer-btn" id="wTrailerBtn" href="#" onclick="playTrailerHere();return false;">▶ Trailer</a>
-      <a class="action-btn download" id="wDownloadBtn" href="#" target="_blank">⬇ Download (Camaflix films)</a>
-      <button class="action-btn" id="wLikeBtn" onclick="toggleLike()">🤍 Like</button>
-      <button class="action-btn" id="wShareBtn" onclick="shareMovie()" title="Share" aria-label="Share"><svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><line x1="8.2" y1="10.8" x2="15.8" y2="6.2"/><line x1="8.2" y1="13.2" x2="15.8" y2="17.8"/></g></svg> Share</button>
-      <button class="action-btn" onclick="reportIssue()">🚩 Report</button>
-    </div>
-
-    <div class="episodes-box" id="episodesSidebar" style="display:none">
-      <h3><span>📺 Episodes</span><small id="epCountBadge" style="color:#aaa">0 Ep</small><button id="epAddBtn" type="button" onclick="addEpisodeToSeries()" style="display:none;background:#ff2d2d;border:none;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:6px;cursor:pointer;min-height:24px">➕ Add Episode</button></h3>
-      <div class="ep-grid" id="episodesList"></div>
-    </div>
-
-    <p class="desc" id="wDesc" style="color:#bbb;line-height:1.6;font-size:14px;margin-bottom:20px"></p>
-
-    <div class="comments-box">
-      <h3>💬 Comments (<span id="movieCommentCount">0</span>)</h3>
-      <form class="comment-form cf-comment-form" onsubmit="submitComment(event)">
-        <input id="cName" class="cf-input" placeholder="Your Name" required maxlength="40" oninput="updateMeAvatar()">
-        <textarea id="cText" class="cf-textarea" rows="2" placeholder="Share your thoughts..." required maxlength="300"></textarea>
-        <div class="reply-bar" id="replyBar" style="display:none">Replying to <b id="replyBarName"></b><button type="button" onclick="cancelReply()">✕ Cancel</button></div>
-        <button type="submit" class="comment-post-btn cf-submit-btn">Post comment</button>
-      </form>
-      <div id="movieCommentsList"></div>
-    </div>
-    </div>
-    <aside class="watch-side-col" id="watchSideCol">
-      <h3 style="font-size:1.25rem;font-weight:700;margin:0 0 14px;color:#fff;">More Films</h3>
-      <div id="relatedSideList"></div>
-    </aside>
-    </div>
-
-    <div class="section row-head" id="relatedHead" style="display:none"><h2>🔎 More Like This</h2></div>
-    <div class="row" id="relatedRow" style="display:none"></div>
-  </div>
-
-  <div class="section"><h2>More on CamaFlix</h2></div>
-  <div class="grid" id="relatedGrid"></div>
-</div>
-
-<!-- VIP -->
-<!-- MY LIST / FAVORITES -->
 <div id="favorites" class="page">
   <div style="padding:25px 30px 0">
     <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— MY LIST</small>
     <h1 style="font-size:32px;margin:5px 0">❤️ My Favourites (<span class="favCountBadge">0</span>)</h1>
-    <p style="color:#999;font-size:13px">Kanda ♡ kuri filime cyangwa Season (series) kugira ngo ubashe kuyibona byihuse binyuze m'urutonde rw'izikunzwe zange — NB: biguma kuri telefoni yawe.</p>
+    <p style="color:#999;font-size:13px">Tap the ♡ on any movie or series to save it here — your list stays on your phone.</p>
   </div>
   <div class="grid" id="favGrid" style="padding:16px 30px 40px"></div>
 </div>
@@ -614,7 +330,7 @@
       <div style="padding:16px"><b>❓ Uko bikora (How it works)</b></div>
       <div style="padding:0 16px 18px;color:#ccc;font-size:14px;line-height:1.9">
         <p><b style="color:#ffcc00">1.</b> Iyandikishe ku buntu hano (izina + numero ya MoMo), ubone link yawe bwite.</p>
-        <p><b style="color:#ffcc00">2.</b> Kanda "Sangiza kuri WhatsApp", uyishyire kuri Status no mu ma Group yawe ubundi urye show witurije.</p>
+        <p><b style="color:#ffcc00">2.</b> Tap "Share to WhatsApp", post it to your Status and Groups during the weekend show. 🇷🇼</p>
         <p><b style="color:#ffcc00">3.</b> Buri muntu ufungura link yawe akareba filme — ibara ku izina ryawe. Uko bakoresha link yawe ari benshi niko amanota aba menshi.</p>
       </div>
     </div>
@@ -648,7 +364,7 @@
     <h1 style="font-size:28px;margin-top:10px">IRUSHANWA RITEYE GUTYA</h1>
     <p style="color:#ffcc00;font-weight:700;margin-top:10px">Ritangira kuwa gatanu (FRIDAY) kandi rikomeza kugeza ku cyumweru (SUNDAY).</p>
     <p style="color:#999;font-size:14px;margin-top:8px">WiTegereza rero — amafaranga ya MoMo arahari: 🥇 10,000 RWF • 🥈 5,000 RWF • 🥉 3,000 RWF • 4–10: VIP Week</p>
-    <p style="color:#999;font-size:13px;margin-top:6px">Kanda hano kuwa gatanu ubundi utangire weekend wirira show 🤩</p>
+    <p style="color:#999;font-size:13px;margin-top:6px">Tap here every Friday and kick off your weekend with the show 🤩</p>
   </div>
 </div>
 
@@ -718,14 +434,14 @@
   <div class="f-grid">
     <div class="f-col">
       <div class="logo" onclick="handleLogoTap()" style="cursor:pointer"><img src="/icon-192.png" alt="Camaflix Films"><b>Camaflix</b><span>Films</span></div>
-      <p>Reba Agasobanuye aho waba uri hose kubuntu. Abasobanuzi b'umwuga: Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza n'abandi.</p>
+      <p>Watch and download interpreted movies anywhere for free. Professional interpreters: Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza and more.</p>
     </div>
     <div class="f-col">
       <h4>QUICK LINKS</h4>
-      <a onclick="show('about')">About Us</a>
-      <a onclick="show('privacy')">Privacy Policy</a>
-      <a onclick="show('terms')">Terms &amp; Conditions</a>
-      <a onclick="show('vip')">VIP Subscription</a>
+      <a href="/about">About Us</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms &amp; Conditions</a>
+      <a href="/vip">VIP Subscription</a>
     </div>
     <div class="f-col">
       <h4>FOLLOW US</h4>
@@ -762,15 +478,7 @@
 
 
 
-<script defer src="/app/00-config.js"></script>
-<script defer src="/app/01-data.js"></script>
-<script defer src="/app/02-cards.js"></script>
-<script defer src="/app/03-catalog.js"></script>
-<script defer src="/app/04-portal.js"></script>
-<script defer src="/app/05-vip.js"></script>
-<script defer src="/app/06-social.js"></script>
-<script defer src="/app/07-admin.js"></script>
-<script defer src="/app/08-boot.js"></script>
+<script defer src="/app.js"></script>
 </body>
 </html>
 

@@ -1,9 +1,14 @@
 let currentMovieSort = "recent";
 function renderMovies() {
-  const g = document.getElementById("mGenre").value;
-  const y = document.getElementById("mYear").value;
-  const c = document.getElementById("mCountry").value;
-  const d = document.getElementById("mDubber").value;
+  const gEl = document.getElementById("mGenre");
+  if (!gEl) return;
+  const g = gEl.value;
+  const yEl = document.getElementById("mYear");
+  const cEl = document.getElementById("mCountry");
+  const dEl = document.getElementById("mDubber");
+  const y = yEl ? yEl.value : "";
+  const c = cEl ? cEl.value : "";
+  const d = dEl ? dEl.value : "";
   
   let list = MOVIES.filter(m => 
     (!g || movieGenreList(m).some(x => x.toLowerCase() === g.toLowerCase())) && 
@@ -33,8 +38,10 @@ let moviesFiltered = [];
 let moviesShown = MOVIES_PAGE_SIZE;
 
 function paintMovies() {
+  const grid = document.getElementById("moviesGrid");
+  if (!grid) return;
   const shown = moviesFiltered.slice(0, moviesShown);
-  document.getElementById("moviesGrid").innerHTML = moviesFiltered.length
+  grid.innerHTML = moviesFiltered.length
     ? shown.map(card).join("") + (moviesFiltered.length > moviesShown ? `<button class="load-more" onclick="loadMoreMovies()">Load more ↓</button>` : "")
     : `<div class="empty-state">No movies found for this filter combination.<br><small style="color:#999">The catalog has ${MOVIES.length} titles — some filters don't match together (e.g. Series + a country that has no series yet).</small><br><button class="load-more" style="margin-top:14px" onclick="clearAllFilters()">✕ Clear all filters</button></div>`;
 }
@@ -112,7 +119,7 @@ function paintGenreChips() {
     el.innerHTML = allGenres().map(g => {
       const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === g.toLowerCase())).length;
       const safe = String(g).replace(/'/g, "\'");
-      return `<button class="gchip${String(g).toLowerCase() === cur ? " active" : ""}" onclick="openGenrePage('${safe}')">${escapeHtml(g)}<span>${n}</span></button>`;
+      return `<a class="gchip${String(g).toLowerCase() === cur ? " active" : ""}" href="/movies?genre=${encodeURIComponent(g)}">${escapeHtml(g)}<span>${n}</span></a>`;
     }).join("");
   });
 }
@@ -149,6 +156,13 @@ function openGenrePage(name) {
   closeGenreMenu();
   const clean = String(name || "").trim();
   if (!clean) return;
+  window.location.href = "/movies?genre=" + encodeURIComponent(clean);
+}
+function openGenrePageLegacy(name) {
+  const menu = document.getElementById("genreMenu");
+  closeGenreMenu();
+  const clean = String(name || "").trim();
+  if (!clean) return;
   currentGenrePageName = clean;
   show("genrePage");
   const head = document.getElementById("genrePageHead");
@@ -179,7 +193,7 @@ function openGenreFromSlug(slug) {
   openGenrePage(g);
   return true;
 }
-const PAGE_TITLES={home:"Camaflix Films | Agasobanuye mu Kinyarwanda",movies:"All Movies Agasobanuye | Camaflix Films",series:"Series Agasobanuye | Camaflix Films",dubbers:"Abasobanuzi | Kinyarwanda Interpreters | Camaflix Films",about:"About Us | Camaflix Films",privacy:"Privacy Policy | Camaflix Films",terms:"Terms & Conditions | Camaflix Films",vip:"VIP Subscription | Camaflix Films",vipDash:"My VIP Dashboard | Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament | Camaflix Films",watch:"Camaflix Films",favorites:"My List | Ibikundwe | Camaflix Films"};
+const PAGE_TITLES={home:"Camaflix Films | Watch Movies & Series in Kinyarwanda",movies:"Movies — Watch & Download Free | Camaflix Films",series:"Series & Episodes — Watch Free | Camaflix Films",dubbers:"Interpreters — Kinyarwanda Voice Artists | Camaflix Films",about:"About Us | Camaflix Films",privacy:"Privacy Policy | Camaflix Films",terms:"Terms & Conditions | Camaflix Films",vip:"VIP Subscription | Camaflix Films",vipDash:"My VIP Dashboard | Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament | Camaflix Films",watch:"Camaflix Films",favorites:"My List | Camaflix Films"};
 function activePageId() { const el = document.querySelector(".page.active"); return el ? el.id : "home"; }
 function moviesPageTitle() {
   const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
@@ -187,7 +201,7 @@ function moviesPageTitle() {
   const mid = activePageId();
   const onGenre = mid === "genrePage" && currentGenrePageName;
   const kind = mid === "series" ? "Series" : "Movies";
-  const base = mid === "series" ? (PAGE_TITLES.series || "Series Agasobanuye | Camaflix Films") : PAGE_TITLES.movies;
+  const base = mid === "series" ? (PAGE_TITLES.series || "Series & Episodes &mdash; Watch Free | Camaflix Films") : PAGE_TITLES.movies;
   const sortLabel = currentMovieSort === "popular" ? "Most Popular " : currentMovieSort === "rated" ? "Top Rated " : "";
   const bits = [];
   if (onGenre) bits.push(currentGenrePageName + " Movies");
@@ -195,8 +209,8 @@ function moviesPageTitle() {
   if (y) bits.push(y);
   if (c) bits.push(c);
   if (d) bits.push(d);
-  if (!bits.length) return sortLabel ? sortLabel + kind + " Agasobanuye | Camaflix Films" : base;
-  return sortLabel + bits.join(" | ") + " Agasobanuye | Camaflix Films";
+  if (!bits.length) return sortLabel ? sortLabel + kind + " | Camaflix Films" : base;
+  return sortLabel + bits.join(" | ") + " | Camaflix Films";
 }
 function moviesUrlForFilters() {
   const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };

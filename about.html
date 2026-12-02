@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>About Us | Camaflix Films</title>
+<meta name="description" content="Camaflix Films is Rwanda's home of entertainment — movies and series interpreted in Kinyarwanda, updated daily, free to watch and download.">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Camaflix Films">
+<meta property="og:title" content="About Us | Camaflix Films">
+<meta property="og:description" content="Camaflix Films is Rwanda's home of entertainment — movies and series interpreted in Kinyarwanda, updated daily, free to watch and download.">
+<meta property="og:url" content="https://camaflixfilms.vercel.app/about">
+<meta property="og:image" content="https://camaflix.vercel.app/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About Us | Camaflix Films">
+<meta name="twitter:image" content="https://camaflix.vercel.app/icon-512.png">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="keywords" content="CamaFlix,Agasobanuye,Agasobanuye free,Watch Agasobanuye,Kinyarwanda movies,Filime nyarwanda,Rwanda movies,Ikinamico,Reba filime,Ubucuruzi bw'amafilime,movies,series,trending">
+<link rel="canonical" href="https://camaflixfilms.vercel.app/about">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Camaflix Films","alternateName":"CamaFlix","url":"https://camaflixfilms.vercel.app/","description":"Watch and download the best movies and series interpreted in Kinyarwanda. Stream on Camaflix Films.","inLanguage":["rw","en"],"publisher":{"@type":"Organization","name":"Camaflix Films","url":"https://camaflixfilms.vercel.app/","logo":{"@type":"ImageObject","url":"https://camaflixfilms.vercel.app/icon-512.png"}}}}
+</script>
+<link rel="icon" type="image/jpeg" href="/assets/xmas-logo.jpg">
+<link rel="apple-touch-icon" href="/assets/xmas-logo.jpg">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Camaflix Films">
+<link rel="preconnect" href="https://drive.google.com">
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="preconnect" href="https://tawnugozqkjukpchjehd.supabase.co">
+
+<!-- Supabase SDK with fallback handling -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="/captions.js"></script>
+
+<link rel="stylesheet" href="/styles.css?v=1">
+<script>
+/* SMART-TV / 10-FOOT MODE: big UI on televisions and TV sticks */
+(function(){try{if(/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[BSMKT]|CrKey|GoogleTV|Android TV|Roku|Viera|AppleTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search)){document.documentElement.classList.add("tv");}}catch(e){}})();
+</script>
+
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="handleLogoTap()">
+    <img src="/icon-192.png" alt="CamaFlix Logo" onerror="this.onerror=null;this.src='/favicon.svg'">
+    <b>Camaflix</b><span>Films</span>
+  </div>
+  <nav>
+    <a id="nav-home" href="/">Home</a>
+    <a id="nav-movies" href="/movies">🎬 Movies (<span class="movieCountBadge">0</span>)</a>
+    <a id="nav-series" href="/series">📺 Series (<span class="seriesCountBadge">0</span>)</a>
+    <a id="nav-dubbers" href="/interpreters">Interpreters</a>
+    <a id="nav-favorites" onclick="show('favorites')">❤️ My List</a>
+    <a id="nav-about" class="active" href="/about">About Us</a>
+    <span class="more">
+      <a>More ▾</a>
+      <div class="dropdown">
+        <div class="dropdown-inner">
+          <a href="/">Home</a>
+          <a href="/movies">All Movies</a>
+          <a href="/interpreters">Interpreters</a>
+          <a href="/about">About Us</a>
+          <a id="navTournament" onclick="show('tournament')" style="display:none">🏆 Tournament</a>
+          <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
+        </div>
+      </div>
+    </span>
+  </nav>
+  <div class="top-right">
+    <button type="button" class="xmas-hdr-btn" id="xmasToggleBtn" onclick="toggleXmas()" title="Toggle Christmas Theme">🎄 <span>Xmas</span></button>
+    <button class="menu-btn" id="genreMenuBtn" onclick="toggleGenreMenu(event)" title="Browse by genre">☰</button>
+    <button class="search-btn" onclick="toggleSearchBar()" title="Search movies or interpreters">🔍</button>
+    <button class="vip" onclick="location.href='/vip'">👑 Buy VIP</button>
+    <button class="vip" id="installBtn" onclick="promptInstall()" style="display:none">📲 Install App</button>
+  </div>
+</header>
+
+<!-- GENRE MENU (opened from the header hamburger button) -->
+<div id="genreMenu" class="genre-menu">
+  <h3>🎭 Genres</h3>
+  <button class="genre-menu-close" aria-label="Close genres menu" onclick="toggleGenreMenu()">✕</button>
+  <div class="gchip-strip gchipStrip"></div>
+</div>
+
+<!-- SEARCH OVERLAY (opened from the header magnifier button) -->
+<div id="searchOverlay" class="search-overlay" style="display:none" onclick="if(event.target===this)toggleSearchBar()">
+  <div class="search-panel">
+    <div class="search-row">
+      <input id="globalSearch" placeholder="Search movies, series or interpreters..." oninput="globalFilter()" autocomplete="off">
+      <button class="ghost" onclick="toggleSearchBar()">✕ Close</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- INSTALL APP POPUP BANNER (mobile-first) -->
+<div id="installBanner" class="install-banner" style="display:none">
+  <div class="ib-icon">📲</div>
+  <div class="ib-text">
+    <b>Install the Camaflix Films app</b>
+    <small>Full screen, faster, and always one tap away.</small>
+    <small id="ibIosHint" style="display:none">On iPhone: tap <b>Share</b> <span style="font-style:normal">⬆️</span> at the bottom, then <b>Add to Home Screen</b>.</small>
+  </div>
+  <button class="ib-btn" id="ibInstall" onclick="promptInstall()">Install</button>
+  <button class="ib-close" onclick="dismissInstallBanner()" title="Dismiss">✕</button>
+</div>
+
+<!-- MOBILE BOTTOM NAVIGATION (All Red Active State) -->
+<div class="mobile-bottom-nav">
+  <a id="mnav-home" href="/">
+    <span class="icon">🏠</span>
+    <span>Home</span>
+  </a>
+  <a id="mnav-movies" href="/movies">
+    <span class="icon">🎬</span>
+    <span>Movies</span>
+  </a>
+  <a id="mnav-series" href="/series">
+    <span class="icon">📺</span>
+    <span>Series</span>
+  </a>
+  <a id="mnav-dubbers" href="/interpreters">
+    <span class="icon">🎙️</span>
+    <span>Interpreters</span>
+  </a>
+  <a id="mnav-favorites" onclick="show('favorites')">
+    <span class="icon">❤️</span>
+    <span>My List</span>
+  </a>
+  <a id="mnav-vip" href="/vip">
+    <span class="icon">👑</span>
+    <span>VIP</span>
+  </a>
+</div>
+
+<div id="about" class="page active">
+  <div class="about-container">
+    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">— ABOUT US</small>
+    <h1 style="margin-top:6px">ABOUT US - CamaFlix</h1>
+    <p>🎬 <b>Welcome to CamaFlix 🇷🇼</b></p>
+    <p>CamaFlix is Rwanda's #1 Home of Entertainment! Your movies, your series, your language, your vibe - all in one place. 🔥</p>
+    <p>We started CamaFlix with one simple dream: 👉 Every Rwandan should watch the best movies in the world, in Kinyarwanda, without stress, without expensive subscriptions.</p>
+    <p>And today, that dream is REAL! 💪</p>
+
+    <h2>WHAT WE DO</h2>
+    <p>🍿 <b>MOVIES</b> - Hollywood, Bollywood, Nollywood, Indian, Korean, Action, Horror, Comedy, Drama...</p>
+    <p>📺 <b>SERIES</b> - Complete seasons, all episodes, no waiting!</p>
+    <p>🎙️ <b>KINYARWANDA INTERPRETATION</b> - By the BEST voices you love:</p>
+    <p style="padding-left:15px">• Rocky Kimomo 🔥<br>• Junior Giti 🔥<br>• Sankara Da Premier 🔥<br>• Savimbi 🔥<br>• Gaheza Simba 🔥<br>• And many more...</p>
+    <p>⬇️ <b>DOWNLOAD & WATCH OFFLINE</b> - No internet? No problem!</p>
+    <p>📱 <b>WATCH ANYWHERE</b> - On your phone, tablet, or TV.</p>
+    <p>💰 <b>AFFORDABLE</b> - Made for everyone.</p>
+
+    <h2>WHY CAMAFLIX?</h2>
+    <p>❤️ We love movies like you do.</p>
+    <p>🇷🇼 We are 100% Rwandan.</p>
+    <p>🎙️ We interpret in a way you UNDERSTAND and ENJOY.</p>
+    <p>🔥 We update EVERY DAY with new movies and series.</p>
+    <p>🤝 We listen to YOU - request a movie, we bring it!</p>
+
+    <div class="about-stats">
+      <div class="about-stat-box">
+        <b>2,756 movies</b>
+        <p>Interpreted in Kinyarwanda, with more added daily.</p>
+      </div>
+      <div class="about-stat-box">
+        <b>677 series</b>
+        <p>New episodes added frequently.</p>
+      </div>
+      <div class="about-stat-box">
+        <b>51 interpreters</b>
+        <p>Each interpreter has their own movies page.</p>
+      </div>
+    </div>
+
+    <h2>OUR MISSION</h2>
+    <p>To make entertainment EASY, FUN, and ACCESSIBLE for every Rwandan, in Kinyarwanda, with love. ❤️</p>
+
+    <h2>OUR VISION</h2>
+    <p>To become Africa's biggest entertainment platform - made in Rwanda, for the world. 🌍🔥</p>
+
+    <h2>JOIN THE FAMILY</h2>
+    <p>📲 Follow us, share CamaFlix to your friends, and let's grow together! One family. One platform. Endless entertainment. 🎬❤️</p>
+    <p><b>CamaFlix - Watch. Download. Enjoy.</b></p>
+
+    <h2>Contact Us</h2>
+    <p>Have questions, feedback, or a movie you want us to add? Contact us via <a href="https://wa.me/250798373539" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp +250 798 373 539</a> (Camarade), or <a href="/vip">VIP page</a>.</p>
+    <p>Follow our <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a> to get new movies as soon as they drop on the platform.</p>
+  </div>
+</div>
+
+<!-- PRIVACY POLICY -->
+
+<footer>
+  <div class="f-grid">
+    <div class="f-col">
+      <div class="logo" onclick="handleLogoTap()" style="cursor:pointer"><img src="/icon-192.png" alt="Camaflix Films"><b>Camaflix</b><span>Films</span></div>
+      <p>Watch and download interpreted movies anywhere for free. Professional interpreters: Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza and more.</p>
+    </div>
+    <div class="f-col">
+      <h4>QUICK LINKS</h4>
+      <a href="/about">About Us</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms &amp; Conditions</a>
+      <a href="/vip">VIP Subscription</a>
+    </div>
+    <div class="f-col">
+      <h4>FOLLOW US</h4>
+      <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
+      <a href="https://youtube.com/@camaflixfilms" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff2d2d" d="M23 12s0-3.8-.5-5.6c-.3-1-1-1.7-2-2C18.7 4 12 4 12 4s-6.7 0-8.5.4c-1 .3-1.7 1-2 2C1 8.2 1 12 1 12s0 3.8.5 5.6c.3 1 1 1.7 2 2 1.8.4 8.5.4 8.5.4s6.7 0 8.5-.4c1-.3 1.7-1 2-2 .5-1.8.5-5.6.5-5.6zM9.8 15.5v-7l6 3.5-6 3.5z"/></svg> YouTube</a>
+      <a href="https://www.tiktok.com/@camaflixfilms" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.6 3c.4 2.1 1.8 3.6 3.9 3.8v3c-1.5.1-2.9-.4-3.9-1.2v6.6c0 3.7-2.6 6.3-6.1 6.3-3.4 0-6-2.5-6-5.9 0-3.3 2.6-5.9 6-5.9.3 0 .7 0 1 .1v3.1c-.3-.1-.7-.2-1-.2-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9c1.7 0 3.1-1.3 3.1-3.4V3h3z"/></svg> TikTok</a>
+    </div>
+    <div class="f-col">
+      <h4>CONTACT</h4>
+      <a href="tel:+250798373539">📞 +250 798 373 539</a>
+      <a href="https://wa.me/250798373539" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Us</a>
+    </div>
+  </div>
+  <div class="f-copy">Copyright © 2026 Camaflix Films. All Rights Reserved.</div>
+</footer>
+
+
+<!-- Ads: destination opens in a new tab, the old tab becomes the ad ONLY when the destination tab is confirmed open; fresh devices get a grace period before ad zone scripts load -->
+
+
+
+
+  <div id="container-979eb1c2d61355553e965ed45782e0c4"></div>
+  <div id="fxVeil"></div>
+  <div id="picViewer" class="pic-viewer" onclick="this.style.display='none'"><img alt="Photo" referrerpolicy="no-referrer" onerror="this.style.display='none'"><div class="pv-hint">Tap anywhere to close</div></div>
+<!-- FLOATING WHATSAPP -->
+<a class="wa-fab" href="https://wa.me/250798373539?text=Muraho%20CamaFlix%20Films" target="_blank" rel="noopener" aria-label="Twandikire kuri WhatsApp">
+  <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+</a>
+
+
+<!-- Rotating cinematic studio intro: 4.8s hold per view, 4.9s exit, once per session, rotates via localStorage (PR #80) -->
+<div id="cf-rot-intro" aria-hidden="true"></div>
+
+
+
+<script defer src="/app.js"></script>
+</body>
+</html>
+
