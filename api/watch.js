@@ -53,6 +53,9 @@ module.exports = async (req, res) => {
   const title = m.title || "Camaflix Films";
   const isTv = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
   const canonicalSlug = slugify(title);
+  const watchUrl = SITE + "/watch/" + canonicalSlug;
+  const catLabel = isTv ? "Series" : "Movies";
+  const catUrl = SITE + (isTv ? "/series" : "/movies");
   const watchBreadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -62,9 +65,6 @@ module.exports = async (req, res) => {
       { "@type": "ListItem", position: 3, name: title, item: watchUrl }
     ]
   };
-  const watchUrl = SITE + "/watch/" + canonicalSlug;
-  const catLabel = isTv ? "Series" : "Movies";
-  const catUrl = SITE + (isTv ? "/series" : "/movies");
   const year = m.year || "";
   const country = m.country || "Rwanda";
   const genre = m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "");
