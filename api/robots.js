@@ -9,6 +9,7 @@ module.exports = async (req, res) => {
     "Allow: /\n" +
     "Disallow: /api/\n" +
     "Disallow: /studio.html\n" +
+    "Disallow: /search\n" +
     "\n" +
     "Sitemap: " + CANONICAL_HOST + "/sitemap.xml\n"
   );
