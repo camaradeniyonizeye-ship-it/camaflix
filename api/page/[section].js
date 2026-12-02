@@ -5,6 +5,9 @@ const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
 const FIELDS = 'select=title,img,"desc",dubber,genre,year,rating,type,created_at,coming_soon&limit=1000';
 
+const KNOWN_SECTIONS = ["movies", "series", "interpreters", "vip", "about", "privacy", "terms"];
+const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
+
 function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
   return CANONICAL_HOST;
@@ -285,6 +288,23 @@ function termsPage() {
 module.exports = async (req, res) => {
   const SITE = originFor(req);
   const section = String((req.query && req.query.section) || "").toLowerCase();
+  if (KNOWN_SECTIONS.indexOf(section) === -1) {
+    res.statusCode = 404;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.end("Not found");
+    return;
+  }
+
+  /* Humans land on the real app page (SPA section); bots keep the static SEO page */
+  const ua = String(req.headers["user-agent"] || "").toLowerCase();
+  res.setHeader("Vary", "User-Agent");
+  if (!BOT_RE.test(ua)) {
+    res.statusCode = 302;
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Location", SITE + "/#" + (section === "interpreters" ? "dubbers" : section));
+    return res.end();
+  }
+
   let data;
   if (section === "movies" || section === "series") {
     let rows = [];
