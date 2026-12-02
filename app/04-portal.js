@@ -1,0 +1,673 @@
+/* OWNER PORTAL — moved out of index.html so it never appears in the page
+   source visitors see (Ctrl+U). The markup is injected into the DOM only at
+   the moment an owner path opens it: the #owner-cama hash or 5 logo taps.
+   Actions stay PIN-protected (unlockAdmin). */
+const OWNER_PORTAL_HTML = `
+<div id="ownerPortal" class="page">
+  <div id="adminLockBox" class="admin-lock">
+    <div style="font-size:34px;margin-bottom:8px">🔐</div>
+    <h2>Owner Access</h2>
+    <p style="color:#999;font-size:13px;margin-top:6px">Enter your private PIN to continue.</p>
+    <input type="password" id="adminPinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()">
+    <button class="watch" style="width:100%;justify-content:center" onclick="unlockAdmin()">Unlock</button>
+    <p id="adminPinError" style="color:#ff4d4d;font-size:12px;margin-top:10px;display:none">Wrong PIN.</p>
+  </div>
+
+  <div id="adminDashboard" class="admin-wrap" style="display:none">
+    <div class="admin-header">
+      <div>
+        <small style="color:#ff2d2d;font-weight:800;letter-spacing:1.5px">PRIVATE CONTROL PANEL</small>
+        <h1 style="font-size:26px;margin-top:2px">CamaFlix Owner Portal</h1>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="ghost" onclick="window.location.href='studio.html'">🎬 Open Studio</button>
+        <button class="ghost" onclick="show('home')">← View Site</button>
+        <button class="btn-del" onclick="lockAdmin()">Lock 🔒</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Publish to Cloud</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Cloud Movies (<span id="tabMovieCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabDubbers',this)">🎙️ Interpreters (<span id="tabDubberCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Subscribers Tracker (<span id="vipCountBadge">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabAds',this)">📣 Ads Manager (<span id="adCountBadge">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">💬 Comments Dashboard (<span id="cmDashCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabLinks',this)">🔗 Direct Links</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabChristmas',this)">🎄 Christmas Theme</button>
+    </div>
+
+    <!-- INSTANT SEARCH INDEXING (compact, always visible in Owner Portal) -->
+    <div style="background:#141414;border:1px solid #242424;border-radius:14px;padding:14px 16px;margin:14px 0 4px">
+      <b style="display:block;margin-bottom:8px">⚡ Instant Search Indexing</b>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input type="url" id="manual-index-url" placeholder="Paste full movie or interpreter URL..." style="flex:1;min-width:220px;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:#fff">
+        <button type="button" id="manual-index-btn" class="watch" style="width:auto;min-height:42px">Index Now</button>
+      </div>
+      <div id="manual-index-status" style="font-size:12px;margin-top:6px;color:#888"></div>
+    </div>
+
+    <!-- TAB 9: CHRISTMAS THEME SWITCH -->
+    <div id="tabChristmas" class="admin-panel">
+      <b style="display:block;margin-bottom:14px">🎄 Christmas Theme Switch</b>
+      <p style="color:#bbb;font-size:13px;line-height:1.6;margin-bottom:14px">
+        AUTO runs Dec 15 – Jan 7 for every visitor. ON forces the theme site-wide (once the settings table is created in Supabase; until then it applies on this device).
+        Current: <b id="xmasStatus">checking…</b>
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="watch" style="width:auto" onclick="setXmasTheme('auto')">AUTO (Seasonal)</button>
+        <button class="watch" style="width:auto" onclick="setXmasTheme('on')">🎄 ON NOW</button>
+        <button class="watch" style="width:auto" onclick="setXmasTheme('off')">OFF</button>
+      </div>
+      <p style="color:#888;font-size:12px;margin-top:14px">Includes: festive header, 🎅 logo badge, holiday banner, canvas snowfall (visitor can toggle ❄️), gold-red buttons and card glows.</p>
+    </div>
+
+    <!-- TAB 8: BULK DIRECT-LINK IMPORT & SOURCE AUDIT -->
+    <div id="tabLinks" class="admin-panel">
+      <form class="quick-form" onsubmit="importDirectLinks(event)">
+        <div>
+          <label>Bulk direct links — one per line: <b>Movie Title | URL</b> (also accepts <b>Title =&gt; URL</b>, <b>Title -&gt; URL</b>, or TAB). Direct .mp4/.mkv/.webm links play fast-start, fully seekable, no third-party host.</label>
+          <textarea id="bulkLinksInput" rows="8" placeholder="Other Mommy | https://example.com/movie.mp4&#10;Runner | https://example.com/runner.mp4"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="watch" type="submit">🔗 Import Links to Cloud</button>
+          <button class="ghost" type="button" onclick="auditSources()">🩺 Audit All Sources</button>
+        </div>
+      </form>
+      <div id="bulkLinksResult" style="margin-top:14px"></div>
+    </div>
+
+    <!-- TAB 1: PUBLISH TO CLOUD WITH 2-PART MOVIE & WHATSAPP AUTO-SHARE -->
+    <div id="tabUpload" class="admin-panel active">
+      <form class="quick-form" id="publishForm" onsubmit="adminQuickPublish(event)">
+        <!-- Hidden input for edit ID -->
+        <input type="hidden" id="editMovieId" value="">
+        <div>
+          <label>1. Title & Interpreter (e.g. "Let's Fight Ghost - Rocky Kimomo" or any new interpreter name)</label>
+          <input id="qTitle" placeholder="e.g. The Shadow - New Dubber Name" required>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+          <div>
+            <label>2. Content Category</label>
+            <select id="qType" onchange="toggleEpisodeInputs()">
+              <option value="movie" selected>Movie</option>
+              <option value="series">Series (Multiple Episodes)</option>
+            </select>
+          </div>
+          <div id="moviePartsToggleWrap">
+            <label>2B. Does this movie have multiple parts?</label>
+            <select id="qHasTwoParts" onchange="toggleMoviePartsInputs();generatePartInputs()">
+              <option value="no" selected>No — Single Full Movie</option>
+              <option value="yes">Yes — 2, 3, 4... parts (Part A, B, C...)</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+          <div>
+            <label>3. Release Year</label>
+            <input type="number" id="qYear" value="2026" required>
+          </div>
+          <div>
+            <label>4. Country</label>
+            <select id="qCountry" onchange="toggleNewCountryInput()"></select>
+          </div>
+          <div>
+            <label>5. Genre</label>
+            <select id="qGenre" onchange="toggleNewGenreInput()"></select>
+          </div>
+        </div>
+        <div id="newCountryWrap" style="display:none">
+          <label>4B. New Country Name</label>
+          <input id="qNewCountryInput" placeholder="Type the new country name...">
+        </div>
+        <div>
+          <label>4C. Additional Countries (multi-select)</label>
+          <select id="qExtraCountries" multiple size="4" style="width:100%;max-width:320px;padding:8px;border-radius:8px;background:#1a1a1a;color:#fff;border:1px solid #333"></select>
+        </div>
+        <div id="newGenreWrap" style="display:none">
+          <label>5B. New Genre Name</label>
+          <input id="qNewGenreInput" placeholder="Type the new genre name...">
+        </div>
+        <div>
+          <label>5C. Additional Genres (multi-select)</label>
+          <select id="qExtraGenres" multiple size="4" style="width:100%;max-width:320px;padding:8px;border-radius:8px;background:#1a1a1a;color:#fff;border:1px solid #333"></select>
+        </div>
+
+        <!-- SINGLE MOVIE LINKS -->
+        <div id="movieSingleLinkFields">
+          <div style="margin-bottom:12px">
+            <label>6. Server 1 Link (Google Drive, Mega, MediaFire, or universal link)</label>
+            <input id="qDrive" placeholder="https://...">
+          </div>
+          <div style="margin-bottom:12px">
+            <label>6B. Server 2 Link / Backup (Optional)</label>
+            <input id="qTelegram" placeholder="https://...">
+          </div>
+          <div>
+            <label>6C. Optional Download Link (Overrides auto-generated link)</label>
+            <input id="qDownloadOverride" placeholder="https://...">
+          </div>
+        </div>
+
+        <!-- 2-PART MOVIE LINKS (PART A & PART B) -->
+        <div id="movieTwoPartsFields" style="display:none;background:#181818;padding:16px;border-radius:10px;border:1px solid #ffcc00">
+          <label style="color:#ffcc00;font-size:14px;margin-bottom:10px">🎬 Multi-Part Movie Links (Part A, B, C...)</label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+            <input type="number" id="qPartCount" placeholder="Number of parts" min="2" max="26" value="2" oninput="generatePartInputs()" style="width:160px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:13px">
+            <small style="color:#aaa;font-size:12px">2 = the old Part A &amp; Part B. Part boxes appear automatically — up to 26 parts.</small>
+          </div>
+          <div id="dynamicPartInputs" style="display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto"></div>
+        </div>
+        
+        <!-- SERIES EPISODES GENERATOR -->
+        <div id="seriesEpisodesSection" style="display:none;background:#181818;padding:14px;border-radius:10px;border:1px solid #333">
+          <label style="color:#ffcc00;font-size:14px">📺 Series Episode Generator</label>
+          <p style="color:#aaa;font-size:12px;margin-bottom:8px">Enter number of episodes. Input boxes will appear automatically!</p>
+          <div style="display:flex;gap:10px;margin-bottom:10px">
+            <input type="number" id="qEpCount" placeholder="Number of episodes" min="1" max="100" value="1" oninput="generateEpisodeInputs()">
+          </div>
+          <div id="dynamicEpisodeInputs" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto"></div>
+        </div>
+
+        <div style="background:#2a2410;border:1px solid #ffcc00;padding:14px;border-radius:10px">
+          <label style="color:#ffcc00;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px">
+            <input type="checkbox" id="qComingSoon" style="width:18px;height:18px" onchange="toggleTrailerInput()">
+            ⏳ Coming Soon — translation not out yet (hides links, shows a Coming Soon page)
+          </label>
+          <div id="qTrailerWrap" style="display:block;margin-top:10px">
+            <label>🎬 Trailer Link — REQUIRED for every title (plays the ▶ Trailer button; also feeds the CamaFlix Trailers site)</label>
+            <input id="qTrailerUrl" placeholder="https://youtube.com/watch?v=... — paste a YouTube trailer link for EVERY movie">
+          </div>
+        </div>
+
+        <div>
+          <label>7. Poster Image</label>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input type="file" id="qPosterFile" accept="image/*" onchange="uploadPosterFile(this.files[0])">
+            <span id="qPosterUploadStatus" style="color:#25D366;font-size:12px"></span>
+          </div>
+          <p style="color:#aaa;font-size:12px;margin:4px 0 8px">Pick an image file 📁 (or paste an image with Ctrl+V into the link box) — it compresses and uploads to your cloud automatically. You can still paste an image link instead.</p>
+          <input id="qPoster" placeholder="https://..." required onpaste="handlePosterPaste(event)">
+        </div>
+        <div>
+          <label>8. VIP HD Links (optional — VIP devices only; enter one link per line: a 2-part movie needs 2 links, a series needs one link per episode)</label>
+          <textarea id="qVipLink" rows="3" placeholder="https://... (Part 1 / Episode 1)\\nhttps://... (Part 2 / Episode 2)"></textarea>
+        </div>
+        <div>
+          <label>9. Description</label>
+          <textarea id="qDesc" rows="3" placeholder="Enter movie or series storyline..." required></textarea>
+        </div>
+        
+        <div style="background:#142218;border:1px solid #25D366;padding:14px;border-radius:10px">
+          <label style="color:#25D366;display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="shareToWhatsApp" checked style="width:18px;height:18px">
+            <img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> Automatically share the movie link (poster shows as the WhatsApp preview card) & caption to WhatsApp Channel on publish
+          </label>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button type="submit" class="watch" id="publishSubmitBtn">Publish Live to Cloud ☁️</button>
+          <button type="button" class="ghost" id="cancelEditBtn" style="display:none" onclick="resetPublishForm()">Cancel Edit</button>
+          <span id="uploadSuccessMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Published live to Cloud!</span>
+        </div>
+      </form>
+    </div>
+
+    <!-- TAB 2: MANAGE CLOUD CATALOG -->
+    <div id="tabManage" class="admin-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b>All Movies & Series in Database</b>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="watch" style="padding:8px 16px;font-size:13px" onclick="syncLocalMoviesToCloud(this)">⬆️ Sync Local Movies to Cloud</button>
+          <button class="ghost" onclick="loadMoviesFromCloud()">🔄 Refresh Database</button>
+        </div>
+      </div>
+      <input id="adminMoviesSearch" placeholder="🔍 Search a movie to update — title, interpreter, year, country, genre..." oninput="renderAdminMoviesList()" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:14px">
+      <div class="admin-list" id="adminMoviesList"></div>
+    </div>
+
+    <!-- TAB 3: MANAGE & ADD NEW INTERPRETERS (DUBBERS) -->
+    <div id="tabDubbers" class="admin-panel">
+      <form class="quick-form" onsubmit="adminAddDubber(event)" style="margin-bottom:20px">
+        <b style="color:#ffcc00;font-size:15px">🎙️ Add & Save New Interpreter (Dubber) & Updatable Profile</b>
+        <p style="color:#999;font-size:12px">Any new interpreter saved here is stored permanently on your site, added to the catalog filters, and gets their own updatable profile page.</p>
+        <div class="admin-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+          <div>
+            <label>Interpreter Name (e.g. "B The Great" or "Dylan Kabaka")</label>
+            <input id="newDubberName" placeholder="Enter interpreter name..." required>
+          </div>
+          <div>
+            <label>Profile Photo URL (Optional)</label>
+            <input id="newDubberImg" placeholder="https://...">
+          </div>
+        </div>
+        <div>
+          <label>Short Bio / Description</label>
+          <input id="newDubberBio" placeholder="e.g. Rwandan Kinyarwanda movie interpreter on CamaFlix.">
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button type="submit" id="dubberSubmitBtn" class="watch" style="padding:10px 18px;font-size:13px">+ Save / Update Interpreter</button>
+          <span id="dubberSavedMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Interpreter saved to site!</span>
+        </div>
+      </form>
+
+      <div class="admin-list" id="adminDubbersList"></div>
+    </div>
+
+    <!-- TAB 4: VIP TRACKER -->
+    <div id="tabVip" class="admin-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b>👑 Active VIP Subscribers Tracker</b>
+        <button class="watch" style="padding:8px 16px;font-size:13px" onclick="openAddVipModal()">+ Add VIP Subscriber</button>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Subscriber Name / Phone</th>
+              <th>Pass Type</th>
+              <th>Amount Paid</th>
+              <th>Expiry Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="vipTableBody"></tbody>
+        </table>
+      </div>
+      <div style="background:#181818;border:1px solid #333;border-radius:10px;padding:14px;margin:18px 0 14px">
+        <b style="color:#ffcc00;font-size:14px">🎟 VIP Pass Tokens</b>
+        <p style="color:#999;font-size:12px;margin:6px 0 10px">Generate a token for a paying customer and send it on WhatsApp. The pass starts counting the moment the customer activates it, then auto-expires and leaves the Active list.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="vipTokenPlan" style="background:#0c0c0c;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;min-height:42px">
+            <option value="1">Daily Pass — 500 RWF (1 Day)</option>
+            <option value="7">Weekly Pass — 1,500 RWF (7 Days)</option>
+            <option value="30" selected>Monthly Pass — 2,000 RWF (30 Days)</option>
+            <option value="365">Annual Pass — 10,000 RWF (1 Year)</option>
+          </select>
+          <input id="vipTokenCustomer" placeholder="Customer name / phone (optional)" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;min-height:42px">
+          <button class="watch" style="padding:10px 16px;font-size:13px" onclick="generateVipToken()">Generate Token 🎟</button>
+        </div>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Token Code</th>
+              <th>Customer</th>
+              <th>Pass</th>
+              <th>Status</th>
+              <th>Device</th>
+              <th>Send</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="vipTokenTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: PERMISSIONS & GRANTS -->
+    <div id="tabGrants" class="admin-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <b>Database Access Grants & Roles</b>
+        <button class="watch" style="padding:8px 16px;font-size:13px" onclick="openGrantModal()">+ Grant Access</button>
+      </div>
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Grantee / User</th>
+              <th>Role / Permission</th>
+              <th>Assigned Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="grantTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 6: ADS MANAGER -->
+    <div id="tabAds" class="admin-panel">
+      <b style="display:block;margin-bottom:14px">📣 Manage Home Page Ads</b>
+      <div class="quick-form" style="margin-bottom:20px">
+        <form id="adForm" onsubmit="saveAd(event)">
+          <input id="adTitle" placeholder="Ad title (e.g. MTN Rwanda — Bundle Deals)" required maxlength="80">
+          <textarea id="adText" rows="2" placeholder="Ad text shown under the title (optional)" maxlength="200"></textarea>
+          <input id="adImg" placeholder="Ad image URL (optional)" maxlength="500">
+          <div class="admin-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <input id="adBtnLabel" placeholder="Button label (e.g. Shop Now)" maxlength="40">
+            <input id="adBtnUrl" placeholder="Button link URL (https://...)" maxlength="500">
+          </div>
+          <label style="font-size:13px;color:#aaa;display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="adActive" checked style="width:auto"> Active (visible on home page)
+          </label>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button type="submit" class="watch" id="adSaveBtn" style="padding:10px 20px;font-size:13px">+ Save Ad</button>
+            <button type="button" class="ghost" id="adCancelBtn" onclick="cancelAdEdit()" style="display:none;padding:10px 16px;font-size:13px">✕ Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+      <div class="admin-list" id="adsList"></div>
+    </div>
+
+    <!-- TAB: ADMIN COMMENTS -->
+    <div id="tabComments" class="admin-panel">
+      <b style="display:block;margin-bottom:6px">📌 Post a pinned comment as Admin</b>
+      <p style="font-size:12px;color:#999;margin-bottom:14px">Posted at once on EVERY movie, pinned at the top with a gold 📌 ADMIN badge. Each movie's post carries its own details: use <b style="color:#FACC15">{title}</b> and <b style="color:#FACC15">{dubber}</b> in your text and they auto-fill with that movie's name and interpreter.</p>
+      <div class="quick-form">
+        <textarea id="adminCommentText" rows="2" placeholder="e.g. {title} igeze kuri CamaFlix 🎬 yasobanuwe na {dubber} 🔥 — yirebe ubu!" maxlength="400"></textarea>
+        <button type="button" class="watch" onclick="postAdminComment()" style="padding:10px 20px;font-size:13px">📌 Pin to ALL movies</button>
+        <button type="button" class="admin-tab" onclick="syncLocalCommentsToCloud()" style="padding:10px 20px;font-size:13px">⬆️ Sync local comments to cloud</button>
+      </div>
+      <b style="display:block;margin:22px 0 8px">💬 All visitor comments — read & delete</b>
+      <p style="font-size:12px;color:#999;margin-bottom:10px">Every comment posted on the site, newest first, grouped by movie. Tap a movie to open its comments, delete anything you don’t like.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <input id="cmDashSearch" placeholder="🔍 Search comment, name or movie..." onkeydown="if(event.key==='Enter'){event.preventDefault();renderCommentsDashboard();}" style="flex:1;min-width:220px;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none">
+        <button type="button" class="watch" onclick="renderCommentsDashboard()" style="padding:10px 20px;font-size:13px">🔄 Refresh</button>
+      </div>
+      <p id="cmDashSummary" style="font-size:12px;color:#999;margin-bottom:10px"></p>
+      <div class="admin-list" id="cmDashList"></div>
+    </div>
+
+    <!-- TAB 7: ACTIVITY LOG -->
+    <div id="tabActivity" class="admin-panel">
+      <div class="admin-list" id="adminLogsList"></div>
+    </div>
+  </div>
+</div>`;
+function ensureOwnerPortal(){
+if(document.getElementById("ownerPortal"))return;
+try{
+var t=document.createElement("template");
+t.innerHTML=OWNER_PORTAL_HTML.trim();
+var portalEl=t.content.firstElementChild;
+var footerEl=document.querySelector("footer");
+if (footerEl && footerEl.parentNode) footerEl.parentNode.insertBefore(portalEl, footerEl);
+else document.body.appendChild(portalEl);
+try{syncGenreDropdowns();}catch(e){}
+try{syncCountryDropdowns();}catch(e){}
+try{populateDubberDropdown();}catch(e){}
+}catch(e){}
+}
+
+function show(id, push = true) {
+  const prevId = activePageId();
+  if (id === "ownerPortal") ensureOwnerPortal();
+  const CATALOG_PAGES = ["movies", "series", "genrePage"];
+  if (CATALOG_PAGES.includes(prevId) && !CATALOG_PAGES.includes(id) && id !== "watch") {
+    currentGenrePageName = "";
+    suspendedGenre = null;
+    try { clearAllFilters(); } catch (e) {}
+  }
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const target = document.getElementById(id) || document.getElementById("home");
+  target.classList.add("active");
+  
+  document.querySelectorAll("nav a, .mobile-bottom-nav a").forEach(a => a.classList.remove("active"));
+  const n = document.getElementById("nav-" + id);
+  const mn = document.getElementById("mnav-" + id);
+  if (n) n.classList.add("active");
+  if (mn) mn.classList.add("active");
+  
+  if (id !== "watch") {
+    const iframe = document.getElementById("drivePlayer");
+    if (iframe) iframe.src = "";
+    stopDirectVideo();
+  }
+  if (id === "ownerPortal") refreshAdminUI();
+  if (id === "tournament") updateTournamentGate();
+  if (id === "vipDash") loadVipDashboard();
+  if (id === "movies") { mountCatalog("moviesCatalogMount", "movies"); renderMovies(); }
+  if (id === "series") { mountCatalog("seriesCatalogMount", "series"); renderMovies(); }
+  if (id === "genrePage") mountCatalog("genreCatalogMount", "genre");
+  if (id === "favorites") renderFavorites();
+  if (id !== "watch" && currentMovie) {
+    currentMovie = null;
+    document.title = DEFAULT_TITLE;
+  }
+  window.scrollTo({top: 0, behavior: "smooth"});
+  if (push === false) return;
+  try {
+    if (id === "dubberProfile") { updateDubberUrl(); return; }
+    if (id === "genrePage") { updateGenreUrl(); return; }
+    if (document.getElementById(id)) {
+      const h = "/#" + id;
+      if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
+    }
+    if (id !== "watch") {
+      document.title = PAGE_TITLES[id] || document.title;
+      if (id === "movies") syncMoviesUrl();
+    }
+  } catch (e) {}
+}
+
+let heroIndex = 0;
+let heroTimer = null;
+function initHeroSlideshow() {
+  if (!MOVIES.length) return;
+  const heroMovies = MOVIES.slice(0, 5);
+  function updateHero() {
+    const m = heroMovies[heroIndex];
+    const parts = getMovieParts(m);
+    document.getElementById("heroBg").src = posterUrl(m.img, 800);
+    document.getElementById("heroPoster").src = posterUrl(m.img, 600);
+    document.getElementById("heroPoster").fetchPriority = "high";
+    preloadPoster(heroMovies[(heroIndex + 1) % heroMovies.length].img, 800);
+    document.getElementById("heroPoster").onclick = () => openMovie(m.title, true);
+    document.getElementById("heroTitle").innerText = m.title;
+    document.getElementById("heroTypeMeta").innerText = (m.type === "series" ? "Series" : "Movie") + (m.dubber ? " • " + m.dubber : "");
+    document.getElementById("heroGenreMeta").innerText = m.genre || "";
+    const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
+    document.getElementById("heroDesc").innerHTML = `${renderDubberBadge(m.dubber, true)} ${escapeHtml(cleanDesc)}`;
+    document.getElementById("heroTag").innerText = m.type === "series"
+      ? "— 👑 FEATURED VIP SERIES • KINYARWANDA"
+      : parts
+        ? (parts.list.length === 2 ? "— 👑 FEATURED VIP PREMIERE • PART A & B" : `— 👑 FEATURED VIP PREMIERE • ${parts.list.length} PARTS`)
+        : "— 👑 FEATURED VIP PREMIERE";
+    document.getElementById("heroWatchBtn").onclick = function(){ try { pressCardExit(watchPathFor(m, 1)); } catch (eHero0) { openMovie(m.title, true); } };
+    const heroPart = parts ? parts.partA : null;
+    const heroDlBase = heroPart
+      ? (heroPart.downloadUrl || parseUniversalLink(heroPart.dl || partWatchableUrl(heroPart)).downloadUrl || "")
+      : (m.downloadUrl || parseUniversalLink(watchSrcFor(m) || parseUniversalLink((m.episodes && m.episodes[0] && (m.episodes[0].dl || m.episodes[0].url)) || "").watchUrl || "").downloadUrl || "");
+    const heroDlRaw = m.downloadOverride || heroDlBase;
+    const hdBtn = document.getElementById("heroDownloadBtn");
+    markDl(hdBtn, heroDlRaw || "#", `${m.title}-Camaflix.mp4`);
+    if (hdBtn) hdBtn.style.display = heroDlRaw ? "" : "none";
+    const htBtn = document.getElementById("heroTrailerBtn");
+    if (htBtn) htBtn.style.display = (m.trailer || m.trailerUrl || "").trim() ? "" : "none";
+    document.getElementById("heroTrailerBtn").onclick = () => openHeroTrailer(m.title);
+    heroIndex = (heroIndex + 1) % heroMovies.length;
+  }
+  updateHero();
+  if (heroTimer) clearInterval(heroTimer);
+  heroTimer = setInterval(updateHero, 5000);
+}
+
+function playTrailerHere() {
+  if (!currentMovie) return;
+  const t = (currentMovie.trailer || currentMovie.trailerUrl || "").trim();
+  if (!t) { alert(`No trailer added yet for "${currentMovie.title}". Ask Camarade on WhatsApp for the trailer link.`); return; }
+  setPlayerSrc(t);
+}
+
+function openHeroTrailer(title) {
+  const m = MOVIES.find(x => x.title === title);
+  if (!m) return;
+  const t = (m.trailer || m.trailerUrl || "").trim();
+  openMovie(title, false);
+  if (t) {
+    const tag = document.getElementById("soonTrailerTag");
+    if (tag) tag.style.display = "inline-block";
+    setPlayerSrc(t);
+  } else {
+    alert(`No trailer added yet for "${m.title}". Ask Camarade on WhatsApp for the trailer link.`);
+  }
+}
+let currentMovie = null;
+let activeServer = 1;
+let activePart = "A";
+
+function openMovie(title, autoPlay = false, opts = null) {
+  const m = MOVIES.find(x => x.title === title) || MOVIES[0];
+  if (!m) return;
+  currentMovie = m;
+  activeServer = 1;
+  activePart = "A";
+  try {
+    setWatchTitle(m, "");
+    const wUrl = watchPathFor(m, 1);
+    if (opts && opts.push === false) history.replaceState(null, "", wUrl);
+    else if (wUrl && window.location.pathname !== wUrl) history.pushState(null, "", wUrl);
+  } catch (e) {}
+  
+  const parts = getMovieParts(m);
+  document.getElementById("wTitle").innerText = parts ? `${m.title} (Part A)` : `${m.title}`;
+  document.getElementById("wTitle2").innerText = m.title;
+  
+  document.getElementById("wDubberPill").innerHTML = renderDubberBadge(m.dubber, true);
+  
+  const dr = displayRating(m);
+  document.getElementById("wRating").innerText = `⭐ ${dr.avg}${dr.count ? ` (${dr.count})` : ""}`;
+  document.getElementById("wYear").innerText = m.year;
+  document.getElementById("wCountryBadge").innerText = m.country || "Rwanda";
+  document.getElementById("wDesc").innerText = m.desc;
+  renderRelated();
+
+  const hasSeasonEps = m.type === "series" && Array.isArray(m.episodes) && m.episodes.length > 0;
+  const soon = !!(m.comingSoon || m.coming_soon) || (!watchSrcFor(m) && !parts && !hasSeasonEps);
+  document.getElementById("comingSoonBox").style.display = soon ? "flex" : "none";
+  document.getElementById("wDownloadBtn").style.display = "none";
+  const trailerLink0 = (m.trailer || m.trailerUrl || "").trim();
+  const wTB = document.getElementById("wTrailerBtn");
+  if (wTB) wTB.style.display = (!soon && trailerLink0) ? "" : "none";
+  document.getElementById("wSoonBtn").style.display = soon ? "inline-flex" : "none";
+  document.getElementById("serverBar").style.display = soon ? "none" : "";
+  const soonPoster = document.getElementById("soonPoster");
+  if (soonPoster) {
+    if (soon) { soonPoster.src = posterUrl(m.img, 800); soonPoster.style.display = "block"; }
+    else { soonPoster.removeAttribute("src"); soonPoster.style.display = "none"; }
+  }
+
+  m.views = (m.views || 0) + 1;
+  if (_supabase) {
+    Promise.resolve(_supabase.from('movies').update({ views: m.views }).eq('title', m.title)).catch(() => {});
+  }
+  loadLikeState(m.title);
+  renderRateWidget();
+
+  const partBar = document.getElementById("moviePartBar");
+  if (soon) {
+    partBar.style.display = "none";
+  } else if (parts) {
+    partBar.style.display = "flex";
+    const badge = document.getElementById("partBarBadge");
+    if (badge) badge.innerText = `${parts.list.length} PARTS`;
+    renderPartTabs(parts.list);
+  } else {
+    partBar.style.display = "none";
+  }
+  
+  const sidebar = document.getElementById("episodesSidebar");
+  if (m.type === "series" && m.episodes && m.episodes.length > 0 && !parts && !soon) {
+    sidebar.style.display = "block";
+    document.getElementById("epCountBadge").innerText = m.episodes.length + (m.episodes.length === 1 ? " Ep" : " Eps");
+    currentEpIndex = 0;
+    document.getElementById("episodesList").innerHTML = m.episodes.map(epRowHtml).join("");
+    const epAddBtn = document.getElementById("epAddBtn");
+    if (epAddBtn) epAddBtn.style.display = isAdminUnlocked ? "inline-block" : "none";
+    playEpisode(0, document.querySelector(".ep-item"));
+  } else {
+    sidebar.style.display = "none";
+    switchServer(1);
+  }
+  
+  if (soon) {
+    const trailerLink = (m.trailer || m.trailerUrl || "").trim();
+    const soonTag = document.getElementById("soonTrailerTag");
+    const player = document.getElementById("drivePlayer");
+    if (trailerLink) {
+      document.getElementById("comingSoonBox").style.display = "none";
+      if (soonTag) soonTag.style.display = "inline-block";
+      if (soonPoster) { soonPoster.removeAttribute("src"); soonPoster.style.display = "none"; }
+      if (player) setPlayerSrc(trailerLink);
+    } else {
+      if (soonTag) soonTag.style.display = "none";
+      if (player) player.removeAttribute("src");
+    }
+  } else {
+    const soonTag0 = document.getElementById("soonTrailerTag");
+    if (soonTag0) soonTag0.style.display = "none";
+  }
+
+  document.getElementById("relatedGrid").innerHTML = MOVIES.filter(x => x.title !== m.title).slice(0, 12).map(card).join("");
+  renderMovieComments();
+  show("watch", false);
+  if (opts && opts.epNum && m.type === "series" && Array.isArray(m.episodes) && m.episodes.length) {
+    const eIdx = m.episodes.findIndex(e => (e.num || 0) === opts.epNum);
+    const ePos = eIdx >= 0 ? eIdx : (opts.epNum - 1 >= 0 && opts.epNum - 1 < m.episodes.length ? opts.epNum - 1 : -1);
+    if (ePos > 0) playEpisode(ePos, document.querySelectorAll(".ep-item")[ePos]);
+  }
+  awardReferral();
+}
+
+function renderPartTabs(list) {
+  const wrap = document.getElementById("partTabs");
+  if (!wrap) return;
+  wrap.innerHTML = (list || []).map((_, i) => {
+    const L = partLetter(i);
+    return `<button class="part-tab${i === 0 ? " active" : ""}" id="partBtn_${i}" onclick="switchMoviePart('${L}')">Part ${L}</button>`;
+  }).join("");
+}
+function switchMoviePart(part) {
+  if (!currentMovie) return;
+  const parts = getMovieParts(currentMovie);
+  if (!parts) return;
+  activePart = part;
+  const pIdx = Math.max(partIndex(part), 0);
+  (parts.list || []).forEach((_, i) => {
+    const btn = document.getElementById("partBtn_" + i);
+    if (btn) btn.classList.toggle("active", i === pIdx);
+  });
+  document.getElementById("wTitle").innerText = `${currentMovie.title} (Part ${part})`;
+  try { history.replaceState(null, "", watchPathFor(currentMovie, 0)); } catch (e) {}
+  setWatchTitle(currentMovie, " (Part " + part + ")");
+  switchServer(activeServer);
+}
+
+let currentEpIndex = 0;
+function playEpisode(index, el) {
+  if (!currentMovie || (currentMovie.comingSoon || currentMovie.coming_soon)) return;
+  if (!currentMovie.episodes || !currentMovie.episodes[index]) return;
+  currentEpIndex = index;
+  const ep = currentMovie.episodes[index];
+  document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
+  if (el) el.classList.add("active");
+  const iframe = document.getElementById("drivePlayer");
+  let src = (activeServer === 2 && currentMovie.telegramUrl && !ep.url) ? currentMovie.telegramUrl : ep.url;
+  if (!src) src = parseUniversalLink(ep.dl || ep.downloadUrl || "").watchUrl || "";
+  if (activeServer === "vip") {
+    const vips = getVipUrls(currentMovie);
+    if (vips.length) src = vips[Math.min(index, vips.length - 1)];
+  }
+  const wdlBtn = document.getElementById("wDownloadBtn");
+  if (wdlBtn) {
+    const dlSrc = epDlRaw(ep);
+    const epLabel = ep.title || `Episode ${index + 1}`;
+    markDl(wdlBtn, dlSrc, `${currentMovie.title}-${epLabel}-Camaflix.mp4`);
+    wdlBtn.style.display = (dlSrc && dlSrc !== "#") ? "" : "none";
+    wdlBtn.innerText = `⬇ Download ${epLabel} (Camaflix films)`;
+  }
+  if (src) { hideNoWatchPlaceholder(); setPlayerSrc(src); }
+  else {
+    const tf = trailerFallbackUrl(currentMovie);
+    if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
+    else { showNoWatchPlaceholder(`⬇ Episode ${ep.num || index + 1} watch link not added yet — Download it below.`); }
+  }
+  try { history.replaceState(null, "", watchPathFor(currentMovie, ep.num || index + 1)); } catch (e) {}
+  setWatchTitle(currentMovie, " Episode " + (ep.num || index + 1));
+}
+

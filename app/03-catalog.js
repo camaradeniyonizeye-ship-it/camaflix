@@ -1,0 +1,283 @@
+let currentMovieSort = "recent";
+function renderMovies() {
+  const g = document.getElementById("mGenre").value;
+  const y = document.getElementById("mYear").value;
+  const c = document.getElementById("mCountry").value;
+  const d = document.getElementById("mDubber").value;
+  
+  let list = MOVIES.filter(m => 
+    (!g || movieGenreList(m).some(x => x.toLowerCase() === g.toLowerCase())) && 
+    (!y || String(m.year) === y) && 
+    (!c || movieCountryList(m).some(x => x.toLowerCase() === c.toLowerCase())) && 
+    (!d || (m.dubber && sameName(m.dubber, d)))
+  );
+  if (activePageId() === "genrePage" && currentGenrePageName) {
+    const gName = currentGenrePageName.toLowerCase();
+    list = list.filter(m => movieGenreList(m).some(x => x.toLowerCase() === gName));
+  }
+  
+  const pageId = activePageId();
+  if (pageId === "series") list = list.filter(m => m.type === "series");
+  else if (pageId === "movies") list = list.filter(m => m.type !== "series");
+  if (currentMovieSort === "popular") list.sort((a, b) => (b.views || 0) - (a.views || 0));
+  if (currentMovieSort === "rated") list.sort((a, b) => displayRating(b).avg - displayRating(a).avg);
+  
+  moviesFiltered = list;
+  moviesShown = MOVIES_PAGE_SIZE;
+  paintMovies();
+  syncMoviesUrl();
+}
+
+const MOVIES_PAGE_SIZE = 24;
+let moviesFiltered = [];
+let moviesShown = MOVIES_PAGE_SIZE;
+
+function paintMovies() {
+  const shown = moviesFiltered.slice(0, moviesShown);
+  document.getElementById("moviesGrid").innerHTML = moviesFiltered.length
+    ? shown.map(card).join("") + (moviesFiltered.length > moviesShown ? `<button class="load-more" onclick="loadMoreMovies()">Load more ↓</button>` : "")
+    : `<div class="empty-state">No movies found for this filter combination.<br><small style="color:#999">The catalog has ${MOVIES.length} titles — some filters don't match together (e.g. Series + a country that has no series yet).</small><br><button class="load-more" style="margin-top:14px" onclick="clearAllFilters()">✕ Clear all filters</button></div>`;
+}
+
+function loadMoreMovies() {
+  moviesShown += MOVIES_PAGE_SIZE;
+  paintMovies();
+}
+
+function viewAllMovies(sort) {
+  if (sort === "series") { show("series"); return; }
+  show("movies");
+  const buttons = document.querySelectorAll("#moviesFilters button");
+  let target = null;
+  buttons.forEach(b => { const oc = (b.getAttribute && b.getAttribute("onclick")) || ""; if (oc.indexOf("sortMovies('" + sort + "'") !== -1) target = b; });
+  sortMovies(sort, target);
+}
+
+function clearAllFilters() {
+  ["mGenre","mYear","mCountry","mDubber"].forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel) sel.value = "";
+  });
+  document.querySelectorAll("#moviesFilters button").forEach((b, i) => {
+    b.classList.toggle("active", i === 0);
+  });
+  currentMovieSort = "recent";
+  renderMovies();
+}
+
+function sortMovies(type, btn) {
+  document.querySelectorAll("#moviesFilters button").forEach(b => b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  currentMovieSort = type;
+  renderMovies();
+}
+
+function filterSeriesTab() {
+  show("series");
+}
+
+let currentGenrePageName = "";
+let suspendedGenre = null;
+function mountCatalog(mountId, mode) {
+  const bar = document.getElementById("moviesFilters");
+  const grid = document.getElementById("moviesGrid");
+  const mount = document.getElementById(mountId);
+  if (!mount || !bar || !grid) return;
+  mount.appendChild(bar);
+  mount.appendChild(grid);
+  const gSel = document.getElementById("mGenre");
+  const gWrap = document.getElementById("mGenreWrap");
+  if (gSel && gWrap) {
+    if (mode === "genre") {
+      if (suspendedGenre === null) suspendedGenre = gSel.value;
+      if (currentGenrePageName) {
+        const opt = [...gSel.options].find(o => o.value.toLowerCase() === currentGenrePageName.toLowerCase());
+        if (opt) gSel.value = opt.value;
+      }
+      gWrap.style.display = "none";
+    } else {
+      gWrap.style.display = "";
+      if (suspendedGenre !== null) {
+        const opt = [...gSel.options].find(o => o.value.toLowerCase() === String(suspendedGenre).toLowerCase());
+        gSel.value = opt ? opt.value : "";
+        suspendedGenre = null;
+      }
+    }
+  }
+  paintGenreChips();
+}
+function paintGenreChips() {
+  const cur = activePageId() === "genrePage" ? String(currentGenrePageName || "").toLowerCase() : "";
+  document.querySelectorAll(".gchipStrip").forEach(el => {
+    el.innerHTML = allGenres().map(g => {
+      const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === g.toLowerCase())).length;
+      const safe = String(g).replace(/'/g, "\'");
+      return `<button class="gchip${String(g).toLowerCase() === cur ? " active" : ""}" onclick="openGenrePage('${safe}')">${escapeHtml(g)}<span>${n}</span></button>`;
+    }).join("");
+  });
+}
+function closeGenreMenu() {
+  const menu = document.getElementById("genreMenu");
+  if (menu) menu.classList.remove("open");
+  const btn = document.getElementById("genreMenuBtn");
+  if (btn) btn.classList.remove("active");
+}
+function toggleGenreMenu(e) {
+  if (e) e.stopPropagation();
+  const menu = document.getElementById("genreMenu");
+  if (!menu) return;
+  const open = menu.classList.toggle("open");
+  const btn = document.getElementById("genreMenuBtn");
+  if (btn) btn.classList.toggle("active", open);
+  if (open) paintGenreChips();
+}
+document.addEventListener("click", e => {
+  const menu = document.getElementById("genreMenu");
+  if (!menu || !menu.classList.contains("open")) return;
+  if (menu.contains(e.target)) return;
+  if (e.target && e.target.closest && e.target.closest("#genreMenuBtn")) return;
+  closeGenreMenu();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    const menu = document.getElementById("genreMenu");
+    closeGenreMenu();
+  }
+});
+function openGenrePage(name) {
+  const menu = document.getElementById("genreMenu");
+  closeGenreMenu();
+  const clean = String(name || "").trim();
+  if (!clean) return;
+  currentGenrePageName = clean;
+  show("genrePage");
+  const head = document.getElementById("genrePageHead");
+  const sub = document.getElementById("genrePageSub");
+  const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === clean.toLowerCase())).length;
+  if (head) head.innerText = "🎭 " + clean;
+  if (sub) sub.innerHTML = n + " title" + (n === 1 ? "" : "s") + " \u2022 <a onclick=\"show('movies')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">🎬 All Movies \u2192</a> \u2022 <a onclick=\"show('series')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">📺 Series \u2192</a>";
+  renderMovies();
+  paintGenreChips();
+}
+function updateGenreUrl() {
+  const u = moviesUrlForFilters();
+  if (window.location.pathname + window.location.search + (window.location.hash || "") !== u) history.pushState(null, "", u);
+  document.title = moviesPageTitle();
+}
+function openGenreFromSlug(slug) {
+  const clean = String(slug || "").replace(/^-+|-+$/g, "").toLowerCase();
+  if (!clean) return false;
+  const g = allGenres().find(x => movieSlugFor(x) === clean);
+  if (!g) {
+    let tries = 0;
+    const iv = setInterval(() => {
+      const gg = allGenres().find(x => movieSlugFor(x) === clean);
+      if (gg || ++tries >= 5) { clearInterval(iv); if (gg) openGenrePage(gg); }
+    }, 700);
+    return false;
+  }
+  openGenrePage(g);
+  return true;
+}
+const PAGE_TITLES={home:"Camaflix Films | Agasobanuye mu Kinyarwanda",movies:"All Movies Agasobanuye | Camaflix Films",series:"Series Agasobanuye | Camaflix Films",dubbers:"Abasobanuzi | Kinyarwanda Interpreters | Camaflix Films",about:"About Us | Camaflix Films",privacy:"Privacy Policy | Camaflix Films",terms:"Terms & Conditions | Camaflix Films",vip:"VIP Subscription | Camaflix Films",vipDash:"My VIP Dashboard | Camaflix Films",tournament:"\ud83c\udfc6 Weekend Tournament | Camaflix Films",watch:"Camaflix Films",favorites:"My List | Ibikundwe | Camaflix Films"};
+function activePageId() { const el = document.querySelector(".page.active"); return el ? el.id : "home"; }
+function moviesPageTitle() {
+  const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
+  const g = val("mGenre"), y = val("mYear"), c = val("mCountry"), d = val("mDubber");
+  const mid = activePageId();
+  const onGenre = mid === "genrePage" && currentGenrePageName;
+  const kind = mid === "series" ? "Series" : "Movies";
+  const base = mid === "series" ? (PAGE_TITLES.series || "Series Agasobanuye | Camaflix Films") : PAGE_TITLES.movies;
+  const sortLabel = currentMovieSort === "popular" ? "Most Popular " : currentMovieSort === "rated" ? "Top Rated " : "";
+  const bits = [];
+  if (onGenre) bits.push(currentGenrePageName + " Movies");
+  else if (g) bits.push(g + " " + kind);
+  if (y) bits.push(y);
+  if (c) bits.push(c);
+  if (d) bits.push(d);
+  if (!bits.length) return sortLabel ? sortLabel + kind + " Agasobanuye | Camaflix Films" : base;
+  return sortLabel + bits.join(" | ") + " Agasobanuye | Camaflix Films";
+}
+function moviesUrlForFilters() {
+  const val = id => { const el = document.getElementById(id); return el ? (el.value || "").trim() : ""; };
+  const p = new URLSearchParams();
+  if (val("mGenre") && activePageId() !== "genrePage") p.set("genre", val("mGenre"));
+  if (val("mYear")) p.set("year", val("mYear"));
+  if (val("mCountry")) p.set("country", val("mCountry"));
+  if (val("mDubber")) p.set("dubber", val("mDubber"));
+  if (currentMovieSort && currentMovieSort !== "recent") p.set("sort", currentMovieSort);
+  const qs = p.toString();
+  const mid = activePageId();
+  const hash = mid === "series" ? "#series" : mid === "genrePage" ? "#genre-" + (movieSlugFor(currentGenrePageName) || "page") : "#movies";
+  return "/" + (qs ? "?" + qs : "") + hash;
+}
+function syncMoviesUrl() {
+  try {
+    const midNow = activePageId();
+    if (midNow !== "movies" && midNow !== "series" && midNow !== "genrePage") return;
+    const h = moviesUrlForFilters();
+    if (window.location.pathname + window.location.search + (window.location.hash || "") !== h) history.replaceState(null, "", h);
+    document.title = moviesPageTitle();
+  } catch (e) {}
+}
+function applyFiltersFromUrl() {
+  const p = new URLSearchParams(window.location.search || "");
+  const map = { genre: "mGenre", year: "mYear", country: "mCountry", dubber: "mDubber" };
+  let touched = false;
+  Object.keys(map).forEach(k => {
+    const v = (p.get(k) || "").trim();
+    if (!v) return;
+    const el = document.getElementById(map[k]);
+    if (el) {
+      const opt = [...el.options].find(o => (o.value || "").toLowerCase() === v.toLowerCase() || (o.text || "").toLowerCase() === v.toLowerCase());
+      if (opt) { el.value = opt.value; touched = true; }
+    }
+  });
+  const sort = (p.get("sort") || "").trim();
+  if (["popular", "rated"].includes(sort)) {
+    currentMovieSort = sort;
+    const idx = { popular: 1, rated: 2 }[sort];
+    document.querySelectorAll("#moviesFilters button").forEach((b, i) => b.classList.toggle("active", i === idx));
+    touched = true;
+  }
+  if (touched) { renderMovies(); return true; }
+  const q = (p.get("q") || "").trim();
+  if (q) {
+    const inp = document.getElementById("globalSearch");
+    if (inp) { inp.value = q; toggleSearchBar(); }
+    return true;
+  }
+  return false;
+}
+function updateDubberUrl() {
+  const el = document.getElementById("dpName");
+  const name = el ? el.innerText : "";
+  const h = "/#dubber-" + (movieSlugFor(name) || "profile");
+  if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
+  document.title = name ? name + " | Abasobanuzi | Camaflix Films" : "Interpreter | Camaflix Films";
+  try {
+    const md = document.querySelector('meta[name="description"]');
+    if (md && name) md.setAttribute("content", name + " \u2014 umusobanuzi w'amafilime mu Kinyarwanda kuri Camaflix Films. Reba filime ze zose kubuntu.");
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = "https://camaflix.vercel.app/dubber/" + (movieSlugFor(name) || "profile");
+  } catch (eSeoDub) {}
+}
+function openDubberFromSlug(slug) {
+  const clean = String(slug || "").replace(/^-+|-+$/g, "").toLowerCase();
+  const d = DUBBERS.find(x => movieSlugFor(x.name) === clean);
+  if (!d) {
+    let t = 0;
+    const iv = setInterval(() => {
+      const dd = DUBBERS.find(x => movieSlugFor(x.name) === clean);
+      if (dd || ++t >= 5) { clearInterval(iv); if (dd) openDubber(dd.name); }
+    }, 700);
+    return false;
+  }
+  openDubber(d.name);
+  return true;
+}

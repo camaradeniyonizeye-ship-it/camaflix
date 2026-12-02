@@ -1,0 +1,459 @@
+/* --- VIP DASHBOARD --- */
+function vipStatusInfo() {
+  const st = vipExpiry();
+  if (st === null) return { emoji: "\u2b50", color: "#ffcc00", label: "VIP Active \u2014 Forever", note: "VIP yawe ntiyapfa \u2014 urakoze CamaFlix!" };
+  if (st === "none") return { emoji: "\u26a0\ufe0f", color: "#ff9999", label: "Not active yet", note: "Buy a VIP pass to unlock HD, zero ads and direct downloads." };
+  if (st === "expired") return { emoji: "\u23f3", color: "#ff9999", label: "Expired", note: "Renew your pass to bring VIP HD back." };
+  const d = new Date(st);
+  const days = Math.max(1, Math.ceil((d - Date.now()) / 86400000));
+  return { emoji: "\u2705", color: "#7CFC9A", label: "VIP Active", note: "Until " + d.toLocaleDateString() + " (" + days + " day" + (days > 1 ? "s" : "") + " left)" };
+}
+async function loadVipDashboard() {
+  const box = document.getElementById("vipDashStatus");
+  if (box) {
+    const i = vipStatusInfo();
+    box.innerHTML = '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
+      '<div style="font-size:30px">' + i.emoji + '</div>' +
+      '<div style="flex:1;min-width:200px">' +
+      '<div style="font-weight:800;font-size:16px;color:' + i.color + '">' + i.label + '</div>' +
+      '<div style="color:#999;font-size:13px;margin-top:3px">' + i.note + '</div></div>' +
+      '<button class="watch" style="padding:10px 16px" onclick="show(\u0027vip\u0027)">Upgrade \ud83d\udc8e</button></div>';
+  }
+  const dev = document.getElementById("vipDashDevice");
+  if (dev) dev.innerText = deviceId();
+  const momo = document.getElementById("vipDashMomo");
+  if (momo && !momo.value) momo.value = localStorage.getItem("camaflix_vip_momo") || "";
+  const tBody = document.getElementById("vipDashPayments");
+  if (tBody && _supabase) {
+    try {
+      const { data, error } = await _supabase.from('vip_subscribers').select('*').order('id', { ascending: false }).limit(100);
+      const mine = (data || []).filter(r => r.name && String(r.name).indexOf("Device " + String(deviceId()).slice(0, 10)) === 0);
+      if (!error && tBody) {
+        tBody.innerHTML = mine.length ? mine.map(s =>
+          '<tr><td>' + escapeHtml(s.created_at ? String(s.created_at).slice(0, 10) : "\u2014") + '</td>' +
+          '<td>' + escapeHtml(s.pass || "\u2014") + '</td>' +
+          '<td>' + escapeHtml(s.amount || "\u2014") + '</td>' +
+          '<td>' + escapeHtml(s.expires || "\u2014") + '</td></tr>').join("")
+          : '<tr><td colspan="4" style="color:#777">No payments found on this device yet. Buy a pass and activate your token \u2014 it shows here.</td></tr>';
+      }
+    } catch (e) {}
+  }
+}
+function saveVipProfile() {
+  const inp = document.getElementById("vipDashMomo");
+  if (!inp) return;
+  localStorage.setItem("camaflix_vip_momo", inp.value.trim());
+  alert("Profile saved \u2705");
+}
+
+/* --- WEEKEND TOURNAMENT --- */
+function tournamentActive() {
+  try {
+    if (new URLSearchParams(window.location.search || "").get("tour") === "force") return true;
+    const now = new Date(Date.now() + (new Date().getTimezoneOffset() + 120) * 60000);
+    const d = now.getDay();
+    return d === 5 || d === 6 || d === 0;
+  } catch (e) { return true; }
+}
+function updateTournamentGate() {
+  const on = tournamentActive();
+  const b = document.getElementById("tourHomeBanner");
+  if (b) b.style.display = on ? "flex" : "none";
+  const n = document.getElementById("navTournament");
+  if (n) n.style.display = on ? "" : "none";
+  const live = document.getElementById("tournamentLive");
+  const locked = document.getElementById("tournamentLocked");
+  if (live) live.style.display = on ? "" : "none";
+  if (locked) locked.style.display = on ? "none" : "block";
+  if (on) loadTournament();
+}
+function myRefCode() {
+  let c = localStorage.getItem("camaflix_ref_code");
+  if (!c) {
+    c = "CF" + String(deviceId()).replace(/[^a-zA-Z0-9]/g, "").slice(-6).toUpperCase();
+    localStorage.setItem("camaflix_ref_code", c);
+  }
+  return c;
+}
+function myReferralLink() { return window.location.origin + "/?ref=" + myRefCode(); }
+function handleRefParam() {
+  try {
+    const r = new URLSearchParams(window.location.search || "").get("ref");
+    if (r && r !== myRefCode()) localStorage.setItem("camaflix_ref_by", r);
+  } catch (e) {}
+}
+async function awardReferral() {
+  try {
+    const by = localStorage.getItem("camaflix_ref_by");
+    if (!by || localStorage.getItem("camaflix_ref_awarded") === "1" || !_supabase) return;
+    const { error } = await _supabase.from('tournament_hits').insert([{ ref: by, device: deviceId() }]);
+    if (!error) localStorage.setItem("camaflix_ref_awarded", "1");
+  } catch (e) {}
+}
+async function joinTournament() {
+  if (!_supabase) { alert("Tournament needs internet \u2014 check your connection."); return; }
+  const nameEl = document.getElementById("tourName");
+  const momoEl = document.getElementById("tourMomo");
+  const name = ((nameEl && nameEl.value) || "").trim();
+  const momo = ((momoEl && momoEl.value) || "").trim();
+  if (!name || !momo) { alert("Andika izina ryawe na numero ya MoMo ubanza \ud83d\udcb8"); return; }
+  localStorage.setItem("camaflix_vip_momo", momo);
+  try {
+    const { error } = await _supabase.from('tournament_players').upsert([{ code: myRefCode(), name: name, momo: momo }], { onConflict: "code" });
+    if (error) { alert("Tournament join error: " + error.message); return; }
+    alert("\ud83c\udfc6 Wariyandikishije! Sangiza link yawe kuri WhatsApp \u2014 buri muntu areba filme ibara ku izina ryawe!");
+    loadTournament();
+  } catch (e) { alert("Tournament join error: " + e.message); }
+}
+async function loadTournament() {
+  if (!tournamentActive()) return;
+  const code = myRefCode();
+  const linkBox = document.getElementById("tourLink");
+  if (linkBox) linkBox.innerText = myReferralLink();
+  if (!_supabase) return;
+  const nameBox = document.getElementById("tourMyName");
+  const ptsBox = document.getElementById("tourMyPoints");
+  const lbBox = document.getElementById("tourLeaderboard");
+  try {
+    const { data: meRows } = await _supabase.from('tournament_players').select('*').eq('code', code);
+    const me = Array.isArray(meRows) && meRows[0];
+    if (me) {
+      const mEl = document.getElementById("tourMomo");
+      if (mEl && !mEl.value) mEl.value = me.momo || "";
+    }
+    if (nameBox) nameBox.innerText = me ? ("Izina: " + me.name) : "Ntabwo wariyandikishije \u2014 andika hano hejuru \ud83d\udc46";
+    const { data: hitsAll, error: e2 } = await _supabase.from('tournament_hits').select('ref, device').order('id', { ascending: false }).limit(1000);
+    if (e2) {
+      if (lbBox) lbBox.innerHTML = '<tr><td colspan="3" style="color:#777">Owner: run the tournament SQL from supabase_schema.sql in Supabase to activate the leaderboard.</td></tr>';
+      if (ptsBox) ptsBox.innerText = "0";
+      return;
+    }
+    const counts = {};
+    (hitsAll || []).forEach(h => { counts[h.ref] = (counts[h.ref] || 0) + 1; });
+    if (ptsBox) ptsBox.innerText = String(counts[code] || 0);
+    const { data: players } = await _supabase.from('tournament_players').select('*').limit(500);
+    const nameOf = {};
+    (players || []).forEach(p => { nameOf[p.code] = p.name; });
+    const medals = ["\ud83e\udd47", "\ud83e\udd48", "\ud83e\udd49"];
+    const board = Object.keys(counts).map(c => ({ code: c, n: counts[c], name: nameOf[c] || ("Player " + c.slice(-4)) }))
+      .sort((a, b) => b.n - a.n).slice(0, 10);
+    if (lbBox) lbBox.innerHTML = board.length ? board.map((r, i) =>
+      '<tr><td>' + (medals[i] || ("#" + (i + 1))) + '</td><td>' + escapeHtml(r.name) + '</td>' +
+      '<td><b style="color:#ffcc00">' + r.n + '</b></td></tr>').join("")
+      : '<tr><td colspan="3" style="color:#777">Nta nyarwanda yariyandikishije akiriya \u2014 aha ibara igihe abantu bafungura link zawe.</td></tr>';
+  } catch (e) {}
+}
+function shareTournament() {
+  const text = "\ud83c\udfc6 IRUSHANWA RYA WEEKEND kuri CamaFlix Films!\nSangiza link yawe, abantu barebe filme \u2014 ubaha amafaranga kuri MoMo \ud83d\udcb8\n" + myReferralLink();
+  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text), "_blank");
+}
+function copyTourLink() {
+  const l = myReferralLink();
+  if (navigator.clipboard) navigator.clipboard.writeText(l).then(() => alert("Link copied \u2705")).catch(() => {});
+  else alert("Link yawe: " + l);
+}
+
+const VIP_CODES = { "CAMA-VIP": 365 };
+
+function vipExpiry() {
+  try {
+    const v = localStorage.getItem("camaflix_vip_ok");
+    if (v === "1") return null;
+    if (!v) return "none";
+    const exp = Date.parse(v);
+    if (isNaN(exp) || exp <= Date.now()) { localStorage.removeItem("camaflix_vip_ok"); return "expired"; }
+    return exp;
+  } catch (e) { return "none"; }
+}
+
+function deviceVip() {
+  const st = vipExpiry();
+  return st === null || typeof st === "number";
+}
+
+async function activateVipDevice() {
+  const code = (document.getElementById("vipCodeInput") || {value: ""}).value.trim().toUpperCase();
+  if (!code) return;
+  const ownerDays = VIP_CODES[code];
+  if (ownerDays) {
+    const exp = new Date(Date.now() + ownerDays * 86400000);
+    localStorage.setItem("camaflix_vip_ok", exp.toISOString());
+    alert(`👑 VIP activated on this device until ${exp.toLocaleDateString()} (${ownerDays} days). When the pass ends, VIP HD locks automatically.`);
+    if (currentMovie) switchServer("vip"); else show("home");
+    return;
+  }
+  if (!_supabase) { alert("VIP activation needs internet. Check your connection and try again."); return; }
+  try {
+    const { data, error } = await _supabase.from('vip_tokens').select('*').eq('code', code);
+    if (error) { alert("VIP Activation Error: " + error.message); return; }
+    const tok = Array.isArray(data) && data[0];
+    if (!tok) { alert("Wrong VIP code. Pay via MTN MoMo (0798373539) and confirm on WhatsApp to receive your token from Camarade."); return; }
+    let expMs = tok.expires_at ? Date.parse(tok.expires_at) : 0;
+    const myDev = deviceId();
+    /* One device per token: the binding check runs whenever the token was EVER
+       activated — even if expires_at is missing — so a second device can never
+       grab it by exploiting a missing expiry. Only the bound device itself or a
+       device Camarade approved (extra_devices) gets in. */
+    if (tok.activated_at) {
+      const bound = tok.device_id || "";
+      const approved = String(tok.extra_devices || "").split(",").map(x => x.trim()).filter(Boolean);
+      if (bound && bound !== myDev && !approved.includes(myDev)) {
+        try { if (tok.pending_device !== myDev) await _supabase.from('vip_tokens').update({ pending_device: myDev }).eq('id', tok.id); } catch (e) {}
+        alert("\ud83d\udd12 This VIP token is already active on another device.\n\nTo use it here too (or move it here), WhatsApp Camarade (0798373539) \u2014 this device's approval request is saved on the token.\n\nAfter Camarade approves it, enter the token here again.");
+        return;
+      }
+    }
+    if (!tok.activated_at || !expMs) {
+      expMs = Date.now() + (tok.days || 1) * 86400000;
+      const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days", amount: "" };
+      await _supabase.from('vip_tokens').update({ activated_at: new Date().toISOString(), expires_at: new Date(expMs).toISOString(), device_id: myDev }).eq('id', tok.id);
+      await _supabase.from('vip_subscribers').insert([{
+        name: tok.customer || ("Device " + String(deviceId()).slice(0, 10)),
+        pass: "👑 " + plan.label + " (Token " + tok.code + ")",
+        amount: plan.amount,
+        expires: new Date(expMs).toISOString().split("T")[0]
+      }]);
+      logActivity(`VIP token ${code} activated — ${plan.label} until ${new Date(expMs).toLocaleDateString()}.`);
+    }
+    if (!expMs || expMs <= Date.now()) { alert("⏳ This VIP token has expired. WhatsApp Camarade (0798373539) to renew."); return; }
+    localStorage.setItem("camaflix_vip_ok", new Date(expMs).toISOString());
+    alert(`👑 VIP activated on this device until ${new Date(expMs).toLocaleDateString()}. When the pass ends, VIP HD locks automatically.`);
+    if (currentMovie) switchServer("vip"); else show("home");
+  } catch (err) { alert("VIP Activation Error: " + err.message); }
+}
+
+function switchServer(serverNum) {
+  if (currentMovie && (currentMovie.comingSoon || currentMovie.coming_soon)) return;
+  if (serverNum === "vip") {
+    if (!deviceVip()) { show("vip"); return; }
+    const vips = currentMovie ? getVipUrls(currentMovie) : [];
+    if (!currentMovie || !vips.length) {
+      alert("👑 VIP HD is not available for this title yet. Server 1 keeps playing — enjoy!");
+      return;
+    }
+    activeServer = "vip";
+    hideNoWatchPlaceholder();
+    const badge = document.getElementById("serverBadgeVip");
+    if (badge) badge.classList.add("vip-active");
+    document.getElementById("serverBtn1").classList.remove("active");
+    document.getElementById("serverBtn2").classList.remove("active");
+    if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
+      playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
+      return;
+    }
+    const parts = getMovieParts(currentMovie);
+    const vIdx = parts ? Math.max(partIndex(activePart), 0) : 0;
+    setPlayerSrc(vips[Math.min(vIdx, vips.length - 1)]);
+    return;
+  }
+  activeServer = serverNum;
+  const badge0 = document.getElementById("serverBadgeVip");
+  if (badge0) badge0.classList.remove("vip-active");
+  document.getElementById("serverBtn1").classList.toggle("active", serverNum === 1);
+  document.getElementById("serverBtn2").classList.toggle("active", serverNum === 2);
+  const iframe = document.getElementById("drivePlayer");
+  const dlBtn = document.getElementById("wDownloadBtn");
+  const parts = getMovieParts(currentMovie);
+
+  // DOWNLOAD WATERMARK HOOK: downloads stream directly from the third-party
+  // host (Google Drive / Mega / Telegram), so the browser cannot re-encode
+  // the MP4 to burn the "Camaflix films" watermark. buildDownloadUrl() keeps
+  // the direct links working as-is; if you later deploy an FFmpeg proxy,
+  // just set WATERMARK_WORKER_URL (top of this script) and every
+  // wDownloadBtn.href below is automatically routed through
+  // <WATERMARK_WORKER_URL>?url=<source>&filename=<name> for server-side
+  // watermark burning. No other change needed.
+
+  if (parts) {
+    const selectedPart = parts.list[Math.max(partIndex(activePart), 0)] || parts.partA;
+    const pw = partWatchableUrl(selectedPart);
+    const dlRaw = currentMovie.downloadOverride || selectedPart.downloadUrl || parseUniversalLink(selectedPart.dl || pw || "").downloadUrl || "";
+    markDl(dlBtn, dlRaw || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
+    dlBtn.style.display = dlRaw ? "" : "none";
+    dlBtn.innerText = `⬇ Download Part ${activePart} (Camaflix films)`;
+    const s1 = document.getElementById("serverBtn1");
+    const s2 = document.getElementById("serverBtn2");
+    if (s1) s1.style.display = pw ? "" : "none";
+    if (s2) s2.style.display = selectedPart.server2Url ? "" : "none";
+    if (serverNum === 2) {
+      if (!selectedPart.server2Url) { switchServer(1); return; }
+      hideNoWatchPlaceholder();
+      setPlayerSrc(selectedPart.server2Url);
+      return;
+    }
+    if (pw) { hideNoWatchPlaceholder(); setPlayerSrc(pw); }
+    else {
+      const tf = trailerFallbackUrl(currentMovie);
+      if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
+      else { showNoWatchPlaceholder(dlRaw ? `Watch link not added for Part ${activePart} yet — Download Part ${activePart} below.` : `Part ${activePart} links not added yet — coming soon.`); }
+    }
+    return;
+  }
+
+  const dlRaw2 = currentMovie.downloadOverride || currentMovie.downloadUrl || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
+  markDl(dlBtn, dlRaw2 || "#", `${currentMovie.title}-Camaflix.mp4`);
+  dlBtn.style.display = dlRaw2 ? "" : "none";
+  dlBtn.innerText = "⬇ Download (Camaflix films)";
+
+  const s1b = document.getElementById("serverBtn1");
+  const s2b = document.getElementById("serverBtn2");
+  const hasEpisodes = currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0;
+  if (s1b) s1b.style.display = (hasEpisodes || watchSrcFor(currentMovie)) ? "" : "none";
+  if (s2b) s2b.style.display = currentMovie.telegramUrl ? "" : "none";
+  if (serverNum === 2) {
+    if (!currentMovie.telegramUrl) { switchServer(1); return; }
+    hideNoWatchPlaceholder();
+    setPlayerSrc(currentMovie.telegramUrl);
+    return;
+  }
+  if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
+    playEpisode(currentEpIndex, document.querySelectorAll(".ep-item")[currentEpIndex]);
+    return;
+  }
+  const wSrc = watchSrcFor(currentMovie);
+  if (wSrc) { hideNoWatchPlaceholder(); setPlayerSrc(wSrc); }
+  else {
+    const tf = trailerFallbackUrl(currentMovie);
+    if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
+    else { showNoWatchPlaceholder(dlRaw2 ? "⬇ Watch link not added yet — Download is available below." : "Links not added yet — coming soon."); }
+  }
+}
+
+function expandPic(src, name) {
+  const v = document.getElementById("picViewer");
+  if (!v || !src) return;
+  const img = v.querySelector("img");
+  img.style.display = "";
+  img.src = src;
+  img.alt = name || "Photo";
+  v.style.display = "flex";
+}
+
+function openDubber(name) {
+  const d = findDubber(name) || {name, bio: `Titles interpreted by ${name} on CamaFlix.`, img: "/icon-192.png"};
+  document.getElementById("dpName").innerText = d.name;
+  document.getElementById("dpName2").innerText = d.name;
+  document.getElementById("dpBio").innerText = d.bio;
+  document.getElementById("dpImg").src = d.img;
+  document.getElementById("dpTitle").innerText = `Titles by ${d.name}`;
+  const works = MOVIES.filter(m => sameName(m.dubber, d.name));
+  document.getElementById("dpCount").innerText = works.length;
+  document.getElementById("dpGrid").innerHTML = works.length ? works.map(card).join("") : `<div class="empty-state">No titles uploaded yet for ${escapeHtml(d.name)}.</div>`;
+  document.getElementById("dpLatestBtn").onclick = () => openMovie((works[0] || MOVIES[0]).title, true);
+  show("dubberProfile");
+}
+
+function toggleFollow(btn) {
+  btn.classList.toggle("following");
+  btn.innerText = btn.classList.contains("following") ? "Following ✔" : "+ Follow";
+}
+
+function watchShareText() {
+  const title = document.getElementById("wTitle") ? document.getElementById("wTitle").innerText : (currentMovie ? currentMovie.title : "");
+  const dub = currentMovie ? currentMovie.dubber : "";
+  return `🎤 ${dub} • Watch ${title} on Camaflix Films 🔥 ${window.location.href}`;
+}
+
+function shareOnWhatsApp() {
+  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(watchShareText()), "_blank");
+}
+
+function copyWatchLink() {
+  const text = watchShareText();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert("Link copied to clipboard!")).catch(() => {
+      if (navigator.share) navigator.share({title: "Camaflix Films", text}).catch(() => {});
+    });
+  } else {
+    alert("Link copied to clipboard!\n" + text);
+  }
+}
+
+/* WhatsApp auto-share prompt (Owner Portal): the native share sheet only opens
+   inside a real user tap, so after publishing we show this prompt — tapping the
+   green button gives the fresh gesture mobile browsers require. */
+function showWhatsAppSharePrompt(waCaption) {
+  const prev = document.getElementById("waSharePromptOverlay");
+  if (prev) prev.remove();
+  const ov = document.createElement("div");
+  ov.id = "waSharePromptOverlay";
+  ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px";
+  const box = document.createElement("div");
+  box.style.cssText = "background:#101410;border:1px solid #25D366;border-radius:16px;max-width:430px;width:100%;padding:20px 18px;text-align:center;font-family:inherit;box-shadow:0 18px 60px rgba(0,0,0,.7);position:relative";
+  const h = document.createElement("div");
+  h.textContent = "📢 Movie is live! Share it now";
+  h.style.cssText = "color:#25D366;font-weight:800;font-size:17px;margin-bottom:10px";
+  const p = document.createElement("div");
+  p.textContent = waCaption;
+  p.style.cssText = "background:#0a0d0a;border:1px solid #2c3a2c;border-radius:10px;color:#ddd;font-size:12.5px;line-height:1.5;text-align:left;max-height:130px;overflow:auto;padding:10px 12px;white-space:pre-wrap;word-break:break-word;margin-bottom:14px";
+  const btnRow = document.createElement("div");
+  btnRow.style.cssText = "display:flex;gap:8px;justify-content:center;flex-wrap:wrap";
+  const shareBtn = document.createElement("button");
+  shareBtn.textContent = "Share on WhatsApp 📣";
+  shareBtn.style.cssText = "background:#25D366;color:#000;border:none;border-radius:22px;padding:12px 22px;font-weight:800;font-size:15px;cursor:pointer;min-height:44px";
+  const copyBtn = document.createElement("button");
+  copyBtn.textContent = "Copy caption";
+  copyBtn.style.cssText = "background:#1c1f1c;color:#eee;border:1px solid #3a4a3a;border-radius:22px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px";
+  const closeBtn = document.createElement("button");
+  closeBtn.textContent = "✕";
+  closeBtn.setAttribute("aria-label", "Close");
+  closeBtn.style.cssText = "background:transparent;color:#888;border:none;font-size:18px;cursor:pointer;padding:6px 10px;position:absolute;top:8px;right:12px";
+  const openWa = function () {
+    const u = "https://api.whatsapp.com/send?text=" + encodeURIComponent(waCaption);
+    try { window.open(u, "_blank"); } catch (e) { location.href = u; }
+  };
+  shareBtn.onclick = async function () {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Camaflix Films", text: waCaption });
+      } else {
+        openWa();
+      }
+    } catch (err) {
+      if (!err || err.name !== "AbortError") {
+        if (navigator.clipboard && navigator.clipboard.writeText) { try { navigator.clipboard.writeText(waCaption); } catch (e2) {} }
+        openWa();
+      }
+    }
+    ov.remove();
+  };
+  copyBtn.onclick = function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(waCaption).then(function () { copyBtn.textContent = "✔ Copied!"; setTimeout(function () { copyBtn.textContent = "Copy caption"; }, 1800); }).catch(function () { openWa(); });
+    } else { openWa(); }
+  };
+  closeBtn.onclick = function () { ov.remove(); };
+  ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+  box.appendChild(closeBtn);
+  box.appendChild(h);
+  box.appendChild(p);
+  btnRow.appendChild(shareBtn);
+  btnRow.appendChild(copyBtn);
+  box.appendChild(btnRow);
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+}
+
+function shareMovie() {
+  const text = watchShareText();
+  if (navigator.share) navigator.share({title: "Camaflix Films", text}).catch(() => {});
+  else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text);
+    alert("Link copied to clipboard!");
+  }
+}
+
+function reportIssue() {
+  window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
+}
+
+function openVipModal(plan) {
+  document.getElementById("modalPlanTitle").innerText = `👑 ${plan}`;
+  document.getElementById("modalWaBtn").onclick = () => {
+    window.open("https://wa.me/250798373539?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation to 0798373539:"), "_blank");
+  };
+  document.getElementById("vipModal").classList.add("open");
+}
+
+function closeVipModal() { document.getElementById("vipModal").classList.remove("open"); }
+

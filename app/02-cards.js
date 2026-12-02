@@ -1,0 +1,441 @@
+/* --- SERIES EPISODE LAYOUT + NEW TAGS + HOME NOTIFICATION BANNER --- */
+function movieIsFresh(m) {
+  const t = Date.parse(m && (m.created_at || m.added_at) || "");
+  return !!t && Date.now() - t < 7 * 86400000;
+}
+function epIsNew(ep) {
+  const t = ep && ep.added_at ? Date.parse(ep.added_at) : 0;
+  return !!t && Date.now() - t < 7 * 86400000;
+}
+function epDlRaw(ep) {
+  return (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadUrl || parseUniversalLink(ep.url || "").downloadUrl || "";
+}
+function epDownloadUrl(idx) {
+  const ep = currentMovie && Array.isArray(currentMovie.episodes) ? currentMovie.episodes[idx] : null;
+  if (!ep) return "#";
+  return buildDownloadUrl(epDlRaw(ep), `${currentMovie.title}-Ep${ep.num || idx + 1}-Camaflix.mp4`);
+}
+function epRowHtml(ep, idx) {
+  const isNew = epIsNew(ep);
+  const hasDl = !!epDlRaw(ep);
+  return `<div class="ep-item ${idx === currentEpIndex ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
+    <span class="ep-name">${escapeHtml(ep.title || ("Episode " + (idx + 1)))}${isNew ? ' <span class="ep-new">NEW</span>' : ""}</span>
+    <span class="ep-actions">
+      <button class="ep-watch" type="button" onclick="event.stopPropagation();playEpisode(${idx}, this.closest('.ep-item'))">▶ Watch</button>
+      ${hasDl ? `<button class="ep-dl" type="button" onclick="event.stopPropagation();downloadEpisode(${idx})">⬇ Download</button>` : ""}
+    </span>
+  </div>`;
+}
+let NOTIFS = [];
+async function loadNotificationsFromCloud() {
+  let rows = [];
+  if (_supabase) {
+    try {
+      const { data, error } = await _supabase.from('notifications').select('*').order('id', { ascending: false }).limit(6);
+      if (!error && Array.isArray(data)) rows = data;
+    } catch (e) {}
+  }
+  if (!rows.length) {
+    try { rows = JSON.parse(localStorage.getItem("camaflix_notifs_v1")) || []; } catch (e) {}
+  }
+  const weekAgo = Date.now() - 7 * 86400000;
+  NOTIFS = rows.filter(n => { const t = n.created_at ? Date.parse(n.created_at) : 0; return !!t && t > weekAgo; });
+  renderHomeNotifs();
+}
+function renderHomeNotifs() {
+  const wrap = document.getElementById("homeNotifs");
+  if (!wrap) return;
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem("camaflix_notifs_seen_v1")) || []; } catch (e) {}
+  const items = NOTIFS.filter(n => !seen.includes(n.id));
+  if (!items.length) { wrap.innerHTML = ""; return; }
+  wrap.innerHTML = items.slice(0, 2).map(n => {
+    const mov = MOVIES.find(x => x.title === n.movie);
+    const pic = (mov && mov.img)
+      ? `<div class="notif-poster-wrap"><img class="notif-poster" src="${posterUrl(mov.img, 300)}" alt="${escapeHtml(n.movie || "New movie")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></div>`
+      : ``;
+    return `
+    <div class="notif-banner">
+      ${pic}
+      <div class="notif-content">
+        <div class="notif-header">
+          <svg class="notif-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+          <div class="notif-title">New <span>${/new episode|📺/i.test(n.text || "") ? "Episode Added!" : "Movie Added!"}</span></div>
+        </div>
+        <div class="notif-desc"><strong>${escapeHtml(n.movie || "New on Camaflix")}</strong> — ${escapeHtml(n.text || "")}</div>
+        ${n.movie ? `<button class="notif-watch" onclick="openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</button>` : ""}
+      </div>
+      <button class="notif-close" title="Dismiss" aria-label="Close notification" onclick="dismissNotification(${n.id})">✕</button>
+    </div>`;
+  }).join("");
+}
+
+function dismissNotification(id) {
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem("camaflix_notifs_seen_v1")) || []; } catch (e) {}
+  seen.push(id);
+  try { localStorage.setItem("camaflix_notifs_seen_v1", JSON.stringify(seen)); } catch (e) {}
+  NOTIFS = NOTIFS.filter(n => n.id !== id);
+  renderHomeNotifs();
+}
+const TRAILERS_SITE_URL = "https://camaflixtraillers.vercel.app";
+function visitTrailersPromo() {
+  window.open(TRAILERS_SITE_URL, "_blank");
+}
+function dismissTrailersPromo(e) {
+  e.stopPropagation();
+  try { localStorage.setItem("camaflix_promo_hidden_v1", "1"); } catch (e) {}
+  const p = document.getElementById("trailersPromo");
+  if (p) p.style.display = "none";
+}
+async function pushNotification(text, movieTitle) {
+  const note = { text, movie: movieTitle || "", created_at: new Date().toISOString() };
+  try {
+    const loc = JSON.parse(localStorage.getItem("camaflix_notifs_v1")) || [];
+    loc.unshift({ id: Date.now(), ...note });
+    localStorage.setItem("camaflix_notifs_v1", JSON.stringify(loc.slice(0, 10)));
+  } catch (e) {}
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('notifications').insert([note]);
+      if (error) console.warn("Notification save skipped:", error.message);
+    } catch (e) {}
+  }
+  loadNotificationsFromCloud();
+}
+
+function partLetter(i) {
+  return "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] || String(i + 1);
+}
+function partIndex(letter) {
+  return "ABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(String(letter || "").toUpperCase());
+}
+function partCountFor(m) {
+  const l = getMoviePartsList(m);
+  return l ? l.length : 0;
+}
+function getMoviePartsList(m) {
+  if (!m || m.type !== "movie") return null;
+  if (Array.isArray(m.partList) && m.partList.length >= 2) return m.partList;
+  if (Array.isArray(m.episodes) && m.episodes.length >= 2 && (String(m.episodes[0].part || "") === "A" || String(m.episodes[0].part || "") === "1" || m.episodes[0].part === 1)) {
+    return m.episodes;
+  }
+  if (m.partA && m.partB) {
+    return [m.partA, m.partB];
+  }
+  return null;
+}
+function getMovieParts(m) {
+  const list = getMoviePartsList(m);
+  return list ? { partA: list[0], partB: list[1], list } : null;
+}
+
+function getVipUrls(m) {
+  if (!m) return [];
+  const raw = String(m.vipUrl || m.vip_url || "");
+  return raw.split(/\n+|\s*\|\s*/).map(s => s.trim()).filter(Boolean);
+}
+
+function vipSplitHtml(m) {
+  const vips = getVipUrls(m);
+  if (!vips.length) return "";
+  let labels = [];
+  const parts = getMovieParts(m);
+  if (parts) {
+    labels = parts.list.map((_, i) => `Part ${partLetter(i)}`);
+  } else if (m.type === "series" && Array.isArray(m.episodes) && m.episodes.length) {
+    labels = m.episodes.map((_, i) => `Ep ${i + 1}`);
+  } else {
+    labels = ["Full"];
+  }
+  const shown = labels.map((lb, i) => {
+    const ok = i < vips.length;
+    return ok
+      ? `<span style="white-space:nowrap"><a href="${escapeHtml(absoluteUrl(vips[i]))}" target="_blank" style="color:#25D366;text-decoration:none">${lb} ✔</a></span>`
+      : `<span style="white-space:nowrap;color:#ff5555">${lb} ✖</span>`;
+  }).join(" · ");
+  const missing = labels.length - vips.length;
+  const warn = missing > 0 ? ` <b style="color:#ff5555">${missing} missing</b>` : ` <span style="color:#25D366">✔ complete</span>`;
+  return `<div style="font-size:11px;color:#999;margin-top:2px">👑 VIP ${vips.length}/${labels.length}${warn}: ${shown}</div>`;
+}
+
+function logActivity(text) {
+  ADMIN_LOGS.unshift({text, date: new Date().toLocaleString()});
+  if(ADMIN_LOGS.length > 50) ADMIN_LOGS.pop();
+}
+
+async function uploadPosterFile(file) {
+  if (!file) return;
+  if (!file.type || file.type.indexOf("image/") !== 0) { alert("Please choose an image file (jpg, png, webp...)."); return; }
+  const status = document.getElementById("qPosterUploadStatus");
+  try {
+    if (status) status.innerText = "⏳ Processing image...";
+    const blob = await compressPoster(file);
+    if (!_supabase) { alert("Cloud is not connected. Please paste a poster image link instead."); if (status) status.innerText = ""; return; }
+    if (status) status.innerText = "↑ Uploading...";
+    const ext = ((file.name || "").split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = "poster-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    const { error } = await _supabase.storage.from("posters").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+    if (error) { alert("Poster Upload Error: " + error.message); if (status) status.innerText = ""; return; }
+    const { data } = _supabase.storage.from("posters").getPublicUrl(path);
+    if (!data || !data.publicUrl) { alert("Poster uploaded but the public URL could not be generated. Paste a link instead."); if (status) status.innerText = ""; return; }
+    document.getElementById("qPoster").value = data.publicUrl;
+    if (status) status.innerText = "✅ Poster uploaded!";
+  } catch (e) {
+    alert("Poster Upload Error: " + ((e && e.message) || "Could not process the image."));
+    if (status) status.innerText = "";
+  }
+}
+
+function compressPoster(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const maxW = 480;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error("Could not process image.")), "image/jpeg", 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read that image.")); };
+    img.src = url;
+  });
+}
+
+function handlePosterPaste(e) {
+  const items = ((e.clipboardData || window.clipboardData) && (e.clipboardData || window.clipboardData).items) || [];
+  for (const it of items) {
+    if (it.type && it.type.indexOf("image/") === 0) {
+      e.preventDefault();
+      uploadPosterFile(it.getAsFile());
+      return;
+    }
+  }
+}
+
+/* CARD PRESS TRANSITION + REAL WATCH LINKS (shows in Chrome history) */
+function movieSlugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+function watchPathFor(m, epNum){
+  const slug = movieSlugFor(m && m.title);
+  const hasParts = !!getMovieParts(m);
+  const isTv = !hasParts && ((m && m.type === "series") || (Array.isArray(m && m.episodes) && m.episodes.length > 0));
+  if (isTv) {
+    const n = (epNum && epNum > 0) ? epNum : (m.episodes && m.episodes[0] ? (m.episodes[0].num || 1) : 1);
+    return "/watch/tv/" + slug + "/1/" + n;
+  }
+  return "/watch/movie/" + slug;
+}
+function pressCardExit(href){
+  try{
+    if(!href)return;
+    if(window.__cfNavPending)return;
+    window.__cfNavPending=true;
+    document.body.classList.add("fx-leaving");
+    try{window.location.href=href;}catch(e){}
+    setTimeout(function(){ window.__cfNavPending=false; },400);
+  }catch(e){try{window.location.href=href;}catch(e2){}}
+}
+
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("[data-fav]"))return;
+  const card=e.target&&e.target.closest?e.target.closest("a.card,a.row-card,a.search-hit"):null;
+  if(!card)return;
+  const href=card.getAttribute("href")||"";
+  if(!href||href.charAt(0)==="#")return;
+  card.classList.add("is-pressed");
+  pressCardExit(card.href);
+},true);
+window.addEventListener("pageshow",function(){
+  try{
+    document.body.classList.remove("fx-leaving");
+    document.querySelectorAll(".is-pressed").forEach(function(el){el.classList.remove("is-pressed");});
+    window.__cfNavPending=false;
+  }catch(e){}
+});
+/* STRONG DOWNLOAD BUTTON: direct MP4 links download automatically (no new tab) */
+function markDl(btn,rawUrl,fname){
+  if(!btn)return;
+  const u=buildDownloadUrl(absoluteUrl(rawUrl||""),fname);
+  btn.setAttribute("href",u||"#");
+  btn.setAttribute("data-dl","1");
+  btn.setAttribute("data-url",u||"#");
+  btn.setAttribute("data-filename",fname||"Camaflix-Download.mp4");
+}
+function isDirectFileUrl(u){
+  const s=String(u||"").toLowerCase();
+  if(/\.(mp4|mkv|webm|mov|avi|m4v|mp3|m4a|aac|ogg|wav|3gp|ts)(\?|#|$)/.test(s))return true;
+  return s.indexOf("drive.usercontent.google.com/download")!==-1;
+}
+function downloadAnchor(href,filename){
+  const a=document.createElement("a");
+  a.href=href;
+  if(filename)a.setAttribute("download",filename);
+  a.rel="noopener";a.style.display="none";
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){try{a.remove();}catch(e){}},20000);
+}
+function proxyDownload(u,fname){
+  try{
+    const fr=document.createElement("iframe");
+    fr.style.display="none";
+    fr.src="/api/download?u="+encodeURIComponent(u)+"&f="+encodeURIComponent(fname||"Camaflix-Download.mp4");
+    document.body.appendChild(fr);
+    setTimeout(function(){try{fr.remove();}catch(e){}},600000);
+  }catch(e){try{window.open(u,"_blank");}catch(e2){}}
+}
+function downloadFile(url,fname){
+  const u=absoluteUrl(String(url||"").trim());
+  if(!u||u==="#")return;
+  if(!isDirectFileUrl(u)){window.open(u,"_blank");return;}
+  let so=false;
+  try{so=new URL(u,window.location.href).origin===window.location.origin;}catch(e){}
+  if(so)downloadAnchor(u,fname||"Camaflix-Download.mp4");
+  else proxyDownload(u,fname||"Camaflix-Download.mp4");
+}
+function downloadEpisode(idx){
+  const ep=currentMovie&&Array.isArray(currentMovie.episodes)?currentMovie.episodes[idx]:null;
+  if(!currentMovie||!ep)return;
+  downloadFile(epDownloadUrl(idx),currentMovie.title+"-Ep"+(ep.num||idx+1)+"-Camaflix.mp4");
+}
+document.addEventListener("click",function(e){
+  const el=e.target&&e.target.closest?e.target.closest("[data-dl]"):null;
+  if(!el)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  downloadFile(el.getAttribute("data-url")||el.getAttribute("href")||"",el.getAttribute("data-filename")||"");
+},true);
+
+/* ---------------- MY LIST (FAVORITES) ---------------- */
+const FAV_KEY = "camaflix_favorites_v1";
+let favSet = (function(){try{const raw=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");return new Set(Array.isArray(raw)?raw.map(String):[]);}catch(e){return new Set();}})();
+function saveFavs(){try{localStorage.setItem(FAV_KEY,JSON.stringify([...favSet]));}catch(e){}}
+function toggleFav(title,ev){
+  if(ev){try{ev.preventDefault();ev.stopPropagation();}catch(e0){}}
+  const t=String(title||"");if(!t)return false;
+  if(favSet.has(t))favSet.delete(t);else favSet.add(t);
+  saveFavs();syncFavMarks();paintFavBadge();
+  const el=ev&&ev.currentTarget;
+  if(el&&el.classList){el.classList.add("pop");setTimeout(function(){el.classList.remove("pop");},340);}
+  return favSet.has(t);
+}
+function syncFavMarks(){
+  try{
+    document.querySelectorAll("[data-fav]").forEach(function(el){
+      const on=favSet.has(el.getAttribute("data-fav"));
+      el.classList.toggle("on",on);
+      el.textContent=on?"\u2665":"\u2661";
+      el.setAttribute("aria-pressed",on?"true":"false");
+    });
+  }catch(e){}
+}
+function paintFavBadge(){
+  document.querySelectorAll(".favCountBadge").forEach(function(el){el.innerText=favSet.size;});
+}
+function renderFavorites(){
+  const grid=document.getElementById("favGrid");if(!grid)return;
+  const list=MOVIES.filter(m=>favSet.has(m.title));
+  grid.innerHTML=list.length?list.map(card).join(""):`<div class="empty-state" style="grid-column:1/-1">♥ No favourites yet. Tap the ♡ heart on a movie you love to add it here.</div>`;
+  paintFavBadge();syncFavMarks();
+}
+/* keep hearts in sync across every re-render (mutation-safe, debounced) */
+(function(){
+  if(window.__cfFavSync)return;window.__cfFavSync=true;
+  let favT=null;
+  try{new MutationObserver(function(){clearTimeout(favT);favT=setTimeout(syncFavMarks,50);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  document.addEventListener("DOMContentLoaded",syncFavMarks);
+})();
+/* ---------------- NETFLIX-STYLE TOP 10 RANK ROW ---------------- */
+function rankCard(m,n){
+  try{
+    return rowCard(m).replace('class="row-card"','class="row-card rank-card"',1).replace('<span class="card-poster">',`<span class="rank-num">${n}</span>`+'<span class="card-poster">',1);
+  }catch(e){return "";}
+}
+
+function rowCard(m) {
+  const safeTitle = (m.title || "").replace(/'/g, "\\'");
+  const fresh = movieIsFresh(m);
+  let meta = "";
+  if (m.comingSoon || m.coming_soon) {
+    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span>`;
+  } else if (m.type === "series") {
+    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • <span class=\"meta-red\">" + m.genre + "</span>" : ""}`;
+  } else if (getMovieParts(m)) {
+    meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">${partCountFor(m) === 2 ? "Part A & B" : partCountFor(m) + " Parts"}</span>`;
+  } else if (m.genre) {
+    meta = `${m.year} • ${m.country || "Rwanda"} • <span class="meta-red">${m.genre}</span>`;
+  } else {
+    meta = `${m.year} • ${m.country || "Rwanda"}`;
+  }
+  if (m.comingSoon || m.coming_soon) {
+    return `<a class="row-card" href="${watchPathFor(m, 1)}">
+    <span class="row-tag soon">⏳ COMING SOON</span>
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>
+<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
+    <h4>${escapeHtml(m.title)}</h4>
+    <p>${meta}</p>
+    ${renderDubberBadge(m.dubber)}
+  </a>`;
+  }
+  let tag = "";
+  if (m.type === "series") {
+    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
+    tag = `<span class="row-tag series">${n ? n + (n === 1 ? " EPISODE" : " EPISODES") : "SERIES"}</span>`;
+  } else if (getMovieParts(m)) {
+    tag = `<span class="row-tag">${partCountFor(m) === 2 ? "PART A &amp; B" : partCountFor(m) + " PARTS"}</span>`;
+  }
+  return `<a class="row-card${fresh ? " fresh-card" : ""}" href="${watchPathFor(m, 1)}">
+    ${fresh ? '<span class="row-tag new">NEW</span>' : ""}${tag}
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>
+<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
+    <h4>${escapeHtml(m.title)}</h4>
+    <p>${meta}</p>
+    ${renderDubberBadge(m.dubber)}
+  </a>`;
+}
+
+function card(m) {
+  const safeTitle = (m.title || "").replace(/'/g, "\\'");
+  const fresh = movieIsFresh(m);
+  const parts = getMovieParts(m);
+  if (m.comingSoon || m.coming_soon) {
+    return `<a class="card" href="${watchPathFor(m, 1)}">
+    <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">⏳ COMING SOON</span>
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>
+<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
+    <h3>${m.title}</h3>
+    <p>${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span></p>
+    ${renderDubberBadge(m.dubber)}
+  </a>`;
+  }
+  let tag = "";
+  if (m.type === "series") {
+    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
+    tag = `<span class="series-tag">${n ? n + (n === 1 ? " Episode" : " Episodes") : "SERIES"}</span>`;
+  } else if (parts) {
+    tag = `<span class="part-tag">${parts.list.length === 2 ? "PART A & B" : parts.list.length + " PARTS"}</span>`;
+  }
+  let redInfo = "";
+  if (m.type === "series") {
+    redInfo = m.genre || "";
+  } else if (parts) {
+    redInfo = parts.list.length === 2 ? "Part A & B" : parts.list.length + " Parts";
+  } else if (m.genre) {
+    redInfo = m.genre;
+  }
+  return `<a class="card${fresh ? " fresh-card" : ""}" href="${watchPathFor(m, 1)}">
+    ${fresh ? '<span class="row-tag new">NEW</span>' : ""}${tag}
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>
+<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
+    <h3>${m.title}</h3>
+    <p>${m.year} • ${m.country || "Rwanda"}${m.genre && redInfo !== m.genre ? " • " + m.genre : ""}${redInfo ? " • <span class=\"meta-red\">" + redInfo + "</span>" : ""}</p>
+    ${renderDubberBadge(m.dubber)}
+  </a>`;
+}
+

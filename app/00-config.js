@@ -1,0 +1,380 @@
+// --- SUPABASE CONFIGURATION WITH RESILIENT FALLBACK ---
+const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
+
+let _supabase = null;
+try {
+  if (typeof supabase !== "undefined") {
+    _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+} catch (e) {
+  console.warn("Supabase init failed, using default catalog.");
+}
+
+const ADMIN_PIN = "cama2026";
+let MOVIES = [];
+let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v17")) || [];
+let CLOUD_COMMENTS = [];
+let CLOUD_RATINGS = [];
+let LIKE_COUNTS = {};
+let LIKED_SET = new Set();
+
+function deviceId() {
+  let d = localStorage.getItem("camaflix_device_id");
+  if (!d) {
+    d = "dev_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem("camaflix_device_id", d);
+  }
+  return d;
+}
+
+function displayRating(m) {
+  const list = CLOUD_RATINGS.filter(r => r.movie === (m.title || ""));
+  if (!list.length) return { avg: Math.round((m.rating || 8.9) * 10) / 10, count: 0 };
+  const avg = list.reduce((s, r) => s + (r.value || 0), 0) / list.length;
+  return { avg: Math.round(avg * 10) / 10, count: list.length };
+}
+let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v4")) || [
+  {id: 1, name: "Jean Bosco (0781234567)", pass: "👑 Weekly Pass (1,500 RWF)", amount: "1,500 RWF", expires: "2026-11-21"},
+  {id: 2, name: "Aline Uwase (0798765432)", pass: "👑 Monthly Pass (2,000 RWF)", amount: "2,000 RWF", expires: "2026-12-14"}
+];
+let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v4")) || [
+  {id: 1, user: "Camarade (Owner)", role: "Full Admin Publisher", date: "2026-02-01", status: "Active"}
+];
+let TOKENS = JSON.parse(localStorage.getItem("camaflix_tokens_v1")) || [];
+const TOKEN_PLANS = { 1: {label: "Daily Pass", amount: "500 RWF"}, 7: {label: "Weekly Pass", amount: "1,500 RWF"}, 30: {label: "Monthly Pass", amount: "2,000 RWF"}, 365: {label: "Annual Pass", amount: "10,000 RWF"} };
+/* Owner secret for vip_tokens. Supabase RLS only lets updates that carry this
+   key move a token's device binding or approved-device list — so a customer on
+   another device can NEVER rebind a token or add themselves, even with the
+   REST API. Only Owner Portal actions (generate / approve / reset) send it. */
+const VIP_OWNER_KEY = "CAMA-OWNER-v1-7Kx92mQz";
+let ADS = JSON.parse(localStorage.getItem("camaflix_ads_v1")) || [];
+let editingAdId = null;
+let ADMIN_LOGS = [{text: "System initialized with Edit/Download, Universal Links, & Updatable Interpreters.", date: new Date().toLocaleString()}];
+
+const DEFAULT_DUBBERS = [
+  {name: "Rocky Kimomo", rank: 1, bio: "Rwanda's celebrated movie interpreter.", img: "https://lh3.googleusercontent.com/d/1FaE8qdxkbUSJi7-1v6PQi3JT8diYbE5N=s800", isDefault: true},
+  {name: "Junior Giti", rank: 2, bio: "Legendary voice interpreter.", img: "https://lh3.googleusercontent.com/d/1VeWnvHWG8fjwPeRv91hrRRKVCIYmfQkU=s800", isDefault: true},
+  {name: "Sankara", rank: 3, bio: "Premier interpreter since 2012.", img: "https://lh3.googleusercontent.com/d/1dekvBZdEcAkJqJ6wKZ4J2KXBtw3kYnjk=s800", isDefault: true},
+  {name: "Gaheza", rank: 4, bio: "Renowned voice interpreter.", img: "https://lh3.googleusercontent.com/d/1-wQQmWdqUqxyqiBEIfeRvh3SG4xl1e28=s800", isDefault: true},
+  {name: "Savimbi", rank: 5, bio: "Iconic comedy and drama interpreter.", img: "https://lh3.googleusercontent.com/d/1AoBXF7MOGM7FjAx8N-AInzFGfDNJsIxL=s800", isDefault: true}
+];
+
+let CUSTOM_DUBBERS = JSON.parse(localStorage.getItem("camaflix_custom_dubbers_v1")) || [];
+let DUBBERS = [...DEFAULT_DUBBERS, ...CUSTOM_DUBBERS];
+let CLOUD_DUBBERS = [];
+let DUBBER_OVERRIDES = JSON.parse(localStorage.getItem("camaflix_dubber_overrides_v1")) || {};
+let editingDubberKey = null;
+
+function dubKey(n) {
+  return String(n || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+}
+
+function findDubber(name) {
+  const k = dubKey(name);
+  if (!k) return null;
+  return DUBBERS.find(d => dubKey(d.name) === k || dubKey(d._baseName || "") === k) || null;
+}
+
+function dedupeCustomDubbers() {
+  const seen = new Set();
+  CUSTOM_DUBBERS = CUSTOM_DUBBERS.filter(d => {
+    const k = dubKey(d.name);
+    if (!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  CUSTOM_DUBBERS = CUSTOM_DUBBERS.filter(d => {
+    const k = dubKey(d.name);
+    return ![...DEFAULT_DUBBERS, ...CLOUD_DUBBERS].some(x => dubKey(x.name) === k);
+  });
+  localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+}
+
+function syncDubbersList() {
+  const seen = new Set();
+  const combined = [];
+  const cloudFor = k => CLOUD_DUBBERS.find(x => dubKey(x.name) === k || dubKey(x._baseName || "") === k) || null;
+  const push = (entry, baseName) => {
+    if (!entry || !entry.name) return;
+    const key = dubKey(baseName || entry.name);
+    if (!key || seen.has(key) || seen.has(dubKey(entry.name))) return;
+    const ov = DUBBER_OVERRIDES[key];
+    if (ov) {
+      if (ov.name) entry.name = ov.name;
+      if (ov.img) entry.img = ov.img;
+      if (ov.bio) entry.bio = ov.bio;
+    }
+    seen.add(key);
+    seen.add(dubKey(entry.name));
+    entry._baseName = baseName || entry.name;
+    entry.rank = combined.length + 1;
+    combined.push(entry);
+  };
+  DEFAULT_DUBBERS.forEach(d => {
+    const c = cloudFor(dubKey(d.name));
+    if (c && c.name) push({ ...c }, c._baseName || d.name);
+    else push({ ...d }, d.name);
+  });
+  [...CLOUD_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => push({ ...d }, d._baseName || d.name));
+  MOVIES.forEach(m => {
+    if (m.dubber && m.dubber !== "CamaFlix") {
+      const key = dubKey(m.dubber);
+      if (!seen.has(key)) {
+        seen.add(key);
+        const autoDubber = {
+          _baseName: cleanCatalogName(m.dubber),
+          name: cleanCatalogName(m.dubber),
+          rank: combined.length + 1,
+          bio: `Kinyarwanda movie interpreter on CamaFlix.`,
+          img: "/icon-192.png",
+          isDefault: false
+        };
+        CUSTOM_DUBBERS.push(autoDubber);
+        combined.push(autoDubber);
+      }
+    }
+  });
+  localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+  DUBBERS = combined;
+  populateDubberDropdown();
+}
+
+async function loadDubbersFromCloud() {
+  if (!_supabase) return;
+  try {
+    const { data, error } = await _supabase.from('dubbers').select('*').order('id', { ascending: false });
+    if (error || !Array.isArray(data)) return;
+    CLOUD_DUBBERS = data
+      .map(r => ({ name: cleanCatalogName(r.name), img: r.img || "", bio: r.bio || "", rank: (typeof r.rank === "number" ? r.rank : 999), _baseName: r.base_name || "", isDefault: false }))
+      .filter(d => d.name || d._baseName);
+    dedupeCustomDubbers();
+    syncDubbersList();
+  } catch (err) {}
+}
+
+function populateDubberDropdown() {
+  const sel = document.getElementById("mDubber");
+  if (!sel) return;
+  const currentVal = sel.value;
+  const names = [];
+  const seen = new Set();
+  const add = n => {
+    const c = cleanCatalogName(n);
+    const k = dubKey(c);
+    if (c && k && !seen.has(k)) { seen.add(k); names.push(c); }
+  };
+  (CLOUD_DUBBERS || []).forEach(d => add(d.name));
+  MOVIES.forEach(m => {
+    add(m.dubber);
+    (Array.isArray(m.dubbers) ? m.dubbers : []).forEach(add);
+  });
+  names.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+  sel.innerHTML = `<option value="">All Interpreters</option>` + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+  if (currentVal) sel.value = currentVal;
+}
+
+// --- CUSTOM GENRES & COUNTRIES (Owner Portal + Public Catalog Filters) ---
+const BASE_GENRES = ["Action", "Horror", "Sci-Fi", "Comedy", "Drama", "Fantasy", "Romance", "Thriller", "Animation", "Documentary"];
+let CUSTOM_GENRES = JSON.parse(localStorage.getItem("camaflix_custom_genres_v1")) || [];
+const BASE_COUNTRIES = [
+  {v: "Afghanistan", l: "Afghanistan"}, {v: "Albania", l: "Albania"}, {v: "Algeria", l: "Algeria"}, {v: "Andorra", l: "Andorra"}, {v: "Antigua and Barbuda", l: "Antigua and Barbuda"}, {v: "Argentina", l: "Argentina"}, {v: "Armenia", l: "Armenia"}, {v: "Australia", l: "Australia"}, {v: "Austria", l: "Austria"}, {v: "Azerbaijan", l: "Azerbaijan"}, {v: "Bahamas", l: "Bahamas"}, {v: "Bahrain", l: "Bahrain"}, {v: "Bangladesh", l: "Bangladesh"}, {v: "Barbados", l: "Barbados"}, {v: "Belarus", l: "Belarus"}, {v: "Belgium", l: "Belgium"}, {v: "Belize", l: "Belize"}, {v: "Bhutan", l: "Bhutan"}, {v: "Bolivia", l: "Bolivia"}, {v: "Bosnia and Herzegovina", l: "Bosnia and Herzegovina"}, {v: "Brazil", l: "Brazil"}, {v: "Brunei", l: "Brunei"}, {v: "Bulgaria", l: "Bulgaria"}, {v: "Burkina Faso", l: "Burkina Faso"}, {v: "Cambodia", l: "Cambodia"}, {v: "Cameroon", l: "Cameroon"}, {v: "Canada", l: "Canada"}, {v: "Chile", l: "Chile"}, {v: "China", l: "China"}, {v: "Colombia", l: "Colombia"}, {v: "Congo (Democratic Republic)", l: "Congo (Democratic Republic)"}, {v: "Costa Rica", l: "Costa Rica"}, {v: "Cote d'Ivoire (Ivory Coast)", l: "Cote d'Ivoire (Ivory Coast)"}, {v: "Croatia", l: "Croatia"}, {v: "Cuba", l: "Cuba"}, {v: "Cyprus", l: "Cyprus"}, {v: "Czech Republic (Czechia)", l: "Czech Republic (Czechia)"}, {v: "Denmark", l: "Denmark"}, {v: "Dominica", l: "Dominica"}, {v: "Dominican Republic", l: "Dominican Republic"}, {v: "Ecuador", l: "Ecuador"}, {v: "Egypt", l: "Egypt"}, {v: "El Salvador", l: "El Salvador"}, {v: "Estonia", l: "Estonia"}, {v: "Ethiopia", l: "Ethiopia"}, {v: "Fiji", l: "Fiji"}, {v: "Finland", l: "Finland"}, {v: "France", l: "France"}, {v: "Georgia", l: "Georgia"}, {v: "Germany", l: "Germany"}, {v: "Ghana", l: "Ghana"}, {v: "Greece", l: "Greece"}, {v: "Grenada", l: "Grenada"}, {v: "Guatemala", l: "Guatemala"}, {v: "Guyana", l: "Guyana"}, {v: "Haiti", l: "Haiti"}, {v: "Honduras", l: "Honduras"}, {v: "Hungary", l: "Hungary"}, {v: "Iceland", l: "Iceland"}, {v: "India", l: "India"}, {v: "Indonesia", l: "Indonesia"}, {v: "Iran", l: "Iran"}, {v: "Iraq", l: "Iraq"}, {v: "Ireland", l: "Ireland"}, {v: "Israel", l: "Israel"}, {v: "Italy", l: "Italy"}, {v: "Jamaica", l: "Jamaica"}, {v: "Japan", l: "Japan"}, {v: "Jordan", l: "Jordan"}, {v: "Kazakhstan", l: "Kazakhstan"}, {v: "Kenya", l: "Kenya"}, {v: "Kiribati", l: "Kiribati"}, {v: "Kuwait", l: "Kuwait"}, {v: "Kyrgyzstan", l: "Kyrgyzstan"}, {v: "Laos", l: "Laos"}, {v: "Latvia", l: "Latvia"}, {v: "Lebanon", l: "Lebanon"}, {v: "Liechtenstein", l: "Liechtenstein"}, {v: "Lithuania", l: "Lithuania"}, {v: "Luxembourg", l: "Luxembourg"}, {v: "Malaysia", l: "Malaysia"}, {v: "Maldives", l: "Maldives"}, {v: "Mali", l: "Mali"}, {v: "Malta", l: "Malta"}, {v: "Marshall Islands", l: "Marshall Islands"}, {v: "Mexico", l: "Mexico"}, {v: "Micronesia", l: "Micronesia"}, {v: "Moldova", l: "Moldova"}, {v: "Monaco", l: "Monaco"}, {v: "Mongolia", l: "Mongolia"}, {v: "Montenegro", l: "Montenegro"}, {v: "Morocco", l: "Morocco"}, {v: "Mozambique", l: "Mozambique"}, {v: "Myanmar (Burma)", l: "Myanmar (Burma)"}, {v: "Nauru", l: "Nauru"}, {v: "Nepal", l: "Nepal"}, {v: "Netherlands", l: "Netherlands"}, {v: "New Zealand", l: "New Zealand"}, {v: "Nicaragua", l: "Nicaragua"}, {v: "Nigeria", l: "Nigeria"}, {v: "North Korea", l: "North Korea"}, {v: "North Macedonia", l: "North Macedonia"}, {v: "Norway", l: "Norway"}, {v: "Oman", l: "Oman"}, {v: "Pakistan", l: "Pakistan"}, {v: "Palau", l: "Palau"}, {v: "Palestine", l: "Palestine"}, {v: "Panama", l: "Panama"}, {v: "Papua New Guinea", l: "Papua New Guinea"}, {v: "Paraguay", l: "Paraguay"}, {v: "Peru", l: "Peru"}, {v: "Philippines", l: "Philippines"}, {v: "Poland", l: "Poland"}, {v: "Portugal", l: "Portugal"}, {v: "Qatar", l: "Qatar"}, {v: "Romania", l: "Romania"}, {v: "Russia", l: "Russia"}, {v: "Rwanda", l: "Rwanda"}, {v: "Saint Kitts and Nevis", l: "Saint Kitts and Nevis"}, {v: "Saint Lucia", l: "Saint Lucia"}, {v: "Saint Vincent and the Grenadines", l: "Saint Vincent and the Grenadines"}, {v: "Samoa", l: "Samoa"}, {v: "San Marino", l: "San Marino"}, {v: "Saudi Arabia", l: "Saudi Arabia"}, {v: "Senegal", l: "Senegal"}, {v: "Serbia", l: "Serbia"}, {v: "Singapore", l: "Singapore"}, {v: "Slovakia", l: "Slovakia"}, {v: "Slovenia", l: "Slovenia"}, {v: "Solomon Islands", l: "Solomon Islands"}, {v: "South Africa", l: "South Africa"}, {v: "South Korea", l: "South Korea"}, {v: "Spain", l: "Spain"}, {v: "Sri Lanka", l: "Sri Lanka"}, {v: "Suriname", l: "Suriname"}, {v: "Sweden", l: "Sweden"}, {v: "Switzerland", l: "Switzerland"}, {v: "Syria", l: "Syria"}, {v: "Taiwan", l: "Taiwan"}, {v: "Tajikistan", l: "Tajikistan"}, {v: "Tanzania", l: "Tanzania"}, {v: "Thailand", l: "Thailand"}, {v: "Timor-Leste", l: "Timor-Leste"}, {v: "Tonga", l: "Tonga"}, {v: "Trinidad and Tobago", l: "Trinidad and Tobago"}, {v: "Tunisia", l: "Tunisia"}, {v: "Turkey", l: "Turkey"}, {v: "Turkmenistan", l: "Turkmenistan"}, {v: "Tuvalu", l: "Tuvalu"}, {v: "Uganda", l: "Uganda"}, {v: "Ukraine", l: "Ukraine"}, {v: "United Arab Emirates", l: "United Arab Emirates"}, {v: "UK", l: "United Kingdom (UK)"}, {v: "USA", l: "United States (USA)"}, {v: "Uruguay", l: "Uruguay"}, {v: "Uzbekistan", l: "Uzbekistan"}, {v: "Vanuatu", l: "Vanuatu"}, {v: "Vatican City", l: "Vatican City"}, {v: "Venezuela", l: "Venezuela"}, {v: "Vietnam", l: "Vietnam"}, {v: "Yemen", l: "Yemen"}, {v: "Zimbabwe", l: "Zimbabwe"}, {v: "Kosovo", l: "Kosovo"}
+];
+let CUSTOM_COUNTRIES = JSON.parse(localStorage.getItem("camaflix_custom_countries_v1")) || [];
+
+function cleanCatalogName(v) {
+  return String(v || "").replace(/\s+/g, " ").trim();
+}
+
+function sameName(a, b) {
+  return String(a || "").replace(/\s+/g, "").toLowerCase() === String(b || "").replace(/\s+/g, "").toLowerCase();
+}
+
+function movieGenreList(m) {
+  const raw = [...(Array.isArray(m.genres) ? m.genres : []), m.genre];
+  const out = [];
+  raw.forEach(v => String(v || "").split(",").forEach(p => {
+    const g = p.trim();
+    if (g && g.toLowerCase() !== "kinyarwanda" && !out.some(x => x.toLowerCase() === g.toLowerCase())) out.push(g);
+  }));
+  return out;
+}
+
+function movieCountryList(m) {
+  const raw = [...(Array.isArray(m.countries) ? m.countries : []), m.country];
+  const out = [];
+  raw.forEach(v => {
+    const c = cleanCatalogName(v);
+    if (c && !out.some(x => x.toLowerCase() === c.toLowerCase())) out.push(c);
+  });
+  return out;
+}
+
+function allGenres() {
+  const list = [...CUSTOM_GENRES];
+  MOVIES.forEach(m => movieGenreList(m).forEach(g => {
+    if (g && !list.some(x => x.toLowerCase() === g.toLowerCase())) list.push(g);
+  }));
+  return list.sort((a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: "base" }));
+}
+function allCountries() {
+  const list = [...BASE_COUNTRIES];
+  CUSTOM_COUNTRIES.forEach(c => {
+    const clean = (c || "").trim();
+    if (clean && !list.some(x => x.v.toLowerCase() === clean.toLowerCase())) list.push({v: clean, l: clean});
+  });
+  MOVIES.forEach(m => movieCountryList(m).forEach(c => {
+    if (!list.some(x => x.v.toLowerCase() === c.toLowerCase())) list.push({v: c, l: c});
+  }));
+  return list.sort((a, b) => String(a.l).localeCompare(String(b.l), undefined, { sensitivity: "base" }));
+}
+
+function syncGenreDropdowns() {
+  const genres = allGenres();
+  const qSel = document.getElementById("qGenre");
+  if (qSel) {
+    const cur = qSel.value;
+    qSel.innerHTML = genres.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("") +
+      `<option value="__NEW__">+ Add New Genre...</option>`;
+    if (cur && cur !== "__NEW__" && genres.some(g => g === cur)) qSel.value = cur;
+  }
+  const mSel = document.getElementById("mGenre");
+  if (mSel) {
+    const cur = mSel.value;
+    mSel.innerHTML = `<option value="">All Genres</option>` +
+      genres.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+    if (cur && genres.some(g => g === cur)) mSel.value = cur;
+  }
+  syncExtraGenreChips();
+  paintGenreChips();
+}
+
+function syncYearDropdown() {
+  const sel = document.getElementById("mYear");
+  if (!sel) return;
+  const cur = sel.value;
+  const nowYear = new Date().getFullYear();
+  const years = [];
+  for (let y = 1874; y <= nowYear; y++) years.push(String(y));
+  sel.innerHTML = `<option value="">All Years</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
+  if (cur && years.includes(cur)) sel.value = cur;
+}
+
+function syncCountryDropdowns() {
+  const countries = allCountries();
+  const qSel = document.getElementById("qCountry");
+  if (qSel) {
+    const cur = qSel.value;
+    qSel.innerHTML = countries.map(c => `<option value="${escapeHtml(c.v)}">${escapeHtml(c.l)}</option>`).join("") +
+      `<option value="__NEW__">New</option>`;
+    if (cur && cur !== "__NEW__" && countries.some(c => c.v === cur)) qSel.value = cur;
+  }
+  const mSel = document.getElementById("mCountry");
+  if (mSel) {
+    const cur = mSel.value;
+    mSel.innerHTML = `<option value="">All Countries</option>` +
+      countries.map(c => `<option value="${escapeHtml(c.v)}">${escapeHtml(c.l)}</option>`).join("");
+    if (cur && countries.some(c => c.v === cur)) mSel.value = cur;
+  }
+  syncExtraCountryChips();
+}
+
+function addCustomGenre(name) {
+  const clean = (name || "").trim();
+  if (!clean) return false;
+  if (allGenres().some(g => g.toLowerCase() === clean.toLowerCase())) return false;
+  CUSTOM_GENRES.push(clean);
+  localStorage.setItem("camaflix_custom_genres_v1", JSON.stringify(CUSTOM_GENRES));
+  syncGenreDropdowns();
+  return true;
+}
+
+function addCustomCountry(name) {
+  const clean = (name || "").trim();
+  if (!clean) return false;
+  if (allCountries().some(c => c.v.toLowerCase() === clean.toLowerCase())) return false;
+  CUSTOM_COUNTRIES.push(clean);
+  localStorage.setItem("camaflix_custom_countries_v1", JSON.stringify(CUSTOM_COUNTRIES));
+  syncCountryDropdowns();
+  return true;
+}
+
+function toggleTrailerInput() {
+  const wrap = document.getElementById("qTrailerWrap");
+  if (wrap) wrap.style.display = "block";
+}
+
+function toggleNewGenreInput() {
+  const wrap = document.getElementById("newGenreWrap");
+  const sel = document.getElementById("qGenre");
+  if (wrap && sel) wrap.style.display = sel.value === "__NEW__" ? "block" : "none";
+  syncExtraGenreChips();
+}
+
+function syncExtraGenreChips() {
+  const wrap = document.getElementById("qExtraGenres");
+  if (!wrap) return;
+  const primary = document.getElementById("qGenre").value;
+  const selected = [...wrap.selectedOptions].map(o => o.value);
+  wrap.innerHTML = allGenres().filter(g => g !== primary).map(g =>
+    `<option value="${escapeHtml(g)}"${selected.includes(g) ? " selected" : ""}>${escapeHtml(g)}</option>`).join("");
+}
+
+function selectedExtraGenres() {
+  const wrap = document.getElementById("qExtraGenres");
+  return wrap ? [...wrap.selectedOptions].map(o => o.value) : [];
+}
+
+function syncExtraCountryChips() {
+  const wrap = document.getElementById("qExtraCountries");
+  if (!wrap) return;
+  const primary = document.getElementById("qCountry").value;
+  const selected = [...wrap.selectedOptions].map(o => o.value);
+  wrap.innerHTML = allCountries().filter(c => c.v !== primary).map(c =>
+    `<option value="${escapeHtml(c.v)}"${selected.includes(c.v) ? " selected" : ""}>${escapeHtml(c.l)}</option>`).join("");
+}
+
+function selectedExtraCountries() {
+  const wrap = document.getElementById("qExtraCountries");
+  return wrap ? [...wrap.selectedOptions].map(o => o.value) : [];
+}
+
+function toggleNewCountryInput() {
+  const wrap = document.getElementById("newCountryWrap");
+  const sel = document.getElementById("qCountry");
+  if (wrap && sel) wrap.style.display = sel.value === "__NEW__" ? "block" : "none";
+  syncExtraCountryChips();
+}
+
+function ensureDubberSaved(name, img = "", bio = "") {
+  const cleanName = (name || "").trim();
+  if (!cleanName || cleanName.toLowerCase() === "camaflix") return false;
+  const existingIndex = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === dubKey(cleanName));
+  if (existingIndex !== -1) {
+    if (img) CUSTOM_DUBBERS[existingIndex].img = img;
+    if (bio) CUSTOM_DUBBERS[existingIndex].bio = bio;
+    localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+    syncDubbersList();
+    return true;
+  }
+  const existsCore = DEFAULT_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName)) ||
+    DUBBER_OVERRIDES[dubKey(cleanName)] ||
+    CLOUD_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName) || dubKey(d._baseName || "") === dubKey(cleanName));
+  if (!existsCore) {
+    CUSTOM_DUBBERS.push({
+      name: cleanName,
+      bio: bio.trim() || `Kinyarwanda movie interpreter on CamaFlix.`,
+      img: img.trim() || "/icon-192.png",
+      isDefault: false
+    });
+    localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+    if (_supabase) {
+      _supabase.from('dubbers').insert([{ name: cleanName, img: img.trim() || "/icon-192.png", bio: bio.trim() || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999 }])
+        .then(() => loadDubbersFromCloud()).catch(() => {});
+    }
+    syncDubbersList();
+    return true;
+  }
+  return false;
+}
+

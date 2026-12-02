@@ -1,0 +1,1308 @@
+// ADMIN PORTAL & CLOUD SYNC
+let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true";
+
+function unlockAdmin() {
+  const entered = document.getElementById("adminPinInput").value.trim();
+  if (entered === ADMIN_PIN) {
+    isAdminUnlocked = true;
+    sessionStorage.setItem("camaflix_admin_auth", "true");
+    try { localStorage.setItem("camaflix_owner_device", "1"); } catch (e) {}
+    document.getElementById("adminPinError").style.display = "none";
+    document.getElementById("adminPinInput").value = "";
+    logActivity("Admin portal unlocked.");
+    refreshAdminUI();
+  } else {
+    document.getElementById("adminPinError").style.display = "block";
+  }
+}
+
+function lockAdmin() {
+  isAdminUnlocked = false;
+  sessionStorage.removeItem("camaflix_admin_auth");
+  logActivity("Admin portal locked.");
+  refreshAdminUI();
+  show("home");
+}
+
+async function notifySearchEngines(movieUrl) {
+  if (!movieUrl || !/^https?:\/\//i.test(movieUrl)) return;
+  try {
+    const pGoogle = fetch("/api/google-index", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: movieUrl })
+    }).then(r => r.json()).catch(() => null);
+    const pIndexNow = fetch("https://api.indexnow.org/indexnow?url=" + encodeURIComponent(movieUrl) + "&key=camaflix2026key").catch(() => null);
+    const [gRes] = await Promise.all([pGoogle, pIndexNow]);
+    if (gRes && gRes.ok) logActivity("\u26a1 Search indexing ping sent for " + movieUrl + " (Google accepted).");
+    else logActivity("\u26a1 Indexing ping sent for " + movieUrl + " \u2014 Google: " + (gRes && gRes.error ? gRes.error : "no response") + ". IndexNow pinged in parallel.");
+  } catch (e) { console.warn("notifySearchEngines failed:", e); }
+}
+
+async function runManualIndex() {
+  const input = document.getElementById("manual-index-url");
+  const btn = document.getElementById("manual-index-btn");
+  const status = document.getElementById("manual-index-status");
+  const url = (input && input.value.trim()) || window.location.origin;
+  if (btn) btn.disabled = true;
+  if (status) { status.innerText = "Submitting to Google & IndexNow..."; status.style.color = "#ccc"; }
+  try {
+    const pGoogle = fetch("/api/google-index", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url })
+    }).then(r => r.json()).catch(err => ({ ok: false, error: err.message }));
+    const pIndexNow = fetch("https://api.indexnow.org/indexnow?url=" + encodeURIComponent(url) + "&key=camaflix2026key").catch(() => null);
+    const [gRes] = await Promise.all([pGoogle, pIndexNow]);
+    if (gRes && gRes.ok) {
+      if (status) { status.innerText = "Indexed request sent successfully!"; status.style.color = "#4ade80"; }
+      logActivity("\u26a1 Manual index request sent: " + url);
+    } else {
+      if (status) { status.innerText = "Error: " + ((gRes && gRes.error) || "Google indexing request failed"); status.style.color = "#f87171"; }
+    }
+  } catch (err) {
+    if (status) { status.innerText = "Error: " + err.message; status.style.color = "#f87171"; }
+  }
+  if (btn) btn.disabled = false;
+}
+const manualIndexBtn = document.getElementById("manual-index-btn");
+if (manualIndexBtn) manualIndexBtn.addEventListener("click", runManualIndex);
+
+function switchAdminTab(tabId, btn) {
+  document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+  if (tabId === "tabComments") renderCommentsDashboard();
+  if (tabId === "tabChristmas") updateXmasStatus();
+}
+
+function xmasLocalState() {
+  try { return localStorage.getItem("camaflix_xmas_force") || "auto"; } catch (e) { return "auto"; }
+}
+function updateXmasStatus(savedCloud) {
+  const el = document.getElementById("xmasStatus");
+  if (!el) return;
+  const local = xmasLocalState();
+  const label = local === "1" ? "Forced ON" : local === "0" ? "Forced OFF" : "Auto (Dec 15 – Jan 7)";
+  const cloud = savedCloud ? " • saved site-wide ✔" : (window._supabase ? " • synced from cloud" : " • this device only");
+  el.innerText = label + cloud;
+}
+function setXmasTheme(mode) {
+  try {
+    if (mode === "auto") localStorage.removeItem("camaflix_xmas_force");
+    else localStorage.setItem("camaflix_xmas_force", mode === "on" ? "1" : "0");
+  } catch (e) {}
+  if (window._supabase) {
+    try { _supabase.from("settings").upsert({ key: "xmas_theme", value: mode }).then(function() { updateXmasStatus(true); }); } catch (e) {}
+  }
+  location.reload();
+}
+function escAdminHtml(s) {
+  return String(s || "").replace(/[&<>"]/g, function(c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+
+function parseBulkLinksLine(line) {
+  const parts = String(line || "").split(/\s*\|\s*|\s+=>\s*|\s+->\s*|\t+/);
+  if (parts.length < 2) return null;
+  const title = parts[0].trim();
+  const url = parts.slice(1).join(" ").trim();
+  if (!title || !url || !/^https?:\/\//i.test(url)) return null;
+  return { title: title, url: url };
+}
+
+async function importDirectLinks(ev) {
+  if (ev) ev.preventDefault();
+  const box = document.getElementById("bulkLinksInput");
+  const out = document.getElementById("bulkLinksResult");
+  if (!box || !out) return;
+  const lines = String(box.value || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!lines.length) {
+    out.innerHTML = '<p style="color:#f87171">Paste at least one line: <b>Title | https://...mp4</b></p>';
+    return;
+  }
+  let updated = 0, missing = 0, invalid = 0, failed = 0;
+  let rows = "";
+  for (const line of lines) {
+    const item = parseBulkLinksLine(line);
+    if (!item) {
+      invalid++;
+      rows += '<div style="color:#fbbf24">\u26a0 Could not read line: <b>' + escAdminHtml(line.slice(0, 80)) + '</b> \u2014 use <b>Title | https://...</b></div>';
+      continue;
+    }
+    const m = MOVIES.find(x => sameName(x.title, item.title));
+    if (!m) {
+      missing++;
+      rows += '<div style="color:#fbbf24">\u26a0 Movie not found: <b>' + escAdminHtml(item.title) + '</b> \u2014 the title must match the published title exactly.</div>';
+      continue;
+    }
+    if (_supabase) {
+      const res = await _supabase.from('movies').update({ watchUrl: item.url }).eq('id', m.id);
+      if (res && res.error) {
+        failed++;
+        rows += '<div style="color:#f87171">\u2716 Cloud error for <b>' + escAdminHtml(item.title) + '</b>: ' + escAdminHtml(res.error.message || "unknown") + '</div>';
+        continue;
+      }
+    }
+    m.watchUrl = item.url;
+    updated++;
+    const kind = isDirectFileUrl(playerSrc(item.url)) ? "\u26a1 direct \u2014 fast-start, seekable" : "\u25b6 embed player";
+    rows += '<div style="color:#25D366">\u2714 Updated <b>' + escAdminHtml(item.title) + '</b> \u2014 ' + kind + '</div>';
+  }
+  const summary = '<p style="font-weight:800;margin:10px 0 6px">Done: ' + updated + ' updated \u00b7 ' + missing + ' not found \u00b7 ' + invalid + ' invalid \u00b7 ' + failed + ' failed</p>';
+  out.innerHTML = summary + rows;
+  try { renderMovies(); } catch (e) {}
+  if (updated > 0) logActivity("Bulk-imported " + updated + " direct link(s) in Owner Portal.");
+}
+
+function auditSources() {
+  const out = document.getElementById("bulkLinksResult");
+  if (!out) return;
+  if (!MOVIES.length) {
+    out.innerHTML = '<p style="color:#fbbf24">Catalog is empty \u2014 open the site home first so MOVIES loads.</p>';
+    return;
+  }
+  const direct = [], embed = [], none = [];
+  MOVIES.forEach(m => {
+    const src = watchSrcFor(m);
+    const final = src ? playerSrc(src) : "";
+    if (!final) none.push(m.title || "(untitled)");
+    else if (isDirectFileUrl(final)) direct.push(m.title || "(untitled)");
+    else embed.push(m.title || "(untitled)");
+  });
+  const list = arr => arr.length
+    ? arr.slice(0, 25).map(t => "\u2022 " + escAdminHtml(t)).join("<br>") + (arr.length > 25 ? "<br>\u2026and " + (arr.length - 25) + " more" : "")
+    : "\u2014";
+  out.innerHTML =
+    '<p style="font-weight:800">Source health: ' + MOVIES.length + ' titles \u2014 <span style="color:#25D366">' + direct.length + ' direct \u26a1</span> \u00b7 <span style="color:#60a5fa">' + embed.length + ' embed \u25b6</span> \u00b7 <span style="color:#f87171">' + none.length + ' no source \u2716</span></p>' +
+    '<p style="font-weight:700;margin:8px 0 2px">Direct (fast-start, seekable)</p><div>' + list(direct) + '</div>' +
+    '<p style="font-weight:700;margin:8px 0 2px">Third-party embeds</p><div>' + list(embed) + '</div>' +
+    '<p style="font-weight:700;margin:8px 0 2px">Missing source</p><div>' + list(none) + '</div>';
+}
+
+function toggleEpisodeInputs() {
+  const type = document.getElementById("qType").value;
+  const isSeries = type === "series";
+  document.getElementById("seriesEpisodesSection").style.display = isSeries ? "block" : "none";
+  document.getElementById("moviePartsToggleWrap").style.display = isSeries ? "none" : "block";
+  if (isSeries) {
+    document.getElementById("movieSingleLinkFields").style.display = "none";
+    document.getElementById("movieTwoPartsFields").style.display = "none";
+    generateEpisodeInputs();
+  } else {
+    toggleMoviePartsInputs();
+  }
+}
+
+function toggleMoviePartsInputs() {
+  const hasTwoParts = document.getElementById("qHasTwoParts").value === "yes";
+  document.getElementById("movieSingleLinkFields").style.display = hasTwoParts ? "none" : "block";
+  document.getElementById("movieTwoPartsFields").style.display = hasTwoParts ? "block" : "none";
+}
+
+function generatePartInputs() {
+  const container = document.getElementById("dynamicPartInputs");
+  if (!container) return;
+  const count = Math.min(Math.max(parseInt(document.getElementById("qPartCount").value) || 2, 2), 26);
+  const previous = {};
+  container.querySelectorAll("input").forEach(i => { previous[i.id] = i.value; });
+  let html = "";
+  for (let i = 1; i <= count; i++) {
+    const L = partLetter(i - 1);
+    const val = k => escapeHtml(previous[`qPart${k}_${i}`] || "");
+    html += `<div style="border:1px solid #333;border-radius:8px;padding:10px">
+      <label style="color:#ffcc00;font-size:12px;margin-bottom:6px">Part ${L}</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <input id="qPartLink1_${i}" placeholder="Paste universal link for Part ${L} (Server 1)..." value="${val("Link1")}" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px">
+        <input id="qPartLink2_${i}" placeholder="Server 2 — optional backup (Part ${L})" value="${val("Link2")}" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px">
+      </div>
+      <input id="qPartDl_${i}" placeholder="Optional direct DOWNLOAD link (Part ${L})" value="${val("Dl")}" style="width:100%;box-sizing:border-box;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px">
+    </div>`;
+  }
+  container.innerHTML = html;
+}
+
+function generateEpisodeInputs() {
+  const count = parseInt(document.getElementById("qEpCount").value) || 1;
+  const container = document.getElementById("dynamicEpisodeInputs");
+  const previous = {};
+  container.querySelectorAll("input").forEach(i => { previous[i.id] = i.value; });
+  container.innerHTML = "";
+  for (let i = 1; i <= count; i++) {
+    container.innerHTML += `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:12px;color:#ffcc00;min-width:70px">Ep ${i}:</span><input id="qEpLink_${i}" placeholder="Paste universal link for Episode ${i}..." style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px"><input id="qEpDl_${i}" placeholder="Optional direct DOWNLOAD link (Ep ${i})" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:12px"></div>`;
+  }
+  for (let i = 1; i <= count; i++) {
+    const el = document.getElementById(`qEpLink_${i}`);
+    if (el && previous[`qEpLink_${i}`]) el.value = previous[`qEpLink_${i}`];
+    const elDl = document.getElementById(`qEpDl_${i}`);
+    if (elDl && previous[`qEpDl_${i}`]) elDl.value = previous[`qEpDl_${i}`];
+  }
+}
+
+async function addEpisodeToSeries() {
+  if (!currentMovie || currentMovie.type !== "series") return;
+  const eps = (currentMovie.episodes || []).slice();
+  const nextNum = eps.length + 1;
+  const link = prompt(`Paste the universal link for the NEW Episode ${nextNum} of "${currentMovie.title}":`);
+  if (!link || !link.trim()) return;
+  const parsed = parseUniversalLink(link.trim());
+  if (!parsed || !parsed.watchUrl) {
+    alert("Could not read that link. Paste a Google Drive, Telegram or stream-host (hgcloud/hanerix/hqcloud) link.");
+    return;
+  }
+  eps.push({ num: nextNum, title: `Episode ${nextNum}`, url: parsed.watchUrl, added_at: new Date().toISOString() });
+  currentMovie.episodes = eps;
+
+  if (_supabase) {
+    let res = await _supabase.from('movies').update({ episodes: eps }).eq('id', currentMovie.id);
+    if (res && res.error) {
+      if (/Could not find the|column .* does not exist|schema cache/i.test(res.error.message || "")) {
+        console.warn("'episodes' column not in schema yet — episode saved on this device only. Run supabase_schema.sql to save episodes in the cloud.");
+        logActivity(`Episode ${nextNum} added locally (cloud column missing): "${currentMovie.title}".`);
+      } else {
+        alert("Supabase Save Error: " + res.error.message);
+        logActivity(`Failed to add Episode ${nextNum} to "${currentMovie.title}": ${res.error.message}`);
+      }
+    } else {
+      logActivity(`Added Episode ${nextNum} to "${currentMovie.title}" in the cloud.`);
+    }
+  } else {
+    logActivity(`Added Episode ${nextNum} to "${currentMovie.title}" locally.`);
+  }
+
+  const targetId = currentMovie.id;
+  const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+  const match = localExtras.find(m => m.id === targetId);
+  if (match) {
+    match.episodes = eps;
+  } else {
+    localExtras.push({ ...currentMovie, episodes: eps });
+  }
+  localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
+
+  document.getElementById("episodesList").innerHTML = eps.map(epRowHtml).join("");
+  pushNotification(`📺 New episode: ${currentMovie.title} — ${eps[eps.length - 1].title} is ready to watch!`, currentMovie.title);
+  document.getElementById("epCountBadge").innerText = eps.length + (eps.length === 1 ? " Ep" : " Eps");
+}
+
+function autoDetectMetadata(rawTitle, desc) {
+  let title = rawTitle.trim();
+  let dubber = "CamaFlix";
+  const text = (title + " " + desc).toLowerCase();
+
+  if (title.includes(" - ")) {
+    const parts = title.split(" - ");
+    title = parts[0].trim();
+    const hint = parts.slice(1).join(" - ").trim();
+    const matchedSaved = DUBBERS.find(d => d.name.toLowerCase() === hint.toLowerCase());
+    if (matchedSaved) {
+      dubber = matchedSaved.name;
+    } else if (/rocky/i.test(hint)) {
+      dubber = "Rocky Kimomo";
+    } else if (/junior/i.test(hint)) {
+      dubber = "Junior Giti";
+    } else if (/sankara/i.test(hint)) {
+      dubber = "Sankara";
+    } else if (/gaheza/i.test(hint)) {
+      dubber = "Gaheza";
+    } else if (/savimbi/i.test(hint)) {
+      dubber = "Savimbi";
+    } else if (hint) {
+      dubber = hint;
+    }
+  } else {
+    const matchedInText = DUBBERS.find(d => text.includes(d.name.toLowerCase()));
+    if (matchedInText) dubber = matchedInText.name;
+    else if (/rocky/i.test(text)) dubber = "Rocky Kimomo";
+    else if (/junior/i.test(text)) dubber = "Junior Giti";
+    else if (/sankara/i.test(text)) dubber = "Sankara";
+    else if (/gaheza/i.test(text)) dubber = "Gaheza";
+    else if (/savimbi/i.test(text)) dubber = "Savimbi";
+  }
+
+  let genre = "Action";
+  if (/horror|scary|killer|haunted|ghost|blood|jigsaw|ready or not/.test(text)) genre = "Horror";
+  else if (/comedy|funny|laugh|hilarious|pk/.test(text)) genre = "Comedy";
+  else if (/alien|space|sci-fi|jurassic|dinosaur/.test(text)) genre = "Sci-Fi";
+  else if (/love|family|drama|society/.test(text)) genre = "Drama";
+  else if (/fantasy|ghost|magic|fight|bong pal/.test(text)) genre = "Fantasy";
+
+  return { title, dubber, genre };
+}
+
+function editDubber(name) {
+  const d = findDubber(name);
+  if (!d) return;
+  editingDubberKey = dubKey(d._baseName || d.name);
+  document.getElementById("newDubberName").value = d.name;
+  document.getElementById("newDubberImg").value = d.img === "/icon-192.png" ? "" : (d.img || "");
+  document.getElementById("newDubberBio").value = d.bio === `Kinyarwanda movie interpreter on CamaFlix.` ? "" : (d.bio || "");
+  const btn = document.getElementById("dubberSubmitBtn");
+  if (btn) btn.innerText = "\u2714 Update Interpreter";
+  document.getElementById("newDubberName").focus();
+}
+
+async function adminAddDubber(e) {
+  e.preventDefault();
+  const name = document.getElementById("newDubberName").value.trim();
+  const img = document.getElementById("newDubberImg").value.trim();
+  const bio = document.getElementById("newDubberBio").value.trim();
+  if (!name) return;
+  const submitBtn = document.getElementById("dubberSubmitBtn");
+
+  if (editingDubberKey) {
+    const key = editingDubberKey;
+    const original = DUBBERS.find(d => dubKey(d._baseName || d.name) === key) || {};
+    const oldName = original._baseName || original.name || "";
+    const isCore = DEFAULT_DUBBERS.some(d => dubKey(d.name) === key);
+    if (isCore) {
+      DUBBER_OVERRIDES[key] = { name, img: img || original.img || "", bio: bio || original.bio || "" };
+      localStorage.setItem("camaflix_dubber_overrides_v1", JSON.stringify(DUBBER_OVERRIDES));
+    } else {
+      const idx = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === key);
+      if (idx !== -1) {
+        CUSTOM_DUBBERS[idx].name = name;
+        if (img) CUSTOM_DUBBERS[idx].img = img;
+        if (bio) CUSTOM_DUBBERS[idx].bio = bio;
+        localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+      }
+      const cIdx = CLOUD_DUBBERS.findIndex(d => dubKey(d.name) === key);
+      if (cIdx !== -1) {
+        CLOUD_DUBBERS[cIdx] = { ...CLOUD_DUBBERS[cIdx], name, img: img || CLOUD_DUBBERS[cIdx].img, bio: bio || CLOUD_DUBBERS[cIdx].bio };
+      }
+    }
+    let renamedIds = [];
+    if (oldName && !sameName(oldName, name)) {
+      const matched = MOVIES.filter(m => sameName(m.dubber, oldName));
+      renamedIds = matched.map(m => m.id).filter(Boolean);
+      matched.forEach(m => { m.dubber = name; });
+    }
+    if (_supabase) {
+      try {
+        for (const id of renamedIds) {
+          await _supabase.from('movies').update({ dubber: name }).eq('id', id);
+        }
+        const { data: cloudRows } = await _supabase.from('dubbers').select('id,name,img,bio,base_name');
+        const rows = (cloudRows || []).filter(r => dubKey(r.name) === key || dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === key || dubKey(r.base_name || "") === dubKey(name));
+        if (rows.length) {
+          await _supabase.from('dubbers').update({ name, img: img || (rows[0].img || ""), bio: bio || (rows[0].bio || ""), base_name: oldName }).in('id', rows.map(r => r.id));
+        } else if (isCore) {
+          await _supabase.from('dubbers').insert([{ name, img: img || original.img || "", bio: bio || original.bio || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999, base_name: oldName }]);
+        }
+      } catch (err) {}
+      await loadDubbersFromCloud();
+    }
+    editingDubberKey = null;
+    if (submitBtn) submitBtn.innerText = "+ Save / Update Interpreter";
+  } else {
+    const added = ensureDubberSaved(name, img, bio);
+    if (!added) {
+      const idx = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === dubKey(name));
+      if (idx !== -1) {
+        if (img) CUSTOM_DUBBERS[idx].img = img;
+        if (bio) CUSTOM_DUBBERS[idx].bio = bio;
+        localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+        syncDubbersList();
+        if (_supabase) {
+          try {
+            const { data: rows } = await _supabase.from('dubbers').select('id,name,base_name').limit(1000);
+            const hit = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name));
+            if (hit.length) await _supabase.from('dubbers').update({ img, bio, base_name: hit[0].base_name || name }).in('id', hit.map(r => r.id));
+            else await _supabase.from('dubbers').insert([{ name, img, bio, rank: 999 }]);
+          } catch (err) {}
+        }
+      }
+    }
+  }
+  logActivity(`Saved/Updated interpreter "${name}" profile.`);
+  syncDubbersList();
+  renderAllCatalogs();
+  refreshAdminUI();
+  e.target.reset();
+  const msg = document.getElementById("dubberSavedMsg");
+  msg.style.display = "inline";
+  setTimeout(() => { msg.style.display = "none"; }, 3500);
+}
+
+function adminDeleteDubber(name) {
+  if (!confirm(`Remove custom interpreter "${name}"?`)) return;
+  CUSTOM_DUBBERS = CUSTOM_DUBBERS.filter(d => dubKey(d.name) !== dubKey(name));
+  CLOUD_DUBBERS = CLOUD_DUBBERS.filter(d => dubKey(d.name) !== dubKey(name));
+  delete DUBBER_OVERRIDES[dubKey(name)];
+  localStorage.setItem("camaflix_dubber_overrides_v1", JSON.stringify(DUBBER_OVERRIDES));
+  localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+  if (_supabase) {
+    (async () => {
+      try {
+        const { data: rows } = await _supabase.from('dubbers').select('id,name,base_name');
+        const ids = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name)).map(r => r.id);
+        if (ids.length) await _supabase.from('dubbers').delete().in('id', ids);
+        loadDubbersFromCloud();
+      } catch (err) {}
+    })();
+  }
+  syncDubbersList();
+  renderAllCatalogs();
+  refreshAdminUI();
+  logActivity(`Removed interpreter "${name}".`);
+}
+
+function editMovie(id) {
+  const m = MOVIES.find(x => x.id === id);
+  if (!m) return;
+  
+  // Switch to upload tab
+  switchAdminTab('tabUpload', document.querySelectorAll('.admin-tab')[0]);
+  
+  document.getElementById("editMovieId").value = m.id;
+  document.getElementById("qTitle").value = m.dubber && m.dubber !== "CamaFlix" ? `${m.title} - ${m.dubber}` : m.title;
+  document.getElementById("qType").value = m.type || "movie";
+  document.getElementById("qComingSoon").checked = !!(m.comingSoon || m.coming_soon);
+  document.getElementById("qVipLink").value = m.vipUrl || m.vip_url || "";
+  const qwTrailer = document.getElementById("qTrailerUrl");
+  if (qwTrailer) qwTrailer.value = m.trailer || m.trailerUrl || "";
+  toggleTrailerInput();
+  toggleEpisodeInputs();
+  
+  document.getElementById("qYear").value = m.year || 2026;
+  const matchedGenre = allGenres().find(g => g.toLowerCase() === (m.genre || "").toLowerCase());
+  if (matchedGenre) {
+    document.getElementById("qGenre").value = matchedGenre;
+    document.getElementById("qNewGenreInput").value = "";
+  } else if (m.genre) {
+    addCustomGenre(m.genre);
+    document.getElementById("qGenre").value = m.genre;
+    document.getElementById("qNewGenreInput").value = "";
+  }
+  toggleNewGenreInput();
+  const matchedCountry = allCountries().find(c => c.v.toLowerCase() === (m.country || "").toLowerCase());
+  if (matchedCountry) {
+    document.getElementById("qCountry").value = matchedCountry.v;
+    document.getElementById("qNewCountryInput").value = "";
+  } else {
+    document.getElementById("qCountry").value = "__NEW__";
+    document.getElementById("qNewCountryInput").value = m.country || "";
+  }
+  toggleNewCountryInput();
+  document.querySelectorAll("#qExtraGenres option").forEach(o => { o.selected = (m.genres || []).some(g => g === o.value); });
+  document.querySelectorAll("#qExtraCountries option").forEach(o => { o.selected = (m.countries || []).some(c => c === o.value); });
+  document.getElementById("qPoster").value = m.img || "";
+  document.getElementById("qDesc").value = m.desc || "";
+  document.getElementById("qDownloadOverride").value = m.downloadOverride || "";
+
+  const parts = getMovieParts(m);
+  if (parts) {
+    const pList = parts.list || [parts.partA, parts.partB];
+    document.getElementById("qHasTwoParts").value = "yes";
+    toggleMoviePartsInputs();
+    document.getElementById("qPartCount").value = Math.max(pList.length, 2);
+    generatePartInputs();
+    pList.forEach((p, idx) => {
+      const i = idx + 1;
+      const l1 = document.getElementById(`qPartLink1_${i}`);
+      const l2 = document.getElementById(`qPartLink2_${i}`);
+      const dlI = document.getElementById(`qPartDl_${i}`);
+      if (l1) l1.value = p.watchUrl || p.url || p.downloadUrl || "";
+      if (l2) l2.value = p.server2Url || "";
+      if (dlI) dlI.value = p.dl || "";
+    });
+  } else if (m.type === "series" && m.episodes) {
+    document.getElementById("qEpCount").value = m.episodes.length;
+    generateEpisodeInputs();
+    m.episodes.forEach((ep, idx) => {
+      const input = document.getElementById(`qEpLink_${idx + 1}`);
+      if (input) input.value = ep.url || "";
+      const inputDl = document.getElementById(`qEpDl_${idx + 1}`);
+      if (inputDl) inputDl.value = ep.dl || "";
+    });
+  } else {
+    document.getElementById("qHasTwoParts").value = "no";
+    toggleMoviePartsInputs();
+    document.getElementById("qDrive").value = m.watchUrl || "";
+    document.getElementById("qTelegram").value = m.telegramUrl || "";
+  }
+
+  document.getElementById("publishSubmitBtn").innerText = "Update Movie in Cloud ☁️";
+  document.getElementById("cancelEditBtn").style.display = "inline-block";
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function resetPublishForm() {
+  document.getElementById("editMovieId").value = "";
+  document.getElementById("qComingSoon").checked = false;
+  const qwTrailerReset = document.getElementById("qTrailerUrl");
+  if (qwTrailerReset) qwTrailerReset.value = "";
+  const upStatus = document.getElementById("qPosterUploadStatus");
+  if (upStatus) upStatus.innerText = "";
+  const pf = document.getElementById("publishForm");
+  if (pf) pf.reset();
+  const htp = document.getElementById("qHasTwoParts");
+  if (htp) htp.value = "no";
+  const pc = document.getElementById("qPartCount");
+  if (pc) pc.value = 2;
+  const ec = document.getElementById("qEpCount");
+  if (ec) ec.value = 1;
+  const dpi = document.getElementById("dynamicPartInputs");
+  if (dpi) dpi.innerHTML = "";
+  generatePartInputs();
+  toggleMoviePartsInputs();
+  syncGenreDropdowns();
+  syncCountryDropdowns();
+  document.getElementById("qGenre").value = "Action";
+  document.getElementById("qNewGenreInput").value = "";
+  document.getElementById("qCountry").value = "Rwanda";
+  document.getElementById("qNewCountryInput").value = "";
+  toggleNewGenreInput();
+  toggleNewCountryInput();
+  toggleTrailerInput();
+  document.querySelectorAll("#qExtraGenres option").forEach(o => { o.selected = false; });
+  document.querySelectorAll("#qExtraCountries option").forEach(o => { o.selected = false; });
+  toggleEpisodeInputs();
+  document.getElementById("publishSubmitBtn").innerText = "Publish Live to Cloud ☁️";
+  document.getElementById("cancelEditBtn").style.display = "none";
+}
+
+async function adminQuickPublish(e) {
+  e.preventDefault();
+  const editId = document.getElementById("editMovieId").value;
+  const rawTitle = document.getElementById("qTitle").value.trim();
+  const type = document.getElementById("qType").value;
+  const hasTwoParts = type === "movie" && document.getElementById("qHasTwoParts").value === "yes";
+  const year = parseInt(document.getElementById("qYear").value) || 2026;
+  let country = document.getElementById("qCountry").value;
+  const driveRaw = document.getElementById("qDrive").value.trim();
+  const telegramRaw = document.getElementById("qTelegram").value.trim();
+  const downloadOverride = document.getElementById("qDownloadOverride").value.trim();
+  const img = document.getElementById("qPoster").value.trim();
+  const desc = document.getElementById("qDesc").value.trim().replace(/\r?\n/g, " ");
+  const shareWa = document.getElementById("shareToWhatsApp").checked;
+  const comingSoonFlag = document.getElementById("qComingSoon").checked;
+  const trailerUrl = document.getElementById("qTrailerUrl").value.trim();
+  const vipUrl = document.getElementById("qVipLink").value.trim();
+
+  let genre = document.getElementById("qGenre").value;
+  if (genre === "__NEW__") {
+    const newGenre = document.getElementById("qNewGenreInput").value.trim();
+    if (!newGenre) {
+      alert("Please type the new genre name first.");
+      return;
+    }
+    addCustomGenre(newGenre);
+    genre = newGenre;
+  }
+
+  if (country === "__NEW__") {
+    const newCountry = document.getElementById("qNewCountryInput").value.trim();
+    if (!newCountry) {
+      alert("Please type the new country name first.");
+      return;
+    }
+    addCustomCountry(newCountry);
+    country = newCountry;
+  }
+
+  const meta = autoDetectMetadata(rawTitle, desc);
+  ensureDubberSaved(meta.dubber);
+
+  const parsedTelegram = parseUniversalLink(telegramRaw);
+  const telegramUrl = parsedTelegram.watchUrl;
+  
+  let episodes = [];
+  let watchUrl = "";
+  let downloadUrl = "";
+  let partObjs = null;
+  
+  if (type === "series") {
+    const count = parseInt(document.getElementById("qEpCount").value) || 1;
+    const prevMovie = editId ? MOVIES.find(x => String(x.id) === String(editId)) : null;
+    const prevEps = (prevMovie && Array.isArray(prevMovie.episodes)) ? prevMovie.episodes : [];
+    for (let i = 1; i <= count; i++) {
+      const linkVal = document.getElementById(`qEpLink_${i}`) ? document.getElementById(`qEpLink_${i}`).value.trim() : "";
+      const dlVal = document.getElementById(`qEpDl_${i}`) ? document.getElementById(`qEpDl_${i}`).value.trim() : "";
+      const prevEp = prevEps[i - 1];
+      if (!linkVal) {
+        if (prevEp) episodes.push({ ...prevEp, num: i });
+        continue;
+      }
+      const parsed = parseUniversalLink(linkVal || telegramRaw);
+      if (prevEp && (prevEp.url || "") === parsed.watchUrl) {
+        episodes.push({ ...prevEp, num: i, dl: dlVal || prevEp.dl || "" });
+      } else {
+        episodes.push({ num: i, title: `Episode ${i}`, url: parsed.watchUrl, dl: dlVal, added_at: new Date().toISOString() });
+      }
+    }
+    watchUrl = episodes.length > 0 ? episodes[0].url : "";
+    const firstEpVal = document.getElementById(`qEpLink_1`) ? document.getElementById(`qEpLink_1`).value.trim() : "";
+    const firstDlVal = document.getElementById(`qEpDl_1`) ? document.getElementById(`qEpDl_1`).value.trim() : "";
+    downloadUrl = firstDlVal ? parseUniversalLink(firstDlVal).downloadUrl : (firstEpVal ? parseUniversalLink(firstEpVal).downloadUrl : (telegramRaw || watchUrl));
+  } else if (hasTwoParts) {
+    const pCount = Math.min(Math.max(parseInt(document.getElementById("qPartCount").value) || 2, 2), 26);
+    partObjs = [];
+    for (let i = 1; i <= pCount; i++) {
+      const L = partLetter(i - 1);
+      const l1Raw = document.getElementById(`qPartLink1_${i}`) ? document.getElementById(`qPartLink1_${i}`).value.trim() : "";
+      const l2Raw = document.getElementById(`qPartLink2_${i}`) ? document.getElementById(`qPartLink2_${i}`).value.trim() : "";
+      const dlRaw = document.getElementById(`qPartDl_${i}`) ? document.getElementById(`qPartDl_${i}`).value.trim() : "";
+      const l1 = parseUniversalLink(l1Raw);
+      const l2 = parseUniversalLink(l2Raw);
+      const pDl = parseUniversalLink(dlRaw).downloadUrl;
+      partObjs.push({
+        part: L,
+        title: `Part ${L}`,
+        watchUrl: l1.watchUrl || l2.watchUrl,
+        dl: pDl,
+        downloadUrl: pDl || l1.downloadUrl || l2.downloadUrl,
+        server2Url: l2.watchUrl || ""
+      });
+    }
+    watchUrl = partObjs[0].watchUrl;
+    downloadUrl = partObjs[0].downloadUrl;
+    episodes = partObjs;
+  } else {
+    const links = parseUniversalLink(driveRaw || telegramRaw);
+    watchUrl = links.watchUrl;
+    downloadUrl = links.downloadUrl;
+  }
+
+  if (!watchUrl && (downloadOverride || downloadUrl)) {
+    watchUrl = parseUniversalLink(downloadOverride || downloadUrl).watchUrl || "";
+    if (partObjs) partObjs.forEach(p => { if (p && !p.watchUrl) p.watchUrl = watchUrl; });
+  }
+  
+  const extraGenres = selectedExtraGenres();
+  const extraCountries = selectedExtraCountries();
+  const dbMoviePayload = {
+    title: meta.title,
+    type,
+    year,
+    country,
+    genre,
+    genres: [...new Set([genre, ...extraGenres, "Kinyarwanda"])],
+    countries: [...new Set([country, ...extraCountries])],
+    dubber: meta.dubber,
+    rating: 8.9,
+    views: 1000,
+    watchUrl,
+    downloadUrl: downloadOverride || downloadUrl,
+    downloadOverride,
+    telegramUrl,
+    episodes,
+    img,
+    desc,
+    coming_soon: comingSoonFlag,
+    trailer: trailerUrl,
+    vip_url: vipUrl
+  };
+
+  const targetId = editId ? parseInt(editId) : Date.now();
+  const fullLocalMovie = {
+    id: targetId,
+    ...dbMoviePayload,
+    ...(hasTwoParts && partObjs ? { partA: partObjs[0], partB: partObjs[1], partList: partObjs } : {})
+  };
+
+  if (_supabase) {
+    const OPTIONAL_COLUMNS = ["vip_url", "coming_soon", "trailer", "genres", "countries", "downloadOverride", "telegramUrl", "episodes"];
+    let attempt = { ...dbMoviePayload };
+    let res = editId
+      ? await _supabase.from('movies').update(attempt).eq('id', targetId)
+      : await _supabase.from('movies').insert([attempt]);
+    while (res.error && /Could not find the|column .* does not exist|schema cache/i.test(res.error.message || "")) {
+      const opt = OPTIONAL_COLUMNS.find(k => k in attempt);
+      if (!opt) break;
+      console.warn("Optional column '" + opt + "' not in schema yet — saving without it. Run the latest supabase_schema.sql sections to enable it.");
+      const { [opt]: dropped, ...rest } = attempt;
+      attempt = rest;
+      res = editId
+        ? await _supabase.from('movies').update(attempt).eq('id', targetId)
+        : await _supabase.from('movies').insert([attempt]);
+    }
+    const saveError = res.error;
+    if (saveError) {
+      let localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+      localExtras = localExtras.filter(m => m.id !== targetId);
+      localExtras.unshift(fullLocalMovie);
+      localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
+      alert("Supabase Save Error: " + saveError.message + "\n\u2139 Movie kept on THIS device only \u2014 press \u2b06\ufe0f Sync local movies to cloud when the connection is back.");
+      logActivity(`Supabase save failed for "${meta.title}" \u2014 saved on this device only.`);
+      return;
+    }
+  }
+
+
+  logActivity(`${editId ? "Updated" : "Published"} movie: "${meta.title}" (${meta.dubber}).`);
+  try {
+    const idxKind = type === "series" ? "tv" : "movie";
+    const idxSlug = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    let idxUrl = window.location.origin + "/watch/" + idxKind + "/" + idxSlug;
+    try { idxUrl = window.location.origin + watchPathFor(fullLocalMovie, 1); } catch (eIdx0) {}
+    notifySearchEngines(idxUrl);
+  } catch (eIdx) {}
+  if (!editId) pushNotification(`🎬 New movie: ${meta.title} (${meta.dubber}) — watch now on Camaflix Films!`, meta.title);
+  await loadMoviesFromCloud();
+  resetPublishForm();
+  
+  const msg = document.getElementById("uploadSuccessMsg");
+  msg.innerText = editId ? "✔ Updated live in Cloud!" : "✔ Published live to Cloud!";
+  msg.style.display = "inline";
+  setTimeout(() => { msg.style.display = "none"; }, 4500);
+
+  if (shareWa && !editId) {
+    const siteUrl = window.location.origin;
+    const slugName = meta.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const watchKind = type === "series" ? "tv" : "movie";
+    let moviePageUrl = "";
+    try { moviePageUrl = siteUrl + watchPathFor(fullLocalMovie, 1); } catch (eWa0) { moviePageUrl = `${siteUrl}/watch/${watchKind}/${slugName}`; }
+    const partNote = hasTwoParts ? (partObjs && partObjs.length > 2 ? ` (${partObjs.length} Parts)` : " (Part A & Part B)") : "";
+
+        let waCaption = waHookCaption({ title: meta.title + (partNote || ""), dubber: meta.dubber, genre: (genre || meta.genre), country: (typeof country !== "undefined" ? country : ""), type: type }, moviePageUrl);
+    if (comingSoonFlag) waCaption = "⏳ COMING SOON — not yet translated\n\n" + waCaption;
+
+    /* Mobile fix: navigator.share must run inside a fresh user tap — calling it
+       here (after several awaits) gets rejected with NotAllowedError. Show a
+       tap-to-share prompt instead so the share sheet opens reliably. */
+    showWhatsAppSharePrompt(waCaption);
+  }
+}
+
+async function adminDeleteMovie(movieId) {
+  if (!confirm(`Delete this movie?`)) return;
+  let localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+  localExtras = localExtras.filter(m => m.id !== movieId);
+  localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
+
+  if (_supabase) {
+    await _supabase.from('movies').delete().eq('id', movieId);
+  }
+  logActivity(`Deleted movie ID ${movieId}.`);
+  await loadMoviesFromCloud();
+}
+
+function openAddVipModal() { document.getElementById("addVipModal").classList.add("open"); }
+function closeAddVipModal() { document.getElementById("addVipModal").classList.remove("open"); }
+
+function saveTokensLocal() {
+  try { localStorage.setItem("camaflix_tokens_v1", JSON.stringify(TOKENS)); } catch (e) {}
+}
+
+function activeVipSubscribers() {
+  return VIP_SUBSCRIBERS.filter(v => { const e = v.expires ? Date.parse(v.expires + "T23:59:59") : null; return !e || isNaN(e) || e > Date.now(); });
+}
+
+function tokenStatus(t) {
+  if (t.expires_at) {
+    const exp = Date.parse(t.expires_at);
+    if (exp && exp > Date.now()) return { key: "active", badge: `<span style="background:#142218;color:#25D366;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px">Active until ${new Date(exp).toLocaleDateString()}</span>` };
+    return { key: "expired", badge: `<span style="background:#2a2020;color:#ff8c8c;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px">Expired</span>` };
+  }
+  return { key: "unused", badge: `<span style="background:#20222a;color:#ffcc00;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px">Not activated yet</span>` };
+}
+
+function randomVipCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let c = "";
+  for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
+  return "CAMA-" + c;
+}
+
+async function generateVipToken() {
+  const planEl = document.getElementById("vipTokenPlan");
+  const days = parseInt(planEl.value) || 1;
+  const customerEl = document.getElementById("vipTokenCustomer");
+  const customer = customerEl.value.trim();
+  const plan = TOKEN_PLANS[days] || { label: days + " Days", amount: "" };
+  const tok = { code: randomVipCode(), days, plan: plan.label, customer, owner_key: VIP_OWNER_KEY };
+  if (_supabase) {
+    try {
+      const { data, error } = await _supabase.from('vip_tokens').insert([tok]).select();
+      if (error) {
+        alert("Supabase Save Error: " + error.message + " — token saved on this device only. Run the latest supabase_schema.sql section 16.");
+        TOKENS.unshift({ id: Date.now(), ...tok });
+        saveTokensLocal();
+      } else if (data && data[0]) {
+        TOKENS.unshift(data[0]);
+      }
+    } catch (err) {
+      TOKENS.unshift({ id: Date.now(), ...tok });
+      saveTokensLocal();
+    }
+  } else {
+    TOKENS.unshift({ id: Date.now(), ...tok });
+    saveTokensLocal();
+  }
+  logActivity(`Generated ${plan.label} VIP token ${tok.code}${customer ? " for " + customer : ""}.`);
+  customerEl.value = "";
+  renderVipTables();
+}
+
+function sendVipToken(code) {
+  const tok = TOKENS.find(t => t.code === code) || { customer: "", days: 1 };
+  const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days" };
+  const digits = (tok.customer || "").replace(/\D/g, "");
+  const phone = digits.length >= 9 ? digits.replace(/^0+/, "250") : "";
+  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! 🎥 Your CamaFlix VIP token is ready:\n\n👑 ${code} — ${plan.label}\n⏳ It activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n\U0001f4f1 1 token = 1 device. To use it on another device, WhatsApp Camarade for approval.\n▶️ Watch Agasobanuye movies in HD: https://camaflix-films.vercel.app\n\nEnjoy! — Camarade`;
+  window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+async function approveVipTokenDevice(id) {
+  const tok = TOKENS.find(t => t.id === id);
+  if (!tok || !tok.pending_device) { alert("No pending device request on this token."); return; }
+  const dev = tok.pending_device;
+  const extras = String(tok.extra_devices || "").split(",").map(x => x.trim()).filter(Boolean);
+  if (!extras.includes(dev)) extras.push(dev);
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('vip_tokens').update({ extra_devices: extras.join(","), pending_device: null, owner_key: VIP_OWNER_KEY }).eq('id', id);
+      if (error) { alert("Supabase Save Error: " + error.message); return; }
+    } catch (err) { alert("Supabase Save Error: " + err.message); return; }
+  }
+  tok.extra_devices = extras.join(",");
+  tok.pending_device = null;
+  saveTokensLocal();
+  logActivity(`VIP token ${tok.code}: approved device \u2026${dev.slice(-8)}.`);
+  renderVipTables();
+  alert("\u2705 Device approved. Tell the customer to enter the token on that device again.");
+}
+
+async function resetVipTokenDevice(id) {
+  const tok = TOKENS.find(t => t.id === id);
+  if (!tok) return;
+  if (!confirm("Unbind all devices from token " + tok.code + "?\n\nThe current device loses VIP access and the token can be activated fresh on one device.")) return;
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('vip_tokens').update({ device_id: null, pending_device: null, extra_devices: "", owner_key: VIP_OWNER_KEY }).eq('id', id);
+      if (error) { alert("Supabase Save Error: " + error.message); return; }
+    } catch (err) { alert("Supabase Save Error: " + err.message); return; }
+  }
+  tok.device_id = null;
+  tok.pending_device = null;
+  tok.extra_devices = "";
+  saveTokensLocal();
+  logActivity(`VIP token ${tok.code}: devices unbound.`);
+  renderVipTables();
+}
+
+async function deleteVipToken(id) {
+  if (!confirm("Delete this VIP token? Devices using it lose access when their pass ends.")) return;
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('vip_tokens').delete().eq('id', id);
+      if (error) alert("Supabase Save Error: " + error.message);
+    } catch (err) { alert("Supabase Save Error: " + err.message); }
+  }
+  TOKENS = TOKENS.filter(t => t.id !== id);
+  saveTokensLocal();
+  logActivity(`Deleted VIP token ID ${id}.`);
+  renderVipTables();
+}
+
+async function saveVipSubscriber(e) {
+  e.preventDefault();
+  const name = document.getElementById("newVipName").value.trim();
+  const pass = document.getElementById("newVipPass").value;
+  const amount = pass.includes("500") ? "500 RWF" : pass.includes("1,500") ? "1,500 RWF" : "2,000 RWF";
+  
+  const days = pass.includes("Daily") ? 1 : pass.includes("Weekly") ? 7 : 30;
+  const expDate = new Date();
+  expDate.setDate(expDate.getDate() + days);
+  const expires = expDate.toISOString().split("T")[0];
+  
+  if (_supabase) {
+    try {
+      const { data, error } = await _supabase.from('vip_subscribers').insert([{ name, pass, amount, expires }]).select();
+      if (error) {
+        alert("Supabase Save Error: " + error.message + " — subscriber saved on this device only.");
+        VIP_SUBSCRIBERS.push({ id: Date.now(), name, pass, amount, expires });
+        localStorage.setItem("camaflix_vip_subs_v4", JSON.stringify(VIP_SUBSCRIBERS));
+      } else if (data && data[0]) {
+        VIP_SUBSCRIBERS.unshift(data[0]);
+      }
+    } catch (err) {
+      alert("Supabase Save Error: " + err.message + " — subscriber saved on this device only.");
+      VIP_SUBSCRIBERS.push({ id: Date.now(), name, pass, amount, expires });
+      localStorage.setItem("camaflix_vip_subs_v4", JSON.stringify(VIP_SUBSCRIBERS));
+    }
+  } else {
+    VIP_SUBSCRIBERS.push({ id: Date.now(), name, pass, amount, expires });
+    localStorage.setItem("camaflix_vip_subs_v4", JSON.stringify(VIP_SUBSCRIBERS));
+  }
+  logActivity(`Added VIP subscriber: ${name} (${pass})`);
+  closeAddVipModal();
+  refreshAdminUI();
+  e.target.reset();
+}
+
+async function deleteVip(id) {
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('vip_subscribers').delete().eq('id', id);
+      if (error) alert("Supabase Save Error: " + error.message);
+    } catch (err) { alert("Supabase Save Error: " + err.message); }
+  }
+  VIP_SUBSCRIBERS = VIP_SUBSCRIBERS.filter(v => v.id !== id);
+  localStorage.setItem("camaflix_vip_subs_v4", JSON.stringify(VIP_SUBSCRIBERS));
+  logActivity(`Removed VIP subscriber ID ${id}`);
+  refreshAdminUI();
+}
+
+function openGrantModal() { document.getElementById("addGrantModal").classList.add("open"); }
+function closeGrantModal() { document.getElementById("addGrantModal").classList.remove("open"); }
+
+async function saveGrant(e) {
+  e.preventDefault();
+  const user = document.getElementById("grantUser").value.trim();
+  const role = document.getElementById("grantRole").value;
+  const date = new Date().toISOString().split("T")[0];
+  
+  if (_supabase) {
+    try {
+      const { data, error } = await _supabase.from('vip_grants').insert([{ user, role, date, status: "Active" }]).select();
+      if (error) {
+        alert("Supabase Save Error: " + error.message + " — grant saved on this device only.");
+        GRANTS.push({ id: Date.now(), user, role, date, status: "Active" });
+        localStorage.setItem("camaflix_grants_v4", JSON.stringify(GRANTS));
+      } else if (data && data[0]) {
+        GRANTS.unshift(data[0]);
+      }
+    } catch (err) {
+      alert("Supabase Save Error: " + err.message + " — grant saved on this device only.");
+      GRANTS.push({ id: Date.now(), user, role, date, status: "Active" });
+      localStorage.setItem("camaflix_grants_v4", JSON.stringify(GRANTS));
+    }
+  } else {
+    GRANTS.push({ id: Date.now(), user, role, date, status: "Active" });
+    localStorage.setItem("camaflix_grants_v4", JSON.stringify(GRANTS));
+  }
+  logActivity(`Granted role "${role}" to ${user}`);
+  closeGrantModal();
+  refreshAdminUI();
+  e.target.reset();
+}
+
+async function revokeGrant(id) {
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('vip_grants').delete().eq('id', id);
+      if (error) alert("Supabase Save Error: " + error.message);
+    } catch (err) { alert("Supabase Save Error: " + err.message); }
+  }
+  GRANTS = GRANTS.filter(g => g.id !== id);
+  localStorage.setItem("camaflix_grants_v4", JSON.stringify(GRANTS));
+  logActivity(`Revoked access grant ID ${id}`);
+  refreshAdminUI();
+}
+
+// --- ADS MANAGER (Owner Portal -> home page ad boxes) ---
+async function loadAdsFromCloud() {
+  if (!_supabase) { renderHomeAds(); return; }
+  try {
+    const { data, error } = await _supabase.from('ads').select('*').order('id', { ascending: false });
+    if (!error && Array.isArray(data)) {
+      const localOnly = ADS.filter(a => !data.some(c => (c.title || "").trim().toLowerCase() === (a.title || "").trim().toLowerCase()));
+      ADS = [...localOnly, ...data];
+      localStorage.setItem("camaflix_ads_v1", JSON.stringify(ADS));
+    }
+  } catch (err) {}
+  renderHomeAds();
+}
+
+async function saveAd(e) {
+  e.preventDefault();
+  const title = document.getElementById("adTitle").value.trim();
+  const text = document.getElementById("adText").value.trim();
+  const img = document.getElementById("adImg").value.trim();
+  const btn_label = document.getElementById("adBtnLabel").value.trim();
+  const btn_url = document.getElementById("adBtnUrl").value.trim();
+  const active = document.getElementById("adActive").checked;
+  if (!title) return;
+  const payload = { title, text, img, btn_label, btn_url, active };
+
+  if (editingAdId) {
+    if (_supabase) {
+      try {
+        const { error } = await _supabase.from('ads').update(payload).eq('id', editingAdId);
+        if (error) alert("Supabase Save Error: " + error.message);
+      } catch (err) { alert("Supabase Save Error: " + err.message); }
+    }
+    const idx = ADS.findIndex(a => a.id === editingAdId);
+    if (idx !== -1) ADS[idx] = { ...ADS[idx], ...payload };
+    logActivity(`Updated ad "${title}".`);
+  } else {
+    let added = false;
+    if (_supabase) {
+      try {
+        const { data, error } = await _supabase.from('ads').insert([payload]).select();
+        if (error) alert("Supabase Save Error: " + error.message);
+        else if (data && data[0]) { ADS.unshift(data[0]); added = true; }
+      } catch (err) { alert("Supabase Save Error: " + err.message); }
+    }
+    if (!added) ADS.unshift({ id: Date.now(), ...payload });
+    logActivity(`Created ad "${title}".`);
+  }
+  localStorage.setItem("camaflix_ads_v1", JSON.stringify(ADS));
+  cancelAdEdit();
+  renderAdminAds();
+  renderHomeAds();
+}
+
+function editAd(id) {
+  const a = ADS.find(x => x.id === id);
+  if (!a) return;
+  editingAdId = id;
+  document.getElementById("adTitle").value = a.title || "";
+  document.getElementById("adText").value = a.text || "";
+  document.getElementById("adImg").value = a.img || "";
+  document.getElementById("adBtnLabel").value = a.btn_label || "";
+  document.getElementById("adBtnUrl").value = a.btn_url || "";
+  document.getElementById("adActive").checked = a.active !== false;
+  document.getElementById("adSaveBtn").innerText = "💾 Update Ad";
+  document.getElementById("adCancelBtn").style.display = "inline-block";
+  const adsTabBtn = document.querySelector('.admin-tab[onclick*="tabAds"]');
+  if (adsTabBtn) switchAdminTab('tabAds', adsTabBtn);
+}
+
+function cancelAdEdit() {
+  editingAdId = null;
+  document.getElementById("adTitle").value = "";
+  document.getElementById("adText").value = "";
+  document.getElementById("adImg").value = "";
+  document.getElementById("adBtnLabel").value = "";
+  document.getElementById("adBtnUrl").value = "";
+  document.getElementById("adActive").checked = true;
+  document.getElementById("adSaveBtn").innerText = "+ Save Ad";
+  document.getElementById("adCancelBtn").style.display = "none";
+}
+
+async function toggleAd(id) {
+  const a = ADS.find(x => x.id === id);
+  if (!a) return;
+  a.active = a.active === false;
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('ads').update({ active: a.active }).eq('id', id);
+      if (error) alert("Supabase Save Error: " + error.message);
+    } catch (err) { alert("Supabase Save Error: " + err.message); }
+  }
+  localStorage.setItem("camaflix_ads_v1", JSON.stringify(ADS));
+  logActivity(`${a.active ? "Activated" : "Paused"} ad "${a.title}".`);
+  renderAdminAds();
+  renderHomeAds();
+}
+
+async function deleteAd(id) {
+  const a = ADS.find(x => x.id === id);
+  if (!a || !confirm(`Delete ad "${a.title}"?`)) return;
+  if (_supabase) {
+    try {
+      const { error } = await _supabase.from('ads').delete().eq('id', id);
+      if (error) alert("Supabase Save Error: " + error.message);
+    } catch (err) { alert("Supabase Save Error: " + err.message); }
+  }
+  ADS = ADS.filter(x => x.id !== id);
+  localStorage.setItem("camaflix_ads_v1", JSON.stringify(ADS));
+  logActivity(`Deleted ad "${a.title}".`);
+  renderAdminAds();
+  renderHomeAds();
+}
+
+function renderAdminAds() {
+  const badge = document.getElementById("adCountBadge");
+  if (badge) badge.innerText = ADS.length;
+  const list = document.getElementById("adsList");
+  if (!list) return;
+  list.innerHTML = ADS.length ? ADS.map(a => `
+    <div class="admin-row">
+      <div class="admin-row-info">
+        ${a.img ? `<img src="${a.img}" alt="" style="width:52px;height:36px;object-fit:cover;border-radius:6px" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}
+        <div><b>${escapeHtml(a.title)}</b> ${a.active === false ? `<span style="background:#2a2020;color:#ff8c8c;font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px">PAUSED</span>` : `<span style="background:#142218;color:#25D366;font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px">LIVE</span>`}<div style="font-size:12px;color:#999">${escapeHtml(a.text || "")}</div></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="ghost" style="padding:6px 12px;font-size:12px" onclick="toggleAd(${a.id})">${a.active === false ? "▶ Activate" : "⏸ Pause"}</button>
+        <button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editAd(${a.id})">✏️ Edit</button>
+        <button class="btn-del" onclick="deleteAd(${a.id})">Delete</button>
+      </div>
+    </div>`).join("") : `<div class="empty-state">No ads yet. Create one above — it appears on the home page.</div>`;
+}
+
+function triggerAd(url) {
+  try { if (window.camaflixAdFree && window.camaflixAdFree()) return; } catch (eAd0) {}
+  const clean = String(url || "").trim();
+  if (!clean) return;
+  let w = null;
+  try { w = window.open(window.location.href, "_blank"); } catch (e) {}
+  if (!w) return;
+  try { window.location.href = absoluteUrl(clean); } catch (e2) {}
+}
+
+function renderHomeAds() {
+  const wrap = document.getElementById("homeAds");
+  if (!wrap) return;
+  try { if (window.camaflixAdFree && window.camaflixAdFree()) { wrap.style.display = "none"; return; } } catch (eAd1) {}
+  const activeAds = ADS.filter(a => a.active !== false);
+  if (!activeAds.length) {
+    wrap.innerHTML = `<div class="ad">
+      <div>
+        <small style="font-weight:800;letter-spacing:1px">ADVERTISEMENT</small><br>
+        <b style="font-size:16px">Your Ad Here — 10,000 RWF / Week</b><br>
+        <span style="font-size:12px;opacity:.9">Reach Rwandan movie viewers daily on CamaFlix</span>
+      </div>
+      <button onclick="window.open('https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b','_blank')"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> Join WhatsApp Channel →</button>
+    </div>`;
+    return;
+  }
+  wrap.innerHTML = activeAds.map(a => `<div class="ad">
+    <div>
+      <small style="font-weight:800;letter-spacing:1px">ADVERTISEMENT</small><br>
+      <b style="font-size:16px">${escapeHtml(a.title)}</b><br>
+      ${a.text ? `<span style="font-size:12px;opacity:.9">${escapeHtml(a.text)}</span><br>` : ""}
+    </div>
+    ${a.btn_url ? `<button onclick="triggerAd('${(a.btn_url || "").replace(/'/g, "\\'")}')">${a.img ? `<img src="${a.img}" alt="" class="wa-icon" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${escapeHtml(a.btn_label || "Learn more")} →</button>` : ""}
+  </div>`).join("");
+}
+
+async function loadVipFromCloud() {
+  if (!_supabase) return;
+  try {
+    const { data: subs, error: e1 } = await _supabase.from('vip_subscribers').select('*').order('id', { ascending: false });
+    if (!e1 && Array.isArray(subs)) {
+      const localOnly = VIP_SUBSCRIBERS.filter(v => !subs.some(s => (s.name || "").toLowerCase() === (v.name || "").toLowerCase() && s.pass === v.pass));
+      VIP_SUBSCRIBERS = [...localOnly, ...subs];
+    }
+    const { data: grants, error: e2 } = await _supabase.from('vip_grants').select('*').order('id', { ascending: false });
+    if (!e2 && Array.isArray(grants)) {
+      const localOnlyG = GRANTS.filter(g => !grants.some(s => (s.user || "").toLowerCase() === (g.user || "").toLowerCase() && s.role === g.role));
+      GRANTS = [...localOnlyG, ...grants];
+    }
+    const { data: toks, error: e3 } = await _supabase.from('vip_tokens').select('*').order('id', { ascending: false });
+    if (!e3 && Array.isArray(toks)) {
+      const localOnlyT = TOKENS.filter(t => !toks.some(s => s.code === t.code));
+      TOKENS = [...localOnlyT, ...toks];
+    }
+    saveTokensLocal();
+  } catch (err) {}
+}
+
+function refreshAdminUI() {
+  document.getElementById("adminLockBox").style.display = isAdminUnlocked ? "none" : "block";
+  document.getElementById("adminDashboard").style.display = isAdminUnlocked ? "block" : "none";
+  if (!isAdminUnlocked) return;
+  
+  document.getElementById("tabMovieCount").innerText = MOVIES.length;
+  document.getElementById("tabDubberCount").innerText = DUBBERS.length;
+  document.getElementById("vipCountBadge").innerText = activeVipSubscribers().length;
+
+  document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `<div class="admin-row" style="background:#111"><div style="font-size:13px;color:#ccc">⚡ ${escapeHtml(l.text)}</div><div style="font-size:11px;color:#777">${l.date}</div></div>`).join("");
+  
+  renderAdminMoviesList();
+
+  document.getElementById("adminDubbersList").innerHTML = DUBBERS.map(d => {
+    const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
+    const editBtn = `<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">✎ Edit</button>`;
+    const delBtn = d.isDefault
+      ? `<span style="font-size:11px;color:#777">Core Interpreter</span>`
+      : `<button class="btn-del" onclick="adminDeleteDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">Remove</button>`;
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${d.img}" alt="" style="width:44px;height:44px;border-radius:50%" referrerpolicy="no-referrer"><div><b>${escapeHtml(d.name)} ✔</b><div style="font-size:12px;color:#999">${count} titles • ${escapeHtml(d.bio)}</div></div></div><div style="display:flex;gap:8px">${editBtn}${delBtn}</div></div>`;
+  }).join("");
+
+  renderVipTables();
+  renderAdminAds();
+  loadVipFromCloud().then(() => renderVipTables());
+}
+
+function renderAdminMoviesList() {
+  const listEl = document.getElementById("adminMoviesList");
+  if (!listEl) return;
+  const adminSearch = ((document.getElementById("adminMoviesSearch") || {}).value || "").trim().toLowerCase();
+  const adminMatches = MOVIES.filter(m => !adminSearch || [m.title, m.dubber, m.year, m.country, m.genre, m.type].some(v => String(v || "").toLowerCase().includes(adminSearch)));
+  listEl.innerHTML = adminMatches.length ? adminMatches.map(m => {
+    const parts = getMovieParts(m);
+    const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">${parts.list.length > 2 ? parts.list.length + " PARTS" : "PART A & B"}</span>` : "";
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
+  }).join("") : `<p style="color:#888;font-size:13px">No movie matches "${escapeHtml(adminSearch)}" in the cloud database.</p>`;
+}
+
+function renderVipTables() {
+  document.getElementById("vipCountBadge").innerText = activeVipSubscribers().length;
+  document.getElementById("vipTableBody").innerHTML = activeVipSubscribers().map(v => `
+    <tr>
+      <td><b>👑 ${escapeHtml(v.name)}</b></td>
+      <td>${escapeHtml(v.pass)}</td>
+      <td style="color:#ffcc00;font-weight:700">${v.amount}</td>
+      <td>${v.expires}</td>
+      <td><button class="btn-del" onclick="deleteVip(${v.id})">Remove</button></td>
+    </tr>`).join("");
+
+  document.getElementById("vipTokenTableBody").innerHTML = TOKENS.slice().sort((a, b) => (b.id || 0) - (a.id || 0)).map(t => {
+    const plan = TOKEN_PLANS[t.days] || { label: t.plan || (t.days || 1) + " Days", amount: "" };
+    const st = tokenStatus(t);
+    return `<tr${st.key === "expired" ? ' style="opacity:.55"' : ""}>
+      <td><b style="color:#ffcc00;letter-spacing:1px">${escapeHtml(t.code)}</b></td>
+      <td>${escapeHtml(t.customer || "—")}</td>
+      <td>${escapeHtml(plan.label)}</td>
+      <td>${st.badge}</td>
+      <td>${(() => {
+        const last8 = s => s ? "\ud83d\udcf1 \u2026" + String(s).slice(-8) : "\u2014";
+        const extras = String(t.extra_devices || "").split(",").map(x => x.trim()).filter(Boolean);
+        let cell = escapeHtml(last8(t.device_id));
+        if (extras.length) cell += " \u00b7 \u2705" + extras.length;
+        if (t.pending_device) cell += `<br>\u23f3 \u2026${String(t.pending_device).slice(-8)} <button class="ghost" style="padding:3px 8px;font-size:11px" onclick="approveVipTokenDevice(${t.id})">\u2705 Approve</button>`;
+        if (t.device_id || t.pending_device) cell += ` <button class="ghost" style="padding:3px 8px;font-size:11px" title="Unbind all devices" onclick="resetVipTokenDevice(${t.id})">\u267b\ufe0f</button>`;
+        return cell;
+      })()}</td>
+      <td><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="sendVipToken('${t.code}')">📲 WhatsApp</button></td>
+      <td><button class="btn-del" onclick="deleteVipToken(${t.id})">Delete</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" style="color:#777;font-size:12px;padding:10px">No tokens yet. Generate one above and send it on WhatsApp.</td></tr>`;
+
+  document.getElementById("grantTableBody").innerHTML = GRANTS.map(g => `
+    <tr>
+      <td><b>${escapeHtml(g.user)}</b></td>
+      <td style="color:#ffcc00">${escapeHtml(g.role)}</td>
+      <td>${g.date}</td>
+      <td><span style="background:#142218;color:#25D366;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700">${g.status}</span></td>
+      <td><button class="btn-del" onclick="revokeGrant(${g.id})">Revoke</button></td>
+    </tr>`).join("");
+}
+
+function renderAllCatalogs() {
+  const promo = document.getElementById("trailersPromo");
+  if (promo && localStorage.getItem("camaflix_promo_hidden_v1") !== "1") promo.style.display = "";
+  const moviesOnlyCount = MOVIES.filter(m => m.type !== "series").length;
+  const seriesOnlyCount = MOVIES.filter(m => m.type === "series").length;
+  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = moviesOnlyCount);
+  document.querySelectorAll(".seriesCountBadge").forEach(el => el.innerText = seriesOnlyCount);
+  loadNotificationsFromCloud();
+  const dubCountEl = document.getElementById("dubbersCountBadge");
+  if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
+
+  const homeNew = MOVIES.slice(0, 12);
+  const homeSeries = MOVIES.filter(m => m.type === "series").slice(0, 12);
+  const homeTop = [...MOVIES].sort((a, b) => displayRating(b).avg - displayRating(a).avg).slice(0, 12);
+  renderResumeRow();
+  document.getElementById("homeRowNew").innerHTML = homeNew.length ? homeNew.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
+  document.getElementById("homeRowSeries").innerHTML = homeSeries.length ? homeSeries.map(rowCard).join("") : `<p class="row-empty">No series yet.</p>`;
+  document.getElementById("homeRowTop").innerHTML = homeTop.length ? homeTop.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
+  const homeRank = homeTop.slice(0, 10);
+  const rankEl = document.getElementById("homeRowRank");
+  if (rankEl) rankEl.innerHTML = homeRank.length ? homeRank.map((m, i) => rankCard(m, i + 1)).join("") : `<p class="row-empty">Nothing here yet.</p>`;
+  paintFavBadge();
+  const dubStrip = document.getElementById("homeDubStrip");
+  if (dubStrip) {
+    dubStrip.innerHTML = DUBBERS.map(d => {
+      const stripCount = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
+      const stripName = d.name.replace(/'/g, "\'");
+      return `<div class="dub-strip-item" onclick="openDubber('${stripName}')"><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.stopPropagation();expandPic(this.src,this.alt)"><b>${escapeHtml(d.name)}</b><small>${stripCount} movies</small></div>`;
+    }).join("");
+  }
+  syncYearDropdown();
+  renderMovies();
+  paintGenreChips();
+  document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
+    const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
+    const safeName = d.name.replace(/'/g, "\\'");
+    return `<div class="dub-card" onclick="openDubber('${safeName}')"><span class="rank">#${d.rank}</span><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" referrerpolicy="no-referrer" onclick="event.stopPropagation();expandPic(this.src,this.alt)"><h3>${escapeHtml(d.name)} ✔</h3><p>${count} titles</p><small>${escapeHtml(d.bio)}</small><button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button></div>`;
+  }).join("");
+}
+

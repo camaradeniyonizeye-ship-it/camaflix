@@ -1,0 +1,673 @@
+const DEFAULT_MOVIES = [
+  {
+    id: 1001,
+    title: "Let's Fight Ghost",
+    type: "series",
+    year: 2021,
+    genre: "Fantasy",
+    genres: ["Fantasy", "Horror", "Comedy", "Kinyarwanda"],
+    country: "South Korea",
+    dubber: "Rocky Kimomo",
+    rating: 9.3,
+    views: 45000,
+    desc: "Bong Pal can see ghosts. He makes money by fighting them and sending them away. One day he meets Hyun Ji — a beautiful ghost girl who died at 19 and lost all her memories.",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wopA6Vy6cxsgj3Pvnxh6jZ7NZXS.jpg",
+    telegramUrl: "https://t.me/camaflixmovie/3?embed=1&dark=1",
+    episodes: [{num: 1, title: "Episode 1", url: "https://t.me/camaflixmovie/3?embed=1&dark=1"}],
+    watchUrl: "https://t.me/camaflixmovie/3?embed=1&dark=1",
+    downloadUrl: "https://t.me/camaflixmovie/3"
+  },
+  {
+    id: 1002,
+    title: "Back on Society",
+    type: "movie",
+    year: 2025,
+    genre: "Action",
+    genres: ["Action", "Crime", "Drama"],
+    country: "Rwanda",
+    dubber: "Junior Giti",
+    rating: 8.5,
+    views: 14200,
+    watchUrl: "https://drive.google.com/file/d/1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As/preview",
+    downloadUrl: "https://drive.google.com/uc?export=download&id=1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As",
+    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wNWiCtt6ELBz9y1W0xTwCEavBrX.jpg",
+    desc: "Back on Society — Full movie in Kinyarwanda. 🎤 Junior Giti"
+  }
+];
+
+async function loadMoviesFromCloud() {
+  const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+  const cachedCloud = JSON.parse(localStorage.getItem("camaflix_movies_cache_v1")) || [];
+  if (!_supabase) {
+    MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+    syncDubbersList();
+    syncGenreDropdowns();
+    syncCountryDropdowns();
+    syncYearDropdown();
+    applyFiltersFromUrl();
+    renderAllCatalogs();
+    initHeroSlideshow();
+    refreshAdminUI();
+    return;
+  }
+  if (cachedCloud.length) {
+    MOVIES = [...localExtras, ...cachedCloud].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
+    syncDubbersList();
+    renderAllCatalogs();
+    initHeroSlideshow();
+    refreshAdminUI();
+  }
+  try {
+    const { data, error } = await _supabase.from('movies').select('*').order('id', { ascending: false });
+    if (error || !data || data.length === 0) {
+      if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+    } else {
+      MOVIES = [...localExtras, ...data].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
+      localStorage.setItem("camaflix_movies_cache_v1", JSON.stringify(data));
+    }
+  } catch (err) {
+    if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+  }
+  syncDubbersList();
+  syncGenreDropdowns();
+  syncCountryDropdowns();
+  syncYearDropdown();
+  applyFiltersFromUrl();
+  renderAllCatalogs();
+  initHeroSlideshow();
+  refreshAdminUI();
+  loadEngagementFromCloud();
+}
+
+// One-time rescue tool: movies published before the Supabase schema fix were
+// only saved in this browser's localStorage (camaflix_local_movies_v1) and
+// never reached the cloud. This pushes them up, dedupes by title against the
+// cloud rows, and clears the local cache on success so nothing duplicates.
+async function syncLocalMoviesToCloud(btn) {
+  if (!_supabase) {
+    alert("Supabase is not connected — cannot sync.");
+    return;
+  }
+  const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+  if (!localExtras.length) {
+    alert("No local-only movies found on this device. Everything is already in the cloud.");
+    return;
+  }
+  const originalText = btn ? btn.innerText : "";
+  if (btn) { btn.disabled = true; btn.innerText = "⏳ Syncing..."; }
+  try {
+    const { data: cloudRows, error: selErr } = await _supabase.from('movies').select('id, title');
+    if (selErr) {
+      alert("Supabase Save Error: " + selErr.message);
+      return;
+    }
+    const cloudTitles = new Set((cloudRows || []).map(r => (r.title || "").trim().toLowerCase()));
+    const missing = localExtras.filter(m => !cloudTitles.has((m.title || "").trim().toLowerCase()));
+    if (!missing.length) {
+      localStorage.setItem("camaflix_local_movies_v1", "[]");
+      alert("All local movies already exist in the cloud. Local cache cleared.");
+      await loadMoviesFromCloud();
+      return;
+    }
+    const rows = missing.map(m => ({
+      title: m.title || "Untitled",
+      type: m.type || "movie",
+      year: m.year || 2026,
+      country: m.country || "Rwanda",
+      genre: m.genre || "Action",
+      genres: m.genres || [m.genre || "Action", "Kinyarwanda"],
+      dubber: m.dubber || "CamaFlix",
+      rating: m.rating || 8.9,
+      views: m.views || 1000,
+      watchUrl: m.watchUrl || "",
+      downloadUrl: m.downloadUrl || "",
+      downloadOverride: m.downloadOverride || "",
+      telegramUrl: m.telegramUrl || "",
+      episodes: m.episodes || [],
+      img: m.img || "",
+      desc: m.desc || ""
+    }));
+    const { error } = await _supabase.from('movies').insert(rows);
+    if (error) {
+      alert("Supabase Save Error: " + error.message);
+      return;
+    }
+    localStorage.setItem("camaflix_local_movies_v1", "[]");
+    logActivity(`Synced ${rows.length} local movie(s) to the cloud.`);
+    await loadMoviesFromCloud();
+    alert(`✔ Synced ${rows.length} movie(s) to the cloud. They are now visible on every device.`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = originalText; }
+  }
+}
+
+let logoTapCount = 0;
+let logoTapTimer = null;
+function handleLogoTap() {
+  logoTapCount++;
+  clearTimeout(logoTapTimer);
+  if (logoTapCount >= 5) {
+    logoTapCount = 0;
+    logActivity("Unlocked admin portal via logo tap.");
+    show("ownerPortal");
+    return;
+  }
+  logoTapTimer = setTimeout(() => { logoTapCount = 0; show("home"); }, 450);
+}
+
+// Posters pasted as Google Drive links are multi-MB full-size images;
+// rendering them through Drive's thumbnail endpoint serves the exact width
+// the UI shows at a fraction of the weight. Other URLs pass through untouched.
+function posterUrl(url, size = 400) {
+  const u = (url || "").trim();
+  if (!u) return u;
+  if (u.includes("drive.google.com") || u.includes("googleusercontent.com")) {
+    const idMatch = u.match(/[-\w]{20,}/);
+    if (idMatch) return `https://drive.google.com/thumbnail?id=${idMatch[0]}&sz=w${size}`;
+  }
+  return u;
+}
+
+function preloadPoster(url, size = 400) {
+  if (typeof Image === "undefined") return;
+  const img = new Image();
+  img.src = posterUrl(url, size);
+}
+
+function fallbackPoster(title) {
+  const safe = (title || "Movie").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#181818"/><text x="200" y="290" fill="#fff" font-family="Arial" font-size="26" font-weight="900" text-anchor="middle">${safe}</text><text x="200" y="330" fill="#ff2d2d" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">CAMAFLIX</text></svg>`);
+}
+
+// POSTER RESILIENCE (agasobanuyenow-style): global capture-phase <img> error
+// retry. Slow Rwandan networks drop poster requests mid-flight; give every
+// foreign-host poster ONE cache-busted second chance before the per-image
+// onerror handler stamps the SVG placeholder. Runs before inline onerror, so
+// all existing fallbacks stay intact.
+(function () {
+  if (window.__cfImgRetry) return;
+  window.__cfImgRetry = true;
+  var SKIP = /^(data:|blob:|about:|javascript:)/;
+  document.addEventListener("error", function (ev) {
+    var el = ev.target;
+    if (!el || el.tagName !== "IMG" || !el.isConnected || el.dataset.cfImgTried) return;
+    var orig = el.getAttribute("src") || "";
+    if (!orig || SKIP.test(orig) || orig.indexOf("/favicon") === 0 || orig.indexOf("/icon-") === 0) return;
+    el.dataset.cfImgTried = "1";
+    setTimeout(function () {
+      if (!el.isConnected || (el.complete && el.naturalWidth > 0)) return;
+      var fallbackNow = el.getAttribute("src") || "";
+      var retry = orig + (orig.indexOf("?") > -1 ? "&" : "?") + "cftry=1";
+      el.addEventListener("error", function () {
+        if (fallbackNow) el.src = fallbackNow;
+      }, { once: true });
+      el.src = retry;
+      if (window.CF_DEBUG_IMG_RETRY) console.log("[cf-img-retry] retrying", orig);
+    }, 1500);
+  }, true);
+})();
+
+// BACKEND WATERMARK HOOK (optional): point WATERMARK_WORKER_URL at your FFmpeg
+// worker endpoint (e.g. "https://your-backend.example.com/burn-watermark").
+// When set, every Download button (wDownloadBtn and the Hero download) routes
+// through: <WATERMARK_WORKER_URL>?url=<encoded source>&filename=<encoded name>
+// so the backend can re-encode the MP4 and burn the "Camaflix films" watermark
+// server-side. When empty (default), the original direct link from Google
+// Drive / Mega / Telegram / MediaFire is returned untouched.
+const WATERMARK_WORKER_URL = "";
+
+function buildDownloadUrl(rawUrl, filename) {
+  const url = (rawUrl || "").trim();
+  if (!url || url === "#") return "#";
+  if (!WATERMARK_WORKER_URL) return url;
+  const sep = WATERMARK_WORKER_URL.includes("?") ? "&" : "?";
+  return `${WATERMARK_WORKER_URL}${sep}url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename || "Camaflix-Film.mp4")}`;
+}
+
+// Reusable clickable interpreter profile badge (avatar + name only).
+// Looks up the interpreter's photo in DUBBERS; falls back to /icon-192.png.
+// Pass large=true on the Watch page and Hero slideshow (26px avatar).
+function renderDubberBadge(dubberName, large = false) {
+  const name = ((dubberName || "").trim() || "CamaFlix");
+  const profile = findDubber(name);
+  const img = profile ? profile.img : "/icon-192.png";
+  const safeName = name.replace(/'/g, "\\'");
+  return `<span class="dubber-pill${large ? " large" : ""}" onclick="event.stopPropagation();openDubber('${safeName}')"><img class="dubber-pill-avatar" src="${img}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span></span>`;
+}
+
+function absoluteUrl(u) {
+  let str = (u || "").trim();
+  /* URLs pasted from chat/docs often get a newline right after "https" — repair the scheme
+     (browsers strip CR/LF/TAB from URLs, so only the colon break matters here) */
+  str = str.replace(/^(https?|ftp)\s*:/i, "$1:");
+  if (!str || /^(https?|ftp):/i.test(str) || str.startsWith("//")) return str;
+  return "https://" + str.replace(/^\/+/, "");
+}
+
+const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com|niramirus\.com|ghbrisk\.com|hglink\.to|iplayerhls\.com)\/(?!f\/)(?:e\/)?([a-zA-Z0-9]+)/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com/i;
+
+function playerSrc(u) {
+  const str = absoluteUrl(u);
+  const hg = str.match(STREAM_HOST_EMBED);
+  if (hg) return `https://hgcloud.to/e/${hg[1]}`;
+  const yt = str.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
+  const driveId = str.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || str.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+  if (driveId) return `https://drive.google.com/file/d/${driveId[1]}/preview`;
+  const dm = str.match(/dailymotion\.com\/video\/([a-zA-Z0-9]+)/i) || str.match(/dai\.ly\/([a-zA-Z0-9]+)/i);
+  if (dm) return `https://www.dailymotion.com/embed/video/${dm[1]}`;
+  const okr = str.match(/ok\.ru\/video\/([a-zA-Z0-9_-]+)/i);
+  if (okr) return `https://ok.ru/videoembed/${okr[1]}`;
+  const vs2 = str.match(/vsembed\.com\/(?!e\/|watch\/|embed\/|download\/)\??([a-zA-Z0-9_-]+)/i);
+  if (vs2) return `https://vsembed.com/e/${vs2[1]}`;
+  // Vimeo
+  const vm = str.match(/vimeo\.com\/(?:video\/)?(\d{6,})/i);
+  if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
+  // Streamable
+  const stb = str.match(/streamable\.com\/(?:[es]\/)?([a-z0-9]+)/i);
+  if (stb) return `https://streamable.com/e/${stb[1]}`;
+  // Facebook video
+  if (/facebook\.com|fb\.watch/i.test(str)) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(str)}&show_text=false`;
+  // TikTok video
+  const tt = str.match(/tiktok\.com\/.*\/video\/(\d+)/i);
+  if (tt) return `https://www.tiktok.com/embed/v2/${tt[1]}`;
+  // Twitter / X post
+  const tw = str.match(/(?:twitter\.com|x\.com)\/\w+\/status\/(\d+)/i);
+  if (tw) return `https://platform.twitter.com/embed/Tweet.html?id=${tw[1]}`;
+  // Instagram post/reel
+  const ig = str.match(/instagram\.com\/(?:p|reel)\/([a-zA-Z0-9_-]+)/i);
+  if (ig) return `https://www.instagram.com/p/${ig[1]}/embed`;
+  // Google Photos share links -> embedded player form
+  const gp = str.match(/photos\.app\.goo\.gl\/([a-zA-Z0-9]+)/i) || str.match(/photos\.google\.com\/share\/([a-zA-Z0-9_-]+)/i);
+  if (gp) return `https://photos.google.com/share/${gp[1]}/embed`;
+  // OneDrive / 1drv (page link -> embed player)
+  if (/(?:1drv\.ms|onedrive\.live\.com)\//i.test(str)) return str.replace(/\/redir/i, "/embed").replace(/\/view/i, "/embed");
+  // Mega.nz file links -> embed player (same transform the publisher applies)
+  if (/mega\.nz\//i.test(str) && !/mega\.nz\/embed\//i.test(str)) {
+    let megaEmbed = str;
+    if (str.includes("mega.nz/file/")) megaEmbed = str.replace("mega.nz/file/", "mega.nz/embed/");
+    else if (str.includes("mega.nz/#!")) megaEmbed = str.replace("mega.nz/#!", "mega.nz/embed/#!");
+    return megaEmbed;
+  }
+  // Dropbox share link -> direct-playable file link (stays in the page player)
+  if (/dropbox\.com/i.test(str)) return str.replace(/([?&])dl=0/, "$1dl=1").replace(/([?&])raw=0/, "$1raw=1").replace("www.dropbox.com", "dl.dropboxusercontent.com");
+  // Agasobanuyenow page URL -> embedded player form (never iframe the full site page)
+  const aga = str.match(/agasobanuyenow\.com\/(movie|movies|series)\/([^/?#]+)/i);
+  if (aga) return `https://agasobanuyenow.com/embed/${/^s/i.test(aga[1]) ? "series" : "movie"}/${aga[2]}`;
+  // Agasobanuyestore safelink -> base64 payload is the direct MP4 (plays in the page player)
+  const sl = str.match(/agasobanuyestore\.com\/safelink\?url=([A-Za-z0-9_-]+)/i);
+  if (sl) {
+    try {
+      let b64 = sl[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const dec = atob(b64);
+      if (/^https?:/i.test(dec)) return dec;
+    } catch (e) {}
+  }
+  // MediaFire is a download host, not a player — never iframe its landing page
+  if (/mediafire\.com/i.test(str)) return "";
+  return str;
+}
+
+function watchSrcFor(m) {
+  if (!m) return "";
+  if ((m.watchUrl || "").trim()) return m.watchUrl;
+  const dl = parseUniversalLink(m.downloadOverride || m.downloadUrl || "");
+  return dl.watchUrl || "";
+}
+
+function setPlayerBoxAspect(ratio) {
+  const wrap = document.querySelector(".player-frame-wrap");
+  if (!wrap) return;
+  if (ratio && ratio > 0 && isFinite(ratio)) {
+    wrap.style.paddingTop = "0";
+    wrap.style.aspectRatio = String(Math.min(6, Math.max(0.25, ratio)));
+  } else {
+    wrap.style.removeProperty("aspect-ratio");
+    wrap.style.removeProperty("padding-top");
+  }
+}
+/* --- CONTINUE WATCHING + PLAYER UX + FUZZY SEARCH HELPERS --- */
+function normTxt(s) { return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+function lev1(a, b) {
+  if (a === b) return true;
+  if (a.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, diff = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    diff++; if (diff > 1) return false;
+    if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+  }
+  if (i < a.length || j < b.length) diff++;
+  return diff <= 1;
+}
+const PROGRESS_KEY = "camaflix_progress_v1";
+let __lastSave = 0;
+function loadProgressMap() { try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch (e) { return {}; } }
+function saveProgress(title, pos, dur) {
+  if (!title || !pos || !dur || dur < 60) return;
+  const ratio = pos / dur;
+  if (ratio < 0.02 || ratio > 0.95) return;
+  const now = Date.now();
+  if (now - __lastSave < 5000) return;
+  __lastSave = now;
+  try {
+    const map = loadProgressMap();
+    map[title] = { p: Math.floor(pos), d: Math.floor(dur), ts: now };
+    const keys = Object.keys(map);
+    if (keys.length > 40) keys.sort((a, b) => (map[a].ts || 0) - (map[b].ts || 0)).slice(0, keys.length - 40).forEach(k => delete map[k]);
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+function getProgress(title) { if (!title) return null; const e = loadProgressMap()[title]; return e || null; }
+function clearProgress(title) { try { const map = loadProgressMap(); delete map[title]; localStorage.setItem(PROGRESS_KEY, JSON.stringify(map)); } catch (e) {} }
+function armPlayerExtras(video) {
+  if (!video || video.__extrasArmed) return;
+  video.__extrasArmed = true;
+  video.addEventListener("loadedmetadata", () => {
+    try {
+      const t = currentMovie && currentMovie.title;
+      const e = getProgress(t);
+      if (e && e.d && e.p > 15 && e.p / e.d < 0.95 && video.duration && Math.abs(video.duration - e.d) / e.d < 0.2) video.currentTime = Math.max(0, e.p - 5);
+    } catch (err) {}
+  });
+  video.addEventListener("timeupdate", () => { try { saveProgress(currentMovie && currentMovie.title, video.currentTime, video.duration); } catch (err) {} });
+  video.addEventListener("ended", () => { try { clearProgress(currentMovie && currentMovie.title); } catch (err) {} });
+  let lastTap = 0, lastX = 0, pulse = null;
+  const seekBy = (s) => {
+    if (!isFinite(video.duration)) return;
+    video.currentTime = Math.min(Math.max(0, video.currentTime + s), video.duration || 0);
+    if (pulse) pulse.remove();
+    pulse = document.createElement("span");
+    pulse.className = "seek-pulse";
+    pulse.style[s < 0 ? "left" : "right"] = "12%";
+    pulse.textContent = s > 0 ? "+10s" : "-10s";
+    if (video.parentElement) video.parentElement.appendChild(pulse);
+    setTimeout(() => { if (pulse) { pulse.remove(); pulse = null; } }, 600);
+  };
+  video.addEventListener("touchend", (ev) => {
+    const now = Date.now();
+    const x = (ev.changedTouches && ev.changedTouches[0] && ev.changedTouches[0].clientX) || 0;
+    const rect = video.getBoundingClientRect();
+    if (now - lastTap < 350 && Math.abs(x - lastX) < 80) {
+      const third = rect.width / 3;
+      if (x - rect.left < third) seekBy(-10);
+      else if (x - rect.left > third * 2) seekBy(10);
+      lastTap = 0;
+    } else { lastTap = now; lastX = x; }
+  }, { passive: true });
+  video.addEventListener("dblclick", (ev) => {
+    const rect = video.getBoundingClientRect();
+    const third = rect.width / 3;
+    if (ev.clientX - rect.left < third) seekBy(-10);
+    else if (ev.clientX - rect.left > third * 2) seekBy(10);
+  });
+  let stallTimer = null, stallPos = -1;
+  const clearStall = () => { clearTimeout(stallTimer); stallTimer = null; };
+  video.addEventListener("waiting", () => {
+    clearStall();
+    stallPos = video.currentTime;
+    stallTimer = setTimeout(() => {
+      if (video.paused || video.ended || video.seeking) return;
+      if (Math.abs(video.currentTime - stallPos) > 0.5) return;
+      if ((video.__stallFixes || 0) >= 2) return;
+      video.__stallFixes = (video.__stallFixes || 0) + 1;
+      const base = String(video.currentSrc || "").split("#")[0];
+      if (!base || !isDirectFileUrl(base)) return;
+      const t = Math.max(0, Math.floor(video.currentTime));
+      video.src = base + "#t=" + t;
+      try { video.play(); } catch (e) {}
+    }, 9000);
+  });
+  ["playing", "pause", "ended", "seeking"].forEach(evName => video.addEventListener(evName, clearStall));
+  video.addEventListener("playing", () => { video.__stallFixes = 0; });
+}
+function renderResumeRow() {
+  const head = document.getElementById("resumeHead");
+  const row = document.getElementById("homeRowResume");
+  if (!head || !row) return;
+  const map = loadProgressMap();
+  const entries = Object.keys(map)
+    .map(t => ({ t, e: map[t], m: MOVIES.find(x => x.title === t) }))
+    .filter(x => x.m && x.e && x.e.d && x.e.p > 15 && x.e.p / x.e.d < 0.95)
+    .sort((a, b) => (b.e.ts || 0) - (a.e.ts || 0))
+    .slice(0, 12);
+  if (!entries.length) { head.style.display = "none"; row.style.display = "none"; row.innerHTML = ""; return; }
+  head.style.display = ""; row.style.display = "";
+  row.innerHTML = entries.map(x => {
+    const pct = Math.min(100, Math.round((x.e.p / x.e.d) * 100));
+    const mins = Math.max(1, Math.round((x.e.d - x.e.p) / 60));
+    return `<div class="resume-wrap">${rowCard(x.m)}<div class="resume-bar"><i style="width:${pct}%"></i></div><small style="color:#888;font-size:11px">${pct}% • ${mins} min left</small></div>`;
+  }).join("");
+}
+function renderRelated() {
+  const head = document.getElementById("relatedHead");
+  const row = document.getElementById("relatedRow");
+  if (!head || !row || !currentMovie) return;
+  const cur = currentMovie;
+  const genres = movieGenreList(cur).map(g => String(g).toLowerCase());
+  const score = m => {
+    if (m.title === cur.title) return -1;
+    let s = 0;
+    movieGenreList(m).forEach(g => { if (genres.includes(String(g).toLowerCase())) s += 2; });
+    if (sameName(m.dubber, cur.dubber)) s += 1;
+    if (normTxt(m.country) && normTxt(m.country) === normTxt(cur.country)) s += 1;
+    return s;
+  };
+  const rel = MOVIES.map(m => ({ m, s: score(m) })).filter(x => x.s >= 2).sort((a, b) => b.s - a.s).slice(0, 12).map(x => x.m);
+  const side = document.getElementById("relatedSideList");
+  const sideCol = document.getElementById("watchSideCol");
+  if (!rel.length) {
+    head.style.display = "none"; row.style.display = "none"; row.innerHTML = "";
+    if (side) side.innerHTML = "";
+    if (sideCol) sideCol.style.display = "none";
+    return;
+  }
+  head.style.display = ""; row.style.display = "";
+  row.innerHTML = rel.map(m => rowCard(m)).join("");
+  if (side) side.innerHTML = rel.map(m => sideItem(m)).join("");
+  if (sideCol) sideCol.style.display = "";
+}
+function sideItem(m) {
+  const safeTitle = (m.title || "").replace(/'/g, "\\'");
+  let redInfo = "";
+  if (m.comingSoon || m.coming_soon) redInfo = "Coming Soon";
+  else if (m.type === "series") redInfo = m.genre || "Series";
+  else if (getMovieParts(m)) redInfo = partCountFor(m) === 2 ? "Part A & B" : partCountFor(m) + " Parts";
+  else redInfo = m.genre || "";
+  const badgeCls = (m.comingSoon || m.coming_soon) ? "side-badge soon" : "side-badge";
+  const ago = m.created_at ? timeAgo(m.created_at) : "";
+  const sub = (m.dubber ? "<b>" + escapeHtml(m.dubber) + "</b>" : "") + (ago ? (m.dubber ? " • " : "") + ago : "");
+  return '<a class="side-card" href="' + watchPathFor(m, 1) + '">' +
+    '<span class="side-poster"><img src="' + posterUrl(m.img, 400) + '" alt="' + escapeHtml(m.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster(\'' + safeTitle + '\')">' +
+    (redInfo ? '<span class="' + badgeCls + '">' + escapeHtml(redInfo) + "</span>" : "") + "</span>" +
+    '<b class="side-title">' + escapeHtml(m.title) + "</b>" +
+    (sub ? '<small class="side-sub">' + sub + "</small>" : "") +
+  "</a>";
+}
+const SEARCH_HIST_KEY = "camaflix_search_history_v1";
+function searchHistory() { try { return JSON.parse(localStorage.getItem(SEARCH_HIST_KEY)) || []; } catch (e) { return []; } }
+function rememberSearch() {
+  try {
+    const el = document.getElementById("globalSearch");
+    const q = normTxt(el ? el.value : "");
+    if (!q || q.length < 2) return;
+    let h = searchHistory();
+    h = [q].concat(h.filter(x => x !== q)).slice(0, 8);
+    localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(h));
+  } catch (e) {}
+}
+function useHistoryChip(q) {
+  const inp = document.getElementById("globalSearch");
+  if (inp) { inp.value = q; globalFilter(); try { inp.focus(); } catch (e) {} }
+}
+function searchScore(m, q) {
+  const t = normTxt(m.title), qq = normTxt(q);
+  if (t === qq) return 0;
+  if (t.startsWith(qq)) return 1;
+  if (t.includes(qq)) return 2;
+  return 3;
+}
+function armSeekRecovery(video, srcBase) {
+  const base = String(srcBase || "").split("#")[0];
+  video.onseeking = function() {
+    clearTimeout(video.__seekTimer);
+    video.__seekTarget = video.currentTime;
+    video.__seekTimer = setTimeout(function() {
+      if (!video || !video.seeking) return;
+      const t = video.__seekTarget || 0;
+      if ((video.__seekFixes || 0) >= 2) {
+        clearTimeout(video.__seekTimer);
+        try { video.pause(); } catch (e) {}
+        return;
+      }
+      video.__seekFixes = (video.__seekFixes || 0) + 1;
+      video.src = base + "#t=" + Math.max(0, Math.floor(t));
+      try { video.play(); } catch (e) {}
+    }, 4000);
+  };
+  video.onseeked = function() { clearTimeout(video.__seekTimer); };
+  /* Mid-playback buffer watchdog: if waiting too long without progress, reload at same position (max 2 fixes) */
+  video.__stallSince = 0;
+  video.addEventListener("playing", function() { video.__stallSince = 0; });
+  video.addEventListener("timeupdate", function() { video.__stallSince = 0; });
+  video.addEventListener("waiting", function() {
+    if (video.__stallSince) return;
+    video.__stallSince = Date.now();
+    setTimeout(function() {
+      if (!video || video.seeking || !video.__stallSince) return;
+      if (Date.now() - video.__stallSince < 12000) return;
+      if ((video.__stallFixes || 0) >= 2) return;
+      video.__stallFixes = (video.__stallFixes || 0) + 1;
+      video.__stallSince = 0;
+      const t = video.currentTime;
+      video.src = base + "#t=" + Math.max(0, Math.floor(t));
+      try { video.play(); } catch (e) {}
+    }, 12500);
+  });
+}
+function stopDirectVideo() {
+  const v = document.getElementById("driveVideo");
+  if (v) { v.onloadedmetadata = null; v.onerror = null; v.onseeking = null; v.onseeked = null; clearTimeout(v.__seekTimer); v.__seekFixes = 0; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
+  setPlayerBoxAspect(0);
+}
+function setPlayerSrc(u) {
+  const final = playerSrc(u);
+  const iframe = document.getElementById("drivePlayer");
+  const video = document.getElementById("driveVideo");
+  const bar = document.getElementById("playerHelpBar");
+  if (bar) bar.style.display = STREAM_HOST_HELP.test(final) ? "flex" : "none";
+  if (!iframe) return;
+  if (final && video && isDirectFileUrl(final)) {
+    video.style.display = "block";
+    video.onloadedmetadata = function() {
+      const w = video.videoWidth || 0, h = video.videoHeight || 0;
+      setPlayerBoxAspect(w && h ? w / h : 0);
+      video.__seekFixes = 0;
+    };
+    video.onerror = function() {
+      video.onloadedmetadata = null; video.onerror = null;
+      video.removeAttribute("src"); video.style.display = "none";
+      setPlayerBoxAspect(0);
+      iframe.src = final;
+    };
+    setPlayerBoxAspect(0);
+    armSeekRecovery(video, final);
+    armPlayerExtras(video);
+    video.src = final;
+    iframe.removeAttribute("src");
+  } else if (final && /^https?:/i.test(final)) {
+    /* UNIVERSAL LINK RESPONDER: EVERY link is transformed into its embedded form
+       and played right here in the page player — no "open in new tab" fallback. */
+    stopDirectVideo();
+    iframe.src = final;
+  } else {
+    stopDirectVideo();
+    iframe.removeAttribute("src");
+  }
+}
+
+function parseUniversalLink(rawInput) {
+  const input = absoluteUrl((rawInput || "").trim());
+  if (!input) return { watchUrl: "", downloadUrl: "" };
+  
+  // Google Drive
+  const driveMatch = input.match(/\/d\/([a-zA-Z0-9_-]+)/) || input.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (driveMatch) {
+    const fileId = driveMatch[1];
+    return { 
+      watchUrl: `https://drive.google.com/file/d/${fileId}/preview`, 
+      downloadUrl: `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t` 
+    };
+  }
+
+  // Mega.nz
+  if (input.includes("mega.nz")) {
+    let embedUrl = input;
+    if (input.includes("/file/")) {
+      embedUrl = input.replace("mega.nz/file/", "mega.nz/embed/");
+    } else if (input.includes("mega.nz/#!")) {
+      embedUrl = input.replace("mega.nz/#!", "mega.nz/embed/#!");
+    }
+    return { watchUrl: embedUrl, downloadUrl: input };
+  }
+
+  // MediaFire — download host only; a landing page must never go into the player
+  if (input.includes("mediafire.com")) {
+    return { watchUrl: "", downloadUrl: input };
+  }
+
+  // Telegram
+  if (input.includes("t.me/") || input.includes("telegram.org")) {
+    const clean = input.split("?")[0];
+    return { watchUrl: `${clean}?embed=1&userpic=false&dark=1`, downloadUrl: input };
+  }
+
+  // hgcloud.to / hanerix.com / hqcloud.to (same host; page URL -> /e/ embed for the player)
+  const hg = input.match(STREAM_HOST_EMBED);
+  if (hg) {
+    return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: "" };
+  }
+
+  // VSEmbed — watch: /e/{id} or /watch/{id}; download: /download/{id}
+  const vs = input.match(/vsembed\.com\/(?:e|watch|embed|download)\/([a-zA-Z0-9_-]+)/i);
+  if (vs) {
+    return {
+      watchUrl: `https://vsembed.com/e/${vs[1]}`,
+      downloadUrl: `https://vsembed.com/download/${vs[1]}`
+    };
+  }
+
+  // Any other direct video URL (mp4, m3u8, embed iframe) — only direct video
+  // files count as downloadable; watch-only embeds get no Download button
+  return { watchUrl: input, downloadUrl: isDirectFileUrl(input) ? input : "" };
+}
+
+function partWatchableUrl(p) {
+  if (!p) return "";
+  const direct = (p.watchUrl || p.url || "").trim();
+  if (direct) return direct;
+  return parseUniversalLink((p.downloadUrl || p.dl || "")).watchUrl || "";
+}
+function showNoWatchPlaceholder(context) {
+  stopDirectVideo();
+  const iframe = document.getElementById("drivePlayer");
+  if (iframe) iframe.removeAttribute("src");
+  const msg = document.getElementById("noWatchMsg");
+  if (msg) msg.innerText = context || "Watch link not added yet — use the Download button below.";
+  const box = document.getElementById("noWatchBox");
+  if (box) box.style.display = "flex";
+  const s2 = document.getElementById("serverBtn2");
+  if (s2) s2.style.display = "none";
+  const s1 = document.getElementById("serverBtn1");
+  if (s1) s1.style.display = "none";
+}
+function hideNoWatchPlaceholder() {
+  const box = document.getElementById("noWatchBox");
+  if (box) box.style.display = "none";
+}
+function trailerFallbackUrl(m) {
+  return ((m && (m.trailer || m.trailerUrl)) || "").trim();
+}
+
