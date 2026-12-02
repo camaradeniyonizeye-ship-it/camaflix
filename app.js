@@ -166,11 +166,7 @@ function populateDubberDropdown() {
 const BASE_GENRES = ["Action", "Horror", "Sci-Fi", "Comedy", "Drama", "Fantasy", "Romance", "Thriller", "Animation", "Documentary"];
 let CUSTOM_GENRES = JSON.parse(localStorage.getItem("camaflix_custom_genres_v1")) || [];
 const BASE_COUNTRIES = [
-  {v: "Rwanda", l: "Rwanda"}, {v: "South Korea", l: "South Korea"}, {v: "USA", l: "USA"}, {v: "India", l: "India"},
-  {v: "UK", l: "United Kingdom (UK)"}, {v: "Nigeria", l: "Nigeria"}, {v: "France", l: "France"}, {v: "China", l: "China"},
-  {v: "Japan", l: "Japan"}, {v: "Spain", l: "Spain"}, {v: "Turkey", l: "Turkey"}, {v: "Mexico", l: "Mexico"},
-  {v: "Brazil", l: "Brazil"}, {v: "Kenya", l: "Kenya"}, {v: "Tanzania", l: "Tanzania"}, {v: "Uganda", l: "Uganda"},
-  {v: "South Africa", l: "South Africa"}
+  {v: "Afghanistan", l: "Afghanistan"}, {v: "Albania", l: "Albania"}, {v: "Algeria", l: "Algeria"}, {v: "Andorra", l: "Andorra"}, {v: "Angola", l: "Angola"}, {v: "Antigua and Barbuda", l: "Antigua and Barbuda"}, {v: "Argentina", l: "Argentina"}, {v: "Armenia", l: "Armenia"}, {v: "Australia", l: "Australia"}, {v: "Austria", l: "Austria"}, {v: "Azerbaijan", l: "Azerbaijan"}, {v: "Bahamas", l: "Bahamas"}, {v: "Bahrain", l: "Bahrain"}, {v: "Bangladesh", l: "Bangladesh"}, {v: "Barbados", l: "Barbados"}, {v: "Belarus", l: "Belarus"}, {v: "Belgium", l: "Belgium"}, {v: "Belize", l: "Belize"}, {v: "Benin", l: "Benin"}, {v: "Bhutan", l: "Bhutan"}, {v: "Bolivia", l: "Bolivia"}, {v: "Bosnia and Herzegovina", l: "Bosnia and Herzegovina"}, {v: "Botswana", l: "Botswana"}, {v: "Brazil", l: "Brazil"}, {v: "Brunei", l: "Brunei"}, {v: "Bulgaria", l: "Bulgaria"}, {v: "Burkina Faso", l: "Burkina Faso"}, {v: "Burundi", l: "Burundi"}, {v: "Cabo Verde", l: "Cabo Verde"}, {v: "Cambodia", l: "Cambodia"}, {v: "Cameroon", l: "Cameroon"}, {v: "Canada", l: "Canada"}, {v: "Central African Republic", l: "Central African Republic"}, {v: "Chad", l: "Chad"}, {v: "Chile", l: "Chile"}, {v: "China", l: "China"}, {v: "Colombia", l: "Colombia"}, {v: "Comoros", l: "Comoros"}, {v: "Congo (Brazzaville)", l: "Congo (Brazzaville)"}, {v: "Congo (Democratic Republic)", l: "Congo (Democratic Republic)"}, {v: "Costa Rica", l: "Costa Rica"}, {v: "Cote d'Ivoire (Ivory Coast)", l: "Cote d'Ivoire (Ivory Coast)"}, {v: "Croatia", l: "Croatia"}, {v: "Cuba", l: "Cuba"}, {v: "Cyprus", l: "Cyprus"}, {v: "Czech Republic (Czechia)", l: "Czech Republic (Czechia)"}, {v: "Denmark", l: "Denmark"}, {v: "Djibouti", l: "Djibouti"}, {v: "Dominica", l: "Dominica"}, {v: "Dominican Republic", l: "Dominican Republic"}, {v: "Ecuador", l: "Ecuador"}, {v: "Egypt", l: "Egypt"}, {v: "El Salvador", l: "El Salvador"}, {v: "Equatorial Guinea", l: "Equatorial Guinea"}, {v: "Eritrea", l: "Eritrea"}, {v: "Estonia", l: "Estonia"}, {v: "Eswatini", l: "Eswatini"}, {v: "Ethiopia", l: "Ethiopia"}, {v: "Fiji", l: "Fiji"}, {v: "Finland", l: "Finland"}, {v: "France", l: "France"}, {v: "Gabon", l: "Gabon"}, {v: "Gambia", l: "Gambia"}, {v: "Georgia", l: "Georgia"}, {v: "Germany", l: "Germany"}, {v: "Ghana", l: "Ghana"}, {v: "Greece", l: "Greece"}, {v: "Grenada", l: "Grenada"}, {v: "Guatemala", l: "Guatemala"}, {v: "Guinea", l: "Guinea"}, {v: "Guinea-Bissau", l: "Guinea-Bissau"}, {v: "Guyana", l: "Guyana"}, {v: "Haiti", l: "Haiti"}, {v: "Honduras", l: "Honduras"}, {v: "Hungary", l: "Hungary"}, {v: "Iceland", l: "Iceland"}, {v: "India", l: "India"}, {v: "Indonesia", l: "Indonesia"}, {v: "Iran", l: "Iran"}, {v: "Iraq", l: "Iraq"}, {v: "Ireland", l: "Ireland"}, {v: "Israel", l: "Israel"}, {v: "Italy", l: "Italy"}, {v: "Jamaica", l: "Jamaica"}, {v: "Japan", l: "Japan"}, {v: "Jordan", l: "Jordan"}, {v: "Kazakhstan", l: "Kazakhstan"}, {v: "Kenya", l: "Kenya"}, {v: "Kiribati", l: "Kiribati"}, {v: "Kuwait", l: "Kuwait"}, {v: "Kyrgyzstan", l: "Kyrgyzstan"}, {v: "Laos", l: "Laos"}, {v: "Latvia", l: "Latvia"}, {v: "Lebanon", l: "Lebanon"}, {v: "Lesotho", l: "Lesotho"}, {v: "Liberia", l: "Liberia"}, {v: "Libya", l: "Libya"}, {v: "Liechtenstein", l: "Liechtenstein"}, {v: "Lithuania", l: "Lithuania"}, {v: "Luxembourg", l: "Luxembourg"}, {v: "Madagascar", l: "Madagascar"}, {v: "Malawi", l: "Malawi"}, {v: "Malaysia", l: "Malaysia"}, {v: "Maldives", l: "Maldives"}, {v: "Mali", l: "Mali"}, {v: "Malta", l: "Malta"}, {v: "Marshall Islands", l: "Marshall Islands"}, {v: "Mauritania", l: "Mauritania"}, {v: "Mauritius", l: "Mauritius"}, {v: "Mexico", l: "Mexico"}, {v: "Micronesia", l: "Micronesia"}, {v: "Moldova", l: "Moldova"}, {v: "Monaco", l: "Monaco"}, {v: "Mongolia", l: "Mongolia"}, {v: "Montenegro", l: "Montenegro"}, {v: "Morocco", l: "Morocco"}, {v: "Mozambique", l: "Mozambique"}, {v: "Myanmar (Burma)", l: "Myanmar (Burma)"}, {v: "Namibia", l: "Namibia"}, {v: "Nauru", l: "Nauru"}, {v: "Nepal", l: "Nepal"}, {v: "Netherlands", l: "Netherlands"}, {v: "New Zealand", l: "New Zealand"}, {v: "Nicaragua", l: "Nicaragua"}, {v: "Niger", l: "Niger"}, {v: "Nigeria", l: "Nigeria"}, {v: "North Korea", l: "North Korea"}, {v: "North Macedonia", l: "North Macedonia"}, {v: "Norway", l: "Norway"}, {v: "Oman", l: "Oman"}, {v: "Pakistan", l: "Pakistan"}, {v: "Palau", l: "Palau"}, {v: "Palestine", l: "Palestine"}, {v: "Panama", l: "Panama"}, {v: "Papua New Guinea", l: "Papua New Guinea"}, {v: "Paraguay", l: "Paraguay"}, {v: "Peru", l: "Peru"}, {v: "Philippines", l: "Philippines"}, {v: "Poland", l: "Poland"}, {v: "Portugal", l: "Portugal"}, {v: "Qatar", l: "Qatar"}, {v: "Romania", l: "Romania"}, {v: "Russia", l: "Russia"}, {v: "Rwanda", l: "Rwanda"}, {v: "Saint Kitts and Nevis", l: "Saint Kitts and Nevis"}, {v: "Saint Lucia", l: "Saint Lucia"}, {v: "Saint Vincent and the Grenadines", l: "Saint Vincent and the Grenadines"}, {v: "Samoa", l: "Samoa"}, {v: "San Marino", l: "San Marino"}, {v: "Sao Tome and Principe", l: "Sao Tome and Principe"}, {v: "Saudi Arabia", l: "Saudi Arabia"}, {v: "Senegal", l: "Senegal"}, {v: "Serbia", l: "Serbia"}, {v: "Seychelles", l: "Seychelles"}, {v: "Sierra Leone", l: "Sierra Leone"}, {v: "Singapore", l: "Singapore"}, {v: "Slovakia", l: "Slovakia"}, {v: "Slovenia", l: "Slovenia"}, {v: "Solomon Islands", l: "Solomon Islands"}, {v: "Somalia", l: "Somalia"}, {v: "South Africa", l: "South Africa"}, {v: "South Korea", l: "South Korea"}, {v: "South Sudan", l: "South Sudan"}, {v: "Spain", l: "Spain"}, {v: "Sri Lanka", l: "Sri Lanka"}, {v: "Sudan", l: "Sudan"}, {v: "Suriname", l: "Suriname"}, {v: "Sweden", l: "Sweden"}, {v: "Switzerland", l: "Switzerland"}, {v: "Syria", l: "Syria"}, {v: "Taiwan", l: "Taiwan"}, {v: "Tajikistan", l: "Tajikistan"}, {v: "Tanzania", l: "Tanzania"}, {v: "Thailand", l: "Thailand"}, {v: "Timor-Leste", l: "Timor-Leste"}, {v: "Togo", l: "Togo"}, {v: "Tonga", l: "Tonga"}, {v: "Trinidad and Tobago", l: "Trinidad and Tobago"}, {v: "Tunisia", l: "Tunisia"}, {v: "Turkey", l: "Turkey"}, {v: "Turkmenistan", l: "Turkmenistan"}, {v: "Tuvalu", l: "Tuvalu"}, {v: "Uganda", l: "Uganda"}, {v: "Ukraine", l: "Ukraine"}, {v: "United Arab Emirates", l: "United Arab Emirates"}, {v: "UK", l: "United Kingdom (UK)"}, {v: "USA", l: "United States (USA)"}, {v: "Uruguay", l: "Uruguay"}, {v: "Uzbekistan", l: "Uzbekistan"}, {v: "Vanuatu", l: "Vanuatu"}, {v: "Vatican City", l: "Vatican City"}, {v: "Venezuela", l: "Venezuela"}, {v: "Vietnam", l: "Vietnam"}, {v: "Yemen", l: "Yemen"}, {v: "Zambia", l: "Zambia"}, {v: "Zimbabwe", l: "Zimbabwe"}, {v: "Kosovo", l: "Kosovo"}
 ];
 let CUSTOM_COUNTRIES = JSON.parse(localStorage.getItem("camaflix_custom_countries_v1")) || [];
 
@@ -203,17 +199,12 @@ function movieCountryList(m) {
 }
 
 function allGenres() {
-  const list = [...BASE_GENRES];
-  CUSTOM_GENRES.forEach(g => {
-    const clean = (g || "").trim();
-    if (clean && !list.some(x => x.toLowerCase() === clean.toLowerCase())) list.push(clean);
-  });
+  const list = [...CUSTOM_GENRES];
   MOVIES.forEach(m => movieGenreList(m).forEach(g => {
-    if (!list.some(x => x.toLowerCase() === g.toLowerCase())) list.push(g);
+    if (g && !list.some(x => x.toLowerCase() === g.toLowerCase())) list.push(g);
   }));
-  return list.sort((a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: "base" }));
+  return list;
 }
-
 function allCountries() {
   const list = [...BASE_COUNTRIES];
   CUSTOM_COUNTRIES.forEach(c => {
@@ -250,7 +241,9 @@ function syncYearDropdown() {
   const sel = document.getElementById("mYear");
   if (!sel) return;
   const cur = sel.value;
-  const years = [...new Set(MOVIES.map(m => String(m.year)).filter(Boolean))].sort((a, b) => b - a);
+  const nowYear = new Date().getFullYear();
+  const years = [];
+  for (let y = nowYear; y >= 1874; y--) years.push(String(y));
   sel.innerHTML = `<option value="">All Years</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
   if (cur && years.includes(cur)) sel.value = cur;
 }
@@ -1500,6 +1493,10 @@ function renderMovies() {
     (!c || movieCountryList(m).some(x => x.toLowerCase() === c.toLowerCase())) && 
     (!d || (m.dubber && sameName(m.dubber, d)))
   );
+  if (activePageId() === "genrePage" && currentGenrePageName) {
+    const gName = currentGenrePageName.toLowerCase();
+    list = list.filter(m => movieGenreList(m).some(x => x.toLowerCase() === gName));
+  }
   
   const pageId = activePageId();
   if (pageId === "series") list = list.filter(m => m.type === "series");
