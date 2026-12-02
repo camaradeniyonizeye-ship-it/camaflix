@@ -4468,16 +4468,32 @@ var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="f
 window.camaflixAds=function(fn){setTimeout(function(){try{fn();}catch(e){}},0);};
 /* SAME PATTERN AS AGASOBANUYENOW: every pop does exactly this —
    1) window.open(destination, "_blank")  2) win.focus()  3) window.location.href = ad.
-   No verification, no waiting: inside a real click the browser always allows window.open,
-   so the destination tab ALWAYS exists before the old tab goes to the ad. */
+   HARD RULE: the old tab is only ever sent to the ad AFTER the destination tab
+   really exists (window.open returned a window). If the popup blocker killed
+   window.open (some fresh devices do), the roles flip — the ad is opened in a
+   new tab and the CURRENT tab goes to the destination — so a click can NEVER
+   swallow the site: the visitor always lands on what they tapped. */
 window.camaflixSwapTabs=function(dest,ad){
 try{sessionStorage.setItem("camaflix_popped_ever","1");}catch(eS1){}
 try{sessionStorage.setItem("camaflix_swapped","1");}catch(eS2){}
 try{sessionStorage.setItem("camaflix_last_pop",String(Date.now()));}catch(eS3){}
 var w=null;
 try{w=window.open(dest,"_blank");}catch(eO){}
-if(w){try{w.focus();}catch(eF){}}
+if(w){
+try{w.focus();}catch(eF){}
+/* destination tab exists — now the old tab goes to the ad, exactly like agasobanuyenow */
 window.location.href=ad;
+return;
+}
+/* popup blocked: open the AD in a new tab instead and keep the destination
+   in the current tab. If even that is blocked, the visitor simply navigates
+   to the destination here — never stranded on the ad. */
+try{
+var a=document.createElement("a");
+a.href=ad;a.target="_blank";a.rel="noopener";
+document.body.appendChild(a);a.click();a.remove();
+}catch(eA){}
+window.location.href=dest;
 };
 /* Zone scripts load exactly like agasobaAds: first scroll/tap/key OR 3s after load.
    No raw fallback: the zones are only ever allowed to load on a session where the
