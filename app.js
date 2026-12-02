@@ -215,7 +215,7 @@ function allGenres() {
   MOVIES.forEach(m => movieGenreList(m).forEach(g => {
     if (g && !list.some(x => x.toLowerCase() === g.toLowerCase())) list.push(g);
   }));
-  return list;
+  return list.sort((a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: "base" }));
 }
 function allCountries() {
   const list = [...BASE_COUNTRIES];
@@ -255,7 +255,7 @@ function syncYearDropdown() {
   const cur = sel.value;
   const nowYear = new Date().getFullYear();
   const years = [];
-  for (let y = nowYear; y >= 1874; y--) years.push(String(y));
+  for (let y = 1874; y <= nowYear; y++) years.push(String(y));
   sel.innerHTML = `<option value="">All Years</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
   if (cur && years.includes(cur)) sel.value = cur;
 }
@@ -2161,7 +2161,13 @@ if(document.getElementById("ownerPortal"))return;
 try{
 var t=document.createElement("template");
 t.innerHTML=OWNER_PORTAL_HTML.trim();
-document.body.appendChild(t.content.firstElementChild);
+var portalEl=t.content.firstElementChild;
+var footerEl=document.querySelector("footer");
+if (footerEl && footerEl.parentNode) footerEl.parentNode.insertBefore(portalEl, footerEl);
+else document.body.appendChild(portalEl);
+try{syncGenreDropdowns();}catch(e){}
+try{syncCountryDropdowns();}catch(e){}
+try{populateDubberDropdown();}catch(e){}
 }catch(e){}
 }
 
