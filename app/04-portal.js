@@ -434,7 +434,13 @@ function show(id, push = true) {
 let heroIndex = 0;
 let heroTimer = null;
 function initHeroSlideshow() {
-  if (!MOVIES.length) return;
+  if (!MOVIES.length) {
+    const t0 = document.getElementById("heroTitle");
+    const d0 = document.getElementById("heroDesc");
+    if (t0) t0.innerText = "Camaflix Films";
+    if (d0) d0.innerText = "New movies drop every day — reconnect or check back in a moment.";
+    return;
+  }
   const heroBgEl = document.getElementById("heroBg");
   const heroPosterEl = document.getElementById("heroPoster");
   if (!heroBgEl || !heroPosterEl) return;
