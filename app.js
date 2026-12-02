@@ -2166,7 +2166,14 @@ document.body.appendChild(t.content.firstElementChild);
 }
 
 function show(id, push = true) {
+  const prevId = activePageId();
   if (id === "ownerPortal") ensureOwnerPortal();
+  const CATALOG_PAGES = ["movies", "series", "genrePage"];
+  if (CATALOG_PAGES.includes(prevId) && !CATALOG_PAGES.includes(id) && id !== "watch") {
+    currentGenrePageName = "";
+    suspendedGenre = null;
+    try { clearAllFilters(); } catch (e) {}
+  }
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   const target = document.getElementById(id) || document.getElementById("home");
   target.classList.add("active");
