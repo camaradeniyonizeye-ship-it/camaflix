@@ -1,4 +1,4 @@
-const { SITE, esc, slugify, posterFor, renderPage, sendNotFound, fetchCatalogRows } = require("../lib/layout");
+const { SITE, esc, slugify, posterFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow } = require("../lib/layout");
 
 function dubberSlugOf(name) {
   return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -10,11 +10,17 @@ function sameDubber(a, b) {
 
 function watchCard(m) {
   const slug = slugify(m.title);
-  const poster = posterFor(m.img);
+  const poster = posterFor(m.img, 400);
   const year = m.year || "";
   const country = m.country || "Rwanda";
   const genre = m.genre || "";
+  const isTv = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
+  const tag = isTv
+    ? '<span class="series-tag">' + (Array.isArray(m.episodes) && m.episodes.length ? m.episodes.length + (m.episodes.length === 1 ? " Episode" : " Episodes") : "SERIES") + "</span>"
+    : "";
   return `<a class="card" href="/watch/${esc(slug)}">
+    ${tag}
+    <span class="rating-badge">\u2B50 ${esc(m.rating || "New")}</span>
     <span class="card-poster"><img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span>
     <h3>${esc(m.title)}</h3>
     <p>${esc(year)} \u2022 ${esc(country)}${genre ? " \u2022 " + esc(genre) : ""}</p>
@@ -48,18 +54,20 @@ module.exports = async (req, res) => {
     return sendNotFound(res, "This interpreter profile is not available. Open the Interpreters page to browse all voice artists.");
   }
 
+  const dubberRow = await findDubberRow(name);
+  const photo = dubberRow && dubberRow.img ? posterFor(dubberRow.img, 400) : SITE + "/icon-192.png";
+  const poster = photo;
+
   const dubberSlug = dubberSlugOf(name);
   const profileUrl = SITE + "/interpreter/" + dubberSlug;
   const moviesCount = works.filter(function (w) { return w.type !== "series"; }).length;
   const seriesCount = works.length - moviesCount;
-  const bio = name + " interprets movies and series into Kinyarwanda on Camaflix Films. Browse all " + works.length +
-    " titles interpreted by " + name + " and watch or download them for free.";
+  const bio = (dubberRow && dubberRow.bio && String(dubberRow.bio).trim()) ||
+    (name + " interprets movies and series into Kinyarwanda on Camaflix Films. Browse all " + works.length +
+    " titles interpreted by " + name + " and watch or download them for free.");
   const pageTitle = name + " Movies & Series | Camaflix Films";
   const metaDesc = "All movies and series interpreted in Kinyarwanda by " + name + " on Camaflix Films \u2014 " +
     moviesCount + " movies and " + seriesCount + " series. Stream or download free.";
-  const card = works[0] || {};
-  const poster = posterFor(card.img);
-
   const ld = {
     "@context": "https://schema.org",
     "@type": "Person",
