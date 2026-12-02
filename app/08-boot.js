@@ -84,6 +84,9 @@ updateTournamentGate();
 function applyHashPage(){
   const path=window.location.pathname||"/";
   if(path.startsWith("/watch/")){ tryOpenFromWatchPath(false); return; }
+  var spaRoute = null;
+  try { for (var rk in SPA_ROUTES) { if (SPA_ROUTES[rk] === path) spaRoute = rk; } } catch (err) {}
+  if (spaRoute && document.getElementById(spaRoute) && !document.getElementById(spaRoute).classList.contains("active")) { show(spaRoute, false); return; }
   const h=(window.location.hash||"").replace(/^#/,"");
   if(!h){
     if(document.title!==DEFAULT_TITLE){ currentMovie=null; document.title=DEFAULT_TITLE; show("home",false); }
@@ -290,77 +293,9 @@ v.addEventListener("dblclick", function(e){
 });
 })();
 
-(function(){
-var SEASONAL = false;
-try { var d = new Date(), m = d.getMonth(), dd = d.getDate(); SEASONAL = (m === 11 && dd >= 15) || (m === 0 && dd <= 7); } catch (e) {}
-function xmasOff() { try { return localStorage.getItem("camaflix_xmas_off") === "1"; } catch (e) { return false; } }
-function applyHook() {
-  var on = document.body.classList.contains("christmas-theme") && !xmasOff();
-  document.body.classList.toggle("xmas", on);
-  document.documentElement.classList.toggle("xmas", on);
-}
-function enableTheme() {
-  /* Swap app icon (launcher/splash manifest) and favicons to the Santa-hat edition */
-  try {
-    var man = document.querySelector('link[rel="manifest"]');
-    if (man) man.setAttribute("href", "/manifest-xmas.json");
-    var apple = document.querySelector('link[rel="apple-touch-icon"]');
-    if (apple) apple.setAttribute("href", "/assets/xmas-logo.jpg");
-    var favSvg = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
-    if (favSvg) favSvg.setAttribute("href", "/assets/xmas-logo.jpg");
-  } catch (e) {}
-  document.body.classList.add("christmas-theme");
-  applyHook();
-}
-function disableTheme() {
-  document.body.classList.remove("christmas-theme");
-  applyHook();
-}
-var force = null;
-try { force = localStorage.getItem("camaflix_xmas_force"); } catch (e) {}
-if (force === "1" || (force !== "0" && SEASONAL)) enableTheme();
-else applyHook();
-window.addEventListener("load", function() {
-  if (!window._supabase) return;
-  try {
-    _supabase.from("settings").select("value").eq("key", "xmas_theme").limit(1).then(function(res) {
-      var v = res && res.data && res.data[0] && res.data[0].value;
-      if (v === "on") enableTheme();
-      else if (v === "off") disableTheme();
-    });
-  } catch (e) {}
-});
-window.toggleXmas = function () {
-  try { localStorage.setItem("camaflix_xmas_off", xmasOff() ? "0" : "1"); } catch (e) {}
-  applyHook();
-};
-})();
 
-(()=>{
-  const box=document.getElementById("cf-rot-intro");if(!box)return;
-  if(sessionStorage.getItem("camaflix_intro_seen")){box.remove();return}
-  sessionStorage.setItem("camaflix_intro_seen","1");
-  const idx=parseInt(localStorage.getItem("camaflix_intro_idx")||"0",10)%5;
-  localStorage.setItem("camaflix_intro_idx",String((idx+1)%5));
 
-  let stars='<svg class="cf-para-stars" viewBox="0 0 350 350">';
-  for(let s=0;s<22;s++){const a=(-205+s*10.5)*Math.PI/180,x=(175+142*Math.cos(a)).toFixed(1),y=(190+142*Math.sin(a)).toFixed(1);stars+=`<circle cx="${x}" cy="${y}" r="3.4" fill="#fde047"/>`}
-  stars+='</svg>';
 
-  const views=[
-    '<div class="cf-nf-ribbons"></div><div class="cf-nf-letter">C</div><div class="cf-tag">CAMAFLIX ORIGINAL</div>',
-    '<div class="cf-wt-mist"></div><div class="cf-wt-title">CAMAFLIX</div><div class="cf-tag">FILMS • PRESENT</div>',
-    '<div class="cf-univ-stars"></div><div class="cf-univ-flare"></div><div class="cf-univ-globe"></div><div class="cf-univ-ring"></div><div class="cf-title">CAMAFLIX</div><div class="cf-tag">UNIVERSAL STREAMING</div>',
-    '<div class="cf-para-sky"></div>'+stars+'<div class="cf-para-back"></div><div class="cf-para-peak"></div><div class="cf-title">CAMAFLIX</div><div class="cf-tag">PARAMOUNT COLLECTION</div>',
-    '<div class="cf-col-rays"></div><div class="cf-col-torch"></div><div class="cf-col-ped"></div><div class="cf-title">CAMAFLIX</div><div class="cf-tag">COLUMBIA CINEMA EDITION</div>'
-  ];
-  box.innerHTML=views[idx]+'<button type="button" id="cf-skip-intro">Skip Intro ▸</button>';
-  document.getElementById("cf-skip-intro").onclick=()=>box.remove();
-
-  const play=()=>{try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();if(c.state==="suspended")c.resume();const t=c.currentTime,e=c.createDelay(),f=c.createGain();e.delayTime.value=.24;f.gain.value=.35;e.connect(f);f.connect(e);e.connect(c.destination);const v=(d,tp,f1,f2,dur,vol)=>{const o=c.createOscillator(),g=c.createGain();o.type=tp;o.frequency.setValueAtTime(f1,t+d);o.frequency.exponentialRampToValueAtTime(f2,t+d+dur);g.gain.setValueAtTime(.001,t+d);g.gain.exponentialRampToValueAtTime(vol,t+d+.08);g.gain.exponentialRampToValueAtTime(.0001,t+d+dur);o.connect(g);g.connect(c.destination);g.connect(e);o.start(t+d);o.stop(t+d+dur)};if(idx===0){v(.2,"triangle",118,46,.42,.65);v(.58,"triangle",98,35,3,.85)}else if(idx===1){[523.25,659.25,783.99,1046.5].forEach((hz,i)=>v(i*.3,"sine",hz,hz,3.2,.22))}else if(idx===2){v(.15,"sine",65.4,65.4,3.6,.5);v(.5,"sawtooth",196,196,3.3,.18);v(.95,"triangle",261.6,261.6,3,.3)}else if(idx===3){[261.6,329.6,392,493.9,659.3,784].forEach((hz,i)=>v(i*.26,"sine",hz,hz,2.8,.22))}else{v(.15,"sine",73.4,73.4,3.6,.5);v(.45,"triangle",146.8,146.8,3.4,.28);v(.85,"sine",293.7,293.7,3.1,.25)}}catch(err){}};
-  play();document.addEventListener("pointerdown",play,{once:true});
-  setTimeout(()=>{if(document.body.contains(box))box.remove()},6050);
-})();
 
 (function () {
   function linkifyComments() {

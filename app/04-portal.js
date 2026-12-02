@@ -49,21 +49,6 @@ const OWNER_PORTAL_HTML = `
       <div id="manual-index-status" style="font-size:12px;margin-top:6px;color:#888"></div>
     </div>
 
-    <!-- TAB 9: CHRISTMAS THEME SWITCH -->
-    <div id="tabChristmas" class="admin-panel">
-      <b style="display:block;margin-bottom:14px">🎄 Christmas Theme Switch</b>
-      <p style="color:#bbb;font-size:13px;line-height:1.6;margin-bottom:14px">
-        AUTO runs Dec 15 – Jan 7 for every visitor. ON forces the theme site-wide (once the settings table is created in Supabase; until then it applies on this device).
-        Current: <b id="xmasStatus">checking…</b>
-      </p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="watch" style="width:auto" onclick="setXmasTheme('auto')">AUTO (Seasonal)</button>
-        <button class="watch" style="width:auto" onclick="setXmasTheme('on')">🎄 ON NOW</button>
-        <button class="watch" style="width:auto" onclick="setXmasTheme('off')">OFF</button>
-      </div>
-      <p style="color:#888;font-size:12px;margin-top:14px">Includes: festive header, 🎅 logo badge, holiday banner, canvas snowfall (visitor can toggle ❄️), gold-red buttons and card glows.</p>
-    </div>
-
     <!-- TAB 8: BULK DIRECT-LINK IMPORT & SOURCE AUDIT -->
     <div id="tabLinks" class="admin-panel">
       <form class="quick-form" onsubmit="importDirectLinks(event)">
@@ -397,7 +382,6 @@ try{populateDubberDropdown();}catch(e){}
 const SPA_ROUTES = { home: "/", movies: "/movies", series: "/series", dubbers: "/abasobanuzi", about: "/about", privacy: "/privacy", terms: "/terms", vip: "/vip" };
 function show(id, push = true) {
   if (id === "ownerPortal") ensureOwnerPortal();
-  if (SPA_ROUTES[id] && window.location.pathname !== SPA_ROUTES[id]) { window.location.href = SPA_ROUTES[id]; return; }
   if (!document.getElementById(id)) { window.location.href = "/#" + id; return; }
   const prevId = activePageId();
   const CATALOG_PAGES = ["movies", "series", "genrePage"];

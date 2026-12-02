@@ -26,6 +26,13 @@
     { "source": "/dubber/:slug", "destination": "/umusobanuzi/:slug", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/movies", "destination": "/index.html" },
+    { "source": "/series", "destination": "/index.html" },
+    { "source": "/abasobanuzi", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/vip", "destination": "/index.html" },
+    { "source": "/privacy", "destination": "/index.html" },
+    { "source": "/terms", "destination": "/index.html" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/robots.txt", "destination": "/api/robots" },
     { "source": "/watch/:path*", "destination": "/api/watch" },

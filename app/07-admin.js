@@ -74,30 +74,8 @@ function switchAdminTab(tabId, btn) {
   document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
   document.getElementById(tabId).classList.add("active");
   if (tabId === "tabComments") renderCommentsDashboard();
-  if (tabId === "tabChristmas") updateXmasStatus();
 }
 
-function xmasLocalState() {
-  try { return localStorage.getItem("camaflix_xmas_force") || "auto"; } catch (e) { return "auto"; }
-}
-function updateXmasStatus(savedCloud) {
-  const el = document.getElementById("xmasStatus");
-  if (!el) return;
-  const local = xmasLocalState();
-  const label = local === "1" ? "Forced ON" : local === "0" ? "Forced OFF" : "Auto (Dec 15 – Jan 7)";
-  const cloud = savedCloud ? " • saved site-wide ✔" : (window._supabase ? " • synced from cloud" : " • this device only");
-  el.innerText = label + cloud;
-}
-function setXmasTheme(mode) {
-  try {
-    if (mode === "auto") localStorage.removeItem("camaflix_xmas_force");
-    else localStorage.setItem("camaflix_xmas_force", mode === "on" ? "1" : "0");
-  } catch (e) {}
-  if (window._supabase) {
-    try { _supabase.from("settings").upsert({ key: "xmas_theme", value: mode }).then(function() { updateXmasStatus(true); }); } catch (e) {}
-  }
-  location.reload();
-}
 function escAdminHtml(s) {
   return String(s || "").replace(/[&<>"]/g, function(c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
