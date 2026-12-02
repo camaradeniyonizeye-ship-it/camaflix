@@ -27,6 +27,7 @@
   ],
   "rewrites": [
     { "source": "/movies", "destination": "/index.html" },
+    { "source": "/favorites", "destination": "/favorites.html" },
     { "source": "/series", "destination": "/index.html" },
     { "source": "/abasobanuzi", "destination": "/index.html" },
     { "source": "/about", "destination": "/index.html" },

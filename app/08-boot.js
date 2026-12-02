@@ -12,6 +12,8 @@ generateEpisodeInputs();
 
 if (window.location.hash === "#owner-cama") show("ownerPortal");
 applyFiltersFromUrl();
+if ((window.location.hash || "") === "#dashboard" && document.getElementById("vipDash")) show("vipDash", false);
+if ((window.location.hash || "") === "#tournament" && document.getElementById("tournament")) show("tournament", false);
 
 /* MPA: catalog pages are real .html files now — mount the filter bar/grid for the active page */
 (function(){

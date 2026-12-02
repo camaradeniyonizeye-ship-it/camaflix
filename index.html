@@ -56,7 +56,7 @@
     <a id="nav-movies" href="/movies">🎬 Movies (<span class="movieCountBadge">0</span>)</a>
     <a id="nav-series" href="/series">📺 Series (<span class="seriesCountBadge">0</span>)</a>
     <a id="nav-dubbers" href="/abasobanuzi">Interpreters</a>
-    <a id="nav-favorites" onclick="show('favorites')">❤️ My List</a>
+    <a id="nav-favorites" href="/favorites">❤️ My List</a>
     <a id="nav-about" href="/about">About Us</a>
     <span class="more">
       <a>More ▾</a>
@@ -66,7 +66,7 @@
           <a href="/movies">All Movies</a>
           <a href="/abasobanuzi">Interpreters</a>
           <a href="/about">About Us</a>
-          <a id="navTournament" onclick="show('tournament')" style="display:none">🏆 Tournament</a>
+          <a id="navTournament" href="/vip#tournament" style="display:none">🏆 Tournament</a>
           <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
         </div>
       </div>
@@ -129,7 +129,7 @@
     <span class="icon">🎙️</span>
     <span>Interpreters</span>
   </a>
-  <a id="mnav-favorites" onclick="show('favorites')">
+  <a id="mnav-favorites" href="/favorites">
     <span class="icon">❤️</span>
     <span>My List</span>
   </a>
@@ -225,147 +225,6 @@
   <div class="gchip-strip gchipStrip" style="padding:0 30px 10px"></div>
 
   <div id="homeAds"></div>
-</div>
-
-<!-- MOVIES / SERIES CATALOG -->
-<div id="favorites" class="page">
-  <div style="padding:25px 30px 0">
-    <small style="color:#ff2d2d;letter-spacing:2px;font-weight:800">MY LIST</small>
-    <h1 style="font-size:32px;margin:5px 0">❤️ My Favourites (<span class="favCountBadge">0</span>)</h1>
-    <p style="color:#999;font-size:13px">Tap the ♡ on any movie or series to save it here — your list stays on your phone.</p>
-  </div>
-  <div class="grid" id="favGrid" style="padding:16px 30px 40px"></div>
-</div>
-
-<div id="vip" class="page">
-  <div style="padding:30px 20px;text-align:center">
-    <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">UNLIMITED ACCESS</small>
-    <h1 style="font-size:34px;margin-top:6px">👑 Upgrade to CamaFlix VIP ⭐</h1>
-    <p style="color:#999;margin-top:8px">Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>Camarade (0798373539)</b>.</p>
-  </div>
-  <div class="vip-grid">
-    <div class="vip-card">
-      <h3>👑 Daily VIP Pass</h3>
-      <div class="price">500 RWF</div>
-      <p style="color:#999;font-size:13px">24 Hours • HD • No Ads</p>
-      <button onclick="openVipModal('Daily Pass — 500 RWF')">Buy Daily 👑 →</button>
-    </div>
-    <div class="vip-card pop">
-      <span style="background:#ffcc00;color:#000;font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px">👑 MOST POPULAR</span>
-      <h3 style="margin-top:8px">👑 Weekly VIP Pass</h3>
-      <div class="price">1,500 RWF</div>
-      <p style="color:#999;font-size:13px">7 Days • HD • Direct Downloads</p>
-      <button onclick="openVipModal('Weekly Pass — 1,500 RWF')">Buy Weekly 👑 →</button>
-    </div>
-    <div class="vip-card">
-      <h3>👑 Monthly VIP Pass</h3>
-      <div class="price">2,000 RWF</div>
-      <p style="color:#999;font-size:13px">30 Days • HD • Movie Requests</p>
-      <button onclick="openVipModal('Monthly Pass — 2,000 RWF')">Buy Monthly 👑 →</button>
-    </div>
-  </div>
-  <div style="max-width:420px;margin:0 auto;padding:0 20px 10px">
-    <div class="momo-code" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <input id="vipCodeInput" placeholder="Enter your VIP token" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
-      <button onclick="activateVipDevice()" style="background:#ffcc00;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer;min-height:42px">Activate 👑</button>
-    </div>
-    <p style="color:#999;font-size:12px;text-align:center;margin-top:8px">🔑 Enter the VIP token Camarade sent you on WhatsApp. It starts counting the moment you activate it and auto-expires when the pass ends. 📱 One token works on ONE device — extra devices need Camarade's approval.</p>
-  </div>
-  <div style="text-align:center;padding:2px 0 20px"><button class="watch" style="padding:11px 20px" onclick="show('vipDash')">📊 My VIP Dashboard →</button></div>
-  <p style="text-align:center;color:#999;font-size:13px;padding:14px 24px 24px">Instant activation within 2 minutes via <img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp <b>0798373539</b> (Camarade).</p>
-</div>
-
-<!-- VIP DASHBOARD -->
-<div id="vipDash" class="page">
-  <div style="padding:30px 20px;text-align:center">
-    <small style="color:#ffcc00;letter-spacing:2px;font-weight:800">MY ACCOUNT</small>
-    <h1 style="font-size:32px;margin-top:6px">📊 VIP Dashboard</h1>
-    <p style="color:#999;margin-top:8px">Manage your premium account — status, payments, profile.</p>
-  </div>
-  <div style="max-width:860px;margin:0 auto;padding:0 20px 40px">
-    <div class="table-box">
-      <div style="padding:16px"><b>💎 Subscription Status</b></div>
-      <div id="vipDashStatus" style="padding:0 16px 18px"></div>
-    </div>
-    <div class="table-box">
-      <div style="padding:16px"><b>🧾 Payment History</b></div>
-      <table>
-        <thead><tr><th>Date</th><th>Pass</th><th>Amount</th><th>Expires</th></tr></thead>
-        <tbody id="vipDashPayments"></tbody>
-      </table>
-    </div>
-    <div class="table-box">
-      <div style="padding:16px"><b>👤 Profile Settings</b></div>
-      <div style="padding:0 16px 18px">
-        <p style="color:#999;font-size:13px">Your device: <b id="vipDashDevice" style="color:#ffcc00"></b></p>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
-          <input id="vipDashMomo" placeholder="Your MTN MoMo number (07...)" style="flex:1;min-width:180px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
-          <button onclick="saveVipProfile()" style="background:#ffcc00;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer;min-height:42px">Save</button>
-        </div>
-        <p style="color:#999;font-size:12px;margin-top:8px">📱 Your MoMo number is used for VIP payments and tournament prize payouts.</p>
-      </div>
-    </div>
-    <div style="background:linear-gradient(135deg,#6e4a06,#141414);border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:18px;margin-top:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-      <div><b>🏆 Weekend Tournament</b><p style="color:#999;font-size:13px;margin-top:4px">Share your link — win up to 10,000 RWF on MoMo.</p></div>
-      <button class="watch" style="padding:10px 18px" onclick="show('tournament')">Join now →</button>
-    </div>
-  </div>
-</div>
-
-<!-- TOURNAMENT -->
-<div id="tournament" class="page">
-  <div style="padding:34px 20px;text-align:center;background:linear-gradient(160deg,#201602 0%,#0a0a0a 75%)">
-    <div style="font-size:50px">🏆</div>
-    <h1 style="font-size:30px;margin-top:6px">IRUSHANWA RYA WEEKEND RIRAKOMEJE!</h1>
-    <p style="color:#ffcc00;font-weight:700;margin-top:8px">Sangiza inshuti zawe CamaFlix, utsindire amafaranga kuri MoMo 💸</p>
-  </div>
-  <div id="tournamentLive" style="max-width:860px;margin:0 auto;padding:20px 20px 40px">
-    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:20px">
-      <div class="vip-card pop" style="max-width:190px"><h3>🥇 Uwa 1</h3><div class="price">10,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
-      <div class="vip-card" style="max-width:190px"><h3>🥈 Uwa 2</h3><div class="price">5,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
-      <div class="vip-card" style="max-width:190px"><h3>🥉 Uwa 3</h3><div class="price">3,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
-      <div class="vip-card" style="max-width:190px"><h3>🏅 Uwa 4 – 10</h3><div class="price">VIP Week</div><p style="color:#999;font-size:13px">HD • No Ads • 7 days</p></div>
-    </div>
-    <div class="table-box">
-      <div style="padding:16px"><b>❓ Uko bikora (How it works)</b></div>
-      <div style="padding:0 16px 18px;color:#ccc;font-size:14px;line-height:1.9">
-        <p><b style="color:#ffcc00">1.</b> Iyandikishe ku buntu hano (izina + numero ya MoMo), ubone link yawe bwite.</p>
-        <p><b style="color:#ffcc00">2.</b> Tap "Share to WhatsApp", post it to your Status and Groups during the weekend show. 🇷🇼</p>
-        <p><b style="color:#ffcc00">3.</b> Buri muntu ufungura link yawe akareba filme — ibara ku izina ryawe. Uko bakoresha link yawe ari benshi niko amanota aba menshi.</p>
-      </div>
-    </div>
-    <div class="table-box">
-      <div style="padding:16px"><b>📝 Iyandikishe (Register)</b></div>
-      <div style="padding:0 16px 18px">
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <input id="tourName" placeholder="Izina ryawe" style="flex:1;min-width:160px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
-          <input id="tourMomo" placeholder="Numero ya MoMo (07...)" style="flex:1;min-width:160px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
-          <button onclick="joinTournament()" style="background:#ffcc00;color:#000;border:none;padding:10px 18px;border-radius:20px;font-weight:800;cursor:pointer">REGISTER 🏆</button>
-          <button onclick="copyTourLink()" style="background:#1c1c1c;color:#fff;border:1px solid #333;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer">Copy link 🔗</button>
-          <button onclick="shareTournament()" style="background:#25D366;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer">Sangiza kuri WhatsApp 📣</button>
-        </div>
-        <p style="color:#999;font-size:13px;margin-top:12px"><span id="tourMyName"></span> • Amanota yawe: <b id="tourMyPoints" style="color:#ffcc00">0</b></p>
-        <p style="color:#999;font-size:12px;margin-top:6px">Link yawe: <span id="tourLink" style="color:#ffcc00;word-break:break-all"></span></p>
-      </div>
-    </div>
-    <div class="table-box">
-      <div style="padding:16px"><b>🏆 Leaderboard — Weekend</b></div>
-      <table>
-        <thead><tr><th>#</th><th>Player</th><th>People who watched</th></tr></thead>
-        <tbody id="tourLeaderboard"></tbody>
-      </table>
-    </div>
-    <p style="text-align:center;color:#999;font-size:13px;padding:6px 24px">Awards zitangwa ku wa mbere(Monday) — amafaranga yose ashyirwa kuri MoMo y'uwatsinze. Buri wese afite amahirwe yiwe 🎯 THE MORE YOU SHARE THE BIG YOU WIN</p>
-  </div>
-  <div id="tournamentLocked" style="display:none;padding:70px 24px;text-align:center">
-    <div style="font-size:52px">⏳</div>
-    <h1 style="font-size:28px;margin-top:10px">IRUSHANWA RITEYE GUTYA</h1>
-    <p style="color:#ffcc00;font-weight:700;margin-top:10px">Ritangira kuwa gatanu (FRIDAY) kandi rikomeza kugeza ku cyumweru (SUNDAY).</p>
-    <p style="color:#999;font-size:14px;margin-top:8px">WiTegereza rero — amafaranga ya MoMo arahari: 🥇 10,000 RWF • 🥈 5,000 RWF • 🥉 3,000 RWF • 4–10: VIP Week</p>
-    <p style="color:#999;font-size:13px;margin-top:6px">Tap here every Friday and kick off your weekend with the show 🤩</p>
-  </div>
 </div>
 
 <!-- INVISIBLE OWNER ADMIN PORTAL -->

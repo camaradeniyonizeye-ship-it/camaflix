@@ -3,7 +3,7 @@ const SHELL_CACHE = "camaflix-shell-" + VERSION;
 const ASSET_CACHE = "camaflix-assets-" + VERSION;
 const CORE = [
   "/", "/index.html", "/404.html",
-  "/movies", "/series", "/abasobanuzi", "/about", "/vip", "/privacy", "/terms",
+  "/movies", "/series", "/abasobanuzi", "/about", "/favorites", "/vip", "/privacy", "/terms",
   "/app.js", "/captions.js", "/styles.css",
   "/app/00-config.js", "/app/01-data.js", "/app/02-cards.js", "/app/03-catalog.js",
   "/app/04-portal.js", "/app/05-vip.js", "/app/06-social.js", "/app/07-admin.js", "/app/08-boot.js",
