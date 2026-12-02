@@ -311,36 +311,32 @@ function toggleNewGenreInput() {
   syncExtraGenreChips();
 }
 
-function toggleExtraChip(el) {
-  if (el) el.classList.toggle("active");
-}
-
 function syncExtraGenreChips() {
   const wrap = document.getElementById("qExtraGenres");
   if (!wrap) return;
   const primary = document.getElementById("qGenre").value;
-  const selected = [...wrap.querySelectorAll(".chip.active")].map(el => el.dataset.value);
+  const selected = [...wrap.selectedOptions].map(o => o.value);
   wrap.innerHTML = allGenres().filter(g => g !== primary).map(g =>
-    `<button type="button" class="chip${selected.includes(g) ? " active" : ""}" data-value="${escapeHtml(g)}" onclick="toggleExtraChip(this)">${escapeHtml(g)}</button>`).join("");
+    `<option value="${escapeHtml(g)}"${selected.includes(g) ? " selected" : ""}>${escapeHtml(g)}</option>`).join("");
 }
 
 function selectedExtraGenres() {
   const wrap = document.getElementById("qExtraGenres");
-  return wrap ? [...wrap.querySelectorAll(".chip.active")].map(el => el.dataset.value) : [];
+  return wrap ? [...wrap.selectedOptions].map(o => o.value) : [];
 }
 
 function syncExtraCountryChips() {
   const wrap = document.getElementById("qExtraCountries");
   if (!wrap) return;
   const primary = document.getElementById("qCountry").value;
-  const selected = [...wrap.querySelectorAll(".chip.active")].map(el => el.dataset.value);
+  const selected = [...wrap.selectedOptions].map(o => o.value);
   wrap.innerHTML = allCountries().filter(c => c.v !== primary).map(c =>
-    `<button type="button" class="chip${selected.includes(c.v) ? " active" : ""}" data-value="${escapeHtml(c.v)}" onclick="toggleExtraChip(this)">${escapeHtml(c.l)}</button>`).join("");
+    `<option value="${escapeHtml(c.v)}"${selected.includes(c.v) ? " selected" : ""}>${escapeHtml(c.l)}</option>`).join("");
 }
 
 function selectedExtraCountries() {
   const wrap = document.getElementById("qExtraCountries");
-  return wrap ? [...wrap.querySelectorAll(".chip.active")].map(el => el.dataset.value) : [];
+  return wrap ? [...wrap.selectedOptions].map(o => o.value) : [];
 }
 
 function toggleNewCountryInput() {
@@ -1905,7 +1901,7 @@ const OWNER_PORTAL_HTML = `
         </div>
         <div>
           <label>4C. Additional Countries (multi-select)</label>
-          <div class="chip-row" id="qExtraCountries"></div>
+          <select id="qExtraCountries" multiple size="4" style="width:100%;max-width:320px;padding:8px;border-radius:8px;background:#1a1a1a;color:#fff;border:1px solid #333"></select>
         </div>
         <div id="newGenreWrap" style="display:none">
           <label>5B. New Genre Name</label>
@@ -1913,7 +1909,7 @@ const OWNER_PORTAL_HTML = `
         </div>
         <div>
           <label>5C. Additional Genres (multi-select)</label>
-          <div class="chip-row" id="qExtraGenres"></div>
+          <select id="qExtraGenres" multiple size="4" style="width:100%;max-width:320px;padding:8px;border-radius:8px;background:#1a1a1a;color:#fff;border:1px solid #333"></select>
         </div>
 
         <!-- SINGLE MOVIE LINKS -->
@@ -3892,8 +3888,8 @@ function editMovie(id) {
     document.getElementById("qNewCountryInput").value = m.country || "";
   }
   toggleNewCountryInput();
-  document.querySelectorAll("#qExtraGenres .chip").forEach(el => { el.classList.toggle("active", (m.genres || []).some(g => g === el.dataset.value)); });
-  document.querySelectorAll("#qExtraCountries .chip").forEach(el => { el.classList.toggle("active", (m.countries || []).some(c => c === el.dataset.value)); });
+  document.querySelectorAll("#qExtraGenres option").forEach(o => { o.selected = (m.genres || []).some(g => g === o.value); });
+  document.querySelectorAll("#qExtraCountries option").forEach(o => { o.selected = (m.countries || []).some(c => c === o.value); });
   document.getElementById("qPoster").value = m.img || "";
   document.getElementById("qDesc").value = m.desc || "";
   document.getElementById("qDownloadOverride").value = m.downloadOverride || "";
@@ -3963,8 +3959,8 @@ function resetPublishForm() {
   toggleNewGenreInput();
   toggleNewCountryInput();
   toggleTrailerInput();
-  document.querySelectorAll("#qExtraGenres .chip").forEach(el => { el.classList.remove("active"); });
-  document.querySelectorAll("#qExtraCountries .chip").forEach(el => { el.classList.remove("active"); });
+  document.querySelectorAll("#qExtraGenres option").forEach(o => { o.selected = false; });
+  document.querySelectorAll("#qExtraCountries option").forEach(o => { o.selected = false; });
   toggleEpisodeInputs();
   document.getElementById("publishSubmitBtn").innerText = "Publish Live to Cloud ☁️";
   document.getElementById("cancelEditBtn").style.display = "none";
