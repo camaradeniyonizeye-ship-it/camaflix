@@ -828,3 +828,7 @@ body.fx-leaving #fxVeil{opacity:1}
   @keyframes fastSnow {
     to { background-position: 30px 220px, -20px 220px, 15px 220px; }
   }
+
+/* Hamburger genre chips: one horizontal scrollable line */
+.genre-menu .gchip-strip{flex-wrap:nowrap;display:flex;overflow-x:auto;overflow-y:hidden;max-height:none;-webkit-overflow-scrolling:touch}
+.genre-menu .gchip{white-space:nowrap;flex:0 0 auto;min-height:38px;padding:9px 16px;font-size:13px}
