@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
   const metaDesc = "Watch " + title + (year ? " (" + year + ")" : "") + " \u2014 " + (genre || "Movie") + " from " + country +
     ", interpreted by " + dubber + ". Stream or download on Camaflix Films.";
   const poster = posterFor(m.img, 600);
-  const pageTitle = "Watch " + title + (year ? " (" + year + ")" : "") + " Agasobanuye | Umusobanuzi: " + dubber + " | Camaflix Films";
+  const pageTitle = title + (year ? " (" + year + ")" : "") + " | " + dubber + " | Camaflix Films";
   const src = videoSource(m);
   const dubberRow = await findDubberRow(m.dubber);
   const dubberPhoto = dubberRow && dubberRow.img ? posterFor(dubberRow.img, 200) : SITE + "/icon-192.png";
