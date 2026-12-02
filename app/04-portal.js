@@ -36,7 +36,6 @@ const OWNER_PORTAL_HTML = `
       <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">💬 Comments Dashboard (<span id="cmDashCount">0</span>)</button>
       <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
       <button class="admin-tab" onclick="switchAdminTab('tabLinks',this)">🔗 Direct Links</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabChristmas',this)">🎄 Christmas Theme</button>
     </div>
 
     <!-- INSTANT SEARCH INDEXING (compact, always visible in Owner Portal) -->
@@ -382,7 +381,7 @@ try{populateDubberDropdown();}catch(e){}
 const SPA_ROUTES = { home: "/", movies: "/movies", series: "/series", dubbers: "/abasobanuzi", about: "/about", privacy: "/privacy", terms: "/terms", vip: "/vip" };
 function show(id, push = true) {
   if (id === "ownerPortal") ensureOwnerPortal();
-  if (!document.getElementById(id)) { window.location.href = "/#" + id; return; }
+  if (!document.getElementById(id)) { window.location.href = SPA_ROUTES[id] || ("/" + id.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()); return; }
   const prevId = activePageId();
   const CATALOG_PAGES = ["movies", "series", "genrePage"];
   if (CATALOG_PAGES.includes(prevId) && !CATALOG_PAGES.includes(id) && id !== "watch") {
