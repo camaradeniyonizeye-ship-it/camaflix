@@ -21,7 +21,7 @@
         }
       ],
       "destination": "https://camaflixfilms.vercel.app/:path*",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/index.html",
