@@ -240,47 +240,11 @@
     <button onclick="sortMovies('popular',this)">Most Popular</button>
     <button onclick="sortMovies('rated',this)">Top Rated</button>
     
-    <span id="mGenreWrap"><select id="mGenre" onchange="renderMovies()">
-      <option value="">All Genres</option>
-      <option>Action</option>
-      <option>Comedy</option>
-      <option>Drama</option>
-      <option>Fantasy</option>
-      <option>Horror</option>
-      <option>Sci-Fi</option>
-    </select></span>
+    <span id="mGenreWrap"><select id="mGenre" onchange="renderMovies()"></select></span>
     
-    <select id="mYear" onchange="renderMovies()">
-      <option value="">All Years</option>
-      <option value="2014">2014</option>
-      <option value="2017">2017</option>
-      <option value="2019">2019</option>
-      <option value="2021">2021</option>
-      <option value="2025">2025</option>
-      <option value="2026">2026</option>
-    </select>
+    <select id="mYear" onchange="renderMovies()"></select>
 
-    <select id="mCountry" onchange="renderMovies()">
-      <option value="">All Countries</option>
-      <option value="Brazil">Brazil</option>
-      <option value="China">China</option>
-      <option value="France">France</option>
-      <option value="India">India</option>
-      <option value="Japan">Japan</option>
-      <option value="Kenya">Kenya</option>
-      <option value="Mexico">Mexico</option>
-      <option value="Nigeria">Nigeria</option>
-      <option value="Rwanda">Rwanda</option>
-      <option value="South Africa">South Africa</option>
-      <option value="South Korea">South Korea</option>
-      <option value="Spain">Spain</option>
-      <option value="Tanzania">Tanzania</option>
-      <option value="Turkey">Turkey</option>
-      <option value="Uganda">Uganda</option>
-      <option value="UK">United Kingdom (UK)</option>
-      <option value="USA">USA</option>
-      
-    </select>
+    <select id="mCountry" onchange="renderMovies()"></select>
 
     <select id="mDubber" onchange="renderMovies()">
       <option value="">All Interpreters</option>
