@@ -91,6 +91,20 @@ function dedupeCustomDubbers() {
   localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
 }
 
+function isPlaceholderImg(u) {
+  const v = String(u || "").trim();
+  return !v || v.indexOf("icon-192") !== -1 || v.indexOf("icon-512") !== -1;
+}
+
+// Request right-sized Google CDN photos: full-size =s800 sources are heavy on
+// mobile networks, so small avatars load =s96/=s200 variants instead.
+function dubPhotoUrl(u, size) {
+  const v = String(u || "").trim();
+  const sz = parseInt(size, 10) || 400;
+  if (v.indexOf("googleusercontent.com") === -1) return v;
+  if (/=[shw]\d+(-[a-z0-9-]+)*$/.test(v)) return v.replace(/=[shw]\d+/, "=s" + sz);
+  return v + "=s" + sz;
+}
 function syncDubbersList() {
   const seen = new Set();
   const combined = [];
@@ -113,7 +127,12 @@ function syncDubbersList() {
   };
   DEFAULT_DUBBERS.forEach(d => {
     const c = cloudFor(dubKey(d.name));
-    if (c && c.name) push({ ...c }, c._baseName || d.name);
+    if (c && c.name) {
+      const merged = { ...c };
+      if (isPlaceholderImg(merged.img) && !isPlaceholderImg(d.img)) merged.img = d.img;
+      if (!String(merged.bio || "").trim() && d.bio) merged.bio = d.bio;
+      push(merged, c._baseName || d.name);
+    }
     else push({ ...d }, d.name);
   });
   [...CLOUD_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => push({ ...d }, d._baseName || d.name));

@@ -157,7 +157,7 @@ function globalFilter() {
     + (dubHits.length ? `<div class="search-group-h">🎤 Interpreters</div>` + dubHits.map(d => {
         const safeD = escapeHtml(d.name).replace(/'/g, "\\'");
         return `<a class="search-hit" href="#" onclick="event.preventDefault();event.stopPropagation();rememberSearch();closeSearchBar();openDubber('${safeD}')">
-        <span class="hit-poster"><img src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span>
+        <span class="hit-poster"><img src="${dubPhotoUrl(d.img, 200)}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span>
         <span class="hit-info"><b>${escapeHtml(d.name)}</b><small>🎤 Interpreter</small></span>
       </a>`;
       }).join("") : "");

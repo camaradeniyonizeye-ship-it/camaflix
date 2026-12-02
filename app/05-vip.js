@@ -324,7 +324,7 @@ function expandPic(src, name) {
   if (!v || !src) return;
   const img = v.querySelector("img");
   img.style.display = "";
-  img.src = src;
+  img.src = dubPhotoUrl(src, 800);
   img.alt = name || "Photo";
   v.style.display = "flex";
 }
@@ -336,7 +336,7 @@ function openDubber(name) {
   document.getElementById("dpName").innerText = d.name;
   document.getElementById("dpName2").innerText = d.name;
   document.getElementById("dpBio").innerText = d.bio;
-  document.getElementById("dpImg").src = d.img;
+  document.getElementById("dpImg").src = dubPhotoUrl(d.img, 400);
   document.getElementById("dpTitle").innerText = `Titles by ${d.name}`;
   const works = MOVIES.filter(m => sameName(m.dubber, d.name));
   document.getElementById("dpCount").innerText = works.length;

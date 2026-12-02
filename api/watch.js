@@ -1,4 +1,4 @@
-const { SITE, esc, slugify, posterFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow } = require("../lib/layout");
+const { SITE, esc, slugify, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow } = require("../lib/layout");
 const { videoSource } = require("../lib/player");
 
 function watchCard(m) {
@@ -69,7 +69,7 @@ module.exports = async (req, res) => {
   const pageTitle = title + (year ? " (" + year + ")" : "") + " | " + dubber + " | Camaflix Films";
   const src = videoSource(m);
   const dubberRow = await findDubberRow(m.dubber);
-  const dubberPhoto = dubberRow && dubberRow.img ? posterFor(dubberRow.img, 200) : SITE + "/icon-192.png";
+  const dubberPhoto = dubberImgFor(dubberRow, 200);
 
   const ld = {
     "@context": "https://schema.org",
