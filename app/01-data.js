@@ -50,6 +50,23 @@ async function loadMoviesFromCloud() {
     refreshAdminUI();
     return;
   }
+  if (cachedCloud.length) {
+    var nowMs = Date.now(), lastLoad = 0;
+    try { lastLoad = parseInt(sessionStorage.getItem("camaflix_last_cloud_load") || "0", 10) || 0; } catch (eT0) {}
+    if (nowMs - lastLoad < 20000) {
+      MOVIES = [...localExtras, ...cachedCloud].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
+      syncDubbersList();
+      syncGenreDropdowns();
+      syncCountryDropdowns();
+      syncYearDropdown();
+      applyFiltersFromUrl();
+      renderAllCatalogs();
+      initHeroSlideshow();
+      refreshAdminUI();
+      return;
+    }
+    try { sessionStorage.setItem("camaflix_last_cloud_load", String(nowMs)); } catch (eT1) {}
+  }
   if (!cachedCloud.length) {
     // Fast first paint: show local + default catalog immediately, cloud data replaces it when it arrives
     MOVIES = [...localExtras, ...DEFAULT_MOVIES];
@@ -69,7 +86,7 @@ async function loadMoviesFromCloud() {
   }
   try {
     const cloudFetch = _supabase.from('movies').select('*').order('id', { ascending: false });
-    const cloudTimeout = new Promise(res => setTimeout(() => res({ data: null, error: { message: 'cloud timeout' } }), 8000));
+    const cloudTimeout = new Promise(res => setTimeout(() => res({ data: null, error: { message: 'cloud timeout' } }), 15000));
     const { data, error } = await Promise.race([cloudFetch, cloudTimeout]);
     if (error || !data || data.length === 0) {
       if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
@@ -89,6 +106,10 @@ async function loadMoviesFromCloud() {
   initHeroSlideshow();
   refreshAdminUI();
   loadEngagementFromCloud();
+  if (!MOVIES.length && !window.camaflix_cloud_retry) {
+    window.camaflix_cloud_retry = true;
+    setTimeout(function () { try { loadMoviesFromCloud(); } catch (eRetry) {} }, 6000);
+  }
 }
 
 // One-time rescue tool: movies published before the Supabase schema fix were
