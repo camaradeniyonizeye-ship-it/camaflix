@@ -146,6 +146,22 @@
     <h1 style="font-size:32px;margin:5px 0">📺 Series (<span class="seriesCountBadge">0</span>)</h1>
     <p style="color:#999;font-size:13px">Shows and comedy interpreted in Kinyarwanda · <a href="/movies" style="color:#ff4d4d;cursor:pointer;font-weight:800">🎬 Browse Movies →</a></p>
   </div>
+  <div class="filters" id="moviesFilters">
+    <button class="active" onclick="sortMovies('recent',this)">All</button>
+    <button onclick="sortMovies('popular',this)">Most Popular</button>
+    <button onclick="sortMovies('rated',this)">Top Rated</button>
+    
+    <span id="mGenreWrap"><select id="mGenre" onchange="renderMovies()"></select></span>
+    
+    <select id="mYear" onchange="renderMovies()"></select>
+
+    <select id="mCountry" onchange="renderMovies()"></select>
+
+    <select id="mDubber" onchange="renderMovies()">
+      <option value="">All Interpreters</option>
+    </select>
+  </div>
+  <div class="grid" id="moviesGrid"></div>
   <div id="seriesCatalogMount"></div>
 </div>
 
