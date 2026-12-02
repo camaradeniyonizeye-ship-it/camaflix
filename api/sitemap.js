@@ -12,6 +12,26 @@ function dubberSlugOf(name) {
 }
 
 module.exports = async (req, res) => {
+  let urls = [];
+  const now = new Date().toISOString().slice(0, 10);
+  try {
+    return await buildSitemap(req, res, urls, now);
+  } catch (e) {
+    // Never 500: fall back to the static pages so Google always gets a valid sitemap
+    try {
+      [["/", now, "daily", "1.0"], ["/movies", now, "daily", "0.9"], ["/series", now, "daily", "0.9"],
+       ["/abasobanuzi", now, "weekly", "0.8"], ["/vip", now, "weekly", "0.6"], ["/about", now, "monthly", "0.5"]]
+        .forEach(function (u) { urls.push(u); });
+      return sendXml(res, urls, now);
+    } catch (e2) {
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/xml; charset=utf-8");
+      res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>');
+    }
+  }
+};
+
+async function buildSitemap(req, res, urls, now) {
   const rows = await fetchCatalogRows();
   const now = new Date().toISOString().slice(0, 10);
 
@@ -62,6 +82,10 @@ module.exports = async (req, res) => {
     urls.push(["/umusobanuzi/" + ds, now, "weekly", "0.7"]);
   });
 
+  return sendXml(res, urls, now);
+}
+
+function sendXml(res, urls, now) {
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map(function (u) {
@@ -76,4 +100,4 @@ module.exports = async (req, res) => {
   res.setHeader("Content-Type", "text/xml; charset=utf-8");
   res.setHeader("Cache-Control", "s-maxage=600, stale-while-revalidate=1800");
   res.end(xml);
-};
+}
