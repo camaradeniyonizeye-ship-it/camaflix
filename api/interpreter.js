@@ -78,10 +78,6 @@ module.exports = async (req, res) => {
     image: photoLarge,
     worksFor: { "@type": "Organization", name: "Camaflix Films", url: SITE + "/" }
   };
-  const headExtra = 'const ldHtmlBreadcrumb = '<script type="application/ld+json">' + JSON.stringify(interpBreadcrumb).split("<").join("\\u003c") + '</script>';
-  <script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +
-    '<meta name="keywords" content="' + esc([name + " abasobanuzi", name + " umusobanuzi", name + " photo", "abasobanuzi", "umusobanuzi", "agasobanuye", "camaflix films"].join(", ")) + '">\n';
-
   const interpBreadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -91,6 +87,12 @@ module.exports = async (req, res) => {
       { "@type": "ListItem", position: 3, name: name, item: SITE + "/umusobanuzi/" + slug }
     ]
   };
+  const headExtra =
+    '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +
+    '<script type="application/ld+json">' + JSON.stringify(interpBreadcrumb).split("<").join("\\u003c") + "</script>\n" +
+    '<meta name="keywords" content="' + esc([name + " abasobanuzi", name + " umusobanuzi", name + " photo", "abasobanuzi", "umusobanuzi", "agasobanuye", "camaflix films"].join(", ")) + '">\n';
+
+
   const body = `<div id="dubberProfile" class="page active">
   <div class="breadcrumb"><a href="/">Home</a> \u203A <a href="/abasobanuzi">Interpreters</a> \u203A <b style="color:#fff">${esc(name)}</b></div>
 
