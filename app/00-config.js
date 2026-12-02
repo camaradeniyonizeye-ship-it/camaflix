@@ -91,6 +91,10 @@ function dedupeCustomDubbers() {
   localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
 }
 
+function isPlaceholderImg(u) {
+  const v = String(u || "").trim();
+  return !v || v.indexOf("icon-192") !== -1 || v.indexOf("icon-512") !== -1;
+}
 function syncDubbersList() {
   const seen = new Set();
   const combined = [];
@@ -113,7 +117,12 @@ function syncDubbersList() {
   };
   DEFAULT_DUBBERS.forEach(d => {
     const c = cloudFor(dubKey(d.name));
-    if (c && c.name) push({ ...c }, c._baseName || d.name);
+    if (c && c.name) {
+      const merged = { ...c };
+      if (isPlaceholderImg(merged.img) && !isPlaceholderImg(d.img)) merged.img = d.img;
+      if (!String(merged.bio || "").trim() && d.bio) merged.bio = d.bio;
+      push(merged, c._baseName || d.name);
+    }
     else push({ ...d }, d.name);
   });
   [...CLOUD_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => push({ ...d }, d._baseName || d.name));

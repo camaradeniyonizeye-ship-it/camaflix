@@ -1,4 +1,4 @@
-const { SITE, esc, slugify, posterFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow } = require("../lib/layout");
+const { SITE, esc, slugify, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow } = require("../lib/layout");
 
 function dubberSlugOf(name) {
   return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -55,9 +55,9 @@ module.exports = async (req, res) => {
   }
 
   const dubberRow = await findDubberRow(name);
-  const photo = dubberRow && dubberRow.img ? posterFor(dubberRow.img, 400) : SITE + "/icon-192.png";
+  const photo = dubberImgFor(dubberRow, 400);
   const poster = photo;
-  const photoLarge = dubberRow && dubberRow.img ? posterFor(dubberRow.img, 600) : SITE + "/icon-512.png";
+  const photoLarge = dubberImgFor(dubberRow, 600);
 
   const dubberSlug = dubberSlugOf(name);
   const profileUrl = SITE + "/umusobanuzi/" + dubberSlug;
