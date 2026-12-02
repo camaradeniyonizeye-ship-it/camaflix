@@ -53,6 +53,15 @@ module.exports = async (req, res) => {
   const title = m.title || "Camaflix Films";
   const isTv = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
   const canonicalSlug = slugify(title);
+  const watchBreadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" },
+      { "@type": "ListItem", position: 2, name: catLabel, item: catUrl },
+      { "@type": "ListItem", position: 3, name: title, item: watchUrl }
+    ]
+  };
   const watchUrl = SITE + "/watch/" + canonicalSlug;
   const catLabel = isTv ? "Series" : "Movies";
   const catUrl = SITE + (isTv ? "/series" : "/movies");
@@ -92,7 +101,7 @@ module.exports = async (req, res) => {
   if (genre) ld.genre = genre;
   if (year) ld.dateCreated = String(year);
   const headExtra =
-    '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +
+    '<script type="application/ld+json">' + JSON.stringify(watchBreadcrumb).split("<").join("\\u003c") + '</script><script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +
     '<meta property="og:locale" content="rw_RW">\n' +
     '<meta name="keywords" content="' + esc([title + " agasobanuye", title + " umusobanuzi", dubber + " abasobanuzi", "agasobanuye", "abasobanuzi", "umusobanuzi", "camaflix films"].join(", ")) + '">\n';
 
