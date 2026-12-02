@@ -504,3 +504,14 @@ async function toggleCommentPin(id) {
   } catch (err) { alert("Pin failed: " + err.message); }
 }
 
+
+/* Enter in the header search overlay jumps to the /search results page */
+document.addEventListener("keydown", function camaflix_search_go(e){
+  if (e.key !== "Enter") return;
+  var inp = e.target;
+  if (!inp || inp.id !== "globalSearch") return;
+  var q = (inp.value || "").trim();
+  if (!q) return;
+  try { rememberSearch(); } catch (err) {}
+  location.href = "/search?q=" + encodeURIComponent(q);
+});
