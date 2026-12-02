@@ -1303,7 +1303,7 @@ function renderAllCatalogs() {
   if (dubStrip) {
     dubStrip.innerHTML = DUBBERS.map(d => {
       const stripCount = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-      return `<a class="dub-strip-item" href="/interpreter/${dubberSlugFor(d.name)}"><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.preventDefault();event.stopPropagation();expandPic(this.src,this.alt)"><b>${escapeHtml(d.name)}</b><small>${stripCount} movies</small></a>`;
+      return `<a class="dub-strip-item" href="/umusobanuzi/${dubberSlugFor(d.name)}"><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.preventDefault();event.stopPropagation();expandPic(this.src,this.alt)"><b>${escapeHtml(d.name)}</b><small>${stripCount} movies</small></a>`;
     }).join("");
   }
   syncYearDropdown();
@@ -1312,7 +1312,7 @@ function renderAllCatalogs() {
   const dubbersGridEl = document.getElementById("dubbersGrid");
   if (dubbersGridEl) dubbersGridEl.innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-    return `<a class="dub-card" href="/interpreter/${dubberSlugFor(d.name)}"><span class="rank">#${d.rank}</span><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.preventDefault();event.stopPropagation();expandPic(this.src,this.alt)"><h3>${escapeHtml(d.name)} ✔</h3><p>${count} titles</p><small>${escapeHtml(d.bio)}</small><button class="follow" onclick="event.preventDefault();event.stopPropagation();toggleFollow(this)">+ Follow</button></a>`;
+    return `<a class="dub-card" href="/umusobanuzi/${dubberSlugFor(d.name)}"><span class="rank">#${d.rank}</span><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.preventDefault();event.stopPropagation();expandPic(this.src,this.alt)"><h3>${escapeHtml(d.name)} ✔</h3><p>${count} titles</p><small>${escapeHtml(d.bio)}</small><button class="follow" onclick="event.preventDefault();event.stopPropagation();toggleFollow(this)">+ Follow</button></a>`;
   }).join("");
 }
 

@@ -57,15 +57,16 @@ module.exports = async (req, res) => {
   const dubberRow = await findDubberRow(name);
   const photo = dubberRow && dubberRow.img ? posterFor(dubberRow.img, 400) : SITE + "/icon-192.png";
   const poster = photo;
+  const photoLarge = dubberRow && dubberRow.img ? posterFor(dubberRow.img, 600) : SITE + "/icon-512.png";
 
   const dubberSlug = dubberSlugOf(name);
-  const profileUrl = SITE + "/interpreter/" + dubberSlug;
+  const profileUrl = SITE + "/umusobanuzi/" + dubberSlug;
   const moviesCount = works.filter(function (w) { return w.type !== "series"; }).length;
   const seriesCount = works.length - moviesCount;
   const bio = (dubberRow && dubberRow.bio && String(dubberRow.bio).trim()) ||
     (name + " interprets movies and series into Kinyarwanda on Camaflix Films. Browse all " + works.length +
     " titles interpreted by " + name + " and watch or download them for free.");
-  const pageTitle = name + " Movies & Series | Camaflix Films";
+  const pageTitle = name + " \u2014 Umusobanuzi | Movies & Series Agasobanuye | Camaflix Films";
   const metaDesc = "All movies and series interpreted in Kinyarwanda by " + name + " on Camaflix Films \u2014 " +
     moviesCount + " movies and " + seriesCount + " series. Stream or download free.";
   const ld = {
@@ -74,12 +75,14 @@ module.exports = async (req, res) => {
     name: name,
     url: profileUrl,
     jobTitle: "Film Interpreter",
+    image: photoLarge,
     worksFor: { "@type": "Organization", name: "Camaflix Films", url: SITE + "/" }
   };
-  const headExtra = '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n";
+  const headExtra = '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +
+    '<meta name="keywords" content="' + esc([name + " abasobanuzi", name + " umusobanuzi", name + " photo", "abasobanuzi", "umusobanuzi", "agasobanuye", "camaflix films"].join(", ")) + '">\n';
 
   const body = `<div id="dubberProfile" class="page active">
-  <div class="breadcrumb"><a href="/">Home</a> \u203A <a href="/interpreters">Interpreters</a> \u203A <b style="color:#fff">${esc(name)}</b></div>
+  <div class="breadcrumb"><a href="/">Home</a> \u203A <a href="/abasobanuzi">Interpreters</a> \u203A <b style="color:#fff">${esc(name)}</b></div>
 
   <div class="dub-profile-head" style="text-align:center;padding:30px 20px 10px">
     <img src="${esc(poster)}" alt="${esc(name)}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #ff2d2d" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">
@@ -101,7 +104,7 @@ module.exports = async (req, res) => {
     title: pageTitle,
     description: metaDesc,
     url: profileUrl,
-    ogImage: poster,
+    ogImage: photoLarge,
     ogType: "profile",
     active: "dubbers",
     headExtra: headExtra,

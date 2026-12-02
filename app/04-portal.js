@@ -394,7 +394,7 @@ try{populateDubberDropdown();}catch(e){}
 }catch(e){}
 }
 
-const SPA_ROUTES = { home: "/", movies: "/movies", series: "/series", dubbers: "/interpreters", about: "/about", privacy: "/privacy", terms: "/terms", vip: "/vip" };
+const SPA_ROUTES = { home: "/", movies: "/movies", series: "/series", dubbers: "/abasobanuzi", about: "/about", privacy: "/privacy", terms: "/terms", vip: "/vip" };
 function show(id, push = true) {
   if (id === "ownerPortal") ensureOwnerPortal();
   if (SPA_ROUTES[id] && window.location.pathname !== SPA_ROUTES[id]) { window.location.href = SPA_ROUTES[id]; return; }

@@ -74,7 +74,7 @@ function profilePage(dub, name, works, req, reqSlug) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" },
-        { "@type": "ListItem", position: 2, name: "Abasobanuzi", item: SITE + "/interpreters" },
+        { "@type": "ListItem", position: 2, name: "Abasobanuzi", item: SITE + "/abasobanuzi" },
         { "@type": "ListItem", position: 3, name: name, item: url }
       ]
     }
@@ -130,7 +130,7 @@ function profilePage(dub, name, works, req, reqSlug) {
     "</style>\n" +
     "</head>\n<body>\n" +
     '<header><a class="brand" href="/">&#127916; Camaflix Films</a>' +
-    '<nav class="topnav"><a href="/">Home</a><a href="/movies">Filime</a><a href="/series">Series</a><a href="/interpreters">Abasobanuzi</a><a href="/vip">VIP</a></nav></header>\n' +
+    '<nav class="topnav"><a href="/">Home</a><a href="/movies">Filime</a><a href="/series">Series</a><a href="/abasobanuzi">Abasobanuzi</a><a href="/vip">VIP</a></nav></header>\n' +
     '<div class="profile">' +
     '<img src="' + esc(img) + '" alt="' + esc(name) + '" referrerpolicy="no-referrer" onerror="this.src=\'/icon-512.png\'">' +
     "<div><div class=\"verified\">&#128293; VERIFIED INTERPRETER \u2714</div>" +
@@ -142,7 +142,7 @@ function profilePage(dub, name, works, req, reqSlug) {
     "<h2>Filime ze zose</h2>\n" +
     '<div class="grid">' + cards + "</div>\n" +
     "<footer>" +
-    '<p><a href="/interpreters">Abasobanuzi bose</a> &middot; <a href="/movies">Filime</a> &middot; <a href="/series">Series</a> &middot; <a href="/">Home</a></p>' +
+    '<p><a href="/abasobanuzi">Abasobanuzi bose</a> &middot; <a href="/movies">Filime</a> &middot; <a href="/series">Series</a> &middot; <a href="/">Home</a></p>' +
     "<p>&copy; 2026 Camaflix Films</p>" +
     "</footer>\n" +
     "</body>\n</html>";
@@ -155,7 +155,7 @@ module.exports = async (req, res) => {
   res.setHeader("Vary", "User-Agent");
   const SITE = originFor(req);
 
-  if (!reqSlug) { res.statusCode = 302; res.setHeader("Location", SITE + "/interpreters"); return res.end(); }
+  if (!reqSlug) { res.statusCode = 302; res.setHeader("Location", SITE + "/abasobanuzi"); return res.end(); }
 
   try {
     const [rd, rm] = await Promise.all([
@@ -169,7 +169,7 @@ module.exports = async (req, res) => {
     const name = (dub && dub.name) ||
       (movies.find(m => slugify(m.dubber) === reqSlug) || {}).dubber || "";
 
-    if (!name) { res.statusCode = 302; res.setHeader("Location", SITE + "/interpreters"); return res.end(); }
+    if (!name) { res.statusCode = 302; res.setHeader("Location", SITE + "/abasobanuzi"); return res.end(); }
 
     const baseName = dub && dub.base_name;
     const works = movies.filter(m => dubberMatches(dub, m.dubber, name) ||
@@ -189,7 +189,7 @@ module.exports = async (req, res) => {
     res.end(profilePage(dub, name, works, req, reqSlug));
   } catch (e) {
     res.statusCode = 302;
-    res.setHeader("Location", SITE + "/interpreters");
+    res.setHeader("Location", SITE + "/abasobanuzi");
     res.end();
   }
 };

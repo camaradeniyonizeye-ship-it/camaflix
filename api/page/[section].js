@@ -30,7 +30,7 @@ function shell(req, section, title, desc, mainHtml, ldArray) {
     '<a href="/">Home</a>' +
     '<a href="/movies">Filime</a>' +
     '<a href="/series">Series</a>' +
-    '<a href="/interpreters">Abasobanuzi</a>' +
+    '<a href="/abasobanuzi">Abasobanuzi</a>' +
     '<a href="/vip">VIP</a>' +
     "</nav>";
   const footer =
@@ -40,7 +40,7 @@ function shell(req, section, title, desc, mainHtml, ldArray) {
     '<a href="/">Home</a> &middot; ' +
     '<a href="/movies">Filime</a> &middot; ' +
     '<a href="/series">Series</a> &middot; ' +
-    '<a href="/interpreters">Abasobanuzi</a> &middot; ' +
+    '<a href="/abasobanuzi">Abasobanuzi</a> &middot; ' +
     '<a href="/vip">VIP</a> &middot; ' +
     '<a href="/about">About</a> &middot; ' +
     '<a href="/privacy">Privacy</a> &middot; ' +
@@ -160,7 +160,7 @@ function genreChips(rows, SITE) {
 function moviesPage(rows, SITE, onlySeries) {
   const list = rows.filter(m => onlySeries ? (m.type === "series") : (m.type !== "series"));
   const kindLabel = onlySeries ? "Amaseries yose" : "Filime zose";
-  const title = kindLabel + " | Agasobanuwe mu Kinyarwanda | Camaflix Films";
+  const title = kindLabel + " | Agasobanuye mu Kinyarwanda | Camaflix Films";
   const desc = (onlySeries
     ? "Reba amaseries yose yasobanuwe mu Kinyarwanda kuri Camaflix Films. "
     : "Reba filime zose nidini nyinshi yasobanuwe mu Kinyarwanda kuri Camaflix Films. ") +
@@ -183,7 +183,7 @@ function interpretersPage(rows, SITE) {
     groups[d].push(m);
   }
   const names = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
-  const title = "Abasobanuzi bose | Agasobanuwe mu Kinyarwanda | Camaflix Films";
+  const title = "Abasobanuzi bose | Agasobanuye mu Kinyarwanda | Camaflix Films";
   const desc = "Abasobanuzi bose ba Camaflix Films — filime zose nidini nyinshi yasobanuwe na " + names.slice(0, 5).join(", ") + " n'abandi. Reba kubuntu.";
   const blocks = names.map(d => {
     const ms = groups[d];

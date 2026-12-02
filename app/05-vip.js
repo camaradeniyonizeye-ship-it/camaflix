@@ -330,7 +330,7 @@ function expandPic(src, name) {
 }
 
 function openDubber(name) {
-  const target = "/interpreter/" + dubberSlugFor(name);
+  const target = "/umusobanuzi/" + dubberSlugFor(name);
   if (window.location.pathname !== target) { window.location.href = target; return; }
   const d = findDubber(name) || {name, bio: `Titles interpreted by ${name} on CamaFlix.`, img: "/icon-192.png"};
   document.getElementById("dpName").innerText = d.name;

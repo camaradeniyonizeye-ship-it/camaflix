@@ -28,14 +28,14 @@ function genrePage(name, works, req, reqSlug) {
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      name: name + " Movies — Agasobanuwe mu Kinyarwanda",
+      name: name + " Movies — Agasobanuye mu Kinyarwanda",
       description: desc,
       url: url
     },
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: name + " — Agasobanuwe mu Kinyarwanda",
+      name: name + " — Agasobanuye mu Kinyarwanda",
       numberOfItems: works.length,
       itemListElement: works.slice(0, 500).map((m, i) => ({
         "@type": "ListItem",
@@ -72,13 +72,13 @@ function genrePage(name, works, req, reqSlug) {
   }).filter(Boolean).join("\n");
 
   return '<!DOCTYPE html>\n<html lang="rw">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-    "<title>" + esc(name) + " Movies | Agasobanuwe mu Kinyarwanda | Camaflix Films</title>\n" +
+    "<title>" + esc(name) + " Movies | Agasobanuye mu Kinyarwanda | Camaflix Films</title>\n" +
     '<meta name="description" content="' + esc(desc) + '">\n' +
     '<meta name="robots" content="index, follow">\n' +
     '<link rel="canonical" href="' + esc(url) + '">\n' +
     '<link rel="icon" href="/icon-512.png">\n' +
     '<meta property="og:type" content="website">\n' +
-    '<meta property="og:title" content="' + esc(name) + " Movies | Agasobanuwe mu Kinyarwanda\">\n" +
+    '<meta property="og:title" content="' + esc(name) + " Movies | Agasobanuye mu Kinyarwanda\">\n" +
     '<meta property="og:description" content="' + esc(desc) + '">\n' +
     '<meta property="og:url" content="' + esc(url) + '">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n' +
@@ -102,13 +102,13 @@ function genrePage(name, works, req, reqSlug) {
     "</style>\n" +
     "</head>\n<body>\n" +
     '<header><a class="brand" href="/">&#127916; Camaflix Films</a>' +
-    '<nav class="topnav"><a href="/">Home</a><a href="/movies">Filime</a><a href="/series">Series</a><a href="/interpreters">Abasobanuzi</a><a href="/vip">VIP</a></nav></header>\n' +
+    '<nav class="topnav"><a href="/">Home</a><a href="/movies">Filime</a><a href="/series">Series</a><a href="/abasobanuzi">Abasobanuzi</a><a href="/vip">VIP</a></nav></header>\n' +
     "<h1>&#127917; " + esc(name) + " Movies</h1>" +
     "<p>" + works.length + " filime n'amaseries ya \"" + esc(name) + "\" yasobanuwe mu Kinyarwanda. Kanda kuri filime ubone yose — kubuntu, nta konti.</p>" +
     '<a class="btn" href="' + esc(appHash) + '">\\u25b6 REBA NONAHA kuri Camaflix app</a>\n' +
     '<div class="grid">' + cards + "</div>\n" +
     "<footer>" +
-    '<p><a href="/movies">Filime zose</a> &middot; <a href="/series">Series</a> &middot; <a href="/interpreters">Abasobanuzi</a> &middot; <a href="/">Home</a></p>' +
+    '<p><a href="/movies">Filime zose</a> &middot; <a href="/series">Series</a> &middot; <a href="/abasobanuzi">Abasobanuzi</a> &middot; <a href="/">Home</a></p>' +
     "<p>&copy; 2026 Camaflix Films</p>" +
     "</footer>\n" +
     "</body>\n</html>";
