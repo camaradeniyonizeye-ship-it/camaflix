@@ -20,6 +20,7 @@
     },
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/interpreters", "destination": "/abasobanuzi", "permanent": true },
+    { "source": "/interpreters.html", "destination": "/abasobanuzi", "permanent": true },
     { "source": "/interpreter/:path*", "destination": "/umusobanuzi/:path*", "permanent": true },
     { "source": "/m/:slug", "destination": "/watch/:slug", "permanent": true },
     { "source": "/dubber/:slug", "destination": "/umusobanuzi/:slug", "permanent": true }
@@ -28,7 +29,6 @@
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/robots.txt", "destination": "/api/robots" },
     { "source": "/watch/:path*", "destination": "/api/watch" },
-    { "source": "/abasobanuzi", "destination": "/interpreters.html" },
     { "source": "/umusobanuzi/:path*", "destination": "/api/interpreter" },
     { "source": "/genre/:slug", "destination": "/api/genre/:slug" }
   ],
