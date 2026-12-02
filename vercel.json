@@ -1,4 +1,5 @@
 {
+  "cleanUrls": true,
   "functions": {
     "api/clip.js": {
       "maxDuration": 300,
@@ -16,26 +17,22 @@
       "has": [{ "type": "host", "value": "camaflix.vercel.app" }],
       "destination": "https://camaflixfilms.vercel.app/:path*",
       "permanent": false
-    }
+    },
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/abasobanuzi", "destination": "/interpreters", "permanent": true },
+    { "source": "/m/:slug", "destination": "/watch/:slug", "permanent": true },
+    { "source": "/dubber/:slug", "destination": "/interpreter/:slug", "permanent": true }
   ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/robots.txt", "destination": "/api/robots" },
     { "source": "/watch/:path*", "destination": "/api/watch" },
-    { "source": "/m/:slug", "destination": "/api/movie/:slug" },
-    { "source": "/dubber/:slug", "destination": "/api/dubber/:slug" },
-    { "source": "/genre/:slug", "destination": "/api/genre/:slug" },
-    { "source": "/movies", "destination": "/api/page/movies" },
-    { "source": "/series", "destination": "/api/page/series" },
-    { "source": "/interpreters", "destination": "/api/page/interpreters" },
-    { "source": "/abasobanuzi", "destination": "/api/page/interpreters" },
-    { "source": "/vip", "destination": "/api/page/vip" },
-    { "source": "/about", "destination": "/api/page/about" },
-    { "source": "/privacy", "destination": "/api/page/privacy" },
-    { "source": "/terms", "destination": "/api/page/terms" }
+    { "source": "/interpreter/:path*", "destination": "/api/interpreter" },
+    { "source": "/genre/:slug", "destination": "/api/genre/:slug" }
   ],
   "headers": [
-    { "source": "/app/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] },
+    { "source": "/app/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] },
+    { "source": "/(styles.css|app.js|captions.js|sw.js)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] },
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
     { "source": "/(icon-192.png|icon-512.png|apple-touch-icon.png|favicon.ico|favicon.svg|icon-xmas.svg|camaflix-watermark.png|whatsapp-icon.png)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
   ]

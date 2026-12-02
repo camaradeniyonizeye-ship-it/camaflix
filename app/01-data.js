@@ -227,12 +227,13 @@ function buildDownloadUrl(rawUrl, filename) {
 // Reusable clickable interpreter profile badge (avatar + name only).
 // Looks up the interpreter's photo in DUBBERS; falls back to /icon-192.png.
 // Pass large=true on the Watch page and Hero slideshow (26px avatar).
-function renderDubberBadge(dubberName, large = false) {
+function renderDubberBadge(dubberName, large = false, link = true) {
   const name = ((dubberName || "").trim() || "CamaFlix");
   const profile = findDubber(name);
   const img = profile ? profile.img : "/icon-192.png";
-  const safeName = name.replace(/'/g, "\\'");
-  return `<span class="dubber-pill${large ? " large" : ""}" onclick="event.stopPropagation();openDubber('${safeName}')"><img class="dubber-pill-avatar" src="${img}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span></span>`;
+  const inner = `<img class="dubber-pill-avatar" src="${img}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span>`;
+  if (link) return `<a class="dubber-pill${large ? " large" : ""}" href="/interpreter/${dubberSlugFor(name)}" onclick="event.stopPropagation()">${inner}</a>`;
+  return `<span class="dubber-pill${large ? " large" : ""}">${inner}</span>`;
 }
 
 function absoluteUrl(u) {

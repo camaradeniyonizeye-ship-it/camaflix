@@ -394,9 +394,12 @@ try{populateDubberDropdown();}catch(e){}
 }catch(e){}
 }
 
+const SPA_ROUTES = { home: "/", movies: "/movies", series: "/series", dubbers: "/interpreters", about: "/about", privacy: "/privacy", terms: "/terms", vip: "/vip" };
 function show(id, push = true) {
-  const prevId = activePageId();
   if (id === "ownerPortal") ensureOwnerPortal();
+  if (SPA_ROUTES[id] && window.location.pathname !== SPA_ROUTES[id]) { window.location.href = SPA_ROUTES[id]; return; }
+  if (!document.getElementById(id)) { window.location.href = "/#" + id; return; }
+  const prevId = activePageId();
   const CATALOG_PAGES = ["movies", "series", "genrePage"];
   if (CATALOG_PAGES.includes(prevId) && !CATALOG_PAGES.includes(id) && id !== "watch") {
     currentGenrePageName = "";
@@ -449,15 +452,18 @@ let heroIndex = 0;
 let heroTimer = null;
 function initHeroSlideshow() {
   if (!MOVIES.length) return;
+  const heroBgEl = document.getElementById("heroBg");
+  const heroPosterEl = document.getElementById("heroPoster");
+  if (!heroBgEl || !heroPosterEl) return;
   const heroMovies = MOVIES.slice(0, 5);
   function updateHero() {
     const m = heroMovies[heroIndex];
     const parts = getMovieParts(m);
-    document.getElementById("heroBg").src = posterUrl(m.img, 800);
-    document.getElementById("heroPoster").src = posterUrl(m.img, 600);
-    document.getElementById("heroPoster").fetchPriority = "high";
+    heroBgEl.src = posterUrl(m.img, 800);
+    heroPosterEl.src = posterUrl(m.img, 600);
+    heroPosterEl.fetchPriority = "high";
     preloadPoster(heroMovies[(heroIndex + 1) % heroMovies.length].img, 800);
-    document.getElementById("heroPoster").onclick = () => openMovie(m.title, true);
+    heroPosterEl.onclick = () => openMovie(m.title, true);
     document.getElementById("heroTitle").innerText = m.title;
     document.getElementById("heroTypeMeta").innerText = (m.type === "series" ? "Series" : "Movie") + (m.dubber ? " • " + m.dubber : "");
     document.getElementById("heroGenreMeta").innerText = m.genre || "";
@@ -468,7 +474,7 @@ function initHeroSlideshow() {
       : parts
         ? (parts.list.length === 2 ? "— 👑 FEATURED VIP PREMIERE • PART A & B" : `— 👑 FEATURED VIP PREMIERE • ${parts.list.length} PARTS`)
         : "— 👑 FEATURED VIP PREMIERE";
-    document.getElementById("heroWatchBtn").onclick = function(){ try { pressCardExit(watchPathFor(m, 1)); } catch (eHero0) { openMovie(m.title, true); } };
+    document.getElementById("heroWatchBtn").onclick = function(){ try { pressCardExit(watchPathFor(m)); } catch (eHero0) { openMovie(m.title, true); } };
     const heroPart = parts ? parts.partA : null;
     const heroDlBase = heroPart
       ? (heroPart.downloadUrl || parseUniversalLink(heroPart.dl || partWatchableUrl(heroPart)).downloadUrl || "")
@@ -518,10 +524,12 @@ function openMovie(title, autoPlay = false, opts = null) {
   activeServer = 1;
   activePart = "A";
   try {
+    const path = window.location.pathname || "";
+    if (!path.startsWith("/watch/")) {
+      const wUrl = (opts && opts.epNum > 1) ? watchEpPathFor(m, opts.epNum) : watchPathFor(m);
+      if (wUrl && path !== wUrl) { window.location.href = wUrl; return; }
+    }
     setWatchTitle(m, "");
-    const wUrl = watchPathFor(m, 1);
-    if (opts && opts.push === false) history.replaceState(null, "", wUrl);
-    else if (wUrl && window.location.pathname !== wUrl) history.pushState(null, "", wUrl);
   } catch (e) {}
   
   const parts = getMovieParts(m);

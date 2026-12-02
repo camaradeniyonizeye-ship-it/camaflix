@@ -1289,9 +1289,12 @@ function renderAllCatalogs() {
   const homeSeries = MOVIES.filter(m => m.type === "series").slice(0, 12);
   const homeTop = [...MOVIES].sort((a, b) => displayRating(b).avg - displayRating(a).avg).slice(0, 12);
   renderResumeRow();
-  document.getElementById("homeRowNew").innerHTML = homeNew.length ? homeNew.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
-  document.getElementById("homeRowSeries").innerHTML = homeSeries.length ? homeSeries.map(rowCard).join("") : `<p class="row-empty">No series yet.</p>`;
-  document.getElementById("homeRowTop").innerHTML = homeTop.length ? homeTop.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
+  const homeRowNewEl = document.getElementById("homeRowNew");
+  if (homeRowNewEl) homeRowNewEl.innerHTML = homeNew.length ? homeNew.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
+  const homeRowSeriesEl = document.getElementById("homeRowSeries");
+  if (homeRowSeriesEl) homeRowSeriesEl.innerHTML = homeSeries.length ? homeSeries.map(rowCard).join("") : `<p class="row-empty">No series yet.</p>`;
+  const homeRowTopEl = document.getElementById("homeRowTop");
+  if (homeRowTopEl) homeRowTopEl.innerHTML = homeTop.length ? homeTop.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
   const homeRank = homeTop.slice(0, 10);
   const rankEl = document.getElementById("homeRowRank");
   if (rankEl) rankEl.innerHTML = homeRank.length ? homeRank.map((m, i) => rankCard(m, i + 1)).join("") : `<p class="row-empty">Nothing here yet.</p>`;
@@ -1300,17 +1303,16 @@ function renderAllCatalogs() {
   if (dubStrip) {
     dubStrip.innerHTML = DUBBERS.map(d => {
       const stripCount = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-      const stripName = d.name.replace(/'/g, "\'");
-      return `<div class="dub-strip-item" onclick="openDubber('${stripName}')"><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.stopPropagation();expandPic(this.src,this.alt)"><b>${escapeHtml(d.name)}</b><small>${stripCount} movies</small></div>`;
+      return `<a class="dub-strip-item" href="/interpreter/${dubberSlugFor(d.name)}"><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><b>${escapeHtml(d.name)}</b><small>${stripCount} movies</small></a>`;
     }).join("");
   }
   syncYearDropdown();
   renderMovies();
   paintGenreChips();
-  document.getElementById("dubbersGrid").innerHTML = DUBBERS.map(d => {
+  const dubbersGridEl = document.getElementById("dubbersGrid");
+  if (dubbersGridEl) dubbersGridEl.innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-    const safeName = d.name.replace(/'/g, "\\'");
-    return `<div class="dub-card" onclick="openDubber('${safeName}')"><span class="rank">#${d.rank}</span><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" referrerpolicy="no-referrer" onclick="event.stopPropagation();expandPic(this.src,this.alt)"><h3>${escapeHtml(d.name)} ✔</h3><p>${count} titles</p><small>${escapeHtml(d.bio)}</small><button class="follow" onclick="event.stopPropagation();toggleFollow(this)">+ Follow</button></div>`;
+    return `<a class="dub-card" href="/interpreter/${dubberSlugFor(d.name)}"><span class="rank">#${d.rank}</span><img class="expandable-pic" src="${d.img}" alt="${escapeHtml(d.name)}" referrerpolicy="no-referrer"><h3>${escapeHtml(d.name)} ✔</h3><p>${count} titles</p><small>${escapeHtml(d.bio)}</small><button class="follow" onclick="event.preventDefault();event.stopPropagation();toggleFollow(this)">+ Follow</button></a>`;
   }).join("");
 }
 
