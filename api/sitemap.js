@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
   urls.push(["/", now, "daily", "1.0"]);
   urls.push(["/movies", now, "daily", "0.9"]);
   urls.push(["/series", now, "daily", "0.9"]);
-  urls.push(["/interpreters", now, "weekly", "0.8"]);
+  urls.push(["/abasobanuzi", now, "weekly", "0.8"]);
   urls.push(["/about", now, "monthly", "0.5"]);
   urls.push(["/vip", now, "weekly", "0.6"]);
 
@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
     const ds = dubberSlugOf(d);
     if (!ds || seenDubbers.has(ds)) return;
     seenDubbers.add(ds);
-    urls.push(["/interpreter/" + ds, now, "weekly", "0.7"]);
+    urls.push(["/umusobanuzi/" + ds, now, "weekly", "0.7"]);
   });
 
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +

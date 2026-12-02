@@ -112,27 +112,27 @@ const OWNER_PORTAL_HTML = `
           <div>
             <label>4. Country</label>
             <select id="qCountry" onchange="toggleNewCountryInput()"></select>
+            <div id="newCountryWrap" style="display:none;margin-top:10px">
+              <label>4B. New Country Name</label>
+              <input id="qNewCountryInput" placeholder="Type the new country name...">
+            </div>
+            <div style="margin-top:10px">
+              <label>4C. Additional Countries (multi-select)</label>
+              <select id="qExtraCountries" multiple size="4" style="width:100%"></select>
+            </div>
           </div>
           <div>
             <label>5. Genre</label>
             <select id="qGenre" onchange="toggleNewGenreInput()"></select>
+            <div id="newGenreWrap" style="display:none;margin-top:10px">
+              <label>5B. New Genre Name</label>
+              <input id="qNewGenreInput" placeholder="Type the new genre name...">
+            </div>
+            <div style="margin-top:10px">
+              <label>5C. Additional Genres (multi-select)</label>
+              <select id="qExtraGenres" multiple size="4" style="width:100%"></select>
+            </div>
           </div>
-        </div>
-        <div id="newCountryWrap" style="display:none">
-          <label>4B. New Country Name</label>
-          <input id="qNewCountryInput" placeholder="Type the new country name...">
-        </div>
-        <div>
-          <label>4C. Additional Countries (multi-select)</label>
-          <select id="qExtraCountries" multiple size="4" style="width:100%;max-width:320px;padding:8px;border-radius:8px;background:#1a1a1a;color:#fff;border:1px solid #333"></select>
-        </div>
-        <div id="newGenreWrap" style="display:none">
-          <label>5B. New Genre Name</label>
-          <input id="qNewGenreInput" placeholder="Type the new genre name...">
-        </div>
-        <div>
-          <label>5C. Additional Genres (multi-select)</label>
-          <select id="qExtraGenres" multiple size="4" style="width:100%;max-width:320px;padding:8px;border-radius:8px;background:#1a1a1a;color:#fff;border:1px solid #333"></select>
         </div>
 
         <!-- SINGLE MOVIE LINKS -->
@@ -394,7 +394,7 @@ try{populateDubberDropdown();}catch(e){}
 }catch(e){}
 }
 
-const SPA_ROUTES = { home: "/", movies: "/movies", series: "/series", dubbers: "/interpreters", about: "/about", privacy: "/privacy", terms: "/terms", vip: "/vip" };
+const SPA_ROUTES = { home: "/", movies: "/movies", series: "/series", dubbers: "/abasobanuzi", about: "/about", privacy: "/privacy", terms: "/terms", vip: "/vip" };
 function show(id, push = true) {
   if (id === "ownerPortal") ensureOwnerPortal();
   if (SPA_ROUTES[id] && window.location.pathname !== SPA_ROUTES[id]) { window.location.href = SPA_ROUTES[id]; return; }

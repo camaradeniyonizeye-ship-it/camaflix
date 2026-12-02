@@ -56,7 +56,7 @@
     <a id="nav-home" href="/">Home</a>
     <a id="nav-movies" href="/movies">🎬 Movies (<span class="movieCountBadge">0</span>)</a>
     <a id="nav-series" class="active" href="/series">📺 Series (<span class="seriesCountBadge">0</span>)</a>
-    <a id="nav-dubbers" href="/interpreters">Interpreters</a>
+    <a id="nav-dubbers" href="/abasobanuzi">Interpreters</a>
     <a id="nav-favorites" onclick="show('favorites')">❤️ My List</a>
     <a id="nav-about" href="/about">About Us</a>
     <span class="more">
@@ -65,7 +65,7 @@
         <div class="dropdown-inner">
           <a href="/">Home</a>
           <a href="/movies">All Movies</a>
-          <a href="/interpreters">Interpreters</a>
+          <a href="/abasobanuzi">Interpreters</a>
           <a href="/about">About Us</a>
           <a id="navTournament" onclick="show('tournament')" style="display:none">🏆 Tournament</a>
           <a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> WhatsApp Channel</a>
@@ -126,7 +126,7 @@
     <span class="icon">📺</span>
     <span>Series</span>
   </a>
-  <a id="mnav-dubbers" href="/interpreters">
+  <a id="mnav-dubbers" href="/abasobanuzi">
     <span class="icon">🎙️</span>
     <span>Interpreters</span>
   </a>
@@ -146,6 +146,22 @@
     <h1 style="font-size:32px;margin:5px 0">📺 Series (<span class="seriesCountBadge">0</span>)</h1>
     <p style="color:#999;font-size:13px">Shows and comedy interpreted in Kinyarwanda · <a href="/movies" style="color:#ff4d4d;cursor:pointer;font-weight:800">🎬 Browse Movies →</a></p>
   </div>
+  <div class="filters" id="moviesFilters">
+    <button class="active" onclick="sortMovies('recent',this)">All</button>
+    <button onclick="sortMovies('popular',this)">Most Popular</button>
+    <button onclick="sortMovies('rated',this)">Top Rated</button>
+    
+    <span id="mGenreWrap"><select id="mGenre" onchange="renderMovies()"></select></span>
+    
+    <select id="mYear" onchange="renderMovies()"></select>
+
+    <select id="mCountry" onchange="renderMovies()"></select>
+
+    <select id="mDubber" onchange="renderMovies()">
+      <option value="">All Interpreters</option>
+    </select>
+  </div>
+  <div class="grid" id="moviesGrid"></div>
   <div id="seriesCatalogMount"></div>
 </div>
 

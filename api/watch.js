@@ -1,9 +1,9 @@
-const { SITE, esc, slugify, posterFor, renderPage, sendNotFound, fetchCatalogRows } = require("../lib/layout");
+const { SITE, esc, slugify, posterFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow } = require("../lib/layout");
 const { videoSource } = require("../lib/player");
 
 function watchCard(m) {
   const slug = slugify(m.title);
-  const poster = posterFor(m.img);
+  const poster = posterFor(m.img, 400);
   const year = m.year || "";
   const country = m.country || "Rwanda";
   const genre = m.genre || "";
@@ -65,10 +65,11 @@ module.exports = async (req, res) => {
     "Watch " + title + (year ? " (" + year + ")" : "") + " interpreted in Kinyarwanda by " + dubber + ". Stream or download on Camaflix Films.";
   const metaDesc = "Watch " + title + (year ? " (" + year + ")" : "") + " \u2014 " + (genre || "Movie") + " from " + country +
     ", interpreted by " + dubber + ". Stream or download on Camaflix Films.";
-  const poster = posterFor(m.img);
-  const kindWord = isTv ? "Series" : "Movie";
-  const pageTitle = title + (year ? " (" + year + ")" : "") + " - Watch Full " + kindWord + " | Camaflix Films";
+  const poster = posterFor(m.img, 600);
+  const pageTitle = "Watch " + title + (year ? " (" + year + ")" : "") + " Agasobanuye | Umusobanuzi: " + dubber + " | Camaflix Films";
   const src = videoSource(m);
+  const dubberRow = await findDubberRow(m.dubber);
+  const dubberPhoto = dubberRow && dubberRow.img ? posterFor(dubberRow.img, 200) : SITE + "/icon-192.png";
 
   const ld = {
     "@context": "https://schema.org",
@@ -78,7 +79,7 @@ module.exports = async (req, res) => {
     description: desc,
     url: watchUrl,
     inLanguage: "rw",
-    actor: { "@type": "Person", name: dubber, jobTitle: "Film Interpreter", url: SITE + "/interpreter/" + dubberSlug },
+    actor: { "@type": "Person", name: dubber, jobTitle: "Film Interpreter", url: SITE + "/umusobanuzi/" + dubberSlug },
     potentialAction: {
       "@type": "WatchAction",
       target: {
@@ -92,7 +93,8 @@ module.exports = async (req, res) => {
   if (year) ld.dateCreated = String(year);
   const headExtra =
     '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +
-    '<meta property="og:locale" content="rw_RW">\n';
+    '<meta property="og:locale" content="rw_RW">\n' +
+    '<meta name="keywords" content="' + esc([title + " agasobanuye", title + " umusobanuzi", dubber + " abasobanuzi", "agasobanuye", "abasobanuzi", "umusobanuzi", "camaflix films"].join(", ")) + '">\n';
 
   const related = relatedMovies(rows, m);
   const relatedHtml = related.length
@@ -143,7 +145,7 @@ module.exports = async (req, res) => {
       <div>
         <h1 id="wTitle">${esc(title)}</h1>
         <div class="watch-meta-sub">
-          <span id="wDubberPill"><a class="dubber-pill large" href="/interpreter/${esc(dubberSlug)}"><img class="dubber-pill-avatar" src="${esc(poster)}" alt="${esc(dubber)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${esc(dubber)}</span></a></span>
+          <span id="wDubberPill"><a class="dubber-pill large" href="/umusobanuzi/${esc(dubberSlug)}"><img class="dubber-pill-avatar" src="${esc(dubberPhoto)}" alt="${esc(dubber)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${esc(dubber)}</span></a></span>
           <span>\u2022</span>
           <span id="wYear">${esc(year || "New")}</span>
           <span>\u2022</span>

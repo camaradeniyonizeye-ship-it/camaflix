@@ -19,15 +19,17 @@
       "permanent": false
     },
     { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/abasobanuzi", "destination": "/interpreters", "permanent": true },
+    { "source": "/interpreters", "destination": "/abasobanuzi", "permanent": true },
+    { "source": "/interpreter/:path*", "destination": "/umusobanuzi/:path*", "permanent": true },
     { "source": "/m/:slug", "destination": "/watch/:slug", "permanent": true },
-    { "source": "/dubber/:slug", "destination": "/interpreter/:slug", "permanent": true }
+    { "source": "/dubber/:slug", "destination": "/umusobanuzi/:slug", "permanent": true }
   ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/robots.txt", "destination": "/api/robots" },
     { "source": "/watch/:path*", "destination": "/api/watch" },
-    { "source": "/interpreter/:path*", "destination": "/api/interpreter" },
+    { "source": "/abasobanuzi", "destination": "/interpreters.html" },
+    { "source": "/umusobanuzi/:path*", "destination": "/api/interpreter" },
     { "source": "/genre/:slug", "destination": "/api/genre/:slug" }
   ],
   "headers": [

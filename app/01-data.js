@@ -232,7 +232,7 @@ function renderDubberBadge(dubberName, large = false, link = true) {
   const profile = findDubber(name);
   const img = profile ? profile.img : "/icon-192.png";
   const inner = `<img class="dubber-pill-avatar" src="${img}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span>`;
-  if (link) return `<a class="dubber-pill${large ? " large" : ""}" href="/interpreter/${dubberSlugFor(name)}" onclick="event.stopPropagation()">${inner}</a>`;
+  if (link) return `<a class="dubber-pill${large ? " large" : ""}" href="/umusobanuzi/${dubberSlugFor(name)}" onclick="event.stopPropagation()">${inner}</a>`;
   return `<span class="dubber-pill${large ? " large" : ""}">${inner}</span>`;
 }
 

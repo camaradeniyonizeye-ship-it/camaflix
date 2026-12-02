@@ -42,7 +42,7 @@ function pageFor(m, slug, SITE, allRows) {
   const ld = {
     "@context": "https://schema.org",
     "@type": "VideoObject",
-    name: title + " — Agasobanuwe mu Kinyarwanda",
+    name: title + " — Agasobanuye mu Kinyarwanda",
     description: desc,
     thumbnailUrl: [poster],
     uploadDate: (m.created_at || new Date().toISOString()),
@@ -64,11 +64,11 @@ function pageFor(m, slug, SITE, allRows) {
     : "";
 
   return '<!DOCTYPE html>\n<html lang="rw">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-    '<title>' + esc(fullTitle) + " | Agasobanuwe mu Kinyarwanda | Camaflix Films</title>\n" +
+    '<title>' + esc(fullTitle) + " | Agasobanuye mu Kinyarwanda | Camaflix Films</title>\n" +
     '<meta name="description" content="' + esc(desc.slice(0, 300)) + '">\n' +
     '<link rel="canonical" href="' + SITE + "/m/" + slug + '">\n' +
     '<meta property="og:type" content="video.movie">\n' +
-    '<meta property="og:title" content="' + esc(fullTitle + " | Agasobanuwe mu Kinyarwanda") + '">\n' +
+    '<meta property="og:title" content="' + esc(fullTitle + " | Agasobanuye mu Kinyarwanda") + '">\n' +
     '<meta property="og:description" content="' + esc(desc.slice(0, 300)) + '">\n' +
     '<meta property="og:image" content="' + esc(poster) + '">\n' +
     '<meta property="og:image:secure_url" content="' + esc(poster) + '">\n' +
