@@ -202,11 +202,6 @@ return;
 /* popup blocked: open the AD in a new tab instead and keep the destination
    in the current tab. If even that is blocked, the visitor simply navigates
    to the destination here — never stranded on the ad. */
-try{
-var a=document.createElement("a");
-a.href=ad;a.target="_blank";a.rel="noopener";
-document.body.appendChild(a);a.click();a.remove();
-}catch(eA){}
 window.location.href=dest;
 };
 /* Zone scripts load exactly like agasobaAds: first scroll/tap/key OR 3s after load.
@@ -217,7 +212,9 @@ var q=[function(){mk("https://bauval.org/21/979eb1c2d61355553e965ed45782e0c4");}
 var ready=false;
 var evs=["pointerdown","touchstart","keydown","scroll"];
 function start(){
-if(ready)return;ready=true;
+if(ready)return;
+try{if(sessionStorage.getItem("camaflix_popped_ever")!=="1")return;}catch(eZ0){}
+ready=true;
 evs.forEach(function(ev){window.removeEventListener(ev,start,true);});
 q.forEach(function(fn,i){setTimeout(function(){try{fn();}catch(e){}},i*120);});
 }
@@ -226,25 +223,12 @@ window.addEventListener("load",function(){setTimeout(start,3000);});
 })();
 })();
 
-(function(){var L="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2";
-if(window.camaflixAdFree&&window.camaflixAdFree())return;
-var taps=0;
-function fire(){
-window.camaflixSwapTabs(window.location.href,L);
-}
-document.addEventListener("click",function(e){
-var t=e.target;
-if(!t||!t.closest)return;
-if(t.closest('#ownerPortal, .admin-row, .logo'))return;
-if(t.closest('button,input,select,textarea,label,video,iframe,[role="button"],.notif-close,a,[onclick*="openMovie"]'))return;
-taps++;
-if(taps%5===0)fire();
-},true);})();
+
 
 (function(){
 var POP_URL="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2";
 if(window.camaflixAdFree&&window.camaflixAdFree())return;
-var ENABLE_AFTER=1000,REPEAT_DELAY=1000,armed=false;
+var ENABLE_AFTER=3000,REPEAT_DELAY=120000,armed=false;
 setTimeout(function(){armed=true;},ENABLE_AFTER);
 function slugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 document.addEventListener("click",function(e){
@@ -265,7 +249,7 @@ if(el&&el.href){var raw=el.getAttribute("href")||"";if(raw&&raw.charAt(0)!=="#")
 if(!href){
 var card=t.closest('[onclick*="openMovie"]');
 if(card){var mt=(card.getAttribute("onclick")||"").match(/openMovie\('((?:\\.|[^'])*)'/);
-if(mt){var slug=slugFor(mt[1].replace(/\\(.)/g,"$1"));if(slug)href=window.location.origin+"/m/"+slug;}}
+if(mt){var slug=slugFor(mt[1].replace(/\\(.)/g,"$1"));if(slug)href=window.location.origin+"/watch/"+slug;}}
 }
 if(!href)return;
 if(el)e.preventDefault();
