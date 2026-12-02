@@ -4455,7 +4455,6 @@ if (IS_IOS && !window.navigator.standalone && !installBannerRecentlyDismissed())
 (function(){
 function adFree(){
 if(/smart-tv|smarttv|googletv|appletv|hbbtv|netcast|web0s|webos|tizen|bravia|vizio|roku|firetv|aft[bsmkt]|crkey|android tv|viera/i.test(navigator.userAgent))return true;
-if(/FBAN|FBAV|FB_IAB|FBSV|Instagram|musical_ly|Musical_Ly|TikTok|Snapchat|Triller|musically/i.test(navigator.userAgent))return true;
 try{
 if(localStorage.getItem("camaflix_owner_device")==="1")return true;
 var exp=Date.parse(localStorage.getItem("camaflix_vip_ok")||"");
@@ -4467,86 +4466,34 @@ window.camaflixAdFree=adFree;
 if(adFree())return;
 var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="false";s.async=true;try{s.fetchPriority="high";}catch(e){}s.src=src;document.body.appendChild(s);};
 window.camaflixAds=function(fn){setTimeout(function(){try{fn();}catch(e){}},0);};
-window.camaflixOpenTab=function(u){
-var w=null;try{w=window.open(u,"_blank");}catch(e0){}
-if(w)return "open";
-try{
-var a=document.createElement("a");
-a.href=u;a.target="_blank";a.rel="noopener";
-a.style.display="none";
-(document.body||document.documentElement).appendChild(a);
-a.click();
-setTimeout(function(){try{a.parentNode&&a.parentNode.removeChild(a);}catch(e1){}},2000);
-return "unknown";
-}catch(e2){}
-return "blocked";
-};
+/* SAME PATTERN AS AGASOBANUYENOW: every pop does exactly this —
+   1) window.open(destination, "_blank")  2) win.focus()  3) window.location.href = ad.
+   No verification, no waiting: inside a real click the browser always allows window.open,
+   so the destination tab ALWAYS exists before the old tab goes to the ad. */
 window.camaflixSwapTabs=function(dest,ad){
-var res="blocked";
-try{res=window.camaflixOpenTab(dest);}catch(eO){res="blocked";}
-var nav=function(){
 try{sessionStorage.setItem("camaflix_popped_ever","1");}catch(eS1){}
 try{sessionStorage.setItem("camaflix_swapped","1");}catch(eS2){}
 try{sessionStorage.setItem("camaflix_last_pop",String(Date.now()));}catch(eS3){}
+var w=null;
+try{w=window.open(dest,"_blank");}catch(eO){}
+if(w){try{w.focus();}catch(eF){}}
 window.location.href=ad;
 };
-if(res==="open"){nav();return;}
-if(res!=="unknown")return;
-var confirmed=false;
-var mark=function(){confirmed=true;};
-document.addEventListener("visibilitychange",mark,true);
-window.addEventListener("blur",mark,true);
-setTimeout(function(){
-try{document.removeEventListener("visibilitychange",mark,true);}catch(eD){}
-try{window.removeEventListener("blur",mark,true);}catch(eW){}
-if(confirmed)nav();
-},700);
-};
+/* Zone scripts load exactly like agasobaAds: first scroll/tap/key OR 3s after load.
+   No raw fallback: the zones are only ever allowed to load on a session where the
+   click-pop already ran, so they never hijack the tab by themselves. */
 (function(){
 var q=[function(){mk("https://bauval.org/21/979eb1c2d61355553e965ed45782e0c4");},function(){mk("https://bauval.org/14/3e2adca22f651ddef72c1e7caa8fb82b");},function(){mk("https://abscloud.org/1/362e6d8cf18bfbc9e85d3e5393345f18");}];
-var ready=false,taps=0,fresh=false;
-try{fresh=!sessionStorage.getItem("camaflix_popped_ever");}catch(eFresh){}
-var NEED=fresh?2:1,FALLBACK=fresh?60000:10000;
-var evs=["pointerdown","touchstart","keydown"];
-function load(){
+var ready=false;
+var evs=["pointerdown","touchstart","keydown","scroll"];
+function start(){
 if(ready)return;ready=true;
-evs.forEach(function(ev){window.removeEventListener(ev,tap,true);});
+evs.forEach(function(ev){window.removeEventListener(ev,start,true);});
 q.forEach(function(fn,i){setTimeout(function(){try{fn();}catch(e){}},i*120);});
 }
-function poll(){
-if(ready)return;
-var ok=true;
-if(fresh){try{ok=!!sessionStorage.getItem("camaflix_swapped");}catch(ePoll){ok=true;}}
-if(ok){load();}else{setTimeout(poll,800);}
-}
-function tap(){
-if(ready)return;taps++;if(taps>=NEED)poll();
-}
-evs.forEach(function(ev){window.addEventListener(ev,tap,{capture:true,passive:true});});
-window.addEventListener("load",function(){setTimeout(load,FALLBACK);});
+evs.forEach(function(ev){window.addEventListener(ev,start,{capture:true,passive:true});});
+window.addEventListener("load",function(){setTimeout(start,3000);});
 })();
-})();
-
-(function(){
-if(window.camaflixAdFree&&window.camaflixAdFree())return;
-var bg=false;
-var lastDead=0;
-document.addEventListener("pointerdown",function(e){
-var t=e.target;
-bg=(t&&t.closest)?!(t.closest('button,input,select,textarea,label,video,iframe,[role="button"],a:not([target="_blank"]),.logo')):false;
-if(bg)lastDead=Date.now();
-},true);
-function refocus(){try{window.focus();}catch(e){}}
-var _o=window.open;
-window.open=function(u,n,f){
-var w=_o.call(window,u,n,f);
-if(w&&bg){try{w.blur();}catch(e){}}
-if(bg){refocus();setTimeout(refocus,120);setTimeout(refocus,350);setTimeout(refocus,800);}
-return w;
-};
-window.addEventListener("blur",function(){
-if(Date.now()-lastDead<1500){setTimeout(refocus,150);setTimeout(refocus,500);setTimeout(refocus,1200);}
-},true);
 })();
 
 (function(){var L="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2";
@@ -4567,7 +4514,7 @@ if(taps%5===0)fire();
 (function(){
 var POP_URL="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2";
 if(window.camaflixAdFree&&window.camaflixAdFree())return;
-var ENABLE_AFTER=5000,REPEAT_DELAY=1000,armed=false;
+var ENABLE_AFTER=1000,REPEAT_DELAY=1000,armed=false;
 setTimeout(function(){armed=true;},ENABLE_AFTER);
 function slugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 document.addEventListener("click",function(e){
@@ -4579,13 +4526,6 @@ if(t.closest('button,input,select,textarea,label,video,iframe,[role="button"],.n
 if(t.closest('a[href^="mailto:"],a[href^="tel:"],a[href*="wa.me"],a[href*="whatsapp.com"],a[href*="youtube.com"],a[href*="tiktok.com"],a[href*="facebook.com"],a[href*="twitter.com"],a[href*="instagram.com"],a[href="#"],a[data-dl]'))return;
 var now=Date.now();
 var last=0;
-var firstSessionPop=false;
-try{firstSessionPop=!sessionStorage.getItem("camaflix_popped_ever");}
-catch(err){}
-if(firstSessionPop){
-try{sessionStorage.setItem("camaflix_popped_ever","1");}catch(err){}
-return;
-}
 try{last=parseInt(sessionStorage.getItem("camaflix_last_pop"),10)||0;}catch(err){}
 if(now-last<REPEAT_DELAY)return;
 var href="";
