@@ -95,6 +95,16 @@ function isPlaceholderImg(u) {
   const v = String(u || "").trim();
   return !v || v.indexOf("icon-192") !== -1 || v.indexOf("icon-512") !== -1;
 }
+
+// Request right-sized Google CDN photos: full-size =s800 sources are heavy on
+// mobile networks, so small avatars load =s96/=s200 variants instead.
+function dubPhotoUrl(u, size) {
+  const v = String(u || "").trim();
+  const sz = parseInt(size, 10) || 400;
+  if (v.indexOf("googleusercontent.com") === -1) return v;
+  if (/=[shw]\d+(-[a-z0-9-]+)*$/.test(v)) return v.replace(/=[shw]\d+/, "=s" + sz);
+  return v + "=s" + sz;
+}
 function syncDubbersList() {
   const seen = new Set();
   const combined = [];
