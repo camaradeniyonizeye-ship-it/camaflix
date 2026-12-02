@@ -1,6 +1,6 @@
-const CACHE = "camaflix-shell-v20";
+const CACHE = "camaflix-shell-v21";
 const ASSET_CACHE = "camaflix-assets-v1";
-const CORE = ["/", "/index.html", "/app.js", "/icon-192.png", "/icon-512.png", "/site.webmanifest", "/camaflix-watermark.png", "/whatsapp-icon.png"];
+const CORE = ["/", "/index.html", "/app.js", "/styles.css", "/icon-192.png", "/icon-512.png", "/site.webmanifest", "/camaflix-watermark.png", "/whatsapp-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
