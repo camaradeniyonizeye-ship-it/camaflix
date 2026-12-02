@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
   const bio = (dubberRow && dubberRow.bio && String(dubberRow.bio).trim()) ||
     (name + " interprets movies and series into Kinyarwanda on Camaflix Films. Browse all " + works.length +
     " titles interpreted by " + name + " and watch or download them for free.");
-  const pageTitle = name + " \u2014 Umusobanuzi | Movies & Series Agasobanuye | Camaflix Films";
+  const pageTitle = name + " | Movies & Series | Camaflix Films";
   const metaDesc = "All movies and series interpreted in Kinyarwanda by " + name + " on Camaflix Films \u2014 " +
     moviesCount + " movies and " + seriesCount + " series. Stream or download free.";
   const ld = {
