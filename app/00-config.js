@@ -211,7 +211,7 @@ function movieCountryList(m) {
 }
 
 function allGenres() {
-  const list = [...CUSTOM_GENRES];
+  const list = [...BASE_GENRES, ...CUSTOM_GENRES];
   MOVIES.forEach(m => movieGenreList(m).forEach(g => {
     if (g && !list.some(x => x.toLowerCase() === g.toLowerCase())) list.push(g);
   }));
@@ -255,7 +255,7 @@ function syncYearDropdown() {
   const cur = sel.value;
   const nowYear = new Date().getFullYear();
   const years = [];
-  for (let y = 1874; y <= nowYear; y++) years.push(String(y));
+  for (let y = nowYear; y >= 1874; y--) years.push(String(y));
   sel.innerHTML = `<option value="">All Years</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
   if (cur && years.includes(cur)) sel.value = cur;
 }

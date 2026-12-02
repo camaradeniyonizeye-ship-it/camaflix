@@ -829,6 +829,6 @@ body.fx-leaving #fxVeil{opacity:1}
     to { background-position: 30px 220px, -20px 220px, 15px 220px; }
   }
 
-/* Hamburger genre chips: one horizontal scrollable line */
-.genre-menu .gchip-strip{flex-wrap:nowrap;display:flex;overflow-x:auto;overflow-y:hidden;max-height:none;-webkit-overflow-scrolling:touch}
-.genre-menu .gchip{white-space:nowrap;flex:0 0 auto;min-height:38px;padding:9px 16px;font-size:13px}
+/* Hamburger genre chips: vertical scrollable list (one per line) */
+.genre-menu .gchip-strip{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex-wrap:nowrap;overflow-y:auto;overflow-x:hidden;max-height:calc(70vh - 90px);-webkit-overflow-scrolling:touch}
+.genre-menu .gchip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;justify-content:space-between;align-items:center;width:100%;flex:0 0 auto;min-height:38px;padding:9px 16px;font-size:13px;border-radius:10px}
