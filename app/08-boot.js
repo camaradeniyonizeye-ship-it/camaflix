@@ -101,6 +101,17 @@ if((window.location.hash||"").replace(/^#/,""))applyHashPage();
 /* PWA: service worker + install prompt */
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 
+/* Idle prefetch of the other MPA pages so the first navigation to each is instant */
+setTimeout(function () {
+  try {
+    var pages = ["/movies", "/series", "/abasobanuzi", "/about", "/vip", "/privacy", "/terms"];
+    var here = window.location.pathname || "/";
+    for (var i = 0; i < pages.length; i++) {
+      if (here !== pages[i]) fetch(pages[i], { headers: { Accept: "text/html" } }).catch(function () {});
+    }
+  } catch (e) {}
+}, 5000);
+
 let deferredInstall = null;
 const installBtnEl = document.getElementById("installBtn");
 
