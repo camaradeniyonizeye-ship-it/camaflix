@@ -9,12 +9,23 @@ function json(res, code, obj, cache) {
   res.end(JSON.stringify(obj));
 }
 
+// Reads TMDB's own { status_message } so the Owner Portal shows the exact
+// upstream reason (invalid key, rate limit, ...) with the HTTP status code.
+async function tmdbError(res) {
+  let msg = "HTTP " + res.status;
+  try {
+    const j = await res.json();
+    if (j && j.status_message) msg = "(" + res.status + ") " + j.status_message;
+  } catch (e) {}
+  return "TMDB API error " + msg;
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "GET") return json(res, 405, { error: "Method not allowed" });
 
   const query = typeof req.query.query === "string" ? req.query.query.trim() : "";
   if (!query) return json(res, 400, { error: "Missing search query" });
-  if (!TMDB_API_KEY) return json(res, 500, { error: "TMDB_API_KEY is not configured in Vercel environment variables." });
+  if (!TMDB_API_KEY) return json(res, 500, { error: "TMDB_API_KEY is missing in Vercel environment variables" });
 
   const mediaType = req.query.type === "series" ? "tv" : "movie";
   const isBearer = TMDB_API_KEY.length > 40;
@@ -28,17 +39,21 @@ module.exports = async (req, res) => {
       `https://api.themoviedb.org/3/search/${mediaType}?query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1${keyQuery}`,
       { headers, signal: AbortSignal.timeout(10000) }
     );
-    if (!searchRes.ok) throw new Error("TMDB search failed (" + searchRes.status + ")");
+    if (!searchRes.ok) return json(res, 502, { error: await tmdbError(searchRes) });
     const searchData = await searchRes.json();
     const top = searchData && searchData.results && searchData.results[0];
-    if (!top) return json(res, 404, { error: "No matching title found on TMDB" });
+    if (!top) return json(res, 404, { error: `No match found on TMDB for '${query}' (searched as ${mediaType})` });
 
     const detailRes = await fetch(
       `https://api.themoviedb.org/3/${mediaType}/${top.id}?language=en-US${keyQuery}`,
       { headers, signal: AbortSignal.timeout(10000) }
     );
-    if (!detailRes.ok) throw new Error("TMDB details failed (" + detailRes.status + ")");
+    if (!detailRes.ok) return json(res, 502, { error: await tmdbError(detailRes) });
     const d = await detailRes.json();
+
+    if (!d.poster_path) {
+      return json(res, 404, { error: `Found '${d.title || d.name || query}' on TMDB, but no official poster image is available` });
+    }
 
     const releaseDate = d.release_date || d.first_air_date || "";
     return json(res, 200, {
@@ -48,10 +63,10 @@ module.exports = async (req, res) => {
       genre: (d.genres && d.genres[0] && d.genres[0].name) || "",
       rating: d.vote_average ? Number(d.vote_average.toFixed(1)) : null,
       description: d.overview || "",
-      poster_url: d.poster_path ? "https://image.tmdb.org/t/p/original" + d.poster_path : null,
+      poster_url: "https://image.tmdb.org/t/p/original" + d.poster_path,
       backdrop_url: d.backdrop_path ? "https://image.tmdb.org/t/p/original" + d.backdrop_path : null
     }, "public, s-maxage=86400, stale-while-revalidate=604800");
   } catch (err) {
-    return json(res, 502, { error: err && err.name === "TimeoutError" ? "TMDB request timed out" : "Failed to fetch from TMDB" });
+    return json(res, 502, { error: err && err.message ? err.message : "Failed to fetch from TMDB" });
   }
 };

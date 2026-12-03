@@ -528,7 +528,7 @@ function sideItem(m) {
   return '<a class="side-card" href="' + watchPathFor(m, 1) + '">' +
     '<span class="side-poster"><img src="' + posterUrl(m.img, 400) + '" alt="' + escapeHtml(m.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster(\'' + safeTitle + '\')">' +
     (redInfo ? '<span class="' + badgeCls + '">' + escapeHtml(redInfo) + "</span>" : "") + "</span>" +
-    '<b class="side-title">' + escapeHtml(m.title) + "</b>" +
+    '<b class="side-title">' + escapeHtml(toTitleCase(m.title)) + "</b>" +
     (sub ? '<small class="side-sub">' + sub + "</small>" : "") +
   "</a>";
 }

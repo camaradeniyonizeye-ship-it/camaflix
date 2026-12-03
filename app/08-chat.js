@@ -272,6 +272,20 @@
         width: calc(100vw - 32px);
         height: 380px;
       }
+      #cf-chat-close,
+      #cf-chat-expand,
+      #cf-chat-clear {
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0 8px;
+        font-size: 20px;
+      }
+      #cf-chat-close {
+        font-size: 24px;
+        background: #1c2232;
+        border: 1px solid #2d3548;
+        border-radius: 10px;
+      }
     }
   `;
   document.head.appendChild(style);
@@ -441,6 +455,16 @@
 
   closeBtn.addEventListener('click', () => {
     box.classList.remove('open');
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (!box.classList.contains('open')) return;
+    if (box.contains(e.target) || btn.contains(e.target)) return;
+    box.classList.remove('open');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && box.classList.contains('open')) box.classList.remove('open');
   });
 
   expandBtn.addEventListener('click', () => {

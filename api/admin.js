@@ -9,6 +9,7 @@
 //                    Supabase using the service role key (bypasses RLS).
 // The service key and PIN never reach the browser.
 const crypto = require("crypto");
+const handleRefreshPosters = require("../lib/refresh-posters");
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://tawnugozqkjukpchjehd.supabase.co";
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
@@ -127,6 +128,15 @@ async function vipScope(res, reqBody) {
 }
 
 module.exports = async (req, res) => {
+  // Weekly TMDB poster refresh (see lib/refresh-posters.js). Reached directly
+  // at /api/refresh-posters through a vercel.json rewrite, or as
+  // /api/admin?action=refresh_posters. Accepts Vercel Cron's Bearer secret or
+  // the Owner Portal's x-admin-pin header, on GET or POST.
+  const u = new URL(req.url || "/", "http://localhost");
+  if (u.pathname === "/api/refresh-posters" || (u.pathname === "/api/admin" && u.searchParams.get("action") === "refresh_posters")) {
+    return handleRefreshPosters(req, res);
+  }
+
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
   if (!SERVICE_KEY) return json(res, 500, { error: "SUPABASE_SERVICE_ROLE_KEY is not configured in Vercel environment variables." });
 

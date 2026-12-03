@@ -73,7 +73,9 @@ const OWNER_PORTAL_HTML = `
           <input id="qTitle" placeholder="e.g. The Shadow - New Dubber Name" required>
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
             <button type="button" id="tmdbFetchBtn" class="ghost" onclick="fetchTmdb4K()" style="padding:7px 14px;font-size:12.5px">🎬 Fetch TMDB 4K</button>
+            <button type="button" id="posterRefreshBtn" class="ghost" onclick="refreshAllPosters()" style="padding:7px 14px;font-size:12.5px">🔄 Refresh All Posters (TMDB)</button>
             <span id="tmdbFetchStatus" style="color:#25D366;font-size:12px"></span>
+            <span id="posterRefreshStatus" style="color:#25D366;font-size:12px"></span>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
@@ -465,10 +467,13 @@ function initHeroSlideshow() {
     const parts = getMovieParts(m);
     heroBgEl.src = posterUrl(m.img, 800);
     heroPosterEl.src = posterUrl(m.img, 600);
+    heroBgEl.fetchPriority = "high";
     heroPosterEl.fetchPriority = "high";
-    preloadPoster(heroMovies[(heroIndex + 1) % heroMovies.length].img, 800);
+    const nextHero = heroMovies[(heroIndex + 1) % heroMovies.length];
+    preloadPoster(nextHero.img, 800);
+    preloadPoster(nextHero.img, 600);
     heroPosterEl.onclick = () => openMovie(m.title, true);
-    document.getElementById("heroTitle").innerText = m.title;
+    document.getElementById("heroTitle").innerText = toTitleCase(m.title);
     document.getElementById("heroTypeMeta").innerText = (m.type === "series" ? "Series" : "Movie") + (m.dubber ? " • " + m.dubber : "");
     document.getElementById("heroGenreMeta").innerText = m.genre || "";
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
@@ -537,8 +542,8 @@ function openMovie(title, autoPlay = false, opts = null) {
   } catch (e) {}
   
   const parts = getMovieParts(m);
-  document.getElementById("wTitle").innerText = parts ? `${m.title} (Part A)` : `${m.title}`;
-  document.getElementById("wTitle2").innerText = m.title;
+  document.getElementById("wTitle").innerText = parts ? `${toTitleCase(m.title)} (Part A)` : `${toTitleCase(m.title)}`;
+  document.getElementById("wTitle2").innerText = toTitleCase(m.title);
   
   document.getElementById("wDubberPill").innerHTML = renderDubberBadge(m.dubber, true);
   
@@ -644,7 +649,7 @@ function switchMoviePart(part) {
     const btn = document.getElementById("partBtn_" + i);
     if (btn) btn.classList.toggle("active", i === pIdx);
   });
-  document.getElementById("wTitle").innerText = `${currentMovie.title} (Part ${part})`;
+  document.getElementById("wTitle").innerText = `${toTitleCase(currentMovie.title)} (Part ${part})`;
   try { history.replaceState(null, "", watchPathFor(currentMovie, 0)); } catch (e) {}
   setWatchTitle(currentMovie, " (Part " + part + ")");
   switchServer(activeServer);

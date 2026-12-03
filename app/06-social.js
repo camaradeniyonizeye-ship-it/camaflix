@@ -148,7 +148,7 @@ function globalFilter() {
         </span>
         <span class="fav-btn fav-btn-sm" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safe}',event)">♡</span>
         <span class="hit-info">
-          <b>${m.title}</b>
+          <b>${toTitleCase(m.title)}</b>
           <small>${partCountFor(m) ? `🎬 ${partCountFor(m)} Parts` : (m.type === "series" ? "📺 Series" : "🎬 Movie")}${m.year ? " • " + m.year : ""}</small>
           <small>${m.dubber ? `<b style="color:#ffcc00">${m.dubber}</b>` : ""}${m.dubber && uploadedAgo ? " • " : ""}${uploadedAgo}</small>
         </span>
@@ -417,8 +417,13 @@ function momoPayLink(label) {
 }
 function pinnedBodyHtml(text) {
   let esc = escapeHtml(text || DEFAULT_PINNED_TEXT);
-  if (esc.indexOf(MOMO_CODE) !== -1) esc = esc.split(MOMO_CODE).join(momoPayLink(MOMO_CODE));
-  if (esc.indexOf(MOMO_LEGACY_NUMBER) !== -1) esc = esc.split(MOMO_LEGACY_NUMBER).join(momoPayLink(MOMO_LEGACY_NUMBER));
+  // Single pass so the inserted link href is never re-matched; a duplicated
+  // " (Camarade)" suffix after the code is swallowed into the link label.
+  const linkCode = (code) => {
+    esc = esc.replace(new RegExp(code + "(\\s*\\(Camarade\\))?", "g"), momoPayLink(code));
+  };
+  linkCode(MOMO_CODE);
+  linkCode(MOMO_LEGACY_NUMBER);
   return esc;
 }
 function adminVerifiedBadgeHtml() {

@@ -1,4 +1,4 @@
-const { SITE, esc, slugify, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow, countPillFor, timeAgoFor } = require("../lib/layout");
+const { SITE, esc, slugify, toTitleCase, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow, countPillFor, timeAgoFor } = require("../lib/layout");
 
 function dubberSlugOf(name) {
   return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -18,7 +18,7 @@ function watchCard(m) {
   return `<a class="card" href="/watch/${esc(slug)}">
     <span class="rating-badge">\u2B50 ${esc(m.rating || "New")}</span>
     <span class="card-poster"><img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">${countPillFor(m)}</span>
-    <h3>${esc(m.title)}</h3>
+    <h3>${esc(toTitleCase(m.title))}</h3>
     <p>${esc(year)} \u2022 ${esc(country)}${genre ? " \u2022 " + esc(genre) : ""}</p>
     ${time ? '<span class="card-foot"><span class="card-time">' + esc(time) + "</span></span>" : ""}
   </a>`;

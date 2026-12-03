@@ -1,4 +1,4 @@
-const { SITE, esc, slugify, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchDubbers, fetchRatingCount, findDubberRow, countPillFor, cardFootFor } = require("../lib/layout");
+const { SITE, esc, slugify, toTitleCase, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchDubbers, fetchRatingCount, findDubberRow, countPillFor, cardFootFor } = require("../lib/layout");
 const { videoSource } = require("../lib/player");
 
 function watchCard(m, dubberImgMap) {
@@ -11,7 +11,7 @@ function watchCard(m, dubberImgMap) {
   return `<a class="card" href="/watch/${esc(slug)}">
     <span class="rating-badge">\u2B50 ${esc(m.rating || "New")}</span>
     <span class="card-poster"><img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">${countPillFor(m)}</span>
-    <h3>${esc(m.title)}</h3>
+    <h3>${esc(toTitleCase(m.title))}</h3>
     <p>${esc(year)} \u2022 ${esc(country)}${genre ? " \u2022 " + esc(genre) : ""}</p>
     ${cardFootFor(m, dImg)}
   </a>`;
@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
   }
   if (!m) return sendNotFound(res, "This movie or series is not available on Camaflix Films. It may have been removed or the link is wrong.");
 
-  const title = m.title || "Camaflix Films";
+  const title = toTitleCase(m.title) || "Camaflix Films";
   const isTv = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
   const canonicalSlug = slugify(title);
   const watchUrl = SITE + "/watch/" + canonicalSlug;
