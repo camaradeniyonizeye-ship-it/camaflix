@@ -1356,9 +1356,9 @@ function renderAllCatalogs() {
   if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
 
   const aboutStatMovies = document.getElementById("aboutStatMovies");
-  if (aboutStatMovies) aboutStatMovies.innerText = moviesOnlyCount + " movies";
+  if (aboutStatMovies && MOVIES.length > 0) aboutStatMovies.innerText = moviesOnlyCount + " movies";
   const aboutStatSeries = document.getElementById("aboutStatSeries");
-  if (aboutStatSeries) aboutStatSeries.innerText = seriesOnlyCount + " series";
+  if (aboutStatSeries && MOVIES.length > 0) aboutStatSeries.innerText = seriesOnlyCount + " series";
   const aboutStatInterpreters = document.getElementById("aboutStatInterpreters");
   if (aboutStatInterpreters) aboutStatInterpreters.innerText = DUBBERS.length + " interpreters";
 

@@ -239,15 +239,16 @@ function vipPage(SITE) {
 }
 
 function aboutPage(SITE) {
-  const title = "About Us | Camaflix Films | Agasobanuye mu Kinyarwanda";
-  const desc = "Camaflix Films: agasobanuye ka kinyarwanda ka mbere — filime, amseries nidini nyinshi, abasobanuzi bakomeye, reba kubuntu.";
+  const title = "About Us | Camaflix Films";
+  const desc = "Camaflix Films is Rwanda's home of entertainment — movies and series interpreted in Kinyarwanda, updated daily, free to watch and download.";
   const main =
-    "<h1>ABOUT US</h1>" +
-    "<h2>OUR MISSION</h2><p>To make entertainment EASY, FUN, and ACCESSIBLE for every Rwandan, in Kinyarwanda, with love.</p>" +
-    "<h2>OUR VISION</h2><p>To become Africa's biggest entertainment platform &mdash; made in Rwanda, for the world.</p>" +
-    "<h2>JOIN THE FAMILY</h2><p>Follow us, share CamaFlix to your friends, and let's grow together! One family. One platform. Endless entertainment.</p>" +
+    "<h1>ABOUT US — Camaflix Films</h1>" +
+    "<h2>WHAT WE DO</h2>" +
+    "<p>Movies and series interpreted in Kinyarwanda (Agasobanuye) by the interpreters you love — Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza and many more.</p>" +
+    "<h2>WHY CAMAFLIX?</h2>" +
+    "<p>100% Rwandan, updated every day, free to watch and download, works on phone, tablet and TV.</p>" +
     "<h2>Contact Us</h2><p>WhatsApp: +250 798 373 539 (Camarade).</p>" +
-    '<a class="btn" href="/">&#9654; REBA NONAHA kuri Camaflix app</a>';
+    '<a class="btn" href="/">&#9654; Watch on Camaflix Films</a>';
   return { title: title, desc: desc, main: main, ld: [breadcrumb("about", SITE)] };
 }
 
