@@ -388,6 +388,7 @@ try{syncCountryDropdowns();}catch(e){}
 try{populateDubberDropdown();}catch(e){}
 try{toggleNewGenreInput();}catch(e){}
 try{var gp=document.getElementById("globalPinnedText");if(gp&&!gp.value.trim())gp.value=((typeof GLOBAL_PIN_ROW!=="undefined"&&GLOBAL_PIN_ROW&&GLOBAL_PIN_ROW.text)||(typeof DEFAULT_PINNED_TEXT==="string"?DEFAULT_PINNED_TEXT:""))||"";}catch(e){}
+try{if(typeof restoreIndexState==="function")restoreIndexState();}catch(e){}
 try{toggleNewCountryInput();}catch(e){}
 }catch(e){}
 }

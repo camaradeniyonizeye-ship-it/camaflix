@@ -37,9 +37,11 @@ BEGIN
 END $$;
 
 -- Verify: this should return ZERO rows
-SELECT title, downloadUrl, watchUrl FROM public.movies
-WHERE downloadUrl LIKE '%' || chr(1) || '%'
-   OR downloadOverride LIKE '%' || chr(1) || '%'
-   OR watchUrl LIKE '%' || chr(1) || '%'
-   OR telegramUrl LIKE '%' || chr(1) || '%'
+-- NOTE: camelCase column names must be double-quoted (Postgres folds
+-- unquoted identifiers to lowercase, which fails with ERROR 42703).
+SELECT title, "downloadUrl", "watchUrl" FROM public.movies
+WHERE "downloadUrl" LIKE '%' || chr(1) || '%'
+   OR "downloadOverride" LIKE '%' || chr(1) || '%'
+   OR "watchUrl" LIKE '%' || chr(1) || '%'
+   OR "telegramUrl" LIKE '%' || chr(1) || '%'
    OR episodes::text LIKE '%' || chr(1) || '%';
