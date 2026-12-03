@@ -1,0 +1,325 @@
+(function () {
+  if (document.getElementById('cf-chat-btn')) return;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #cf-chat-btn {
+      position: fixed;
+      bottom: 84px;
+      right: 22px;
+      z-index: 9998;
+      width: 56px;
+      height: 56px;
+      background-color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      animation: cfAiFloat 3.5s ease-in-out infinite;
+    }
+    #cf-chat-btn:hover {
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 12px 28px rgba(78, 24, 168, 0.45);
+    }
+    #cf-chat-btn:active {
+      transform: scale(0.96);
+    }
+    #cf-chat-btn svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    @keyframes cfAiFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    #cf-chat-box {
+      position: fixed;
+      bottom: 150px;
+      right: 22px;
+      z-index: 9999;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      height: 430px;
+      max-height: calc(100vh - 180px);
+      background: #11151f;
+      border: 1px solid #262c3d;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: inherit;
+    }
+    #cf-chat-box.open { display: flex; }
+
+    #cf-chat-header {
+      background: #171c29;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #262c3d;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    #cf-chat-header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #cf-chat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+    #cf-chat-close {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    #cf-chat-close:hover { color: #ffffff; }
+
+    #cf-chat-messages {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .cf-msg {
+      padding: 9px 12px;
+      border-radius: 11px;
+      max-width: 85%;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+    .cf-msg.bot {
+      background: #1c2232;
+      color: #e5e7eb;
+      align-self: flex-start;
+      border-bottom-left-radius: 3px;
+    }
+    .cf-msg.user {
+      background: #4e18a8;
+      color: #ffffff;
+      align-self: flex-end;
+      border-bottom-right-radius: 3px;
+    }
+
+    #cf-chat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px 0;
+      background: #11151f;
+      border-top: 1px solid #262c3d;
+    }
+    .cf-chip {
+      background: #1c2232;
+      color: #cbd5e1;
+      border: 1px solid #2d3548;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .cf-chip:hover {
+      border-color: #4e18a8;
+      color: #ffffff;
+    }
+
+    #cf-chat-form {
+      display: flex;
+      padding: 10px;
+      gap: 8px;
+      background: #171c29;
+      border-top: 1px solid #262c3d;
+    }
+    #cf-chat-input {
+      flex: 1;
+      background: #0d1017;
+      border: 1px solid #2d3548;
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+    }
+    #cf-chat-input:focus { border-color: #1d56d8; }
+    #cf-chat-send {
+      background: linear-gradient(135deg, #9e007e, #1d56d8);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #cf-chat-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 768px) {
+      #cf-chat-btn {
+        bottom: 132px;
+        right: 16px;
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+      }
+      #cf-chat-box {
+        bottom: 192px;
+        right: 16px;
+        width: calc(100vw - 32px);
+        height: 380px;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+
+  const btn = document.createElement('button');
+  btn.id = 'cf-chat-btn';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Open Camaflix AI');
+  btn.title = 'Camaflix AI';
+  btn.innerHTML = `
+    <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="camaflixGrad" x1="15%" y1="90%" x2="85%" y2="10%">
+          <stop offset="0%" stop-color="#9e007e" />
+          <stop offset="40%" stop-color="#4e18a8" />
+          <stop offset="75%" stop-color="#1d56d8" />
+          <stop offset="100%" stop-color="#1488f5" />
+        </linearGradient>
+      </defs>
+      <path d="M 106 42 H 56 A 24 24 0 0 0 32 66 V 176 A 24 24 0 0 0 56 200 H 158 A 24 24 0 0 0 182 176 V 104"
+            fill="none" stroke="url(#camaflixGrad)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="107" y="96" text-anchor="middle"
+            font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+            font-weight="700" font-size="31" letter-spacing="-0.5" fill="url(#camaflixGrad)">Camaflix</text>
+      <path d="M 74 176 L 94 122 H 104 L 124 176 H 113.5 L 109 163 H 89 L 84.5 176 Z M 92 154 H 106 L 99 133.5 Z"
+            fill="url(#camaflixGrad)" />
+      <rect x="131" y="137" width="9.5" height="39" rx="1.5" fill="url(#camaflixGrad)" />
+      <path d="M 135.75 111 Q 135.75 123.5 148.25 123.5 Q 135.75 123.5 135.75 136 Q 135.75 123.5 123.25 123.5 Q 135.75 123.5 135.75 111 Z"
+            fill="url(#camaflixGrad)" />
+      <path d="M 135 6 Q 135 28 157 28 Q 135 28 135 50 Q 135 28 113 28 Q 135 28 135 6 Z"
+            fill="url(#camaflixGrad)" />
+      <path d="M 180 22 Q 180 57 215 57 Q 180 57 180 92 Q 180 57 145 57 Q 180 57 180 22 Z"
+            fill="url(#camaflixGrad)" />
+    </svg>
+  `;
+
+  const box = document.createElement('div');
+  box.id = 'cf-chat-box';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', 'Camaflix AI Assistant');
+  box.innerHTML = `
+    <div id="cf-chat-header">
+      <div id="cf-chat-header-title">
+        <span id="cf-chat-dot"></span>
+        <span>Camaflix AI</span>
+      </div>
+      <button id="cf-chat-close" type="button" aria-label="Close chat">✕</button>
+    </div>
+    <div id="cf-chat-messages">
+      <div class="cf-msg bot">Hello! Ask me for movie recommendations, interpreter lists, or VIP pass details.</div>
+    </div>
+    <div id="cf-chat-chips">
+      <button type="button" class="cf-chip" data-q="Action movies">Action movies</button>
+      <button type="button" class="cf-chip" data-q="Gaheza films">Gaheza films</button>
+      <button type="button" class="cf-chip" data-q="How to buy VIP">How to buy VIP</button>
+    </div>
+    <form id="cf-chat-form">
+      <input id="cf-chat-input" type="text" maxlength="500" placeholder="Ask Camaflix AI..." autocomplete="off" required />
+      <button id="cf-chat-send" type="submit">Send</button>
+    </form>
+  `;
+
+  document.body.appendChild(btn);
+  document.body.appendChild(box);
+
+  const closeBtn = document.getElementById('cf-chat-close');
+  const form = document.getElementById('cf-chat-form');
+  const input = document.getElementById('cf-chat-input');
+  const sendBtn = document.getElementById('cf-chat-send');
+  const messages = document.getElementById('cf-chat-messages');
+
+  function appendMessage(text, sender) {
+    const div = document.createElement('div');
+    div.className = 'cf-msg ' + sender;
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+  }
+
+  btn.addEventListener('click', () => {
+    box.classList.toggle('open');
+    if (box.classList.contains('open')) input.focus();
+  });
+
+  closeBtn.addEventListener('click', () => {
+    box.classList.remove('open');
+  });
+
+  document.querySelectorAll('#cf-chat-chips .cf-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (input.disabled) return;
+      input.value = chip.dataset.q;
+      if (typeof form.requestSubmit === 'function') form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { cancelable: true }));
+    });
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+
+    appendMessage(text, 'user');
+    input.value = '';
+    input.disabled = true;
+    sendBtn.disabled = true;
+
+    const loadingMsg = appendMessage('Thinking...', 'bot');
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await res.json();
+      loadingMsg.textContent = res.ok
+        ? data.reply
+        : (data.error || 'Sorry, something went wrong.');
+    } catch (err) {
+      loadingMsg.textContent = 'Network error. Please check your connection.';
+    } finally {
+      input.disabled = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  });
+})();
