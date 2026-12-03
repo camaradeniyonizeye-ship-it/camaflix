@@ -3,12 +3,10 @@
   "functions": {
     "api/clip.js": {
       "maxDuration": 300,
-      "memory": 1024,
       "includeFiles": "node_modules/ffmpeg-static/**"
     },
     "api/download.js": {
-      "maxDuration": 60,
-      "memory": 512
+      "maxDuration": 60
     }
   },
   "redirects": [
