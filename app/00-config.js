@@ -11,6 +11,36 @@ try {
   console.warn("Supabase init failed, using default catalog.");
 }
 
+/* Self-heal when the supabase-js CDN script failed to load (slow/blocked CDN on
+   a first visit): without it the whole pageview falls back to the local-only
+   catalog and the cloud movies appear only after a manual refresh. Retry from
+   pinned/fallback CDNs, then re-run the cloud loads on the same pageview. */
+(function ensureSupabaseJs() {
+  if (_supabase) return;
+  var SOURCES = [
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js",
+    "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+  ];
+  var idx = 0;
+  function ready() {
+    if (_supabase || typeof supabase === "undefined") return;
+    try { _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { return; }
+    try { if (typeof loadMoviesFromCloud === "function") loadMoviesFromCloud(); } catch (e1) {}
+    try { if (typeof loadDubbersFromCloud === "function") loadDubbersFromCloud(); } catch (e2) {}
+    try { if (typeof loadEngagementFromCloud === "function") loadEngagementFromCloud(); } catch (e3) {}
+  }
+  function next() {
+    if (_supabase || typeof supabase !== "undefined") return ready();
+    if (idx >= SOURCES.length) return;
+    var s = document.createElement("script");
+    s.src = SOURCES[idx++];
+    s.onload = ready;
+    s.onerror = next;
+    document.head.appendChild(s);
+  }
+  setTimeout(function () { if (!_supabase) next(); }, 2500);
+})();
+
 let MOVIES = [];
 let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v17")) || [];
 let CLOUD_COMMENTS = [];
@@ -333,32 +363,82 @@ function toggleNewGenreInput() {
   syncExtraGenreChips();
 }
 
+/* --- MULTI-SELECT DROPDOWN (4C additional countries / 5C additional genres) ---
+   A compact dropdown with checkboxes instead of a tall <select multiple> list.
+   State lives on the container so re-populating keeps the current selection. */
+const MULTI_DD = {};
+function multiDdState(id) {
+  if (!MULTI_DD[id]) MULTI_DD[id] = { items: [], selected: [], placeholder: "Select…" };
+  return MULTI_DD[id];
+}
+function multiDdRender(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const st = multiDdState(id);
+  const label = el.querySelector(".multi-dd-label");
+  if (label) label.textContent = st.selected.length ? st.selected.length + " selected" : (st.placeholder || "Select…");
+  const panel = el.querySelector(".multi-dd-panel");
+  if (!panel) return;
+  panel.innerHTML = st.items.length ? st.items.map(function (i) {
+    return '<label class="multi-dd-item"><input type="checkbox" data-v="' + escapeHtml(String(i.v)) + '"' + (st.selected.indexOf(i.v) !== -1 ? " checked" : "") + '><span>' + escapeHtml(i.l) + '</span></label>';
+  }).join("") : '<div class="multi-dd-empty">Nothing to add</div>';
+}
+function multiDdSetOptions(id, items, placeholder) {
+  const st = multiDdState(id);
+  st.items = items || [];
+  if (placeholder) st.placeholder = placeholder;
+  st.selected = st.selected.filter(function (v) { return st.items.some(function (i) { return i.v === v; }); });
+  multiDdRender(id);
+}
+function multiDdSetSelected(id, values) {
+  const st = multiDdState(id);
+  st.selected = (values || []).filter(function (v) { return st.items.some(function (i) { return i.v === v; }); });
+  multiDdRender(id);
+}
+function multiDdClear(id) { multiDdSetSelected(id, []); }
+function multiDdSelected(id) { return multiDdState(id).selected.slice(); }
+function multiDdToggle(id, v, checked) {
+  const st = multiDdState(id);
+  if (checked) { if (st.selected.indexOf(v) === -1) st.selected.push(v); }
+  else st.selected = st.selected.filter(function (x) { return x !== v; });
+  multiDdRender(id);
+}
+function toggleMultiDd(e, id) {
+  if (e) e.stopPropagation();
+  document.querySelectorAll(".multi-dd.open").forEach(function (el) { if (el.id !== id) el.classList.remove("open"); });
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle("open");
+}
+document.addEventListener("click", function (e) {
+  document.querySelectorAll(".multi-dd.open").forEach(function (el) {
+    if (!el.contains(e.target)) el.classList.remove("open");
+  });
+});
+document.addEventListener("change", function (e) {
+  const cb = e.target && e.target.closest ? e.target.closest(".multi-dd-panel input[type=checkbox]") : null;
+  if (!cb) return;
+  const dd = cb.closest(".multi-dd");
+  if (dd) multiDdToggle(dd.id, cb.dataset.v, cb.checked);
+});
+
 function syncExtraGenreChips() {
-  const wrap = document.getElementById("qExtraGenres");
-  if (!wrap) return;
+  if (!document.getElementById("qExtraGenres")) return;
   const primary = document.getElementById("qGenre").value;
-  const selected = [...wrap.selectedOptions].map(o => o.value);
-  wrap.innerHTML = allGenres().filter(g => g !== primary).map(g =>
-    `<option value="${escapeHtml(g)}"${selected.includes(g) ? " selected" : ""}>${escapeHtml(g)}</option>`).join("");
+  multiDdSetOptions("qExtraGenres", allGenres().filter(g => g !== primary).map(g => ({ v: g, l: g })), "Select additional genres…");
 }
 
 function selectedExtraGenres() {
-  const wrap = document.getElementById("qExtraGenres");
-  return wrap ? [...wrap.selectedOptions].map(o => o.value) : [];
+  return multiDdSelected("qExtraGenres");
 }
 
 function syncExtraCountryChips() {
-  const wrap = document.getElementById("qExtraCountries");
-  if (!wrap) return;
+  if (!document.getElementById("qExtraCountries")) return;
   const primary = document.getElementById("qCountry").value;
-  const selected = [...wrap.selectedOptions].map(o => o.value);
-  wrap.innerHTML = allCountries().filter(c => c.v !== primary).map(c =>
-    `<option value="${escapeHtml(c.v)}"${selected.includes(c.v) ? " selected" : ""}>${escapeHtml(c.l)}</option>`).join("");
+  multiDdSetOptions("qExtraCountries", allCountries().filter(c => c.v !== primary).map(c => ({ v: c.v, l: c.l })), "Select additional countries…");
 }
 
 function selectedExtraCountries() {
-  const wrap = document.getElementById("qExtraCountries");
-  return wrap ? [...wrap.selectedOptions].map(o => o.value) : [];
+  return multiDdSelected("qExtraCountries");
 }
 
 function toggleNewCountryInput() {

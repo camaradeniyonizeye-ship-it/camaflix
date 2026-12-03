@@ -43,7 +43,7 @@ const OWNER_PORTAL_HTML = `
       <b style="display:block;margin-bottom:8px">⚡ Instant Search Indexing</b>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <input type="url" id="manual-index-url" placeholder="Paste full movie or interpreter URL..." style="flex:1;min-width:220px;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:#fff">
-        <button type="button" id="manual-index-btn" class="watch" style="width:auto;min-height:42px">Index Now</button>
+        <button type="button" id="manual-index-btn" class="watch" style="width:auto;min-height:42px" onclick="runManualIndex()">Index Now</button>
       </div>
       <div id="manual-index-status" style="font-size:12px;margin-top:6px;color:#888"></div>
     </div>
@@ -101,8 +101,11 @@ const OWNER_PORTAL_HTML = `
               <input id="qNewCountryInput" placeholder="Type the new country name...">
             </div>
             <div style="margin-top:10px">
-              <label>4C. Additional Countries (multi-select)</label>
-              <select id="qExtraCountries" multiple size="4" style="width:100%"></select>
+              <label>4C. Additional Countries (dropdown)</label>
+              <div id="qExtraCountries" class="multi-dd">
+                <button type="button" class="multi-dd-btn" onclick="toggleMultiDd(event,'qExtraCountries')"><span class="multi-dd-label">Select…</span><span class="multi-dd-caret">▾</span></button>
+                <div class="multi-dd-panel"></div>
+              </div>
             </div>
           </div>
           <div>
@@ -113,8 +116,11 @@ const OWNER_PORTAL_HTML = `
               <input id="qNewGenreInput" placeholder="Type the new genre name...">
             </div>
             <div style="margin-top:10px">
-              <label>5C. Additional Genres (multi-select)</label>
-              <select id="qExtraGenres" multiple size="4" style="width:100%"></select>
+              <label>5C. Additional Genres (dropdown)</label>
+              <div id="qExtraGenres" class="multi-dd">
+                <button type="button" class="multi-dd-btn" onclick="toggleMultiDd(event,'qExtraGenres')"><span class="multi-dd-label">Select…</span><span class="multi-dd-caret">▾</span></button>
+                <div class="multi-dd-panel"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -375,6 +381,8 @@ else document.body.appendChild(portalEl);
 try{syncGenreDropdowns();}catch(e){}
 try{syncCountryDropdowns();}catch(e){}
 try{populateDubberDropdown();}catch(e){}
+try{toggleNewGenreInput();}catch(e){}
+try{toggleNewCountryInput();}catch(e){}
 }catch(e){}
 }
 

@@ -1,4 +1,4 @@
-const VERSION = "v27";
+const VERSION = "v28";
 const SHELL_CACHE = "camaflix-shell-" + VERSION;
 const ASSET_CACHE = "camaflix-assets-" + VERSION;
 const CORE = [
@@ -7,6 +7,7 @@ const CORE = [
   "/app.js", "/captions.js", "/styles.css",
   "/app/00-config.js", "/app/01-data.js", "/app/02-cards.js", "/app/03-catalog.js",
   "/app/04-portal.js", "/app/05-vip.js", "/app/06-social.js", "/app/07-admin.js", "/app/08-boot.js",
+  "/app/09-admin-api.js",
   "/icon-192.png", "/icon-512.png", "/site.webmanifest", "/camaflix-watermark.png", "/whatsapp-icon.png"
 ];
 
