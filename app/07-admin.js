@@ -558,6 +558,37 @@ function onPosterInput() {
   if (upgraded !== el.value) el.value = upgraded;
   updatePosterPreview();
 }
+/* Manual trigger for the weekly auto-rotating TMDB poster refresh
+   (api/refresh-posters.js). Uses the sessionStorage PIN, same as /api/admin. */
+async function refreshAllPosters() {
+  const btn = document.getElementById("posterRefreshBtn");
+  const status = document.getElementById("posterRefreshStatus");
+  const oldLabel = btn ? btn.innerText : "";
+  if (btn) { btn.disabled = true; btn.innerText = "\u23f3 Refreshing..."; }
+  if (status) { status.textContent = ""; status.style.color = "#25D366"; }
+  try {
+    const res = await fetch("/api/refresh-posters", { headers: { "x-admin-pin": _adminPin() } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    const bits = [
+      (data.updated || []).length + " updated",
+      (data.unchanged || []).length + " unchanged",
+      (data.skipped || []).length + " skipped",
+      (data.errors || []).length + " errors"
+    ];
+    let msg = "\u2705 Poster refresh: " + bits.join(" \u2022 ");
+    const firstError = (data.errors || [])[0];
+    if (firstError) msg += " \u2014 first error: " + (firstError.title || firstError.id) + ": " + firstError.error;
+    if (status) status.textContent = msg;
+    logActivity("TMDB poster refresh: " + bits.join(", ") + ".");
+    try { if (typeof loadMoviesFromCloud === "function") loadMoviesFromCloud(); } catch (eRP0) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + err.message; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = oldLabel; }
+  }
+}
+
 async function fetchTmdb4K() {
   const titleInput = document.getElementById("qTitle");
   const btn = document.getElementById("tmdbFetchBtn");
@@ -571,8 +602,8 @@ async function fetchTmdb4K() {
   if (status) { status.textContent = ""; status.style.color = "#25D366"; }
   try {
     const res = await fetch(`/api/tmdb?query=${encodeURIComponent(rawTitle)}&type=${type}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "TMDB fetch failed");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     if (data.poster_url) {
       document.getElementById("qPoster").value = data.poster_url;
       updatePosterPreview();

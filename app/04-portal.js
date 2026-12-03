@@ -73,7 +73,9 @@ const OWNER_PORTAL_HTML = `
           <input id="qTitle" placeholder="e.g. The Shadow - New Dubber Name" required>
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
             <button type="button" id="tmdbFetchBtn" class="ghost" onclick="fetchTmdb4K()" style="padding:7px 14px;font-size:12.5px">🎬 Fetch TMDB 4K</button>
+            <button type="button" id="posterRefreshBtn" class="ghost" onclick="refreshAllPosters()" style="padding:7px 14px;font-size:12.5px">🔄 Refresh All Posters (TMDB)</button>
             <span id="tmdbFetchStatus" style="color:#25D366;font-size:12px"></span>
+            <span id="posterRefreshStatus" style="color:#25D366;font-size:12px"></span>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
