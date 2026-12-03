@@ -648,9 +648,7 @@
     .f-grid{grid-template-columns:1fr 1fr;gap:20px}
   }
 a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trailers-promo{color:inherit;text-decoration:none}
-.card.is-pressed,.row-card.is-pressed,.search-hit.is-pressed{transform:scale(1.07);box-shadow:0 0 0 3px rgba(255,204,0,.9),0 0 30px rgba(255,204,0,.5);z-index:7}
-#fxVeil{position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 38%,rgba(255,204,0,.16) 0%,rgba(0,0,0,.86) 80%);transition:opacity .1s ease-in}
-body.fx-leaving #fxVeil{opacity:1}
+.card.is-pressed,.row-card.is-pressed,.search-hit.is-pressed{transform:scale(.97);opacity:.8;z-index:7}
   /* ---- MY LIST HEART ---- */
   .fav-btn{position:absolute;top:8px;right:8px;z-index:6;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;color:#fff;cursor:pointer;transition:transform .15s ease,background .2s ease,border-color .2s ease}
   .fav-btn:hover{transform:scale(1.12)}

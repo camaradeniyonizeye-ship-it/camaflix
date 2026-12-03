@@ -13,7 +13,7 @@ function renderMovies() {
   let list = MOVIES.filter(m => 
     (!g || movieGenreList(m).some(x => x.toLowerCase() === g.toLowerCase())) && 
     (!y || String(m.year) === y) && 
-    (!c || movieCountryList(m).some(x => x.toLowerCase() === c.toLowerCase())) && 
+    (!c || movieCountryList(m).some(x => countryKey(x) === countryKey(c))) && 
     (!d || (m.dubber && sameName(m.dubber, d)))
   );
   if (activePageId() === "genrePage" && currentGenrePageName) {

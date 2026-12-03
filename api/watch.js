@@ -1,16 +1,19 @@
-const { SITE, esc, slugify, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchRatingCount, findDubberRow } = require("../lib/layout");
+const { SITE, esc, slugify, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchDubbers, fetchRatingCount, findDubberRow, countPillFor, cardFootFor } = require("../lib/layout");
 const { videoSource } = require("../lib/player");
 
-function watchCard(m) {
+function watchCard(m, dubberImgMap) {
   const slug = slugify(m.title);
   const poster = posterFor(m.img, 400);
   const year = m.year || "";
   const country = m.country || "Rwanda";
   const genre = m.genre || "";
+  const dImg = dubberImgMap ? dubberImgMap[String(m.dubber || "").trim().toLowerCase()] : "";
   return `<a class="card" href="/watch/${esc(slug)}">
-    <span class="card-poster"><img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span>
+    <span class="rating-badge">\u2B50 ${esc(m.rating || "New")}</span>
+    <span class="card-poster"><img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">${countPillFor(m)}</span>
     <h3>${esc(m.title)}</h3>
     <p>${esc(year)} \u2022 ${esc(country)}${genre ? " \u2022 " + esc(genre) : ""}</p>
+    ${cardFootFor(m, dImg)}
   </a>`;
 }
 
@@ -116,8 +119,14 @@ module.exports = async (req, res) => {
     '<meta name="keywords" content="' + esc([title + " agasobanuye", title + " umusobanuzi", dubber + " abasobanuzi", "agasobanuye", "abasobanuzi", "umusobanuzi", "camaflix films"].join(", ")) + '">\n';
 
   const related = relatedMovies(rows, m);
+  let dubberImgMap = null;
+  try {
+    const dubRows = await fetchDubbers();
+    dubberImgMap = {};
+    (dubRows || []).forEach(function (d) { dubberImgMap[String(d.name || "").trim().toLowerCase()] = d.img || ""; });
+  } catch (e) {}
   const relatedHtml = related.length
-    ? related.map(watchCard).join("")
+    ? related.map(function (r) { return watchCard(r, dubberImgMap); }).join("")
     : "<p class=\"row-empty\">Nothing here yet.</p>";
 
   const body = `<div id="watch" class="page active">

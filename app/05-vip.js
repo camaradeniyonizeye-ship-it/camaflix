@@ -203,7 +203,7 @@ async function activateVipDevice() {
     });
     const j = await r.json();
     if (j.error) { alert("VIP Activation Error: " + j.error); return; }
-    if (j.status === "not_found") { alert("Wrong VIP code. Pay via MTN MoMo (0798373539) and confirm on WhatsApp to receive your token from Camarade."); return; }
+    if (j.status === "not_found") { alert("Wrong VIP code. Pay via MTN MoMo to 1599372 (Camarade) — dial *182*8*1*1599372# and confirm on WhatsApp to receive your token from Camarade."); return; }
     if (j.status === "bound") {
       alert("\ud83d\udd12 This VIP token is already active on another device.\n\nTo use it here too (or move it here), WhatsApp Camarade (0798373539) \u2014 this device's approval request is saved on the token.\n\nAfter Camarade approves it, enter the token here again.");
       return;
@@ -449,7 +449,7 @@ function reportIssue() {
 function openVipModal(plan) {
   document.getElementById("modalPlanTitle").innerText = `👑 ${plan}`;
   document.getElementById("modalWaBtn").onclick = () => {
-    window.open("https://wa.me/250798373539?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation to 0798373539:"), "_blank");
+    window.open("https://wa.me/250798373539?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation to 1599372 (Camarade):"), "_blank");
   };
   document.getElementById("vipModal").classList.add("open");
 }

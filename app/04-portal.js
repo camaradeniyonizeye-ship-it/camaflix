@@ -354,7 +354,7 @@ const OWNER_PORTAL_HTML = `
       <b style="display:block;margin-bottom:6px">\U0001F4CC Global Pinned Comment</b>
       <p style="font-size:12px;color:#999;margin-bottom:14px">Shows at the very top of the comments on EVERY movie and series page \u2014 including titles uploaded later. Saving deletes the previous pinned comment(s) first so there is always exactly one. The phone number in the text becomes a clickable red link automatically.</p>
       <div class="quick-form">
-        <textarea id="globalPinnedText" rows="2" maxlength="400" placeholder="Abantu bashaka kudushyigikira (Agafanta) MoMo yacu ni 0798373539 (Camarade)"></textarea>
+        <textarea id="globalPinnedText" rows="2" maxlength="400" placeholder="Abantu bashaka kudushyigikira (Agafanta) MoMo yacu ni 1599372 (Camarade)"></textarea>
         <button type="button" class="watch" onclick="saveGlobalPinnedComment()" style="padding:10px 20px;font-size:13px">\U0001F4CC Save Pinned Comment</button>
         <button type="button" class="admin-tab" onclick="syncLocalCommentsToCloud()" style="padding:10px 20px;font-size:13px">\u2b06\ufe0f Sync local comments to cloud</button>
       </div>
@@ -388,6 +388,7 @@ try{syncCountryDropdowns();}catch(e){}
 try{populateDubberDropdown();}catch(e){}
 try{toggleNewGenreInput();}catch(e){}
 try{var gp=document.getElementById("globalPinnedText");if(gp&&!gp.value.trim())gp.value=((typeof GLOBAL_PIN_ROW!=="undefined"&&GLOBAL_PIN_ROW&&GLOBAL_PIN_ROW.text)||(typeof DEFAULT_PINNED_TEXT==="string"?DEFAULT_PINNED_TEXT:""))||"";}catch(e){}
+try{if(typeof restoreIndexState==="function")restoreIndexState();}catch(e){}
 try{toggleNewCountryInput();}catch(e){}
 }catch(e){}
 }

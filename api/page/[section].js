@@ -216,10 +216,10 @@ function interpretersPage(rows, SITE) {
 
 function vipPage(SITE) {
   const title = "VIP | HD,zero ads, direct downloads | Camaflix Films";
-  const desc = "Gura VIP kuri Camaflix Films: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF — HD, nta matangazo, download. MTN MoMo 0798373539.";
+  const desc = "Gura VIP kuri Camaflix Films: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF — HD, nta matangazo, download. MTN MoMo to 1599372 (Camarade) — USSD *182*8*1*1599372#.";
   const main =
     "<h1>&#128081; Upgrade to CamaFlix VIP</h1>" +
-    "<p>Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>Camarade (0798373539)</b>.</p>" +
+    "<p>Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>Camarade (1599372)</b>, USSD *182*8*1*1599372#.</p>" +
     "<h2>&#128081; Daily VIP Pass &mdash; 500 RWF</h2><p>24 Hours &bull; HD &bull; No Ads</p>" +
     "<h2>&#128081; Weekly VIP Pass &mdash; 1,500 RWF</h2><p>7 Days &bull; HD &bull; Direct Downloads</p>" +
     "<h2>&#128081; Monthly VIP Pass &mdash; 2,000 RWF</h2><p>30 Days &bull; HD &bull; Movie Requests</p>" +
@@ -239,15 +239,16 @@ function vipPage(SITE) {
 }
 
 function aboutPage(SITE) {
-  const title = "About Us | Camaflix Films | Agasobanuye mu Kinyarwanda";
-  const desc = "Camaflix Films: agasobanuye ka kinyarwanda ka mbere — filime, amseries nidini nyinshi, abasobanuzi bakomeye, reba kubuntu.";
+  const title = "About Us | Camaflix Films";
+  const desc = "Camaflix Films is Rwanda's home of entertainment — movies and series interpreted in Kinyarwanda, updated daily, free to watch and download.";
   const main =
-    "<h1>ABOUT US</h1>" +
-    "<h2>OUR MISSION</h2><p>To make entertainment EASY, FUN, and ACCESSIBLE for every Rwandan, in Kinyarwanda, with love.</p>" +
-    "<h2>OUR VISION</h2><p>To become Africa's biggest entertainment platform &mdash; made in Rwanda, for the world.</p>" +
-    "<h2>JOIN THE FAMILY</h2><p>Follow us, share CamaFlix to your friends, and let's grow together! One family. One platform. Endless entertainment.</p>" +
+    "<h1>ABOUT US — Camaflix Films</h1>" +
+    "<h2>WHAT WE DO</h2>" +
+    "<p>Movies and series interpreted in Kinyarwanda (Agasobanuye) by the interpreters you love — Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza and many more.</p>" +
+    "<h2>WHY CAMAFLIX?</h2>" +
+    "<p>100% Rwandan, updated every day, free to watch and download, works on phone, tablet and TV.</p>" +
     "<h2>Contact Us</h2><p>WhatsApp: +250 798 373 539 (Camarade).</p>" +
-    '<a class="btn" href="/">&#9654; REBA NONAHA kuri Camaflix app</a>';
+    '<a class="btn" href="/">&#9654; Watch on Camaflix Films</a>';
   return { title: title, desc: desc, main: main, ld: [breadcrumb("about", SITE)] };
 }
 

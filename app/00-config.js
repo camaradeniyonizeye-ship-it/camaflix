@@ -269,14 +269,57 @@ function allGenres() {
   }));
   return list.sort((a, b) => String(a).localeCompare(String(b), undefined, { sensitivity: "base" }));
 }
+/* Countries known by many paste styles ("USA", "United States", "United States (USA)"...)
+   all map to one canonical value so the portal never creates duplicate countries. */
+const COUNTRY_ALIASES = {
+  "usa": "USA", "us": "USA", "u s a": "USA", "america": "USA",
+  "united states": "USA", "united states of america": "USA", "usa (united states)": "USA",
+  "uk": "UK", "britain": "UK", "great britain": "UK", "england": "UK",
+  "united kingdom": "UK", "uk (united kingdom)": "UK",
+  "uae": "United Arab Emirates", "united arab emirates (uae)": "United Arab Emirates",
+  "congo": "Congo (Democratic Republic)", "drc": "Congo (Democratic Republic)", "dr congo": "Congo (Democratic Republic)", "democratic republic of the congo": "Congo (Democratic Republic)", "congo kinshasa": "Congo (Democratic Republic)",
+  "czechia": "Czech Republic (Czechia)", "czech republic": "Czech Republic (Czechia)",
+  "burma": "Myanmar (Burma)", "myanmar": "Myanmar (Burma)",
+  "ivory coast": "Cote d'Ivoire (Ivory Coast)", "cote d ivoire": "Cote d'Ivoire (Ivory Coast)",
+  "korea": "South Korea", "republic of korea": "South Korea", "south korea": "South Korea",
+  "holland": "Netherlands", "the netherlands": "Netherlands", "netherlands": "Netherlands",
+  "russian federation": "Russia", "russia": "Russia",
+  "viet nam": "Vietnam", "vietnam": "Vietnam",
+  "united republic of tanzania": "Tanzania", "tanzania": "Tanzania",
+  "türkiye": "Turkey", "turkiye": "Turkey", "turkey": "Turkey",
+  "cape verde": "Cabo Verde", "cabo verde": "Cabo Verde",
+  "swaziland": "Eswatini", "eswatini": "Eswatini"
+};
+function countryKey(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/\(.*?\)/g, " ")
+    .replace(/[\.\u2019']/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+function canonicalCountry(name) {
+  const clean = String(name || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  const key = countryKey(clean);
+  if (COUNTRY_ALIASES[key]) return COUNTRY_ALIASES[key];
+  const inBase = BASE_COUNTRIES.find(c => countryKey(c.v) === key || countryKey(c.l) === key);
+  if (inBase) return inBase.v;
+  const inCustom = CUSTOM_COUNTRIES.find(c => countryKey(c) === key);
+  if (inCustom) return inCustom;
+  return clean;
+}
+
 function allCountries() {
   const list = [...BASE_COUNTRIES];
+  const seen = k => list.some(x => countryKey(x.v) === k || countryKey(x.l) === k);
   CUSTOM_COUNTRIES.forEach(c => {
-    const clean = (c || "").trim();
-    if (clean && !list.some(x => x.v.toLowerCase() === clean.toLowerCase())) list.push({v: clean, l: clean});
+    const canon = canonicalCountry(c);
+    if (canon && !seen(countryKey(canon))) list.push({v: canon, l: canon});
   });
   MOVIES.forEach(m => movieCountryList(m).forEach(c => {
-    if (!list.some(x => x.v.toLowerCase() === c.toLowerCase())) list.push({v: c, l: c});
+    const canon = canonicalCountry(c);
+    if (canon && !seen(countryKey(canon))) list.push({v: canon, l: canon});
   }));
   return list.sort((a, b) => String(a.l).localeCompare(String(b.l), undefined, { sensitivity: "base" }));
 }
@@ -319,14 +362,17 @@ function syncCountryDropdowns() {
     const cur = qSel.value;
     qSel.innerHTML = countries.map(c => `<option value="${escapeHtml(c.v)}">${escapeHtml(c.l)}</option>`).join("") +
       `<option value="__NEW__">New</option>`;
-    if (cur && cur !== "__NEW__" && countries.some(c => c.v === cur)) qSel.value = cur;
+    if (cur && cur !== "__NEW__" && countries.some(c => c.v === cur || countryKey(c.v) === countryKey(cur))) qSel.value = countries.find(c => c.v === cur || countryKey(c.v) === countryKey(cur)).v;
   }
   const mSel = document.getElementById("mCountry");
   if (mSel) {
     const cur = mSel.value;
     mSel.innerHTML = `<option value="">All Countries</option>` +
       countries.map(c => `<option value="${escapeHtml(c.v)}">${escapeHtml(c.l)}</option>`).join("");
-    if (cur && countries.some(c => c.v === cur)) mSel.value = cur;
+    if (cur) {
+      const match = countries.find(c => c.v === cur || countryKey(c.v) === countryKey(cur));
+      if (match) mSel.value = match.v;
+    }
   }
   syncExtraCountryChips();
 }
@@ -342,13 +388,16 @@ function addCustomGenre(name) {
 }
 
 function addCustomCountry(name) {
-  const clean = (name || "").trim();
-  if (!clean) return false;
-  if (allCountries().some(c => c.v.toLowerCase() === clean.toLowerCase())) return false;
-  CUSTOM_COUNTRIES.push(clean);
-  localStorage.setItem("camaflix_custom_countries_v1", JSON.stringify(CUSTOM_COUNTRIES));
+  const canon = canonicalCountry(name);
+  if (!canon) return false;
+  const key = countryKey(canon);
+  const exists = allCountries().some(c => countryKey(c.v) === key || countryKey(c.l) === key);
+  if (!exists) {
+    CUSTOM_COUNTRIES.push(canon);
+    localStorage.setItem("camaflix_custom_countries_v1", JSON.stringify(CUSTOM_COUNTRIES));
+  }
   syncCountryDropdowns();
-  return true;
+  return canon;
 }
 
 function toggleTrailerInput() {

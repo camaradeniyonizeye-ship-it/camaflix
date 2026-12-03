@@ -41,11 +41,29 @@ async function notifySearchEngines(movieUrl) {
   } catch (e) { console.warn("notifySearchEngines failed:", e); }
 }
 
+function rememberIndexState(url, text, color) {
+  try { sessionStorage.setItem("camaflix_last_index", JSON.stringify({ url: url || "", text: text || "", color: color || "#888", at: Date.now() })); } catch (e) {}
+}
+
+function restoreIndexState() {
+  const input = document.getElementById("manual-index-url");
+  const status = document.getElementById("manual-index-status");
+  if (!input && !status) return;
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem("camaflix_last_index") || "null"); } catch (e) {}
+  if (!saved) return;
+  if (input && !input.value && saved.url) input.value = saved.url;
+  if (status) { status.innerText = saved.text || ""; status.style.color = saved.color || "#888"; }
+}
+
 async function runManualIndex() {
   const input = document.getElementById("manual-index-url");
   const btn = document.getElementById("manual-index-btn");
   const status = document.getElementById("manual-index-status");
-  const url = (input && input.value.trim()) || window.location.origin;
+  let raw = (input && input.value.trim()) || "";
+  try { raw = absoluteUrl(raw) || raw; } catch (e) {}
+  const url = raw || window.location.origin;
+  if (input && raw && input.value !== raw) input.value = raw;
   if (btn) btn.disabled = true;
   if (status) { status.innerText = "Submitting to Google & IndexNow..."; status.style.color = "#ccc"; }
   try {
@@ -57,13 +75,19 @@ async function runManualIndex() {
     const pIndexNow = fetch("https://api.indexnow.org/indexnow?url=" + encodeURIComponent(url) + "&key=camaflix2026key").catch(() => null);
     const [gRes] = await Promise.all([pGoogle, pIndexNow]);
     if (gRes && gRes.ok) {
-      if (status) { status.innerText = "Indexed request sent successfully!"; status.style.color = "#4ade80"; }
+      const msg = "Indexed request sent successfully! \u2014 " + url;
+      if (status) { status.innerText = msg; status.style.color = "#4ade80"; }
+      rememberIndexState(url, msg, "#4ade80");
       logActivity("\u26a1 Manual index request sent: " + url);
     } else {
-      if (status) { status.innerText = "Error: " + ((gRes && gRes.error) || "Google indexing request failed"); status.style.color = "#f87171"; }
+      const msg = "Error: " + ((gRes && gRes.error) || "Google indexing request failed");
+      if (status) { status.innerText = msg; status.style.color = "#f87171"; }
+      rememberIndexState(url, msg, "#f87171");
     }
   } catch (err) {
-    if (status) { status.innerText = "Error: " + err.message; status.style.color = "#f87171"; }
+    const msg = "Error: " + err.message;
+    if (status) { status.innerText = msg; status.style.color = "#f87171"; }
+    rememberIndexState(url, msg, "#f87171");
   }
   if (btn) btn.disabled = false;
 }
@@ -567,13 +591,14 @@ async function fetchTmdb4K() {
       toggleNewGenreInput();
     }
     if (data.country) {
-      const matchedCountry = allCountries().find(c => c.v.toLowerCase() === data.country.toLowerCase());
+      const canonCountry = canonicalCountry(data.country);
+      const matchedCountry = allCountries().find(c => countryKey(c.v) === countryKey(canonCountry));
       if (matchedCountry) {
         document.getElementById("qCountry").value = matchedCountry.v;
         document.getElementById("qNewCountryInput").value = "";
       } else {
         document.getElementById("qCountry").value = "__NEW__";
-        document.getElementById("qNewCountryInput").value = data.country;
+        document.getElementById("qNewCountryInput").value = canonCountry;
       }
       toggleNewCountryInput();
     }
@@ -660,8 +685,7 @@ async function adminQuickPublish(e) {
       alert("Please type the new country name first.");
       return;
     }
-    addCustomCountry(newCountry);
-    country = newCountry;
+    country = addCustomCountry(newCountry) || newCountry;
   }
 
   const meta = autoDetectMetadata(rawTitle, desc);
@@ -1332,9 +1356,9 @@ function renderAllCatalogs() {
   if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
 
   const aboutStatMovies = document.getElementById("aboutStatMovies");
-  if (aboutStatMovies) aboutStatMovies.innerText = moviesOnlyCount + " movies";
+  if (aboutStatMovies && MOVIES.length > 0) aboutStatMovies.innerText = moviesOnlyCount + " movies";
   const aboutStatSeries = document.getElementById("aboutStatSeries");
-  if (aboutStatSeries) aboutStatSeries.innerText = seriesOnlyCount + " series";
+  if (aboutStatSeries && MOVIES.length > 0) aboutStatSeries.innerText = seriesOnlyCount + " series";
   const aboutStatInterpreters = document.getElementById("aboutStatInterpreters");
   if (aboutStatInterpreters) aboutStatInterpreters.innerText = DUBBERS.length + " interpreters";
 

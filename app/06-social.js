@@ -401,8 +401,10 @@ async function migrateLocalCommentsToCloud() {
 
 const ADMIN_COMMENT_NAME = "CamaFlix Admin";
 const GLOBAL_PIN_MOVIE = "*global*";
-const MOMO_NUMBER = "0798373539";
-const DEFAULT_PINNED_TEXT = "Abantu bashaka kudushyigikira (Agafanta) MoMo yacu ni 0798373539 (Camarade)";
+const MOMO_CODE = "1599372";
+const MOMO_LEGACY_NUMBER = "0798373539";
+const MOMO_USSD = "*182*8*1*1599372#";
+const DEFAULT_PINNED_TEXT = "Abantu bashaka kudushyigikira (Agafanta) MoMo yacu ni 1599372 (Camarade)";
 let GLOBAL_PIN_ROW = null;
 function isAdminCommentRow(c) {
   return (c.name || "").trim().toLowerCase() === ADMIN_COMMENT_NAME.toLowerCase();
@@ -410,10 +412,14 @@ function isAdminCommentRow(c) {
 function isGlobalPinnedRow(c) {
   return !!c && (!!c.is_global_pinned || c.movie === GLOBAL_PIN_MOVIE);
 }
+function momoPayLink(label) {
+  return `<a class="cf-admin-link" href="tel:${MOMO_USSD.replace(/#/g, "%23")}" target="_blank" rel="noopener">${label} (Camarade)</a>`;
+}
 function pinnedBodyHtml(text) {
-  const esc = escapeHtml(text || DEFAULT_PINNED_TEXT);
-  if (esc.indexOf(MOMO_NUMBER) === -1) return esc;
-  return esc.split(MOMO_NUMBER).join(`<a class="cf-admin-link" href="tel:*182*1*1*0798373539%23" target="_blank" rel="noopener">${MOMO_NUMBER} (Camarade)</a>`);
+  let esc = escapeHtml(text || DEFAULT_PINNED_TEXT);
+  if (esc.indexOf(MOMO_CODE) !== -1) esc = esc.split(MOMO_CODE).join(momoPayLink(MOMO_CODE));
+  if (esc.indexOf(MOMO_LEGACY_NUMBER) !== -1) esc = esc.split(MOMO_LEGACY_NUMBER).join(momoPayLink(MOMO_LEGACY_NUMBER));
+  return esc;
 }
 function adminVerifiedBadgeHtml() {
   return '<span class="cf-admin-verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>Admin</span>';
