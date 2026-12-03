@@ -351,12 +351,12 @@ const OWNER_PORTAL_HTML = `
 
     <!-- TAB: ADMIN COMMENTS -->
     <div id="tabComments" class="admin-panel">
-      <b style="display:block;margin-bottom:6px">📌 Post a pinned comment as Admin</b>
-      <p style="font-size:12px;color:#999;margin-bottom:14px">Posted at once on EVERY movie, pinned at the top with a gold 📌 ADMIN badge. Each movie's post carries its own details: use <b style="color:#FACC15">{title}</b> and <b style="color:#FACC15">{dubber}</b> in your text and they auto-fill with that movie's name and interpreter.</p>
+      <b style="display:block;margin-bottom:6px">\U0001F4CC Global Pinned Comment</b>
+      <p style="font-size:12px;color:#999;margin-bottom:14px">Shows at the very top of the comments on EVERY movie and series page \u2014 including titles uploaded later. Saving deletes the previous pinned comment(s) first so there is always exactly one. The phone number in the text becomes a clickable red link automatically.</p>
       <div class="quick-form">
-        <textarea id="adminCommentText" rows="2" placeholder="e.g. {title} igeze kuri CamaFlix 🎬 yasobanuwe na {dubber} 🔥 — yirebe ubu!" maxlength="400"></textarea>
-        <button type="button" class="watch" onclick="postAdminComment()" style="padding:10px 20px;font-size:13px">📌 Pin to ALL movies</button>
-        <button type="button" class="admin-tab" onclick="syncLocalCommentsToCloud()" style="padding:10px 20px;font-size:13px">⬆️ Sync local comments to cloud</button>
+        <textarea id="globalPinnedText" rows="2" maxlength="400" placeholder="Abantu bashaka kudushyigikira (Agafanta) MoMo yacu ni 0798373539 (Camarade)"></textarea>
+        <button type="button" class="watch" onclick="saveGlobalPinnedComment()" style="padding:10px 20px;font-size:13px">\U0001F4CC Save Pinned Comment</button>
+        <button type="button" class="admin-tab" onclick="syncLocalCommentsToCloud()" style="padding:10px 20px;font-size:13px">\u2b06\ufe0f Sync local comments to cloud</button>
       </div>
       <b style="display:block;margin:22px 0 8px">💬 All visitor comments — read & delete</b>
       <p style="font-size:12px;color:#999;margin-bottom:10px">Every comment posted on the site, newest first, grouped by movie. Tap a movie to open its comments, delete anything you don’t like.</p>
@@ -387,6 +387,7 @@ try{syncGenreDropdowns();}catch(e){}
 try{syncCountryDropdowns();}catch(e){}
 try{populateDubberDropdown();}catch(e){}
 try{toggleNewGenreInput();}catch(e){}
+try{var gp=document.getElementById("globalPinnedText");if(gp&&!gp.value.trim())gp.value=((typeof GLOBAL_PIN_ROW!=="undefined"&&GLOBAL_PIN_ROW&&GLOBAL_PIN_ROW.text)||(typeof DEFAULT_PINNED_TEXT==="string"?DEFAULT_PINNED_TEXT:""))||"";}catch(e){}
 try{toggleNewCountryInput();}catch(e){}
 }catch(e){}
 }
