@@ -58,8 +58,8 @@
   }
   .search-hit{display:block;position:relative;background:#141414;border:1px solid #262626;border-radius:12px;cursor:pointer;transition:transform .2s,border-color .2s;overflow:hidden}
   .search-hit:hover{border-color:#ff2d2d;background:#1c1010;transform:translateY(-3px)}
-  .search-hit .hit-poster{position:relative;display:block;z-index:0}
-  .search-hit .hit-poster img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;display:block;background:#000}
+  .search-hit .hit-poster{position:relative;display:block;z-index:0;aspect-ratio:2/3;overflow:hidden;border-radius:12px}
+  .search-hit .hit-poster img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;background:#000}
   .search-hit .hit-badge{position:absolute;top:8px;left:8px;z-index:2;background:#ff2d2d;color:#fff;font-weight:800;font-size:10px;letter-spacing:1px;padding:4px 8px;border-radius:6px;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.5)}
   .search-hit .hit-info{padding:8px 10px 10px}
   .search-hit b{display:block;font-size:13px;color:#fff;line-height:1.35;overflow-wrap:anywhere}
@@ -138,7 +138,7 @@
   .row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 30px 22px;scrollbar-width:none}
   .row-card{flex:0 0 152px;position:relative;cursor:pointer;transition:transform .2s;scroll-snap-align:start}
   .row-card:hover{transform:translateY(-3px)}
-  .row-card img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
+  .row-card img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
   .row-card h4{font-size:13px;color:#fff;margin:8px 0 0;line-height:1.35;overflow-wrap:break-word;word-break:break-word}
   .row-card p{font-size:10.5px;color:#999;margin-top:2px}
   .row-card .dubber-pill{margin-top:4px;transform:scale(.92);transform-origin:left center}
@@ -178,8 +178,8 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:18px;padding:12px 30px 30px}
   .card{cursor:pointer;position:relative;transition:transform .2s}
   .card:hover{transform:translateY(-4px)}
-  .card img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
-  .card-poster{display:block;position:relative}
+  .card img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
+  .card-poster{display:block;position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:12px}
   .card h3{font-size:15px;margin:10px 0 3px;line-height:1.35;overflow-wrap:break-word;word-break:break-word}
   .card p{font-size:12px;color:#999;margin-bottom:3px}
   .card small{color:#ff4d4d;font-weight:600;font-size:12px;display:block}
@@ -304,17 +304,15 @@
   /* Double-tap seek pulse */
   .seek-pulse{position:absolute;top:24%;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;z-index:5;pointer-events:none}
 
-  .notif-banner{position:relative;display:flex;align-items:center;min-height:76px;background:linear-gradient(135deg,#0b224a 0%,#06142e 100%);border:1px solid rgba(250,204,21,.45);border-radius:14px;overflow:hidden;margin:6px 30px 14px;box-shadow:0 4px 14px rgba(0,0,0,.45);color:#fff;transition:opacity .3s ease,transform .3s ease}
-  .notif-banner .notif-poster-wrap{position:relative;width:64px;min-height:76px;flex-shrink:0;align-self:stretch;background:#0e2a5c}
-  .notif-banner .notif-poster-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(11,34,74,0) 35%,#0b224a 100%)}
+  .notif-banner{position:relative;display:flex;align-items:center;min-height:76px;background:linear-gradient(135deg,#16356e 0%,#061433 100%);border:1px solid rgba(250,204,21,.45);border-radius:14px;overflow:hidden;margin:6px 30px 14px;box-shadow:0 4px 14px rgba(0,0,0,.45);color:#fff;transition:opacity .3s ease,transform .3s ease}
+  .notif-banner .notif-poster-wrap{position:relative;width:64px;min-height:76px;flex-shrink:0;align-self:stretch;background:#1d3a72}
+  .notif-banner .notif-poster-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(22,53,110,0) 35%,#16356e 100%)}
   .notif-banner .notif-poster{width:100%;height:100%;object-fit:cover;display:block}
   .notif-content{flex:1;min-width:0;padding:10px 14px 10px 12px;display:flex;flex-direction:row;align-items:center;gap:12px;position:relative;z-index:2}
-  .notif-header{display:flex;align-items:center;gap:6px;margin-bottom:3px;padding-right:28px}
-  .notif-banner .notif-bell{width:17px;height:17px;fill:#FACC15;flex-shrink:0;margin-top:1px;transform-origin:50% 10%;animation:bellSwing 2.2s ease-in-out infinite}
-  @keyframes bellSwing{0%,100%{transform:rotate(0deg)}10%{transform:rotate(18deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-10deg)}50%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}70%{transform:rotate(0deg)}}
-  .notif-banner .notif-title{flex:1;font-size:14px;font-weight:800;line-height:1.2;color:#fff}
-  .notif-banner .notif-title span{color:#FACC15}
-  .notif-banner .notif-desc{font-size:12px;line-height:1.35;color:#cbd5e1;margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .notif-banner .notif-txt{flex:1;min-width:0;padding-right:28px}
+  .notif-banner .notif-kicker{display:block;color:#FACC15;font-weight:800;letter-spacing:1px;font-size:10px;margin-bottom:3px;text-transform:uppercase}
+  .notif-banner .notif-title{display:block;font-size:15px;font-weight:800;line-height:1.35;color:#fff}
+  .notif-banner .notif-desc{display:block;font-size:12px;line-height:1.4;color:rgba(255,255,255,.78);margin-top:3px;margin-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .notif-banner .notif-desc strong{color:#fff;font-weight:700}
   /* new movie/episode banner shares the trailers banner responsiveness: same hover lift + entrance */
   .notif-banner{cursor:pointer}
@@ -327,7 +325,6 @@
   .notif-close{position:absolute;top:8px;right:8px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:50%;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer;transition:all .2s ease;z-index:3}
   .notif-close:hover{color:#fff;background:rgba(255,255,255,.16);border-color:#FACC15}
   @media (max-width:640px){.notif-banner .notif-poster-wrap{width:52px;min-height:68px}}
-  @media (prefers-reduced-motion:reduce){.notif-banner .notif-bell{animation:none}}
   /* UNIFORM DESKTOP BANNER HEIGHT: movie notifications & trailers promo always identical size */
   @media (min-width:641px){
     .notif-banner{height:84px;min-height:84px}
@@ -336,6 +333,7 @@
     .trailers-promo .tp-txt{min-width:0}
     .trailers-promo .tp-txt b,.trailers-promo .tp-txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .notif-banner .notif-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .notif-banner .notif-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   }
   
   .trailers-promo{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#16356e,#061433);border:1px solid rgba(250,204,21,.45);border-radius:14px;margin:6px 30px 14px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;flex-wrap:wrap;min-height:76px}
@@ -457,12 +455,13 @@
   .profile{display:flex;gap:24px;padding:10px 30px 24px;align-items:center}
   .avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ff2d2d;flex-shrink:0}
   .dub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;padding:12px 30px 30px}
-  .dub-card{background:#141414;border:1px solid #242424;border-radius:14px;padding:20px;position:relative;cursor:pointer;transition:.2s}
-  .dub-card:hover{border-color:#444;transform:translateY(-3px)}
-  .dub-card img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #333}
-  .dub-card h3{margin:12px 0 4px;font-size:17px}
-  .dub-card p{color:#aaa;font-size:13px;margin-bottom:4px}
-  .dub-card small{color:#777;font-size:12px}
+  .dub-card{position:relative;cursor:pointer;transition:transform .2s}
+  .dub-card:hover{transform:translateY(-4px)}
+  .dub-card .card-poster img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#1a1a1a;border:1px solid #242424;display:block}
+  .dub-card h3{margin:10px 0 3px;font-size:15px;line-height:1.35;overflow-wrap:break-word;word-break:break-word}
+  .dub-card .dub-meta{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+  .dub-card .dub-count{color:#999;font-size:12px}
+  .dub-card .follow{margin-top:0;width:auto;background:#1a1a1a;border:1px solid #2a2a2a;color:#fff;padding:4px 12px;border-radius:20px;font-weight:700;font-size:12px}
   .rank{position:absolute;top:14px;right:14px;color:#ff2d2d;font-weight:900;font-size:13px}
   .follow{margin-top:14px;background:#222;border:1px solid #333;color:#fff;padding:8px 14px;border-radius:20px;font-weight:600;cursor:pointer;width:100%;transition:.2s}
   .follow.following{background:#25D366;color:#000;border-color:#25D366}
@@ -718,10 +717,11 @@ body.fx-leaving #fxVeil{opacity:1}
 .card-foot{display:flex;align-items:center;gap:8px;width:100%}
 .card-foot .dubber-pill{margin-top:0}
 .card-time{margin-left:auto;font-size:11.5px;color:#9ca3af;white-space:nowrap;flex:0 0 auto}
-/* Desktop polish: hide hamburger, compact notif toast, wider hero */
+/* Desktop polish: hide hamburger, wider hero */
 @media (min-width:1024px){
   #genreMenuBtn{display:none}
-  #homeNotifs{position:fixed;left:24px;right:auto;bottom:24px;z-index:90;width:auto;max-width:460px}
-  #homeNotifs .notif-banner{margin:6px 0 0}
   .hero-inner{max-width:1320px}
 }
+/* Hide scrollbars site-wide (scrolling still works everywhere) */
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{width:0;height:0;display:none}

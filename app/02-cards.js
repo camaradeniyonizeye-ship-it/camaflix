@@ -54,15 +54,16 @@ function renderHomeNotifs() {
     const pic = (mov && mov.img)
       ? `<div class="notif-poster-wrap"><img class="notif-poster" src="${posterUrl(mov.img, 300)}" alt="${escapeHtml(n.movie || "New movie")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></div>`
       : ``;
+    const title = /trailer/i.test(n.text || "") ? "Trailer Added!" : /new episode|📺/i.test(n.text || "") ? "Episode Added!" : "Movie Added!";
     return `
     <div class="notif-banner">
       ${pic}
       <div class="notif-content">
-        <div class="notif-header">
-          <svg class="notif-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-          <div class="notif-title">New <span>${/new episode|📺/i.test(n.text || "") ? "Episode Added!" : "Movie Added!"}</span></div>
+        <div class="notif-txt">
+          <small class="notif-kicker">New — Camaflix</small>
+          <b class="notif-title">${title}</b>
+          <span class="notif-desc"><strong>${escapeHtml(n.movie || "New on Camaflix")}</strong> — ${escapeHtml(n.text || "")}</span>
         </div>
-        <div class="notif-desc"><strong>${escapeHtml(n.movie || "New on Camaflix")}</strong> — ${escapeHtml(n.text || "")}</div>
         ${n.movie ? `<button class="notif-watch" onclick="openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</button>` : ""}
       </div>
       <button class="notif-close" title="Dismiss" aria-label="Close notification" onclick="dismissNotification(${n.id})">✕</button>
