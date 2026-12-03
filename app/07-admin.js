@@ -1263,6 +1263,13 @@ function renderAllCatalogs() {
   const dubCountEl = document.getElementById("dubbersCountBadge");
   if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
 
+  const aboutStatMovies = document.getElementById("aboutStatMovies");
+  if (aboutStatMovies) aboutStatMovies.innerText = moviesOnlyCount + " movies";
+  const aboutStatSeries = document.getElementById("aboutStatSeries");
+  if (aboutStatSeries) aboutStatSeries.innerText = seriesOnlyCount + " series";
+  const aboutStatInterpreters = document.getElementById("aboutStatInterpreters");
+  if (aboutStatInterpreters) aboutStatInterpreters.innerText = DUBBERS.length + " interpreters";
+
   const homeNew = [...MOVIES].sort((a, b) => {
     const ta = Date.parse(a.created_at || a.added_at || "") || 0;
     const tb = Date.parse(b.created_at || b.added_at || "") || 0;
