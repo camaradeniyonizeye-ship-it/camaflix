@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
 
   try {
     const searchRes = await fetch(
-      `https://api.themoviedb.org/3/search/${mediaType}?query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1${keyQuery}`,
+      `https://api.themoviedb.org/3/search/${mediaType}?query=${encodeURIComponent(query)}&include_adult=true&language=en-US&page=1${keyQuery}`,
       { headers, signal: AbortSignal.timeout(10000) }
     );
     if (!searchRes.ok) return json(res, 502, { error: await tmdbError(searchRes) });
