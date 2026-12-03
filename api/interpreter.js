@@ -93,7 +93,7 @@ module.exports = async (req, res) => {
   <div class="breadcrumb"><a href="/">Home</a> \u203A <a href="/abasobanuzi">Interpreters</a> \u203A <b style="color:#fff">${esc(name)}</b></div>
 
   <div class="dub-profile-head" style="text-align:center;padding:30px 20px 10px">
-    <img src="${esc(poster)}" alt="${esc(name)}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #ff2d2d" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">
+    <img src="${esc(poster)}" alt="${esc(name)}" data-full="${esc(photoLarge)}" onclick="cfExpandAvatar(this)" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #ff2d2d;cursor:zoom-in" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">
     <h1 style="font-size:34px;margin:14px 0 6px">${esc(name)} \u2714</h1>
     <p style="color:#999;font-size:14px;max-width:560px;margin:0 auto">${esc(bio)}</p>
     <p style="margin-top:10px"><span style="display:inline-block;background:#1c1c1c;border:1px solid #333;border-radius:20px;padding:6px 14px;color:#fff;font-size:12px;font-weight:700">${moviesCount} Movies</span>
@@ -102,7 +102,21 @@ module.exports = async (req, res) => {
 
   <div class="section"><h2>Titles by ${esc(name)}</h2></div>
   <div class="grid">${works.map(watchCard).join("")}</div>
-</div>`;
+</div>
+<div id="cfAvatarLightbox" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10001;align-items:center;justify-content:center;cursor:zoom-out;padding:16px">
+  <img id="cfAvatarLarge" src="" alt="${esc(name)} photo" style="max-width:92vw;max-height:92vh;object-fit:contain;border:3px solid #ff2d2d;border-radius:12px" referrerpolicy="no-referrer">
+</div>
+<script>
+function cfExpandAvatar(el){
+  var lb=document.getElementById("cfAvatarLightbox"),img=document.getElementById("cfAvatarLarge");
+  if(!lb||!img||!el)return;
+  img.src=el.getAttribute("data-full")||el.src;
+  lb.style.display="flex";
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){var lb=document.getElementById("cfAvatarLightbox");if(lb)lb.style.display="none";}
+});
+</script>`;
 
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");

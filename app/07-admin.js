@@ -566,8 +566,11 @@ async function refreshAllPosters() {
   const oldLabel = btn ? btn.innerText : "";
   if (btn) { btn.disabled = true; btn.innerText = "\u23f3 Refreshing..."; }
   if (status) { status.textContent = ""; status.style.color = "#25D366"; }
+  const WIN_KEY = "cf_poster_refresh_window";
+  let winNum = 0;
+  try { winNum = parseInt(localStorage.getItem(WIN_KEY) || "0", 10) || 0; } catch (eRW) { winNum = 0; }
   try {
-    const res = await fetch("/api/refresh-posters", { headers: { "x-admin-pin": _adminPin() } });
+    const res = await fetch("/api/refresh-posters?window=" + winNum, { headers: { "x-admin-pin": _adminPin(), "x-refresh-window": String(winNum) } });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     const bits = [
@@ -577,10 +580,14 @@ async function refreshAllPosters() {
       (data.errors || []).length + " errors"
     ];
     let msg = "\u2705 Poster refresh: " + bits.join(" \u2022 ");
+    if (typeof data.offset === "number" && data.total) {
+      msg += " (titles " + (data.offset + 1) + "\u2013" + Math.min(data.offset + (data.checked || 0), data.total) + " of " + data.total + ")";
+    }
     const firstError = (data.errors || [])[0];
     if (firstError) msg += " \u2014 first error: " + (firstError.title || firstError.id) + ": " + firstError.error;
     if (status) status.textContent = msg;
-    logActivity("TMDB poster refresh: " + bits.join(", ") + ".");
+    try { localStorage.setItem(WIN_KEY, String(winNum + 1)); } catch (eRW2) {}
+    logActivity("TMDB poster refresh (window " + winNum + "): " + bits.join(", ") + ".");
     try { if (typeof loadMoviesFromCloud === "function") loadMoviesFromCloud(); } catch (eRP0) {}
   } catch (err) {
     const msg = (err && err.name === "TypeError")
