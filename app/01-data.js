@@ -277,6 +277,9 @@ function renderDubberBadge(dubberName, large = false, link = true) {
 
 function absoluteUrl(u) {
   let str = (u || "").trim();
+  /* repair corrupted pastes where "https" was replaced by invisible control chars (e.g. \u0001://) */
+  str = str.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]+/g, "https");
+  str = str.replace(/^(https?:\/\/)+/i, "https://");
   /* URLs pasted from chat/docs often get a newline right after "https" — repair the scheme
      (browsers strip CR/LF/TAB from URLs, so only the colon break matters here) */
   str = str.replace(/^(https?|ftp)\s*:/i, "$1:");
