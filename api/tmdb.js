@@ -60,7 +60,7 @@ module.exports = async (req, res) => {
       title: d.title || d.name || "",
       year: releaseDate ? releaseDate.slice(0, 4) : "",
       country: (d.production_countries && d.production_countries[0] && d.production_countries[0].name) || (d.origin_country && d.origin_country[0]) || "",
-      genre: (d.genres && d.genres[0] && d.genres[0].name) || "",
+      genre: d.adult ? "Erotic" : ((d.genres && d.genres[0] && d.genres[0].name) || ""),
       rating: d.vote_average ? Number(d.vote_average.toFixed(1)) : null,
       description: d.overview || "",
       poster_url: "https://image.tmdb.org/t/p/original" + d.poster_path,
