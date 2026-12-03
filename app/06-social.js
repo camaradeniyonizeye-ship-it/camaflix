@@ -163,6 +163,14 @@ function globalFilter() {
       }).join("") : "");
 }
 
+/* Debounced live search: typing fast on mobile keyboards must not re-render
+   the whole catalog on every keystroke */
+let _searchDebounceT = null;
+function onSearchInput() {
+  clearTimeout(_searchDebounceT);
+  _searchDebounceT = setTimeout(globalFilter, 150);
+}
+
 let searchUrlSnapshot = null;
 function toggleSearchBar() {
   const ov = document.getElementById("searchOverlay");

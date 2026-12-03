@@ -79,7 +79,7 @@
 <div id="searchOverlay" class="search-overlay" style="display:none" onclick="if(event.target===this)toggleSearchBar()">
   <div class="search-panel">
     <div class="search-row">
-      <input id="globalSearch" placeholder="Search movies, series or interpreters..." oninput="globalFilter()" autocomplete="off">
+      <input id="globalSearch" placeholder="Search movies, series or interpreters..." oninput="onSearchInput()" autocomplete="off">
       <button class="ghost" onclick="toggleSearchBar()">✕ Close</button>
     </div>
     <div class="search-results" id="searchResults"></div>
