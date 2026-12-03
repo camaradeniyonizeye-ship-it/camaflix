@@ -223,7 +223,7 @@ function avatarHtml(name) {
     return `<span class="comment-avatar cf-avatar is-admin wm-avatar" title="${escapeHtml(n)}"><img src="/camaflix-watermark.png" alt="${escapeHtml(n)}" loading="lazy"></span>`;
   }
   const initial = n.charAt(0).toUpperCase();
-  return `<span class="comment-avatar cf-avatar" style="background:#27272a;font-size:15px" title="${escapeHtml(n)}">${escapeHtml(initial)}</span>`;
+  return `<span class="comment-avatar cf-avatar" style="background:#2b2929;font-size:15px" title="${escapeHtml(n)}">${escapeHtml(initial)}</span>`;
 }
 
 async function syncLocalCommentsToCloud() {
@@ -275,28 +275,44 @@ function timeAgo(ts) {
 }
 
 function startReply(id, name) {
-  replyToId = id;
-  document.getElementById("replyBar").style.display = "flex";
-  document.getElementById("replyBarName").innerText = name;
-  document.getElementById("cText").focus();
+  startInlineReply(id, name);
 }
 
 function cancelReply() {
   replyToId = null;
-  document.getElementById("replyBar").style.display = "none";
+  const bar = document.getElementById("replyBar");
+  if (bar) bar.style.display = "none";
 }
 
-async function submitComment(e) {
-  e.preventDefault();
-  const name = document.getElementById("cName").value.trim();
-  const text = document.getElementById("cText").value.trim();
-  if (!name || !text || !currentMovie) return;
-  const localComment = { id: Date.now(), movie: currentMovie.title, name, text, ts: Date.now(), date: new Date().toLocaleString(), parent: replyToId };
+function inlineReplyHtml(id, name) {
+  return `<div class="cf-inline-reply">
+    <textarea id="inlineReplyText_${id}" rows="2" maxlength="300" placeholder="Reply to ${escapeHtml(name)}..."></textarea>
+    <div class="cf-inline-reply-actions">
+      <button type="button" class="cf-reply-send" onclick="submitInlineReply(${id})">Reply</button>
+      <button type="button" class="cf-reply-cancel" onclick="cancelInlineReply()">Cancel</button>
+    </div>
+  </div>`;
+}
+
+function startInlineReply(id, name) {
+  replyToId = id;
+  renderMovieComments();
+  const box = document.getElementById("inlineReplyText_" + id);
+  if (box) box.focus();
+}
+
+function cancelInlineReply() {
+  replyToId = null;
+  renderMovieComments();
+}
+
+async function persistComment(name, text, parent) {
+  const localComment = { id: Date.now(), movie: currentMovie.title, name, text, ts: Date.now(), date: new Date().toLocaleString(), parent };
   if (_supabase) {
     try {
-      const { data, error } = await _supabase.from('comments').insert([{ movie: currentMovie.title, name, text, parent: replyToId }]).select();
+      const { data, error } = await _supabase.from('comments').insert([{ movie: currentMovie.title, name, text, parent }]).select();
       if (error) {
-        alert("Supabase Save Error: " + error.message + " — comment saved on this device only.");
+        alert("Supabase Save Error: " + error.message + " \u2014 comment saved on this device only.");
         COMMENTS.unshift(localComment);
         localStorage.setItem("camaflix_comments_v17", JSON.stringify(COMMENTS));
       } else if (data && data[0]) {
@@ -304,7 +320,7 @@ async function submitComment(e) {
         CLOUD_COMMENTS.unshift({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_pinned: !!c.is_pinned, ts: Date.parse(c.created_at) || Date.now(), date: c.created_at ? new Date(c.created_at).toLocaleString() : localComment.date });
       }
     } catch (err) {
-      alert("Supabase Save Error: " + err.message + " — comment saved on this device only.");
+      alert("Supabase Save Error: " + err.message + " \u2014 comment saved on this device only.");
       COMMENTS.unshift(localComment);
       localStorage.setItem("camaflix_comments_v17", JSON.stringify(COMMENTS));
     }
@@ -312,8 +328,27 @@ async function submitComment(e) {
     COMMENTS.unshift(localComment);
     localStorage.setItem("camaflix_comments_v17", JSON.stringify(COMMENTS));
   }
+}
+
+async function submitComment(e) {
+  e.preventDefault();
+  const name = document.getElementById("cName").value.trim();
+  const text = document.getElementById("cText").value.trim();
+  if (!name || !text || !currentMovie) return;
+  await persistComment(name, text, null);
   document.getElementById("cText").value = "";
   cancelReply();
+  renderMovieComments();
+}
+
+async function submitInlineReply(id) {
+  const box = document.getElementById("inlineReplyText_" + id);
+  const text = box ? box.value.trim() : "";
+  const nameEl = document.getElementById("cName");
+  const name = (nameEl && nameEl.value.trim()) || "Guest";
+  if (!text || !currentMovie) return;
+  await persistComment(name, text, id);
+  replyToId = null;
   renderMovieComments();
 }
 
@@ -326,7 +361,19 @@ async function loadCommentsFromCloud() {
   try {
     const { data, error } = await _supabase.from('comments').select('*').order('id', { ascending: false }).limit(500);
     if (error || !Array.isArray(data)) return;
-    CLOUD_COMMENTS = data.map(c => ({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_pinned: !!c.is_pinned, ts: Date.parse(c.created_at) || 0, date: c.created_at ? new Date(c.created_at).toLocaleString() : "" }));
+    CLOUD_COMMENTS = data.map(c => ({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_pinned: !!c.is_pinned, is_global_pinned: !!c.is_global_pinned, ts: Date.parse(c.created_at) || 0, date: c.created_at ? new Date(c.created_at).toLocaleString() : "" })).filter(c => !isGlobalPinnedRow(c));
+    try {
+      let gp = await _supabase.from('comments').select('*').eq('is_global_pinned', true).limit(1);
+      if (gp.error || !gp.data || !gp.data[0]) {
+        gp = await _supabase.from('comments').select('*').eq('movie', GLOBAL_PIN_MOVIE).limit(1);
+      }
+      if (!gp.error && gp.data && gp.data[0]) {
+        const c = gp.data[0];
+        GLOBAL_PIN_ROW = { id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_global_pinned: true, ts: Date.parse(c.created_at) || 0, date: c.created_at ? new Date(c.created_at).toLocaleString() : "" };
+      } else {
+        GLOBAL_PIN_ROW = null;
+      }
+    } catch (e) { GLOBAL_PIN_ROW = null; }
     await migrateLocalCommentsToCloud();
     renderMovieComments();
   } catch (err) {}
@@ -353,34 +400,49 @@ async function migrateLocalCommentsToCloud() {
 }
 
 const ADMIN_COMMENT_NAME = "CamaFlix Admin";
-function isPinnedAdminComment(c) {
+const GLOBAL_PIN_MOVIE = "*global*";
+const MOMO_NUMBER = "0798373539";
+const DEFAULT_PINNED_TEXT = "Abantu bashaka kudushyigikira (Agafanta) MoMo yacu ni 0798373539 (Camarade)";
+let GLOBAL_PIN_ROW = null;
+function isAdminCommentRow(c) {
   return (c.name || "").trim().toLowerCase() === ADMIN_COMMENT_NAME.toLowerCase();
 }
-function adminPinTextFor(raw, m) {
-  const dub = (m.dubber || "CamaFlix").trim();
-  const out = String(raw)
-    .split("{title}").join(m.title || "")
-    .split("{dubber}").join(dub);
-  if (out === raw) {
-    return `🎬 ${m.title} • yasobanuwe na ${dub} 🎬\n${raw}`;
-  }
-  return out;
+function isGlobalPinnedRow(c) {
+  return !!c && (!!c.is_global_pinned || c.movie === GLOBAL_PIN_MOVIE);
 }
-async function postAdminComment() {
-  const box = document.getElementById("adminCommentText");
-  const text = box ? box.value.trim() : "";
-  if (!MOVIES.length) { alert("No movies to pin a comment on yet."); return; }
-  if (!text) { alert("Write the pinned comment first."); return; }
-  if (_supabase) {
-    try {
-      const rows = MOVIES.map(m => ({ movie: m.title, name: ADMIN_COMMENT_NAME, text: adminPinTextFor(text, m), parent: null }));
-      const { data, error } = await _supabase.from('comments').insert(rows).select();
-      if (error) { alert("Save problem: " + error.message); return; }
-      (data || []).forEach(c => CLOUD_COMMENTS.unshift({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_pinned: !!c.is_pinned, ts: Date.parse(c.created_at) || Date.now(), date: c.created_at ? new Date(c.created_at).toLocaleString() : "" }));
-    } catch (err) { alert("Save failed: " + err.message); return; }
+function pinnedBodyHtml(text) {
+  const esc = escapeHtml(text || DEFAULT_PINNED_TEXT);
+  if (esc.indexOf(MOMO_NUMBER) === -1) return esc;
+  return esc.split(MOMO_NUMBER).join(`<a class="cf-admin-link" href="tel:*182*1*1*0798373539%23" target="_blank" rel="noopener">${MOMO_NUMBER} (Camarade)</a>`);
+}
+function adminVerifiedBadgeHtml() {
+  return '<span class="cf-admin-verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>Admin</span>';
+}
+async function removeGlobalPinnedRows() {
+  try {
+    await adminWrite({ action: "delete", table: "comments", match: { is_global_pinned: true } });
+  } catch (err) {
+    try { await adminWrite({ action: "delete", table: "comments", match: { movie: GLOBAL_PIN_MOVIE } }); } catch (e2) {}
   }
-  if (box) box.value = "";
-  logActivity(`Pinned admin comment posted on ALL ${MOVIES.length} movies.`);
+  try { await adminWrite({ action: "delete", table: "comments", match: { is_pinned: true } }); } catch (err) {}
+}
+async function saveGlobalPinnedComment() {
+  const box = document.getElementById("globalPinnedText");
+  const text = box ? box.value.trim() : "";
+  if (!text) { alert("Write the pinned comment first."); return; }
+  if (!_supabase) { alert("Cloud not connected on this device \u2014 the pinned comment cannot be saved."); return; }
+  let saved = null;
+  try {
+    await removeGlobalPinnedRows();
+    const { data, error } = await _supabase.from('comments').insert([{ movie: GLOBAL_PIN_MOVIE, name: ADMIN_COMMENT_NAME, text, parent: null, is_global_pinned: true }]).select();
+    if (error) { alert("Save problem: " + error.message + "\nIf this mentions is_global_pinned, run docs/pinned-comment.sql in Supabase first."); return; }
+    saved = (data || [])[0] || null;
+  } catch (err) { alert("Save failed: " + err.message); return; }
+  CLOUD_COMMENTS = CLOUD_COMMENTS.filter(c => !isGlobalPinnedRow(c));
+  GLOBAL_PIN_ROW = saved ? { id: saved.id, movie: saved.movie, name: saved.name, text: saved.text, parent: saved.parent || null, is_global_pinned: true, ts: Date.parse(saved.created_at) || Date.now(), date: saved.created_at ? new Date(saved.created_at).toLocaleString() : "" } : null;
+  if (box) box.value = text;
+  logActivity("Global pinned comment saved \u2014 previous pinned comments deleted first.");
+  renderCommentsDashboard();
   renderMovieComments();
 }
 async function renderCommentsDashboard() {
@@ -396,13 +458,14 @@ async function renderCommentsDashboard() {
   if (!listEl) return;
   const searchEl = document.getElementById("cmDashSearch");
   const search = ((searchEl && searchEl.value) || "").trim().toLowerCase();
+  const dashRows = CLOUD_COMMENTS.filter(c => !isGlobalPinnedRow(c));
   const byMovie = {};
-  CLOUD_COMMENTS.forEach(c => { const k = c.movie || "(no movie)"; (byMovie[k] = byMovie[k] || []).push(c); });
+  dashRows.forEach(c => { const k = c.movie || "(no movie)"; (byMovie[k] = byMovie[k] || []).push(c); });
   const movies = Object.keys(byMovie).sort((a, b) => byMovie[b].length - byMovie[a].length);
   const badge = document.getElementById("cmDashCount");
-  if (badge) badge.innerText = CLOUD_COMMENTS.length;
+  if (badge) badge.innerText = dashRows.length;
   const sumEl = document.getElementById("cmDashSummary");
-  if (sumEl) sumEl.innerHTML = `\U0001f4ac <b>${CLOUD_COMMENTS.length}</b> comment(s) across <b>${movies.length}</b> movie(s) \u2014 newest first.`;
+  if (sumEl) sumEl.innerHTML = `\U0001f4ac <b>${dashRows.length}</b> comment(s) across <b>${movies.length}</b> movie(s) \u2014 newest first.`;
   const filtered = movies.filter(m => !search || m.toLowerCase().includes(search) || byMovie[m].some(c => (c.name || "").toLowerCase().includes(search) || (c.text || "").toLowerCase().includes(search)));
   if (!filtered.length) { listEl.innerHTML = '<p style="color:#888;font-size:13px">No comments found.</p>'; return; }
   listEl.innerHTML = filtered.map(m => `
@@ -473,47 +536,38 @@ async function adminDeleteComment(id) {
 }
 function renderMovieComments() {
   if (!currentMovie) return;
-  const list = [...CLOUD_COMMENTS, ...COMMENTS]
-    .filter(c => c.movie === currentMovie.title)
-    .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const all = [...CLOUD_COMMENTS, ...COMMENTS].filter(c => !isGlobalPinnedRow(c));
+  const list = all.filter(c => c.movie === currentMovie.title).sort((a, b) => (b.ts || 0) - (a.ts || 0));
   document.getElementById("movieCommentCount").innerText = list.length;
-  const top = list.filter(c => !c.parent || !list.some(p => p.id === c.parent));
-  top.sort((a, b) => ((b.is_pinned ? 1 : 0) - (a.is_pinned ? 1 : 0)) || (isPinnedAdminComment(b) ? 1 : 0) - (isPinnedAdminComment(a) ? 1 : 0) || (b.ts || 0) - (a.ts || 0));
   const repliesOf = id => list.filter(c => c.parent === id);
-  const renderOne = c => {
-    const pinned = isPinnedAdminComment(c) || !!c.is_pinned;
-    const pinBtn = isAdminUnlocked ? `<button type="button" class="cf-pin-btn${c.is_pinned ? " is-pinned" : ""}" onclick="toggleCommentPin(${c.id})">${c.is_pinned ? "📌 Unpin" : "📌 Pin"}</button>` : "";
+  const renderOne = (c, nested) => {
+    const admin = isAdminCommentRow(c);
+    const replying = replyToId === c.id;
+    const replies = repliesOf(c.id);
     return `
-    ${c.is_pinned ? '<div class="cf-pinned-label">📌 Pinned</div>' : ""}
     <div class="comment-item cf-comment-row">
       ${avatarHtml(c.name)}
       <div class="comment-body">
-        <div class="comment-head"><b class="cf-author">${escapeHtml(c.name)}</b>${pinned ? '<span class="admin-badge cf-admin-badge">PINNED • ADMIN</span>' : ""}<span class="cf-time">${timeAgo(c.ts) || escapeHtml(c.date || "")}</span></div>
+        <div class="comment-head"><b class="cf-author">${escapeHtml(c.name)}</b>${admin ? adminVerifiedBadgeHtml() : ""}<span class="cf-time">${timeAgo(c.ts) || escapeHtml(c.date || "")}</span></div>
         <div class="comment-text cf-text">${escapeHtml(c.text)}</div>
-        <div class="cf-actions-row"><button class="comment-reply-btn cf-reply-btn" onclick="startReply(${c.id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}')">↳ Reply</button>${pinBtn}</div>
-        ${repliesOf(c.id).length ? `<div class="comment-replies cf-replies">${repliesOf(c.id).map(renderOne).join("")}</div>` : ""}
+        ${nested ? "" : `<div class="cf-actions-row"><button class="comment-reply-btn cf-reply-btn" onclick="startInlineReply(${c.id}, '${escapeHtml(c.name).replace(/'/g, "\\'")}')">\u21b3 Reply</button></div>`}
+        ${replying ? inlineReplyHtml(c.id, c.name) : ""}
+        ${replies.length ? `<div class="comment-replies cf-replies">${replies.map(r => renderOne(r, true)).join("")}</div>` : ""}
       </div>
     </div>`;
   };
-  document.getElementById("movieCommentsList").innerHTML = top.length ? top.map(renderOne).join("") : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`;
+  const pinnedHtml = `
+    <div class="comment-item cf-comment-row cf-pinned-row">
+      ${avatarHtml(ADMIN_COMMENT_NAME)}
+      <div class="comment-body">
+        <div class="cf-pinned-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1a1 1 0 1 0 0-2H7a1 1 0 1 0 0 2h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>Pinned</div>
+        <div class="comment-head"><b class="cf-author">${escapeHtml(ADMIN_COMMENT_NAME)}</b>${adminVerifiedBadgeHtml()}</div>
+        <div class="comment-text cf-text">${pinnedBodyHtml(GLOBAL_PIN_ROW ? GLOBAL_PIN_ROW.text : DEFAULT_PINNED_TEXT)}</div>
+      </div>
+    </div>`;
+  const top = list.filter(c => !c.parent || !list.some(p => p.id === c.parent));
+  document.getElementById("movieCommentsList").innerHTML = pinnedHtml + (top.length ? top.map(c => renderOne(c, false)).join("") : `<p style="color:#777;font-size:13px">No comments yet. Be the first to comment!</p>`);
   updateMeAvatar();
-}
-
-async function toggleCommentPin(id) {
-  if (!isAdminUnlocked) { alert("Only the Owner/Admin can pin comments."); return; }
-  const c = CLOUD_COMMENTS.find(x => x.id === id);
-  if (!c) return;
-  if (!_supabase) { alert("Pin/Unpin needs the cloud connection."); return; }
-  const next = !c.is_pinned;
-  try {
-    if (next) {
-      await adminWrite({ action: "update", table: "comments", payload: { is_pinned: false }, match: { movie: c.movie, is_pinned: true } });
-    }
-    await adminWrite({ action: "update", table: "comments", payload: { is_pinned: next }, match: { id: id } });
-    CLOUD_COMMENTS.forEach(x => { if (x.movie === c.movie) x.is_pinned = (x.id === id) && next; });
-    logActivity(next ? "Pinned a comment on " + c.movie : "Unpinned a comment on " + c.movie);
-    renderMovieComments();
-  } catch (err) { alert("Pin failed: " + err.message); }
 }
 
 

@@ -406,9 +406,9 @@
   .comment-fields input:focus,.comment-fields textarea:focus{border-color:#e50914}
   .comment-post-btn{background:#e50914;border-radius:6px;padding:.6rem 1.1rem;font-size:.88rem;font-weight:600}
   .comment-post-btn:hover{background:#b91c1c}
-  #movieCommentsList{display:flex;flex-direction:column;gap:1.35rem;margin-top:1.25rem}
-  .comment-item{display:flex;gap:12px;padding:0;border-bottom:none}
-  .comment-item .comment-avatar{width:32px;height:32px;font-size:.82rem}
+  #movieCommentsList{display:flex;flex-direction:column;gap:0;margin-top:1.25rem}
+  .comment-item{display:flex;align-items:flex-start;gap:12px;padding:0;border-bottom:none;margin-bottom:20px}
+  .comment-item .comment-avatar{width:36px;height:36px;font-size:.82rem}
   .comment-avatar.wm-avatar{background:#fff!important;border:2px solid #e50914}
   .comment-head{gap:8px;align-items:center;margin-bottom:4px}
   .comment-head b{font-size:.88rem;font-weight:700;color:#fff}
@@ -424,7 +424,8 @@
   .cf-actions-row{display:flex;align-items:center;gap:14px}
   .cf-pin-btn{background:none;border:none;padding:2px 0;color:#a1a1aa;font-size:.78rem;font-weight:600;cursor:pointer;min-height:0}
   .cf-pin-btn:hover,.cf-pin-btn.is-pinned{color:#f87171}
-  .cf-pinned-label{display:flex;align-items:center;gap:5px;font-size:.75rem;color:#94a3b8;margin-left:44px;margin-bottom:4px}
+  .cf-pinned-label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#9ca3af;margin:0 0 3px}
+  .cf-pinned-label svg{width:12px;height:12px;fill:#9ca3af;flex-shrink:0}
   .comment-replies{margin-left:0;margin-top:.9rem;padding-left:.85rem;border-left:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:.9rem}
   /* cf- layout classes (wired to the live renderer) */
   .comments-box{max-width:860px;margin:2rem auto 0}
@@ -436,17 +437,29 @@
   .cf-submit-btn{display:inline-flex;align-items:center;gap:6px;background:#e50914;color:#fff;border:none;border-radius:6px;padding:.6rem 1.1rem;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .2s ease;min-height:42px}
   .cf-submit-btn:hover{background:#b91c1c}
   .cf-comment-row{display:flex;align-items:flex-start;gap:12px;min-width:0}
-  .cf-avatar{width:32px;height:32px;border-radius:50%;background:#27272a;color:#e4e4e7;font-size:.82rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;text-transform:uppercase;overflow:hidden;white-space:nowrap}
+  .cf-avatar{width:36px;height:36px;border-radius:50%;background:#2b2929;color:#e4e4e7;font-size:.82rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;text-transform:uppercase;overflow:hidden;white-space:nowrap}
   .cf-avatar.is-admin{background:#fff;border:2px solid #e50914;overflow:hidden}
   .cf-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
   .cf-author{font-size:.88rem;font-weight:700;color:#fff}
   .cf-admin-badge{display:inline-flex;align-items:center;font-size:.74rem;font-weight:700;color:#f87171}
-  .cf-time{font-size:.76rem;color:#71717a}
-  .cf-text{font-size:.9rem;color:#e4e4e7;line-height:1.45;word-break:break-word;overflow-wrap:anywhere;margin:0 0 6px}
+  .cf-time{font-size:12px;color:#8e8e93}
+  .cf-admin-verified{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.4px;color:#e05252;text-transform:uppercase}
+  .cf-admin-verified svg{width:13px;height:13px;fill:#e05252;flex-shrink:0}
+  .cf-text{font-size:14px;color:#e5e7eb;line-height:1.45;word-break:break-word;overflow-wrap:anywhere;margin:0 0 6px}
   .cf-text a{color:#f87171;text-decoration:underline;text-underline-offset:2px;word-break:break-all;display:inline-flex;align-items:center;gap:3px;padding:2px 0}
   .cf-text a::after{content:"\2197";font-size:.72rem;opacity:.85}
   .cf-text a:hover{color:#fca5a5}
-  .cf-reply-btn{background:none;border:none;padding:2px 0;color:#a1a1aa;font-size:.78rem;font-weight:600;cursor:pointer;min-height:0}
+  .cf-text a.cf-admin-link{color:#e05252;font-weight:700}
+  .cf-text a.cf-admin-link:hover{color:#e57373}
+  .cf-inline-reply{margin-top:8px}
+  .cf-inline-reply textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:.55rem .75rem;color:#f8fafc;font-size:.88rem;font-family:inherit;outline:none;resize:vertical}
+  .cf-inline-reply textarea:focus{border-color:#e50914}
+  .cf-inline-reply-actions{display:flex;gap:8px;margin-top:6px}
+  .cf-reply-send{background:#e50914;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .cf-reply-send:hover{background:#b91c1c}
+  .cf-reply-cancel{background:none;border:none;color:#9ca3af;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 8px}
+  .cf-reply-cancel:hover{color:#fff}
+  .cf-reply-btn{background:none;border:none;padding:2px 0;color:#9ca3af;font-size:12.5px;font-weight:600;cursor:pointer;min-height:0}
   .cf-reply-btn:hover{color:#fff}
   .cf-replies{margin-top:.9rem;padding-left:.85rem;border-left:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:.9rem}
   @media(max-width:600px){.comment-text a{min-height:28px}}
