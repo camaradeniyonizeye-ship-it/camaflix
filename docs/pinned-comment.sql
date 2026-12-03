@@ -30,7 +30,7 @@ INSERT INTO public.comments (movie, name, text, parent, is_global_pinned)
 VALUES (
   '*global*',
   'CamaFlix Admin',
-  'Abantu bashaka kudushyigikira (Agafanta) MoMo yacu ni 0798373539 (Camarade)',
+  'Abantu bashaka kudushyigikira (Agafanta) MoMo yacu ni 1599372 (Camarade)',
   NULL,
   true
 );

@@ -354,7 +354,7 @@ const OWNER_PORTAL_HTML = `
       <b style="display:block;margin-bottom:6px">\U0001F4CC Global Pinned Comment</b>
       <p style="font-size:12px;color:#999;margin-bottom:14px">Shows at the very top of the comments on EVERY movie and series page \u2014 including titles uploaded later. Saving deletes the previous pinned comment(s) first so there is always exactly one. The phone number in the text becomes a clickable red link automatically.</p>
       <div class="quick-form">
-        <textarea id="globalPinnedText" rows="2" maxlength="400" placeholder="Abantu bashaka kudushyigikira (Agafanta) MoMo yacu ni 0798373539 (Camarade)"></textarea>
+        <textarea id="globalPinnedText" rows="2" maxlength="400" placeholder="Abantu bashaka kudushyigikira (Agafanta) MoMo yacu ni 1599372 (Camarade)"></textarea>
         <button type="button" class="watch" onclick="saveGlobalPinnedComment()" style="padding:10px 20px;font-size:13px">\U0001F4CC Save Pinned Comment</button>
         <button type="button" class="admin-tab" onclick="syncLocalCommentsToCloud()" style="padding:10px 20px;font-size:13px">\u2b06\ufe0f Sync local comments to cloud</button>
       </div>

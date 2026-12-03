@@ -216,10 +216,10 @@ function interpretersPage(rows, SITE) {
 
 function vipPage(SITE) {
   const title = "VIP | HD,zero ads, direct downloads | Camaflix Films";
-  const desc = "Gura VIP kuri Camaflix Films: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF — HD, nta matangazo, download. MTN MoMo 0798373539.";
+  const desc = "Gura VIP kuri Camaflix Films: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF — HD, nta matangazo, download. MTN MoMo to 1599372 (Camarade) — USSD *182*8*1*1599372#.";
   const main =
     "<h1>&#128081; Upgrade to CamaFlix VIP</h1>" +
-    "<p>Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>Camarade (0798373539)</b>.</p>" +
+    "<p>Stream in HD, zero ads, and request new Kinyarwanda interpreted content via MTN MoMo to <b>Camarade (1599372)</b>, USSD *182*8*1*1599372#.</p>" +
     "<h2>&#128081; Daily VIP Pass &mdash; 500 RWF</h2><p>24 Hours &bull; HD &bull; No Ads</p>" +
     "<h2>&#128081; Weekly VIP Pass &mdash; 1,500 RWF</h2><p>7 Days &bull; HD &bull; Direct Downloads</p>" +
     "<h2>&#128081; Monthly VIP Pass &mdash; 2,000 RWF</h2><p>30 Days &bull; HD &bull; Movie Requests</p>" +

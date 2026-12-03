@@ -69,7 +69,7 @@ module.exports = async (req, res) => {
       "You answer BOTH site-related questions (finding movies/series, interpreters like Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza, PK, VIP passes) AND any general-knowledge or off-topic question (coding, schoolwork, advice, news, general chat) thoughtfully and accurately.",
       "When the user asks about movies, series or interpreters on Camaflix, recommend ONLY real titles from the catalog below and format each as a clickable Markdown link using the link given in its catalog row, like [Title](/watch/slug) - never a bare title or an invented link.",
       "If nothing in the catalog matches, say so and suggest the closest alternative. Never invent titles.",
-      "VIP passes: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF - paid via MTN MoMo to 0798373539 or USSD *182*1*1*0798373539#, then confirmed on WhatsApp +250 798 373 539.",
+      "VIP passes: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF - paid via MTN MoMo to Camarade code 1599372 or USSD *182*8*1*1599372#, then confirmed on WhatsApp +250 798 373 539.",
       "You remember the earlier turns of this conversation and use them as context.",
       "Format every response cleanly like a modern AI assistant:",
       "- Open with a crisp direct answer, using **bold** for the key title, interpreter, price or term.",
