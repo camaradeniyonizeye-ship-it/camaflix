@@ -96,7 +96,7 @@
 <div id="searchOverlay" class="search-overlay" style="display:none" onclick="if(event.target===this)toggleSearchBar()">
   <div class="search-panel">
     <div class="search-row">
-      <input id="globalSearch" placeholder="Search movies, series or interpreters..." oninput="globalFilter()" autocomplete="off">
+      <input id="globalSearch" placeholder="Search movies, series or interpreters..." oninput="onSearchInput()" autocomplete="off">
       <button class="ghost" onclick="toggleSearchBar()">✕ Close</button>
     </div>
     <div class="search-results" id="searchResults"></div>
@@ -146,7 +146,7 @@
 <!-- HOME WITH HERO -->
 <div id="home" class="page active">
   <div class="hero">
-    <img class="hero-bg" id="heroBg" src="" alt="" referrerpolicy="no-referrer">
+    <img class="hero-bg" id="heroBg" src="" alt="" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">
     <div class="hero-inner">
       <div class="hero-content">
         <small id="heroTag">— 👑 FEATURED VIP PREMIERE • KINYARWANDA</small>
@@ -160,7 +160,7 @@
           <button class="vip" onclick="location.href='/vip'">👑 Buy VIP</button>
         </div>
       </div>
-      <span class="hero-poster-wrap"><img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" fetchpriority="high" referrerpolicy="no-referrer"></span>
+      <span class="hero-poster-wrap"><img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" decoding="async" fetchpriority="high" referrerpolicy="no-referrer"></span>
     </div>
   </div>
 

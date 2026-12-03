@@ -222,7 +222,7 @@ module.exports = async (req, res) => {
 
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   res.setHeader("X-Robots-Tag", "index, follow, max-image-preview:large");
   res.end(renderPage({
     title: pageTitle,
