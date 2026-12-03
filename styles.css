@@ -711,3 +711,11 @@ body.fx-leaving #fxVeil{opacity:1}
 .multi-dd-item:hover{background:#1b1b1b}
 .multi-dd-item input[type="checkbox"]{width:17px;height:17px;min-width:17px;min-height:17px;accent-color:#ff2d2d}
 .multi-dd-empty{padding:10px;color:#777;font-size:13px}
+
+/* Desktop polish: hide hamburger, compact notif toast, wider hero */
+@media (min-width:1024px){
+  #genreMenuBtn{display:none}
+  #homeNotifs{position:fixed;left:24px;right:auto;bottom:24px;z-index:90;width:auto;max-width:460px}
+  #homeNotifs .notif-banner{margin:6px 0 0}
+  .hero-inner{max-width:1320px}
+}
