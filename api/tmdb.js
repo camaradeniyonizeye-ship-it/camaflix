@@ -41,9 +41,6 @@ module.exports = async (req, res) => {
     );
     if (!searchRes.ok) return json(res, 502, { error: await tmdbError(searchRes) });
     const searchData = await searchRes.json();
-    if (searchData && Array.isArray(searchData.results)) {
-      searchData.results = searchData.results.filter(function (r) { return r && !r.adult; });
-    }
     const top = searchData && searchData.results && searchData.results[0];
     if (!top) return json(res, 404, { error: `No match found on TMDB for '${query}' (searched as ${mediaType})` });
 
