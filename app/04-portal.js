@@ -551,7 +551,7 @@ function openMovie(title, autoPlay = false, opts = null) {
 
   m.views = (m.views || 0) + 1;
   if (_supabase) {
-    Promise.resolve(_supabase.from('movies').update({ views: m.views }).eq('title', m.title)).catch(() => {});
+    Promise.resolve(_supabase.rpc('record_view', { p_id: m.id || null, p_title: m.title })).catch(() => {});
   }
   loadLikeState(m.title);
   renderRateWidget();

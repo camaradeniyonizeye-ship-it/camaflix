@@ -97,9 +97,10 @@ async function pushNotification(text, movieTitle) {
   } catch (e) {}
   if (_supabase) {
     try {
-      const { error } = await _supabase.from('notifications').insert([note]);
-      if (error) console.warn("Notification save skipped:", error.message);
-    } catch (e) {}
+      await adminWrite({ action: "insert", table: "notifications", payload: [note] });
+    } catch (e) {
+      console.warn("Notification save skipped:", e.message);
+    }
   }
   loadNotificationsFromCloud();
 }

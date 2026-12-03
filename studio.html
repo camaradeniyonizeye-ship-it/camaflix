@@ -144,7 +144,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
 var SUPABASE_URL="https://tawnugozqkjukpchjehd.supabase.co";
 var SUPABASE_KEY="sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 var CAMA_LINK="https://camaflixfilms.vercel.app";
-var ADMIN_PIN="cama2026";
+function getPin(){try{return sessionStorage.getItem("cama_admin_pin")||"";}catch(e){return "";}}
 var ME_SECS=15, MID_SECS=120, CLIP_LEN=120, INTRO=2.2, OUTRO=2.6;
 // Caption hooks come from /captions.js (same genre pools as the site + WA caption auto-publish).
 
@@ -154,8 +154,15 @@ var MOVIES=[], sel=document.getElementById("movieSel");
 
 function slugify(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
 
-window.tryPin=function(){
-  if(document.getElementById("pin").value.trim()===ADMIN_PIN){
+window.tryPin=async function(){
+  var entered=document.getElementById("pin").value.trim();
+  var ok=false;
+  try{
+    var r=await fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json","x-admin-pin":entered},body:"{\"action\":\"verify\"}"});
+    ok=r.ok;
+  }catch(e){ok=false;}
+  if(ok){
+    try{sessionStorage.setItem("cama_admin_pin",entered);}catch(e){}
     sessionStorage.setItem("camaflix_admin_auth","true");
     openStudio();
   } else { document.getElementById("pinErr").style.display="block"; }
@@ -288,7 +295,7 @@ window.prepareSample=function(){
   var tryUrl=function(url,usingAlt){
     serverReady=false;checkReady();
     setStatus(usingAlt?"⏳ First link refused — trying the movie's other link…":"⏳ Reading the movie from the server (duration probe)…");
-    fetch("/api/clip?info=1&pin="+ADMIN_PIN+"&url="+encodeURIComponent(url))
+    fetch("/api/clip?info=1&pin="+encodeURIComponent(getPin())+"&url="+encodeURIComponent(url))
       .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||"Cannot read this link (#"+r.status+")");return j;});})
       .then(function(j){serverInfo={url:url,duration:j.duration,start:j.start||60,host:j.host,bps:j.bps||null};buildServerSample();})
       .catch(function(e){
@@ -301,7 +308,7 @@ window.prepareSample=function(){
 
 function buildServerSample(re){
   var start=Math.max(0,Math.round((serverInfo.start||60)+(parseFloat(document.getElementById("shiftSrv").value)||0)));
-  var u="/api/clip?pin="+ADMIN_PIN+"&url="+encodeURIComponent(serverInfo.url)+"&start="+start+"&dur="+CLIP_LEN+(re?"&re=1":"");
+  var u="/api/clip?pin="+encodeURIComponent(getPin())+"&url="+encodeURIComponent(serverInfo.url)+"&start="+start+"&dur="+CLIP_LEN+(re?"&re=1":"");
   serverReady=false;checkReady();
   setStatus(re?"⏳ Re-encoding for phone compatibility (slower)…":"⏳ Cutting the clip from the server (a 3-min cut can take up to ~2 minutes — keep this screen open)…");
   var bar=document.getElementById("cutProg"),barIn=document.getElementById("cutProgIn"),pctEl=document.getElementById("cutPct");

@@ -1,11 +1,12 @@
 // ADMIN PORTAL & CLOUD SYNC
 let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true";
 
-function unlockAdmin() {
+async function unlockAdmin() {
   const entered = document.getElementById("adminPinInput").value.trim();
-  if (entered === ADMIN_PIN) {
+  if (await verifyAdminPin(entered)) {
     isAdminUnlocked = true;
     sessionStorage.setItem("camaflix_admin_auth", "true");
+    try { sessionStorage.setItem("cama_admin_pin", entered); } catch (e) {}
     try { localStorage.setItem("camaflix_owner_device", "1"); } catch (e) {}
     document.getElementById("adminPinError").style.display = "none";
     document.getElementById("adminPinInput").value = "";
@@ -19,6 +20,7 @@ function unlockAdmin() {
 function lockAdmin() {
   isAdminUnlocked = false;
   sessionStorage.removeItem("camaflix_admin_auth");
+  try { sessionStorage.removeItem("cama_admin_pin"); } catch (e) {}
   logActivity("Admin portal locked.");
   refreshAdminUI();
   show("home");
@@ -117,10 +119,11 @@ async function importDirectLinks(ev) {
       continue;
     }
     if (_supabase) {
-      const res = await _supabase.from('movies').update({ watchUrl: item.url }).eq('id', m.id);
-      if (res && res.error) {
+      try {
+        await adminWrite({ action: "update", table: "movies", payload: { watchUrl: item.url }, match: { id: m.id } });
+      } catch (errW) {
         failed++;
-        rows += '<div style="color:#f87171">\u2716 Cloud error for <b>' + escAdminHtml(item.title) + '</b>: ' + escAdminHtml(res.error.message || "unknown") + '</div>';
+        rows += '<div style="color:#f87171">\u2716 Cloud error for <b>' + escAdminHtml(item.title) + '</b>: ' + escAdminHtml(errW.message || "unknown") + '</div>';
         continue;
       }
     }
@@ -240,17 +243,17 @@ async function addEpisodeToSeries() {
   currentMovie.episodes = eps;
 
   if (_supabase) {
-    let res = await _supabase.from('movies').update({ episodes: eps }).eq('id', currentMovie.id);
-    if (res && res.error) {
-      if (/Could not find the|column .* does not exist|schema cache/i.test(res.error.message || "")) {
+    try {
+      await adminWrite({ action: "update", table: "movies", payload: { episodes: eps }, match: { id: currentMovie.id } });
+      logActivity(`Added Episode ${nextNum} to "${currentMovie.title}" in the cloud.`);
+    } catch (errE) {
+      if (/Could not find the|column .* does not exist|schema cache/i.test(errE.message || "")) {
         console.warn("'episodes' column not in schema yet — episode saved on this device only. Run supabase_schema.sql to save episodes in the cloud.");
         logActivity(`Episode ${nextNum} added locally (cloud column missing): "${currentMovie.title}".`);
       } else {
-        alert("Supabase Save Error: " + res.error.message);
-        logActivity(`Failed to add Episode ${nextNum} to "${currentMovie.title}": ${res.error.message}`);
+        alert("Supabase Save Error: " + errE.message);
+        logActivity(`Failed to add Episode ${nextNum} to "${currentMovie.title}": ${errE.message}`);
       }
-    } else {
-      logActivity(`Added Episode ${nextNum} to "${currentMovie.title}" in the cloud.`);
     }
   } else {
     logActivity(`Added Episode ${nextNum} to "${currentMovie.title}" locally.`);
@@ -366,14 +369,14 @@ async function adminAddDubber(e) {
     if (_supabase) {
       try {
         for (const id of renamedIds) {
-          await _supabase.from('movies').update({ dubber: name }).eq('id', id);
+          await adminWrite({ action: "update", table: "movies", payload: { dubber: name }, match: { id: id } });
         }
-        const { data: cloudRows } = await _supabase.from('dubbers').select('id,name,img,bio,base_name');
+        const cloudRows = await adminRead('dubbers', { select: "id,name,img,bio,base_name" });
         const rows = (cloudRows || []).filter(r => dubKey(r.name) === key || dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === key || dubKey(r.base_name || "") === dubKey(name));
         if (rows.length) {
-          await _supabase.from('dubbers').update({ name, img: img || (rows[0].img || ""), bio: bio || (rows[0].bio || ""), base_name: oldName }).in('id', rows.map(r => r.id));
+          await adminWrite({ action: "update", table: "dubbers", payload: { name: name, img: img || (rows[0].img || ""), bio: bio || (rows[0].bio || ""), base_name: oldName }, match: { id: rows.map(r => r.id) } });
         } else if (isCore) {
-          await _supabase.from('dubbers').insert([{ name, img: img || original.img || "", bio: bio || original.bio || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999, base_name: oldName }]);
+          await adminWrite({ action: "insert", table: "dubbers", payload: [{ name: name, img: img || original.img || "", bio: bio || original.bio || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999, base_name: oldName }] });
         }
       } catch (err) {}
       await loadDubbersFromCloud();
@@ -391,10 +394,10 @@ async function adminAddDubber(e) {
         syncDubbersList();
         if (_supabase) {
           try {
-            const { data: rows } = await _supabase.from('dubbers').select('id,name,base_name').limit(1000);
+            const rows = await adminRead('dubbers', { select: "id,name,base_name", limit: 1000 });
             const hit = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name));
-            if (hit.length) await _supabase.from('dubbers').update({ img, bio, base_name: hit[0].base_name || name }).in('id', hit.map(r => r.id));
-            else await _supabase.from('dubbers').insert([{ name, img, bio, rank: 999 }]);
+            if (hit.length) await adminWrite({ action: "update", table: "dubbers", payload: { img: img, bio: bio, base_name: hit[0].base_name || name }, match: { id: hit.map(r => r.id) } });
+            else await adminWrite({ action: "insert", table: "dubbers", payload: [{ name: name, img: img, bio: bio, rank: 999 }] });
           } catch (err) {}
         }
       }
@@ -420,9 +423,9 @@ function adminDeleteDubber(name) {
   if (_supabase) {
     (async () => {
       try {
-        const { data: rows } = await _supabase.from('dubbers').select('id,name,base_name');
+        const rows = await adminRead('dubbers', { select: "id,name,base_name" });
         const ids = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name)).map(r => r.id);
-        if (ids.length) await _supabase.from('dubbers').delete().in('id', ids);
+        if (ids.length) await adminWrite({ action: "delete", table: "dubbers", match: { id: ids } });
         loadDubbersFromCloud();
       } catch (err) {}
     })();
@@ -690,20 +693,24 @@ async function adminQuickPublish(e) {
   if (_supabase) {
     const OPTIONAL_COLUMNS = ["vip_url", "coming_soon", "trailer", "genres", "countries", "downloadOverride", "telegramUrl", "episodes"];
     let attempt = { ...dbMoviePayload };
-    let res = editId
-      ? await _supabase.from('movies').update(attempt).eq('id', targetId)
-      : await _supabase.from('movies').insert([attempt]);
-    while (res.error && /Could not find the|column .* does not exist|schema cache/i.test(res.error.message || "")) {
-      const opt = OPTIONAL_COLUMNS.find(k => k in attempt);
-      if (!opt) break;
-      console.warn("Optional column '" + opt + "' not in schema yet — saving without it. Run the latest supabase_schema.sql sections to enable it.");
-      const { [opt]: dropped, ...rest } = attempt;
-      attempt = rest;
-      res = editId
-        ? await _supabase.from('movies').update(attempt).eq('id', targetId)
-        : await _supabase.from('movies').insert([attempt]);
+    let saveError = null;
+    for (;;) {
+      try {
+        await adminWrite({ action: editId ? "update" : "insert", table: "movies", payload: attempt, match: editId ? { id: targetId } : undefined });
+        break;
+      } catch (errPub) {
+        if (/Could not find the|column .* does not exist|schema cache/i.test(errPub.message || "")) {
+          const opt = OPTIONAL_COLUMNS.find(k => k in attempt);
+          if (!opt) { saveError = errPub; break; }
+          console.warn("Optional column '" + opt + "' not in schema yet — saving without it. Run the latest supabase_schema.sql sections to enable it.");
+          const { [opt]: dropped, ...rest } = attempt;
+          attempt = rest;
+          continue;
+        }
+        saveError = errPub;
+        break;
+      }
     }
-    const saveError = res.error;
     if (saveError) {
       let localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
       localExtras = localExtras.filter(m => m.id !== targetId);
@@ -758,7 +765,8 @@ async function adminDeleteMovie(movieId) {
   localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
 
   if (_supabase) {
-    await _supabase.from('movies').delete().eq('id', movieId);
+    try { await adminWrite({ action: "delete", table: "movies", match: { id: movieId } }); }
+    catch (errDel) { alert("Supabase Delete Error: " + errDel.message); }
   }
   logActivity(`Deleted movie ID ${movieId}.`);
   await loadMoviesFromCloud();
@@ -800,15 +808,12 @@ async function generateVipToken() {
   const tok = { code: randomVipCode(), days, plan: plan.label, customer, owner_key: VIP_OWNER_KEY };
   if (_supabase) {
     try {
-      const { data, error } = await _supabase.from('vip_tokens').insert([tok]).select();
-      if (error) {
-        alert("Supabase Save Error: " + error.message + " — token saved on this device only. Run the latest supabase_schema.sql section 16.");
-        TOKENS.unshift({ id: Date.now(), ...tok });
-        saveTokensLocal();
-      } else if (data && data[0]) {
+      const data = await adminWrite({ action: "insert", table: "vip_tokens", payload: [tok] });
+      if (data && data[0]) {
         TOKENS.unshift(data[0]);
       }
     } catch (err) {
+      alert("Supabase Save Error: " + err.message + " — token saved on this device only. Run the latest supabase_schema.sql section 16.");
       TOKENS.unshift({ id: Date.now(), ...tok });
       saveTokensLocal();
     }
@@ -838,8 +843,7 @@ async function approveVipTokenDevice(id) {
   if (!extras.includes(dev)) extras.push(dev);
   if (_supabase) {
     try {
-      const { error } = await _supabase.from('vip_tokens').update({ extra_devices: extras.join(","), pending_device: null, owner_key: VIP_OWNER_KEY }).eq('id', id);
-      if (error) { alert("Supabase Save Error: " + error.message); return; }
+      await adminWrite({ action: "update", table: "vip_tokens", payload: { extra_devices: extras.join(","), pending_device: null, owner_key: VIP_OWNER_KEY }, match: { id: id } });
     } catch (err) { alert("Supabase Save Error: " + err.message); return; }
   }
   tok.extra_devices = extras.join(",");
@@ -856,8 +860,7 @@ async function resetVipTokenDevice(id) {
   if (!confirm("Unbind all devices from token " + tok.code + "?\n\nThe current device loses VIP access and the token can be activated fresh on one device.")) return;
   if (_supabase) {
     try {
-      const { error } = await _supabase.from('vip_tokens').update({ device_id: null, pending_device: null, extra_devices: "", owner_key: VIP_OWNER_KEY }).eq('id', id);
-      if (error) { alert("Supabase Save Error: " + error.message); return; }
+      await adminWrite({ action: "update", table: "vip_tokens", payload: { device_id: null, pending_device: null, extra_devices: "", owner_key: VIP_OWNER_KEY }, match: { id: id } });
     } catch (err) { alert("Supabase Save Error: " + err.message); return; }
   }
   tok.device_id = null;
@@ -872,8 +875,7 @@ async function deleteVipToken(id) {
   if (!confirm("Delete this VIP token? Devices using it lose access when their pass ends.")) return;
   if (_supabase) {
     try {
-      const { error } = await _supabase.from('vip_tokens').delete().eq('id', id);
-      if (error) alert("Supabase Save Error: " + error.message);
+      await adminWrite({ action: "delete", table: "vip_tokens", match: { id: id } });
     } catch (err) { alert("Supabase Save Error: " + err.message); }
   }
   TOKENS = TOKENS.filter(t => t.id !== id);
@@ -895,12 +897,8 @@ async function saveVipSubscriber(e) {
   
   if (_supabase) {
     try {
-      const { data, error } = await _supabase.from('vip_subscribers').insert([{ name, pass, amount, expires }]).select();
-      if (error) {
-        alert("Supabase Save Error: " + error.message + " — subscriber saved on this device only.");
-        VIP_SUBSCRIBERS.push({ id: Date.now(), name, pass, amount, expires });
-        localStorage.setItem("camaflix_vip_subs_v4", JSON.stringify(VIP_SUBSCRIBERS));
-      } else if (data && data[0]) {
+      const data = await adminWrite({ action: "insert", table: "vip_subscribers", payload: [{ name: name, pass: pass, amount: amount, expires: expires }] });
+      if (data && data[0]) {
         VIP_SUBSCRIBERS.unshift(data[0]);
       }
     } catch (err) {
@@ -921,8 +919,7 @@ async function saveVipSubscriber(e) {
 async function deleteVip(id) {
   if (_supabase) {
     try {
-      const { error } = await _supabase.from('vip_subscribers').delete().eq('id', id);
-      if (error) alert("Supabase Save Error: " + error.message);
+      await adminWrite({ action: "delete", table: "vip_subscribers", match: { id: id } });
     } catch (err) { alert("Supabase Save Error: " + err.message); }
   }
   VIP_SUBSCRIBERS = VIP_SUBSCRIBERS.filter(v => v.id !== id);
@@ -942,12 +939,8 @@ async function saveGrant(e) {
   
   if (_supabase) {
     try {
-      const { data, error } = await _supabase.from('vip_grants').insert([{ user, role, date, status: "Active" }]).select();
-      if (error) {
-        alert("Supabase Save Error: " + error.message + " — grant saved on this device only.");
-        GRANTS.push({ id: Date.now(), user, role, date, status: "Active" });
-        localStorage.setItem("camaflix_grants_v4", JSON.stringify(GRANTS));
-      } else if (data && data[0]) {
+      const data = await adminWrite({ action: "insert", table: "vip_grants", payload: [{ user: user, role: role, date: date, status: "Active" }] });
+      if (data && data[0]) {
         GRANTS.unshift(data[0]);
       }
     } catch (err) {
@@ -968,8 +961,7 @@ async function saveGrant(e) {
 async function revokeGrant(id) {
   if (_supabase) {
     try {
-      const { error } = await _supabase.from('vip_grants').delete().eq('id', id);
-      if (error) alert("Supabase Save Error: " + error.message);
+      await adminWrite({ action: "delete", table: "vip_grants", match: { id: id } });
     } catch (err) { alert("Supabase Save Error: " + err.message); }
   }
   GRANTS = GRANTS.filter(g => g.id !== id);
@@ -982,8 +974,8 @@ async function revokeGrant(id) {
 async function loadAdsFromCloud() {
   if (!_supabase) { renderHomeAds(); return; }
   try {
-    const { data, error } = await _supabase.from('ads').select('*').order('id', { ascending: false });
-    if (!error && Array.isArray(data)) {
+    const data = await adminRead('ads', { order: "id.desc" });
+    if (Array.isArray(data)) {
       const localOnly = ADS.filter(a => !data.some(c => (c.title || "").trim().toLowerCase() === (a.title || "").trim().toLowerCase()));
       ADS = [...localOnly, ...data];
       localStorage.setItem("camaflix_ads_v1", JSON.stringify(ADS));
@@ -1006,8 +998,7 @@ async function saveAd(e) {
   if (editingAdId) {
     if (_supabase) {
       try {
-        const { error } = await _supabase.from('ads').update(payload).eq('id', editingAdId);
-        if (error) alert("Supabase Save Error: " + error.message);
+        await adminWrite({ action: "update", table: "ads", payload: payload, match: { id: editingAdId } });
       } catch (err) { alert("Supabase Save Error: " + err.message); }
     }
     const idx = ADS.findIndex(a => a.id === editingAdId);
@@ -1017,9 +1008,8 @@ async function saveAd(e) {
     let added = false;
     if (_supabase) {
       try {
-        const { data, error } = await _supabase.from('ads').insert([payload]).select();
-        if (error) alert("Supabase Save Error: " + error.message);
-        else if (data && data[0]) { ADS.unshift(data[0]); added = true; }
+        const data = await adminWrite({ action: "insert", table: "ads", payload: [payload] });
+        if (data && data[0]) { ADS.unshift(data[0]); added = true; }
       } catch (err) { alert("Supabase Save Error: " + err.message); }
     }
     if (!added) ADS.unshift({ id: Date.now(), ...payload });
@@ -1065,8 +1055,7 @@ async function toggleAd(id) {
   a.active = a.active === false;
   if (_supabase) {
     try {
-      const { error } = await _supabase.from('ads').update({ active: a.active }).eq('id', id);
-      if (error) alert("Supabase Save Error: " + error.message);
+      await adminWrite({ action: "update", table: "ads", payload: { active: a.active }, match: { id: id } });
     } catch (err) { alert("Supabase Save Error: " + err.message); }
   }
   localStorage.setItem("camaflix_ads_v1", JSON.stringify(ADS));
@@ -1080,8 +1069,7 @@ async function deleteAd(id) {
   if (!a || !confirm(`Delete ad "${a.title}"?`)) return;
   if (_supabase) {
     try {
-      const { error } = await _supabase.from('ads').delete().eq('id', id);
-      if (error) alert("Supabase Save Error: " + error.message);
+      await adminWrite({ action: "delete", table: "ads", match: { id: id } });
     } catch (err) { alert("Supabase Save Error: " + err.message); }
   }
   ADS = ADS.filter(x => x.id !== id);
@@ -1149,21 +1137,27 @@ function renderHomeAds() {
 async function loadVipFromCloud() {
   if (!_supabase) return;
   try {
-    const { data: subs, error: e1 } = await _supabase.from('vip_subscribers').select('*').order('id', { ascending: false });
-    if (!e1 && Array.isArray(subs)) {
-      const localOnly = VIP_SUBSCRIBERS.filter(v => !subs.some(s => (s.name || "").toLowerCase() === (v.name || "").toLowerCase() && s.pass === v.pass));
-      VIP_SUBSCRIBERS = [...localOnly, ...subs];
-    }
-    const { data: grants, error: e2 } = await _supabase.from('vip_grants').select('*').order('id', { ascending: false });
-    if (!e2 && Array.isArray(grants)) {
-      const localOnlyG = GRANTS.filter(g => !grants.some(s => (s.user || "").toLowerCase() === (g.user || "").toLowerCase() && s.role === g.role));
-      GRANTS = [...localOnlyG, ...grants];
-    }
-    const { data: toks, error: e3 } = await _supabase.from('vip_tokens').select('*').order('id', { ascending: false });
-    if (!e3 && Array.isArray(toks)) {
-      const localOnlyT = TOKENS.filter(t => !toks.some(s => s.code === t.code));
-      TOKENS = [...localOnlyT, ...toks];
-    }
+    try {
+      const subs = await adminRead('vip_subscribers', { order: "id.desc" });
+      if (Array.isArray(subs)) {
+        const localOnly = VIP_SUBSCRIBERS.filter(v => !subs.some(s => (s.name || "").toLowerCase() === (v.name || "").toLowerCase() && s.pass === v.pass));
+        VIP_SUBSCRIBERS = [...localOnly, ...subs];
+      }
+    } catch (e1) {}
+    try {
+      const grants = await adminRead('vip_grants', { order: "id.desc" });
+      if (Array.isArray(grants)) {
+        const localOnlyG = GRANTS.filter(g => !grants.some(s => (s.user || "").toLowerCase() === (g.user || "").toLowerCase() && s.role === g.role));
+        GRANTS = [...localOnlyG, ...grants];
+      }
+    } catch (e2) {}
+    try {
+      const toks = await adminRead('vip_tokens', { order: "id.desc" });
+      if (Array.isArray(toks)) {
+        const localOnlyT = TOKENS.filter(t => !toks.some(s => s.code === t.code));
+        TOKENS = [...localOnlyT, ...toks];
+      }
+    } catch (e3) {}
     saveTokensLocal();
   } catch (err) {}
 }

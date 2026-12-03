@@ -463,8 +463,7 @@ async function adminDeleteComment(id) {
   if (!confirm("Delete this comment permanently from the cloud?")) return;
   if (_supabase) {
     try {
-      const { error } = await _supabase.from('comments').delete().eq('id', id);
-      if (error) { alert("Supabase blocked the delete: " + error.message + "\nA delete policy for the comments table is needed in supabase_schema.sql."); return; }
+      await adminWrite({ action: "delete", table: "comments", match: { id: id } });
     } catch (err) { alert("Delete failed: " + err.message); return; }
   }
   CLOUD_COMMENTS = CLOUD_COMMENTS.filter(c => c.id !== id);
@@ -508,10 +507,9 @@ async function toggleCommentPin(id) {
   const next = !c.is_pinned;
   try {
     if (next) {
-      await _supabase.from('comments').update({ is_pinned: false }).eq('movie', c.movie).eq('is_pinned', true);
+      await adminWrite({ action: "update", table: "comments", payload: { is_pinned: false }, match: { movie: c.movie, is_pinned: true } });
     }
-    const { error } = await _supabase.from('comments').update({ is_pinned: next }).eq('id', id);
-    if (error) { alert("Pin problem: " + error.message + "\nRun the updated supabase_schema.sql (adds comments.is_pinned)."); return; }
+    await adminWrite({ action: "update", table: "comments", payload: { is_pinned: next }, match: { id: id } });
     CLOUD_COMMENTS.forEach(x => { if (x.movie === c.movie) x.is_pinned = (x.id === id) && next; });
     logActivity(next ? "Pinned a comment on " + c.movie : "Unpinned a comment on " + c.movie);
     renderMovieComments();
