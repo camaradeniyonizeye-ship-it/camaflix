@@ -2,5 +2,8 @@
   "dependencies": {
     "ffmpeg-static": "^5.2.0",
     "googleapis": "^144.0.0"
+  },
+  "allowScripts": {
+    "ffmpeg-static": true
   }
 }
