@@ -74,8 +74,9 @@ module.exports = async (req, res) => {
     "@type": "Person",
     name: name,
     url: profileUrl,
-    jobTitle: "Film Interpreter",
     image: photoLarge,
+    jobTitle: "Film Interpreter (Umusobanuzi)",
+    knowsLanguage: ["rw", "en"],
     worksFor: { "@type": "Organization", name: "Camaflix Films", url: SITE + "/" }
   };
   const interpBreadcrumb = {
@@ -88,8 +89,6 @@ module.exports = async (req, res) => {
     ]
   };
   const headExtra =
-    '<script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +
-    '<script type="application/ld+json">' + JSON.stringify(interpBreadcrumb).split("<").join("\\u003c") + "</script>\n" +
     '<meta name="keywords" content="' + esc([name + " abasobanuzi", name + " umusobanuzi", name + " photo", "abasobanuzi", "umusobanuzi", "agasobanuye", "camaflix films"].join(", ")) + '">\n';
 
 
@@ -119,6 +118,7 @@ module.exports = async (req, res) => {
     ogImage: photoLarge,
     ogType: "profile",
     active: "dubbers",
+    jsonLd: [ld, interpBreadcrumb],
     headExtra: headExtra,
     body: body
   }));
