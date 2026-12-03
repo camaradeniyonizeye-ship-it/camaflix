@@ -26,10 +26,10 @@ async function loadVipDashboard() {
   const tBody = document.getElementById("vipDashPayments");
   if (tBody && _supabase) {
     try {
-      const mine = await fetch("/api/vip", {
+      const mine = await fetch("/api/admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "payments", device: deviceId() })
+        body: JSON.stringify({ scope: "vip", action: "payments", device: deviceId() })
       }).then(r => r.json()).then(j => j.data || []).catch(() => []);
       {
         tBody.innerHTML = mine.length ? mine.map(s =>
@@ -193,13 +193,13 @@ async function activateVipDevice() {
   }
   if (!_supabase) { alert("VIP activation needs internet. Check your connection and try again."); return; }
   try {
-    /* Activation runs server-side via /api/vip: the visitor only ever sends
-       their code and device id, so token codes and device bindings are not
-       readable or writable from the browser. */
-    const r = await fetch("/api/vip", {
+    /* Activation runs server-side via the admin endpoint's vip scope: the
+       visitor only ever sends their code and device id, so token codes and
+       device bindings are not readable or writable from the browser. */
+    const r = await fetch("/api/admin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "activate", code: code, device: deviceId() })
+      body: JSON.stringify({ scope: "vip", action: "activate", code: code, device: deviceId() })
     });
     const j = await r.json();
     if (j.error) { alert("VIP Activation Error: " + j.error); return; }
