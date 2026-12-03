@@ -12,6 +12,18 @@ function json(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
+// The chat widget renders plain text (XSS-safe), so strip the Markdown the
+// model may still emit. Only double asterisks are removed, so USSD codes
+// like *182*1*1*0798373539# (single stars) stay intact.
+function plainReply(t) {
+  return String(t || "")
+    .replace(/\*\*/g, "")
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/^\s*-\s+/gm, "\u2022 ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 function catalogLine(m) {
   const kind = m.type === "series" ? "Series" : "Movie";
   const bits = [m.title + " (" + kind + (m.year ? ", " + m.year : "") + ")"];
@@ -46,6 +58,7 @@ module.exports = async (req, res) => {
       "Help users find movies/series by genre, by interpreter (e.g. Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza, PK), or by mood.",
       "VIP passes: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF - paid via MTN MoMo to 0798373539 or USSD *182*1*1*0798373539#, then confirmed on WhatsApp +250 798 373 539.",
       "Keep answers concise (a few sentences or a short list).",
+      "Formatting: plain text only. Never use Markdown symbols such as ** asterisks, hashes, underscores or backticks. Use a dash (-) at the start of a line for list items.",
       "ONLY recommend titles present in the catalog below. If nothing matches, say so and suggest the closest alternative from the catalog. Never invent titles.",
       "Reply in the language the user writes in (Kinyarwanda, English, or French).",
       "",
@@ -75,9 +88,9 @@ module.exports = async (req, res) => {
 
     const data = JSON.parse(await aiRes.text());
     const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-    const reply = parts ? parts.map(function (p) { return p.text || ""; }).join("").trim() : "";
-    if (!reply) return json(res, 502, { error: "The assistant returned an empty response. Please try again." });
-    return json(res, 200, { reply: reply });
+    const raw = parts ? parts.map(function (p) { return p.text || ""; }).join("").trim() : "";
+    if (!raw) return json(res, 502, { error: "The assistant returned an empty response. Please try again." });
+    return json(res, 200, { reply: plainReply(raw) });
   } catch (err) {
     return json(res, 500, { error: "Network error. Please check your connection and try again." });
   }
