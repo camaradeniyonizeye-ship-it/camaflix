@@ -711,3 +711,10 @@ body.fx-leaving #fxVeil{opacity:1}
 .multi-dd-item:hover{background:#1b1b1b}
 .multi-dd-item input[type="checkbox"]{width:17px;height:17px;min-width:17px;min-height:17px;accent-color:#ff2d2d}
 .multi-dd-empty{padding:10px;color:#777;font-size:13px}
+
+/* Bottom-center parts/episodes pill inside poster + card footer timestamp */
+.cf-count-pill{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(12,15,22,.88);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;z-index:3;pointer-events:none}
+.cf-count-pill svg{flex:0 0 auto;display:block}
+.card-foot{display:flex;align-items:center;gap:8px;width:100%}
+.card-foot .dubber-pill{margin-top:0}
+.card-time{margin-left:auto;font-size:11.5px;color:#9ca3af;white-space:nowrap;flex:0 0 auto}

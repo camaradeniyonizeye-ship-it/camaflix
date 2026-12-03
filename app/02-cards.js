@@ -352,6 +352,48 @@ function renderFavorites(){
   try{new MutationObserver(function(){clearTimeout(favT);favT=setTimeout(syncFavMarks,50);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
   document.addEventListener("DOMContentLoaded",syncFavMarks);
 })();
+/* Bottom-center parts/episodes pill + relative upload timestamp for cards */
+function filmIcon(){
+  return '<svg viewBox="0 0 24 24" width="12" height="12" fill="#e50914" aria-hidden="true"><path d="M18 3v2h-2V3H8v2H6V3H4v18h2v-2h2v2h8v-2h2v2h2V3h-2zM8 17H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V7h2v2zm10 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z"/></svg>';
+}
+function countPill(m){
+  let label = "";
+  if (m.type === "series") {
+    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
+    label = n ? (n === 1 ? "1 Episode" : n + " Episodes") : "Series";
+  } else {
+    const parts = getMovieParts(m);
+    if (!parts) return "";
+    const n = partCountFor(m) || parts.list.length || 2;
+    label = n === 1 ? "1 Part" : n + " Parts";
+  }
+  return `<span class="cf-count-pill">${filmIcon()}${label}</span>`;
+}
+function cardAgo(m){
+  const t = Date.parse(m && (m.updated_at || m.created_at) || "");
+  if (!t || isNaN(t)) return "";
+  const s = Math.floor((Date.now() - t) / 1000);
+  if (s < 60) return "just now";
+  const mins = Math.floor(s / 60);
+  if (mins < 60) return mins === 1 ? "1 minute ago" : mins + " minutes ago";
+  const h = Math.floor(mins / 60);
+  if (h < 24) return h === 1 ? "1 hour ago" : h + " hours ago";
+  const d = Math.floor(h / 24);
+  if (d === 1) return "1 day ago";
+  if (d < 7) return d + " days ago";
+  const w = Math.floor(d / 7);
+  if (d < 30) return w === 1 ? "last week" : w + " weeks ago";
+  const mo = Math.floor(d / 30);
+  if (mo === 1) return "last month";
+  if (mo < 12) return mo + " months ago";
+  const y = Math.floor(d / 365);
+  return y === 1 ? "last year" : y + " years ago";
+}
+function cardFoot(m){
+  const time = cardAgo(m);
+  return `<span class="card-foot">${renderDubberBadge(m.dubber, false, false)}${time ? `<span class="card-time">${time}</span>` : ""}</span>`;
+}
+
 function rowCard(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
   const fresh = movieIsFresh(m);
@@ -372,27 +414,20 @@ function rowCard(m) {
     <span class="row-tag soon">⏳ COMING SOON</span>
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h4>${escapeHtml(m.title)}</h4>
     <p>${meta}</p>
-    ${renderDubberBadge(m.dubber, false, false)}
+    ${cardFoot(m)}
   </a>`;
   }
-  let tag = "";
-  if (m.type === "series") {
-    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
-    tag = `<span class="row-tag series">${n ? n + (n === 1 ? " EPISODE" : " EPISODES") : "SERIES"}</span>`;
-  } else if (getMovieParts(m)) {
-    tag = `<span class="row-tag">${partCountFor(m) === 2 ? "PART A &amp; B" : partCountFor(m) + " PARTS"}</span>`;
-  }
   return `<a class="row-card${fresh ? " fresh-card" : ""}" href="${watchPathFor(m, 1)}">
-    ${fresh ? '<span class="row-tag new">NEW</span>' : ""}${tag}
+    ${fresh ? '<span class="row-tag new">NEW</span>' : ""}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h4>${escapeHtml(m.title)}</h4>
     <p>${meta}</p>
-    ${renderDubberBadge(m.dubber, false, false)}
+    ${cardFoot(m)}
   </a>`;
 }
 
@@ -405,18 +440,11 @@ function card(m) {
     <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">⏳ COMING SOON</span>
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span></p>
-    ${renderDubberBadge(m.dubber, false, false)}
+    ${cardFoot(m)}
   </a>`;
-  }
-  let tag = "";
-  if (m.type === "series") {
-    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
-    tag = `<span class="series-tag">${n ? n + (n === 1 ? " Episode" : " Episodes") : "SERIES"}</span>`;
-  } else if (parts) {
-    tag = `<span class="part-tag">${parts.list.length === 2 ? "PART A & B" : parts.list.length + " PARTS"}</span>`;
   }
   let redInfo = "";
   if (m.type === "series") {
@@ -427,13 +455,13 @@ function card(m) {
     redInfo = m.genre;
   }
   return `<a class="card${fresh ? " fresh-card" : ""}" href="${watchPathFor(m, 1)}">
-    ${fresh ? '<span class="row-tag new">NEW</span>' : ""}${tag}
+    ${fresh ? '<span class="row-tag new">NEW</span>' : ""}
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
-        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')"></span>
+        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h3>${m.title}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre && redInfo !== m.genre ? " • " + m.genre : ""}${redInfo ? " • <span class=\"meta-red\">" + redInfo + "</span>" : ""}</p>
-    ${renderDubberBadge(m.dubber, false, false)}
+    ${cardFoot(m)}
   </a>`;
 }
 
