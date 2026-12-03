@@ -211,6 +211,53 @@
       cursor: not-allowed;
     }
 
+    #cf-chat-expand,
+    #cf-chat-clear {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 5px;
+    }
+    #cf-chat-expand:hover,
+    #cf-chat-clear:hover { color: #ffffff; }
+    #cf-chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    #cf-chat-box.fullscreen {
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
+      border-radius: 0;
+      z-index: 10000;
+      bottom: 0;
+      right: 0;
+    }
+    #cf-chat-box.fullscreen #cf-chat-messages,
+    #cf-chat-box.fullscreen #cf-chat-form,
+    #cf-chat-box.fullscreen #cf-chat-chips {
+      max-width: 760px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    #cf-chat-box.fullscreen #cf-chat-header,
+    #cf-chat-box.fullscreen #cf-chat-form {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    #cf-chat-box.fullscreen #cf-chat-header {
+      max-width: 760px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
     @media (max-width: 768px) {
       #cf-chat-btn {
         bottom: 132px;
@@ -271,11 +318,13 @@
         <span id="cf-chat-dot"></span>
         <span>Camaflix AI</span>
       </div>
-      <button id="cf-chat-close" type="button" aria-label="Close chat">✕</button>
+      <div id="cf-chat-header-actions">
+        <button id="cf-chat-expand" type="button" aria-label="Full screen" title="Full screen">⛶</button>
+        <button id="cf-chat-clear" type="button" aria-label="New chat" title="New chat">↺</button>
+        <button id="cf-chat-close" type="button" aria-label="Close chat">✕</button>
+      </div>
     </div>
-    <div id="cf-chat-messages">
-      <div class="cf-msg bot">Hello! Ask me for movie recommendations, interpreter lists, or VIP pass details.</div>
-    </div>
+    <div id="cf-chat-messages"></div>
     <div id="cf-chat-chips">
       <button type="button" class="cf-chip" data-q="Action movies">Action movies</button>
       <button type="button" class="cf-chip" data-q="Gaheza films">Gaheza films</button>
@@ -291,10 +340,52 @@
   document.body.appendChild(box);
 
   const closeBtn = document.getElementById('cf-chat-close');
+  const expandBtn = document.getElementById('cf-chat-expand');
+  const clearBtn = document.getElementById('cf-chat-clear');
   const form = document.getElementById('cf-chat-form');
   const input = document.getElementById('cf-chat-input');
   const sendBtn = document.getElementById('cf-chat-send');
   const messages = document.getElementById('cf-chat-messages');
+
+  const HISTORY_KEY = 'camaflix_ai_history';
+  const HISTORY_LIMIT = 12;
+  const WELCOME = 'Hello! I can help you find movies and series, answer general questions, or explain VIP pass details.';
+
+  function loadHistory() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(m => m && typeof m.text === 'string').slice(-HISTORY_LIMIT) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveToHistory(role, text) {
+    try {
+      const arr = loadHistory();
+      arr.push({ role: role, text: text });
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(-HISTORY_LIMIT)));
+    } catch (e) {}
+  }
+
+  function resetChatWindow() {
+    messages.innerHTML = '';
+    const div = document.createElement('div');
+    div.className = 'cf-msg bot';
+    div.innerHTML = renderBotHtml(WELCOME);
+    messages.appendChild(div);
+  }
+
+  (function restoreHistory() {
+    const saved = loadHistory();
+    if (!saved.length) { resetChatWindow(); return; }
+    saved.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'cf-msg ' + (m.role === 'user' ? 'user' : 'bot');
+      if (m.role === 'user') div.textContent = m.text;
+      else div.innerHTML = renderBotHtml(m.text);
+      messages.appendChild(div);
+    });
+    messages.scrollTop = messages.scrollHeight;
+  })();
 
   function escapeHtml(s) {
     return String(s)
@@ -352,6 +443,18 @@
     box.classList.remove('open');
   });
 
+  expandBtn.addEventListener('click', () => {
+    box.classList.toggle('fullscreen');
+    expandBtn.title = box.classList.contains('fullscreen') ? 'Exit full screen' : 'Full screen';
+  });
+
+  clearBtn.addEventListener('click', () => {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    resetChatWindow();
+    input.value = '';
+    input.focus();
+  });
+
   document.querySelectorAll('#cf-chat-chips .cf-chip').forEach(chip => {
     chip.addEventListener('click', () => {
       if (input.disabled) return;
@@ -366,7 +469,9 @@
     const text = input.value.trim();
     if (!text) return;
 
+    const past = loadHistory();
     appendMessage(text, 'user');
+    saveToHistory('user', text);
     input.value = '';
     input.disabled = true;
     sendBtn.disabled = true;
@@ -377,14 +482,19 @@
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text })
+        body: JSON.stringify({
+          message: text,
+          history: past.map(m => ({ role: m.role === 'user' ? 'user' : 'model', text: m.text }))
+        })
       });
       const data = await res.json();
-      loadingMsg.textContent = res.ok
+      const reply = res.ok
         ? data.reply
         : (data.error || 'Sorry, something went wrong.');
+      loadingMsg.innerHTML = renderBotHtml(reply);
+      if (res.ok) saveToHistory('bot', reply);
     } catch (err) {
-      loadingMsg.textContent = 'Network error. Please check your connection.';
+      loadingMsg.innerHTML = renderBotHtml('Network error. Please check your connection.');
     } finally {
       input.disabled = false;
       sendBtn.disabled = false;

@@ -41,6 +41,17 @@ module.exports = async (req, res) => {
   if (message.length > 500) return json(res, 400, { error: "Message too long (max 500 characters)" });
   if (!GEMINI_API_KEY) return json(res, 500, { error: "GEMINI_API_KEY is not configured in Vercel environment variables." });
 
+  // Multi-turn memory: last 12 turns of { role: 'user' | 'model', text }.
+  const history = Array.isArray(req.body && req.body.history) ? req.body.history : [];
+  const turns = [];
+  for (const h of history.slice(-12)) {
+    if (!h || typeof h.text !== "string") continue;
+    const role = h.role === "model" ? "model" : "user";
+    const text = h.text.trim().slice(0, 2000);
+    if (text) turns.push({ role: role, parts: [{ text: text }] });
+  }
+  if (turns.length && turns[turns.length - 1].role === "model") turns.pop();
+
   try {
     const catRes = await fetch(SUPABASE_URL + "/rest/v1/movies?select=title,dubber,genre,year,type&order=created_at.desc&limit=80", {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY }
@@ -54,36 +65,51 @@ module.exports = async (req, res) => {
       : "(catalog temporarily unavailable - answer general questions only)";
 
     const SYSTEM = [
-      "You are the Camaflix AI Assistant for Camaflix Films, a streaming site of movies and series interpreted (Agasobanuye) into Kinyarwanda.",
-      "Help users find movies/series by genre, by interpreter (e.g. Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza, PK), or by mood.",
+      "You are Camaflix AI, a smart, helpful assistant built into Camaflix Films, a streaming site of movies and series interpreted (Agasobanuye) into Kinyarwanda.",
+      "You answer BOTH site-related questions (finding movies/series, interpreters like Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza, PK, VIP passes) AND any general-knowledge or off-topic question (coding, schoolwork, advice, news, general chat) thoughtfully and accurately.",
+      "When the user asks about movies, series or interpreters on Camaflix, recommend ONLY real titles from the catalog below and format each as a clickable Markdown link using the link given in its catalog row, like [Title](/watch/slug) - never a bare title or an invented link.",
+      "If nothing in the catalog matches, say so and suggest the closest alternative. Never invent titles.",
       "VIP passes: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF - paid via MTN MoMo to 0798373539 or USSD *182*1*1*0798373539#, then confirmed on WhatsApp +250 798 373 539.",
-      "Keep answers concise and easy to scan on a small mobile screen.",
-      "Formatting rules (Markdown is rendered by the chat, use it well):",
-      "- Open with one short sentence that directly answers, putting the key movie title, interpreter name or price in **bold**.",
-      "- When listing several movies or steps, group them under a short '### Subheading' line.",
-      "- Use '- ' bullet points, each starting with a **bolded lead-in**, followed by 1-2 short clear sentences.",
-      "- Every catalog title you mention MUST be a Markdown link using its link from the catalog, like [Title](/watch/slug) or [Title](/watch/tv/slug/1/1) - never a bare title.",
-      "- Keep sentences short, friendly and scannable. Never use code blocks or tables.",
-      "ONLY recommend titles present in the catalog below. If nothing matches, say so and suggest the closest alternative from the catalog. Never invent titles.",
+      "You remember the earlier turns of this conversation and use them as context.",
+      "Format every response cleanly like a modern AI assistant:",
+      "- Open with a crisp direct answer, using **bold** for the key title, interpreter, price or term.",
+      "- Organize multi-part answers with '### Heading' lines and '- ' bullet points, each bullet starting with a **bolded lead-in** followed by 1-2 short sentences.",
+      "- Keep sentences short, friendly and scannable on a small mobile screen. Never use code blocks or tables.",
       "Reply in the language the user writes in (Kinyarwanda, English, or French).",
       "",
       "Current catalog:",
       catalogText
     ].join("\n");
 
-    const aiRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": GEMINI_API_KEY
-      },
-      signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: "user", parts: [{ text: message }] }],
-        generationConfig: { temperature: 0.6, maxOutputTokens: 400 }
-      })
-    });
+    const contents = [];
+    for (const c of turns.concat([{ role: "user", parts: [{ text: message }] }])) {
+      const last = contents[contents.length - 1];
+      if (last && last.role === c.role) last.parts[0].text += "\n" + c.parts[0].text;
+      else contents.push(c);
+    }
+    const callGemini = async (withThinking) => {
+      const generationConfig = { temperature: 0.6, maxOutputTokens: 1200 };
+      if (withThinking) generationConfig.thinkingConfig = { thinkingBudget: 1024 };
+      return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY
+        },
+        signal: AbortSignal.timeout(25000),
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: SYSTEM }] },
+          contents: contents,
+          generationConfig: generationConfig
+        })
+      });
+    };
+
+    let aiRes = await callGemini(true);
+    if (!aiRes.ok && aiRes.status === 400) {
+      // Some model versions reject thinkingConfig - retry once without it.
+      aiRes = await callGemini(false);
+    }
 
     if (!aiRes.ok) {
       const detail = await aiRes.text().catch(function () { return ""; });
@@ -93,7 +119,8 @@ module.exports = async (req, res) => {
 
     const data = JSON.parse(await aiRes.text());
     const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-    const raw = parts ? parts.map(function (p) { return p.text || ""; }).join("").trim() : "";
+    const clean = parts ? parts.filter(function (p) { return p && !p.thought && typeof p.text === "string"; }) : [];
+    const raw = clean.map(function (p) { return p.text; }).join("").trim();
     if (!raw) return json(res, 502, { error: "The assistant returned an empty response. Please try again." });
     return json(res, 200, { reply: raw });
   } catch (err) {
