@@ -71,6 +71,10 @@ const OWNER_PORTAL_HTML = `
         <div>
           <label>1. Title & Interpreter (e.g. "Let's Fight Ghost - Rocky Kimomo" or any new interpreter name)</label>
           <input id="qTitle" placeholder="e.g. The Shadow - New Dubber Name" required>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
+            <button type="button" id="tmdbFetchBtn" class="ghost" onclick="fetchTmdb4K()" style="padding:7px 14px;font-size:12.5px">🎬 Fetch TMDB 4K</button>
+            <span id="tmdbFetchStatus" style="color:#25D366;font-size:12px"></span>
+          </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
           <div>
@@ -179,7 +183,8 @@ const OWNER_PORTAL_HTML = `
             <span id="qPosterUploadStatus" style="color:#25D366;font-size:12px"></span>
           </div>
           <p style="color:#aaa;font-size:12px;margin:4px 0 8px">Pick an image file 📁 (or paste an image with Ctrl+V into the link box) — it compresses and uploads to your cloud automatically. You can still paste an image link instead.</p>
-          <input id="qPoster" placeholder="https://..." required onpaste="handlePosterPaste(event)">
+          <input id="qPoster" placeholder="https://..." required onpaste="handlePosterPaste(event)" oninput="onPosterInput()">
+          <img id="qPosterPreview" alt="Poster preview" style="display:none;width:92px;border-radius:8px;border:1px solid #333;margin-top:8px" referrerpolicy="no-referrer">
         </div>
         <div>
           <label>8. VIP HD Links (optional — VIP devices only; enter one link per line: a 2-part movie needs 2 links, a series needs one link per episode)</label>

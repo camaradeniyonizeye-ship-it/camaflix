@@ -62,10 +62,6 @@
       "destination": "/api/sitemap"
     },
     {
-      "source": "/robots.txt",
-      "destination": "/api/robots"
-    },
-    {
       "source": "/watch/:path*",
       "destination": "/api/watch"
     },

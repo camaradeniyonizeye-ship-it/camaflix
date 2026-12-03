@@ -195,6 +195,11 @@ function handleLogoTap() {
 function posterUrl(url, size = 400) {
   const u = (url || "").trim();
   if (!u) return u;
+  /* TMDB posters stored as /original/ (4K) are multi-MB; small card thumbnails
+     get the /w500/ variant instead while hero and watch pages keep /original/. */
+  if (size <= 500 && /image\.tmdb\.org\/t\/p\/original\//i.test(u)) {
+    return u.replace(/(image\.tmdb\.org\/t\/p\/)original\//i, "$1w500/");
+  }
   if (u.includes("drive.google.com") || u.includes("googleusercontent.com")) {
     const idMatch = u.match(/[-\w]{20,}/);
     if (idMatch) return `https://lh3.googleusercontent.com/d/${idMatch[0]}=w${size}`;

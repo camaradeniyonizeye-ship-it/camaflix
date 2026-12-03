@@ -474,6 +474,7 @@ function editMovie(id) {
   multiDdSetSelected("qExtraGenres", m.genres || []);
   multiDdSetSelected("qExtraCountries", m.countries || []);
   document.getElementById("qPoster").value = m.img || "";
+  updatePosterPreview();
   document.getElementById("qDesc").value = m.desc || "";
   document.getElementById("qDownloadOverride").value = m.downloadOverride || "";
 
@@ -514,6 +515,78 @@ function editMovie(id) {
   window.scrollTo({top: 0, behavior: "smooth"});
 }
 
+/* TMDB 4K helpers: upgrade pasted /t/p/w###/ URLs to /original/ and auto-fill
+   the publish form from the top TMDB match for the entered title. */
+function upgradeTmdbUrl(u) {
+  return String(u || "").replace(/(image\.tmdb\.org\/t\/p\/)w\d+\//i, "$1original/");
+}
+function updatePosterPreview() {
+  const img = document.getElementById("qPosterPreview");
+  if (!img) return;
+  const v = upgradeTmdbUrl((document.getElementById("qPoster").value || "").trim());
+  if (v) { img.src = v; img.style.display = "block"; }
+  else { img.removeAttribute("src"); img.style.display = "none"; }
+}
+function onPosterInput() {
+  const el = document.getElementById("qPoster");
+  if (!el) return;
+  const upgraded = upgradeTmdbUrl(el.value);
+  if (upgraded !== el.value) el.value = upgraded;
+  updatePosterPreview();
+}
+async function fetchTmdb4K() {
+  const titleInput = document.getElementById("qTitle");
+  const btn = document.getElementById("tmdbFetchBtn");
+  const status = document.getElementById("tmdbFetchStatus");
+  const rawTitle = (titleInput.value || "").split(" - ")[0].trim();
+  if (!rawTitle) { if (status) status.textContent = "⚠️ Enter a title first, then fetch from TMDB."; return; }
+  const type = document.getElementById("qType").value === "series" ? "series" : "movie";
+  const oldLabel = btn.innerText;
+  btn.disabled = true;
+  btn.innerText = "⏳ Fetching...";
+  if (status) { status.textContent = ""; status.style.color = "#25D366"; }
+  try {
+    const res = await fetch(`/api/tmdb?query=${encodeURIComponent(rawTitle)}&type=${type}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "TMDB fetch failed");
+    if (data.poster_url) {
+      document.getElementById("qPoster").value = data.poster_url;
+      updatePosterPreview();
+    }
+    if (data.year) document.getElementById("qYear").value = data.year;
+    if (data.genre) {
+      const matchedGenre = allGenres().find(g => g.toLowerCase() === data.genre.toLowerCase());
+      if (matchedGenre) {
+        document.getElementById("qGenre").value = matchedGenre;
+        document.getElementById("qNewGenreInput").value = "";
+      } else {
+        addCustomGenre(data.genre);
+        document.getElementById("qGenre").value = data.genre;
+        document.getElementById("qNewGenreInput").value = "";
+      }
+      toggleNewGenreInput();
+    }
+    if (data.country) {
+      const matchedCountry = allCountries().find(c => c.v.toLowerCase() === data.country.toLowerCase());
+      if (matchedCountry) {
+        document.getElementById("qCountry").value = matchedCountry.v;
+        document.getElementById("qNewCountryInput").value = "";
+      } else {
+        document.getElementById("qCountry").value = "__NEW__";
+        document.getElementById("qNewCountryInput").value = data.country;
+      }
+      toggleNewCountryInput();
+    }
+    if (data.description) document.getElementById("qDesc").value = data.description;
+    if (status) status.textContent = "✅ " + (data.title || rawTitle) + " filled from TMDB (4K poster)";
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "⚠️ " + err.message; }
+  } finally {
+    btn.disabled = false;
+    btn.innerText = oldLabel;
+  }
+}
+
 function resetPublishForm() {
   document.getElementById("editMovieId").value = "";
   document.getElementById("qComingSoon").checked = false;
@@ -545,6 +618,9 @@ function resetPublishForm() {
   multiDdClear("qExtraGenres");
   multiDdClear("qExtraCountries");
   toggleEpisodeInputs();
+  updatePosterPreview();
+  const tmdbStatus = document.getElementById("tmdbFetchStatus");
+  if (tmdbStatus) tmdbStatus.textContent = "";
   document.getElementById("publishSubmitBtn").innerText = "Publish Live to Cloud ☁️";
   document.getElementById("cancelEditBtn").style.display = "none";
 }
