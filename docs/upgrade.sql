@@ -7,13 +7,14 @@
 -- 1. Upgrade any stored TMDB poster URLs to ultra-4K (/original/) -----------
 -- The Owner Portal now always saves /original/, but rows saved before this
 -- PR may still point at /w342/ or /w500/ sizes. This upgrades them all.
+-- NOTE: the poster column on movies is named "img" (not poster_url).
 UPDATE public.movies
-SET poster_url = regexp_replace(
-      poster_url,
+SET img = regexp_replace(
+      img,
       'https://image\.tmdb\.org/t/p/w[0-9]+/',
       'https://image.tmdb.org/t/p/original/'
     )
-WHERE poster_url ~ 'https://image\.tmdb\.org/t/p/w[0-9]+/';
+WHERE img ~ 'https://image\.tmdb\.org/t/p/w[0-9]+/';
 
 -- 2. Security lockdown (SKIP if you already ran docs/lockdown.sql) -----------
 -- Deploy PR #101/#104 code + set ADMIN_PIN and SUPABASE_SERVICE_ROLE_KEY in
