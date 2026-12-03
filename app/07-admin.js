@@ -591,13 +591,14 @@ async function fetchTmdb4K() {
       toggleNewGenreInput();
     }
     if (data.country) {
-      const matchedCountry = allCountries().find(c => c.v.toLowerCase() === data.country.toLowerCase());
+      const canonCountry = canonicalCountry(data.country);
+      const matchedCountry = allCountries().find(c => countryKey(c.v) === countryKey(canonCountry));
       if (matchedCountry) {
         document.getElementById("qCountry").value = matchedCountry.v;
         document.getElementById("qNewCountryInput").value = "";
       } else {
         document.getElementById("qCountry").value = "__NEW__";
-        document.getElementById("qNewCountryInput").value = data.country;
+        document.getElementById("qNewCountryInput").value = canonCountry;
       }
       toggleNewCountryInput();
     }
@@ -684,8 +685,7 @@ async function adminQuickPublish(e) {
       alert("Please type the new country name first.");
       return;
     }
-    addCustomCountry(newCountry);
-    country = newCountry;
+    country = addCustomCountry(newCountry) || newCountry;
   }
 
   const meta = autoDetectMetadata(rawTitle, desc);
