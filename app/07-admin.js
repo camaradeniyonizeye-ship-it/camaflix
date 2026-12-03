@@ -67,8 +67,6 @@ async function runManualIndex() {
   }
   if (btn) btn.disabled = false;
 }
-const manualIndexBtn = document.getElementById("manual-index-btn");
-if (manualIndexBtn) manualIndexBtn.addEventListener("click", runManualIndex);
 
 function switchAdminTab(tabId, btn) {
   document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
@@ -473,8 +471,8 @@ function editMovie(id) {
     document.getElementById("qNewCountryInput").value = m.country || "";
   }
   toggleNewCountryInput();
-  document.querySelectorAll("#qExtraGenres option").forEach(o => { o.selected = (m.genres || []).some(g => g === o.value); });
-  document.querySelectorAll("#qExtraCountries option").forEach(o => { o.selected = (m.countries || []).some(c => c === o.value); });
+  multiDdSetSelected("qExtraGenres", m.genres || []);
+  multiDdSetSelected("qExtraCountries", m.countries || []);
   document.getElementById("qPoster").value = m.img || "";
   document.getElementById("qDesc").value = m.desc || "";
   document.getElementById("qDownloadOverride").value = m.downloadOverride || "";
@@ -544,8 +542,8 @@ function resetPublishForm() {
   toggleNewGenreInput();
   toggleNewCountryInput();
   toggleTrailerInput();
-  document.querySelectorAll("#qExtraGenres option").forEach(o => { o.selected = false; });
-  document.querySelectorAll("#qExtraCountries option").forEach(o => { o.selected = false; });
+  multiDdClear("qExtraGenres");
+  multiDdClear("qExtraCountries");
   toggleEpisodeInputs();
   document.getElementById("publishSubmitBtn").innerText = "Publish Live to Cloud ☁️";
   document.getElementById("cancelEditBtn").style.display = "none";

@@ -698,3 +698,16 @@ body.fx-leaving #fxVeil{opacity:1}
 .genre-menu .gchip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;justify-content:space-between;align-items:center;width:100%;flex:0 0 auto;min-height:38px;padding:9px 16px;font-size:13px;border-radius:10px}
 /* hide scrollbars on scroll strips \u2014 no visible scroll lines */
 .row::-webkit-scrollbar,.dub-strip::-webkit-scrollbar,.gchip-strip::-webkit-scrollbar,.genre-menu .gchip-strip::-webkit-scrollbar{display:none}
+
+/* 4C / 5C additional countries & genres: compact multi-select dropdown */
+.multi-dd{position:relative;width:100%}
+.multi-dd-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0c0c0c;border:1px solid #2e2e2e;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;cursor:pointer;text-align:left;min-height:42px}
+.multi-dd-btn:focus{border-color:#ff2d2d;outline:none}
+.multi-dd-caret{opacity:.7;flex:0 0 auto}
+.multi-dd-panel{display:none;position:absolute;z-index:80;left:0;right:0;top:calc(100% + 6px);max-height:240px;overflow-y:auto;background:#101010;border:1px solid #2e2e2e;border-radius:10px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.65);scrollbar-width:none}
+.multi-dd-panel::-webkit-scrollbar{display:none}
+.multi-dd.open .multi-dd-panel{display:block}
+.multi-dd-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:#eee}
+.multi-dd-item:hover{background:#1b1b1b}
+.multi-dd-item input[type="checkbox"]{width:17px;height:17px;min-width:17px;min-height:17px;accent-color:#ff2d2d}
+.multi-dd-empty{padding:10px;color:#777;font-size:13px}
