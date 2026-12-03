@@ -583,7 +583,10 @@ async function refreshAllPosters() {
     logActivity("TMDB poster refresh: " + bits.join(", ") + ".");
     try { if (typeof loadMoviesFromCloud === "function") loadMoviesFromCloud(); } catch (eRP0) {}
   } catch (err) {
-    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + err.message; }
+    const msg = (err && err.name === "TypeError")
+      ? "Connection dropped before the refresh finished \u2014 please try again (it now runs much faster)."
+      : err.message;
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + msg; }
   } finally {
     if (btn) { btn.disabled = false; btn.innerText = oldLabel; }
   }

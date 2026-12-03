@@ -1,4 +1,4 @@
-const VERSION = "v44";
+const VERSION = "v45";
 const SHELL_CACHE = "camaflix-shell-" + VERSION;
 const ASSET_CACHE = "camaflix-assets-" + VERSION;
 const CORE = [
