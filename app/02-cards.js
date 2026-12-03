@@ -240,7 +240,6 @@ function pressCardExit(href){
     if(!href)return;
     if(window.__cfNavPending)return;
     window.__cfNavPending=true;
-    document.body.classList.add("fx-leaving");
     try{window.location.href=href;}catch(e){}
     setTimeout(function(){ window.__cfNavPending=false; },400);
   }catch(e){try{window.location.href=href;}catch(e2){}}
@@ -257,7 +256,6 @@ document.addEventListener("click",function(e){
 },true);
 window.addEventListener("pageshow",function(){
   try{
-    document.body.classList.remove("fx-leaving");
     document.querySelectorAll(".is-pressed").forEach(function(el){el.classList.remove("is-pressed");});
     window.__cfNavPending=false;
   }catch(e){}
