@@ -647,8 +647,13 @@ body.fx-leaving #fxVeil{opacity:1}
   .search-hit .hit-poster{position:relative}
   @keyframes favPop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
   .fav-btn.pop{animation:favPop .32s ease}
-  /* ---- NETFLIX-STYLE TOP-10 RANK ROW ---- */
-  .rank-num{position:absolute;left:2px;bottom:2px;z-index:5;font-size:64px;font-weight:900;font-style:italic;line-height:1;letter-spacing:-4px;color:#ffcc00;text-shadow:3px 3px 0 #000,0 0 16px rgba(255,204,0,.6);pointer-events:none;-webkit-text-stroke:2px #000}
+
+  /* MOBILE MORE SHEET (opened from the bottom nav More item) */
+  .more-sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:300;align-items:flex-end;justify-content:center}
+  .more-sheet-inner{width:100%;max-width:480px;background:#141418;border:1px solid #2e2e36;border-bottom:none;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+  .more-sheet-inner a{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;color:#eee;font-size:14px;font-weight:600;text-decoration:none;border-radius:10px}
+  .more-sheet-inner a:hover{background:#232329;color:#fff}
+  .more-sheet-close{width:100%;margin-top:8px;min-height:44px;background:#1f1f24;border:1px solid #333;color:#fff;border-radius:10px;font-weight:700;cursor:pointer}
   /* ---- FLOATING WHATSAPP FAB ---- */
   .wa-fab{position:fixed;right:18px;bottom:24px;z-index:98;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(37,211,102,.45);transition:transform .15s ease;animation:waPulse 2.4s infinite}
   .wa-fab:hover{transform:scale(1.08)}
