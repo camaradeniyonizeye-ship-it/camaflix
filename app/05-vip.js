@@ -26,9 +26,12 @@ async function loadVipDashboard() {
   const tBody = document.getElementById("vipDashPayments");
   if (tBody && _supabase) {
     try {
-      const { data, error } = await _supabase.from('vip_subscribers').select('*').order('id', { ascending: false }).limit(100);
-      const mine = (data || []).filter(r => r.name && String(r.name).indexOf("Device " + String(deviceId()).slice(0, 10)) === 0);
-      if (!error && tBody) {
+      const mine = await fetch("/api/vip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "payments", device: deviceId() })
+      }).then(r => r.json()).then(j => j.data || []).catch(() => []);
+      {
         tBody.innerHTML = mine.length ? mine.map(s =>
           '<tr><td>' + escapeHtml(s.created_at ? String(s.created_at).slice(0, 10) : "\u2014") + '</td>' +
           '<td>' + escapeHtml(s.pass || "\u2014") + '</td>' +
@@ -99,8 +102,14 @@ async function joinTournament() {
   if (!name || !momo) { alert("Andika izina ryawe na numero ya MoMo ubanza \ud83d\udcb8"); return; }
   localStorage.setItem("camaflix_vip_momo", momo);
   try {
-    const { error } = await _supabase.from('tournament_players').upsert([{ code: myRefCode(), name: name, momo: momo }], { onConflict: "code" });
-    if (error) { alert("Tournament join error: " + error.message); return; }
+    const code = myRefCode();
+    const existing = await _supabase.from('tournament_players').select('code').eq('code', code);
+    if (!existing.error && !(existing.data || []).length) {
+      const ins = await _supabase.from('tournament_players').insert([{ code: code, name: name, momo: momo }]);
+      if (ins.error) { alert("Tournament join error: " + ins.error.message); return; }
+    } else if (existing.error) {
+      alert("Tournament join error: " + existing.error.message); return;
+    }
     alert("\ud83c\udfc6 Wariyandikishije! Sangiza link yawe kuri WhatsApp \u2014 buri muntu areba filme ibara ku izina ryawe!");
     loadTournament();
   } catch (e) { alert("Tournament join error: " + e.message); }
@@ -184,40 +193,28 @@ async function activateVipDevice() {
   }
   if (!_supabase) { alert("VIP activation needs internet. Check your connection and try again."); return; }
   try {
-    const { data, error } = await _supabase.from('vip_tokens').select('*').eq('code', code);
-    if (error) { alert("VIP Activation Error: " + error.message); return; }
-    const tok = Array.isArray(data) && data[0];
-    if (!tok) { alert("Wrong VIP code. Pay via MTN MoMo (0798373539) and confirm on WhatsApp to receive your token from Camarade."); return; }
-    let expMs = tok.expires_at ? Date.parse(tok.expires_at) : 0;
-    const myDev = deviceId();
-    /* One device per token: the binding check runs whenever the token was EVER
-       activated — even if expires_at is missing — so a second device can never
-       grab it by exploiting a missing expiry. Only the bound device itself or a
-       device Camarade approved (extra_devices) gets in. */
-    if (tok.activated_at) {
-      const bound = tok.device_id || "";
-      const approved = String(tok.extra_devices || "").split(",").map(x => x.trim()).filter(Boolean);
-      if (bound && bound !== myDev && !approved.includes(myDev)) {
-        try { if (tok.pending_device !== myDev) await _supabase.from('vip_tokens').update({ pending_device: myDev }).eq('id', tok.id); } catch (e) {}
-        alert("\ud83d\udd12 This VIP token is already active on another device.\n\nTo use it here too (or move it here), WhatsApp Camarade (0798373539) \u2014 this device's approval request is saved on the token.\n\nAfter Camarade approves it, enter the token here again.");
-        return;
-      }
+    /* Activation runs server-side via /api/vip: the visitor only ever sends
+       their code and device id, so token codes and device bindings are not
+       readable or writable from the browser. */
+    const r = await fetch("/api/vip", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "activate", code: code, device: deviceId() })
+    });
+    const j = await r.json();
+    if (j.error) { alert("VIP Activation Error: " + j.error); return; }
+    if (j.status === "not_found") { alert("Wrong VIP code. Pay via MTN MoMo (0798373539) and confirm on WhatsApp to receive your token from Camarade."); return; }
+    if (j.status === "bound") {
+      alert("\ud83d\udd12 This VIP token is already active on another device.\n\nTo use it here too (or move it here), WhatsApp Camarade (0798373539) \u2014 this device's approval request is saved on the token.\n\nAfter Camarade approves it, enter the token here again.");
+      return;
     }
-    if (!tok.activated_at || !expMs) {
-      expMs = Date.now() + (tok.days || 1) * 86400000;
-      const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days", amount: "" };
-      await _supabase.from('vip_tokens').update({ activated_at: new Date().toISOString(), expires_at: new Date(expMs).toISOString(), device_id: myDev }).eq('id', tok.id);
-      await _supabase.from('vip_subscribers').insert([{
-        name: tok.customer || ("Device " + String(deviceId()).slice(0, 10)),
-        pass: "👑 " + plan.label + " (Token " + tok.code + ")",
-        amount: plan.amount,
-        expires: new Date(expMs).toISOString().split("T")[0]
-      }]);
-      logActivity(`VIP token ${code} activated — ${plan.label} until ${new Date(expMs).toLocaleDateString()}.`);
+    const expMs = j.expires_at ? Date.parse(j.expires_at) : 0;
+    if (j.status === "activated" && j.plan) {
+      logActivity(`VIP token ${code} activated \u2014 ${j.plan.label} until ${new Date(expMs).toLocaleDateString()}.`);
     }
-    if (!expMs || expMs <= Date.now()) { alert("⏳ This VIP token has expired. WhatsApp Camarade (0798373539) to renew."); return; }
+    if (!expMs || expMs <= Date.now()) { alert("\u23f3 This VIP token has expired. WhatsApp Camarade (0798373539) to renew."); return; }
     localStorage.setItem("camaflix_vip_ok", new Date(expMs).toISOString());
-    alert(`👑 VIP activated on this device until ${new Date(expMs).toLocaleDateString()}. When the pass ends, VIP HD locks automatically.`);
+    alert(`\ud83d\udc51 VIP activated on this device until ${new Date(expMs).toLocaleDateString()}. When the pass ends, VIP HD locks automatically.`);
     if (currentMovie) switchServer("vip"); else show("home");
   } catch (err) { alert("VIP Activation Error: " + err.message); }
 }

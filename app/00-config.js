@@ -11,7 +11,6 @@ try {
   console.warn("Supabase init failed, using default catalog.");
 }
 
-const ADMIN_PIN = "cama2026";
 let MOVIES = [];
 let COMMENTS = JSON.parse(localStorage.getItem("camaflix_comments_v17")) || [];
 let CLOUD_COMMENTS = [];
@@ -392,7 +391,7 @@ function ensureDubberSaved(name, img = "", bio = "") {
     });
     localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
     if (_supabase) {
-      _supabase.from('dubbers').insert([{ name: cleanName, img: img.trim() || "/icon-192.png", bio: bio.trim() || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999 }])
+      adminWrite({ action: "insert", table: "dubbers", payload: [{ name: cleanName, img: img.trim() || "/icon-192.png", bio: bio.trim() || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999 }] })
         .then(() => loadDubbersFromCloud()).catch(() => {});
     }
     syncDubbersList();

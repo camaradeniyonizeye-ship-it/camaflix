@@ -1,8 +1,15 @@
 const { spawn } = require("child_process");
+const crypto = require("crypto");
 const ffmpegPath = require("ffmpeg-static");
 const { driveId } = require("../lib/player");
 
-const ADMIN_PIN = "cama2026";
+const ADMIN_PIN = process.env.ADMIN_PIN || "";
+function pinOk(provided) {
+  if (!provided || !ADMIN_PIN) return false;
+  const a = Buffer.from(String(provided));
+  const b = Buffer.from(ADMIN_PIN);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 const MAX_DUR = 180;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 const MOVCOPY = "+frag_keyframe+empty_moov";
@@ -220,7 +227,7 @@ function cutArgs(mode, url, start, dur, re, headers) {
 module.exports = async (req, res) => {
   const q = req.query || {};
   const json = (code, o) => { try { res.status(code).json(o); } catch (e) {} };
-  if (q.pin !== ADMIN_PIN) return json(403, { ok: false, error: "Owner PIN required." });
+  if (!pinOk(q.pin)) return json(403, { ok: false, error: "Owner PIN required." });
   const dur = Math.min(Math.max(+q.dur || 30, 5), MAX_DUR);
   const c = classify(q.url);
   if (!c) return json(400, { ok: false, error: "That is not a valid link." });

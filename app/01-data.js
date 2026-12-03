@@ -160,9 +160,10 @@ async function syncLocalMoviesToCloud(btn) {
       img: m.img || "",
       desc: m.desc || ""
     }));
-    const { error } = await _supabase.from('movies').insert(rows);
-    if (error) {
-      alert("Supabase Save Error: " + error.message);
+    try {
+      await adminWrite({ action: "insert", table: "movies", payload: rows });
+    } catch (err) {
+      alert("Supabase Save Error: " + err.message);
       return;
     }
     localStorage.setItem("camaflix_local_movies_v1", "[]");
