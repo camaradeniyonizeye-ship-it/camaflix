@@ -1,15 +1,14 @@
 -- ============================================================--
 -- Camaflix — Global Pinned Admin Comment cleanup & setup
 -- Run ONCE in Supabase SQL Editor BEFORE saving a pinned comment
--- from the Owner Portal (Comments tab).
+-- from the Owner Portal (Comments tab). Safe to re-run.
 -- ============================================================--
 
 -- 1. Add the global-pinned flag (safe to re-run)
 ALTER TABLE public.comments
   ADD COLUMN IF NOT EXISTS is_global_pinned boolean NOT NULL DEFAULT false;
 
--- 2. Delete ALL old pinned comments (per-movie pins + legacy pins)
-DELETE FROM public.comments WHERE is_pinned = true;
+-- 2. Delete any previous global pinned comment
 DELETE FROM public.comments WHERE is_global_pinned = true;
 
 -- 3. Delete ALL old auto-generated admin / movie-details comments
