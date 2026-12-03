@@ -240,9 +240,12 @@ function cleanCatalogName(v) {
 const TITLE_MINOR_WORDS = ["of", "the", "and", "in", "to", "a", "an", "for", "on", "at", "by"];
 function toTitleCase(str) {
   const words = String(str == null ? "" : str).replace(/\s+/g, " ").trim().split(" ");
+  let prevEndsColon = false;
   return words.map((w, i) => {
     const lower = w.toLowerCase();
-    if (i !== 0 && i !== words.length - 1 && TITLE_MINOR_WORDS.includes(lower)) return lower;
+    const first = i === 0 || prevEndsColon;
+    prevEndsColon = /:\s*$/.test(w);
+    if (!first && i !== words.length - 1 && TITLE_MINOR_WORDS.includes(lower)) return lower;
     return lower.charAt(0).toUpperCase() + lower.slice(1);
   }).join(" ");
 }
