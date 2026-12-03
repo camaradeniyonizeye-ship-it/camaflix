@@ -108,7 +108,6 @@
       border-radius: 11px;
       max-width: 85%;
       word-wrap: break-word;
-      white-space: pre-wrap;
     }
     .cf-msg.bot {
       background: #1c2232;
@@ -121,6 +120,38 @@
       color: #ffffff;
       align-self: flex-end;
       border-bottom-right-radius: 3px;
+      white-space: pre-wrap;
+    }
+    #cf-chat-messages strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .cf-h3 {
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 13.5px;
+      margin: 8px 0 4px;
+    }
+    .cf-line {
+      margin: 0 0 4px;
+    }
+    .cf-bullet {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 0 0 4px;
+    }
+    .cf-dot-bullet {
+      color: #ff4d6d;
+      flex: 0 0 auto;
+      line-height: 1.45;
+    }
+    .cf-link {
+      color: #60a5fa;
+      text-decoration: underline;
+    }
+    .cf-link:hover {
+      color: #93c5fd;
     }
 
     #cf-chat-chips {
@@ -265,10 +296,48 @@
   const sendBtn = document.getElementById('cf-chat-send');
   const messages = document.getElementById('cf-chat-messages');
 
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function mdInline(s) {
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, txt, href) {
+      if (/^\/[A-Za-z0-9\-._~\/]*$/.test(href) || /^https:\/\/[^\s]+$/.test(href)) {
+        return '<a href="' + href + '" class="cf-link">' + txt + '</a>';
+      }
+      return txt;
+    });
+    return s;
+  }
+
+  function renderBotHtml(text) {
+    const lines = escapeHtml(text).split('\n');
+    const out = [];
+    for (let line of lines) {
+      const t = line.trim();
+      if (!t) continue;
+      if (/^#{2,4}\s+/.test(t)) {
+        out.push('<div class="cf-h3">' + mdInline(t.replace(/^#{2,4}\s+/, '')) + '</div>');
+      } else if (/^[-*]\s+/.test(t)) {
+        out.push('<div class="cf-bullet"><span class="cf-dot-bullet">\u2022</span><span>' + mdInline(t.replace(/^[-*]\s+/, '')) + '</span></div>');
+      } else {
+        out.push('<div class="cf-line">' + mdInline(t) + '</div>');
+      }
+    }
+    return out.join('');
+  }
+
   function appendMessage(text, sender) {
     const div = document.createElement('div');
     div.className = 'cf-msg ' + sender;
-    div.textContent = text;
+    if (sender === 'bot') div.innerHTML = renderBotHtml(text);
+    else div.textContent = text;
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
     return div;
