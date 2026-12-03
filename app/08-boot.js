@@ -106,6 +106,39 @@ if((window.location.hash||"").replace(/^#/,""))applyHashPage();
 /* PWA: service worker + install prompt */
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
 
+/* MOBILE MORE: the desktop nav hides on phones, so give the bottom nav a More
+   item that opens a sheet with the extra pages */
+function ensureMoreNav() {
+  const nav = document.querySelector(".mobile-bottom-nav");
+  if (!nav || document.getElementById("mnav-more")) return;
+  const a = document.createElement("a");
+  a.id = "mnav-more";
+  a.href = "#";
+  a.innerHTML = '<span class="icon">⋯</span><span>More</span>';
+  a.addEventListener("click", function (e) { e.preventDefault(); toggleMoreSheet(); });
+  nav.appendChild(a);
+}
+function toggleMoreSheet() {
+  let sheet = document.getElementById("moreSheet");
+  if (!sheet) {
+    sheet = document.createElement("div");
+    sheet.id = "moreSheet";
+    sheet.className = "more-sheet";
+    sheet.innerHTML = '<div class="more-sheet-inner">' +
+      '<a href="/about">ℹ️ About Us</a>' +
+      '<a href="/privacy">🔒 Privacy Policy</a>' +
+      '<a href="/terms">📄 Terms &amp; Conditions</a>' +
+      '<a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank">💬 WhatsApp Channel</a>' +
+      '<a href="https://youtube.com/@camaflixfilms" target="_blank">▶️ YouTube</a>' +
+      '<a href="https://www.tiktok.com/@camaflixfilms" target="_blank">🎵 TikTok</a>' +
+      '<button class="more-sheet-close" onclick="toggleMoreSheet()">✕ Close</button>' +
+      '</div>';
+    document.body.appendChild(sheet);
+  }
+  sheet.style.display = sheet.style.display === "flex" ? "none" : "flex";
+}
+ensureMoreNav();
+
 /* Idle prefetch of the other MPA pages so the first navigation to each is instant */
 setTimeout(function () {
   try {

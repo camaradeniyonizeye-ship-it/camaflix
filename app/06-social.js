@@ -254,10 +254,16 @@ function timeAgo(ts) {
   const m = Math.floor(s / 60);
   if (m < 60) return m + "m ago";
   const h = Math.floor(m / 60);
-  if (h < 24) return h + "h ago";
+  if (h < 24) return h === 1 ? "1 hour ago" : h + " hours ago";
   const d = Math.floor(h / 24);
-  if (d < 7) return d + "d ago";
-  return new Date(t).toLocaleDateString();
+  if (d === 1) return "1 day ago";
+  if (d < 7) return d + " days ago";
+  const w = Math.floor(d / 7);
+  if (d < 30) return w === 1 ? "1 week ago" : w + " weeks ago";
+  const mo = Math.floor(d / 30);
+  if (d < 365) return mo === 1 ? "1 month ago" : mo + " months ago";
+  const y = Math.floor(d / 365);
+  return y === 1 ? "1 year ago" : y + " years ago";
 }
 
 function startReply(id, name) {

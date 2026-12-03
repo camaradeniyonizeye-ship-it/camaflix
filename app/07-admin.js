@@ -667,7 +667,7 @@ async function adminQuickPublish(e) {
     countries: [...new Set([country, ...extraCountries])],
     dubber: meta.dubber,
     rating: 8.9,
-    views: 1000,
+    views: 0,
     watchUrl,
     downloadUrl: downloadOverride || downloadUrl,
     downloadOverride,
@@ -1270,7 +1270,11 @@ function renderAllCatalogs() {
   const aboutStatInterpreters = document.getElementById("aboutStatInterpreters");
   if (aboutStatInterpreters) aboutStatInterpreters.innerText = DUBBERS.length + " interpreters";
 
-  const homeNew = MOVIES.slice(0, 12);
+  const homeNew = [...MOVIES].sort((a, b) => {
+    const ta = Date.parse(a.created_at || a.added_at || "") || 0;
+    const tb = Date.parse(b.created_at || b.added_at || "") || 0;
+    return tb - ta;
+  }).slice(0, 24);
   const homeSeries = MOVIES.filter(m => m.type === "series").slice(0, 12);
   const homeTop = [...MOVIES].sort((a, b) => displayRating(b).avg - displayRating(a).avg).slice(0, 12);
   renderResumeRow();
@@ -1280,9 +1284,9 @@ function renderAllCatalogs() {
   if (homeRowSeriesEl) homeRowSeriesEl.innerHTML = homeSeries.length ? homeSeries.map(rowCard).join("") : `<p class="row-empty">No series yet.</p>`;
   const homeRowTopEl = document.getElementById("homeRowTop");
   if (homeRowTopEl) homeRowTopEl.innerHTML = homeTop.length ? homeTop.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
-  const homeRank = homeTop.slice(0, 10);
+  const homeRank = MOVIES.filter(m => !(m.comingSoon || m.coming_soon)).sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 10);
   const rankEl = document.getElementById("homeRowRank");
-  if (rankEl) rankEl.innerHTML = homeRank.length ? homeRank.map((m, i) => rankCard(m, i + 1)).join("") : `<p class="row-empty">Nothing here yet.</p>`;
+  if (rankEl) rankEl.innerHTML = homeRank.length ? homeRank.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
   paintFavBadge();
   const dubStrip = document.getElementById("homeDubStrip");
   if (dubStrip) {

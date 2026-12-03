@@ -1,4 +1,4 @@
-const { SITE, esc, slugify, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow } = require("../lib/layout");
+const { SITE, esc, slugify, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchRatingCount, findDubberRow } = require("../lib/layout");
 const { videoSource } = require("../lib/player");
 
 function watchCard(m) {
@@ -99,9 +99,19 @@ module.exports = async (req, res) => {
     }
   };
   if (genre) ld.genre = genre;
-  if (year) ld.dateCreated = String(year);
+  if (year) { ld.dateCreated = String(year); ld.datePublished = String(year); }
+  if (country) ld.countryOfOrigin = { "@type": "Country", name: country };
+  const ratingCount = (m.rating && Number(m.rating) > 0) ? await fetchRatingCount(title) : 0;
+  if (m.rating && ratingCount > 0) {
+    ld.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: String(m.rating),
+      bestRating: "10",
+      worstRating: "1",
+      ratingCount: String(ratingCount)
+    };
+  }
   const headExtra =
-    '<script type="application/ld+json">' + JSON.stringify(watchBreadcrumb).split("<").join("\\u003c") + '</script><script type="application/ld+json">' + JSON.stringify(ld).split("<").join("\\u003c") + "</script>\n" +
     '<meta property="og:locale" content="rw_RW">\n' +
     '<meta name="keywords" content="' + esc([title + " agasobanuye", title + " umusobanuzi", dubber + " abasobanuzi", "agasobanuye", "abasobanuzi", "umusobanuzi", "camaflix films"].join(", ")) + '">\n';
 
@@ -221,6 +231,7 @@ module.exports = async (req, res) => {
     ogImage: poster,
     ogType: isTv ? "video.tv_show" : "video.movie",
     active: isTv ? "series" : "movies",
+    jsonLd: [ld, watchBreadcrumb],
     headExtra: headExtra,
     body: body
   }));

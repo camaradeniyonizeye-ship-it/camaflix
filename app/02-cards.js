@@ -351,13 +351,6 @@ function renderFavorites(){
   try{new MutationObserver(function(){clearTimeout(favT);favT=setTimeout(syncFavMarks,50);}).observe(document.body,{childList:true,subtree:true});}catch(e){}
   document.addEventListener("DOMContentLoaded",syncFavMarks);
 })();
-/* ---------------- NETFLIX-STYLE TOP 10 RANK ROW ---------------- */
-function rankCard(m,n){
-  try{
-    return rowCard(m).replace('class="row-card"','class="row-card rank-card"',1).replace('<span class="card-poster">',`<span class="rank-num">${n}</span>`+'<span class="card-poster">',1);
-  }catch(e){return "";}
-}
-
 function rowCard(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
   const fresh = movieIsFresh(m);
