@@ -338,7 +338,7 @@ function autoDetectMetadata(rawTitle, desc) {
   else if (/love|family|drama|society/.test(text)) genre = "Drama";
   else if (/fantasy|ghost|magic|fight|bong pal/.test(text)) genre = "Fantasy";
 
-  return { title, dubber, genre };
+  return { title: toTitleCase(title), dubber, genre };
 }
 
 function editDubber(name) {
@@ -603,7 +603,7 @@ async function fetchTmdb4K() {
       toggleNewCountryInput();
     }
     if (data.description) document.getElementById("qDesc").value = data.description;
-    if (status) status.textContent = "✅ " + (data.title || rawTitle) + " filled from TMDB (4K poster)";
+    if (status) status.textContent = "✅ " + toTitleCase(data.title || rawTitle) + " filled from TMDB (4K poster)";
   } catch (err) {
     if (status) { status.style.color = "#ff6b6b"; status.textContent = "⚠️ " + err.message; }
   } finally {

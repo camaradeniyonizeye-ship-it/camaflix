@@ -234,6 +234,19 @@ function cleanCatalogName(v) {
   return String(v || "").replace(/\s+/g, " ").trim();
 }
 
+/* "Auto word caps": capitalize each word except minor English connectors
+   (unless first or last word). Shared with the server helper in lib/layout.js
+   so Owner-Portal saves and rendered titles display identically. */
+const TITLE_MINOR_WORDS = ["of", "the", "and", "in", "to", "a", "an", "for", "on", "at", "by"];
+function toTitleCase(str) {
+  const words = String(str == null ? "" : str).replace(/\s+/g, " ").trim().split(" ");
+  return words.map((w, i) => {
+    const lower = w.toLowerCase();
+    if (i !== 0 && i !== words.length - 1 && TITLE_MINOR_WORDS.includes(lower)) return lower;
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
+  }).join(" ");
+}
+
 function sameName(a, b) {
   return String(a || "").replace(/\s+/g, "").toLowerCase() === String(b || "").replace(/\s+/g, "").toLowerCase();
 }

@@ -465,10 +465,13 @@ function initHeroSlideshow() {
     const parts = getMovieParts(m);
     heroBgEl.src = posterUrl(m.img, 800);
     heroPosterEl.src = posterUrl(m.img, 600);
+    heroBgEl.fetchPriority = "high";
     heroPosterEl.fetchPriority = "high";
-    preloadPoster(heroMovies[(heroIndex + 1) % heroMovies.length].img, 800);
+    const nextHero = heroMovies[(heroIndex + 1) % heroMovies.length];
+    preloadPoster(nextHero.img, 800);
+    preloadPoster(nextHero.img, 600);
     heroPosterEl.onclick = () => openMovie(m.title, true);
-    document.getElementById("heroTitle").innerText = m.title;
+    document.getElementById("heroTitle").innerText = toTitleCase(m.title);
     document.getElementById("heroTypeMeta").innerText = (m.type === "series" ? "Series" : "Movie") + (m.dubber ? " • " + m.dubber : "");
     document.getElementById("heroGenreMeta").innerText = m.genre || "";
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
@@ -537,8 +540,8 @@ function openMovie(title, autoPlay = false, opts = null) {
   } catch (e) {}
   
   const parts = getMovieParts(m);
-  document.getElementById("wTitle").innerText = parts ? `${m.title} (Part A)` : `${m.title}`;
-  document.getElementById("wTitle2").innerText = m.title;
+  document.getElementById("wTitle").innerText = parts ? `${toTitleCase(m.title)} (Part A)` : `${toTitleCase(m.title)}`;
+  document.getElementById("wTitle2").innerText = toTitleCase(m.title);
   
   document.getElementById("wDubberPill").innerHTML = renderDubberBadge(m.dubber, true);
   
@@ -644,7 +647,7 @@ function switchMoviePart(part) {
     const btn = document.getElementById("partBtn_" + i);
     if (btn) btn.classList.toggle("active", i === pIdx);
   });
-  document.getElementById("wTitle").innerText = `${currentMovie.title} (Part ${part})`;
+  document.getElementById("wTitle").innerText = `${toTitleCase(currentMovie.title)} (Part ${part})`;
   try { history.replaceState(null, "", watchPathFor(currentMovie, 0)); } catch (e) {}
   setWatchTitle(currentMovie, " (Part " + part + ")");
   switchServer(activeServer);

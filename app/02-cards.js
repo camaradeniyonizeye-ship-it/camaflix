@@ -41,6 +41,7 @@ async function loadNotificationsFromCloud() {
   const weekAgo = Date.now() - 7 * 86400000;
   NOTIFS = rows.filter(n => { const t = n.created_at ? Date.parse(n.created_at) : 0; return !!t && t > weekAgo; });
   renderHomeNotifs();
+  updateBellBadge();
 }
 function renderHomeNotifs() {
   const wrap = document.getElementById("homeNotifs");
@@ -78,6 +79,7 @@ function dismissNotification(id) {
   try { localStorage.setItem("camaflix_notifs_seen_v1", JSON.stringify(seen)); } catch (e) {}
   NOTIFS = NOTIFS.filter(n => n.id !== id);
   renderHomeNotifs();
+  updateBellBadge();
 }
 const TRAILERS_SITE_URL = "https://camaflixtraillers.vercel.app";
 function visitTrailersPromo() {
@@ -105,6 +107,63 @@ async function pushNotification(text, movieTitle) {
   }
   loadNotificationsFromCloud();
 }
+
+/* --- HEADER NOTIFICATION BELL (ringing icon + unread badge + dropdown) --- */
+function bellSeenList() {
+  try { return JSON.parse(localStorage.getItem("camaflix_notifs_seen_v1")) || []; } catch (e) { return []; }
+}
+function bellUnreadCount() {
+  const seen = bellSeenList();
+  return NOTIFS.filter(n => !seen.includes(n.id)).length;
+}
+function updateBellBadge() {
+  const badge = document.getElementById("bellBadge");
+  if (!badge) return;
+  const n = bellUnreadCount();
+  badge.innerText = n > 9 ? "9+" : String(n);
+  badge.style.display = n ? "flex" : "none";
+}
+function closeNotifBell() {
+  const panel = document.getElementById("notifBellPanel");
+  if (panel) panel.style.display = "none";
+}
+function toggleNotifBell(e) {
+  if (e) e.stopPropagation();
+  const panel = document.getElementById("notifBellPanel");
+  if (!panel) return;
+  const willOpen = panel.style.display === "none";
+  panel.style.display = willOpen ? "block" : "none";
+  if (willOpen) renderNotifBellPanel();
+}
+function markAllNotifsSeen() {
+  try { localStorage.setItem("camaflix_notifs_seen_v1", JSON.stringify(NOTIFS.map(n => n.id))); } catch (e) {}
+  updateBellBadge();
+}
+function renderNotifBellPanel() {
+  const panel = document.getElementById("notifBellPanel");
+  if (!panel) return;
+  if (!NOTIFS.length) {
+    panel.innerHTML = '<div class="bell-empty">🔔 No new notifications yet.<small>New movie and episode alerts will appear here.</small></div>';
+    return;
+  }
+  panel.innerHTML = '<div class="bell-head"><b>🔔 Notifications</b><button type="button" class="bell-mark" onclick="markAllNotifsSeen()">Mark all seen</button></div>' +
+    NOTIFS.slice(0, 6).map(n => {
+      const mov = MOVIES.find(x => x.title === n.movie);
+      const pic = (mov && mov.img)
+        ? `<span class="bell-poster"><img src="${posterUrl(mov.img, 200)}" alt="${escapeHtml(n.movie || "New movie")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span>`
+        : '<span class="bell-poster"><img src="/icon-192.png" alt=""></span>';
+      const title = /trailer/i.test(n.text || "") ? "Trailer Added!" : /new episode|📺/i.test(n.text || "") ? "Episode Added!" : "Movie Added!";
+      const open = n.movie ? `onclick="closeNotifBell();openMovie('${(n.movie || "").replace(/'/g, "\\'")}')"` : "";
+      return `<div class="bell-item" ${open}>${pic}<span class="bell-txt"><b>${escapeHtml(title)}</b><span><strong>${escapeHtml(n.movie || "New on Camaflix")}</strong> — ${escapeHtml(n.text || "")}</span></span></div>`;
+    }).join("");
+}
+document.addEventListener("click", e => {
+  const panel = document.getElementById("notifBellPanel");
+  if (!panel || panel.style.display === "none") return;
+  if (panel.contains(e.target)) return;
+  if (e.target && e.target.closest && e.target.closest("#notifBellBtn")) return;
+  closeNotifBell();
+});
 
 function partLetter(i) {
   return "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] || String(i + 1);
@@ -414,7 +473,7 @@ function rowCard(m) {
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h4>${escapeHtml(m.title)}</h4>
+    <h4>${escapeHtml(toTitleCase(m.title))}</h4>
     <p>${meta}</p>
     ${cardFoot(m)}
   </a>`;
@@ -424,7 +483,7 @@ function rowCard(m) {
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h4>${escapeHtml(m.title)}</h4>
+    <h4>${escapeHtml(toTitleCase(m.title))}</h4>
     <p>${meta}</p>
     ${cardFoot(m)}
   </a>`;
@@ -440,7 +499,7 @@ function card(m) {
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h3>${m.title}</h3>
+    <h3>${toTitleCase(m.title)}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span></p>
     ${cardFoot(m)}
   </a>`;
@@ -458,7 +517,7 @@ function card(m) {
     <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h3>${m.title}</h3>
+    <h3>${toTitleCase(m.title)}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre && redInfo !== m.genre ? " • " + m.genre : ""}${redInfo ? " • <span class=\"meta-red\">" + redInfo + "</span>" : ""}</p>
     ${cardFoot(m)}
   </a>`;

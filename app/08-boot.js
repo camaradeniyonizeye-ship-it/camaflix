@@ -42,7 +42,7 @@ function watchEpPathFor(m, epNum){
   return "/watch/movie/" + slug;
 }
 function setWatchTitle(m, extra){
-  try { document.title = (m && m.title ? m.title : "Camaflix Films") + (extra || "") + (m && m.dubber ? " | " + m.dubber : "") + " | Camaflix Films"; } catch (e) {}
+  try { document.title = (m && m.title ? toTitleCase(m.title) : "Camaflix Films") + (extra || "") + (m && m.dubber ? " | " + m.dubber : "") + " | Camaflix Films"; } catch (e) {}
 }
 function tryOpenFromHash(){
   const h=(window.location.hash||"").replace(/^#/,"");
