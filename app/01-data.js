@@ -338,6 +338,9 @@ function playerSrc(u) {
   // Agasobanuyenow page URL -> embedded player form (never iframe the full site page)
   const aga = str.match(/agasobanuyenow\.com\/(movie|movies|series)\/([^/?#]+)/i);
   if (aga) return `https://agasobanuyenow.com/embed/${/^s/i.test(aga[1]) ? "series" : "movie"}/${aga[2]}`;
+  // AVCaption watch page -> embed player (never iframe the site page, it blocks framing)
+  const avc = str.match(/avcaption\.com\/(?:watch|embed)\/([a-f0-9]{16,64})/i);
+  if (avc) return `https://avcaption.com/embed/${avc[1]}`;
   // Agasobanuyestore safelink -> base64 payload is the direct MP4 (plays in the page player)
   const sl = str.match(/agasobanuyestore\.com\/safelink\?url=([A-Za-z0-9_-]+)/i);
   if (sl) {
@@ -665,6 +668,14 @@ function parseUniversalLink(rawInput) {
   if (input.includes("t.me/") || input.includes("telegram.org")) {
     const clean = input.split("?")[0];
     return { watchUrl: `${clean}?embed=1&userpic=false&dark=1`, downloadUrl: input };
+  }
+
+  // AVCaption — iframe embed code pasted whole, or the watch page URL; watch-only, no direct file
+  const avcSrc = input.match(/src=["'](https?:\/\/[^"']+)["']/i);
+  const avcInput = avcSrc ? avcSrc[1] : input;
+  const avc = avcInput.match(/avcaption\.com\/(?:watch|embed)\/([a-f0-9]{16,64})/i);
+  if (avc) {
+    return { watchUrl: `https://avcaption.com/embed/${avc[1]}`, downloadUrl: "" };
   }
 
   // hgcloud.to / hanerix.com / hqcloud.to (same host; page URL -> /e/ embed for the player)
