@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /studio.html
+Disallow: /search
 
 Sitemap: https://camaflixfilms.vercel.app/sitemap.xml
