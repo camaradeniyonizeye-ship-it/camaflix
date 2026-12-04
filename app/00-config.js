@@ -524,9 +524,14 @@ function ensureDubberSaved(name, img = "", bio = "") {
     syncDubbersList();
     return true;
   }
+  const dubberFuzzy = (typeof daddyDubberMatch === "function")
+    ? (a, b) => daddyDubberMatch(String(a || "").toLowerCase(), [String(b || "").toLowerCase()])
+    : (a, b) => dubKey(a) === dubKey(b);
   const existsCore = DEFAULT_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName)) ||
     DUBBER_OVERRIDES[dubKey(cleanName)] ||
-    CLOUD_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName) || dubKey(d._baseName || "") === dubKey(cleanName));
+    CLOUD_DUBBERS.some(d => dubKey(d.name) === dubKey(cleanName) || dubKey(d._baseName || "") === dubKey(cleanName)) ||
+    CLOUD_DUBBERS.some(d => dubberFuzzy(d.name, cleanName) || dubberFuzzy(d._baseName || "", cleanName)) ||
+    CUSTOM_DUBBERS.some(d => dubberFuzzy(d.name, cleanName));
   if (!existsCore) {
     CUSTOM_DUBBERS.push({
       name: cleanName,
