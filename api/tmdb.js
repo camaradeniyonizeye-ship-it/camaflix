@@ -44,6 +44,28 @@ module.exports = async (req, res) => {
   let match = parseInt(req.query.match, 10);
   if (isNaN(match) || match < 0) match = 0;
 
+  // Season awareness: "Lupin: Season 1", "Lupin S02" or a pasted
+  // themoviedb.org/tv/.../season/2 link targets one season — the search drops
+  // the season suffix, and the response carries that season's poster and
+  // episode count instead of the series-wide ones.
+  let seasonNum = null;
+  let searchQuery = query;
+  if (mediaType === "tv") {
+    const urlSeason = query.match(/\/season\/(\d{1,2})/i);
+    const wordSeason = query.match(/\bseason\s*(\d{1,2})\b/i) || query.match(/\bs(\d{1,2})\b/i);
+    const sm = urlSeason || wordSeason;
+    if (sm) {
+      seasonNum = Math.min(parseInt(sm[1], 10), 100);
+      if (!directId) {
+        searchQuery = query.replace(urlSeason ? /\/season\/\s*\d{1,2}/i : /\bseason\s*\d{1,2}\b|\bs\d{1,2}\b/ig, " ")
+          .replace(/[\s:.\-–—,]+$/g, "")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+        if (!searchQuery) searchQuery = query;
+      }
+    }
+  }
+
   try {
     let top = null;
     let matches = 1;
@@ -52,13 +74,13 @@ module.exports = async (req, res) => {
       top = { id: directId };
     } else {
       const searchRes = await fetch(
-        `https://api.themoviedb.org/3/search/${mediaType}?query=${encodeURIComponent(query)}&include_adult=true&language=en-US&page=1${keyQuery}`,
+        `https://api.themoviedb.org/3/search/${mediaType}?query=${encodeURIComponent(searchQuery)}&include_adult=true&language=en-US&page=1${keyQuery}`,
         { headers, signal: AbortSignal.timeout(10000) }
       );
       if (!searchRes.ok) return json(res, 502, { error: await tmdbError(searchRes) });
       const searchData = await searchRes.json();
       const results = (searchData && Array.isArray(searchData.results)) ? searchData.results : [];
-      if (!results.length) return json(res, 404, { error: `No match found on TMDB for '${query}' (searched as ${mediaType})` });
+      if (!results.length) return json(res, 404, { error: `No match found on TMDB for '${searchQuery}' (searched as ${mediaType})` });
       matches = results.length;
       matchUsed = Math.min(match, matches - 1);
       top = results[matchUsed];
@@ -73,6 +95,26 @@ module.exports = async (req, res) => {
 
     if (!d.poster_path) {
       return json(res, 404, { error: `Found '${d.title || d.name || query}' on TMDB, but no official poster image is available` });
+    }
+
+    // Season-specific info: that season's poster (falls back to the series
+    // poster) and its exact episode count.
+    let seasonEpisodes = null;
+    let seasonPosterPath = null;
+    if (mediaType === "tv" && seasonNum) {
+      const [seasonRes, seasonImgRes] = await Promise.all([
+        fetch(`https://api.themoviedb.org/3/tv/${top.id}/season/${seasonNum}?language=en-US${keyQuery}`, { headers, signal: AbortSignal.timeout(10000) }).catch(() => null),
+        fetch(`https://api.themoviedb.org/3/tv/${top.id}/season/${seasonNum}/images?include_image_language=en,null${keyQuery}`, { headers, signal: AbortSignal.timeout(10000) }).catch(() => null)
+      ]);
+      if (seasonRes && seasonRes.ok) {
+        const sd = await seasonRes.json().catch(() => null);
+        if (sd && Array.isArray(sd.episodes)) seasonEpisodes = sd.episodes.length;
+      }
+      if (seasonImgRes && seasonImgRes.ok) {
+        const si = await seasonImgRes.json().catch(() => null);
+        const ps = si && Array.isArray(si.posters) ? si.posters.filter(p => p && p.file_path) : [];
+        if (ps.length) seasonPosterPath = ps[0].file_path;
+      }
     }
 
     const releaseDate = d.release_date || d.first_air_date || "";
@@ -95,10 +137,12 @@ module.exports = async (req, res) => {
       genre: eroticAwareGenre(mediaType, top && top.adult !== undefined ? top : d, mediaType === "tv" ? d.content_ratings : d.release_dates, d.keywords, (d.genres && d.genres[0] && d.genres[0].name) || ""),
       rating: d.vote_average ? Number(d.vote_average.toFixed(1)) : null,
       description: d.overview || "",
-      poster_url: "https://image.tmdb.org/t/p/original" + d.poster_path,
+      poster_url: "https://image.tmdb.org/t/p/original" + (seasonPosterPath || d.poster_path),
       backdrop_url: d.backdrop_path ? "https://image.tmdb.org/t/p/original" + d.backdrop_path : null,
       trailer_url: trailerUrl,
       trailer_embed_url: trailerEmbedUrl,
+      season: mediaType === "tv" && seasonNum ? seasonNum : null,
+      season_episodes: seasonEpisodes,
       match: matchUsed,
       matches
     }, directId ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=604800");

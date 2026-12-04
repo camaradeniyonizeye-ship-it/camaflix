@@ -648,8 +648,16 @@ async function fetchTmdb4K(next) {
     if (data.description) document.getElementById("qDesc").value = data.description;
     const trailerInput = document.getElementById("qTrailerUrl");
     if (data.trailer_url && trailerInput && !trailerInput.value.trim()) trailerInput.value = data.trailer_url;
+    if (data.season_episodes) {
+      const ec = document.getElementById("qEpCount");
+      if (ec && (ec.value === "" || parseInt(ec.value, 10) === 1)) {
+        ec.value = data.season_episodes;
+        generateEpisodeInputs();
+      }
+    }
     if (typeof data.match === "number") tmdbMatchIndex = data.match;
     let msg = "✅ " + toTitleCase(data.title || rawTitle) + " filled from TMDB (4K poster)";
+    if (data.season && data.season_episodes) msg += " — Season " + data.season + ": " + data.season_episodes + " episodes";
     if (typeof data.match === "number" && data.matches > 1) {
       msg += " — match " + (data.match + 1) + " of " + data.matches;
       if (data.match + 1 < data.matches) msg += " • wrong movie? Click 🔁 Next match";
