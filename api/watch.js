@@ -10,7 +10,7 @@ function watchCard(m, dubberImgMap) {
   const dImg = dubberImgMap ? dubberImgMap[String(m.dubber || "").trim().toLowerCase()] : "";
   return `<a class="card" href="/watch/${esc(slug)}">
     <span class="rating-badge">\u2B50 ${esc(m.rating || "New")}</span>
-    <span class="card-poster"><img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">${countPillFor(m)}</span>
+    <span class="card-poster"><img src="${esc(poster)}" alt="${esc(toTitleCase(m.title))} poster" width="500" height="750" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">${countPillFor(m)}</span>
     <h3>${esc(toTitleCase(m.title))}${String(genre).toLowerCase() === "erotic" ? adultTagFor() : ""}</h3>
     <p>${esc(year)} \u2022 ${esc(country)}${genre ? " \u2022 " + esc(genre) : ""}</p>
     ${cardFootFor(m, dImg)}
@@ -79,7 +79,8 @@ module.exports = async (req, res) => {
   const metaDesc = "Watch " + title + (year ? " (" + year + ")" : "") + " \u2014 " + (genre || "Movie") + " from " + country +
     ", interpreted by " + dubberDisplay + ". Stream or download on Camaflix Films.";
   const poster = posterFor(m.img, 600);
-  const pageTitle = title + (year ? " (" + year + ")" : "") + " | " + dubberDisplay + " | Camaflix Films";
+  const dubberAssigned = !!((m.dubber || "").trim());
+  const pageTitle = (dubberAssigned ? title + " - " + dubberDisplay : title) + " | Camaflix Films";
   const src = videoSource(m);
   const dubberRow = await findDubberRow(m.dubber);
   const dubberPhoto = dubberImgFor(dubberRow, 200);
@@ -117,6 +118,9 @@ module.exports = async (req, res) => {
   }
   const headExtra =
     '<meta property="og:locale" content="rw_RW">\n' +
+    '<meta property="og:image:width" content="600">\n' +
+    '<meta property="og:image:height" content="900">\n' +
+    '<meta property="og:image:alt" content="' + esc(pageTitle) + '">\n' +
     '<meta name="keywords" content="' + esc([title + " agasobanuye", title + " umusobanuzi", dubberDisplay + " abasobanuzi", "agasobanuye", "abasobanuzi", "umusobanuzi", "camaflix films"].join(", ")) + '">\n';
 
   const related = relatedMovies(rows, m);
@@ -141,7 +145,7 @@ module.exports = async (req, res) => {
       <div class="player-frame-wrap">
         <iframe id="drivePlayer" src="${esc((src && src.player) || "")}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
         <video id="driveVideo" controls playsinline preload="metadata" style="display:none"></video>
-        <img class="soon-poster" id="soonPoster" alt="" draggable="false" style="display:none">
+        <img class="soon-poster" id="soonPoster" alt="${esc(pageTitle)}" width="600" height="900" draggable="false" style="display:none">
         <img class="camaflix-watermark" src="/camaflix-watermark.png" alt="Camaflix Films" draggable="false">
         <span class="soon-trailer-tag" id="soonTrailerTag" style="display:none">\u23F3 COMING SOON \u2014 TRAILER</span>
         <div class="coming-soon-box" id="comingSoonBox" style="display:none">

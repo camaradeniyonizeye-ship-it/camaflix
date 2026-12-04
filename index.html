@@ -23,7 +23,7 @@
 {"@context":"https://schema.org","@type":"WebSite","name":"Camaflix Films","alternateName":["CamaFlix","Camaflix Agasobanuye"],"url":"https://camaflixfilms.vercel.app/","description":"Watch and download the best movies and series interpreted in Kinyarwanda. Stream on Camaflix Films.","inLanguage":["rw","en"],"publisher":{"@id":"https://camaflixfilms.vercel.app/#organization"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://camaflixfilms.vercel.app/movies?q={search_term_string}"},"query-input":"required name=search_term_string"}}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","@id":"https://camaflixfilms.vercel.app/#organization","name":"Camaflix Films","url":"https://camaflixfilms.vercel.app/","logo":{"@type":"ImageObject","url":"https://camaflixfilms.vercel.app/icon-512.png"},"contactPoint":{"@type":"ContactPoint","telephone":"+250798373539","contactType":"customer support","availableLanguage":["Kinyarwanda","English"]}}
+{"@context":"https://schema.org","@type":"Organization","@id":"https://camaflixfilms.vercel.app/#organization","name":"Camaflix Films","url":"https://camaflixfilms.vercel.app/","logo":{"@type":"ImageObject","url":"https://camaflixfilms.vercel.app/icon-512.png"},"sameAs":["https://www.youtube.com/@camaflixfilms","https://www.tiktok.com/@camaflixfilms","https://www.instagram.com/camaflixfilms","https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b"],"contactPoint":{"@type":"ContactPoint","telephone":"+250798373539","contactType":"customer support","availableLanguage":["Kinyarwanda","English"]}}
 </script>
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -85,7 +85,7 @@
     
     <button class="menu-btn" id="genreMenuBtn" onclick="toggleGenreMenu(event)" title="Browse by genre">☰</button>
     <button class="search-btn" onclick="toggleSearchBar()" title="Search movies or interpreters">🔍</button>
-    <button class="vip" onclick="location.href='/vip'">👑 Buy VIP</button>
+    <a class="vip" href="/vip">👑 Buy VIP</a>
     <button class="vip" id="installBtn" onclick="promptInstall()" style="display:none">📲 Install App</button>
   </div>
 </header>
@@ -162,7 +162,7 @@
           <button class="watch" id="heroWatchBtn" onclick="">▶ Watch Now</button>
           <button class="trailer-btn" id="heroTrailerBtn" onclick="">▶ Trailer</button>
           <a class="ghost" id="heroDownloadBtn" href="#" target="_blank">⬇ Download</a>
-          <button class="vip" onclick="location.href='/vip'">👑 Buy VIP</button>
+          <a class="vip" href="/vip">👑 Buy VIP</a>
         </div>
       </div>
       <span class="hero-poster-wrap"><img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" decoding="async" fetchpriority="high" referrerpolicy="no-referrer"></span>
