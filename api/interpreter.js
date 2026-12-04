@@ -17,7 +17,7 @@ function watchCard(m) {
   const time = timeAgoFor(m);
   return `<a class="card" href="/watch/${esc(slug)}">
     <span class="rating-badge">\u2B50 ${esc(m.rating || "New")}</span>
-    <span class="card-poster"><img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">${countPillFor(m)}</span>
+    <span class="card-poster"><img src="${esc(poster)}" alt="${esc(toTitleCase(m.title))}${m.dubber ? " - " + esc(toTitleCase(m.dubber)) : ""} poster" width="500" height="750" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">${countPillFor(m)}</span>
     <h3>${esc(toTitleCase(m.title))}${String(m.genre || "").toLowerCase() === "erotic" ? adultTagFor() : ""}</h3>
     <p>${esc(year)} \u2022 ${esc(country)}${genre ? " \u2022 " + esc(genre) : ""}</p>
     ${time ? '<span class="card-foot"><span class="card-time">' + esc(time) + "</span></span>" : ""}
