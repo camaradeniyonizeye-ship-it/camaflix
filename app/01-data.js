@@ -707,7 +707,15 @@ function parseUniversalLink(rawInput) {
   // hgcloud.to / hanerix.com / hqcloud.to (same host; page URL -> /e/ embed for the player)
   const hg = input.match(STREAM_HOST_EMBED);
   if (hg) {
-    return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: "" };
+    // Same host family shares the file id: watch lives on /e/<id>, the
+    // download page on vibuxer.com/f/<id>.
+    return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: `https://vibuxer.com/f/${hg[1]}` };
+  }
+
+  // Family download page pasted directly (/f/<id>) -> same canonical pair
+  const famDl = input.match(/vibuxer\.com\/f\/([a-zA-Z0-9]+)/i);
+  if (famDl) {
+    return { watchUrl: `https://hgcloud.to/e/${famDl[1]}`, downloadUrl: `https://vibuxer.com/f/${famDl[1]}` };
   }
 
   // VSEmbed — watch: /e/{id} or /watch/{id}; download: /download/{id}
