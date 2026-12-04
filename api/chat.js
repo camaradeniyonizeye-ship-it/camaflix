@@ -5,6 +5,7 @@ const SUPABASE_URL = process.env.SUPABASE_URL || "https://tawnugozqkjukpchjehd.s
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const GEMINI_VISION_MODEL = process.env.GEMINI_VISION_MODEL || "gemini-2.5-flash";
 
 function json(res, code, obj) {
   res.statusCode = code;
@@ -178,10 +179,11 @@ module.exports = async (req, res) => {
       }
     }
 
-    const callGemini = async (withThinking) => {
+    const RETRYABLE = [429, 404, 500, 502, 503];
+    const callGemini = async (model, withThinking) => {
       const generationConfig = { temperature: 0.6, maxOutputTokens: 1400 };
       if (withThinking) generationConfig.thinkingConfig = { thinkingBudget: 1024 };
-      return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent", {
+      return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -196,35 +198,43 @@ module.exports = async (req, res) => {
       });
     };
 
-    // One automatic retry (600ms) on 429/5xx or transient network errors.
-    const callWithRetry = async (withThinking) => {
+    // One automatic retry (600ms) per model on 429/5xx or transient network
+    // errors; if the model still fails, the caller fails over to the next one.
+    const callModelWithRetry = async (model, withThinking) => {
       let resp = null, netErr = null;
       for (let attempt = 0; attempt < 2; attempt++) {
         if (attempt) await new Promise(r => setTimeout(r, 600));
         try {
-          resp = await callGemini(withThinking);
+          resp = await callGemini(model, withThinking);
           netErr = null;
         } catch (e) { netErr = e; continue; }
-        if (resp.ok || [429, 500, 502, 503].indexOf(resp.status) === -1) return resp;
+        if (resp.ok || RETRYABLE.indexOf(resp.status) === -1) return { resp: resp, model: model };
       }
       if (netErr) throw netErr;
-      return resp;
+      return { resp: resp, model: model };
     };
 
-    let aiRes;
+    // Dynamic multi-model routing: vision primary when an image is attached,
+    // fast lite model for text/voice, each failing over to the other.
+    const candidates = image ? [GEMINI_VISION_MODEL, GEMINI_MODEL] : [GEMINI_MODEL, GEMINI_VISION_MODEL];
+    let aiRes = null, modelUsed = null;
     try {
-      aiRes = await callWithRetry(true);
-      if (aiRes && aiRes.status === 400) {
-        // Some model versions reject thinkingConfig - retry once without it.
-        aiRes = await callWithRetry(false);
+      for (const model of candidates) {
+        let out = await callModelWithRetry(model, true);
+        if (out.resp && out.resp.status === 400) {
+          // Some model versions reject thinkingConfig - retry once without it.
+          out = await callModelWithRetry(model, false);
+        }
+        aiRes = out.resp;
+        if (aiRes && aiRes.ok) { modelUsed = out.model; break; }
       }
     } catch (e) {
       return json(res, 502, { error: "The assistant is unavailable right now. Please try again later." });
     }
 
-    if (!aiRes.ok) {
-      const detail = await aiRes.text().catch(function () { return ""; });
-      console.error("Gemini error", aiRes.status, detail.slice(0, 300));
+    if (!aiRes || !aiRes.ok) {
+      const detail = aiRes ? await aiRes.text().catch(function () { return ""; }) : "";
+      console.error("Gemini error", aiRes ? aiRes.status : "network", detail.slice(0, 300));
       return json(res, 502, { error: "The assistant is unavailable right now. Please try again later." });
     }
 
@@ -276,7 +286,7 @@ module.exports = async (req, res) => {
       }
     }
 
-    return json(res, 200, { reply: reply, action: action, cards: cards, memoryUpdate: memoryUpdate });
+    return json(res, 200, { reply: reply, action: action, cards: cards, memoryUpdate: memoryUpdate, modelUsed: modelUsed || null });
   } catch (err) {
     return json(res, 500, { error: "Network error. Please check your connection and try again." });
   }
