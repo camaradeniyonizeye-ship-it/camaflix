@@ -414,11 +414,20 @@ function renderFavorites(){
 function filmIcon(){
   return '<svg viewBox="0 0 24 24" width="12" height="12" fill="#e50914" aria-hidden="true"><path d="M18 3v2h-2V3H8v2H6V3H4v18h2v-2h2v2h8v-2h2v2h2V3h-2zM8 17H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V7h2v2zm10 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z"/></svg>';
 }
+function adultTag(){
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 64 64" role="img" aria-label="18+ age restriction" style="display:inline-block;vertical-align:-3px;margin-left:6px;flex-shrink:0"><circle cx="32" cy="32" r="28" fill="rgba(220, 38, 38, 0.15)" stroke="#ef4444" stroke-width="4.5"/><text x="32" y="33" dominant-baseline="central" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" fill="#f87171">18+</text></svg>';
+}
+function episodeCountOf(m){
+  if (Array.isArray(m.episodes)) return m.episodes.length;
+  const n = parseInt(m.episodes, 10);
+  return isNaN(n) ? 0 : n;
+}
 function countPill(m){
   let label = "";
   if (m.type === "series") {
-    const n = Array.isArray(m.episodes) ? m.episodes.length : 0;
-    label = n ? (n === 1 ? "1 Episode" : n + " Episodes") : "Series";
+    const n = episodeCountOf(m);
+    label = n ? (n === 1 ? "1 Episode" : n + " Episodes") : "";
+    if (!label) return "";
   } else {
     const parts = getMovieParts(m);
     if (!parts) return "";
@@ -471,20 +480,20 @@ function rowCard(m) {
   if (m.comingSoon || m.coming_soon) {
     return `<a class="row-card" href="${watchPathFor(m, 1)}">
     <span class="row-tag soon">⏳ COMING SOON</span>
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>${isErotic ? '<span class="adult-badge">18+</span>' : ""}
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h4>${escapeHtml(toTitleCase(m.title))}</h4>
+    <h4>${escapeHtml(toTitleCase(m.title))}${isErotic ? adultTag() : ""}</h4>
     <p>${meta}</p>
     ${cardFoot(m)}
   </a>`;
   }
   return `<a class="row-card${fresh ? " fresh-card" : ""}" href="${watchPathFor(m, 1)}">
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>${isErotic ? '<span class="adult-badge">18+</span>' : ""}
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h4>${escapeHtml(toTitleCase(m.title))}</h4>
+    <h4>${escapeHtml(toTitleCase(m.title))}${isErotic ? adultTag() : ""}</h4>
     <p>${meta}</p>
     ${cardFoot(m)}
   </a>`;
@@ -498,10 +507,10 @@ function card(m) {
   if (m.comingSoon || m.coming_soon) {
     return `<a class="card" href="${watchPathFor(m, 1)}">
     <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">⏳ COMING SOON</span>
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>${isErotic ? '<span class="adult-badge">18+</span>' : ""}
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h3>${toTitleCase(m.title)}</h3>
+    <h3>${toTitleCase(m.title)}${isErotic ? adultTag() : ""}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span></p>
     ${cardFoot(m)}
   </a>`;
@@ -516,10 +525,10 @@ function card(m) {
   }
   return `<a class="card${fresh ? " fresh-card" : ""}" href="${watchPathFor(m, 1)}">
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>${isErotic ? '<span class="adult-badge">18+</span>' : ""}
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h3>${toTitleCase(m.title)}</h3>
+    <h3>${toTitleCase(m.title)}${isErotic ? adultTag() : ""}</h3>
     <p>${m.year} • ${m.country || "Rwanda"}${m.genre && redInfo !== m.genre ? " • " + m.genre : ""}${redInfo ? " • <span class=\"meta-red\">" + redInfo + "</span>" : ""}</p>
     ${cardFoot(m)}
   </a>`;
