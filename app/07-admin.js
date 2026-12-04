@@ -760,7 +760,7 @@ function daddyNormTitle(t) {
 }
 
 async function daddyFetchCatalog() {
-  const q = '*[_type=="movie"]{title,"slug":slug.current,"dubber":translator->name,category,type,"created":_createdAt} | order(_createdAt desc)';
+  const q = '*[_type=="movie"]{title,"slug":slug.current,"dubber":translator->name,category,type,"nparts":count(movieLinks),"created":_createdAt} | order(_createdAt desc)';
   const out = [];
   for (let off = 0; off < 1600; off += 400) {
     const rows = await daddyQuery(q + "[" + off + "..." + (off + 400) + "]");
@@ -815,8 +815,8 @@ async function daddyMissingCheck() {
     const catalog = await daddyFetchCatalog();
     if (status) status.textContent = "Loading your CamaFlix library ...";
     let mine = [];
-    try { mine = await adminRead("movies", { select: "title,dubber", limit: 5000 }); } catch (eRead) {}
-    if (!mine || !mine.length) mine = (typeof MOVIES !== "undefined" ? MOVIES : []).map(m => ({ title: m.title, dubber: m.dubber }));
+    try { mine = await adminRead("movies", { select: "title,dubber,type,episodes", limit: 5000 }); } catch (eRead) {}
+    if (!mine || !mine.length) mine = (typeof MOVIES !== "undefined" ? MOVIES : []).map(m => ({ title: m.title, dubber: m.dubber, type: m.type, episodes: m.episodes }));
     /* Same title with a DIFFERENT dubber is a separate version, not a
        duplicate — index your library by title -> dubbers so those still
        show up as importable extras for visitors. */
@@ -833,12 +833,16 @@ async function daddyMissingCheck() {
       }
       const k = daddyNormTitle(base);
       if (!k) return;
-      if (!byTitle.has(k)) byTitle.set(k, { dubbers: new Set(), unknown: false });
+      if (!byTitle.has(k)) byTitle.set(k, { dubbers: new Set(), unknown: false, epsMax: 0, isSeries: false });
       const entry = byTitle.get(k);
       if (d && !/^camaflix$/i.test(d)) entry.dubbers.add(d.toLowerCase());
       else entry.unknown = true;
+      entry.epsMax = Math.max(entry.epsMax || 0, Array.isArray(m.episodes) ? m.episodes.length : 0);
+      if (String(m.type || "").toLowerCase() === "series") entry.isSeries = true;
     });
     const missing = [];
+    const updates = [];
+    const updatesSeen = new Set();
     const seen = new Set();
     (catalog || []).forEach(d => {
       if (!d || !d.slug) return;
@@ -847,17 +851,45 @@ async function daddyMissingCheck() {
       const seenKey = k + "::" + dd;
       if (!k || seen.has(seenKey)) return;
       seen.add(seenKey);
+      const titleRaw = String(d.title || "");
+      /* Standalone episode docs ("TITLE EPISODE 5" uploaded alone, without a
+         mother-series link): if the mother series is already in the library
+         with the same dubber, offer to APPEND the episode instead of listing
+         a bogus new title. */
+      const epM = titleRaw.match(/\b(?:episode|ep\.?)\s*\d{1,3}\s*$/i);
+      if (epM) {
+        const motherKey = daddyNormTitle(titleRaw.slice(0, epM.index));
+        const mother = motherKey ? byTitle.get(motherKey) : null;
+        if (mother && (!dd || mother.unknown || daddyDubberMatch(dd, mother.dubbers))) {
+          if (!updatesSeen.has(d.slug)) {
+            updatesSeen.add(d.slug);
+            updates.push({ title: titleRaw, slug: d.slug, dubber: d.dubber || "", mine: mother.epsMax || 0, theirs: Math.max(Number(d.nparts) || 0, 1), single: true });
+          }
+          return;
+        }
+        if (motherKey) d._mother = motherKey; /* group standalone episodes of the same (missing) series together */
+      }
       let diffDubber = false;
       const have = byTitle.get(k);
       if (have) {
-        if (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown) return; /* already have this dubber's version */
+        if (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown) {
+          /* Already have this dubber's version — but if Daddy M uploaded MORE
+             episodes/parts than we store, offer to fetch the new ones. */
+          const nparts = Number(d.nparts) || 0;
+          if ((nparts > 1 || have.isSeries) && nparts > (have.epsMax || 0) && !updatesSeen.has(d.slug)) {
+            updatesSeen.add(d.slug);
+            updates.push({ title: titleRaw, slug: d.slug, dubber: d.dubber || "", mine: have.epsMax || 0, theirs: nparts });
+          }
+          return;
+        }
         diffDubber = true; /* same title, genuinely different dubber -> add it as a separate version */
       }
       missing.push({ ...d, diffDubber, haveDubbers: have ? Array.from(have.dubbers) : [] });
     });
     window._daddyMissing = missing;
+    window._daddyUpdates = updates;
     if (!box) return;
-    if (!missing.length) {
+    if (!missing.length && !updates.length) {
       box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Nothing missing \u2014 CamaFlix already has every Daddy M title.</div>';
       box.style.display = "block";
       const ia = document.getElementById("daddyImportAllBtn");
@@ -865,24 +897,58 @@ async function daddyMissingCheck() {
       if (status) status.textContent = "\u2705 Nothing missing \u2014 catalogs are in sync.";
       return;
     }
+    if (!missing.length) {
+      /* Nothing missing, but some titles gained episodes/parts on Daddy M. */
+      let uHtml = '<div style="color:#25D366;padding:6px 2px;font-weight:700">\u2705 Nothing missing \u2014 but ' + updates.length + ' title' + (updates.length > 1 ? "s" : "") + ' gained new episodes/parts on Daddy M:</div>';
+      updates.forEach(u => {
+        uHtml += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
+          + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(daddyCleanTitle(u.title)) + '</div>'
+          + '<div style="font-size:11px;color:#9ca3af">you have ' + u.mine + ' \u2022 Daddy M has ' + u.theirs + (u.single ? ' (episode uploaded alone)' : '') + ' \u2022 ' + escAdminHtml(u.dubber || "no dubber") + '</div></div>'
+          + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="daddyAddEpisodes(\'' + u.slug + '\', this)">\u2795 Add episodes</button></div>';
+      });
+      uHtml += '<div style="padding:8px 2px"><button type="button" class="ghost" style="padding:5px 12px;font-size:12px" onclick="daddyAddAllEpisodes(this)">\u2b07\ufe0f Add all new episodes</button></div>';
+      box.innerHTML = uHtml;
+      box.style.display = "block";
+      const ia2 = document.getElementById("daddyImportAllBtn");
+      if (ia2) ia2.style.display = "none";
+      if (status) status.textContent = "\u2705 " + updates.length + " title(s) with new episodes on Daddy M.";
+      return;
+    }
     const diffCount = missing.filter(d => d.diffDubber).length;
-    let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83e\udde9 ' + missing.length + ' missing of ' + (catalog || []).length + ' Daddy M titles (newest first)'
+    const groups = daddyMissingGroups(missing);
+    let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83e\udde9 ' + groups.length + ' missing of ' + (catalog || []).length + ' Daddy M titles (newest first)'
       + (diffCount ? ' \u2014 ' + diffCount + ' are other-dubber versions of titles you already have' : '') + ':</div>';
-    missing.forEach(d => {
+    groups.forEach(g => {
+      const d = g[0];
       const kind = /^s/i.test(String(d.type || "")) ? "Series" : "Movie";
       const verNote = d.diffDubber
         ? ' \u2022 <span style="color:#fbbf24">\u26a1 different-dubber version' + (d.haveDubbers && d.haveDubbers.length ? ' (you have: ' + escAdminHtml(d.haveDubbers.join(", ")) + ')' : '') + '</span>'
         : "";
+      const grpNote = g.length > 1 ? ' \u2022 <span style="color:#25D366">\ud83c\udfac ' + g.length + ' episode docs \u2192 imported as ONE series</span>' : "";
+      const slugs = g.map(x => x.slug);
+      const onClick = g.length > 1
+        ? "daddyImportGroup([" + slugs.map(s => "'" + s + "'").join(",") + "], this)"
+        : "daddyImportOne('" + d.slug + "', this)";
       html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
-        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(daddyCleanTitle(d.title)) + verNote + '</div>'
+        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(daddyCleanTitle(d.title)) + verNote + grpNote + '</div>'
         + '<div style="font-size:11px;color:#9ca3af">' + escAdminHtml((d.category || "?").toLowerCase()) + ' \u2022 ' + kind + ' \u2022 ' + escAdminHtml(d.dubber || "no dubber") + '</div></div>'
-        + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="daddyImportOne(\'' + d.slug + '\', this)">\u2b07\ufe0f Import</button></div>';
+        + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="' + onClick + '">\u2b07\ufe0f Import</button></div>';
     });
+    if (updates.length) {
+      html += '<div style="color:#25D366;padding:10px 2px 4px;font-weight:700">\ud83c\udfac ' + updates.length + ' title' + (updates.length > 1 ? "s" : "") + ' with NEW episodes/parts on Daddy M:</div>';
+      updates.forEach(u => {
+        html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
+          + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(daddyCleanTitle(u.title)) + '</div>'
+          + '<div style="font-size:11px;color:#9ca3af">you have ' + u.mine + ' \u2022 Daddy M has ' + u.theirs + (u.single ? ' (episode uploaded alone)' : '') + ' \u2022 ' + escAdminHtml(u.dubber || "no dubber") + '</div></div>'
+          + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="daddyAddEpisodes(\'' + u.slug + '\', this)">\u2795 Add episodes</button></div>';
+      });
+      html += '<div style="padding:8px 2px"><button type="button" class="ghost" style="padding:5px 12px;font-size:12px" onclick="daddyAddAllEpisodes(this)">\u2b07\ufe0f Add all new episodes</button></div>';
+    }
     box.innerHTML = html;
     box.style.display = "block";
     const ia = document.getElementById("daddyImportAllBtn");
-    if (ia) { ia.style.display = "inline-block"; ia.innerText = "\u2b07\ufe0f Import all " + missing.length + " missing"; }
-    if (status) status.textContent = "\u2705 " + missing.length + " missing titles found.";
+    if (ia) { ia.style.display = "inline-block"; ia.innerText = "\u2b07\ufe0f Import all " + groups.length + " missing"; }
+    if (status) status.textContent = "\u2705 " + groups.length + " missing title(s) found" + (updates.length ? ", plus " + updates.length + " with new episodes on Daddy M." : ".");
   } catch (err) {
     if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Check failed"); }
   } finally {
@@ -1024,22 +1090,167 @@ async function daddyImportOne(slug, btnEl) {
   }
 }
 
+/* Group standalone-episode docs of the same (missing) mother series so they
+   import as ONE series row. Everything else stays one row per doc. */
+function daddyMissingGroups(list) {
+  const groups = new Map();
+  (list || []).forEach(d => {
+    const gk = d._mother
+      ? d._mother + "::" + String(d.dubber || "").trim().toLowerCase()
+      : "slug::" + d.slug;
+    if (!groups.has(gk)) groups.set(gk, []);
+    groups.get(gk).push(d);
+  });
+  return Array.from(groups.values());
+}
+
+/* Fetch every doc of a standalone-episode group and publish them as ONE
+   series row (episodes combined in order) — works for multi-part movies too. */
+async function daddyImportGroup(slugs, btnEl) {
+  const status = document.getElementById("daddyMissingStatus");
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
+  try {
+    const docs = [];
+    for (const s of (slugs || [])) {
+      const d = (await daddyQuery(DADDYM_DOC_QUERY + s + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'))[0];
+      if (d) docs.push(d);
+      await new Promise(res => setTimeout(res, 200));
+    }
+    if (!docs.length) throw new Error("Nothing found on Daddy M");
+    const parts = [];
+    docs.forEach(d => parts.push.apply(parts, (d.parts || []).filter(p => p && (p.streamingLink || p.downloadLink))));
+    const first = docs[0];
+    const asSeries = docs.some(d => /^s/i.test(String(d.type || "")));
+    const payload = await daddyBuildPayload({ ...first, type: asSeries ? "Season" : first.type, parts });
+    if (!payload) throw new Error("No video links on Daddy M for this title");
+    await daddyInsertMovie(payload);
+    if (window._daddyMissing) window._daddyMissing = window._daddyMissing.filter(d => (slugs || []).indexOf(d.slug) === -1);
+    if (btnEl) btnEl.innerText = "\u2705 Imported";
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported as one title: \"" + payload.title + "\" (" + parts.length + " part/episodes)."; }
+    try { logActivity("Imported from Daddy M (grouped): \"" + payload.title + "\" with " + parts.length + " part/episodes."); } catch (eLog) {}
+  } catch (err) {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Group import failed"); }
+  }
+}
+
+/* Append episodes/parts a Daddy M doc has that our row is missing. Matches
+   the row by clean title OR mother-series title, same dubber. URL-deduped,
+   numbering continues after the episodes already stored. */
+async function daddyAppendEpisodes(doc) {
+  if (!doc) throw new Error("Nothing to add");
+  const newParts = (doc.parts || []).filter(p => p && (p.streamingLink || p.downloadLink));
+  if (!newParts.length) throw new Error("No video links on Daddy M for this title");
+  const rows = await adminRead("movies", { select: "id,title,dubber,type,episodes", limit: 5000 });
+  const wanted = [daddyNormTitle(doc.title)];
+  const epM = String(doc.title || "").match(/\b(?:episode|ep\.?)\s*\d{1,3}\s*$/i);
+  if (epM && daddyNormTitle(doc.title.slice(0, epM.index))) wanted.push(daddyNormTitle(doc.title.slice(0, epM.index)));
+  const dd = String(doc.dubber || "").trim().toLowerCase();
+  const row = (rows || []).find(r => {
+    const raw = String(r.title || "");
+    let base = raw;
+    let d = String(r.dubber || "").trim().toLowerCase();
+    if (raw.includes(" - ")) {
+      base = raw.split(" - ")[0].trim();
+      if (!d || /^camaflix$/i.test(d)) d = String(raw.split(" - ").slice(1).join(" - ")).trim().toLowerCase();
+    }
+    if (wanted.indexOf(daddyNormTitle(base)) === -1) return false;
+    return !dd || daddyDubberMatch(dd, d ? [d] : []);
+  });
+  if (!row) throw new Error("No matching CamaFlix row \u2014 import the title first");
+  const eps = Array.isArray(row.episodes) ? row.episodes.slice() : [];
+  const haveUrls = new Set();
+  eps.forEach(e => { [e && e.url, e && e.dl, e && e.watchUrl, e && e.downloadUrl].forEach(u => { if (u) haveUrls.add(String(u).split(/[?#]/)[0]); }); });
+  const isSeriesRow = String(row.type || "").toLowerCase() === "series";
+  let appended = 0;
+  newParts.forEach(p => {
+    const parsed = parseUniversalLink(p.streamingLink || p.downloadLink || "");
+    const dl = parseUniversalLink(p.downloadLink || p.streamingLink || "").downloadUrl;
+    const url = parsed.watchUrl || dl || "";
+    if (!url) return;
+    const key = String(url).split(/[?#]/)[0];
+    if (haveUrls.has(key)) return;
+    haveUrls.add(key);
+    if (isSeriesRow) {
+      eps.push({ num: eps.length + 1, title: "Episode " + (eps.length + 1), url, dl: dl || "", added_at: new Date().toISOString() });
+    } else {
+      const L = partLetter(eps.length);
+      eps.push({ part: L, title: "Part " + L, watchUrl: url, dl: dl || "", downloadUrl: dl || parsed.downloadUrl || "", server2Url: "" });
+    }
+    appended++;
+  });
+  if (!appended) return "Already up to date \u2014 no new episodes on Daddy M.";
+  await adminWrite({ action: "update", table: "movies", match: { id: row.id }, payload: { episodes: eps } });
+  try { logActivity("Daddy M episodes: added " + appended + " new episode(s) to \"" + daddyCleanTitle(doc.title) + "\"."); } catch (eLog) {}
+  try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  return "Added " + appended + " new episode(s) \u2014 total " + eps.length + ".";
+}
+
+async function daddyAddEpisodes(slug, btnEl) {
+  const status = document.getElementById("daddyMissingStatus");
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
+  try {
+    const doc = (await daddyQuery(DADDYM_DOC_QUERY + slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'))[0];
+    if (!doc) throw new Error("Not found on Daddy M");
+    const msg = await daddyAppendEpisodes(doc);
+    if (btnEl) btnEl.innerText = "\u2705 Added";
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 " + msg; }
+    if (window._daddyUpdates) window._daddyUpdates = window._daddyUpdates.filter(u => u.slug !== slug);
+  } catch (err) {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Add failed"); }
+  }
+}
+
+async function daddyAddAllEpisodes(btnEl) {
+  const status = document.getElementById("daddyMissingStatus");
+  const list = (window._daddyUpdates || []).slice();
+  if (!list.length) { if (status) status.textContent = "\u2705 Nothing to add."; return; }
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 Adding..."; }
+  let ok = 0, failed = 0, fresh = 0;
+  for (let i = 0; i < list.length; i++) {
+    const u = list[i];
+    if (status) status.textContent = "\ud83c\udfac Adding episodes " + (i + 1) + "/" + list.length + ": " + daddyCleanTitle(u.title) + " ...";
+    try {
+      const doc = (await daddyQuery(DADDYM_DOC_QUERY + u.slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'))[0];
+      if (!doc) { failed++; continue; }
+      const msg = await daddyAppendEpisodes(doc);
+      if (/^Added \d+/.test(msg)) { ok++; const mN = msg.match(/Added (\d+)/); fresh += mN ? parseInt(mN[1], 10) : 0; }
+    } catch (eAdd) { failed++; }
+    await new Promise(res => setTimeout(res, 300));
+  }
+  window._daddyUpdates = [];
+  if (btnEl) { btnEl.disabled = false; btnEl.style.display = "none"; }
+  if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Episodes update finished \u2014 " + ok + " title(s) updated (" + fresh + " new episodes)" + (failed ? ", " + failed + " failed" : "") + "."; }
+  try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
+}
+
 async function daddyImportAll() {
   const list = window._daddyMissing || [];
   if (!list.length) return;
-  if (!confirm("Import all " + list.length + " missing titles from Daddy M straight into Supabase?\n\nEach title is fetched with its poster, description, trailer, dubber and video links, then published live. This runs one by one and can take several minutes.")) return;
+  const groups = daddyMissingGroups(list);
+  if (!confirm("Import all " + groups.length + " missing titles from Daddy M straight into Supabase?\n\nStandalone episode docs of the same series are combined into ONE row. Each title is fetched with its poster, description, trailer, dubber and video links, then published live. This runs one by one and can take several minutes.")) return;
   const btn = document.getElementById("daddyImportAllBtn");
   const status = document.getElementById("daddyMissingStatus");
   const box = document.getElementById("daddyMissingBox");
   if (btn) btn.disabled = true;
   let ok = 0, failed = 0, noLinks = 0;
-  for (let i = 0; i < list.length; i++) {
-    const d = list[i];
-    if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing " + (i + 1) + "/" + list.length + ": " + daddyCleanTitle(d.title) + " ..."; }
+  for (let i = 0; i < groups.length; i++) {
+    const g = groups[i];
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing " + (i + 1) + "/" + groups.length + ": " + daddyCleanTitle(g[0].title) + (g.length > 1 ? " (" + g.length + " episode docs \u2192 one series)" : "") + " ..."; }
     try {
-      const doc = (await daddyQuery(DADDYM_DOC_QUERY + d.slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'))[0];
-      if (!doc) { failed++; continue; }
-      const payload = await daddyBuildPayload(doc);
+      const docs = [];
+      for (const gd of g) {
+        const doc = (await daddyQuery(DADDYM_DOC_QUERY + gd.slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'))[0];
+        if (doc) docs.push(doc);
+        await new Promise(res => setTimeout(res, 200));
+      }
+      if (!docs.length) { failed++; continue; }
+      const parts = [];
+      docs.forEach(d => parts.push.apply(parts, (d.parts || []).filter(p => p && (p.streamingLink || p.downloadLink))));
+      const first = docs[0];
+      const asSeries = docs.some(d => /^s/i.test(String(d.type || "")));
+      const payload = await daddyBuildPayload(g.length > 1 || parts.length > 1 ? { ...first, type: asSeries ? "Season" : first.type, parts } : first);
       if (!payload) { noLinks++; continue; }
       await daddyInsertMovie(payload);
       ok++;
