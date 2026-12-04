@@ -215,6 +215,13 @@
   /* Camaflix Films Watermark — dead-center, semi-transparent, non-blocking */
   .camaflix-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:transparent;border:none;box-shadow:none;opacity:0.15;width:clamp(64px,12vw,140px);height:auto;z-index:16;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.55))}
 
+  /* Third-party watermark soft-blur patches (top-right + bottom-left of the
+     video). Frosted glass over the burned-in logos; never blocks clicks and
+     always sits below the Camaflix watermark. */
+  .wm-blur{position:absolute;pointer-events:none;user-select:none;z-index:15;border-radius:10px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:rgba(10,12,18,0.12)}
+  .wm-blur.tr{top:0;right:0;width:38%;height:18%;border-top-right-radius:0}
+  .wm-blur.bl{bottom:0;left:0;width:44%;height:20%;border-bottom-left-radius:0}
+
   .controls-bar-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
   .server-bar{display:flex;align-items:center;background:#141416;border:1px solid #26262a;border-radius:24px;padding:6px;gap:6px;max-width:450px}
   .server-badge{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#000;font-weight:800;font-size:12px;padding:8px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}

@@ -82,6 +82,12 @@ module.exports = async (req, res) => {
   const dubberAssigned = !!((m.dubber || "").trim());
   const pageTitle = (dubberAssigned ? title + " - " + dubberDisplay : title) + " | Camaflix Films";
   const src = videoSource(m);
+  // Third-party watermarks (e.g. daddymfilms.com) are burned into the video
+  // pixels. When a movie is sourced from such a host, soft blur patches cover
+  // the corners where their logos sit (top-right + bottom-left of the player).
+  const wmUrls = [m.watchUrl, m.downloadUrl, m.downloadOverride, m.telegramUrl, m.trailer, src && src.player, src && src.content]
+    .concat(Array.isArray(m.episodes) ? m.episodes.map(e => e && (e.url || e.watchUrl)) : []);
+  const wmBlur = wmUrls.some(u => /daddymfilms\.com|daddym\./i.test(String(u || "")));
   const dubberRow = await findDubberRow(m.dubber);
   const dubberPhoto = dubberImgFor(dubberRow, 200);
 
@@ -145,6 +151,7 @@ module.exports = async (req, res) => {
       <div class="player-frame-wrap">
         <iframe id="drivePlayer" src="${esc((src && src.player) || "")}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
         <video id="driveVideo" controls playsinline preload="metadata" style="display:none"></video>
+        ${wmBlur ? '<div class="wm-blur tr" aria-hidden="true"></div><div class="wm-blur bl" aria-hidden="true"></div>' : ""}
         <img class="soon-poster" id="soonPoster" alt="${esc(pageTitle)}" width="600" height="900" draggable="false" style="display:none">
         <img class="camaflix-watermark" src="/camaflix-watermark.png" alt="Camaflix Films" draggable="false">
         <span class="soon-trailer-tag" id="soonTrailerTag" style="display:none">\u23F3 COMING SOON \u2014 TRAILER</span>
