@@ -20,7 +20,7 @@
 <meta name="keywords" content="CamaFlix,Agasobanuye,Agasobanuye free,Watch Agasobanuye,Kinyarwanda movies,Filime nyarwanda,Rwanda movies,Ikinamico,Reba filime,Ubucuruzi bw'amafilime,movies,series,trending,Abasobanuzi,Umusobanuzi,Agasobanuye movies">
 <link rel="canonical" href="https://camaflixfilms.vercel.app/movies">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"Camaflix Films","alternateName":"CamaFlix","url":"https://camaflixfilms.vercel.app/","description":"Watch and download the best movies and series interpreted in Kinyarwanda. Stream on Camaflix Films.","inLanguage":["rw","en"],"publisher":{"@type":"Organization","name":"Camaflix Films","url":"https://camaflixfilms.vercel.app/","logo":{"@type":"ImageObject","url":"https://camaflixfilms.vercel.app/icon-512.png"}}}}
+{"@context":"https://schema.org","@type":"WebSite","name":"Camaflix Films","alternateName":"CamaFlix","url":"https://camaflixfilms.vercel.app/","description":"Watch and download the best movies and series interpreted in Kinyarwanda. Stream on Camaflix Films.","inLanguage":["rw","en"],"publisher":{"@type":"Organization","name":"Camaflix Films","url":"https://camaflixfilms.vercel.app/","logo":{"@type":"ImageObject","url":"https://camaflixfilms.vercel.app/icon-512.png"},"sameAs":["https://www.youtube.com/@camaflixfilms","https://www.tiktok.com/@camaflixfilms","https://www.instagram.com/camaflixfilms","https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b"]}}
 </script>
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -38,7 +38,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/captions.js"></script>
 
-<link rel="stylesheet" href="/styles.css?v=13">
+<link rel="stylesheet" href="/styles.css?v=14">
 <script>
 /* SMART-TV / 10-FOOT MODE: big UI on televisions and TV sticks */
 (function(){try{if(/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[BSMKT]|CrKey|GoogleTV|Android TV|Roku|Viera|AppleTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search)){document.documentElement.classList.add("tv");}}catch(e){}})();
@@ -82,7 +82,7 @@
     
     <button class="menu-btn" id="genreMenuBtn" onclick="toggleGenreMenu(event)" title="Browse by genre">☰</button>
     <button class="search-btn" onclick="toggleSearchBar()" title="Search movies or interpreters">🔍</button>
-    <button class="vip" onclick="location.href='/vip'">👑 Buy VIP</button>
+    <a class="vip" href="/vip">👑 Buy VIP</a>
     <button class="vip" id="installBtn" onclick="promptInstall()" style="display:none">📲 Install App</button>
   </div>
 </header>

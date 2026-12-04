@@ -291,7 +291,7 @@ function absoluteUrl(u) {
 }
 
 const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com|niramirus\.com|ghbrisk\.com|hglink\.to|iplayerhls\.com)\/(?!f\/)(?:e\/)?([a-zA-Z0-9]+)/i;
-const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com|uqload\.[a-z]{2,4}|strp2p\.com/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com|uqload\.[a-z]{2,4}|strp2p\.com|mediadelivery\.net/i;
 const UQLOAD_EMBED = /((?:[a-z0-9-]+\.)?uqload\.[a-z]{2,4})\/(?:embed-)?([a-zA-Z0-9]+)\.html/i;
 
 function playerSrc(u) {
@@ -704,10 +704,27 @@ function parseUniversalLink(rawInput) {
     return { watchUrl: "https://" + sp[1], downloadUrl: "" };
   }
 
+  // Bunny Stream (mediadelivery.net) — /play/ page, /embed/ URL or iframe
+  // paste -> canonical player /embed/ form; watch-only host (no derivable
+  // direct file URL without a signed token)
+  const bdSrc = input.match(/src=["'](https?:\/\/(?:player|iframe)\.mediadelivery\.net\/[^"']+)["']/i);
+  const bd = (bdSrc ? bdSrc[1] : input).match(/(?:player|iframe)\.mediadelivery\.net\/(?:play|embed)\/(\d+)\/([a-zA-Z0-9-]+)/i);
+  if (bd) {
+    return { watchUrl: `https://player.mediadelivery.net/embed/${bd[1]}/${bd[2]}`, downloadUrl: "" };
+  }
+
   // hgcloud.to / hanerix.com / hqcloud.to (same host; page URL -> /e/ embed for the player)
   const hg = input.match(STREAM_HOST_EMBED);
   if (hg) {
-    return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: "" };
+    // Same host family shares the file id: watch lives on /e/<id>, the
+    // download page on vibuxer.com/f/<id>.
+    return { watchUrl: `https://hgcloud.to/e/${hg[1]}`, downloadUrl: `https://vibuxer.com/f/${hg[1]}` };
+  }
+
+  // Family download page pasted directly (/f/<id>) -> same canonical pair
+  const famDl = input.match(/vibuxer\.com\/f\/([a-zA-Z0-9]+)/i);
+  if (famDl) {
+    return { watchUrl: `https://hgcloud.to/e/${famDl[1]}`, downloadUrl: `https://vibuxer.com/f/${famDl[1]}` };
   }
 
   // VSEmbed — watch: /e/{id} or /watch/{id}; download: /download/{id}
