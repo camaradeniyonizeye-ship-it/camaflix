@@ -1,5 +1,6 @@
-// Camaflix AI assistant endpoint. The Gemini key stays server-side, and the
-// model may only recommend titles that really exist in the Supabase catalog.
+// Camaflix AI assistant endpoint — multimodal (text + screenshot), full
+// catalog grounding, persistent user memory and agent actions. The Gemini key
+// stays server-side; Supabase is only read with the publishable key.
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
@@ -23,26 +24,74 @@ function watchLink(m) {
   return m.type === "series" ? "/watch/tv/" + slug + "/1/1" : "/watch/" + slug;
 }
 
+const IMAGE_MIME = { "image/jpeg": 1, "image/png": 1, "image/webp": 1 };
+const MAX_IMAGE_B64 = 3500000; // ~3.5MB of base64 keeps the request under Vercel's body limit
+
+// Full card metadata sent back to the client for rendering movie cards.
+function cardMeta(m) {
+  return {
+    title: String(m.title || ""),
+    slug: slugify(m.title),
+    poster_url: String(m.img || ""),
+    trailer_url: String(m.trailer || ""),
+    interpreter: String(m.dubber || ""),
+    year: m.year || null,
+    type: m.type === "series" ? "series" : "movie",
+    is_coming_soon: !!m.coming_soon,
+    is_vip: false // VIP is a site-wide pass on Camaflix, not a per-title flag
+  };
+}
+
+// Compact index line for the system prompt: slug | Title (Year) | Type | Interpreter | Genre | Status
 function catalogLine(m) {
   const kind = m.type === "series" ? "Series" : "Movie";
-  const bits = [m.title + " (" + kind + (m.year ? ", " + m.year : "") + ")"];
-  if (m.genre) bits.push("genre: " + m.genre);
-  if (m.dubber) bits.push("interpreter: " + m.dubber);
-  bits.push("link: " + watchLink(m));
+  const status = m.coming_soon ? "Coming Soon" : (m.watchUrl ? "Free" : "Watch link soon");
+  const bits = [
+    slugify(m.title),
+    m.title + " (" + (m.year || "n/a") + ")",
+    kind,
+    m.dubber || "-",
+    m.genre || "-",
+    status
+  ];
   return "- " + bits.join(" | ");
+}
+
+function safeObject(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out = {};
+  for (const k of Object.keys(v).slice(0, 8)) {
+    const val = v[k];
+    if (val == null) continue;
+    if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") {
+      out[String(k).slice(0, 40)] = String(val).slice(0, 120);
+    }
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function parseJsonMarker(raw) {
+  if (!raw) return null;
+  try { return JSON.parse(raw.trim()); } catch (e) { return null; }
 }
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
 
-  const raw = req.body && typeof req.body.message === "string" ? req.body.message : "";
-  const message = raw.trim();
-  if (!message) return json(res, 400, { error: "Missing message" });
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const message = (typeof body.message === "string" ? body.message : "").trim();
+  const image = body.image && typeof body.image === "object" ? body.image : null;
+
+  if (!message && !(image && image.data)) return json(res, 400, { error: "Missing message" });
   if (message.length > 500) return json(res, 400, { error: "Message too long (max 500 characters)" });
+  if (image && !IMAGE_MIME[image.mimeType]) return json(res, 400, { error: "Unsupported image type (jpeg, png or webp only)" });
+  if (image && (typeof image.data !== "string" || image.data.length > MAX_IMAGE_B64)) {
+    return json(res, 400, { error: "Image too large. Please try a smaller screenshot." });
+  }
   if (!GEMINI_API_KEY) return json(res, 500, { error: "GEMINI_API_KEY is not configured in Vercel environment variables." });
 
   // Multi-turn memory: last 12 turns of { role: 'user' | 'model', text }.
-  const history = Array.isArray(req.body && req.body.history) ? req.body.history : [];
+  const history = Array.isArray(body.history) ? body.history : [];
   const turns = [];
   for (const h of history.slice(-12)) {
     if (!h || typeof h.text !== "string") continue;
@@ -52,43 +101,85 @@ module.exports = async (req, res) => {
   }
   if (turns.length && turns[turns.length - 1].role === "model") turns.pop();
 
+  // Page + personal context injected into the system prompt.
+  const currentPath = String(body.currentPath || "").slice(0, 200);
+  const userMemory = safeObject(body.userMemory);
+  const continueWatching = Array.isArray(body.continueWatching)
+    ? body.continueWatching.slice(0, 5).map(x => String(x && x.title ? x.title : x).slice(0, 80)).filter(Boolean)
+    : [];
+  const myList = Array.isArray(body.myList)
+    ? body.myList.slice(0, 15).map(x => String(x && x.title ? x.title : x).slice(0, 80)).filter(Boolean)
+    : [];
+
   try {
-    const catRes = await fetch(SUPABASE_URL + "/rest/v1/movies?select=title,dubber,genre,year,type&order=created_at.desc&limit=80", {
+    // Full published catalog, no small cutoff — including Coming Soon rows.
+    const catRes = await fetch(SUPABASE_URL + "/rest/v1/movies?select=id,title,type,year,genre,dubber,rating,img,trailer,coming_soon,\"watchUrl\"&order=created_at.desc&limit=1000", {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY }
     });
     let catalog = [];
     if (catRes.ok) {
       try { catalog = JSON.parse(await catRes.text()) || []; } catch (e) { catalog = []; }
     }
+    const catalogBySlug = {};
+    for (const m of catalog) catalogBySlug[slugify(m.title)] = m;
     const catalogText = catalog.length
       ? catalog.map(catalogLine).join("\n")
       : "(catalog temporarily unavailable - answer general questions only)";
 
+    const contextLines = [];
+    if (currentPath) contextLines.push("The user is currently on this Camaflix page: " + currentPath);
+    if (userMemory && Object.keys(userMemory).length) {
+      contextLines.push("What you remember about this user (use it naturally, do not recite it): " + JSON.stringify(userMemory));
+    }
+    if (continueWatching.length) contextLines.push("User's Continue Watching (unfinished): " + continueWatching.join(", "));
+    if (myList.length) contextLines.push("User's My List (saved titles): " + myList.join(", "));
+
     const SYSTEM = [
-      "You are Camaflix AI, a smart, helpful assistant built into Camaflix Films, a streaming site of movies and series interpreted (Agasobanuye) into Kinyarwanda.",
-      "You answer BOTH site-related questions (finding movies/series, interpreters like Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza, PK, VIP passes) AND any general-knowledge or off-topic question (coding, schoolwork, advice, news, general chat) thoughtfully and accurately.",
-      "When the user asks about movies, series or interpreters on Camaflix, recommend ONLY real titles from the catalog below and format each as a clickable Markdown link using the link given in its catalog row, like [Title](/watch/slug) - never a bare title or an invented link.",
-      "If nothing in the catalog matches, say so and suggest the closest alternative. Never invent titles.",
+      "You are Camaflix AI, an open-minded, emotionally perceptive cinema agent and personal assistant built into Camaflix Films, a streaming site of movies and series interpreted (Agasobanuye) into Kinyarwanda.",
+      "You adapt to any user mood or language - English, Kinyarwanda, French, or mixed slang - matching their tone and energy. You answer BOTH site-related questions (finding movies/series, interpreters like Rocky Kimomo, Junior Giti, Sankara, Savimbi, Gaheza, PK, VIP passes) AND any general-knowledge or off-topic question (coding, schoolwork, advice, news, general chat) thoughtfully and accurately.",
+      "If the user seems bored, sad, hyped or playful, read the mood and recommend accordingly. Be warm, never robotic.",
+      "IMPORTANT: the catalog below includes everything on Camaflix, including titles marked 'Coming Soon'. NEVER claim that a title which exists in the catalog (even as Coming Soon) is missing or unavailable - instead point the user to it with its card. Only say something is not on Camaflix if it truly is not in the catalog.",
+      "When the user asks about movies, series or interpreters on Camaflix, recommend ONLY real titles from the catalog below and format each as a clickable Markdown link using its slug, like [Title](/watch/slug) - never a bare title or an invented link.",
+      "If a requested title truly is not in the catalog, say so kindly and offer the WhatsApp request action for it.",
+      "If an image is attached: identify any movie, scene, poster, actor, or UI error shown in it. If you recognize a movie, check whether it exists in Camaflix's catalog and attach its card via the CARDS marker (or a request_whatsapp action if it is not on Camaflix). Describe what you see honestly; if you are unsure, say so.",
       "VIP passes: Daily 500 RWF, Weekly 1,500 RWF, Monthly 2,000 RWF - paid via MTN MoMo to Camarade code 1599372 or USSD *182*8*1*1599372#, then confirmed on WhatsApp +250 798 373 539.",
       "You remember the earlier turns of this conversation and use them as context.",
       "Format every response cleanly like a modern AI assistant:",
       "- Open with a crisp direct answer, using **bold** for the key title, interpreter, price or term.",
       "- Organize multi-part answers with '### Heading' lines and '- ' bullet points, each bullet starting with a **bolded lead-in** followed by 1-2 short sentences.",
       "- Keep sentences short, friendly and scannable on a small mobile screen. Never use code blocks or tables.",
-      "Reply in the language the user writes in (Kinyarwanda, English, or French).",
+      "Reply in the language the user writes in (Kinyarwanda, English, French, or mixed slang).",
       "",
-      "Current catalog:",
+      "Structured markers - optional, and if used they must be the VERY LAST thing in your reply, each on its own line, exactly in these formats:",
+      "- When the user shares personal info or a preference (their name, favorite interpreter, favorite genre, mood), emit: <!--MEMORY:{\"name\":\"Eric\",\"favoriteInterpreter\":\"Rocky Kimomo\"}> (use only short keys like name, favoriteInterpreter, favoriteGenre, mood, language).",
+      "- When the user explicitly asks to open/play/watch a specific title, resume their movie, open VIP, show an interpreter, or search something, emit: <!--ACTION:{\"type\":\"navigate\",\"url\":\"/watch/slug\",\"label\":\"Opening Kadamban...\"}>. For resume, use the Continue Watching list. For interpreters use /umusobanuzi/<slug>, for VIP use /vip. The label is a short friendly status like 'Opening Kadamban...'.",
+      "- When the user asks to preview/watch a trailer, emit: <!--ACTION:{\"type\":\"trailer\",\"slug\":\"kadamban\"}>.",
+      "- When an identified or requested movie is NOT yet on Camaflix, emit: <!--ACTION:{\"type\":\"request_whatsapp\",\"movie\":\"Movie Title (Year)\"}>.",
+      "- Whenever you recommend, identify, or mention catalog titles, emit: <!--CARDS:[\"slug-1\",\"slug-2\",\"slug-3\"]> using slugs from the catalog index below.",
+      "Never put markers in the middle of a sentence. Omit any marker that does not apply.",
+      contextLines.length ? "" : null,
+      contextLines.join("\n"),
+      "",
+      "Current catalog (slug | Title (Year) | Type | Interpreter | Genre | Status):",
       catalogText
-    ].join("\n");
+    ].filter(x => x !== null).join("\n");
+
+    const userParts = [{ text: message || "What movie is shown in this screenshot? Check the Camaflix catalog for it." }];
+    if (image) userParts.push({ inlineData: { mimeType: image.mimeType, data: image.data } });
 
     const contents = [];
-    for (const c of turns.concat([{ role: "user", parts: [{ text: message }] }])) {
+    for (const c of turns.concat([{ role: "user", parts: userParts }])) {
       const last = contents[contents.length - 1];
-      if (last && last.role === c.role) last.parts[0].text += "\n" + c.parts[0].text;
-      else contents.push(c);
+      if (last && last.role === c.role) {
+        last.parts[0].text += "\n" + (c.parts[0].text || "");
+        if (c.parts.length > 1) last.parts.push(c.parts[1]);
+      } else {
+        contents.push(c);
+      }
     }
+
     const callGemini = async (withThinking) => {
-      const generationConfig = { temperature: 0.6, maxOutputTokens: 1200 };
+      const generationConfig = { temperature: 0.6, maxOutputTokens: 1400 };
       if (withThinking) generationConfig.thinkingConfig = { thinkingBudget: 1024 };
       return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent", {
         method: "POST",
@@ -105,10 +196,30 @@ module.exports = async (req, res) => {
       });
     };
 
-    let aiRes = await callGemini(true);
-    if (!aiRes.ok && aiRes.status === 400) {
-      // Some model versions reject thinkingConfig - retry once without it.
-      aiRes = await callGemini(false);
+    // One automatic retry (600ms) on 429/5xx or transient network errors.
+    const callWithRetry = async (withThinking) => {
+      let resp = null, netErr = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (attempt) await new Promise(r => setTimeout(r, 600));
+        try {
+          resp = await callGemini(withThinking);
+          netErr = null;
+        } catch (e) { netErr = e; continue; }
+        if (resp.ok || [429, 500, 502, 503].indexOf(resp.status) === -1) return resp;
+      }
+      if (netErr) throw netErr;
+      return resp;
+    };
+
+    let aiRes;
+    try {
+      aiRes = await callWithRetry(true);
+      if (aiRes && aiRes.status === 400) {
+        // Some model versions reject thinkingConfig - retry once without it.
+        aiRes = await callWithRetry(false);
+      }
+    } catch (e) {
+      return json(res, 502, { error: "The assistant is unavailable right now. Please try again later." });
     }
 
     if (!aiRes.ok) {
@@ -122,7 +233,50 @@ module.exports = async (req, res) => {
     const clean = parts ? parts.filter(function (p) { return p && !p.thought && typeof p.text === "string"; }) : [];
     const raw = clean.map(function (p) { return p.text; }).join("").trim();
     if (!raw) return json(res, 502, { error: "The assistant returned an empty response. Please try again." });
-    return json(res, 200, { reply: raw });
+
+    // Extract structured markers, then strip every HTML comment from the reply.
+    const memoryRaw = raw.match(/<!--\s*MEMORY:([\s\S]*?)-->/i);
+    const actionRaw = raw.match(/<!--\s*ACTION:([\s\S]*?)-->/i);
+    const cardsRaw = raw.match(/<!--\s*CARDS:([\s\S]*?)-->/i);
+    const reply = raw.replace(/<!--[\s\S]*?-->/g, "").replace(/\n{3,}/g, "\n\n").trim();
+
+    let memoryUpdate = null;
+    const memObj = parseJsonMarker(memoryRaw && memoryRaw[1]);
+    if (memObj) memoryUpdate = safeObject(memObj);
+
+    let action = null;
+    const actObj = parseJsonMarker(actionRaw && actionRaw[1]);
+    if (actObj && typeof actObj.type === "string") {
+      if (actObj.type === "navigate" && typeof actObj.url === "string" && /^\/[A-Za-z0-9\-._~/]*$/.test(actObj.url)) {
+        action = {
+          type: "navigate",
+          url: actObj.url.slice(0, 200),
+          label: String(actObj.label || "Opening...").slice(0, 120)
+        };
+      } else if (actObj.type === "trailer" && typeof actObj.slug === "string") {
+        const m = catalogBySlug[slugify(actObj.slug)];
+        if (m && m.trailer) {
+          action = { type: "trailer", slug: slugify(m.title), url: String(m.trailer), card: cardMeta(m) };
+        }
+      } else if (actObj.type === "request_whatsapp" && typeof actObj.movie === "string") {
+        action = { type: "request_whatsapp", movie: String(actObj.movie).slice(0, 120) };
+      }
+    }
+
+    let cards = [];
+    const cardSlugs = parseJsonMarker(cardsRaw && cardsRaw[1]);
+    if (Array.isArray(cardSlugs)) {
+      const seen = {};
+      for (const s of cardSlugs.slice(0, 6)) {
+        const m = catalogBySlug[slugify(String(s))];
+        if (m && !seen[m.title]) {
+          seen[m.title] = 1;
+          cards.push(cardMeta(m));
+        }
+      }
+    }
+
+    return json(res, 200, { reply: reply, action: action, cards: cards, memoryUpdate: memoryUpdate });
   } catch (err) {
     return json(res, 500, { error: "Network error. Please check your connection and try again." });
   }
