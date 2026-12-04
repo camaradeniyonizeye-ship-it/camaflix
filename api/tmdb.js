@@ -1,5 +1,6 @@
 // TMDB lookup for the Owner Portal: returns the top match for a title with
 // ultra-high-res (/original/) poster and backdrop URLs.
+const { certPathFor, eroticAwareGenre } = require("../lib/adult-rating");
 const TMDB_API_KEY = process.env.TMDB_API_KEY || "";
 
 function json(res, code, obj, cache) {
@@ -45,7 +46,7 @@ module.exports = async (req, res) => {
     if (!top) return json(res, 404, { error: `No match found on TMDB for '${query}' (searched as ${mediaType})` });
 
     const detailRes = await fetch(
-      `https://api.themoviedb.org/3/${mediaType}/${top.id}?language=en-US${keyQuery}`,
+      `https://api.themoviedb.org/3/${mediaType}/${top.id}?language=en-US&append_to_response=${mediaType === "tv" ? "content_ratings" : "release_dates"}${keyQuery}`,
       { headers, signal: AbortSignal.timeout(10000) }
     );
     if (!detailRes.ok) return json(res, 502, { error: await tmdbError(detailRes) });
@@ -60,7 +61,7 @@ module.exports = async (req, res) => {
       title: d.title || d.name || "",
       year: releaseDate ? releaseDate.slice(0, 4) : "",
       country: (d.production_countries && d.production_countries[0] && d.production_countries[0].name) || (d.origin_country && d.origin_country[0]) || "",
-      genre: d.adult ? "Erotic" : ((d.genres && d.genres[0] && d.genres[0].name) || ""),
+      genre: eroticAwareGenre(mediaType, top, mediaType === "tv" ? d.content_ratings : d.release_dates, (d.genres && d.genres[0] && d.genres[0].name) || ""),
       rating: d.vote_average ? Number(d.vote_average.toFixed(1)) : null,
       description: d.overview || "",
       poster_url: "https://image.tmdb.org/t/p/original" + d.poster_path,
