@@ -1,4 +1,4 @@
-const { SITE, esc, slugify, toTitleCase, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchDubbers, fetchRatingCount, findDubberRow, countPillFor, cardFootFor } = require("../lib/layout");
+const { SITE, esc, slugify, toTitleCase, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchDubbers, fetchRatingCount, findDubberRow, countPillFor, cardFootFor, adultTagFor } = require("../lib/layout");
 const { videoSource } = require("../lib/player");
 
 function watchCard(m, dubberImgMap) {
@@ -9,9 +9,9 @@ function watchCard(m, dubberImgMap) {
   const genre = m.genre || "";
   const dImg = dubberImgMap ? dubberImgMap[String(m.dubber || "").trim().toLowerCase()] : "";
   return `<a class="card" href="/watch/${esc(slug)}">
-    <span class="rating-badge">\u2B50 ${esc(m.rating || "New")}</span>${String(genre).toLowerCase() === "erotic" ? '<span class="adult-badge">18+</span>' : ""}
+    <span class="rating-badge">\u2B50 ${esc(m.rating || "New")}</span>
     <span class="card-poster"><img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">${countPillFor(m)}</span>
-    <h3>${esc(toTitleCase(m.title))}</h3>
+    <h3>${esc(toTitleCase(m.title))}${String(genre).toLowerCase() === "erotic" ? adultTagFor() : ""}</h3>
     <p>${esc(year)} \u2022 ${esc(country)}${genre ? " \u2022 " + esc(genre) : ""}</p>
     ${cardFootFor(m, dImg)}
   </a>`;
@@ -172,7 +172,7 @@ module.exports = async (req, res) => {
 
     <div class="watch-title-meta">
       <div>
-        <h1 id="wTitle">${esc(title)}</h1>
+        <h1 id="wTitle">${esc(title)}${String(m.genre || "").toLowerCase() === "erotic" ? adultTagFor() : ""}</h1>
         <div class="watch-meta-sub">
           <span id="wDubberPill"><a class="dubber-pill large" href="/umusobanuzi/${esc(dubberSlug)}"><img class="dubber-pill-avatar" src="${esc(dubberPhoto)}" alt="${esc(toTitleCase(dubber))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${esc(toTitleCase(dubber))}</span></a></span>
           <span>\u2022</span>
