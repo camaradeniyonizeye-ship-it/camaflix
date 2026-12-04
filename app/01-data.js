@@ -660,6 +660,19 @@ function parseUniversalLink(rawInput) {
     };
   }
 
+  // Agasobanuyestore safelink — the base64 payload IS the direct MP4; decode
+  // and save the real file URL so both the client player and the server watch
+  // pages (lib/player.js) can play/download it without touching the countdown page.
+  const sl = input.match(/agasobanuyestore\.com\/safelink\?url=([A-Za-z0-9_-]+)/i);
+  if (sl) {
+    try {
+      let b64 = sl[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const dec = atob(b64);
+      if (/^https?:/i.test(dec)) return { watchUrl: dec, downloadUrl: dec };
+    } catch (e) {}
+  }
+
   // Mega.nz
   if (input.includes("mega.nz")) {
     let embedUrl = input;
