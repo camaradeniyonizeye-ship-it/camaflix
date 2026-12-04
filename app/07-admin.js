@@ -1452,7 +1452,7 @@ function renderAllCatalogs() {
   const dubbersGridEl = document.getElementById("dubbersGrid");
   if (dubbersGridEl) dubbersGridEl.innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-    return `<a class="dub-card" href="/umusobanuzi/${dubberSlugFor(d.name)}"><span class="rank">#${d.rank}</span><span class="card-poster"><img src="${dubPhotoUrl(d.img, 400)}" alt="${escapeHtml(toTitleCase(d.name))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span><h3>${escapeHtml(toTitleCase(d.name))} ✔</h3><div class="dub-meta"><button class="follow" onclick="event.preventDefault();event.stopPropagation();toggleFollow(this)">+ Follow</button><span class="dub-count">${count} titles</span></div></a>`;
+    return `<a class="dub-card" href="/umusobanuzi/${dubberSlugFor(d.name)}"><span class="rank">#${d.rank}</span><span class="card-poster"><img src="${dubPhotoUrl(d.img, 400)}" alt="${escapeHtml(toTitleCase(d.name))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span><h3>${escapeHtml(toTitleCase(d.name))}${verifiedBadge()}</h3><div class="dub-meta"><button class="follow" onclick="event.preventDefault();event.stopPropagation();toggleFollow(this)">+ Follow</button><span class="dub-count">${count} titles</span></div></a>`;
   }).join("");
 }
 

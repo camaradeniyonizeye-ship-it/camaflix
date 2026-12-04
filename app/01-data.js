@@ -266,11 +266,14 @@ function buildDownloadUrl(rawUrl, filename) {
 // Reusable clickable interpreter profile badge (avatar + name only).
 // Looks up the interpreter's photo in DUBBERS; falls back to /icon-192.png.
 // Pass large=true on the Watch page and Hero slideshow (26px avatar).
+function verifiedBadge() {
+  return '<svg class="verified-badge" width="16" height="16" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Verified" style="display:inline-block;vertical-align:-2px;margin-left:5px;flex-shrink:0"><path fill="#E60000" d="M100 12 C112 12 118 22 128 22 C138 22 146 14 156 20 C166 26 164 38 172 46 C180 54 190 54 190 66 C190 78 180 86 180 100 C180 114 190 122 190 134 C190 146 180 146 172 154 C164 162 166 174 156 180 C146 186 138 178 128 178 C118 178 112 188 100 188 C88 188 82 178 72 178 C62 178 54 186 44 180 C34 174 36 162 28 154 C20 146 10 146 10 134 C10 122 20 114 20 100 C20 86 10 78 10 66 C10 54 20 54 28 46 C36 38 34 26 44 20 C54 14 62 22 72 22 C82 22 88 12 100 12 Z"/><path fill="#FFFFFF" d="M54 91 L78 90 L94 109 C110 86 122 72 135 62 L154 62 C134 81 118 105 104 132 L80 132 Z"/></svg>';
+}
 function renderDubberBadge(dubberName, large = false, link = true) {
   const name = ((dubberName || "").trim() || "CamaFlix");
   const profile = findDubber(name);
   const img = profile ? profile.img : "/icon-192.png";
-  const inner = `<img class="dubber-pill-avatar" src="${dubPhotoUrl(img, 96)}" alt="${escapeHtml(toTitleCase(name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(toTitleCase(name))}</span>`;
+  const inner = `<img class="dubber-pill-avatar" src="${dubPhotoUrl(img, 96)}" alt="${escapeHtml(toTitleCase(name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(toTitleCase(name))}</span>${verifiedBadge()}`;
   if (link) return `<a class="dubber-pill${large ? " large" : ""}" href="/umusobanuzi/${dubberSlugFor(name)}" onclick="event.stopPropagation()">${inner}</a>`;
   return `<span class="dubber-pill${large ? " large" : ""}">${inner}</span>`;
 }
@@ -288,7 +291,7 @@ function absoluteUrl(u) {
 }
 
 const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com|niramirus\.com|ghbrisk\.com|hglink\.to|iplayerhls\.com)\/(?!f\/)(?:e\/)?([a-zA-Z0-9]+)/i;
-const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com|uqload\.[a-z]{2,4}/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com|uqload\.[a-z]{2,4}|strp2p\.com/i;
 const UQLOAD_EMBED = /((?:[a-z0-9-]+\.)?uqload\.[a-z]{2,4})\/(?:embed-)?([a-zA-Z0-9]+)\.html/i;
 
 function playerSrc(u) {
@@ -315,6 +318,10 @@ function playerSrc(u) {
   // Streamable
   const stb = str.match(/streamable\.com\/(?:[es]\/)?([a-z0-9]+)/i);
   if (stb) return `https://streamable.com/e/${stb[1]}`;
+  // DaddyM Films / strp2p — keep the #id fragment exactly as pasted
+  const spSrc = str.match(/src=["'](https?:\/\/[a-z0-9-]+\.strp2p\.com\/[^"']+)["']/i);
+  const sp = (spSrc ? spSrc[1] : str).match(/((?:[a-z0-9-]+\.)?strp2p\.com\/#[a-zA-Z0-9_-]+)/i);
+  if (sp) return "https://" + sp[1];
   // Facebook video
   if (/facebook\.com|fb\.watch/i.test(str)) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(str)}&show_text=false`;
   // TikTok video
@@ -688,6 +695,13 @@ function parseUniversalLink(rawInput) {
   const uq = (uqSrc ? uqSrc[1] : input).match(UQLOAD_EMBED);
   if (uq) {
     return { watchUrl: `https://${uq[1]}/embed-${uq[2]}.html`, downloadUrl: "" };
+  }
+
+  // DaddyM Films / strp2p — channel embeds use a #id fragment; watch-only host
+  const spSrc = input.match(/src=["'](https?:\/\/[a-z0-9-]+\.strp2p\.com\/[^"']+)["']/i);
+  const sp = (spSrc ? spSrc[1] : input).match(/((?:[a-z0-9-]+\.)?strp2p\.com\/#[a-zA-Z0-9_-]+)/i);
+  if (sp) {
+    return { watchUrl: "https://" + sp[1], downloadUrl: "" };
   }
 
   // hgcloud.to / hanerix.com / hqcloud.to (same host; page URL -> /e/ embed for the player)
