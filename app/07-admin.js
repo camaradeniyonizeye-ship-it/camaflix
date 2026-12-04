@@ -765,6 +765,39 @@ async function daddyFetchCatalog() {
   return out;
 }
 
+/* Dubber names don't always match across sites: Camaflix stores short
+   names ("gaheza", "sankara", "skov") while Daddy M uses full ones
+   ("Gaheza Simba", "Sankara Da Premier", "Sikov"). Compare
+   case-insensitively, allow first/last-token overlap and a 1-letter
+   typo on single-word names, so we only import a title again when it is
+   a GENUINELY different dubber's version. */
+function daddyLev1(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length] <= 1;
+}
+
+function daddyDubberMatch(dd, dubbers) {
+  if (!dd) return true;
+  const ddTokens = String(dd).split(/\s+/);
+  for (const d of dubbers) {
+    const tokens = String(d || "").split(/\s+/).filter(Boolean);
+    if (!tokens.length) continue;
+    if (d === dd) return true;
+    if (tokens[0] === ddTokens[0] || tokens[0] === ddTokens[ddTokens.length - 1] || tokens[tokens.length - 1] === ddTokens[0]) return true;
+    if (tokens.length === 1 && ddTokens.length === 1 && daddyLev1(tokens[0], ddTokens[0])) return true;
+  }
+  return false;
+}
+
 async function daddyMissingCheck() {
   const btn = document.getElementById("daddyMissingBtn");
   const status = document.getElementById("daddyMissingStatus");
@@ -777,18 +810,41 @@ async function daddyMissingCheck() {
     const catalog = await daddyFetchCatalog();
     if (status) status.textContent = "Loading your CamaFlix library ...";
     let mine = [];
-    try { mine = await adminRead("movies", { select: "title", limit: 5000 }); } catch (eRead) {}
-    if (!mine || !mine.length) mine = (typeof MOVIES !== "undefined" ? MOVIES : []).map(m => ({ title: m.title }));
-    const mineKeys = new Set();
-    (mine || []).forEach(m => { const k = daddyNormTitle(m.title); if (k) mineKeys.add(k); });
+    try { mine = await adminRead("movies", { select: "title,dubber", limit: 5000 }); } catch (eRead) {}
+    if (!mine || !mine.length) mine = (typeof MOVIES !== "undefined" ? MOVIES : []).map(m => ({ title: m.title, dubber: m.dubber }));
+    /* Same title with a DIFFERENT dubber is a separate version, not a
+       duplicate — index your library by title -> dubbers so those still
+       show up as importable extras for visitors. */
+    const byTitle = new Map();
+    (mine || []).forEach(m => {
+      const k = daddyNormTitle(m.title);
+      if (!k) return;
+      if (!byTitle.has(k)) byTitle.set(k, { dubbers: new Set(), unknown: false });
+      const entry = byTitle.get(k);
+      let d = String(m.dubber || "").trim();
+      if (!d || /^camaflix$/i.test(d)) {
+        const raw = String(m.title || "");
+        if (raw.includes(" - ")) d = raw.split(" - ").slice(1).join(" - ").trim();
+      }
+      if (d && !/^camaflix$/i.test(d)) entry.dubbers.add(d.toLowerCase());
+      else entry.unknown = true;
+    });
     const missing = [];
     const seen = new Set();
     (catalog || []).forEach(d => {
       if (!d || !d.slug) return;
       const k = daddyNormTitle(d.title);
-      if (!k || mineKeys.has(k) || seen.has(k)) return;
-      seen.add(d.slug);
-      missing.push(d);
+      const dd = String(d.dubber || "").trim().toLowerCase();
+      const seenKey = k + "::" + dd;
+      if (!k || seen.has(seenKey)) return;
+      seen.add(seenKey);
+      let diffDubber = false;
+      const have = byTitle.get(k);
+      if (have) {
+        if (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown) return; /* already have this dubber's version */
+        diffDubber = true; /* same title, genuinely different dubber -> add it as a separate version */
+      }
+      missing.push({ ...d, diffDubber, haveDubbers: have ? Array.from(have.dubbers) : [] });
     });
     window._daddyMissing = missing;
     if (!box) return;
@@ -800,11 +856,16 @@ async function daddyMissingCheck() {
       if (status) status.textContent = "\u2705 Nothing missing \u2014 catalogs are in sync.";
       return;
     }
-    let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83e\udde9 ' + missing.length + ' missing of ' + (catalog || []).length + ' Daddy M titles (newest first):</div>';
+    const diffCount = missing.filter(d => d.diffDubber).length;
+    let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83e\udde9 ' + missing.length + ' missing of ' + (catalog || []).length + ' Daddy M titles (newest first)'
+      + (diffCount ? ' \u2014 ' + diffCount + ' are other-dubber versions of titles you already have' : '') + ':</div>';
     missing.forEach(d => {
       const kind = /^s/i.test(String(d.type || "")) ? "Series" : "Movie";
+      const verNote = d.diffDubber
+        ? ' \u2022 <span style="color:#fbbf24">\u26a1 different-dubber version' + (d.haveDubbers && d.haveDubbers.length ? ' (you have: ' + escAdminHtml(d.haveDubbers.join(", ")) + ')' : '') + '</span>'
+        : "";
       html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
-        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(daddyCleanTitle(d.title)) + '</div>'
+        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(daddyCleanTitle(d.title)) + verNote + '</div>'
         + '<div style="font-size:11px;color:#9ca3af">' + escAdminHtml((d.category || "?").toLowerCase()) + ' \u2022 ' + kind + ' \u2022 ' + escAdminHtml(d.dubber || "no dubber") + '</div></div>'
         + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="daddyImportOne(\'' + d.slug + '\', this)">\u2b07\ufe0f Import</button></div>';
     });
