@@ -744,6 +744,27 @@ async function adminQuickPublish(e) {
   }
 
   const meta = autoDetectMetadata(rawTitle, desc);
+
+  /* Direct-file links (agasobanuyestore safelink, raw mp4) carry the dubber
+     name in the filename ("Title - Dubber.mp4") — mine it so for these links
+     the user only has to type the movie title. A typed "Title - Dubber" wins. */
+  const firstEpEl = document.getElementById("qEpLink_1");
+  const firstPartEl = document.getElementById("qPartLink1_1");
+  const firstDlEl = document.getElementById("qEpDl_1");
+  const linkHintRaw = linkFileHint(driveRaw) || linkFileHint(telegramRaw) || linkFileHint(downloadOverride) ||
+    linkFileHint(firstEpEl && firstEpEl.value) || linkFileHint(firstPartEl && firstPartEl.value) ||
+    linkFileHint(firstDlEl && firstDlEl.value);
+  if (linkHintRaw && linkHintRaw.includes(" - ")) {
+    const hintParts = linkHintRaw.split(" - ");
+    const hintDubber = hintParts.slice(1).join(" - ").trim();
+    const hintTitle = hintParts[0].trim();
+    if (meta.dubber === "CamaFlix" && hintDubber) {
+      const matchedSaved = DUBBERS.find(d => d.name.toLowerCase() === hintDubber.toLowerCase());
+      meta.dubber = matchedSaved ? matchedSaved.name : toTitleCase(hintDubber);
+    }
+    if (!meta.title && hintTitle) meta.title = toTitleCase(hintTitle);
+  }
+
   ensureDubberSaved(meta.dubber);
 
   const parsedTelegram = parseUniversalLink(telegramRaw);

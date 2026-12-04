@@ -646,6 +646,32 @@ function setPlayerSrc(u) {
   }
 }
 
+/* Filename hint from a direct-file or safelink URL. Agasobanuyestore/AgTimes
+   files are named "Title - Dubber.mp4", so the portal can auto-detect the
+   interpreter from the pasted link and the user only types the movie title. */
+function linkFileHint(u) {
+  const str = String(u || "");
+  if (!str) return "";
+  let file = "";
+  const sl = str.match(/agasobanuyestore\.com\/safelink\?url=([A-Za-z0-9_-]+)/i);
+  if (sl) {
+    try {
+      let b64 = sl[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const dec = atob(b64);
+      if (/^https?:/i.test(dec)) file = dec.split("?")[0].split("#")[0];
+    } catch (e) {}
+  }
+  if (!file) file = str.split("?")[0].split("#")[0];
+  const m = file.match(/([^\/#]+)\.(mp4|webm|mkv|mov|avi|m4v|ogv)$/i);
+  if (!m) return "";
+  let name = m[1];
+  try { name = decodeURIComponent(name); } catch (e) {}
+  // Strip the S3 uploader prefix (e.g. "1796215630304_3o24gi91kgw_Title...")
+  name = name.replace(/^\d{10,}_[A-Za-z0-9]+_(?=[A-Za-z])/, "");
+  return name.replace(/[\s_.]+$/, "").trim();
+}
+
 function parseUniversalLink(rawInput) {
   const input = absoluteUrl((rawInput || "").trim());
   if (!input) return { watchUrl: "", downloadUrl: "" };
@@ -658,6 +684,19 @@ function parseUniversalLink(rawInput) {
       watchUrl: `https://drive.google.com/file/d/${fileId}/preview`, 
       downloadUrl: `https://drive.usercontent.google.com/download?id=${fileId}&export=download&confirm=t` 
     };
+  }
+
+  // Agasobanuyestore safelink — the base64 payload IS the direct MP4; decode
+  // and save the real file URL so both the client player and the server watch
+  // pages (lib/player.js) can play/download it without touching the countdown page.
+  const sl = input.match(/agasobanuyestore\.com\/safelink\?url=([A-Za-z0-9_-]+)/i);
+  if (sl) {
+    try {
+      let b64 = sl[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const dec = atob(b64);
+      if (/^https?:/i.test(dec)) return { watchUrl: dec, downloadUrl: dec };
+    } catch (e) {}
   }
 
   // Mega.nz
