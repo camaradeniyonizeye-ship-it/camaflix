@@ -646,6 +646,8 @@ async function fetchTmdb4K(next) {
       toggleNewCountryInput();
     }
     if (data.description) document.getElementById("qDesc").value = data.description;
+    const trailerInput = document.getElementById("qTrailerUrl");
+    if (data.trailer_url && trailerInput && !trailerInput.value.trim()) trailerInput.value = data.trailer_url;
     if (typeof data.match === "number") tmdbMatchIndex = data.match;
     let msg = "✅ " + toTitleCase(data.title || rawTitle) + " filled from TMDB (4K poster)";
     if (typeof data.match === "number" && data.matches > 1) {
