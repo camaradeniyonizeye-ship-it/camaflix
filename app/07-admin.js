@@ -592,19 +592,21 @@ async function refreshAllPosters() {
   }
 }
 
-async function fetchTmdb4K() {
+let tmdbMatchIndex = 0;
+async function fetchTmdb4K(next) {
   const titleInput = document.getElementById("qTitle");
   const btn = document.getElementById("tmdbFetchBtn");
   const status = document.getElementById("tmdbFetchStatus");
   const rawTitle = (titleInput.value || "").split(" - ")[0].trim();
   if (!rawTitle) { if (status) status.textContent = "⚠️ Enter a title first, then fetch from TMDB."; return; }
   const type = document.getElementById("qType").value === "series" ? "series" : "movie";
+  if (!next) tmdbMatchIndex = 0; else tmdbMatchIndex += 1;
   const oldLabel = btn.innerText;
   btn.disabled = true;
   btn.innerText = "⏳ Fetching...";
   if (status) { status.textContent = ""; status.style.color = "#25D366"; }
   try {
-    const res = await fetch(`/api/tmdb?query=${encodeURIComponent(rawTitle)}&type=${type}`);
+    const res = await fetch(`/api/tmdb?query=${encodeURIComponent(rawTitle)}&type=${type}&match=${tmdbMatchIndex}`);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     if (data.poster_url) {
@@ -637,7 +639,13 @@ async function fetchTmdb4K() {
       toggleNewCountryInput();
     }
     if (data.description) document.getElementById("qDesc").value = data.description;
-    if (status) status.textContent = "✅ " + toTitleCase(data.title || rawTitle) + " filled from TMDB (4K poster)";
+    if (typeof data.match === "number") tmdbMatchIndex = data.match;
+    let msg = "✅ " + toTitleCase(data.title || rawTitle) + " filled from TMDB (4K poster)";
+    if (typeof data.match === "number" && data.matches > 1) {
+      msg += " — match " + (data.match + 1) + " of " + data.matches;
+      if (data.match + 1 < data.matches) msg += " • wrong movie? Click 🔁 Next match";
+    }
+    if (status) status.textContent = msg;
   } catch (err) {
     if (status) { status.style.color = "#ff6b6b"; status.textContent = "⚠️ " + err.message; }
   } finally {

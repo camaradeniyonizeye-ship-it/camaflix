@@ -455,6 +455,7 @@ function cardFoot(m){
 function rowCard(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
   const fresh = movieIsFresh(m);
+  const isErotic = String(m.genre || "").toLowerCase() === "erotic";
   let meta = "";
   if (m.comingSoon || m.coming_soon) {
     meta = `${m.year} • ${m.country || "Rwanda"}${m.genre ? " • " + m.genre : ""} • <span class="meta-red">Coming Soon</span>`;
@@ -470,7 +471,7 @@ function rowCard(m) {
   if (m.comingSoon || m.coming_soon) {
     return `<a class="row-card" href="${watchPathFor(m, 1)}">
     <span class="row-tag soon">⏳ COMING SOON</span>
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>${isErotic ? '<span class="adult-badge">18+</span>' : ""}
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h4>${escapeHtml(toTitleCase(m.title))}</h4>
@@ -480,7 +481,7 @@ function rowCard(m) {
   }
   return `<a class="row-card${fresh ? " fresh-card" : ""}" href="${watchPathFor(m, 1)}">
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>${isErotic ? '<span class="adult-badge">18+</span>' : ""}
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h4>${escapeHtml(toTitleCase(m.title))}</h4>
@@ -492,11 +493,12 @@ function rowCard(m) {
 function card(m) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
   const fresh = movieIsFresh(m);
+  const isErotic = String(m.genre || "").toLowerCase() === "erotic";
   const parts = getMovieParts(m);
   if (m.comingSoon || m.coming_soon) {
     return `<a class="card" href="${watchPathFor(m, 1)}">
     <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">⏳ COMING SOON</span>
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>${isErotic ? '<span class="adult-badge">18+</span>' : ""}
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h3>${toTitleCase(m.title)}</h3>
@@ -514,7 +516,7 @@ function card(m) {
   }
   return `<a class="card${fresh ? " fresh-card" : ""}" href="${watchPathFor(m, 1)}">
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>
+    <span class="rating-badge">★ ${displayRating(m).avg}</span>${isErotic ? '<span class="adult-badge">18+</span>' : ""}
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h3>${toTitleCase(m.title)}</h3>
