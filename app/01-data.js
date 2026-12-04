@@ -288,7 +288,8 @@ function absoluteUrl(u) {
 }
 
 const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com|niramirus\.com|ghbrisk\.com|hglink\.to|iplayerhls\.com)\/(?!f\/)(?:e\/)?([a-zA-Z0-9]+)/i;
-const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com|strp2p\.com/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com|uqload\.[a-z]{2,4}|strp2p\.com/i;
+const UQLOAD_EMBED = /((?:[a-z0-9-]+\.)?uqload\.[a-z]{2,4})\/(?:embed-)?([a-zA-Z0-9]+)\.html/i;
 
 function playerSrc(u) {
   const str = absoluteUrl(u);
@@ -304,6 +305,10 @@ function playerSrc(u) {
   if (okr) return `https://ok.ru/videoembed/${okr[1]}`;
   const vs2 = str.match(/vsembed\.com\/(?!e\/|watch\/|embed\/|download\/)\??([a-zA-Z0-9_-]+)/i);
   if (vs2) return `https://vsembed.com/e/${vs2[1]}`;
+  // Uqload — normalize page/embed URL (or iframe code) to the canonical embed form
+  const uqSrc = str.match(/src=["'](https?:\/\/uqload\.[^"']+)["']/i);
+  const uqm = (uqSrc ? uqSrc[1] : str).match(UQLOAD_EMBED);
+  if (uqm) return `https://${uqm[1]}/embed-${uqm[2]}.html`;
   // Vimeo
   const vm = str.match(/vimeo\.com\/(?:video\/)?(\d{6,})/i);
   if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
@@ -680,6 +685,13 @@ function parseUniversalLink(rawInput) {
   const avc = avcInput.match(/avcaption\.com\/(?:watch|embed)\/([a-f0-9]{16,64})/i);
   if (avc) {
     return { watchUrl: `https://avcaption.com/embed/${avc[1]}`, downloadUrl: "" };
+  }
+
+  // Uqload — embed code paste or page/embed URL -> canonical /embed- form; watch-only host
+  const uqSrc = input.match(/src=["'](https?:\/\/uqload\.[^"']+)["']/i);
+  const uq = (uqSrc ? uqSrc[1] : input).match(UQLOAD_EMBED);
+  if (uq) {
+    return { watchUrl: `https://${uq[1]}/embed-${uq[2]}.html`, downloadUrl: "" };
   }
 
   // DaddyM Films / strp2p — channel embeds use a #id fragment; watch-only host
