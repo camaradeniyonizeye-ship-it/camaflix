@@ -10,6 +10,15 @@ function json(res, code, obj, cache) {
   res.end(JSON.stringify(obj));
 }
 
+// Best official YouTube video: official Trailer > any Trailer > Teaser.
+function pickVideo(list) {
+  const vids = Array.isArray(list) ? list : [];
+  return vids.find(v => v.type === "Trailer" && v.official === true) ||
+    vids.find(v => v.type === "Trailer") ||
+    vids.find(v => v.type === "Teaser") ||
+    null;
+}
+
 // Reads TMDB's own { status_message } so the Owner Portal shows the exact
 // upstream reason (invalid key, rate limit, ...) with the HTTP status code.
 async function tmdbError(res) {
@@ -97,14 +106,23 @@ module.exports = async (req, res) => {
       return json(res, 404, { error: `Found '${d.title || d.name || query}' on TMDB, but no official poster image is available` });
     }
 
+    // Best official YouTube trailer: official Trailer > any Trailer > Teaser.
+    // A fetched season overrides this below with its own trailer when present.
+    const vids = (d.videos && Array.isArray(d.videos.results))
+      ? d.videos.results.filter(v => v && v.site === "YouTube" && v.key)
+      : [];
+    let bestVideo = pickVideo(vids);
+
     // Season-specific info: that season's poster (falls back to the series
-    // poster) and its exact episode count.
+    // poster), its exact episode count, and its own trailer (a season
+    // trailer wins over the series-wide one).
     let seasonEpisodes = null;
     let seasonPosterPath = null;
     if (mediaType === "tv" && seasonNum) {
-      const [seasonRes, seasonImgRes] = await Promise.all([
+      const [seasonRes, seasonImgRes, seasonVidRes] = await Promise.all([
         fetch(`https://api.themoviedb.org/3/tv/${top.id}/season/${seasonNum}?language=en-US${keyQuery}`, { headers, signal: AbortSignal.timeout(10000) }).catch(() => null),
-        fetch(`https://api.themoviedb.org/3/tv/${top.id}/season/${seasonNum}/images?include_image_language=en,null${keyQuery}`, { headers, signal: AbortSignal.timeout(10000) }).catch(() => null)
+        fetch(`https://api.themoviedb.org/3/tv/${top.id}/season/${seasonNum}/images?include_image_language=en,null${keyQuery}`, { headers, signal: AbortSignal.timeout(10000) }).catch(() => null),
+        fetch(`https://api.themoviedb.org/3/tv/${top.id}/season/${seasonNum}/videos?language=en-US${keyQuery}`, { headers, signal: AbortSignal.timeout(10000) }).catch(() => null)
       ]);
       if (seasonRes && seasonRes.ok) {
         const sd = await seasonRes.json().catch(() => null);
@@ -115,19 +133,16 @@ module.exports = async (req, res) => {
         const ps = si && Array.isArray(si.posters) ? si.posters.filter(p => p && p.file_path) : [];
         if (ps.length) seasonPosterPath = ps[0].file_path;
       }
+      if (seasonVidRes && seasonVidRes.ok) {
+        const sv = await seasonVidRes.json().catch(() => null);
+        const sVids = (sv && Array.isArray(sv.results)) ? sv.results.filter(v => v && v.site === "YouTube" && v.key) : [];
+        const sBest = pickVideo(sVids);
+        if (sBest) bestVideo = sBest;
+      }
     }
 
     const releaseDate = d.release_date || d.first_air_date || "";
 
-    // Best official YouTube trailer: official Trailer > any Trailer > Teaser.
-    const vids = (d.videos && Array.isArray(d.videos.results))
-      ? d.videos.results.filter(v => v && v.site === "YouTube" && v.key)
-      : [];
-    const bestVideo =
-      vids.find(v => v.type === "Trailer" && v.official === true) ||
-      vids.find(v => v.type === "Trailer") ||
-      vids.find(v => v.type === "Teaser") ||
-      null;
     const trailerUrl = bestVideo ? "https://www.youtube.com/watch?v=" + bestVideo.key : null;
     const trailerEmbedUrl = bestVideo ? "https://www.youtube.com/embed/" + bestVideo.key : null;
     return json(res, 200, {
