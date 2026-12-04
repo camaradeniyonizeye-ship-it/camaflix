@@ -150,6 +150,29 @@ module.exports = async (req, res) => {
   const { action, table, payload, match, select, order, limit } = body;
 
   if (action === "verify") return json(res, 200, { ok: true });
+
+  if (action === "daddym") {
+    // Server-side proxy for Daddy M's public Sanity CMS. Their API CDN only
+    // returns CORS headers for allow-listed origins (daddymfilms.com), so a
+    // browser fetch from this app fails with a 403 ("Failed to fetch") — the
+    // server has no Origin and gets a clean 200. Read-only: only GROQ queries
+    // scoped to the public "movie" documents are accepted.
+    const query = String((payload && payload.query) || "");
+    if (!query || query.length > 4000 || query.indexOf('*[_type=="movie"') !== 0) {
+      return json(res, 400, { error: "Invalid Daddy M query" });
+    }
+    try {
+      const r = await fetch("https://69cl5341.apicdn.sanity.io/v1/data/query/production?query=" + encodeURIComponent(query));
+      const text = await r.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+      if (!r.ok || !data) return json(res, 502, { error: "Daddy M catalog request failed (" + r.status + ")" });
+      return json(res, 200, { data: data.result || [] });
+    } catch (eDm) {
+      return json(res, 502, { error: "Daddy M catalog unreachable" });
+    }
+  }
+
   if (!ALLOWED_TABLES.has(table)) return json(res, 400, { error: 'Table "' + table + '" is not permitted' });
 
   try {
