@@ -222,7 +222,33 @@ const OWNER_PORTAL_HTML = `
           <button class="ghost" onclick="loadMoviesFromCloud()">🔄 Refresh Database</button>
         </div>
       </div>
-      <input id="adminMoviesSearch" placeholder="🔍 Search a movie to update — title, interpreter, year, country, genre..." oninput="renderAdminMoviesList()" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:14px">
+      <input id="adminMoviesSearch" placeholder="🔍 Search a movie to update — title, interpreter, year, country, genre..." oninput="renderAdminMoviesList()" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:10px">
+      <div id="adminMovieFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <select id="adminFilterType" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:110px">
+          <option value="">Type: All</option>
+          <option value="movie">🎬 Movies</option>
+          <option value="series">📺 Series</option>
+        </select>
+        <select id="adminFilterDubber" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:140px">
+          <option value="">Interpreter: All</option>
+        </select>
+        <select id="adminFilterGenre" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:120px">
+          <option value="">Genre: All</option>
+        </select>
+        <select id="adminFilterStatus" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:130px">
+          <option value="">Status: All</option>
+          <option value="available">✅ Available</option>
+          <option value="soon">⏳ Coming Soon</option>
+          <option value="parts">🎞️ Has Parts (A/B)</option>
+        </select>
+        <select id="adminSort" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:120px">
+          <option value="new">Sort: Newest</option>
+          <option value="old">Sort: Oldest</option>
+          <option value="az">Sort: A → Z</option>
+        </select>
+        <button onclick="resetAdminMovieFilters()" style="background:#1a1a1a;border:1px solid #333;color:#ccc;padding:9px 14px;border-radius:10px;font-size:12.5px;cursor:pointer">✕ Clear</button>
+      </div>
+      <div id="adminMoviesCount" style="color:#888;font-size:12px;margin:-6px 0 10px"></div>
       <div class="admin-list" id="adminMoviesList"></div>
     </div>
 
