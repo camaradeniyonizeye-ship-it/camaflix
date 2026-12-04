@@ -668,6 +668,17 @@ async function fetchTmdb4K(next) {
 }
 
 const DADDYM_SANITY = "https://69cl5341.apicdn.sanity.io/v1/data/query/production?query=";
+
+/* Daddy M's Sanity API only sends CORS headers to allow-listed origins
+   (daddymfilms.com, localhost) — a browser fetch from this app dies with a
+   403 / "Failed to fetch". Route every query through /api/admin
+   (action "daddym"), which fetches it server-side instead. */
+async function daddyQuery(groq) {
+  const rows = await adminWrite({ action: "daddym", payload: { query: groq } });
+  if (Array.isArray(rows)) return rows;
+  return rows ? [rows] : []; /* single-doc GROQ ([0]{...}) returns an object */
+}
+
 async function fetchDaddyM() {
   const status = document.getElementById("daddyFetchStatus");
   const titleEl = document.getElementById("qTitle");
@@ -678,11 +689,7 @@ async function fetchDaddyM() {
   if (status) status.textContent = "Fetching " + slug + " ...";
   const q = '*[_type=="movie" && slug.current=="' + slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}';
   let doc = null;
-  try {
-    const r = await fetch(DADDYM_SANITY + encodeURIComponent(q));
-    const j = await r.json();
-    doc = j && j.result;
-  } catch (e) {}
+  try { doc = (await daddyQuery(q))[0] || null; } catch (e) {}
   if (!doc) { if (status) status.textContent = "Not found (or network error) \u2014 check the slug."; return; }
   const dubber = (doc.dubber || "").trim();
   const title = (doc.title || "").trim();
@@ -756,9 +763,7 @@ async function daddyFetchCatalog() {
   const q = '*[_type=="movie"]{title,"slug":slug.current,"dubber":translator->name,category,type,"created":_createdAt} | order(_createdAt desc)';
   const out = [];
   for (let off = 0; off < 1600; off += 400) {
-    const r = await fetch(DADDYM_SANITY + encodeURIComponent(q + "[" + off + "..." + (off + 400) + "]"));
-    const j = await r.json();
-    const rows = (j && j.result) || [];
+    const rows = await daddyQuery(q + "[" + off + "..." + (off + 400) + "]");
     out.push.apply(out, rows);
     if (rows.length < 400) break;
   }
@@ -977,9 +982,7 @@ async function daddyImportOne(slug, btnEl) {
   const status = document.getElementById("daddyMissingStatus");
   if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
   try {
-    const r = await fetch(DADDYM_SANITY + encodeURIComponent(DADDYM_DOC_QUERY + slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'));
-    const j = await r.json();
-    const doc = j && j.result;
+    const doc = (await daddyQuery(DADDYM_DOC_QUERY + slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'))[0];
     if (!doc) throw new Error("Not found on Daddy M");
     const payload = await daddyBuildPayload(doc);
     if (!payload) throw new Error("No video links on Daddy M for this title");
@@ -1007,9 +1010,7 @@ async function daddyImportAll() {
     const d = list[i];
     if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing " + (i + 1) + "/" + list.length + ": " + daddyCleanTitle(d.title) + " ..."; }
     try {
-      const r = await fetch(DADDYM_SANITY + encodeURIComponent(DADDYM_DOC_QUERY + d.slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'));
-      const j = await r.json();
-      const doc = j && j.result;
+      const doc = (await daddyQuery(DADDYM_DOC_QUERY + d.slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'))[0];
       if (!doc) { failed++; continue; }
       const payload = await daddyBuildPayload(doc);
       if (!payload) { noLinks++; continue; }
