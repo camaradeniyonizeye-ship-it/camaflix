@@ -427,7 +427,7 @@ function pinnedBodyHtml(text) {
   return esc;
 }
 function adminVerifiedBadgeHtml() {
-  return '<span class="cf-admin-verified"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>Admin</span>';
+  return '<span class="cf-admin-verified">' + verifiedBadge() + 'Admin</span>';
 }
 async function removeGlobalPinnedRows() {
   try {
