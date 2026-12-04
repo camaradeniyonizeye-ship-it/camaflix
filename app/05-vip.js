@@ -330,14 +330,15 @@ function openDubber(name) {
   const target = "/umusobanuzi/" + dubberSlugFor(name);
   if (window.location.pathname !== target) { window.location.href = target; return; }
   const d = findDubber(name) || {name, bio: `Titles interpreted by ${name} on CamaFlix.`, img: "/icon-192.png"};
-  document.getElementById("dpName").innerText = d.name;
-  document.getElementById("dpName2").innerText = d.name;
+  const dn = toTitleCase(d.name);
+  document.getElementById("dpName").innerText = dn;
+  document.getElementById("dpName2").innerText = dn;
   document.getElementById("dpBio").innerText = d.bio;
   document.getElementById("dpImg").src = dubPhotoUrl(d.img, 400);
-  document.getElementById("dpTitle").innerText = `Titles by ${d.name}`;
+  document.getElementById("dpTitle").innerText = `Titles by ${dn}`;
   const works = MOVIES.filter(m => sameName(m.dubber, d.name));
   document.getElementById("dpCount").innerText = works.length;
-  document.getElementById("dpGrid").innerHTML = works.length ? works.map(card).join("") : `<div class="empty-state">No titles uploaded yet for ${escapeHtml(d.name)}.</div>`;
+  document.getElementById("dpGrid").innerHTML = works.length ? works.map(card).join("") : `<div class="empty-state">No titles uploaded yet for ${escapeHtml(dn)}.</div>`;
   document.getElementById("dpLatestBtn").onclick = () => openMovie((works[0] || MOVIES[0]).title, true);
   show("dubberProfile");
 }

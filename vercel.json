@@ -116,7 +116,7 @@
       ]
     },
     {
-      "source": "/(icon-192.png|icon-512.png|apple-touch-icon.png|favicon.ico|favicon.svg|icon-xmas.svg|camaflix-watermark.png|whatsapp-icon.png)",
+      "source": "/(icon-192.png|icon-512.png|apple-touch-icon.png|favicon.ico|favicon.svg|camaflix-watermark.png|whatsapp-icon.png)",
       "headers": [
         {
           "key": "Cache-Control",

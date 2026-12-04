@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
     }
 
     const detailRes = await fetch(
-      `https://api.themoviedb.org/3/${mediaType}/${top.id}?language=en-US&append_to_response=${mediaType === "tv" ? "content_ratings,keywords" : "release_dates,keywords"}${keyQuery}`,
+      `https://api.themoviedb.org/3/${mediaType}/${top.id}?language=en-US&append_to_response=${mediaType === "tv" ? "content_ratings,keywords,videos" : "release_dates,keywords,videos"}${keyQuery}`,
       { headers, signal: AbortSignal.timeout(10000) }
     );
     if (!detailRes.ok) return json(res, 502, { error: await tmdbError(detailRes) });
@@ -76,6 +76,18 @@ module.exports = async (req, res) => {
     }
 
     const releaseDate = d.release_date || d.first_air_date || "";
+
+    // Best official YouTube trailer: official Trailer > any Trailer > Teaser.
+    const vids = (d.videos && Array.isArray(d.videos.results))
+      ? d.videos.results.filter(v => v && v.site === "YouTube" && v.key)
+      : [];
+    const bestVideo =
+      vids.find(v => v.type === "Trailer" && v.official === true) ||
+      vids.find(v => v.type === "Trailer") ||
+      vids.find(v => v.type === "Teaser") ||
+      null;
+    const trailerUrl = bestVideo ? "https://www.youtube.com/watch?v=" + bestVideo.key : null;
+    const trailerEmbedUrl = bestVideo ? "https://www.youtube.com/embed/" + bestVideo.key : null;
     return json(res, 200, {
       title: d.title || d.name || "",
       year: releaseDate ? releaseDate.slice(0, 4) : "",
@@ -85,6 +97,8 @@ module.exports = async (req, res) => {
       description: d.overview || "",
       poster_url: "https://image.tmdb.org/t/p/original" + d.poster_path,
       backdrop_url: d.backdrop_path ? "https://image.tmdb.org/t/p/original" + d.backdrop_path : null,
+      trailer_url: trailerUrl,
+      trailer_embed_url: trailerEmbedUrl,
       match: matchUsed,
       matches
     }, directId ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=604800");
