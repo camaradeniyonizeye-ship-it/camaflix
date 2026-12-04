@@ -79,7 +79,11 @@ const OWNER_PORTAL_HTML = `
             <button type="button" id="posterRefreshBtn" class="ghost" onclick="refreshAllPosters()" style="padding:7px 14px;font-size:12.5px">🔄 Refresh All Posters (TMDB)</button>
             <span id="tmdbFetchStatus" style="color:#25D366;font-size:12px"></span>
             <span id="posterRefreshStatus" style="color:#25D366;font-size:12px"></span>
+            <button type="button" id="daddyMissingBtn" class="ghost" onclick="daddyMissingCheck()" title="Compare Daddy M's full catalog (670+ titles) with CamaFlix and list everything you are missing, newest first" style="padding:7px 14px;font-size:12.5px">🔍 What am I missing?</button>
+            <button type="button" id="daddyImportAllBtn" class="ghost" onclick="daddyImportAll()" title="Import every missing Daddy M title straight into Supabase with poster, description, trailer, dubber and video links" style="display:none;padding:7px 14px;font-size:12.5px">⬇️ Import all missing</button>
+            <span id="daddyMissingStatus" style="color:#25D366;font-size:12px"></span>
           </div>
+          <div id="daddyMissingBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
           <div>
