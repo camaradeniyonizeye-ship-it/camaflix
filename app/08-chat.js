@@ -1,242 +1,387 @@
-/* Camaflix AI — Gemini-style assistant UI.
-   Sections: Style | Storage & Multi-Session Memory | Image Compression & Upload |
-   TTS & Speech Recognition | Gemini UI, Drawer & Cards | Voice Overlay | Event Listeners.
+/* Camaflix AI — Google Gemini visual interface (v2).
+   Sections: Style (tokens + layout) | Storage & Multi-Session Memory |
+   Image Compression & Upload | TTS & Speech Recognition |
+   Gemini UI, Drawer & Cards | Voice Overlay & Wake Word | API + Event Listeners.
    All CSS is injected here; no separate stylesheet needed. */
 (function () {
-  if (document.getElementById('cf-chat-btn')) return;
+  if (document.getElementById('gemini-fab') || document.getElementById('cf-chat-btn')) return;
 
   /* ============================================================
-     SECTION 1: STYLE (injected, no separate CSS file)
+     SECTION 1: STYLE (Gemini tokens + layout, injected)
      ============================================================ */
   const style = document.createElement('style');
   style.textContent = `
-    #cf-chat-btn {
+    #camaflix-ai-root {
+      --gem-canvas: #131314;
+      --gem-sidebar: #1e1f20;
+      --gem-surface: #1e1f20;
+      --gem-surface-hover: #282a2c;
+      --gem-text: #e3e3e3;
+      --gem-muted: #c4c7c5;
+      --gem-border: #333537;
+      --gem-spark: linear-gradient(74deg, #4285f4 0%, #9b72cb 45%, #d96570 100%);
+      font-family: "Google Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+      font-size: 16px; line-height: 1.75;
+    }
+
+    /* Floating trigger button (exact non-overlapping coordinates) */
+    #gemini-fab {
       position: fixed; bottom: 84px; right: 22px; z-index: 9998;
-      width: 56px; height: 56px; background-color: #ffffff; border: none;
+      width: 56px; height: 56px; background: #ffffff; border: none;
       border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       padding: 6px; user-select: none; -webkit-user-select: none; touch-action: manipulation;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-      animation: cfAiFloat 3.5s ease-in-out infinite;
+      animation: gemFloat 3.5s ease-in-out infinite;
     }
-    #cf-chat-btn:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 12px 28px rgba(78, 24, 168, 0.45); }
-    #cf-chat-btn:active { transform: scale(0.96); }
-    #cf-chat-btn svg { width: 100%; height: 100%; overflow: visible; }
-    @keyframes cfAiFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
-    @keyframes cfSparklePulse { 0%, 100% { filter: drop-shadow(0 0 3px rgba(29, 86, 216, 0.6)); } 50% { filter: drop-shadow(0 0 9px rgba(158, 0, 126, 0.75)); } }
-    #cf-chat-btn .cf-spark-glow { animation: cfSparklePulse 2.6s ease-in-out infinite; }
+    #gemini-fab:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 12px 28px rgba(66, 133, 244, 0.45); }
+    #gemini-fab:active { transform: scale(0.96); }
+    #gemini-fab svg { width: 100%; height: 100%; overflow: visible; }
+    @keyframes gemFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+    @keyframes gemSparklePulse { 0%, 100% { filter: drop-shadow(0 0 3px rgba(66, 133, 244, 0.6)); } 50% { filter: drop-shadow(0 0 9px rgba(217, 101, 112, 0.75)); } }
+    #gemini-fab .gem-spark-glow { animation: gemSparklePulse 2.6s ease-in-out infinite; }
 
-    #cf-chat-box {
+    /* Panel: compact popup + fullscreen workspace */
+    #gemini-panel {
       position: fixed; bottom: 150px; right: 22px; z-index: 9999;
-      width: 340px; max-width: calc(100vw - 32px); height: 460px;
-      max-height: calc(100vh - 180px); background: #11151f;
-      border: 1px solid #262c3d; border-radius: 14px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
-      display: none; flex-direction: column; overflow: hidden; font-family: inherit;
+      width: 384px; max-width: calc(100vw - 32px); height: 588px;
+      max-height: calc(100vh - 180px);
+      background: var(--gem-canvas); border: 1px solid var(--gem-border);
+      border-radius: 16px; box-shadow: 0 14px 44px rgba(0, 0, 0, 0.8);
+      display: none; flex-direction: column; overflow: hidden;
+      color: var(--gem-text); font-family: inherit; font-size: 16px; line-height: 1.75;
     }
-    #cf-chat-box.open { display: flex; }
-
-    #cf-chat-drawer {
-      position: absolute; top: 0; left: 0; bottom: 0; width: 250px; z-index: 30;
-      background: #0c0f17; border-right: 1px solid #262c3d;
-      transform: translateX(-100%); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex; flex-direction: column; padding: 12px; gap: 8px; overflow-y: auto;
-    }
-    #cf-chat-drawer.open { transform: translateX(0); box-shadow: 14px 0 30px rgba(0,0,0,0.6); }
-    .cf-drawer-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; margin: 6px 2px 0; }
-    #cf-drawer-new {
-      background: linear-gradient(135deg, #9e007e, #1d56d8); color: #fff; border: none;
-      border-radius: 999px; padding: 9px 12px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
-    }
-    #cf-drawer-sessions { display: flex; flex-direction: column; gap: 2px; max-height: 160px; overflow-y: auto; }
-    .cf-session-row {
-      display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 8px;
-      color: #cbd5e1; font-size: 12.5px; cursor: pointer;
-    }
-    .cf-session-row:hover { background: #1c2232; }
-    .cf-session-row.active { background: #1c2232; color: #fff; }
-    .cf-session-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cf-session-del { background: none; border: none; color: #6b7280; cursor: pointer; font-size: 13px; padding: 2px 4px; flex: 0 0 auto; }
-    .cf-session-del:hover { color: #f87171; }
-    #cf-drawer-memory { font-size: 12px; color: #9ca3af; line-height: 1.5; padding: 4px 2px; }
-    #cf-drawer-memory b { color: #e5e7eb; }
-    #cf-memory-clear {
-      background: #1c2232; color: #f87171; border: 1px solid #2d3548; border-radius: 8px;
-      padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; width: 100%;
-    }
-    .cf-drawer-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 2px; font-size: 12.5px; color: #cbd5e1; }
-    .cf-switch { position: relative; width: 36px; height: 20px; flex: 0 0 auto; }
-    .cf-switch input { opacity: 0; width: 0; height: 0; }
-    .cf-switch span { position: absolute; inset: 0; background: #2d3548; border-radius: 999px; cursor: pointer; transition: background 0.2s; }
-    .cf-switch span:before { content: ""; position: absolute; width: 14px; height: 14px; border-radius: 50%; left: 3px; top: 3px; background: #fff; transition: transform 0.2s; }
-    .cf-switch input:checked + span { background: #1d56d8; }
-    .cf-switch input:checked + span:before { transform: translateX(16px); }
-
-    #cf-chat-header {
-      background: #171c29; padding: 10px 12px; display: flex; justify-content: space-between;
-      align-items: center; border-bottom: 1px solid #262c3d; color: #ffffff; font-weight: 600; font-size: 14px;
-    }
-    #cf-chat-header-title { display: flex; align-items: center; gap: 7px; }
-    #cf-chat-header-title svg { width: 20px; height: 20px; }
-    #cf-chat-menu { background: none; border: none; color: #9ca3af; font-size: 18px; cursor: pointer; padding: 4px 8px 4px 0; line-height: 1; }
-    #cf-chat-menu:hover { color: #fff; }
-    #cf-chat-header-actions { display: flex; align-items: center; gap: 2px; }
-    #cf-chat-tts, #cf-chat-voice, #cf-chat-expand {
-      background: none; border: none; color: #9ca3af; font-size: 15px; line-height: 1; cursor: pointer; padding: 2px 5px;
-    }
-    #cf-chat-tts:hover, #cf-chat-voice:hover, #cf-chat-expand:hover { color: #ffffff; }
-    #cf-chat-tts.off { color: #4b5563; }
-    #cf-chat-close { background: none; border: none; color: #9ca3af; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; }
-    #cf-chat-close:hover { color: #ffffff; }
-
-    #cf-chat-welcome { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 14px; }
-    #cf-chat-welcome.show { display: flex; }
-    #cf-welcome-emblem {
-      width: 58px; height: 58px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #9e007e, #4e18a8, #1d56d8);
-      box-shadow: 0 0 26px rgba(78, 24, 168, 0.55);
-    }
-    #cf-welcome-emblem svg { width: 34px; height: 34px; }
-    #cf-welcome-greet { color: #f3f4f6; font-size: 16px; font-weight: 700; text-align: center; }
-    #cf-welcome-sub { color: #9ca3af; font-size: 12.5px; text-align: center; margin-top: -8px; }
-    #cf-welcome-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 300px; }
-    .cf-wcard {
-      background: #171c29; border: 1px solid #262c3d; border-radius: 12px; padding: 10px;
-      color: #cbd5e1; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; line-height: 1.35;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-    .cf-wcard:hover { border-color: #4e18a8; color: #ffffff; }
-
-    #cf-chat-messages {
-      flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column;
-      gap: 10px; font-size: 13.5px; line-height: 1.45; scrollbar-width: none;
-    }
-    #cf-chat-messages::-webkit-scrollbar { display: none; }
-    .cf-msg { padding: 9px 12px; border-radius: 11px; max-width: 88%; word-wrap: break-word; }
-    .cf-msg.bot { background: #1c2232; color: #e5e7eb; align-self: flex-start; border-bottom-left-radius: 3px; }
-    .cf-msg.user { background: #4e18a8; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 3px; white-space: pre-wrap; }
-    .cf-msg-img { max-width: 200px; max-height: 150px; border-radius: 8px; display: block; margin-bottom: 6px; }
-    #cf-chat-messages strong { color: #ffffff; font-weight: 600; }
-    .cf-h3 { font-weight: 700; color: #ffffff; font-size: 13.5px; margin: 8px 0 4px; }
-    .cf-line { margin: 0 0 4px; }
-    .cf-bullet { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 4px; }
-    .cf-dot-bullet { color: #ff4d6d; flex: 0 0 auto; line-height: 1.45; }
-    .cf-link { color: #60a5fa; text-decoration: underline; }
-    .cf-link:hover { color: #93c5fd; }
-    .cf-tts-replay { background: none; border: none; color: #6b7280; font-size: 12px; cursor: pointer; padding: 4px 0 0; display: inline-block; }
-    .cf-tts-replay:hover { color: #93c5fd; }
-
-    .cf-cards-row { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; }
-    .cf-cards-row::-webkit-scrollbar { display: none; }
-    .cf-card { flex: 0 0 150px; width: 150px; background: #171c29; border: 1px solid #262c3d; border-radius: 12px; overflow: hidden; text-align: left; }
-    .cf-card-poster { display: block; width: 100%; aspect-ratio: 2 / 3; background: #0d1017; overflow: hidden; }
-    .cf-card-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cf-card-info { padding: 7px 8px 8px; }
-    .cf-card-title { display: block; color: #ffffff; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cf-card-sub { color: #9ca3af; font-size: 10.5px; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cf-card-pill { display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; border-radius: 999px; padding: 2px 7px; text-transform: uppercase; }
-    .cf-pill-free { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
-    .cf-pill-vip { background: rgba(250, 204, 21, 0.16); color: #facc15; }
-    .cf-pill-soon { background: rgba(96, 165, 250, 0.16); color: #60a5fa; }
-    .cf-card-btns { display: flex; gap: 5px; margin-top: 7px; }
-    .cf-card-btn { flex: 1; border: none; border-radius: 7px; padding: 5px 0; font-size: 10.5px; font-weight: 700; cursor: pointer; background: #2d3548; color: #e5e7eb; }
-    .cf-card-btn:hover { background: #3a4359; }
-    .cf-card-btn.watch { background: linear-gradient(135deg, #9e007e, #1d56d8); color: #fff; }
-
-    .cf-trailer-wrap { margin-top: 8px; border-radius: 10px; overflow: hidden; background: #000; }
-    .cf-trailer-frame { position: relative; width: 100%; padding-top: 56.25%; }
-    .cf-trailer-frame iframe, .cf-trailer-frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .cf-trailer-actions { display: flex; gap: 6px; padding: 7px 8px; background: #0d1017; }
-    .cf-trailer-actions button { flex: 1; border: none; border-radius: 7px; padding: 6px 0; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .cf-trailer-close { background: #2d3548; color: #e5e7eb; }
-    .cf-trailer-watch { background: linear-gradient(135deg, #9e007e, #1d56d8); color: #fff; }
-
-    .cf-action-pill {
-      display: flex; align-items: center; gap: 8px; margin-top: 8px; background: rgba(29, 86, 216, 0.14);
-      border: 1px solid rgba(29, 86, 216, 0.5); color: #93c5fd; border-radius: 999px;
-      padding: 6px 12px; font-size: 12px; font-weight: 600;
-    }
-    .cf-action-pill .cf-spinner {
-      width: 12px; height: 12px; border: 2px solid rgba(147, 197, 253, 0.3);
-      border-top-color: #93c5fd; border-radius: 50%; animation: cfSpin 0.8s linear infinite; flex: 0 0 auto;
-    }
-    @keyframes cfSpin { to { transform: rotate(360deg); } }
-    .cf-action-cancel { background: none; border: none; color: #93c5fd; text-decoration: underline; cursor: pointer; font-size: 11.5px; padding: 0; margin-left: auto; }
-    .cf-wa-btn {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; background: #22c55e; color: #052e16;
-      border: none; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
-    }
-    .cf-wa-btn:hover { background: #4ade80; }
-
-    #cf-chat-image-preview { display: none; padding: 6px 10px 0; background: #11151f; }
-    #cf-chat-image-preview.show { display: flex; }
-    .cf-img-pill { display: flex; align-items: center; gap: 8px; background: #1c2232; border: 1px solid #2d3548; border-radius: 10px; padding: 5px 8px; }
-    .cf-img-pill img { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; }
-    .cf-img-pill span { color: #cbd5e1; font-size: 11.5px; }
-    .cf-img-pill button { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 14px; }
-
-    #cf-chat-form { display: flex; align-items: center; padding: 10px; gap: 7px; background: #171c29; border-top: 1px solid #262c3d; }
-    #cf-chat-cam { background: #1c2232; border: 1px solid #2d3548; color: #cbd5e1; font-size: 16px; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; flex: 0 0 auto; line-height: 1; }
-    #cf-chat-cam:hover { color: #fff; border-color: #4e18a8; }
-    #cf-chat-input { flex: 1; background: #0d1017; border: 1px solid #2d3548; border-radius: 999px; padding: 9px 13px; color: #ffffff; font-size: 13.5px; outline: none; min-width: 0; }
-    #cf-chat-input:focus { border-color: #1d56d8; }
-    #cf-chat-send { background: linear-gradient(135deg, #9e007e, #1d56d8); color: #ffffff; border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 15px; cursor: pointer; flex: 0 0 auto; }
-    #cf-chat-send:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    #cf-chat-box.fullscreen {
+    #gemini-panel.open { display: flex; }
+    #gemini-panel.fullscreen {
       inset: 0; width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh;
-      border-radius: 0; z-index: 10000; bottom: 0; right: 0;
+      border-radius: 0; border: none; bottom: 0; right: 0; z-index: 10000;
     }
-    #cf-chat-box.fullscreen #cf-chat-messages, #cf-chat-box.fullscreen #cf-chat-form, #cf-chat-box.fullscreen #cf-welcome-cards { max-width: 760px; margin: 0 auto; width: 100%; }
-    #cf-chat-box.fullscreen #cf-chat-header { max-width: 760px; margin: 0 auto; width: 100%; }
+    #gemini-body { display: flex; flex: 1; min-height: 0; position: relative; }
+    #gemini-main { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
 
-    /* Voice overlay */
-    #cf-voice-overlay {
+    /* Top bar (64px) */
+    #gemini-topbar {
+      height: 64px; flex: 0 0 64px; display: flex; align-items: center; gap: 6px;
+      padding: 0 10px 0 8px; color: var(--gem-text);
+    }
+    #gemini-menu {
+      width: 40px; height: 40px; border-radius: 50%; border: none; background: none;
+      color: var(--gem-muted); font-size: 18px; cursor: pointer; flex: 0 0 auto; line-height: 1;
+    }
+    #gemini-menu:hover { background: var(--gem-surface-hover); color: var(--gem-text); }
+    #gemini-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #gemini-title svg { width: 24px; height: 24px; flex: 0 0 auto; }
+    #gemini-title-name { font-size: 16px; font-weight: 500; color: var(--gem-text); white-space: nowrap; }
+    #gemini-model-badge {
+      display: inline-flex; align-items: center; gap: 4px; margin-left: 4px;
+      font-size: 11.5px; font-weight: 500; color: var(--gem-muted);
+      border: 1px solid var(--gem-border); border-radius: 999px; padding: 2px 9px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px;
+    }
+    #gemini-topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+    .gem-icon-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none; background: none;
+      color: var(--gem-muted); font-size: 15px; cursor: pointer; flex: 0 0 auto; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .gem-icon-btn:hover { background: var(--gem-surface-hover); color: var(--gem-text); }
+    .gem-icon-btn.off { color: #5f6368; }
+
+    /* Sidebar (260px): overlay drawer in compact, in-flow on fullscreen desktop */
+    #gemini-sidebar {
+      position: absolute; top: 0; left: 0; bottom: 0; width: 260px; z-index: 40;
+      background: var(--gem-sidebar); border-right: 1px solid var(--gem-border);
+      transform: translateX(-105%); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column; padding: 12px; gap: 4px; overflow-y: auto;
+      scrollbar-width: none;
+    }
+    #gemini-sidebar::-webkit-scrollbar { display: none; }
+    #gemini-sidebar.open { transform: translateX(0); box-shadow: 14px 0 34px rgba(0, 0, 0, 0.6); }
+    #gemini-newchat {
+      background: var(--gem-surface-hover); color: var(--gem-text); border: none;
+      border-radius: 999px; padding: 10px 16px; font-weight: 500; font-size: 14px;
+      cursor: pointer; width: 100%; text-align: left; font-family: inherit; margin-bottom: 8px;
+    }
+    #gemini-newchat:hover { box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
+    .gem-side-label {
+      font-size: 12px; font-weight: 500; color: var(--gem-muted);
+      margin: 8px 6px 2px; white-space: nowrap;
+    }
+    #gemini-sessions { display: flex; flex-direction: column; gap: 1px; flex: 1; min-height: 80px; overflow-y: auto; scrollbar-width: none; }
+    #gemini-sessions::-webkit-scrollbar { display: none; }
+    .gem-session-row {
+      display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 999px;
+      color: var(--gem-text); font-size: 13.5px; cursor: pointer;
+    }
+    .gem-session-row:hover, .gem-session-row.active { background: var(--gem-surface-hover); }
+    .gem-session-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gem-session-del { background: none; border: none; color: var(--gem-muted); cursor: pointer; font-size: 12px; padding: 2px 4px; flex: 0 0 auto; opacity: 0.7; }
+    .gem-session-del:hover { color: #f28b82; opacity: 1; }
+    .gem-side-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 1px; }
+    .gem-side-item {
+      display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 999px;
+      color: var(--gem-text); font-size: 13.5px; cursor: pointer; border: none; background: none;
+      width: 100%; text-align: left; font-family: inherit;
+    }
+    .gem-side-item:hover { background: var(--gem-surface-hover); }
+    .gem-side-item .gem-sec-arrow { margin-left: auto; font-size: 10px; color: var(--gem-muted); }
+    .gem-sec-body { display: none; padding: 4px 10px 8px 40px; }
+    .gem-side-sec.exp .gem-sec-body { display: block; }
+    .gem-side-sec.exp .gem-sec-arrow { transform: rotate(180deg); }
+    #gemini-memory-body { font-size: 12.5px; color: var(--gem-muted); line-height: 1.6; }
+    #gemini-memory-body b { color: var(--gem-text); }
+    #gemini-memory-clear {
+      margin-top: 6px; background: none; border: 1px solid var(--gem-border); color: #f28b82;
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 500; cursor: pointer;
+      width: 100%; font-family: inherit;
+    }
+    #gemini-memory-clear:hover { background: rgba(242, 139, 130, 0.08); }
+    .gem-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 13px; color: var(--gem-text); gap: 8px; }
+    .gem-toggle-row span { font-size: 12.5px; color: var(--gem-muted); }
+    .gem-switch { position: relative; width: 36px; height: 20px; flex: 0 0 auto; }
+    .gem-switch input { opacity: 0; width: 0; height: 0; }
+    .gem-switch em { position: absolute; inset: 0; background: #3c4043; border-radius: 999px; cursor: pointer; transition: background 0.2s; font-style: normal; }
+    .gem-switch em:before { content: ""; position: absolute; width: 14px; height: 14px; border-radius: 50%; left: 3px; top: 3px; background: #e3e3e3; transition: transform 0.2s; }
+    .gem-switch input:checked + em { background: rgba(138, 180, 248, 0.45); }
+    .gem-switch input:checked + em:before { transform: translateX(16px); background: #a8c7fa; }
+    #gemini-clear-chats {
+      background: none; border: 1px solid var(--gem-border); color: var(--gem-muted);
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; width: 100%;
+      font-family: inherit;
+    }
+    #gemini-clear-chats:hover { color: #f28b82; border-color: #f28b82; }
+
+    /* Scroll area, greeting & suggestion cards */
+    #gemini-scroll {
+      flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none;
+      display: flex; flex-direction: column;
+    }
+    #gemini-scroll::-webkit-scrollbar { display: none; }
+    #gemini-greeting {
+      display: none; flex-direction: column; justify-content: center; align-items: flex-start;
+      max-width: 760px; width: 100%; margin: 0 auto; padding: 32px 20px 12px; flex: 1;
+    }
+    #gemini-greeting.show { display: flex; }
+    .gem-greet-1 {
+      font-size: 44px; font-weight: 600; line-height: 1.25;
+      background: var(--gem-spark); -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .gem-greet-2 { font-size: 44px; font-weight: 600; line-height: 1.25; color: #444746; }
+    #gemini-suggest {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      width: 100%; margin-top: 28px;
+    }
+    .gem-scard {
+      background: #1e1f20; border: none; border-radius: 16px; min-height: 130px;
+      padding: 16px; color: var(--gem-text); font-size: 14px; font-weight: 500;
+      text-align: left; cursor: pointer; line-height: 1.5; font-family: inherit;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      transition: background 0.15s ease;
+    }
+    .gem-scard:hover { background: var(--gem-surface-hover); }
+    .gem-scard .gem-scard-ico { font-size: 18px; }
+
+    /* Two-column stream */
+    #gemini-stream {
+      max-width: 760px; width: 100%; margin: 0 auto;
+      padding: 16px 20px 8px; display: flex; flex-direction: column; gap: 26px;
+    }
+    .gem-msg { min-width: 0; }
+    .gem-msg.gem-user { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; max-width: 85%; }
+    .gem-user-pill {
+      background: #282a2c; color: var(--gem-text); border-radius: 24px 24px 4px 24px;
+      padding: 11px 18px; white-space: pre-wrap; word-wrap: break-word; font-size: 15px;
+    }
+    .gem-user-img {
+      border-radius: 16px; max-width: 240px; max-height: 240px; display: block;
+      margin-bottom: 8px; border: 1px solid var(--gem-border);
+    }
+    .gem-msg.gem-ai { display: flex; gap: 14px; align-items: flex-start; }
+    .gem-ai-spark { width: 32px; flex: 0 0 32px; display: flex; justify-content: center; padding-top: 2px; }
+    .gem-ai-spark svg { width: 24px; height: 24px; animation: gemSparklePulse 2.6s ease-in-out infinite; }
+    .gem-ai-body { flex: 1; min-width: 0; color: var(--gem-text); font-size: 15px; }
+    .gem-ai-body strong { color: #ffffff; font-weight: 600; }
+    .gem-h3 { font-weight: 500; color: #ffffff; font-size: 15.5px; margin: 10px 0 4px; }
+    .gem-line { margin: 0 0 4px; }
+    .gem-bullet { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 4px; }
+    .gem-dot-bullet { color: var(--gem-muted); flex: 0 0 auto; line-height: 1.75; }
+    .gem-link { color: #a8c7fa; text-decoration: none; }
+    .gem-link:hover { text-decoration: underline; }
+    .gem-thinking { color: var(--gem-muted); display: inline-flex; gap: 5px; align-items: center; }
+    .gem-thinking i { width: 6px; height: 6px; border-radius: 50%; background: var(--gem-muted); animation: gemBlink 1.2s infinite; font-style: normal; }
+    .gem-thinking i:nth-child(2) { animation-delay: 0.2s; }
+    .gem-thinking i:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes gemBlink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+    /* Gemini bottom action toolbar */
+    .gem-tools { display: flex; align-items: center; gap: 2px; margin-top: 8px; }
+    .gem-tool {
+      width: 30px; height: 30px; border-radius: 50%; border: none; background: none;
+      color: var(--gem-muted); font-size: 13px; cursor: pointer; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .gem-tool:hover { background: var(--gem-surface-hover); color: var(--gem-text); }
+    .gem-tool.active { color: #a8c7fa; }
+    .gem-tool.gem-tool-listen { width: auto; border-radius: 999px; padding: 0 10px; font-size: 12px; gap: 5px; }
+
+    /* Movie cards */
+    .gem-cards-row { display: flex; gap: 10px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; }
+    .gem-cards-row::-webkit-scrollbar { display: none; }
+    .gem-card { flex: 0 0 150px; width: 150px; background: #1e1f20; border: 1px solid var(--gem-border); border-radius: 16px; overflow: hidden; text-align: left; }
+    .gem-card-poster { display: block; width: 100%; aspect-ratio: 2 / 3; background: #0e0e0f; overflow: hidden; }
+    .gem-card-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gem-card-info { padding: 8px 10px 10px; }
+    .gem-card-title { display: block; color: var(--gem-text); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gem-card-title:hover { color: #ffffff; }
+    .gem-card-sub { color: var(--gem-muted); font-size: 11px; margin: 2px 0 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gem-card-pill { display: inline-block; font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em; border-radius: 999px; padding: 2px 8px; text-transform: uppercase; }
+    .gem-pill-free { background: rgba(52, 168, 83, 0.16); color: #81c995; }
+    .gem-pill-vip { background: rgba(251, 188, 5, 0.16); color: #fdd663; }
+    .gem-pill-soon { background: rgba(66, 133, 244, 0.16); color: #8ab4f8; }
+    .gem-card-btns { display: flex; gap: 5px; margin-top: 8px; }
+    .gem-card-btn { flex: 1; border: 1px solid var(--gem-border); border-radius: 999px; padding: 5px 0; font-size: 11px; font-weight: 500; cursor: pointer; background: none; color: var(--gem-text); font-family: inherit; }
+    .gem-card-btn:hover { background: var(--gem-surface-hover); }
+    .gem-card-btn.watch { background: var(--gem-surface-hover); border-color: transparent; }
+
+    /* Inline 16:9 trailer */
+    .gem-trailer-wrap { margin-top: 10px; border-radius: 16px; overflow: hidden; background: #000; border: 1px solid var(--gem-border); }
+    .gem-trailer-frame { position: relative; width: 100%; padding-top: 56.25%; }
+    .gem-trailer-frame iframe, .gem-trailer-frame video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .gem-trailer-actions { display: flex; gap: 6px; padding: 8px 10px; background: #1e1f20; }
+    .gem-trailer-actions button { flex: 1; border: 1px solid var(--gem-border); border-radius: 999px; padding: 7px 0; font-size: 12px; font-weight: 500; cursor: pointer; background: none; color: var(--gem-text); font-family: inherit; }
+    .gem-trailer-actions button:hover { background: var(--gem-surface-hover); }
+
+    /* Navigate pill + WhatsApp request */
+    .gem-action-pill {
+      display: flex; align-items: center; gap: 8px; margin-top: 10px; background: rgba(138, 180, 248, 0.1);
+      border: 1px solid rgba(138, 180, 248, 0.4); color: #a8c7fa; border-radius: 999px;
+      padding: 6px 14px; font-size: 13px; font-weight: 500; align-self: flex-start;
+    }
+    .gem-action-pill .gem-spinner {
+      width: 12px; height: 12px; border: 2px solid rgba(168, 199, 250, 0.3);
+      border-top-color: #a8c7fa; border-radius: 50%; animation: gemSpin 0.8s linear infinite; flex: 0 0 auto;
+    }
+    @keyframes gemSpin { to { transform: rotate(360deg); } }
+    .gem-action-cancel { background: none; border: none; color: #a8c7fa; text-decoration: underline; cursor: pointer; font-size: 12px; padding: 0; margin-left: auto; font-family: inherit; }
+    .gem-wa-btn {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: #22c55e; color: #052e16;
+      border: none; border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+      font-family: inherit;
+    }
+    .gem-wa-btn:hover { background: #4ade80; }
+
+    /* Two-row floating pill prompt bar */
+    #gemini-promptbar {
+      flex: 0 0 auto; width: calc(100% - 32px); max-width: 760px; margin: 0 auto 14px;
+      background: #1e1f20; border: 1px solid var(--gem-border); border-radius: 28px;
+      display: flex; flex-direction: column; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    #gemini-promptbar.focused { border-color: transparent; box-shadow: 0 0 0 1px #4285f4, 0 0 18px rgba(66, 133, 244, 0.18); }
+    #gemini-attach-preview { display: none; padding: 12px 16px 0; }
+    #gemini-attach-preview.show { display: block; }
+    .gem-img-pill { display: inline-flex; align-items: center; gap: 8px; background: #282a2c; border: 1px solid var(--gem-border); border-radius: 12px; padding: 5px 8px; }
+    .gem-img-pill img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+    .gem-img-pill span { color: var(--gem-muted); font-size: 12px; }
+    .gem-img-pill button { background: none; border: none; color: var(--gem-muted); cursor: pointer; font-size: 14px; }
+    .gem-img-pill button:hover { color: var(--gem-text); }
+    #gemini-textarea {
+      display: block; width: 100%; background: none; border: none; outline: none; resize: none;
+      color: var(--gem-text); font-family: inherit; font-size: 15px; line-height: 1.55;
+      padding: 14px 18px 4px; max-height: 160px; overflow-y: auto; scrollbar-width: none;
+    }
+    #gemini-textarea::-webkit-scrollbar { display: none; }
+    #gemini-textarea::placeholder { color: var(--gem-muted); }
+    .gem-prompt-row { display: flex; align-items: center; gap: 4px; padding: 6px 8px 10px 10px; }
+    #gemini-plus {
+      width: 36px; height: 36px; border-radius: 50%; border: none; background: none;
+      color: var(--gem-muted); font-size: 20px; cursor: pointer; flex: 0 0 auto; line-height: 1;
+    }
+    #gemini-plus:hover { background: var(--gem-surface-hover); color: var(--gem-text); }
+    #gemini-chip {
+      display: inline-flex; align-items: center; gap: 5px; background: none; border: 1px solid var(--gem-border);
+      color: var(--gem-muted); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 500;
+      cursor: pointer; font-family: inherit; white-space: nowrap; margin-left: 4px;
+    }
+    #gemini-chip:hover { background: var(--gem-surface-hover); color: var(--gem-text); }
+    .gem-prompt-spacer { flex: 1; }
+    #gemini-mic {
+      width: 36px; height: 36px; border-radius: 50%; border: none; background: none;
+      color: var(--gem-muted); font-size: 15px; cursor: pointer; flex: 0 0 auto; line-height: 1;
+    }
+    #gemini-mic:hover { background: var(--gem-surface-hover); color: var(--gem-text); }
+    #gemini-send {
+      width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer; flex: 0 0 auto;
+      background: var(--gem-spark); color: #ffffff; font-size: 15px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #gemini-send:hover { opacity: 0.9; }
+    #gemini-send:disabled { opacity: 0.4; cursor: not-allowed; }
+    #gemini-file { display: none; }
+
+    /* Voice overlay (fullscreen, frosted) */
+    #gemini-voice-overlay {
       position: fixed; inset: 0; z-index: 10001; display: none; flex-direction: column;
       align-items: center; background: rgba(8, 13, 26, 0.95);
       -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-      color: #e5e7eb; font-family: inherit; padding: 24px 16px;
+      color: var(--gem-text); font-family: inherit; font-size: 16px; line-height: 1.75;
+      padding: 24px 16px;
     }
-    #cf-voice-overlay.open { display: flex; }
-    #cf-voice-orb {
+    #gemini-voice-overlay.open { display: flex; }
+    #gemini-voice-orb {
       width: 130px; height: 130px; border-radius: 50%; margin: 9vh auto 12px; position: relative;
-      background: conic-gradient(from 0deg, #9e007e, #4e18a8, #1d56d8, #1488f5, #9e007e);
+      background: conic-gradient(from 0deg, #4285f4, #9b72cb, #d96570, #4285f4);
       filter: blur(2px); opacity: 0.85; transition: transform 0.4s ease;
-      animation: cfOrbIdle 4s ease-in-out infinite;
+      animation: gemOrbIdle 4s ease-in-out infinite;
     }
-    #cf-voice-orb:after { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: rgba(8, 13, 26, 0.92); }
-    @keyframes cfOrbIdle { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-    @keyframes cfOrbListen { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
-    @keyframes cfOrbSpeak { 0%, 100% { transform: scale(1.06); } 25% { transform: scale(0.96); } 50% { transform: scale(1.12); } 75% { transform: scale(0.98); } }
-    #cf-voice-overlay.listening #cf-voice-orb { animation: cfOrbListen 1.1s ease-in-out infinite; }
-    #cf-voice-overlay.speaking #cf-voice-orb { animation: cfOrbSpeak 0.9s ease-in-out infinite; }
-    #cf-voice-state { font-size: 13px; font-weight: 600; color: #9ca3af; text-align: center; min-height: 18px; }
-    #cf-voice-transcript { color: #ffffff; font-size: 16px; font-weight: 600; text-align: center; margin: 14px 0 4px; max-width: 620px; min-height: 22px; }
-    #cf-voice-reply { color: #cbd5e1; font-size: 13.5px; line-height: 1.5; text-align: center; max-width: 620px; max-height: 26vh; overflow-y: auto; scrollbar-width: none; }
-    #cf-voice-reply::-webkit-scrollbar { display: none; }
-    #cf-voice-reply .cf-cards-row { justify-content: center; }
-    #cf-voice-reply .cf-trailer-wrap { text-align: left; }
-    #cf-voice-controls { display: flex; align-items: center; gap: 18px; margin-top: auto; padding: 18px 0 6px; }
-    #cf-voice-mic {
+    #gemini-voice-orb:after { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: rgba(8, 13, 26, 0.92); }
+    @keyframes gemOrbIdle { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes gemOrbListen { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+    @keyframes gemOrbSpeak { 0%, 100% { transform: scale(1.06); } 25% { transform: scale(0.96); } 50% { transform: scale(1.12); } 75% { transform: scale(0.98); } }
+    #gemini-voice-overlay.listening #gemini-voice-orb { animation: gemOrbListen 1.1s ease-in-out infinite; }
+    #gemini-voice-overlay.speaking #gemini-voice-orb { animation: gemOrbSpeak 0.9s ease-in-out infinite; }
+    #gemini-voice-state { font-size: 13px; font-weight: 500; color: var(--gem-muted); text-align: center; min-height: 18px; }
+    #gemini-voice-transcript { color: #ffffff; font-size: 16px; font-weight: 500; text-align: center; margin: 14px 0 4px; max-width: 620px; min-height: 22px; }
+    #gemini-voice-reply { color: var(--gem-muted); font-size: 14px; line-height: 1.6; text-align: center; max-width: 620px; max-height: 26vh; overflow-y: auto; scrollbar-width: none; }
+    #gemini-voice-reply::-webkit-scrollbar { display: none; }
+    #gemini-voice-reply .gem-cards-row { justify-content: center; }
+    #gemini-voice-reply .gem-trailer-wrap { text-align: left; }
+    #gemini-voice-controls { display: flex; align-items: center; gap: 18px; margin-top: auto; padding: 18px 0 6px; }
+    #gemini-voice-mic {
       width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; font-size: 24px;
-      background: linear-gradient(135deg, #9e007e, #1d56d8); color: #fff;
-      box-shadow: 0 6px 22px rgba(78, 24, 168, 0.55);
+      background: var(--gem-spark); color: #fff; box-shadow: 0 6px 22px rgba(66, 133, 244, 0.45);
     }
-    #cf-voice-text-btn, #cf-voice-close {
-      background: #1c2232; border: 1px solid #2d3548; color: #cbd5e1; border-radius: 999px;
-      padding: 9px 16px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    #gemini-voice-text-btn, #gemini-voice-close {
+      background: #282a2c; border: 1px solid var(--gem-border); color: var(--gem-muted); border-radius: 999px;
+      padding: 9px 16px; font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit;
     }
-    #cf-voice-close { border-color: #3f1d2b; color: #f8a5b8; }
+    #gemini-voice-close { color: #f28b82; border-color: #3c2a2c; }
 
+    /* Responsive */
     @media (max-width: 768px) {
-      #cf-chat-btn { bottom: 132px; right: 16px; width: 52px; height: 52px; border-radius: 14px; }
-      #cf-chat-box { bottom: 192px; right: 16px; width: calc(100vw - 32px); height: 400px; }
-      #cf-chat-close, #cf-chat-expand, #cf-chat-tts, #cf-chat-voice { min-width: 38px; min-height: 38px; padding: 0 6px; font-size: 18px; }
-      #cf-chat-close { font-size: 22px; }
-      #cf-welcome-cards { max-width: 100%; }
+      #gemini-fab { bottom: 132px; right: 16px; width: 52px; height: 52px; border-radius: 14px; }
+      #gemini-panel { bottom: 192px; right: 16px; width: calc(100vw - 32px); height: 520px; }
+      .gem-greet-1, .gem-greet-2 { font-size: 30px; }
+      #gemini-suggest { grid-template-columns: repeat(2, 1fr); }
+      #gemini-chip { display: none; }
+      #gemini-title-name { font-size: 14.5px; }
+    }
+    @media (min-width: 1025px) {
+      #gemini-panel.fullscreen #gemini-sidebar {
+        position: static; transform: none; box-shadow: none; height: auto; flex: 0 0 260px;
+      }
+      #gemini-panel.fullscreen.side-collapsed #gemini-sidebar { display: none; }
     }
   `;
   document.head.appendChild(style);
+
+  // Plus Jakarta Sans fallback (Google Sans is proprietary; system-ui is final fallback)
+  try {
+    const fontLink = document.createElement('link');
+    fontLink.rel = 'stylesheet';
+    fontLink.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap';
+    document.head.appendChild(fontLink);
+  } catch (e) {}
 
   /* ============================================================
      SECTION 2: STORAGE & MULTI-SESSION MEMORY
@@ -269,10 +414,10 @@
     const mem = loadMemory();
     Object.keys(update).forEach(k => { mem[k] = update[k]; });
     lsSet(MEMORY_KEY, mem);
-    renderDrawerMemory();
+    renderSidebarMemory();
     return mem;
   }
-  function clearMemory() { try { localStorage.removeItem(MEMORY_KEY); } catch (e) {} renderDrawerMemory(); }
+  function clearMemory() { try { localStorage.removeItem(MEMORY_KEY); } catch (e) {} renderSidebarMemory(); }
 
   function loadSessions() { const s = lsGet(SESSIONS_KEY, []); return Array.isArray(s) ? s : []; }
   function saveSessions(s) { lsSet(SESSIONS_KEY, s.slice(-20)); }
@@ -280,10 +425,10 @@
   let sessionId = null;
   function collectThread() {
     const out = [];
-    document.querySelectorAll('#cf-chat-messages .cf-msg').forEach(el => {
-      const role = el.classList.contains('user') ? 'user' : 'bot';
+    document.querySelectorAll('#gemini-stream .gem-msg').forEach(el => {
+      const role = el.classList.contains('gem-user') ? 'user' : 'bot';
       const text = el.dataset.raw || el.textContent || '';
-      if (text && text !== 'Thinking...') out.push({ role: role, text: text });
+      if (text && !/Thinking/.test(text.slice(0, 20))) out.push({ role: role, text: text });
     });
     return out;
   }
@@ -300,7 +445,7 @@
     const entry = { id: sessionId, title: sessionTitle(msgs), ts: Date.now(), messages: msgs.slice(-60) };
     if (existing) Object.assign(existing, entry); else sessions.push(entry);
     saveSessions(sessions);
-    renderDrawerSessions();
+    renderSidebarSessions();
   }
 
   /* ============================================================
@@ -339,11 +484,12 @@
 
   function setPendingImage(img) {
     pendingImage = img;
-    const wrap = document.getElementById('cf-chat-image-preview');
+    const wrap = document.getElementById('gemini-attach-preview');
+    if (!wrap) return;
     if (!img) { wrap.classList.remove('show'); wrap.innerHTML = ''; return; }
-    wrap.innerHTML = '<div class="cf-img-pill"><img src="data:' + img.mimeType + ';base64,' + img.data + '" alt=""><span>Screenshot attached</span><button type="button" id="cf-img-remove" aria-label="Remove image">✕</button></div>';
+    wrap.innerHTML = '<div class="gem-img-pill"><img src="data:' + img.mimeType + ';base64,' + img.data + '" alt=""><span>Screenshot attached</span><button type="button" id="gem-img-remove" aria-label="Remove image">\u2715</button></div>';
     wrap.classList.add('show');
-    document.getElementById('cf-img-remove').addEventListener('click', () => setPendingImage(null));
+    document.getElementById('gem-img-remove').addEventListener('click', () => setPendingImage(null));
   }
 
   /* ============================================================
@@ -412,109 +558,149 @@
   /* ============================================================
      SECTION 5: GEMINI UI, DRAWER & CARDS
      ============================================================ */
-  const SPARKLE_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cfSparkGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9e007e"/><stop offset="50%" stop-color="#4e18a8"/><stop offset="100%" stop-color="#1488f5"/></linearGradient></defs><path class="cf-spark-glow" d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#cfSparkGrad)"/></svg>';
+  // Existing custom Camaflix AI sparkle SVG (kept untouched)
+  const SPARKLE_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gemSparkGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4285f4"/><stop offset="45%" stop-color="#9b72cb"/><stop offset="100%" stop-color="#d96570"/></linearGradient></defs><path class="gem-spark-glow" d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#gemSparkGrad)"/></svg>';
 
-  const btn = document.createElement('button');
-  btn.id = 'cf-chat-btn';
-  btn.type = 'button';
-  btn.setAttribute('aria-label', 'Open Camaflix AI');
-  btn.title = 'Camaflix AI — tap to chat, hold for voice';
-  btn.innerHTML = SPARKLE_SVG;
+  const root = document.createElement('div');
+  root.id = 'camaflix-ai-root';
 
-  const box = document.createElement('div');
-  box.id = 'cf-chat-box';
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-label', 'Camaflix AI Assistant');
-  box.innerHTML = `
-    <div id="cf-chat-drawer">
-      <button id="cf-drawer-new" type="button">+ New Chat</button>
-      <div class="cf-drawer-label">Recent Chats</div>
-      <div id="cf-drawer-sessions"></div>
-      <div class="cf-drawer-label">🧠 Saved Memory</div>
-      <div id="cf-drawer-memory"></div>
-      <button id="cf-memory-clear" type="button">Clear Memory</button>
-      <div class="cf-drawer-label">Voice Settings</div>
-      <div class="cf-drawer-toggle-row"><span>Female Voice TTS</span><label class="cf-switch"><input type="checkbox" id="cf-tts-toggle"><span></span></label></div>
-      <div class="cf-drawer-toggle-row"><span>"Hey Camaflix" Wake Word</span><label class="cf-switch"><input type="checkbox" id="cf-wake-toggle"><span></span></label></div>
+  const fab = document.createElement('button');
+  fab.id = 'gemini-fab';
+  fab.type = 'button';
+  fab.setAttribute('aria-label', 'Open Camaflix AI');
+  fab.title = 'Camaflix AI \u2014 tap to chat, hold for voice';
+  fab.innerHTML = SPARKLE_SVG;
+
+  const panel = document.createElement('div');
+  panel.id = 'gemini-panel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Camaflix AI Assistant');
+  panel.innerHTML = `
+    <div id="gemini-topbar">
+      <button id="gemini-menu" type="button" aria-label="Menu">\u2630</button>
+      <div id="gemini-title">
+        ${SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGrad2')}
+        <span id="gemini-title-name">Camaflix AI</span>
+        <span id="gemini-model-badge" title="Active model">2.5 Flash \u25be</span>
+      </div>
+      <div id="gemini-topbar-actions">
+        <button id="gemini-tts" class="gem-icon-btn" type="button" aria-label="Toggle voice replies" title="Voice replies">\ud83d\udd0a</button>
+        <button id="gemini-voice" class="gem-icon-btn" type="button" aria-label="Voice mode" title="Voice mode">\ud83c\udf99\ufe0f</button>
+        <button id="gemini-expand" class="gem-icon-btn" type="button" aria-label="Full screen" title="Full screen">\u2922</button>
+        <button id="gemini-close" class="gem-icon-btn" type="button" aria-label="Close chat">\u2715</button>
+      </div>
     </div>
-    <div id="cf-chat-main" style="display:flex;flex-direction:column;flex:1;min-height:0">
-      <div id="cf-chat-header">
-        <div id="cf-chat-header-title">
-          <button id="cf-chat-menu" type="button" aria-label="Menu">☰</button>
-          ${SPARKLE_SVG.replace('cfSparkGrad', 'cfSparkGrad2')}
-          <span>Camaflix AI</span>
-        </div>
-        <div id="cf-chat-header-actions">
-          <button id="cf-chat-tts" type="button" aria-label="Toggle voice replies" title="Voice replies">🔊</button>
-          <button id="cf-chat-voice" type="button" aria-label="Voice mode" title="Voice mode">🎙️</button>
-          <button id="cf-chat-expand" type="button" aria-label="Full screen" title="Full screen">⤢</button>
-          <button id="cf-chat-close" type="button" aria-label="Close chat">✕</button>
+    <div id="gemini-body">
+      <div id="gemini-sidebar">
+        <button id="gemini-newchat" type="button">+ New chat</button>
+        <div class="gem-side-label">Recent</div>
+        <div id="gemini-sessions"></div>
+        <div class="gem-side-bottom">
+          <div class="gem-side-sec" id="gem-sec-memory">
+            <button type="button" class="gem-side-item">\ud83e\udde7 <span>Memory</span><span class="gem-sec-arrow">\u25be</span></button>
+            <div class="gem-sec-body">
+              <div id="gemini-memory-body"></div>
+              <button id="gemini-memory-clear" type="button">Clear Memory</button>
+            </div>
+          </div>
+          <div class="gem-side-sec" id="gem-sec-voice">
+            <button type="button" class="gem-side-item">\ud83d\udd0a <span>Voice &amp; TTS</span><span class="gem-sec-arrow">\u25be</span></button>
+            <div class="gem-sec-body">
+              <div class="gem-toggle-row"><span>Female Voice TTS</span><label class="gem-switch"><input type="checkbox" id="gemini-tts-toggle"><em></em></label></div>
+              <div class="gem-toggle-row"><span>"Hey Camaflix" Wake Word</span><label class="gem-switch"><input type="checkbox" id="gemini-wake-toggle"><em></em></label></div>
+            </div>
+          </div>
+          <div class="gem-side-sec" id="gem-sec-settings">
+            <button type="button" class="gem-side-item">\u2699\ufe0f <span>Settings</span><span class="gem-sec-arrow">\u25be</span></button>
+            <div class="gem-sec-body">
+              <button id="gemini-clear-chats" type="button">Clear all chats</button>
+            </div>
+          </div>
         </div>
       </div>
-      <div id="cf-chat-messages"></div>
-      <div id="cf-chat-welcome">
-        <div id="cf-welcome-emblem">${SPARKLE_SVG.replace('cfSparkGrad', 'cfSparkGrad3')}</div>
-        <div>
-          <div id="cf-welcome-greet">Hi there! What are we watching?</div>
-          <div id="cf-welcome-sub">Ask me anything — movies, VIP, homework, life.</div>
+      <div id="gemini-main">
+        <div id="gemini-scroll">
+          <div id="gemini-greeting">
+            <div class="gem-greet-1" id="gem-greet-1">Hello there</div>
+            <div class="gem-greet-2">What movie are we watching today?</div>
+            <div id="gemini-suggest">
+              <button type="button" class="gem-scard" data-q="Guess a movie from this plot: a man fights ghosts for money"><span class="gem-scard-ico">\ud83d\udd75\ufe0f</span>Guess a movie from plot or photo</button>
+              <button type="button" class="gem-scard" data-q="Top action movies by Rocky Kimomo"><span class="gem-scard-ico">\ud83d\udd25</span>Top action by Rocky</button>
+              <button type="button" class="gem-scard" data-q="Resume what I was watching"><span class="gem-scard-ico">\u25b6\ufe0f</span>Resume what I was watching</button>
+              <button type="button" class="gem-scard" data-q="Cheer me up with a comedy"><span class="gem-scard-ico">\ud83d\ude02</span>Cheer me up with a comedy</button>
+            </div>
+          </div>
+          <div id="gemini-stream"></div>
         </div>
-        <div id="cf-welcome-cards">
-          <button type="button" class="cf-wcard" data-q="Guess a movie from this plot: a man fights ghosts for money">🕵️ Guess a movie from plot or photo</button>
-          <button type="button" class="cf-wcard" data-q="Top action movies by Rocky Kimomo">🔥 Top action by Rocky</button>
-          <button type="button" class="cf-wcard" data-q="Resume what I was watching">▶ Resume what I was watching</button>
-          <button type="button" class="cf-wcard" data-q="Cheer me up with a comedy">😂 Cheer me up with a comedy</button>
-        </div>
+        <form id="gemini-promptbar">
+          <div id="gemini-attach-preview"></div>
+          <textarea id="gemini-textarea" rows="1" placeholder="Ask Camaflix AI" maxlength="1000"></textarea>
+          <div class="gem-prompt-row">
+            <button id="gemini-plus" type="button" aria-label="Attach image or screenshot" title="Attach image / screenshot">+</button>
+            <input id="gemini-file" type="file" accept="image/*">
+            <button id="gemini-chip" type="button" title="Ask about vision and the catalog">\ud83c\udfac Vision &amp; Catalog</button>
+            <span class="gem-prompt-spacer"></span>
+            <button id="gemini-mic" type="button" aria-label="Voice mode" title="Voice mode">\ud83c\udf99\ufe0f</button>
+            <button id="gemini-send" type="submit" aria-label="Send">\u27a4</button>
+          </div>
+        </form>
       </div>
-      <div id="cf-chat-image-preview"></div>
-      <form id="cf-chat-form">
-        <button id="cf-chat-cam" type="button" aria-label="Attach image or screenshot" title="Attach image / screenshot">📷</button>
-        <input id="cf-chat-file" type="file" accept="image/*" hidden>
-        <input id="cf-chat-input" type="text" maxlength="500" placeholder="Ask Camaflix AI..." autocomplete="off">
-        <button id="cf-chat-send" type="submit" aria-label="Send">➤</button>
-      </form>
     </div>
   `;
 
   const overlay = document.createElement('div');
-  overlay.id = 'cf-voice-overlay';
+  overlay.id = 'gemini-voice-overlay';
   overlay.innerHTML = `
-    <div id="cf-voice-orb"></div>
-    <div id="cf-voice-state">Tap the mic and speak</div>
-    <div id="cf-voice-transcript"></div>
-    <div id="cf-voice-reply"></div>
-    <div id="cf-voice-controls">
-      <button id="cf-voice-text-btn" type="button">⌨️ Switch to Text</button>
-      <button id="cf-voice-mic" type="button" aria-label="Microphone">🎙️</button>
-      <button id="cf-voice-close" type="button">✕ Close</button>
+    <div id="gemini-voice-orb"></div>
+    <div id="gemini-voice-state">Tap the mic and speak</div>
+    <div id="gemini-voice-transcript"></div>
+    <div id="gemini-voice-reply"></div>
+    <div id="gemini-voice-controls">
+      <button id="gemini-voice-text-btn" type="button">\u2328\ufe0f Switch to Text</button>
+      <button id="gemini-voice-mic" type="button" aria-label="Microphone">\ud83c\udf99\ufe0f</button>
+      <button id="gemini-voice-close" type="button">\u2715 Close</button>
     </div>
   `;
 
-  document.body.appendChild(btn);
-  document.body.appendChild(box);
-  document.body.appendChild(overlay);
+  root.appendChild(fab);
+  root.appendChild(panel);
+  root.appendChild(overlay);
+  document.body.appendChild(root);
 
-  const menuBtn = document.getElementById('cf-chat-menu');
-  const drawer = document.getElementById('cf-chat-drawer');
-  const closeBtn = document.getElementById('cf-chat-close');
-  const expandBtn = document.getElementById('cf-chat-expand');
-  const ttsBtn = document.getElementById('cf-chat-tts');
-  const voiceBtn = document.getElementById('cf-chat-voice');
-  const form = document.getElementById('cf-chat-form');
-  const input = document.getElementById('cf-chat-input');
-  const sendBtn = document.getElementById('cf-chat-send');
-  const messages = document.getElementById('cf-chat-messages');
-  const welcome = document.getElementById('cf-chat-welcome');
-  const fileInput = document.getElementById('cf-chat-file');
-  const camBtn = document.getElementById('cf-chat-cam');
-  const sessionsEl = document.getElementById('cf-drawer-sessions');
-  const memoryEl = document.getElementById('cf-drawer-memory');
-  const ttsToggle = document.getElementById('cf-tts-toggle');
-  const wakeToggle = document.getElementById('cf-wake-toggle');
+  const menuBtn = document.getElementById('gemini-menu');
+  const sidebar = document.getElementById('gemini-sidebar');
+  const closeBtn = document.getElementById('gemini-close');
+  const expandBtn = document.getElementById('gemini-expand');
+  const ttsBtn = document.getElementById('gemini-tts');
+  const voiceBtn = document.getElementById('gemini-voice');
+  const promptbar = document.getElementById('gemini-promptbar');
+  const input = document.getElementById('gemini-textarea');
+  const sendBtn = document.getElementById('gemini-send');
+  const scrollEl = document.getElementById('gemini-scroll');
+  const stream = document.getElementById('gemini-stream');
+  const greeting = document.getElementById('gemini-greeting');
+  const fileInput = document.getElementById('gemini-file');
+  const plusBtn = document.getElementById('gemini-plus');
+  const chipBtn = document.getElementById('gemini-chip');
+  const micBtn = document.getElementById('gemini-mic');
+  const sessionsEl = document.getElementById('gemini-sessions');
+  const memoryEl = document.getElementById('gemini-memory-body');
+  const ttsToggle = document.getElementById('gemini-tts-toggle');
+  const wakeToggle = document.getElementById('gemini-wake-toggle');
   const voiceOverlayEl = overlay;
-  const voiceMicBtn = document.getElementById('cf-voice-mic');
-  const voiceStateEl = document.getElementById('cf-voice-state');
-  const voiceTranscriptEl = document.getElementById('cf-voice-transcript');
-  const voiceReplyEl = document.getElementById('cf-voice-reply');
+  const voiceMicBtn = document.getElementById('gemini-voice-mic');
+  const voiceStateEl = document.getElementById('gemini-voice-state');
+  const voiceTranscriptEl = document.getElementById('gemini-voice-transcript');
+  const voiceReplyEl = document.getElementById('gemini-voice-reply');
+
+  function setModelBadge(model) {
+    const badge = document.getElementById('gemini-model-badge');
+    if (!badge) return;
+    const m = String(model || '');
+    if (/2\.5-flash/.test(m) && !/lite/.test(m)) badge.textContent = '2.5 Flash \u25be';
+    else if (/3\.5-flash-lite|flash-lite/.test(m)) badge.textContent = '3.5 Flash Lite \u25be';
+    else if (m) badge.textContent = m.replace('gemini-', '').replace(/-/g, ' ') + ' \u25be';
+  }
 
   function escapeHtml(s) {
     return String(s)
@@ -525,8 +711,8 @@
   function mdInline(s) {
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, txt, href) {
-      if (/^\/[A-Za-z0-9\-._~/]*$/.test(href) || /^https:\/\/[^\s]+$/.test(href)) {
-        return '<a href="' + href + '" class="cf-link">' + txt + '</a>';
+      if (/^\/[A-Za-z0-9\-._~\/]*$/.test(href) || /^https:\/\/[^\s]+$/.test(href)) {
+        return '<a href="' + href + '" class="gem-link">' + txt + '</a>';
       }
       return txt;
     });
@@ -540,47 +726,88 @@
       const t = line.trim();
       if (!t) continue;
       if (/^#{2,4}\s+/.test(t)) {
-        out.push('<div class="cf-h3">' + mdInline(t.replace(/^#{2,4}\s+/, '')) + '</div>');
+        out.push('<div class="gem-h3">' + mdInline(t.replace(/^#{2,4}\s+/, '')) + '</div>');
       } else if (/^[-*]\s+/.test(t)) {
-        out.push('<div class="cf-bullet"><span class="cf-dot-bullet">•</span><span>' + mdInline(t.replace(/^[-*]\s+/, '')) + '</span></div>');
+        out.push('<div class="gem-bullet"><span class="gem-dot-bullet">\u2022</span><span>' + mdInline(t.replace(/^[-*]\s+/, '')) + '</span></div>');
       } else {
-        out.push('<div class="cf-line">' + mdInline(t) + '</div>');
+        out.push('<div class="gem-line">' + mdInline(t) + '</div>');
       }
     }
     return out.join('');
   }
 
-  const WELCOME_TEXT = 'Hello! I can help you find movies and series, guess a movie from a photo, answer general questions, or explain VIP pass details.';
-
   function refreshWelcome() {
-    const hasMsgs = messages.children.length > 0;
-    welcome.classList.toggle('show', !hasMsgs);
+    const hasMsgs = stream.children.length > 0;
+    greeting.classList.toggle('show', !hasMsgs);
     const mem = loadMemory();
-    const greet = document.getElementById('cf-welcome-greet');
-    if (greet) greet.textContent = mem && mem.name ? 'Hello, ' + mem.name + '!' : 'Hi there! What are we watching?';
+    const g1 = document.getElementById('gem-greet-1');
+    if (g1) g1.textContent = mem && mem.name ? 'Hello, ' + mem.name : 'Hello there';
+  }
+
+  /* --- Turn toolbars (\ud83d\udd0a Listen / \ud83d\udc4d / \ud83d\udc4e / \ud83d\udccb Copy) --- */
+  function toolsHtml(text) {
+    return '<div class="gem-tools">' +
+      '<button type="button" class="gem-tool gem-tool-listen" data-tool="listen" data-say="' + escapeHtml(text).slice(0, 400) + '" title="Listen">\ud83d\udd0a Listen</button>' +
+      '<button type="button" class="gem-tool" data-tool="up" title="Good response">\ud83d\udc4d</button>' +
+      '<button type="button" class="gem-tool" data-tool="down" title="Bad response">\ud83d\udc4e</button>' +
+      '<button type="button" class="gem-tool" data-tool="copy" title="Copy">\ud83d\udccb</button>' +
+      '</div>';
+  }
+  function attachTurnTools(turn) {
+    turn.querySelectorAll('.gem-tool').forEach(el => {
+      el.addEventListener('click', () => {
+        const kind = el.getAttribute('data-tool');
+        if (kind === 'listen') speak(el.getAttribute('data-say') || turn.dataset.raw || '');
+        else if (kind === 'copy') {
+          const raw = turn.dataset.raw || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(raw).catch(() => {});
+          } else {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = raw; document.body.appendChild(ta); ta.select();
+              document.execCommand('copy'); ta.remove();
+            } catch (e) {}
+          }
+        } else if (kind === 'up' || kind === 'down') {
+          const tools = turn.querySelectorAll('.gem-tool[data-tool="up"],.gem-tool[data-tool="down"]');
+          tools.forEach(t => t.classList.remove('active'));
+          el.classList.add('active');
+        }
+      });
+    });
   }
 
   function appendMessage(text, sender, opts) {
     opts = opts || {};
     const div = document.createElement('div');
-    div.className = 'cf-msg ' + sender;
     if (sender === 'bot') {
-      div.innerHTML = renderBotHtml(text) + (opts.noReplay ? '' :
-        '<button type="button" class="cf-tts-replay" data-say="' + escapeHtml(text).slice(0, 400) + '">🔊 Replay</button>');
-      div.dataset.raw = text;
+      div.className = 'gem-msg gem-ai';
+      div.innerHTML = '<div class="gem-ai-spark">' + SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGrad' + (Date.now() % 97 + 3)) + '</div>' +
+        '<div class="gem-ai-body">' + (opts.loading
+          ? '<span class="gem-thinking"><i></i><i></i><i></i></span>'
+          : renderBotHtml(text) + toolsHtml(text)) + '</div>';
+      if (!opts.loading) div.dataset.raw = text;
     } else {
+      div.className = 'gem-msg gem-user';
       if (opts.imageData) {
         const img = document.createElement('img');
-        img.className = 'cf-msg-img';
+        img.className = 'gem-user-img';
         img.src = 'data:' + opts.imageData.mimeType + ';base64,' + opts.imageData.data;
         img.alt = 'Attached screenshot';
         div.appendChild(img);
       }
-      if (text) div.appendChild(document.createTextNode(text));
+      if (text) {
+        const pill = document.createElement('div');
+        pill.className = 'gem-user-pill';
+        pill.textContent = text;
+        div.appendChild(pill);
+      }
     }
-    messages.appendChild(div);
-    messages.scrollTop = messages.scrollHeight;
+    stream.appendChild(div);
+    scrollEl.scrollTop = scrollEl.scrollHeight;
     refreshWelcome();
+    if (sender === 'bot' && !opts.loading) attachTurnTools(div);
     return div;
   }
 
@@ -589,9 +816,9 @@
     return c.type === 'series' ? '/watch/tv/' + c.slug + '/1/1' : '/watch/' + c.slug;
   }
   function pillOf(c) {
-    if (c.is_coming_soon) return '<span class="cf-card-pill cf-pill-soon">Coming Soon</span>';
-    if (c.is_vip) return '<span class="cf-card-pill cf-pill-vip">VIP</span>';
-    return '<span class="cf-card-pill cf-pill-free">Free</span>';
+    if (c.is_coming_soon) return '<span class="gem-card-pill gem-pill-soon">Coming Soon</span>';
+    if (c.is_vip) return '<span class="gem-card-pill gem-pill-vip">VIP</span>';
+    return '<span class="gem-card-pill gem-pill-free">Free</span>';
   }
   function posterSrc(u) {
     if (typeof posterUrl === 'function') { try { return posterUrl(u, 300) || u; } catch (e) {} }
@@ -600,25 +827,25 @@
   function cardsRowHtml(cards) {
     if (!cards || !cards.length) return '';
     const items = cards.map(c => `
-      <div class="cf-card" data-slug="${escapeHtml(c.slug)}">
-        <a class="cf-card-poster" href="${watchPathOf(c)}"><img src="${escapeHtml(posterSrc(c.poster_url))}" alt="${escapeHtml(c.title)} poster" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-512.png'"></a>
-        <div class="cf-card-info">
-          <a class="cf-card-title" href="${watchPathOf(c)}">${escapeHtml(c.title)}</a>
-          <div class="cf-card-sub">${escapeHtml([c.interpreter, c.year, c.type === 'series' ? 'Series' : 'Movie'].filter(Boolean).join(' • '))}</div>
+      <div class="gem-card" data-slug="${escapeHtml(c.slug)}">
+        <a class="gem-card-poster" href="${watchPathOf(c)}"><img src="${escapeHtml(posterSrc(c.poster_url))}" alt="${escapeHtml(c.title)} poster" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-512.png'"></a>
+        <div class="gem-card-info">
+          <a class="gem-card-title" href="${watchPathOf(c)}">${escapeHtml(c.title)}</a>
+          <div class="gem-card-sub">${escapeHtml([c.interpreter, c.year, c.type === 'series' ? 'Series' : 'Movie'].filter(Boolean).join(' \u2022 '))}</div>
           ${pillOf(c)}
-          <div class="cf-card-btns">
-            <button type="button" class="cf-card-btn watch" data-nav="${watchPathOf(c)}">▶ Watch</button>
-            ${c.trailer_url ? '<button type="button" class="cf-card-btn" data-trailer-card="' + escapeHtml(c.slug) + '">🎬</button>' : ''}
+          <div class="gem-card-btns">
+            <button type="button" class="gem-card-btn watch" data-nav="${watchPathOf(c)}">\u25b6 Watch</button>
+            ${c.trailer_url ? '<button type="button" class="gem-card-btn" data-trailer-card="' + escapeHtml(c.slug) + '">\ud83c\udfac</button>' : ''}
           </div>
         </div>
       </div>`).join('');
-    return '<div class="cf-cards-row">' + items + '</div>';
+    return '<div class="gem-cards-row">' + items + '</div>';
   }
 
   /* --- In-chat 16:9 trailer player --- */
-  function videoPlaying() { return !!document.querySelector('.cf-trailer-frame video, .cf-trailer-frame iframe'); }
+  function videoPlaying() { return !!document.querySelector('.gem-trailer-frame video, .gem-trailer-frame iframe'); }
   function destroyTrailers(scope) {
-    (scope || document).querySelectorAll('.cf-trailer-wrap').forEach(el => {
+    (scope || document).querySelectorAll('.gem-trailer-wrap').forEach(el => {
       el.querySelectorAll('iframe, video').forEach(f => { try { f.remove(); } catch (e) {} });
       el.remove();
     });
@@ -627,28 +854,28 @@
     const u = String(url || '');
     const yt = u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
     if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0';
-    if (/\.(mp4|webm)([?#]|$)/i.test(u)) return null; // direct file → <video>
+    if (/\.(mp4|webm)([?#]|$)/i.test(u)) return null; // direct file \u2192 <video>
     return u;
   }
   function mountTrailer(container, url, card) {
     cancelSpeech();
     destroyTrailers(container);
     const wrap = document.createElement('div');
-    wrap.className = 'cf-trailer-wrap';
+    wrap.className = 'gem-trailer-wrap';
     const embed = trailerEmbedUrl(url);
     if (embed) {
-      wrap.innerHTML = '<div class="cf-trailer-frame"><iframe src="' + escapeHtml(embed) + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Trailer"></iframe></div>';
+      wrap.innerHTML = '<div class="gem-trailer-frame"><iframe src="' + escapeHtml(embed) + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Trailer"></iframe></div>';
     } else {
-      wrap.innerHTML = '<div class="cf-trailer-frame"><video controls autoplay playsinline src="' + escapeHtml(url) + '"></video></div>';
+      wrap.innerHTML = '<div class="gem-trailer-frame"><video controls autoplay playsinline src="' + escapeHtml(url) + '"></video></div>';
     }
     const actions = document.createElement('div');
-    actions.className = 'cf-trailer-actions';
-    actions.innerHTML = '<button type="button" class="cf-trailer-close">✕ Close Trailer</button>' +
-      (card ? '<button type="button" class="cf-trailer-watch" data-nav="' + watchPathOf(card) + '">▶ Watch Full Movie</button>' : '');
+    actions.className = 'gem-trailer-actions';
+    actions.innerHTML = '<button type="button" class="gem-trailer-close">\u2715 Close Trailer</button>' +
+      (card ? '<button type="button" class="gem-trailer-watch" data-nav="' + watchPathOf(card) + '">\u25b6 Watch Full Movie</button>' : '');
     wrap.appendChild(actions);
     container.appendChild(wrap);
-    actions.querySelector('.cf-trailer-close').addEventListener('click', () => destroyTrailers(container));
-    actions.querySelector('.cf-trailer-watch').addEventListener('click', () => {
+    actions.querySelector('.gem-trailer-close').addEventListener('click', () => destroyTrailers(container));
+    actions.querySelector('.gem-trailer-watch').addEventListener('click', () => {
       destroyTrailers(document);
       window.location.href = watchPathOf(card);
     });
@@ -659,25 +886,25 @@
   let navTimer = null;
   function handleNavigate(action, container) {
     const pill = document.createElement('div');
-    pill.className = 'cf-action-pill';
-    pill.innerHTML = '<span class="cf-spinner"></span><span class="cf-action-label">' + escapeHtml(action.label || 'Opening...') + '</span><button type="button" class="cf-action-cancel">Cancel</button>';
+    pill.className = 'gem-action-pill';
+    pill.innerHTML = '<span class="gem-spinner"></span><span class="gem-action-label">' + escapeHtml(action.label || 'Opening...') + '</span><button type="button" class="gem-action-cancel">Cancel</button>';
     container.appendChild(pill);
     pill.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     speak(action.label || 'Opening...');
     navTimer = setTimeout(() => { navTimer = null; window.location.href = action.url; }, 1200);
-    pill.querySelector('.cf-action-cancel').addEventListener('click', () => {
+    pill.querySelector('.gem-action-cancel').addEventListener('click', () => {
       if (navTimer) { clearTimeout(navTimer); navTimer = null; }
       pill.remove();
     });
   }
   function handleWhatsApp(action, container) {
     const a = document.createElement('a');
-    a.className = 'cf-wa-btn';
+    a.className = 'gem-wa-btn';
     const text = 'Muraho Camaflix! Mdashaka ko muyongera "' + (action.movie || 'iri filimi') + '" kuri site. Murakoze!';
     a.href = 'https://wa.me/250798373539?text=' + encodeURIComponent(text);
     a.target = '_blank';
     a.rel = 'noopener';
-    a.innerHTML = '📲 Request "' + escapeHtml(action.movie || 'this movie') + '" on WhatsApp';
+    a.innerHTML = '\ud83d\udcf2 Request "' + escapeHtml(action.movie || 'this movie') + '" on WhatsApp';
     container.appendChild(a);
   }
   function handleTrailerAction(action, container) {
@@ -685,25 +912,25 @@
     mountTrailer(container, action.url, action.card);
   }
 
-  /* --- Drawer rendering --- */
-  function renderDrawerSessions() {
+  /* --- Sidebar rendering & session ops --- */
+  function renderSidebarSessions() {
     const sessions = loadSessions().slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    sessionsEl.innerHTML = sessions.length ? '' : '<div style="color:#4b5563;font-size:12px;padding:4px">No saved chats yet</div>';
+    sessionsEl.innerHTML = sessions.length ? '' : '<div style="color:#5f6368;font-size:12.5px;padding:6px 10px">No saved chats yet</div>';
     sessions.forEach(s => {
       const row = document.createElement('div');
-      row.className = 'cf-session-row' + (s.id === sessionId ? ' active' : '');
-      row.innerHTML = '<span class="cf-session-title">' + escapeHtml(s.title) + '</span><button type="button" class="cf-session-del" aria-label="Delete chat">🗑</button>';
-      row.querySelector('.cf-session-title').addEventListener('click', () => openSession(s.id));
-      row.querySelector('.cf-session-del').addEventListener('click', (e) => { e.stopPropagation(); deleteSession(s.id); });
+      row.className = 'gem-session-row' + (s.id === sessionId ? ' active' : '');
+      row.innerHTML = '<span class="gem-session-title">' + escapeHtml(s.title) + '</span><button type="button" class="gem-session-del" aria-label="Delete chat">\ud83d\uddd1</button>';
+      row.querySelector('.gem-session-title').addEventListener('click', () => openSession(s.id));
+      row.querySelector('.gem-session-del').addEventListener('click', (e) => { e.stopPropagation(); deleteSession(s.id); });
       sessionsEl.appendChild(row);
     });
   }
-  function renderDrawerMemory() {
+  function renderSidebarMemory() {
     const mem = loadMemory();
     const keys = Object.keys(mem);
     memoryEl.innerHTML = keys.length
       ? keys.map(k => '<div><b>' + escapeHtml(k) + ':</b> ' + escapeHtml(String(mem[k])) + '</div>').join('')
-      : 'Nothing saved yet — tell me your name or favorite interpreter!';
+      : 'Nothing saved yet \u2014 tell me your name or favorite interpreter!';
   }
   function openSession(id) {
     persistCurrentSession();
@@ -711,33 +938,36 @@
     if (!s) return;
     sessionId = id;
     lsSet(HISTORY_KEY, s.messages.slice(-HISTORY_LIMIT));
-    messages.innerHTML = '';
-    s.messages.forEach(m => appendMessage(m.text, m.role === 'user' ? 'user' : 'bot', { noReplay: true }));
-    drawer.classList.remove('open');
-    renderDrawerSessions();
+    stream.innerHTML = '';
+    s.messages.forEach(m => appendMessage(m.text, m.role === 'user' ? 'user' : 'bot', { noTools: true }));
+    closeSidebar();
+    renderSidebarSessions();
     refreshWelcome();
   }
   function deleteSession(id) {
     saveSessions(loadSessions().filter(s => s.id !== id));
     if (id === sessionId) sessionId = null;
-    renderDrawerSessions();
+    renderSidebarSessions();
   }
   function newSession() {
     persistCurrentSession();
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
     sessionId = null;
-    messages.innerHTML = '';
-    destroyTrailers(messages);
+    stream.innerHTML = '';
+    destroyTrailers(stream);
     setPendingImage(null);
-    appendMessage(WELCOME_TEXT, 'bot');
-    drawer.classList.remove('open');
-    renderDrawerSessions();
+    closeSidebar();
+    renderSidebarSessions();
     refreshWelcome();
     input.focus();
   }
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    panel.classList.remove('side-collapsed');
+  }
 
   /* ============================================================
-     SECTION 6: VOICE OVERLAY
+     SECTION 6: VOICE OVERLAY & WAKE WORD
      ============================================================ */
   function voiceState(state, on) {
     voiceOverlayEl.classList.toggle(state, !!on);
@@ -746,7 +976,7 @@
   }
 
   function openVoiceOverlay() {
-    box.classList.remove('open');
+    panel.classList.remove('open');
     voiceOverlayEl.classList.add('open');
     cancelSpeech();
     startVoiceListening();
@@ -794,10 +1024,11 @@
     const data = await requestChat(text, image, null);
     if (!data) {
       voiceReplyEl.innerHTML = renderBotHtml('Network error. Please check your connection.');
-      voiceStateEl.textContent = 'Something went wrong — tap the mic to try again';
+      voiceStateEl.textContent = 'Something went wrong \u2014 tap the mic to try again';
       return;
     }
     if (data.memoryUpdate) mergeMemory(data.memoryUpdate);
+    setModelBadge(data.modelUsed);
     voiceReplyEl.innerHTML = renderBotHtml(data.reply) + cardsRowHtml(data.cards);
     attachCardHandlers(voiceReplyEl, data);
     voiceStateEl.textContent = '';
@@ -869,7 +1100,7 @@
     ttsEnabled = !!on;
     lsSet(TTS_KEY, ttsEnabled);
     ttsToggle.checked = ttsEnabled;
-    ttsBtn.textContent = ttsEnabled ? '🔊' : '🔇';
+    ttsBtn.textContent = ttsEnabled ? '\ud83d\udd0a' : '\ud83d\udd07';
     ttsBtn.classList.toggle('off', !ttsEnabled);
     if (!ttsEnabled) cancelSpeech();
   }
@@ -903,12 +1134,21 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         const msg = data.error || 'Sorry, something went wrong.';
-        if (loadingEl) loadingEl.innerHTML = renderBotHtml(msg);
+        if (loadingEl) {
+          loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg);
+          loadingEl.dataset.raw = msg;
+          attachTurnTools(loadingEl);
+        }
         return null;
       }
       return data;
     } catch (err) {
-      if (loadingEl) loadingEl.innerHTML = renderBotHtml('Network error. Please check your connection.');
+      const msg = 'Network error. Please check your connection.';
+      if (loadingEl) {
+        loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg);
+        loadingEl.dataset.raw = msg;
+        attachTurnTools(loadingEl);
+      }
       return null;
     }
   }
@@ -927,27 +1167,40 @@
       el.addEventListener('click', () => {
         const slug = el.getAttribute('data-trailer-card');
         const card = (data.cards || []).find(c => c.slug === slug);
-        if (card && card.trailer_url) mountTrailer(el.closest('.cf-msg') || scope, card.trailer_url, card);
+        if (card && card.trailer_url) mountTrailer(el.closest('.gem-msg') || scope, card.trailer_url, card);
       });
-    });
-    scope.querySelectorAll('.cf-tts-replay').forEach(el => {
-      el.addEventListener('click', () => speak(el.getAttribute('data-say') || ''));
     });
   }
 
   function applyChatResponse(data, bubble) {
     if (data.memoryUpdate) mergeMemory(data.memoryUpdate);
-    if (data.cards && data.cards.length) bubble.insertAdjacentHTML('beforeend', cardsRowHtml(data.cards));
+    setModelBadge(data.modelUsed);
+    if (data.cards && data.cards.length) bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend', cardsRowHtml(data.cards));
     if (data.action) {
-      if (data.action.type === 'navigate') handleNavigate(data.action, bubble);
-      else if (data.action.type === 'request_whatsapp') handleWhatsApp(data.action, bubble);
-      else if (data.action.type === 'trailer') handleTrailerAction(data.action, bubble);
+      if (data.action.type === 'navigate') handleNavigate(data.action, bubble.querySelector('.gem-ai-body'));
+      else if (data.action.type === 'request_whatsapp') handleWhatsApp(data.action, bubble.querySelector('.gem-ai-body'));
+      else if (data.action.type === 'trailer') handleTrailerAction(data.action, bubble.querySelector('.gem-ai-body'));
     }
     attachCardHandlers(bubble, data);
     speak(data.reply);
   }
 
-  form.addEventListener('submit', async (e) => {
+  function autoGrow() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  }
+  input.addEventListener('input', autoGrow);
+  input.addEventListener('focus', () => promptbar.classList.add('focused'));
+  input.addEventListener('blur', () => promptbar.classList.remove('focused'));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (typeof promptbar.requestSubmit === 'function') promptbar.requestSubmit();
+      else promptbar.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+  });
+
+  promptbar.addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = input.value.trim();
     if (!text && !pendingImage) return;
@@ -956,29 +1209,32 @@
     const sentImage = pendingImage;
     setPendingImage(null);
     input.value = '';
+    autoGrow();
     input.disabled = true;
     sendBtn.disabled = true;
     cancelSpeech();
-    destroyTrailers(messages);
+    destroyTrailers(stream);
 
-    const loadingMsg = appendMessage('Thinking...', 'bot', { noReplay: true });
+    const loadingMsg = appendMessage('', 'bot', { loading: true });
     const data = await requestChat(text, sentImage, loadingMsg);
 
     if (data) {
-      loadingMsg.innerHTML = renderBotHtml(data.reply) +
-        '<button type="button" class="cf-tts-replay" data-say="' + escapeHtml(data.reply).slice(0, 400) + '">🔊 Replay</button>';
+      loadingMsg.innerHTML = '<div class="gem-ai-spark">' + SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGradR') + '</div>' +
+        '<div class="gem-ai-body">' + renderBotHtml(data.reply) + toolsHtml(data.reply) + '</div>';
       loadingMsg.dataset.raw = data.reply;
       saveToHistory('bot', data.reply);
       persistCurrentSession();
       applyChatResponse(data, loadingMsg);
+      attachTurnTools(loadingMsg);
     }
     input.disabled = false;
     sendBtn.disabled = false;
+    autoGrow();
     input.focus();
   });
 
-  // Image upload: button + clipboard paste
-  camBtn.addEventListener('click', () => fileInput.click());
+  // Image upload: + button + clipboard paste
+  plusBtn.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files && fileInput.files[0];
     fileInput.value = '';
@@ -999,52 +1255,67 @@
 
   // Floating button: tap toggles chat, long-press (550ms) opens Voice Mode
   let pressTimer = null, longPressFired = false;
-  btn.addEventListener('pointerdown', () => {
+  fab.addEventListener('pointerdown', () => {
     unlockSpeech();
     longPressFired = false;
     pressTimer = setTimeout(() => { longPressFired = true; pressTimer = null; openVoiceOverlay(); }, 550);
   });
   const cancelPress = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
-  btn.addEventListener('pointerup', cancelPress);
-  btn.addEventListener('pointerleave', cancelPress);
-  btn.addEventListener('pointercancel', cancelPress);
-  btn.addEventListener('click', () => {
+  fab.addEventListener('pointerup', cancelPress);
+  fab.addEventListener('pointerleave', cancelPress);
+  fab.addEventListener('pointercancel', cancelPress);
+  fab.addEventListener('click', () => {
     if (longPressFired) { longPressFired = false; return; }
-    box.classList.toggle('open');
-    if (box.classList.contains('open')) { refreshWelcome(); input.focus(); }
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) { refreshWelcome(); input.focus(); }
   });
 
-  closeBtn.addEventListener('click', () => { box.classList.remove('open'); cancelSpeech(); });
+  closeBtn.addEventListener('click', () => { panel.classList.remove('open'); cancelSpeech(); closeSidebar(); });
   document.addEventListener('pointerdown', (e) => {
-    if (!box.classList.contains('open')) return;
-    if (box.contains(e.target) || btn.contains(e.target)) return;
-    box.classList.remove('open');
+    if (!panel.classList.contains('open')) return;
+    if (panel.classList.contains('fullscreen')) return;
+    if (panel.contains(e.target) || fab.contains(e.target)) return;
+    panel.classList.remove('open');
+    closeSidebar();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (voiceOverlayEl.classList.contains('open')) closeVoiceOverlay();
-      else if (box.classList.contains('open')) box.classList.remove('open');
+      else if (panel.classList.contains('open')) { panel.classList.remove('open'); closeSidebar(); }
     }
   });
 
   expandBtn.addEventListener('click', () => {
-    box.classList.toggle('fullscreen');
-    expandBtn.title = box.classList.contains('fullscreen') ? 'Exit full screen' : 'Full screen';
+    panel.classList.toggle('fullscreen');
+    expandBtn.textContent = panel.classList.contains('fullscreen') ? '\u2923' : '\u2922';
+    expandBtn.title = panel.classList.contains('fullscreen') ? 'Exit full screen' : 'Full screen';
   });
 
-  menuBtn.addEventListener('click', () => drawer.classList.toggle('open'));
-  document.getElementById('cf-drawer-new').addEventListener('click', newSession);
-  document.getElementById('cf-memory-clear').addEventListener('click', clearMemory);
+  menuBtn.addEventListener('click', () => {
+    if (panel.classList.contains('fullscreen')) panel.classList.toggle('side-collapsed');
+    else sidebar.classList.toggle('open');
+  });
+  document.getElementById('gemini-newchat').addEventListener('click', newSession);
+  document.getElementById('gemini-memory-clear').addEventListener('click', clearMemory);
+  document.getElementById('gemini-clear-chats').addEventListener('click', () => {
+    try { localStorage.removeItem(SESSIONS_KEY); } catch (e) {}
+    sessionId = null;
+    renderSidebarSessions();
+  });
+  document.querySelectorAll('.gem-side-sec .gem-side-item').forEach(item => {
+    item.addEventListener('click', () => item.closest('.gem-side-sec').classList.toggle('exp'));
+  });
 
   ttsBtn.addEventListener('click', () => { unlockSpeech(); setTtsEnabled(!ttsEnabled); });
   ttsToggle.addEventListener('change', () => { unlockSpeech(); setTtsEnabled(ttsToggle.checked); });
   wakeToggle.addEventListener('change', () => setWakeEnabled(wakeToggle.checked));
 
   voiceBtn.addEventListener('click', openVoiceOverlay);
-  document.getElementById('cf-voice-close').addEventListener('click', closeVoiceOverlay);
-  document.getElementById('cf-voice-text-btn').addEventListener('click', () => {
+  micBtn.addEventListener('click', openVoiceOverlay);
+  document.getElementById('gemini-voice-close').addEventListener('click', closeVoiceOverlay);
+  document.getElementById('gemini-voice-text-btn').addEventListener('click', () => {
     closeVoiceOverlay();
-    box.classList.add('open');
+    panel.classList.add('open');
     refreshWelcome();
     input.focus();
   });
@@ -1058,28 +1329,36 @@
     else startVoiceListening();
   });
 
-  // Welcome prompt cards
-  document.querySelectorAll('.cf-wcard').forEach(card => {
+  // Suggestion cards + Vision & Catalog chip
+  document.querySelectorAll('.gem-scard').forEach(card => {
     card.addEventListener('click', () => {
       if (input.disabled) return;
       input.value = card.dataset.q;
-      if (typeof form.requestSubmit === 'function') form.requestSubmit();
-      else form.dispatchEvent(new Event('submit', { cancelable: true }));
+      autoGrow();
+      if (typeof promptbar.requestSubmit === 'function') promptbar.requestSubmit();
+      else promptbar.dispatchEvent(new Event('submit', { cancelable: true }));
     });
+  });
+  chipBtn.addEventListener('click', () => {
+    if (input.disabled) return;
+    input.value = 'What can you do with vision and the Camaflix catalog?';
+    autoGrow();
+    if (typeof promptbar.requestSubmit === 'function') promptbar.requestSubmit();
+    else promptbar.dispatchEvent(new Event('submit', { cancelable: true }));
   });
 
   // Init UI state
   setTtsEnabled(ttsEnabled);
   wakeToggle.checked = wakeEnabled;
-  renderDrawerSessions();
-  renderDrawerMemory();
+  renderSidebarSessions();
+  renderSidebarMemory();
+  refreshWelcome();
 
   (function restoreHistory() {
     const saved = loadHistory();
-    if (!saved.length) { appendMessage(WELCOME_TEXT, 'bot'); return; }
-    saved.forEach(m => appendMessage(m.text, m.role === 'user' ? 'user' : 'bot', { noReplay: m.role !== 'user' }));
+    saved.forEach(m => appendMessage(m.text, m.role === 'user' ? 'user' : 'bot', { noTools: m.role !== 'user' }));
   })();
-  refreshWelcome();
+
   if (wakeEnabled) startWakeWord();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { stopWakeWord(); if (voiceListening) stopVoiceListening(); }
