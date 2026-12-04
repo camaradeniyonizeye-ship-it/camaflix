@@ -16,6 +16,9 @@
     },
     "api/admin.js": {
       "maxDuration": 300
+    },
+    "api/chat.js": {
+      "maxDuration": 60
     }
   },
   "redirects": [

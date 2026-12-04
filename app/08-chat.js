@@ -153,6 +153,57 @@
     .cf-link:hover {
       color: #93c5fd;
     }
+    a.cf-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #f5b800, #facc15);
+      color: #14171f !important;
+      text-decoration: none !important;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin: 3px 6px 3px 0;
+      font-size: 12.5px;
+    }
+    a.cf-action:hover { color: #14171f !important; filter: brightness(1.08); }
+    .cf-sug {
+      background: #1c2232;
+      border: 1px solid #2d3548;
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 11px;
+      margin: 0 0 4px;
+      font-size: 12.5px;
+      cursor: pointer;
+      width: fit-content;
+      max-width: 100%;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .cf-sug:hover { border-color: #4e18a8; color: #ffffff; }
+    #cf-chat-voice,
+    #cf-chat-speak {
+      background: #0d1017;
+      border: 1px solid #2d3548;
+      color: #cbd5e1;
+      border-radius: 8px;
+      flex: 0 0 auto;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    #cf-chat-voice { width: 34px; height: 34px; }
+    #cf-chat-speak { padding: 8px 9px; font-size: 13px; }
+    #cf-chat-voice.listening {
+      border-color: #ff4d6d;
+      color: #ff6b81;
+      animation: cfPulse 1s ease-in-out infinite;
+    }
+    #cf-chat-speak.active { border-color: #f5b800; color: #f5b800; }
+    @keyframes cfPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
 
     #cf-chat-chips {
       display: flex;
@@ -333,6 +384,7 @@
         <span>Camaflix AI</span>
       </div>
       <div id="cf-chat-header-actions">
+        <button id="cf-chat-speak" type="button" aria-label="Read replies aloud" title="Read replies aloud">🔈</button>
         <button id="cf-chat-expand" type="button" aria-label="Full screen" title="Full screen">⛶</button>
         <button id="cf-chat-clear" type="button" aria-label="New chat" title="New chat">↺</button>
         <button id="cf-chat-close" type="button" aria-label="Close chat">✕</button>
@@ -343,9 +395,11 @@
       <button type="button" class="cf-chip" data-q="Action movies">Action movies</button>
       <button type="button" class="cf-chip" data-q="Gaheza films">Gaheza films</button>
       <button type="button" class="cf-chip" data-q="How to buy VIP">How to buy VIP</button>
+      <button type="button" class="cf-chip" data-q="Open Lupin for me">Open Lupin for me</button>
     </div>
     <form id="cf-chat-form">
-      <input id="cf-chat-input" type="text" maxlength="500" placeholder="Ask Camaflix AI..." autocomplete="off" required />
+      <button id="cf-chat-voice" type="button" aria-label="Voice input" title="Voice input">🎙</button>
+      <input id="cf-chat-input" type="text" maxlength="1000" placeholder="Ask anything, or say a movie name..." autocomplete="off" required />
       <button id="cf-chat-send" type="submit">Send</button>
     </form>
   `;
@@ -360,10 +414,21 @@
   const input = document.getElementById('cf-chat-input');
   const sendBtn = document.getElementById('cf-chat-send');
   const messages = document.getElementById('cf-chat-messages');
+  const voiceBtn = document.getElementById('cf-chat-voice');
+  const speakBtn = document.getElementById('cf-chat-speak');
+
+  // Tap a suggestion chip inside a bot reply to ask it instantly.
+  messages.addEventListener('click', (e) => {
+    const sug = e.target && e.target.closest ? e.target.closest('.cf-sug') : null;
+    if (!sug || input.disabled) return;
+    input.value = sug.getAttribute('data-q') || '';
+    if (typeof form.requestSubmit === 'function') form.requestSubmit();
+    else form.dispatchEvent(new Event('submit', { cancelable: true }));
+  });
 
   const HISTORY_KEY = 'camaflix_ai_history';
-  const HISTORY_LIMIT = 12;
-  const WELCOME = 'Hello! I can help you find movies and series, answer general questions, or explain VIP pass details.';
+  const HISTORY_LIMIT = 16;
+  const WELCOME = 'Hey! I\u2019m your Camaflix assistant \uD83D\uDC99 I can open any movie or series for you, grab download links, and chat about anything else. What are we watching today?';
 
   function loadHistory() {
     try {
@@ -414,7 +479,8 @@
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, txt, href) {
       if (/^\/[A-Za-z0-9\-._~\/]*$/.test(href) || /^https:\/\/[^\s]+$/.test(href)) {
-        return '<a href="' + href + '" class="cf-link">' + txt + '</a>';
+        const cls = /^[\u25B6\u2B07]/.test(txt) ? ' class="cf-action"' : ' class="cf-link"';
+        return '<a href="' + href + '"' + cls + '>' + txt + '</a>';
       }
       return txt;
     });
@@ -424,14 +490,22 @@
   function renderBotHtml(text) {
     const lines = escapeHtml(text).split('\n');
     const out = [];
+    let tryAsk = false;
     for (let line of lines) {
       const t = line.trim();
       if (!t) continue;
       if (/^#{2,4}\s+/.test(t)) {
+        tryAsk = false;
         out.push('<div class="cf-h3">' + mdInline(t.replace(/^#{2,4}\s+/, '')) + '</div>');
       } else if (/^[-*]\s+/.test(t)) {
-        out.push('<div class="cf-bullet"><span class="cf-dot-bullet">\u2022</span><span>' + mdInline(t.replace(/^[-*]\s+/, '')) + '</span></div>');
+        const body = t.replace(/^[-*]\s+/, '');
+        if (tryAsk) {
+          out.push('<div class="cf-sug" data-q="' + body.replace(/\*\*/g, '') + '">' + mdInline(body) + '</div>');
+        } else {
+          out.push('<div class="cf-bullet"><span class="cf-dot-bullet">\u2022</span><span>' + mdInline(body) + '</span></div>');
+        }
       } else {
+        tryAsk = /^try asking\b/i.test(t);
         out.push('<div class="cf-line">' + mdInline(t) + '</div>');
       }
     }
@@ -453,14 +527,21 @@
     if (box.classList.contains('open')) input.focus();
   });
 
+  function stopSpeaking() {
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (eSC) {} }
+    if (listening && recog) { try { recog.stop(); } catch (eSR2) {} }
+  }
+
   closeBtn.addEventListener('click', () => {
     box.classList.remove('open');
+    stopSpeaking();
   });
 
   document.addEventListener('pointerdown', (e) => {
     if (!box.classList.contains('open')) return;
     if (box.contains(e.target) || btn.contains(e.target)) return;
     box.classList.remove('open');
+    stopSpeaking();
   });
 
   document.addEventListener('keydown', (e) => {
@@ -471,6 +552,80 @@
     box.classList.toggle('fullscreen');
     expandBtn.title = box.classList.contains('fullscreen') ? 'Exit full screen' : 'Full screen';
   });
+
+  // --- Voice input (speech-to-text) + read-aloud (text-to-speech) ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recog = null, listening = false;
+  if (SR) {
+    try {
+      recog = new SR();
+      recog.lang = (navigator && navigator.language) || 'en-US';
+      recog.interimResults = true;
+      recog.maxAlternatives = 1;
+      recog.continuous = false;
+      recog.addEventListener('result', (ev) => {
+        let t = '';
+        for (let i = 0; i < ev.results.length; i++) t += (ev.results[i] && ev.results[i][0] && ev.results[i][0].transcript) || '';
+        input.value = t.trim();
+      });
+      recog.addEventListener('end', () => {
+        listening = false;
+        voiceBtn.classList.remove('listening');
+        if (input.value.trim() && !input.disabled) {
+          if (typeof form.requestSubmit === 'function') form.requestSubmit();
+          else form.dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+      });
+      recog.addEventListener('error', () => {
+        listening = false;
+        voiceBtn.classList.remove('listening');
+      });
+    } catch (eSRI) { recog = null; }
+  }
+  if (!recog) voiceBtn.style.display = 'none';
+  voiceBtn.addEventListener('click', () => {
+    if (!recog) return;
+    if (listening) { try { recog.stop(); } catch (eVS) {} return; }
+    try {
+      input.value = '';
+      recog.lang = (navigator && navigator.language) || 'en-US';
+      recog.start();
+      listening = true;
+      voiceBtn.classList.add('listening');
+    } catch (eVStart) {
+      listening = false;
+      voiceBtn.classList.remove('listening');
+    }
+  });
+
+  let speakOn = false;
+  try { speakOn = localStorage.getItem('camaflix_ai_speak') === '1'; } catch (eSP0) {}
+  function speakText(text) {
+    if (!speakOn || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const plain = String(text)
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1')
+        .replace(/[#*_>`]/g, '')
+        .slice(0, 600);
+      const u = new SpeechSynthesisUtterance(plain);
+      u.lang = (navigator && navigator.language) || 'en-US';
+      u.rate = 1.02;
+      window.speechSynthesis.speak(u);
+    } catch (eSP1) {}
+  }
+  function setSpeakBtn() {
+    speakBtn.classList.toggle('active', speakOn);
+    speakBtn.textContent = speakOn ? '\uD83D\uDD0A' : '\uD83D\uDD08';
+    speakBtn.title = speakOn ? 'Replies read aloud: ON' : 'Read replies aloud';
+  }
+  speakBtn.addEventListener('click', () => {
+    speakOn = !speakOn;
+    try { localStorage.setItem('camaflix_ai_speak', speakOn ? '1' : '0'); } catch (eSP2) {}
+    if (!speakOn) stopSpeaking();
+    setSpeakBtn();
+  });
+  setSpeakBtn();
 
   clearBtn.addEventListener('click', () => {
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
@@ -514,11 +669,11 @@
       const data = await res.json();
       const reply = res.ok
         ? data.reply
-        : (data.error || 'Sorry, something went wrong.');
+        : (data.error || 'Hmm, that did not go through \u2014 say it once more?');
       loadingMsg.innerHTML = renderBotHtml(reply);
-      if (res.ok) saveToHistory('bot', reply);
+      if (res.ok) { saveToHistory('bot', reply); speakText(reply); }
     } catch (err) {
-      loadingMsg.innerHTML = renderBotHtml('Network error. Please check your connection.');
+      loadingMsg.innerHTML = renderBotHtml('Connection hiccup \u2014 try that once more.');
     } finally {
       input.disabled = false;
       sendBtn.disabled = false;
