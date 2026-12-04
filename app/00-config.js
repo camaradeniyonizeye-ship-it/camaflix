@@ -186,6 +186,7 @@ function syncDubbersList() {
   localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
   DUBBERS = combined;
   populateDubberDropdown();
+  try { if (typeof syncDubberMergeSelects === "function") syncDubberMergeSelects(); } catch (eSyncMerge) {}
 }
 
 async function loadDubbersFromCloud() {

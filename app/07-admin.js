@@ -915,6 +915,14 @@ async function daddyBuildPayload(doc) {
   const isSeries = /^s/i.test(String(doc.type || ""));
   const clean = daddyCleanTitle(doc.title) || String(doc.title || "").trim();
   if (!clean) return null;
+  /* Live TMDB enrichment: real release year, precise genre, country, official
+     trailer and rating land on the row at import time (no more 2026 defaults). */
+  let meta = null;
+  try { meta = await tmdbLookup(clean, isSeries ? "series" : "movie"); } catch (eMeta) { meta = null; }
+  const metaYear = meta && meta.year ? (parseInt(meta.year, 10) || 0) : 0;
+  const metaGenre = meta && meta.genre ? String(meta.genre).trim() : "";
+  const metaRating = meta && meta.rating ? (parseFloat(meta.rating) || 0) : 0;
+  const metaTrailer = meta && meta.trailer_url ? String(meta.trailer_url) : "";
   const dubberRaw = (doc.dubber || "").trim();
   const dub = dubberRaw ? daddyResolveDubber(dubberRaw) : "CamaFlix";
   ensureDubberSaved(dub);
@@ -950,17 +958,19 @@ async function daddyBuildPayload(doc) {
   if (!watchUrl) return null;
   const cat = String(doc.category || "").trim();
   const genreLabel = cat ? cat.charAt(0) + cat.slice(1).toLowerCase() : "Action";
-  const country = cat === "INDIAN" ? "India" : (cat === "CHINESE" ? "China" : "Rwanda");
+  const fallbackCountry = cat === "INDIAN" ? "India" : (cat === "CHINESE" ? "China" : "Rwanda");
+  const country = normalizeCountryName((meta && meta.country) || fallbackCountry) || fallbackCountry;
+  const finalGenre = metaGenre || genreLabel;
   return {
     title: toTitleCase(clean), /* dubber lives in the dubber pill, not the title */
     type: isSeries ? "series" : "movie",
-    year: 2026,
+    year: metaYear || 2026,
     country,
-    genre: genreLabel,
-    genres: [...new Set([genreLabel, "Kinyarwanda"])],
+    genre: finalGenre,
+    genres: [...new Set(finalGenre.split(/\s*,\s*/).concat("Kinyarwanda"))].filter(Boolean),
     countries: [country],
     dubber: dub,
-    rating: 8.9,
+    rating: metaRating || 8.9,
     views: 0,
     watchUrl,
     downloadUrl,
@@ -970,7 +980,7 @@ async function daddyBuildPayload(doc) {
     img: doc.poster || "",
     desc: String(doc.description || "").replace(/\r?\n/g, " "),
     coming_soon: false,
-    trailer: doc.trailer || "",
+    trailer: doc.trailer || metaTrailer,
     vip_url: ""
   };
 }
@@ -1909,3 +1919,202 @@ function renderAllCatalogs() {
   }).join("");
 }
 
+
+/* ===== LIBRARY CLEANUP: titles, TMDB year/genre/trailer, dupes, dubber merge ===== */
+
+/* Public TMDB lookup (same endpoint the "Fetch TMDB 4K" button uses). Returns
+   { year, genre, country, trailer_url, rating } or null when nothing matches. */
+async function tmdbLookup(title, type) {
+  const q = String(title || "").trim();
+  if (!q) return null;
+  try {
+    const res = await fetch("/api/tmdb?query=" + encodeURIComponent(q) + "&type=" + (type === "series" ? "series" : "movie"));
+    if (!res.ok) return null;
+    const j = await res.json();
+    return j && !j.error ? j : null;
+  } catch (eTmdb) { return null; }
+}
+
+/* Tidy country spellings that crept in from imports. */
+function normalizeCountryName(c) {
+  const s = String(c || "").trim();
+  if (!s) return "";
+  const map = {
+    "united states": "USA", "united states of america": "USA", "usa": "USA",
+    "uk": "UK", "united kingdom": "UK",
+    "australlia": "Australia", "australia": "Australia",
+    "cambodia": "Cambodia", "south korea": "South Korea", "hong kong": "Hong Kong"
+  };
+  const key = s.toLowerCase();
+  if (map[key]) return map[key];
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+const REGION_GENRES = new Set(["indian", "chinese", "asian", "others"]);
+
+/* 1) Strip the " - Dubber" suffix from stored titles. The dubber pill already
+   shows the name, so titles stay clean on every page. Rows where the dubber
+   column is empty get it filled from the suffix, so nothing is lost. */
+async function libraryCleanTitles() {
+  const status = document.getElementById("libCleanStatus");
+  try {
+    if (status) { status.style.color = "#25D366"; status.textContent = "Loading library ..."; }
+    const rows = await adminRead("movies", { select: "id,title,dubber", limit: 5000 });
+    const known = (typeof DUBBERS !== "undefined" ? DUBBERS : []).map(d => String(d.name || "").toLowerCase());
+    let fixed = 0;
+    for (const r of rows) {
+      const raw = String(r.title || "");
+      if (!raw.includes(" - ")) continue;
+      const base = raw.split(" - ")[0].trim();
+      const suffix = raw.split(" - ").slice(1).join(" - ").trim();
+      if (!base) continue;
+      const looksLikeDubber = suffix && (daddyDubberMatch(suffix.toLowerCase(), known) ||
+        (r.dubber && daddyDubberMatch(suffix.toLowerCase(), [String(r.dubber).toLowerCase()])));
+      if (!looksLikeDubber) continue; /* real subtitle-style " - " titles are kept */
+      const patch = { title: base };
+      if (!String(r.dubber || "").trim() || /^camaflix$/i.test(String(r.dubber))) patch.dubber = toTitleCase(suffix);
+      await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch });
+      fixed++;
+      if (status) status.textContent = "\ud83e\uddfd Cleaning titles ... " + fixed;
+      await new Promise(res => setTimeout(res, 120));
+    }
+    if (status) status.textContent = "\u2705 Cleaned " + fixed + " titles \u2014 dubber now lives only in the pill.";
+    try { logActivity("Library cleanup: stripped dubber names from " + fixed + " titles."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Cleanup failed"); }
+  }
+}
+
+/* 2) Fix years + genres + countries + trailers from live TMDB search.
+   Targets: rows stuck at the import-default year 2026, rows whose genre is a
+   region label (Indian/Chinese/Asian...), or rows without a trailer. */
+async function libraryFixMeta() {
+  const status = document.getElementById("libCleanStatus");
+  try {
+    const rows = await adminRead("movies", { select: "id,title,type,year,genre,country,trailer", limit: 5000 });
+    const targets = rows.filter(r => String(r.year) === "2026" || !String(r.year || "").trim() ||
+      REGION_GENRES.has(String(r.genre || "").trim().toLowerCase()) || !String(r.trailer || "").trim());
+    if (!targets.length) {
+      if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Nothing to fix \u2014 all years, genres and trailers look right."; }
+      return;
+    }
+    if (!confirm("Fix " + targets.length + " titles from live TMDB search?\n\nReal release year replaces 2026, region genres (Indian/Chinese/Asian) become the precise TMDB genre, country is set from TMDB, and missing trailers get the official YouTube link. Safe to re-run any time \u2014 fixed rows are skipped.")) return;
+    let ok = 0, noMatch = 0, fail = 0;
+    for (let i = 0; i < targets.length; i++) {
+      const r = targets[i];
+      if (status) status.textContent = "\ud83c\udfac TMDB fix " + (i + 1) + "/" + targets.length + ": " + r.title + " ...";
+      const meta = await tmdbLookup(r.title, r.type);
+      if (!meta || !meta.year) { noMatch++; continue; }
+      const patch = {};
+      if (String(r.year) === "2026" || !String(r.year || "").trim()) patch.year = parseInt(meta.year, 10) || r.year;
+      if (meta.genre && REGION_GENRES.has(String(r.genre || "").trim().toLowerCase())) patch.genre = meta.genre;
+      if (meta.country) {
+        const c = normalizeCountryName(meta.country);
+        if (c && c !== String(r.country || "").trim()) patch.country = c;
+      }
+      if (!String(r.trailer || "").trim() && meta.trailer_url) patch.trailer = meta.trailer_url;
+      if (Object.keys(patch).length) {
+        try {
+          await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch });
+          ok++;
+        } catch (eUp) { fail++; }
+      } else ok++; /* looked up, nothing needed changing */
+      await new Promise(res => setTimeout(res, 350));
+    }
+    if (status) status.textContent = "\u2705 TMDB fix done \u2014 " + ok + " updated, " + noMatch + " no TMDB match, " + fail + " failed. Run Refresh All Posters now \u2014 matches work with real years.";
+    try { logActivity("Library cleanup: TMDB metadata fix \u2014 " + ok + " updated, " + noMatch + " unmatched."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "TMDB fix failed"); }
+  }
+}
+
+/* 3) Delete exact duplicates: same title + same dubber + same type.
+   Different-dubber versions are NEVER touched. Keeps the oldest row. */
+async function libraryDeleteDupes() {
+  const status = document.getElementById("libCleanStatus");
+  try {
+    const rows = await adminRead("movies", { select: "id,title,dubber,type,watchUrl", limit: 5000 });
+    const groups = new Map();
+    rows.forEach(r => {
+      const k = String(r.title || "").trim().toLowerCase() + "::" + String(r.dubber || "").trim().toLowerCase() + "::" + String(r.type || "movie").trim().toLowerCase();
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    });
+    const dupes = [];
+    groups.forEach(list => {
+      if (list.length < 2) return;
+      list.sort((a, b) => a.id - b.id);
+      list.slice(1).forEach(x => dupes.push(x));
+    });
+    if (!dupes.length) {
+      if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 No exact duplicates found."; }
+      return;
+    }
+    if (!confirm("Delete " + dupes.length + " exact duplicate rows?\n\nOnly rows matching an earlier row on title + dubber + type are deleted (different-dubber versions are kept). Sample: " + dupes.slice(0, 3).map(d => '"' + d.title + '"').join(", ") + "...")) return;
+    let del = 0, fail = 0;
+    for (let i = 0; i < dupes.length; i++) {
+      const d = dupes[i];
+      if (status) status.textContent = "\ud83d\uddd1\ufe0f Deleting duplicates " + (i + 1) + "/" + dupes.length + ": " + d.title + " ...";
+      try { await adminWrite({ action: "delete", table: "movies", match: { id: d.id } }); del++; }
+      catch (eDel) { fail++; }
+      await new Promise(res => setTimeout(res, 120));
+    }
+    if (status) status.textContent = "\u2705 Deleted " + del + " duplicate rows" + (fail ? ", " + fail + " failed" : "") + ".";
+    try { logActivity("Library cleanup: deleted " + del + " exact duplicate rows."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Dedupe failed"); }
+  }
+}
+
+/* 4) Merge two dubbers: every movie moves to the surviving dubber, then the
+   duplicate dubber profile is removed. No titles are lost. */
+async function syncDubberMergeSelects() {
+  const from = document.getElementById("dubMergeFrom");
+  const to = document.getElementById("dubMergeTo");
+  if (!from || !to) return;
+  const names = (typeof DUBBERS !== "undefined" ? DUBBERS : []).map(d => d.name);
+  const curFrom = from.value, curTo = to.value;
+  from.innerHTML = names.map(n => '<option value="' + escAdminHtml(n) + '">' + escAdminHtml(toTitleCase(n)) + "</option>").join("");
+  to.innerHTML = from.innerHTML;
+  if (curFrom && names.includes(curFrom)) from.value = curFrom;
+  if (curTo && names.includes(curTo)) to.value = curTo;
+}
+
+async function mergeDubbers() {
+  const status = document.getElementById("dubMergeStatus");
+  const fromSel = document.getElementById("dubMergeFrom");
+  const toSel = document.getElementById("dubMergeTo");
+  const from = fromSel ? fromSel.value.trim() : "";
+  const to = toSel ? toSel.value.trim() : "";
+  if (status) status.textContent = "";
+  if (!from || !to) { if (status) status.textContent = "Pick both dubbers first."; return; }
+  if (dubKey(from) === dubKey(to)) { if (status) status.textContent = "Pick two DIFFERENT dubbers."; return; }
+  if (!confirm('Merge "' + from + '" into "' + to + '"?\n\nAll movies tagged "' + from + '" are re-tagged "' + to + '" (no titles are lost), and the duplicate "' + from + '" profile is removed from the roster.')) return;
+  try {
+    const mine = await adminRead("movies", { select: "id", match: { dubber: from }, limit: 5000 });
+    const n = (mine || []).length;
+    if (n) await adminWrite({ action: "update", table: "movies", match: { dubber: from }, payload: { dubber: to } });
+    /* Remove the duplicate profile from the cloud dubbers table */
+    const cloud = (typeof CLOUD_DUBBERS !== "undefined" ? CLOUD_DUBBERS : []).find(d => dubKey(d.name) === dubKey(from) || dubKey(d._baseName || "") === dubKey(from));
+    if (cloud && cloud.id) {
+      try { await adminWrite({ action: "delete", table: "dubbers", match: { id: cloud.id } }); } catch (eD) {}
+    }
+    /* And from the local roster */
+    if (typeof CUSTOM_DUBBERS !== "undefined") {
+      const idx = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === dubKey(from));
+      if (idx !== -1) {
+        CUSTOM_DUBBERS.splice(idx, 1);
+        localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
+      }
+    }
+    try { if (typeof loadDubbersFromCloud === "function") await loadDubbersFromCloud(); } catch (eL) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eL2) {}
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Merged \u2014 " + n + ' titles now belong to "' + to + '".'; }
+    try { logActivity('Dubber merge: "' + from + '" merged into "' + to + '" (' + n + " titles)."); } catch (eLog) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Merge failed"); }
+  }
+}
