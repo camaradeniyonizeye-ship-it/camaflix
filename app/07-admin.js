@@ -732,6 +732,243 @@ async function fetchDaddyM() {
   if (status) status.textContent = "Loaded \"" + title + "\"" + (dubber ? " \u2014 dubber: " + dubber : "") + ". Review and publish.";
 }
 
+/* ===== DADDY M: full-catalog missing check + one-tap import to Supabase ===== */
+
+function daddyCleanTitle(t) {
+  let s = String(t || "");
+  s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "");
+  s = s.replace(/`/g, "'");
+  s = s.replace(/\(\s*download\s*links\s*\)/gi, " ");
+  s = s.replace(/\s+/g, " ");
+  return s.replace(/^[\s\-_]+|[\s\-_]+$/g, "").trim();
+}
+
+/* Loose normalization so "THE MONGOOSE_GAHEZA" style mess still matches a
+   clean CamaFlix title when comparing catalogs. */
+function daddyNormTitle(t) {
+  let s = String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  s = daddyCleanTitle(s).toLowerCase();
+  s = s.replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|an)\b/g, " ");
+  return s.replace(/\s+/g, " ").trim();
+}
+
+async function daddyFetchCatalog() {
+  const q = '*[_type=="movie"]{title,"slug":slug.current,"dubber":translator->name,category,type,"created":_createdAt} | order(_createdAt desc)';
+  const out = [];
+  for (let off = 0; off < 1600; off += 400) {
+    const r = await fetch(DADDYM_SANITY + encodeURIComponent(q + "[" + off + "..." + (off + 400) + "]"));
+    const j = await r.json();
+    const rows = (j && j.result) || [];
+    out.push.apply(out, rows);
+    if (rows.length < 400) break;
+  }
+  return out;
+}
+
+async function daddyMissingCheck() {
+  const btn = document.getElementById("daddyMissingBtn");
+  const status = document.getElementById("daddyMissingStatus");
+  const box = document.getElementById("daddyMissingBox");
+  const oldLabel = btn ? btn.innerText : "";
+  if (btn) { btn.disabled = true; btn.innerText = "\u23f3 Checking..."; }
+  try {
+    if (status) { status.style.color = "#25D366"; status.textContent = "Fetching Daddy M full catalog ..."; }
+    if (box) box.style.display = "none";
+    const catalog = await daddyFetchCatalog();
+    if (status) status.textContent = "Loading your CamaFlix library ...";
+    let mine = [];
+    try { mine = await adminRead("movies", { select: "title", limit: 5000 }); } catch (eRead) {}
+    if (!mine || !mine.length) mine = (typeof MOVIES !== "undefined" ? MOVIES : []).map(m => ({ title: m.title }));
+    const mineKeys = new Set();
+    (mine || []).forEach(m => { const k = daddyNormTitle(m.title); if (k) mineKeys.add(k); });
+    const missing = [];
+    const seen = new Set();
+    (catalog || []).forEach(d => {
+      if (!d || !d.slug) return;
+      const k = daddyNormTitle(d.title);
+      if (!k || mineKeys.has(k) || seen.has(k)) return;
+      seen.add(d.slug);
+      missing.push(d);
+    });
+    window._daddyMissing = missing;
+    if (!box) return;
+    if (!missing.length) {
+      box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Nothing missing \u2014 CamaFlix already has every Daddy M title.</div>';
+      box.style.display = "block";
+      const ia = document.getElementById("daddyImportAllBtn");
+      if (ia) ia.style.display = "none";
+      if (status) status.textContent = "\u2705 Nothing missing \u2014 catalogs are in sync.";
+      return;
+    }
+    let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83e\udde9 ' + missing.length + ' missing of ' + (catalog || []).length + ' Daddy M titles (newest first):</div>';
+    missing.forEach(d => {
+      const kind = /^s/i.test(String(d.type || "")) ? "Series" : "Movie";
+      html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
+        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(daddyCleanTitle(d.title)) + '</div>'
+        + '<div style="font-size:11px;color:#9ca3af">' + escAdminHtml((d.category || "?").toLowerCase()) + ' \u2022 ' + kind + ' \u2022 ' + escAdminHtml(d.dubber || "no dubber") + '</div></div>'
+        + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="daddyImportOne(\'' + d.slug + '\', this)">\u2b07\ufe0f Import</button></div>';
+    });
+    box.innerHTML = html;
+    box.style.display = "block";
+    const ia = document.getElementById("daddyImportAllBtn");
+    if (ia) { ia.style.display = "inline-block"; ia.innerText = "\u2b07\ufe0f Import all " + missing.length + " missing"; }
+    if (status) status.textContent = "\u2705 " + missing.length + " missing titles found.";
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Check failed"); }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = oldLabel; }
+  }
+}
+
+const DADDYM_DOC_QUERY = '*[_type=="movie" && slug.current=="';
+
+/* Build the same DB payload adminQuickPublish would have built, straight from
+   a Daddy M Sanity doc \u2014 no form round-trip needed. Returns null when the
+   doc has no usable video links. */
+async function daddyBuildPayload(doc) {
+  if (!doc) return null;
+  const parts = (doc.parts || []).filter(p => p && (p.streamingLink || p.downloadLink));
+  const isSeries = /^s/i.test(String(doc.type || ""));
+  const clean = daddyCleanTitle(doc.title) || String(doc.title || "").trim();
+  if (!clean) return null;
+  const dubberRaw = (doc.dubber || "").trim();
+  const matched = dubberRaw ? DUBBERS.find(d => d.name.toLowerCase() === dubberRaw.toLowerCase()) : null;
+  const dub = dubberRaw ? (matched ? matched.name : toTitleCase(dubberRaw)) : "CamaFlix";
+  ensureDubberSaved(dub);
+  let episodes = [];
+  let watchUrl = "";
+  let downloadUrl = "";
+  if (isSeries && parts.length) {
+    parts.forEach((p, i) => {
+      const parsed = parseUniversalLink(p.streamingLink || p.downloadLink || "");
+      const dl = parseUniversalLink(p.downloadLink || p.streamingLink || "").downloadUrl;
+      /* Some Daddy M episodes only have a MediaFire page + Drive file — fall
+         back to the direct download URL so the episode still plays. */
+      episodes.push({ num: i + 1, title: "Episode " + (i + 1), url: parsed.watchUrl || dl || "", dl: dl || "", added_at: new Date().toISOString() });
+    });
+    watchUrl = episodes[0].url;
+    downloadUrl = episodes[0].dl || watchUrl;
+  } else if (parts.length === 1) {
+    const parsed = parseUniversalLink(parts[0].streamingLink || parts[0].downloadLink || "");
+    const dl = parseUniversalLink(parts[0].downloadLink || parts[0].streamingLink || "").downloadUrl;
+    watchUrl = parsed.watchUrl;
+    downloadUrl = dl || parsed.downloadUrl || "";
+  } else if (parts.length > 1) {
+    parts.forEach((p, i) => {
+      const L = partLetter(i);
+      const parsed = parseUniversalLink(p.streamingLink || p.downloadLink || "");
+      const dl = parseUniversalLink(p.downloadLink || p.streamingLink || "").downloadUrl;
+      episodes.push({ part: L, title: "Part " + L, watchUrl: parsed.watchUrl || dl || "", dl: dl || "", downloadUrl: dl || parsed.downloadUrl || "", server2Url: "" });
+    });
+    watchUrl = episodes[0].watchUrl;
+    downloadUrl = episodes[0].downloadUrl;
+  }
+  if (!watchUrl && downloadUrl) watchUrl = downloadUrl;
+  if (!watchUrl) return null;
+  const cat = String(doc.category || "").trim();
+  const genreLabel = cat ? cat.charAt(0) + cat.slice(1).toLowerCase() : "Action";
+  const country = cat === "INDIAN" ? "India" : (cat === "CHINESE" ? "China" : "Rwanda");
+  return {
+    title: toTitleCase(clean) + (dubberRaw ? " - " + dub : ""),
+    type: isSeries ? "series" : "movie",
+    year: 2026,
+    country,
+    genre: genreLabel,
+    genres: [...new Set([genreLabel, "Kinyarwanda"])],
+    countries: [country],
+    dubber: dub,
+    rating: 8.9,
+    views: 0,
+    watchUrl,
+    downloadUrl,
+    downloadOverride: "",
+    telegramUrl: "",
+    episodes,
+    img: doc.poster || "",
+    desc: String(doc.description || "").replace(/\r?\n/g, " "),
+    coming_soon: false,
+    trailer: doc.trailer || "",
+    vip_url: ""
+  };
+}
+
+async function daddyInsertMovie(payload) {
+  const OPTIONAL_COLUMNS = ["vip_url", "coming_soon", "trailer", "genres", "countries", "downloadOverride", "telegramUrl", "episodes"];
+  let attempt = { ...payload };
+  for (;;) {
+    try {
+      await adminWrite({ action: "insert", table: "movies", payload: attempt });
+      return;
+    } catch (errIns) {
+      if (/Could not find the|column .* does not exist|schema cache/i.test(errIns.message || "")) {
+        const opt = OPTIONAL_COLUMNS.find(k => k in attempt);
+        if (!opt) throw errIns;
+        const { [opt]: dropped, ...rest } = attempt;
+        attempt = rest;
+        continue;
+      }
+      throw errIns;
+    }
+  }
+}
+
+async function daddyImportOne(slug, btnEl) {
+  const status = document.getElementById("daddyMissingStatus");
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
+  try {
+    const r = await fetch(DADDYM_SANITY + encodeURIComponent(DADDYM_DOC_QUERY + slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'));
+    const j = await r.json();
+    const doc = j && j.result;
+    if (!doc) throw new Error("Not found on Daddy M");
+    const payload = await daddyBuildPayload(doc);
+    if (!payload) throw new Error("No video links on Daddy M for this title");
+    await daddyInsertMovie(payload);
+    if (window._daddyMissing) window._daddyMissing = window._daddyMissing.filter(d => d.slug !== slug);
+    if (btnEl) btnEl.innerText = "\u2705 Imported";
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported \"" + payload.title + "\""; }
+    try { logActivity("Imported from Daddy M: \"" + payload.title + "\"."); } catch (eLog) {}
+  } catch (err) {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Import failed"); }
+  }
+}
+
+async function daddyImportAll() {
+  const list = window._daddyMissing || [];
+  if (!list.length) return;
+  if (!confirm("Import all " + list.length + " missing titles from Daddy M straight into Supabase?\n\nEach title is fetched with its poster, description, trailer, dubber and video links, then published live. This runs one by one and can take several minutes.")) return;
+  const btn = document.getElementById("daddyImportAllBtn");
+  const status = document.getElementById("daddyMissingStatus");
+  const box = document.getElementById("daddyMissingBox");
+  if (btn) btn.disabled = true;
+  let ok = 0, failed = 0, noLinks = 0;
+  for (let i = 0; i < list.length; i++) {
+    const d = list[i];
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing " + (i + 1) + "/" + list.length + ": " + daddyCleanTitle(d.title) + " ..."; }
+    try {
+      const r = await fetch(DADDYM_SANITY + encodeURIComponent(DADDYM_DOC_QUERY + d.slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'));
+      const j = await r.json();
+      const doc = j && j.result;
+      if (!doc) { failed++; continue; }
+      const payload = await daddyBuildPayload(doc);
+      if (!payload) { noLinks++; continue; }
+      await daddyInsertMovie(payload);
+      ok++;
+      try { logActivity("Imported from Daddy M: \"" + payload.title + "\"."); } catch (eLog) {}
+    } catch (eImp) { failed++; }
+    await new Promise(res => setTimeout(res, 250));
+  }
+  if (btn) { btn.disabled = false; btn.style.display = "none"; }
+  window._daddyMissing = [];
+  if (box) {
+    box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Bulk import finished \u2014 ' + ok + " imported"
+      + (noLinks ? ", " + noLinks + " skipped (no video links on Daddy M)" : "")
+      + (failed ? ", " + failed + " failed" : "") + ".</div>";
+  }
+  if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported " + ok + " titles into Supabase."; }
+  try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
+}
+
 function resetPublishForm() {
   document.getElementById("editMovieId").value = "";
   document.getElementById("qComingSoon").checked = false;
