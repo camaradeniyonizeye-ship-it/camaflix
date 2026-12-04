@@ -514,7 +514,7 @@ function toggleNewCountryInput() {
 }
 
 function ensureDubberSaved(name, img = "", bio = "") {
-  const cleanName = (name || "").trim();
+  const cleanName = toTitleCase((name || "").trim());
   if (!cleanName || cleanName.toLowerCase() === "camaflix") return false;
   const existingIndex = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === dubKey(cleanName));
   if (existingIndex !== -1) {

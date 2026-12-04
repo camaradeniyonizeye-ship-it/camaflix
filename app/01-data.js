@@ -270,7 +270,7 @@ function renderDubberBadge(dubberName, large = false, link = true) {
   const name = ((dubberName || "").trim() || "CamaFlix");
   const profile = findDubber(name);
   const img = profile ? profile.img : "/icon-192.png";
-  const inner = `<img class="dubber-pill-avatar" src="${dubPhotoUrl(img, 96)}" alt="${escapeHtml(name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(name)}</span>`;
+  const inner = `<img class="dubber-pill-avatar" src="${dubPhotoUrl(img, 96)}" alt="${escapeHtml(toTitleCase(name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(toTitleCase(name))}</span>`;
   if (link) return `<a class="dubber-pill${large ? " large" : ""}" href="/umusobanuzi/${dubberSlugFor(name)}" onclick="event.stopPropagation()">${inner}</a>`;
   return `<span class="dubber-pill${large ? " large" : ""}">${inner}</span>`;
 }
