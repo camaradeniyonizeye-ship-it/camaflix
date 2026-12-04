@@ -1,6 +1,6 @@
 // TMDB lookup for the Owner Portal: returns the top match for a title with
 // ultra-high-res (/original/) poster and backdrop URLs.
-const { certPathFor, eroticAwareGenre } = require("../lib/adult-rating");
+const { certPathFor, eroticAwareGenre, pickDisplayGenre } = require("../lib/adult-rating");
 const TMDB_API_KEY = process.env.TMDB_API_KEY || "";
 
 function json(res, code, obj, cache) {
@@ -149,7 +149,7 @@ module.exports = async (req, res) => {
       title: d.title || d.name || "",
       year: releaseDate ? releaseDate.slice(0, 4) : "",
       country: (d.production_countries && d.production_countries[0] && d.production_countries[0].name) || (d.origin_country && d.origin_country[0]) || "",
-      genre: eroticAwareGenre(mediaType, top && top.adult !== undefined ? top : d, mediaType === "tv" ? d.content_ratings : d.release_dates, d.keywords, (d.genres && d.genres[0] && d.genres[0].name) || ""),
+      genre: eroticAwareGenre(mediaType, top && top.adult !== undefined ? top : d, mediaType === "tv" ? d.content_ratings : d.release_dates, d.keywords, pickDisplayGenre(d.genres)),
       rating: d.vote_average ? Number(d.vote_average.toFixed(1)) : null,
       description: d.overview || "",
       poster_url: "https://image.tmdb.org/t/p/original" + (seasonPosterPath || d.poster_path),
