@@ -319,6 +319,18 @@
     #gemini-send:disabled { opacity: 0.4; cursor: not-allowed; }
     #gemini-file { display: none; }
 
+    /* Floating jump-to-bottom button (appears when scrolled up) */
+    #gemini-main { position: relative; }
+    #gemini-jump {
+      position: absolute; right: 16px; bottom: 104px; z-index: 20; display: none;
+      align-items: center; gap: 6px; background: #282a2c; border: 1px solid var(--gem-border);
+      color: var(--gem-text); border-radius: 999px; padding: 8px 14px; font-size: 12.5px;
+      font-weight: 500; cursor: pointer; font-family: inherit;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+    #gemini-jump.show { display: inline-flex; }
+    #gemini-jump:hover { background: #333537; }
+
     /* Voice overlay (fullscreen, frosted) */
     #gemini-voice-overlay {
       position: fixed; inset: 0; z-index: 10001; display: none; flex-direction: column;
@@ -391,6 +403,7 @@
   const MEMORY_KEY = 'camaflix_ai_memory';
   const TTS_KEY = 'camaflix_ai_tts';
   const WAKE_KEY = 'camaflix_ai_wakeword';
+  const VOICE_KEY = 'camaflix_ai_voice';
   const HISTORY_LIMIT = 12;
 
   function lsGet(key, fallback) {
@@ -495,7 +508,7 @@
   /* ============================================================
      SECTION 4: TTS & SPEECH RECOGNITION
      ============================================================ */
-  let ttsEnabled = lsGet(TTS_KEY, true) !== false;
+  let ttsEnabled = lsGet(TTS_KEY, false) === true; // TTS is OFF until the user enables it
   let wakeEnabled = lsGet(WAKE_KEY, false) === true;
   let femaleVoice = null;
   let speechUnlocked = false;
@@ -503,6 +516,13 @@
   function pickVoice() {
     if (!window.speechSynthesis) return;
     const voices = speechSynthesis.getVoices() || [];
+    // 1) A voice the user explicitly picked in the sidebar
+    const savedName = lsGet(VOICE_KEY, '');
+    if (savedName) {
+      const saved = voices.find(v => v.name === savedName);
+      if (saved) { femaleVoice = saved; return; }
+    }
+    // 2) Auto default: natural female voice
     const prefer = ['Google UK English Female', 'Google US English', 'Aria', 'Jenny', 'Emma', 'Ava', 'Samantha', 'Victoria'];
     for (const name of prefer) {
       const hit = voices.find(v => v.name === name);
@@ -511,9 +531,21 @@
     femaleVoice = voices.find(v => /^en/i.test(v.lang) && /female|natural|neural/i.test(v.name)) ||
                   voices.find(v => /^en/i.test(v.lang)) || voices[0] || null;
   }
+
+  function renderVoiceOptions() {
+    if (!voiceSelect || !window.speechSynthesis) return;
+    const voices = speechSynthesis.getVoices() || [];
+    if (!voices.length) return;
+    const current = (femaleVoice && femaleVoice.name) || '';
+    const savedName = lsGet(VOICE_KEY, '');
+    const active = savedName && voices.some(v => v.name === savedName) ? savedName : current;
+    voiceSelect.innerHTML = '<option value="">Auto (default female)</option>' +
+      voices.map(v => '<option value="' + escapeHtml(v.name) + '"' + (v.name === active ? ' selected' : '') + '>' +
+        escapeHtml(v.name) + ' (' + escapeHtml(v.lang) + ')</option>').join('');
+  }
   if (window.speechSynthesis) {
     pickVoice();
-    speechSynthesis.onvoiceschanged = pickVoice;
+    speechSynthesis.onvoiceschanged = () => { pickVoice(); renderVoiceOptions(); };
   }
 
   function stripForSpeech(text) {
@@ -606,8 +638,12 @@
           <div class="gem-side-sec" id="gem-sec-voice">
             <button type="button" class="gem-side-item">\ud83d\udd0a <span>Voice &amp; TTS</span><span class="gem-sec-arrow">\u25be</span></button>
             <div class="gem-sec-body">
-              <div class="gem-toggle-row"><span>Female Voice TTS</span><label class="gem-switch"><input type="checkbox" id="gemini-tts-toggle"><em></em></label></div>
+              <div class="gem-toggle-row"><span>Voice Replies (TTS)</span><label class="gem-switch"><input type="checkbox" id="gemini-tts-toggle"><em></em></label></div>
               <div class="gem-toggle-row"><span>"Hey Camaflix" Wake Word</span><label class="gem-switch"><input type="checkbox" id="gemini-wake-toggle"><em></em></label></div>
+              <div class="gem-toggle-row" style="display:block">
+                <span style="display:block;margin-bottom:4px">Assistant Voice</span>
+                <select id="gemini-voice-select" style="width:100%;background:#282a2c;border:1px solid #333537;color:#e3e3e3;padding:7px 8px;border-radius:10px;font-size:12px;outline:none;font-family:inherit"></select>
+              </div>
             </div>
           </div>
           <div class="gem-side-sec" id="gem-sec-settings">
@@ -644,6 +680,7 @@
             <button id="gemini-send" type="submit" aria-label="Send">\u27a4</button>
           </div>
         </form>
+        <button id="gemini-jump" type="button" aria-label="Scroll to latest">⬇️ Latest</button>
       </div>
     </div>
   `;
@@ -683,6 +720,8 @@
   const plusBtn = document.getElementById('gemini-plus');
   const chipBtn = document.getElementById('gemini-chip');
   const micBtn = document.getElementById('gemini-mic');
+  const jumpBtn = document.getElementById('gemini-jump');
+  const voiceSelect = document.getElementById('gemini-voice-select');
   const sessionsEl = document.getElementById('gemini-sessions');
   const memoryEl = document.getElementById('gemini-memory-body');
   const ttsToggle = document.getElementById('gemini-tts-toggle');
@@ -809,6 +848,38 @@
     refreshWelcome();
     if (sender === 'bot' && !opts.loading) attachTurnTools(div);
     return div;
+  }
+
+  /* --- Smart auto-scroll + typewriter ---
+     Follows the reply as it appears, pauses when the user scrolls up,
+     and shows the ⬇️ Latest button to jump back down. */
+  let autoScrollEnabled = true;
+  function isNearBottom() {
+    return scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 90;
+  }
+  function scrollToBottom() { scrollEl.scrollTop = scrollEl.scrollHeight; }
+  scrollEl.addEventListener('scroll', () => {
+    autoScrollEnabled = isNearBottom();
+    jumpBtn.classList.toggle('show', !autoScrollEnabled);
+  });
+  jumpBtn.addEventListener('click', () => {
+    scrollToBottom();
+    autoScrollEnabled = true;
+    jumpBtn.classList.remove('show');
+  });
+
+  async function typeOutResponse(turn, text) {
+    const body = turn.querySelector('.gem-ai-body');
+    const parts = String(text || '').split(/(\s+)/);
+    const step = Math.max(2, Math.ceil(parts.length / 70)); // finishes in ~70 ticks (~2s)
+    for (let i = 0; i < parts.length; i += step) {
+      body.innerHTML = renderBotHtml(parts.slice(0, Math.min(parts.length, i + step)).join(''));
+      if (autoScrollEnabled) scrollToBottom();
+      await new Promise(r => setTimeout(r, 28));
+    }
+    body.innerHTML = renderBotHtml(text);
+    turn.dataset.raw = text;
+    if (autoScrollEnabled) scrollToBottom();
   }
 
   /* --- Movie cards --- */
@@ -1216,16 +1287,16 @@
     destroyTrailers(stream);
 
     const loadingMsg = appendMessage('', 'bot', { loading: true });
+    if (autoScrollEnabled) scrollToBottom();
     const data = await requestChat(text, sentImage, loadingMsg);
 
     if (data) {
-      loadingMsg.innerHTML = '<div class="gem-ai-spark">' + SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGradR') + '</div>' +
-        '<div class="gem-ai-body">' + renderBotHtml(data.reply) + toolsHtml(data.reply) + '</div>';
-      loadingMsg.dataset.raw = data.reply;
       saveToHistory('bot', data.reply);
-      persistCurrentSession();
+      await typeOutResponse(loadingMsg, data.reply);
       applyChatResponse(data, loadingMsg);
       attachTurnTools(loadingMsg);
+      persistCurrentSession();
+      if (autoScrollEnabled) scrollToBottom();
     }
     input.disabled = false;
     sendBtn.disabled = false;
@@ -1309,6 +1380,12 @@
   ttsBtn.addEventListener('click', () => { unlockSpeech(); setTtsEnabled(!ttsEnabled); });
   ttsToggle.addEventListener('change', () => { unlockSpeech(); setTtsEnabled(ttsToggle.checked); });
   wakeToggle.addEventListener('change', () => setWakeEnabled(wakeToggle.checked));
+  voiceSelect.addEventListener('change', () => {
+    lsSet(VOICE_KEY, voiceSelect.value);
+    pickVoice();
+    renderVoiceOptions();
+    if (ttsEnabled) speak('Voice changed.');
+  });
 
   voiceBtn.addEventListener('click', openVoiceOverlay);
   micBtn.addEventListener('click', openVoiceOverlay);
@@ -1352,6 +1429,7 @@
   wakeToggle.checked = wakeEnabled;
   renderSidebarSessions();
   renderSidebarMemory();
+  renderVoiceOptions();
   refreshWelcome();
 
   (function restoreHistory() {
