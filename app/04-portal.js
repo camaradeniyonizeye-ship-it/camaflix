@@ -85,6 +85,16 @@ const OWNER_PORTAL_HTML = `
           </div>
           <div id="daddyMissingBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
         </div>
+        <div style="margin-top:14px;border-top:1px dashed #333;padding-top:12px">
+          <b style="color:#ffcc00;font-size:13px">🧹 Library Cleanup</b>
+          <p style="color:#999;font-size:12px;margin:6px 0 10px">Run in this order: <b>1)</b> 🧽 Clean titles → <b>2)</b> 🧬 Fix years & genres (TMDB, ~6-10 min for the first run) → <b>3)</b> 🔄 Refresh All Posters → <b>4)</b> 🗑️ Delete exact duplicates. Safe to re-run any time — already-fixed rows are skipped.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <button type="button" class="ghost" onclick="libraryCleanTitles()" style="padding:7px 14px;font-size:12.5px">🧽 Clean titles (strip dubber names)</button>
+            <button type="button" class="ghost" onclick="libraryFixMeta()" style="padding:7px 14px;font-size:12.5px">🧬 Fix years & genres (TMDB)</button>
+            <button type="button" class="ghost" onclick="libraryDeleteDupes()" style="padding:7px 14px;font-size:12.5px">🗑️ Delete exact duplicates</button>
+            <span id="libCleanStatus" style="color:#25D366;font-size:12px"></span>
+          </div>
+        </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
           <div>
             <label>2. Content Category</label>
@@ -282,6 +292,18 @@ const OWNER_PORTAL_HTML = `
           <span id="dubberSavedMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Interpreter saved to site!</span>
         </div>
       </form>
+
+      <div style="margin-bottom:20px;border:1px dashed #333;border-radius:12px;padding:14px">
+        <b style="color:#ffcc00;font-size:14px">🔗 Merge Duplicate Interpreters</b>
+        <p style="color:#999;font-size:12px;margin:6px 0 10px">If the same person appears twice under different spellings, merge them: every movie moves to the surviving interpreter (nothing is lost) and the duplicate profile is removed from the roster.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <select id="dubMergeFrom" style="max-width:220px"></select>
+          <span style="color:#999;font-size:13px">➜</span>
+          <select id="dubMergeTo" style="max-width:220px"></select>
+          <button type="button" class="ghost" onclick="mergeDubbers()" style="padding:7px 14px;font-size:12.5px">🔗 Merge</button>
+          <span id="dubMergeStatus" style="color:#25D366;font-size:12px"></span>
+        </div>
+      </div>
 
       <div class="admin-list" id="adminDubbersList"></div>
     </div>
