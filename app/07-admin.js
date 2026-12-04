@@ -822,15 +822,19 @@ async function daddyMissingCheck() {
        show up as importable extras for visitors. */
     const byTitle = new Map();
     (mine || []).forEach(m => {
-      const k = daddyNormTitle(m.title);
+      const raw = String(m.title || "");
+      let base = raw;
+      let d = String(m.dubber || "").trim();
+      /* Titles used to be stored as "Title - Dubber" — compare on the base
+         title and mine the dubber from the suffix so those rows still match. */
+      if (raw.includes(" - ")) {
+        base = raw.split(" - ")[0].trim();
+        if (!d || /^camaflix$/i.test(d)) d = raw.split(" - ").slice(1).join(" - ").trim();
+      }
+      const k = daddyNormTitle(base);
       if (!k) return;
       if (!byTitle.has(k)) byTitle.set(k, { dubbers: new Set(), unknown: false });
       const entry = byTitle.get(k);
-      let d = String(m.dubber || "").trim();
-      if (!d || /^camaflix$/i.test(d)) {
-        const raw = String(m.title || "");
-        if (raw.includes(" - ")) d = raw.split(" - ").slice(1).join(" - ").trim();
-      }
       if (d && !/^camaflix$/i.test(d)) entry.dubbers.add(d.toLowerCase());
       else entry.unknown = true;
     });
@@ -891,6 +895,20 @@ const DADDYM_DOC_QUERY = '*[_type=="movie" && slug.current=="';
 /* Build the same DB payload adminQuickPublish would have built, straight from
    a Daddy M Sanity doc \u2014 no form round-trip needed. Returns null when the
    doc has no usable video links. */
+/* Resolve a Daddy M dubber name to a dubber you ALREADY have (fuzzy: case-
+   insensitive, first/last-token overlap, 1-letter typo on single names) so
+   one dubber never ends up twice in the abasobanuzi roster. */
+function daddyResolveDubber(dubberRaw) {
+  const raw = String(dubberRaw || "").trim();
+  if (!raw) return "CamaFlix";
+  const lists = [DUBBERS, typeof CLOUD_DUBBERS !== "undefined" ? CLOUD_DUBBERS : [], typeof CUSTOM_DUBBERS !== "undefined" ? CUSTOM_DUBBERS : [], typeof DEFAULT_DUBBERS !== "undefined" ? DEFAULT_DUBBERS : []];
+  for (const list of lists) {
+    const hit = (list || []).find(d => d && d.name && daddyDubberMatch(d.name.toLowerCase(), [raw.toLowerCase()]));
+    if (hit) return hit.name;
+  }
+  return toTitleCase(raw);
+}
+
 async function daddyBuildPayload(doc) {
   if (!doc) return null;
   const parts = (doc.parts || []).filter(p => p && (p.streamingLink || p.downloadLink));
@@ -898,8 +916,7 @@ async function daddyBuildPayload(doc) {
   const clean = daddyCleanTitle(doc.title) || String(doc.title || "").trim();
   if (!clean) return null;
   const dubberRaw = (doc.dubber || "").trim();
-  const matched = dubberRaw ? DUBBERS.find(d => d.name.toLowerCase() === dubberRaw.toLowerCase()) : null;
-  const dub = dubberRaw ? (matched ? matched.name : toTitleCase(dubberRaw)) : "CamaFlix";
+  const dub = dubberRaw ? daddyResolveDubber(dubberRaw) : "CamaFlix";
   ensureDubberSaved(dub);
   let episodes = [];
   let watchUrl = "";
@@ -935,7 +952,7 @@ async function daddyBuildPayload(doc) {
   const genreLabel = cat ? cat.charAt(0) + cat.slice(1).toLowerCase() : "Action";
   const country = cat === "INDIAN" ? "India" : (cat === "CHINESE" ? "China" : "Rwanda");
   return {
-    title: toTitleCase(clean) + (dubberRaw ? " - " + dub : ""),
+    title: toTitleCase(clean), /* dubber lives in the dubber pill, not the title */
     type: isSeries ? "series" : "movie",
     year: 2026,
     country,
