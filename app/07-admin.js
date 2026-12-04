@@ -667,6 +667,71 @@ async function fetchTmdb4K(next) {
   }
 }
 
+const DADDYM_SANITY = "https://69cl5341.apicdn.sanity.io/v1/data/query/production?query=";
+async function fetchDaddyM() {
+  const status = document.getElementById("daddyFetchStatus");
+  const titleEl = document.getElementById("qTitle");
+  const raw = (titleEl.value || "").trim();
+  const sm = raw.match(/daddymfilms\.com\/watch\/([a-z0-9-]+)/i) || raw.match(/^([a-z0-9][a-z0-9-]{1,80})$/i);
+  if (!sm) { if (status) status.textContent = "Paste a daddymfilms.com/watch/... link (or just the slug) in the title box first."; return; }
+  const slug = sm[1].toLowerCase();
+  if (status) status.textContent = "Fetching " + slug + " ...";
+  const q = '*[_type=="movie" && slug.current=="' + slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}';
+  let doc = null;
+  try {
+    const r = await fetch(DADDYM_SANITY + encodeURIComponent(q));
+    const j = await r.json();
+    doc = j && j.result;
+  } catch (e) {}
+  if (!doc) { if (status) status.textContent = "Not found (or network error) \u2014 check the slug."; return; }
+  const dubber = (doc.dubber || "").trim();
+  const title = (doc.title || "").trim();
+  titleEl.value = dubber ? (title + " - " + dubber) : title;
+  const desc = document.getElementById("qDesc"); if (desc && doc.description) desc.value = doc.description;
+  const poster = document.getElementById("qPoster"); if (poster && doc.poster) { poster.value = doc.poster; if (typeof updatePosterPreview === "function") updatePosterPreview(); }
+  const trailer = document.getElementById("qTrailerUrl"); if (trailer && doc.trailer) trailer.value = doc.trailer;
+  const gsel = document.getElementById("qGenre");
+  if (gsel && doc.category) {
+    const label = doc.category.charAt(0) + doc.category.slice(1).toLowerCase();
+    const opt = Array.from(gsel.options).find(o => o.value.toLowerCase() === label.toLowerCase());
+    if (opt) { gsel.value = opt.value; gsel.dispatchEvent(new Event("change")); }
+  }
+  const parts = (doc.parts || []).filter(p => p && (p.streamingLink || p.downloadLink));
+  if (parts.length) {
+    const isSeries = /^s/i.test(String(doc.type || ""));
+    if (isSeries) {
+      const tsel = document.getElementById("qType");
+      if (tsel) { tsel.value = "series"; if (typeof toggleEpisodeInputs === "function") toggleEpisodeInputs(); }
+      const ec = document.getElementById("qEpCount");
+      if (ec) { ec.value = parts.length; if (typeof generateEpisodeInputs === "function") generateEpisodeInputs(); }
+      parts.forEach((p, i) => {
+        const linkEl = document.getElementById("qEpLink_" + (i + 1));
+        const dlEl = document.getElementById("qEpDl_" + (i + 1));
+        if (linkEl) linkEl.value = p.streamingLink || "";
+        if (dlEl) dlEl.value = p.downloadLink || "";
+      });
+    } else if (parts.length === 1) {
+      const drive = document.getElementById("qDrive"); if (drive && parts[0].streamingLink) drive.value = parts[0].streamingLink;
+      const dl = document.getElementById("qDownloadOverride"); if (dl && parts[0].downloadLink) dl.value = parts[0].downloadLink;
+    } else {
+      const hasParts = document.getElementById("qHasTwoParts");
+      if (hasParts) {
+        hasParts.value = "yes";
+        if (typeof toggleMoviePartsInputs === "function") toggleMoviePartsInputs();
+        const pc = document.getElementById("qPartCount");
+        if (pc) { pc.value = parts.length; if (typeof generatePartInputs === "function") generatePartInputs(); }
+        parts.forEach((p, i) => {
+          const l1 = document.getElementById("qPartLink1_" + (i + 1));
+          const dEl = document.getElementById("qPartDl_" + (i + 1));
+          if (l1) l1.value = p.streamingLink || "";
+          if (dEl) dEl.value = p.downloadLink || "";
+        });
+      }
+    }
+  }
+  if (status) status.textContent = "Loaded \"" + title + "\"" + (dubber ? " \u2014 dubber: " + dubber : "") + ". Review and publish.";
+}
+
 function resetPublishForm() {
   document.getElementById("editMovieId").value = "";
   document.getElementById("qComingSoon").checked = false;
