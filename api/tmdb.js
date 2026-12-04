@@ -28,22 +28,41 @@ module.exports = async (req, res) => {
   if (!query) return json(res, 400, { error: "Missing search query" });
   if (!TMDB_API_KEY) return json(res, 500, { error: "TMDB_API_KEY is missing in Vercel environment variables" });
 
-  const mediaType = req.query.type === "series" ? "tv" : "movie";
+  let mediaType = req.query.type === "series" ? "tv" : "movie";
   const isBearer = TMDB_API_KEY.length > 40;
   const headers = isBearer
     ? { Authorization: "Bearer " + TMDB_API_KEY, Accept: "application/json" }
     : { Accept: "application/json" };
   const keyQuery = isBearer ? "" : "&api_key=" + encodeURIComponent(TMDB_API_KEY);
 
+  // Retry helpers: the Owner Portal can request a later match (?match=N) or
+  // paste a TMDB link / numeric id (themoviedb.org/movie/1646787-sundutan or
+  // 1646787) to fetch the exact title when the search brought the wrong one.
+  const byId = query.match(/themoviedb\.org\/(movie|tv)\/(\d+)/i) || (/^\d+$/.test(query) ? [null, null, query] : null);
+  const directId = byId ? byId[2] : null;
+  if (byId && byId[1]) mediaType = byId[1].toLowerCase();
+  let match = parseInt(req.query.match, 10);
+  if (isNaN(match) || match < 0) match = 0;
+
   try {
-    const searchRes = await fetch(
-      `https://api.themoviedb.org/3/search/${mediaType}?query=${encodeURIComponent(query)}&include_adult=true&language=en-US&page=1${keyQuery}`,
-      { headers, signal: AbortSignal.timeout(10000) }
-    );
-    if (!searchRes.ok) return json(res, 502, { error: await tmdbError(searchRes) });
-    const searchData = await searchRes.json();
-    const top = searchData && searchData.results && searchData.results[0];
-    if (!top) return json(res, 404, { error: `No match found on TMDB for '${query}' (searched as ${mediaType})` });
+    let top = null;
+    let matches = 1;
+    let matchUsed = 0;
+    if (directId) {
+      top = { id: directId };
+    } else {
+      const searchRes = await fetch(
+        `https://api.themoviedb.org/3/search/${mediaType}?query=${encodeURIComponent(query)}&include_adult=true&language=en-US&page=1${keyQuery}`,
+        { headers, signal: AbortSignal.timeout(10000) }
+      );
+      if (!searchRes.ok) return json(res, 502, { error: await tmdbError(searchRes) });
+      const searchData = await searchRes.json();
+      const results = (searchData && Array.isArray(searchData.results)) ? searchData.results : [];
+      if (!results.length) return json(res, 404, { error: `No match found on TMDB for '${query}' (searched as ${mediaType})` });
+      matches = results.length;
+      matchUsed = Math.min(match, matches - 1);
+      top = results[matchUsed];
+    }
 
     const detailRes = await fetch(
       `https://api.themoviedb.org/3/${mediaType}/${top.id}?language=en-US&append_to_response=${mediaType === "tv" ? "content_ratings,keywords" : "release_dates,keywords"}${keyQuery}`,
@@ -61,12 +80,14 @@ module.exports = async (req, res) => {
       title: d.title || d.name || "",
       year: releaseDate ? releaseDate.slice(0, 4) : "",
       country: (d.production_countries && d.production_countries[0] && d.production_countries[0].name) || (d.origin_country && d.origin_country[0]) || "",
-      genre: eroticAwareGenre(mediaType, top, mediaType === "tv" ? d.content_ratings : d.release_dates, d.keywords, (d.genres && d.genres[0] && d.genres[0].name) || ""),
+      genre: eroticAwareGenre(mediaType, top && top.adult !== undefined ? top : d, mediaType === "tv" ? d.content_ratings : d.release_dates, d.keywords, (d.genres && d.genres[0] && d.genres[0].name) || ""),
       rating: d.vote_average ? Number(d.vote_average.toFixed(1)) : null,
       description: d.overview || "",
       poster_url: "https://image.tmdb.org/t/p/original" + d.poster_path,
-      backdrop_url: d.backdrop_path ? "https://image.tmdb.org/t/p/original" + d.backdrop_path : null
-    }, "public, s-maxage=86400, stale-while-revalidate=604800");
+      backdrop_url: d.backdrop_path ? "https://image.tmdb.org/t/p/original" + d.backdrop_path : null,
+      match: matchUsed,
+      matches
+    }, directId ? "no-store" : "public, s-maxage=86400, stale-while-revalidate=604800");
   } catch (err) {
     return json(res, 502, { error: err && err.message ? err.message : "Failed to fetch from TMDB" });
   }
