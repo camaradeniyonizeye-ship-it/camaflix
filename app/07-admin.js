@@ -667,6 +667,369 @@ async function fetchTmdb4K(next) {
   }
 }
 
+const DADDYM_SANITY = "https://69cl5341.apicdn.sanity.io/v1/data/query/production?query=";
+async function fetchDaddyM() {
+  const status = document.getElementById("daddyFetchStatus");
+  const titleEl = document.getElementById("qTitle");
+  const raw = (titleEl.value || "").trim();
+  const sm = raw.match(/daddymfilms\.com\/watch\/([a-z0-9-]+)/i) || raw.match(/^([a-z0-9][a-z0-9-]{1,80})$/i);
+  if (!sm) { if (status) status.textContent = "Paste a daddymfilms.com/watch/... link (or just the slug) in the title box first."; return; }
+  const slug = sm[1].toLowerCase();
+  if (status) status.textContent = "Fetching " + slug + " ...";
+  const q = '*[_type=="movie" && slug.current=="' + slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}';
+  let doc = null;
+  try {
+    const r = await fetch(DADDYM_SANITY + encodeURIComponent(q));
+    const j = await r.json();
+    doc = j && j.result;
+  } catch (e) {}
+  if (!doc) { if (status) status.textContent = "Not found (or network error) \u2014 check the slug."; return; }
+  const dubber = (doc.dubber || "").trim();
+  const title = (doc.title || "").trim();
+  titleEl.value = dubber ? (title + " - " + dubber) : title;
+  const desc = document.getElementById("qDesc"); if (desc && doc.description) desc.value = doc.description;
+  const poster = document.getElementById("qPoster"); if (poster && doc.poster) { poster.value = doc.poster; if (typeof updatePosterPreview === "function") updatePosterPreview(); }
+  const trailer = document.getElementById("qTrailerUrl"); if (trailer && doc.trailer) trailer.value = doc.trailer;
+  const gsel = document.getElementById("qGenre");
+  if (gsel && doc.category) {
+    const label = doc.category.charAt(0) + doc.category.slice(1).toLowerCase();
+    const opt = Array.from(gsel.options).find(o => o.value.toLowerCase() === label.toLowerCase());
+    if (opt) { gsel.value = opt.value; gsel.dispatchEvent(new Event("change")); }
+  }
+  const parts = (doc.parts || []).filter(p => p && (p.streamingLink || p.downloadLink));
+  if (parts.length) {
+    const isSeries = /^s/i.test(String(doc.type || ""));
+    if (isSeries) {
+      const tsel = document.getElementById("qType");
+      if (tsel) { tsel.value = "series"; if (typeof toggleEpisodeInputs === "function") toggleEpisodeInputs(); }
+      const ec = document.getElementById("qEpCount");
+      if (ec) { ec.value = parts.length; if (typeof generateEpisodeInputs === "function") generateEpisodeInputs(); }
+      parts.forEach((p, i) => {
+        const linkEl = document.getElementById("qEpLink_" + (i + 1));
+        const dlEl = document.getElementById("qEpDl_" + (i + 1));
+        if (linkEl) linkEl.value = p.streamingLink || "";
+        if (dlEl) dlEl.value = p.downloadLink || "";
+      });
+    } else if (parts.length === 1) {
+      const drive = document.getElementById("qDrive"); if (drive && parts[0].streamingLink) drive.value = parts[0].streamingLink;
+      const dl = document.getElementById("qDownloadOverride"); if (dl && parts[0].downloadLink) dl.value = parts[0].downloadLink;
+    } else {
+      const hasParts = document.getElementById("qHasTwoParts");
+      if (hasParts) {
+        hasParts.value = "yes";
+        if (typeof toggleMoviePartsInputs === "function") toggleMoviePartsInputs();
+        const pc = document.getElementById("qPartCount");
+        if (pc) { pc.value = parts.length; if (typeof generatePartInputs === "function") generatePartInputs(); }
+        parts.forEach((p, i) => {
+          const l1 = document.getElementById("qPartLink1_" + (i + 1));
+          const dEl = document.getElementById("qPartDl_" + (i + 1));
+          if (l1) l1.value = p.streamingLink || "";
+          if (dEl) dEl.value = p.downloadLink || "";
+        });
+      }
+    }
+  }
+  if (status) status.textContent = "Loaded \"" + title + "\"" + (dubber ? " \u2014 dubber: " + dubber : "") + ". Review and publish.";
+}
+
+/* ===== DADDY M: full-catalog missing check + one-tap import to Supabase ===== */
+
+function daddyCleanTitle(t) {
+  let s = String(t || "");
+  s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "");
+  s = s.replace(/`/g, "'");
+  s = s.replace(/\(\s*download\s*links\s*\)/gi, " ");
+  s = s.replace(/\s+/g, " ");
+  return s.replace(/^[\s\-_]+|[\s\-_]+$/g, "").trim();
+}
+
+/* Loose normalization so "THE MONGOOSE_GAHEZA" style mess still matches a
+   clean CamaFlix title when comparing catalogs. */
+function daddyNormTitle(t) {
+  let s = String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  s = daddyCleanTitle(s).toLowerCase();
+  s = s.replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|an)\b/g, " ");
+  return s.replace(/\s+/g, " ").trim();
+}
+
+async function daddyFetchCatalog() {
+  const q = '*[_type=="movie"]{title,"slug":slug.current,"dubber":translator->name,category,type,"created":_createdAt} | order(_createdAt desc)';
+  const out = [];
+  for (let off = 0; off < 1600; off += 400) {
+    const r = await fetch(DADDYM_SANITY + encodeURIComponent(q + "[" + off + "..." + (off + 400) + "]"));
+    const j = await r.json();
+    const rows = (j && j.result) || [];
+    out.push.apply(out, rows);
+    if (rows.length < 400) break;
+  }
+  return out;
+}
+
+/* Dubber names don't always match across sites: Camaflix stores short
+   names ("gaheza", "sankara", "skov") while Daddy M uses full ones
+   ("Gaheza Simba", "Sankara Da Premier", "Sikov"). Compare
+   case-insensitively, allow first/last-token overlap and a 1-letter
+   typo on single-word names, so we only import a title again when it is
+   a GENUINELY different dubber's version. */
+function daddyLev1(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length] <= 1;
+}
+
+function daddyDubberMatch(dd, dubbers) {
+  if (!dd) return true;
+  const ddTokens = String(dd).split(/\s+/);
+  for (const d of dubbers) {
+    const tokens = String(d || "").split(/\s+/).filter(Boolean);
+    if (!tokens.length) continue;
+    if (d === dd) return true;
+    if (tokens[0] === ddTokens[0] || tokens[0] === ddTokens[ddTokens.length - 1] || tokens[tokens.length - 1] === ddTokens[0]) return true;
+    if (tokens.length === 1 && ddTokens.length === 1 && daddyLev1(tokens[0], ddTokens[0])) return true;
+  }
+  return false;
+}
+
+async function daddyMissingCheck() {
+  const btn = document.getElementById("daddyMissingBtn");
+  const status = document.getElementById("daddyMissingStatus");
+  const box = document.getElementById("daddyMissingBox");
+  const oldLabel = btn ? btn.innerText : "";
+  if (btn) { btn.disabled = true; btn.innerText = "\u23f3 Checking..."; }
+  try {
+    if (status) { status.style.color = "#25D366"; status.textContent = "Fetching Daddy M full catalog ..."; }
+    if (box) box.style.display = "none";
+    const catalog = await daddyFetchCatalog();
+    if (status) status.textContent = "Loading your CamaFlix library ...";
+    let mine = [];
+    try { mine = await adminRead("movies", { select: "title,dubber", limit: 5000 }); } catch (eRead) {}
+    if (!mine || !mine.length) mine = (typeof MOVIES !== "undefined" ? MOVIES : []).map(m => ({ title: m.title, dubber: m.dubber }));
+    /* Same title with a DIFFERENT dubber is a separate version, not a
+       duplicate — index your library by title -> dubbers so those still
+       show up as importable extras for visitors. */
+    const byTitle = new Map();
+    (mine || []).forEach(m => {
+      const k = daddyNormTitle(m.title);
+      if (!k) return;
+      if (!byTitle.has(k)) byTitle.set(k, { dubbers: new Set(), unknown: false });
+      const entry = byTitle.get(k);
+      let d = String(m.dubber || "").trim();
+      if (!d || /^camaflix$/i.test(d)) {
+        const raw = String(m.title || "");
+        if (raw.includes(" - ")) d = raw.split(" - ").slice(1).join(" - ").trim();
+      }
+      if (d && !/^camaflix$/i.test(d)) entry.dubbers.add(d.toLowerCase());
+      else entry.unknown = true;
+    });
+    const missing = [];
+    const seen = new Set();
+    (catalog || []).forEach(d => {
+      if (!d || !d.slug) return;
+      const k = daddyNormTitle(d.title);
+      const dd = String(d.dubber || "").trim().toLowerCase();
+      const seenKey = k + "::" + dd;
+      if (!k || seen.has(seenKey)) return;
+      seen.add(seenKey);
+      let diffDubber = false;
+      const have = byTitle.get(k);
+      if (have) {
+        if (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown) return; /* already have this dubber's version */
+        diffDubber = true; /* same title, genuinely different dubber -> add it as a separate version */
+      }
+      missing.push({ ...d, diffDubber, haveDubbers: have ? Array.from(have.dubbers) : [] });
+    });
+    window._daddyMissing = missing;
+    if (!box) return;
+    if (!missing.length) {
+      box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Nothing missing \u2014 CamaFlix already has every Daddy M title.</div>';
+      box.style.display = "block";
+      const ia = document.getElementById("daddyImportAllBtn");
+      if (ia) ia.style.display = "none";
+      if (status) status.textContent = "\u2705 Nothing missing \u2014 catalogs are in sync.";
+      return;
+    }
+    const diffCount = missing.filter(d => d.diffDubber).length;
+    let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83e\udde9 ' + missing.length + ' missing of ' + (catalog || []).length + ' Daddy M titles (newest first)'
+      + (diffCount ? ' \u2014 ' + diffCount + ' are other-dubber versions of titles you already have' : '') + ':</div>';
+    missing.forEach(d => {
+      const kind = /^s/i.test(String(d.type || "")) ? "Series" : "Movie";
+      const verNote = d.diffDubber
+        ? ' \u2022 <span style="color:#fbbf24">\u26a1 different-dubber version' + (d.haveDubbers && d.haveDubbers.length ? ' (you have: ' + escAdminHtml(d.haveDubbers.join(", ")) + ')' : '') + '</span>'
+        : "";
+      html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
+        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(daddyCleanTitle(d.title)) + verNote + '</div>'
+        + '<div style="font-size:11px;color:#9ca3af">' + escAdminHtml((d.category || "?").toLowerCase()) + ' \u2022 ' + kind + ' \u2022 ' + escAdminHtml(d.dubber || "no dubber") + '</div></div>'
+        + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="daddyImportOne(\'' + d.slug + '\', this)">\u2b07\ufe0f Import</button></div>';
+    });
+    box.innerHTML = html;
+    box.style.display = "block";
+    const ia = document.getElementById("daddyImportAllBtn");
+    if (ia) { ia.style.display = "inline-block"; ia.innerText = "\u2b07\ufe0f Import all " + missing.length + " missing"; }
+    if (status) status.textContent = "\u2705 " + missing.length + " missing titles found.";
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Check failed"); }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = oldLabel; }
+  }
+}
+
+const DADDYM_DOC_QUERY = '*[_type=="movie" && slug.current=="';
+
+/* Build the same DB payload adminQuickPublish would have built, straight from
+   a Daddy M Sanity doc \u2014 no form round-trip needed. Returns null when the
+   doc has no usable video links. */
+async function daddyBuildPayload(doc) {
+  if (!doc) return null;
+  const parts = (doc.parts || []).filter(p => p && (p.streamingLink || p.downloadLink));
+  const isSeries = /^s/i.test(String(doc.type || ""));
+  const clean = daddyCleanTitle(doc.title) || String(doc.title || "").trim();
+  if (!clean) return null;
+  const dubberRaw = (doc.dubber || "").trim();
+  const matched = dubberRaw ? DUBBERS.find(d => d.name.toLowerCase() === dubberRaw.toLowerCase()) : null;
+  const dub = dubberRaw ? (matched ? matched.name : toTitleCase(dubberRaw)) : "CamaFlix";
+  ensureDubberSaved(dub);
+  let episodes = [];
+  let watchUrl = "";
+  let downloadUrl = "";
+  if (isSeries && parts.length) {
+    parts.forEach((p, i) => {
+      const parsed = parseUniversalLink(p.streamingLink || p.downloadLink || "");
+      const dl = parseUniversalLink(p.downloadLink || p.streamingLink || "").downloadUrl;
+      /* Some Daddy M episodes only have a MediaFire page + Drive file — fall
+         back to the direct download URL so the episode still plays. */
+      episodes.push({ num: i + 1, title: "Episode " + (i + 1), url: parsed.watchUrl || dl || "", dl: dl || "", added_at: new Date().toISOString() });
+    });
+    watchUrl = episodes[0].url;
+    downloadUrl = episodes[0].dl || watchUrl;
+  } else if (parts.length === 1) {
+    const parsed = parseUniversalLink(parts[0].streamingLink || parts[0].downloadLink || "");
+    const dl = parseUniversalLink(parts[0].downloadLink || parts[0].streamingLink || "").downloadUrl;
+    watchUrl = parsed.watchUrl;
+    downloadUrl = dl || parsed.downloadUrl || "";
+  } else if (parts.length > 1) {
+    parts.forEach((p, i) => {
+      const L = partLetter(i);
+      const parsed = parseUniversalLink(p.streamingLink || p.downloadLink || "");
+      const dl = parseUniversalLink(p.downloadLink || p.streamingLink || "").downloadUrl;
+      episodes.push({ part: L, title: "Part " + L, watchUrl: parsed.watchUrl || dl || "", dl: dl || "", downloadUrl: dl || parsed.downloadUrl || "", server2Url: "" });
+    });
+    watchUrl = episodes[0].watchUrl;
+    downloadUrl = episodes[0].downloadUrl;
+  }
+  if (!watchUrl && downloadUrl) watchUrl = downloadUrl;
+  if (!watchUrl) return null;
+  const cat = String(doc.category || "").trim();
+  const genreLabel = cat ? cat.charAt(0) + cat.slice(1).toLowerCase() : "Action";
+  const country = cat === "INDIAN" ? "India" : (cat === "CHINESE" ? "China" : "Rwanda");
+  return {
+    title: toTitleCase(clean) + (dubberRaw ? " - " + dub : ""),
+    type: isSeries ? "series" : "movie",
+    year: 2026,
+    country,
+    genre: genreLabel,
+    genres: [...new Set([genreLabel, "Kinyarwanda"])],
+    countries: [country],
+    dubber: dub,
+    rating: 8.9,
+    views: 0,
+    watchUrl,
+    downloadUrl,
+    downloadOverride: "",
+    telegramUrl: "",
+    episodes,
+    img: doc.poster || "",
+    desc: String(doc.description || "").replace(/\r?\n/g, " "),
+    coming_soon: false,
+    trailer: doc.trailer || "",
+    vip_url: ""
+  };
+}
+
+async function daddyInsertMovie(payload) {
+  const OPTIONAL_COLUMNS = ["vip_url", "coming_soon", "trailer", "genres", "countries", "downloadOverride", "telegramUrl", "episodes"];
+  let attempt = { ...payload };
+  for (;;) {
+    try {
+      await adminWrite({ action: "insert", table: "movies", payload: attempt });
+      return;
+    } catch (errIns) {
+      if (/Could not find the|column .* does not exist|schema cache/i.test(errIns.message || "")) {
+        const opt = OPTIONAL_COLUMNS.find(k => k in attempt);
+        if (!opt) throw errIns;
+        const { [opt]: dropped, ...rest } = attempt;
+        attempt = rest;
+        continue;
+      }
+      throw errIns;
+    }
+  }
+}
+
+async function daddyImportOne(slug, btnEl) {
+  const status = document.getElementById("daddyMissingStatus");
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
+  try {
+    const r = await fetch(DADDYM_SANITY + encodeURIComponent(DADDYM_DOC_QUERY + slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'));
+    const j = await r.json();
+    const doc = j && j.result;
+    if (!doc) throw new Error("Not found on Daddy M");
+    const payload = await daddyBuildPayload(doc);
+    if (!payload) throw new Error("No video links on Daddy M for this title");
+    await daddyInsertMovie(payload);
+    if (window._daddyMissing) window._daddyMissing = window._daddyMissing.filter(d => d.slug !== slug);
+    if (btnEl) btnEl.innerText = "\u2705 Imported";
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported \"" + payload.title + "\""; }
+    try { logActivity("Imported from Daddy M: \"" + payload.title + "\"."); } catch (eLog) {}
+  } catch (err) {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Import failed"); }
+  }
+}
+
+async function daddyImportAll() {
+  const list = window._daddyMissing || [];
+  if (!list.length) return;
+  if (!confirm("Import all " + list.length + " missing titles from Daddy M straight into Supabase?\n\nEach title is fetched with its poster, description, trailer, dubber and video links, then published live. This runs one by one and can take several minutes.")) return;
+  const btn = document.getElementById("daddyImportAllBtn");
+  const status = document.getElementById("daddyMissingStatus");
+  const box = document.getElementById("daddyMissingBox");
+  if (btn) btn.disabled = true;
+  let ok = 0, failed = 0, noLinks = 0;
+  for (let i = 0; i < list.length; i++) {
+    const d = list[i];
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing " + (i + 1) + "/" + list.length + ": " + daddyCleanTitle(d.title) + " ..."; }
+    try {
+      const r = await fetch(DADDYM_SANITY + encodeURIComponent(DADDYM_DOC_QUERY + d.slug + '"][0]{title, description, category, type, trailer, "poster": image.asset->url, "dubber": translator->name, "parts": movieLinks[]{streamingLink, downloadLink}}'));
+      const j = await r.json();
+      const doc = j && j.result;
+      if (!doc) { failed++; continue; }
+      const payload = await daddyBuildPayload(doc);
+      if (!payload) { noLinks++; continue; }
+      await daddyInsertMovie(payload);
+      ok++;
+      try { logActivity("Imported from Daddy M: \"" + payload.title + "\"."); } catch (eLog) {}
+    } catch (eImp) { failed++; }
+    await new Promise(res => setTimeout(res, 250));
+  }
+  if (btn) { btn.disabled = false; btn.style.display = "none"; }
+  window._daddyMissing = [];
+  if (box) {
+    box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Bulk import finished \u2014 ' + ok + " imported"
+      + (noLinks ? ", " + noLinks + " skipped (no video links on Daddy M)" : "")
+      + (failed ? ", " + failed + " failed" : "") + ".</div>";
+  }
+  if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported " + ok + " titles into Supabase."; }
+  try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
+}
+
 function resetPublishForm() {
   document.getElementById("editMovieId").value = "";
   document.getElementById("qComingSoon").checked = false;

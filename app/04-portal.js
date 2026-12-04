@@ -74,10 +74,16 @@ const OWNER_PORTAL_HTML = `
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
             <button type="button" id="tmdbFetchBtn" class="ghost" onclick="fetchTmdb4K()" style="padding:7px 14px;font-size:12.5px">🎬 Fetch TMDB 4K</button>
             <button type="button" id="tmdbNextMatchBtn" class="ghost" onclick="fetchTmdb4K(true)" title="Wrong movie brought? Fetch the next TMDB match, or paste a themoviedb.org link / id in the title box" style="padding:7px 14px;font-size:12.5px">🔁 Next match</button>
+            <button type="button" id="daddyFetchBtn" class="ghost" onclick="fetchDaddyM()" title="Paste a daddymfilms.com/watch/... link (or just the slug) in the title box, then fetch its title, dubber, poster, trailer and video links" style="padding:7px 14px;font-size:12.5px">📥 Fetch from Daddy M</button>
+            <span id="daddyFetchStatus" style="color:#25D366;font-size:12px"></span>
             <button type="button" id="posterRefreshBtn" class="ghost" onclick="refreshAllPosters()" style="padding:7px 14px;font-size:12.5px">🔄 Refresh All Posters (TMDB)</button>
             <span id="tmdbFetchStatus" style="color:#25D366;font-size:12px"></span>
             <span id="posterRefreshStatus" style="color:#25D366;font-size:12px"></span>
+            <button type="button" id="daddyMissingBtn" class="ghost" onclick="daddyMissingCheck()" title="Compare Daddy M's full catalog (670+ titles) with CamaFlix and list everything you are missing, newest first" style="padding:7px 14px;font-size:12.5px">🔍 What am I missing?</button>
+            <button type="button" id="daddyImportAllBtn" class="ghost" onclick="daddyImportAll()" title="Import every missing Daddy M title straight into Supabase with poster, description, trailer, dubber and video links" style="display:none;padding:7px 14px;font-size:12.5px">⬇️ Import all missing</button>
+            <span id="daddyMissingStatus" style="color:#25D366;font-size:12px"></span>
           </div>
+          <div id="daddyMissingBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
           <div>
