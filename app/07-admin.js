@@ -1344,16 +1344,71 @@ function refreshAdminUI() {
   loadVipFromCloud().then(() => renderVipTables());
 }
 
+function updateAdminMovieFilters() {
+  const dubberSel = document.getElementById("adminFilterDubber");
+  if (dubberSel) {
+    const prev = dubberSel.value;
+    const names = [...new Set([
+      ...DUBBERS.map(d => d.name),
+      ...MOVIES.map(m => m.dubber).filter(Boolean)
+    ])].sort((a, b) => String(a).localeCompare(String(b)));
+    dubberSel.innerHTML = '<option value="">Interpreter: All</option>' +
+      names.map(n => `<option value="${escapeHtml(dubKey(n))}"${dubKey(n) === prev ? " selected" : ""}>${escapeHtml(toTitleCase(n))}</option>`).join("");
+  }
+  const genreSel = document.getElementById("adminFilterGenre");
+  if (genreSel) {
+    const prev = genreSel.value;
+    const genres = [...new Set(MOVIES.flatMap(m => movieGenreList(m)).map(g => String(g).trim()))].filter(Boolean)
+      .sort((a, b) => a.localeCompare(b));
+    genreSel.innerHTML = '<option value="">Genre: All</option>' +
+      genres.map(g => `<option value="${escapeHtml(g)}"${g === prev ? " selected" : ""}>${escapeHtml(g)}</option>`).join("");
+  }
+}
+
+function resetAdminMovieFilters() {
+  ["adminMoviesSearch", "adminFilterType", "adminFilterDubber", "adminFilterGenre", "adminFilterStatus"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  const sortSel = document.getElementById("adminSort");
+  if (sortSel) sortSel.value = "new";
+  renderAdminMoviesList();
+}
+
 function renderAdminMoviesList() {
   const listEl = document.getElementById("adminMoviesList");
   if (!listEl) return;
+  updateAdminMovieFilters();
   const adminSearch = ((document.getElementById("adminMoviesSearch") || {}).value || "").trim().toLowerCase();
-  const adminMatches = MOVIES.filter(m => !adminSearch || [m.title, m.dubber, m.year, m.country, m.genre, m.type].some(v => String(v || "").toLowerCase().includes(adminSearch)));
+  const fType = ((document.getElementById("adminFilterType") || {}).value || "");
+  const fDubber = ((document.getElementById("adminFilterDubber") || {}).value || "");
+  const fGenre = ((document.getElementById("adminFilterGenre") || {}).value || "").toLowerCase();
+  const fStatus = ((document.getElementById("adminFilterStatus") || {}).value || "");
+  const fSort = ((document.getElementById("adminSort") || {}).value || "new");
+  const adminMatches = MOVIES.filter(m => {
+    if (adminSearch && ![m.title, m.dubber, m.year, m.country, m.genre, m.type].some(v => String(v || "").toLowerCase().includes(adminSearch))) return false;
+    if (fType === "movie" && m.type === "series") return false;
+    if (fType === "series" && m.type !== "series") return false;
+    if (fDubber && dubKey(m.dubber) !== fDubber) return false;
+    if (fGenre && !movieGenreList(m).some(g => String(g).toLowerCase() === fGenre)) return false;
+    if (fStatus === "soon" && !m.coming_soon) return false;
+    if (fStatus === "available" && m.coming_soon) return false;
+    if (fStatus === "parts" && !getMovieParts(m)) return false;
+    return true;
+  });
+  const createdTs = m => { const t = Date.parse(m.created_at || ""); return isNaN(t) ? 0 : t; };
+  adminMatches.sort((a, b) => {
+    if (fSort === "az") return String(a.title || "").localeCompare(String(b.title || ""));
+    if (fSort === "old") return (createdTs(a) || (a.id || 0)) - (createdTs(b) || (b.id || 0));
+    return (createdTs(b) || (b.id || 0)) - (createdTs(a) || (a.id || 0));
+  });
+  const countEl = document.getElementById("adminMoviesCount");
+  if (countEl) countEl.textContent = `Showing ${adminMatches.length} of ${MOVIES.length} titles`;
   listEl.innerHTML = adminMatches.length ? adminMatches.map(m => {
     const parts = getMovieParts(m);
     const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">${parts.list.length > 2 ? parts.list.length + " PARTS" : "PART A & B"}</span>` : "";
     return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(toTitleCase(m.dubber))}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
-  }).join("") : `<p style="color:#888;font-size:13px">No movie matches "${escapeHtml(adminSearch)}" in the cloud database.</p>`;
+  }).join("") : `<p style="color:#888;font-size:13px">No movie matches the current search & filters in the cloud database.</p>`;
 }
 
 function renderVipTables() {
