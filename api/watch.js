@@ -73,12 +73,13 @@ module.exports = async (req, res) => {
   const genre = m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "");
   const dubber = (m.dubber || "").trim() || "CamaFlix Team";
   const dubberSlug = String(dubber).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const dubberDisplay = toTitleCase(dubber);
   const desc = (m.desc || "").trim() ||
-    "Watch " + title + (year ? " (" + year + ")" : "") + " interpreted in Kinyarwanda by " + dubber + ". Stream or download on Camaflix Films.";
+    "Watch " + title + (year ? " (" + year + ")" : "") + " interpreted in Kinyarwanda by " + dubberDisplay + ". Stream or download on Camaflix Films.";
   const metaDesc = "Watch " + title + (year ? " (" + year + ")" : "") + " \u2014 " + (genre || "Movie") + " from " + country +
-    ", interpreted by " + dubber + ". Stream or download on Camaflix Films.";
+    ", interpreted by " + dubberDisplay + ". Stream or download on Camaflix Films.";
   const poster = posterFor(m.img, 600);
-  const pageTitle = title + (year ? " (" + year + ")" : "") + " | " + dubber + " | Camaflix Films";
+  const pageTitle = title + (year ? " (" + year + ")" : "") + " | " + dubberDisplay + " | Camaflix Films";
   const src = videoSource(m);
   const dubberRow = await findDubberRow(m.dubber);
   const dubberPhoto = dubberImgFor(dubberRow, 200);
@@ -91,7 +92,7 @@ module.exports = async (req, res) => {
     description: desc,
     url: watchUrl,
     inLanguage: "rw",
-    actor: { "@type": "Person", name: dubber, jobTitle: "Film Interpreter", url: SITE + "/umusobanuzi/" + dubberSlug },
+    actor: { "@type": "Person", name: dubberDisplay, jobTitle: "Film Interpreter", url: SITE + "/umusobanuzi/" + dubberSlug },
     potentialAction: {
       "@type": "WatchAction",
       target: {
@@ -116,7 +117,7 @@ module.exports = async (req, res) => {
   }
   const headExtra =
     '<meta property="og:locale" content="rw_RW">\n' +
-    '<meta name="keywords" content="' + esc([title + " agasobanuye", title + " umusobanuzi", dubber + " abasobanuzi", "agasobanuye", "abasobanuzi", "umusobanuzi", "camaflix films"].join(", ")) + '">\n';
+    '<meta name="keywords" content="' + esc([title + " agasobanuye", title + " umusobanuzi", dubberDisplay + " abasobanuzi", "agasobanuye", "abasobanuzi", "umusobanuzi", "camaflix films"].join(", ")) + '">\n';
 
   const related = relatedMovies(rows, m);
   let dubberImgMap = null;
@@ -173,7 +174,7 @@ module.exports = async (req, res) => {
       <div>
         <h1 id="wTitle">${esc(title)}${String(m.genre || "").toLowerCase() === "erotic" ? adultTagFor() : ""}</h1>
         <div class="watch-meta-sub">
-          <span id="wDubberPill"><a class="dubber-pill large" href="/umusobanuzi/${esc(dubberSlug)}"><img class="dubber-pill-avatar" src="${esc(dubberPhoto)}" alt="${esc(dubber)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${esc(dubber)}</span></a></span>
+          <span id="wDubberPill"><a class="dubber-pill large" href="/umusobanuzi/${esc(dubberSlug)}"><img class="dubber-pill-avatar" src="${esc(dubberPhoto)}" alt="${esc(toTitleCase(dubber))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${esc(toTitleCase(dubber))}</span></a></span>
           <span>\u2022</span>
           <span id="wYear">${esc(year || "New")}</span>
           <span>\u2022</span>

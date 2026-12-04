@@ -753,9 +753,9 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
 *::-webkit-scrollbar{width:0;height:0;display:none}
 
   /* ---- HEADER NOTIFICATION BELL ---- */
-  .bell-btn{position:relative;width:42px;height:42px;min-width:42px;border-radius:50%;background:#141414;border:1px solid #2a2a2a;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0}
-  .bell-btn:hover{border-color:#ff2d2d;background:#241414}
-  .bell-btn svg{width:20px;height:20px;fill:#fff;transform-origin:50% 10%;animation:bellSwing 2.2s ease-in-out infinite}
+  .bell-btn{position:relative;width:42px;height:42px;min-width:42px;border-radius:50%;background:#141414;border:1px solid #2a2a2a;color:#ffcc00;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0}
+  .bell-btn:hover{border-color:#ffcc00;background:#241d0e}
+  .bell-btn svg{width:20px;height:20px;fill:#ffcc00;transform-origin:50% 10%;animation:bellSwing 2.2s ease-in-out infinite}
   .bell-badge{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1px solid #0a0a0a;z-index:3}
   .notif-bell-panel{position:absolute;top:50px;right:0;width:min(340px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;background:#141414;border:1px solid #2a2a2a;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.75);z-index:60;padding:8px}
   .bell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #242424}

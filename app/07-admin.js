@@ -319,7 +319,7 @@ function autoDetectMetadata(rawTitle, desc) {
     } else if (/savimbi/i.test(hint)) {
       dubber = "Savimbi";
     } else if (hint) {
-      dubber = hint;
+      dubber = toTitleCase(hint);
     }
   } else {
     const matchedInText = DUBBERS.find(d => text.includes(d.name.toLowerCase()));
@@ -566,8 +566,11 @@ async function refreshAllPosters() {
   const oldLabel = btn ? btn.innerText : "";
   if (btn) { btn.disabled = true; btn.innerText = "\u23f3 Refreshing..."; }
   if (status) { status.textContent = ""; status.style.color = "#25D366"; }
+  const WIN_KEY = "cf_poster_refresh_window";
+  let winNum = 0;
+  try { winNum = parseInt(localStorage.getItem(WIN_KEY) || "0", 10) || 0; } catch (eRW) { winNum = 0; }
   try {
-    const res = await fetch("/api/refresh-posters", { headers: { "x-admin-pin": _adminPin() } });
+    const res = await fetch("/api/refresh-posters?window=" + winNum, { headers: { "x-admin-pin": _adminPin(), "x-refresh-window": String(winNum) } });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     const bits = [
@@ -577,10 +580,14 @@ async function refreshAllPosters() {
       (data.errors || []).length + " errors"
     ];
     let msg = "\u2705 Poster refresh: " + bits.join(" \u2022 ");
+    if (typeof data.offset === "number" && data.total) {
+      msg += " (titles " + (data.offset + 1) + "\u2013" + Math.min(data.offset + (data.checked || 0), data.total) + " of " + data.total + ")";
+    }
     const firstError = (data.errors || [])[0];
     if (firstError) msg += " \u2014 first error: " + (firstError.title || firstError.id) + ": " + firstError.error;
     if (status) status.textContent = msg;
-    logActivity("TMDB poster refresh: " + bits.join(", ") + ".");
+    try { localStorage.setItem(WIN_KEY, String(winNum + 1)); } catch (eRW2) {}
+    logActivity("TMDB poster refresh (window " + winNum + "): " + bits.join(", ") + ".");
     try { if (typeof loadMoviesFromCloud === "function") loadMoviesFromCloud(); } catch (eRP0) {}
   } catch (err) {
     const msg = (err && err.name === "TypeError")
@@ -639,6 +646,8 @@ async function fetchTmdb4K(next) {
       toggleNewCountryInput();
     }
     if (data.description) document.getElementById("qDesc").value = data.description;
+    const trailerInput = document.getElementById("qTrailerUrl");
+    if (data.trailer_url && trailerInput && !trailerInput.value.trim()) trailerInput.value = data.trailer_url;
     if (typeof data.match === "number") tmdbMatchIndex = data.match;
     let msg = "✅ " + toTitleCase(data.title || rawTitle) + " filled from TMDB (4K poster)";
     if (typeof data.match === "number" && data.matches > 1) {
@@ -1323,7 +1332,7 @@ function refreshAdminUI() {
     const delBtn = d.isDefault
       ? `<span style="font-size:11px;color:#777">Core Interpreter</span>`
       : `<button class="btn-del" onclick="adminDeleteDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">Remove</button>`;
-    return `<div class="admin-row"><div class="admin-row-info"><img src="${d.img}" alt="" style="width:44px;height:44px;border-radius:50%" referrerpolicy="no-referrer"><div><b>${escapeHtml(d.name)} ✔</b><div style="font-size:12px;color:#999">${count} titles • ${escapeHtml(d.bio)}</div></div></div><div style="display:flex;gap:8px">${editBtn}${delBtn}</div></div>`;
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${d.img}" alt="" style="width:44px;height:44px;border-radius:50%" referrerpolicy="no-referrer"><div><b>${escapeHtml(toTitleCase(d.name))} ✔</b><div style="font-size:12px;color:#999">${count} titles • ${escapeHtml(d.bio)}</div></div></div><div style="display:flex;gap:8px">${editBtn}${delBtn}</div></div>`;
   }).join("");
 
   renderVipTables();
@@ -1339,7 +1348,7 @@ function renderAdminMoviesList() {
   listEl.innerHTML = adminMatches.length ? adminMatches.map(m => {
     const parts = getMovieParts(m);
     const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">${parts.list.length > 2 ? parts.list.length + " PARTS" : "PART A & B"}</span>` : "";
-    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(m.dubber)}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(toTitleCase(m.dubber))}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
   }).join("") : `<p style="color:#888;font-size:13px">No movie matches "${escapeHtml(adminSearch)}" in the cloud database.</p>`;
 }
 
@@ -1426,7 +1435,7 @@ function renderAllCatalogs() {
   if (dubStrip) {
     dubStrip.innerHTML = DUBBERS.map(d => {
       const stripCount = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-      return `<a class="dub-strip-item" href="/umusobanuzi/${dubberSlugFor(d.name)}"><img class="expandable-pic" src="${dubPhotoUrl(d.img, 200)}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.preventDefault();event.stopPropagation();expandPic(this.src,this.alt)"><b>${escapeHtml(d.name)}</b><small>${stripCount} movies</small></a>`;
+      return `<a class="dub-strip-item" href="/umusobanuzi/${dubberSlugFor(d.name)}"><img class="expandable-pic" src="${dubPhotoUrl(d.img, 200)}" alt="${escapeHtml(toTitleCase(d.name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.preventDefault();event.stopPropagation();expandPic(this.src,this.alt)"><b>${escapeHtml(toTitleCase(d.name))}</b><small>${stripCount} movies</small></a>`;
     }).join("");
   }
   syncYearDropdown();
@@ -1435,7 +1444,7 @@ function renderAllCatalogs() {
   const dubbersGridEl = document.getElementById("dubbersGrid");
   if (dubbersGridEl) dubbersGridEl.innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-    return `<a class="dub-card" href="/umusobanuzi/${dubberSlugFor(d.name)}"><span class="rank">#${d.rank}</span><span class="card-poster"><img src="${dubPhotoUrl(d.img, 400)}" alt="${escapeHtml(d.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span><h3>${escapeHtml(d.name)} ✔</h3><div class="dub-meta"><button class="follow" onclick="event.preventDefault();event.stopPropagation();toggleFollow(this)">+ Follow</button><span class="dub-count">${count} titles</span></div></a>`;
+    return `<a class="dub-card" href="/umusobanuzi/${dubberSlugFor(d.name)}"><span class="rank">#${d.rank}</span><span class="card-poster"><img src="${dubPhotoUrl(d.img, 400)}" alt="${escapeHtml(toTitleCase(d.name))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span><h3>${escapeHtml(toTitleCase(d.name))} ✔</h3><div class="dub-meta"><button class="follow" onclick="event.preventDefault();event.stopPropagation();toggleFollow(this)">+ Follow</button><span class="dub-count">${count} titles</span></div></a>`;
   }).join("");
 }
 
