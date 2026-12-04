@@ -288,7 +288,7 @@ function absoluteUrl(u) {
 }
 
 const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com|niramirus\.com|ghbrisk\.com|hglink\.to|iplayerhls\.com)\/(?!f\/)(?:e\/)?([a-zA-Z0-9]+)/i;
-const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com/i;
+const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com|strp2p\.com/i;
 
 function playerSrc(u) {
   const str = absoluteUrl(u);
@@ -310,6 +310,10 @@ function playerSrc(u) {
   // Streamable
   const stb = str.match(/streamable\.com\/(?:[es]\/)?([a-z0-9]+)/i);
   if (stb) return `https://streamable.com/e/${stb[1]}`;
+  // DaddyM Films / strp2p — keep the #id fragment exactly as pasted
+  const spSrc = str.match(/src=["'](https?:\/\/[a-z0-9-]+\.strp2p\.com\/[^"']+)["']/i);
+  const sp = (spSrc ? spSrc[1] : str).match(/((?:[a-z0-9-]+\.)?strp2p\.com\/#[a-zA-Z0-9_-]+)/i);
+  if (sp) return "https://" + sp[1];
   // Facebook video
   if (/facebook\.com|fb\.watch/i.test(str)) return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(str)}&show_text=false`;
   // TikTok video
@@ -676,6 +680,13 @@ function parseUniversalLink(rawInput) {
   const avc = avcInput.match(/avcaption\.com\/(?:watch|embed)\/([a-f0-9]{16,64})/i);
   if (avc) {
     return { watchUrl: `https://avcaption.com/embed/${avc[1]}`, downloadUrl: "" };
+  }
+
+  // DaddyM Films / strp2p — channel embeds use a #id fragment; watch-only host
+  const spSrc = input.match(/src=["'](https?:\/\/[a-z0-9-]+\.strp2p\.com\/[^"']+)["']/i);
+  const sp = (spSrc ? spSrc[1] : input).match(/((?:[a-z0-9-]+\.)?strp2p\.com\/#[a-zA-Z0-9_-]+)/i);
+  if (sp) {
+    return { watchUrl: "https://" + sp[1], downloadUrl: "" };
   }
 
   // hgcloud.to / hanerix.com / hqcloud.to (same host; page URL -> /e/ embed for the player)
