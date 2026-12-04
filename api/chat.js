@@ -73,7 +73,10 @@ function safeObject(v) {
 
 function parseJsonMarker(raw) {
   if (!raw) return null;
-  try { return JSON.parse(raw.trim()); } catch (e) { return null; }
+  try { return JSON.parse(raw.trim()); } catch (e) {}
+  // Some models escape quotes/brackets inside the marker (\"tuhog\") — retry
+  // with all backslashes removed so the marker still parses.
+  try { return JSON.parse(String(raw).replace(/\\+/g, "").trim()); } catch (e) { return null; }
 }
 
 module.exports = async (req, res) => {
@@ -156,7 +159,7 @@ module.exports = async (req, res) => {
       "- When the user explicitly asks to open/play/watch a specific title, resume their movie, open VIP, show an interpreter, or search something, emit: <!--ACTION:{\"type\":\"navigate\",\"url\":\"/watch/slug\",\"label\":\"Opening Kadamban...\"}>. For resume, use the Continue Watching list. For interpreters use /umusobanuzi/<slug>, for VIP use /vip. The label is a short friendly status like 'Opening Kadamban...'.",
       "- When the user asks to preview/watch a trailer, emit: <!--ACTION:{\"type\":\"trailer\",\"slug\":\"kadamban\"}>.",
       "- When an identified or requested movie is NOT yet on Camaflix, emit: <!--ACTION:{\"type\":\"request_whatsapp\",\"movie\":\"Movie Title (Year)\"}>.",
-      "- Whenever you recommend, identify, or mention catalog titles, emit: <!--CARDS:[\"slug-1\",\"slug-2\",\"slug-3\"]> using slugs from the catalog index below.",
+      "- Whenever you recommend, identify, or mention catalog titles, emit: <!--CARDS:[\"slug-1\",\"slug-2\",\"slug-3\"]> using slugs from the catalog index below. ALWAYS emit markers as raw HTML comments exactly as shown: never escape characters (no backslashes), never wrap them in code fences, and always close them with -->",
       "Never put markers in the middle of a sentence. Omit any marker that does not apply.",
       contextLines.length ? "" : null,
       contextLines.join("\n"),
@@ -245,17 +248,37 @@ module.exports = async (req, res) => {
     if (!raw) return json(res, 502, { error: "The assistant returned an empty response. Please try again." });
 
     // Extract structured markers, then strip every HTML comment from the reply.
-    const memoryRaw = raw.match(/<!--\s*MEMORY:([\s\S]*?)-->/i);
-    const actionRaw = raw.match(/<!--\s*ACTION:([\s\S]*?)-->/i);
-    const cardsRaw = raw.match(/<!--\s*CARDS:([\s\S]*?)-->/i);
-    const reply = raw.replace(/<!--[\s\S]*?-->/g, "").replace(/\n{3,}/g, "\n\n").trim();
+    // Some models escape or truncate the delimiters (\<!--ACTION:... / ...]>) —
+    // normalize and parse tolerantly so raw markers NEVER leak into the UI.
+    const norm = raw
+      .replace(/\\+<!--/g, "<!--")
+      .replace(/--\\+>/g, "-->")
+      .replace(/--\\>/g, "-->");
+    // Match a well-formed <!--NAME:...--> first; fall back to a malformed
+    // closer (missing dashes or nothing at all) so the marker still fires.
+    // The body pattern never crosses into a subsequent <!-- marker.
+    const markerBody = (name) => {
+      const body = "((?:(?!<!--)[\\s\\S])*?)";
+      const proper = norm.match(new RegExp("<!--\\s*" + name + ":" + body + "-->", "i"));
+      if (proper) return proper[1];
+      const loose = norm.match(new RegExp("<!--\\s*" + name + ":" + body + "(?:-*>|$)", "i"));
+      return loose ? loose[1] : null;
+    };
+    const memoryRaw = markerBody("MEMORY");
+    const actionRaw = markerBody("ACTION");
+    const cardsRaw = markerBody("CARDS");
+    const reply = norm
+      .replace(/<!--(?:(?!<!--)[\s\S])*?-->/g, "")   // complete comments
+      .replace(/<!--(?:(?!<!--)[\s\S])*?(?:-*>|$)/g, "") // malformed closers
+      .replace(/<!--|-->/g, "")                        // stray delimiter fragments
+      .replace(/\n{3,}/g, "\n\n").trim();
 
     let memoryUpdate = null;
-    const memObj = parseJsonMarker(memoryRaw && memoryRaw[1]);
+    const memObj = parseJsonMarker(memoryRaw);
     if (memObj) memoryUpdate = safeObject(memObj);
 
     let action = null;
-    const actObj = parseJsonMarker(actionRaw && actionRaw[1]);
+    const actObj = parseJsonMarker(actionRaw);
     if (actObj && typeof actObj.type === "string") {
       if (actObj.type === "navigate" && typeof actObj.url === "string" && /^\/[A-Za-z0-9\-._~/]*$/.test(actObj.url)) {
         action = {
@@ -273,8 +296,48 @@ module.exports = async (req, res) => {
       }
     }
 
+    // Indestructible auto-open: if the user clearly asked to open/play/watch
+    // a title but no ACTION marker survived parsing (malformed, escaped, or
+    // dropped by the model), resolve the title against the catalog ourselves.
+    if (!action && message) {
+      const wantsOpen = /\b(open|play|watch|resume|start|load|put on|ndanganire|fungura)\b/i.test(message);
+      if (wantsOpen && Object.keys(catalogBySlug).length) {
+        const cleaned = message.toLowerCase()
+          .replace(/<!--(?:(?!<!--)[\s\S])*/g, "")
+          .replace(/\b(please|can you|could you|would you|now|the|a|an|for me|my|again|kuri|site|camaflix|movie|film|series|episode|ep)\b/g, " ")
+          .replace(/\b(open|open up|play|watch|resume|start|load|put on|put|ndanganire|fungura|i want to|want to|let me|to|go to|take me)\b/g, " ")
+          .replace(/[^a-z0-9\s]/g, " ")
+          .replace(/\s+/g, " ").trim();
+        if (cleaned && cleaned.length >= 3) {
+          let best = null, bestScore = 0;
+          for (const m of Object.values(catalogBySlug)) {
+            const t = String(m.title || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+            if (!t) continue;
+            let score = 0;
+            if (cleaned === t) score = 100;
+            else if (cleaned.includes(t) || t.includes(cleaned)) score = 60 + Math.min(t.length, 40);
+            else {
+              const tWords = t.split(" ").filter(w => w.length > 2);
+              const cWords = new Set(cleaned.split(" "));
+              const hits = tWords.filter(w => cWords.has(w)).length;
+              if (hits && tWords.length && hits === tWords.length) score = 40 + Math.min(t.length, 20);
+              else if (hits) score = 10 + hits * 5;
+            }
+            if (score > bestScore) { bestScore = score; best = m; }
+          }
+          if (best && bestScore >= 40) {
+            action = {
+              type: "navigate",
+              url: watchLink(best),
+              label: "Opening " + String(best.title || "the movie") + "..."
+            };
+          }
+        }
+      }
+    }
+
     let cards = [];
-    const cardSlugs = parseJsonMarker(cardsRaw && cardsRaw[1]);
+    const cardSlugs = parseJsonMarker(cardsRaw);
     if (Array.isArray(cardSlugs)) {
       const seen = {};
       for (const s of cardSlugs.slice(0, 6)) {

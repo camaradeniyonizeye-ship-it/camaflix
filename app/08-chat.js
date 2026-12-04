@@ -24,19 +24,24 @@
       font-size: 16px; line-height: 1.75;
     }
 
-    /* Floating trigger button (exact non-overlapping coordinates) */
+    /* Floating trigger button — transparent, glossy navy sparkle (no box) */
     #gemini-fab {
       position: fixed; bottom: 84px; right: 22px; z-index: 9998;
-      width: 56px; height: 56px; background: #ffffff; border: none;
-      border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      width: 56px; height: 56px; background: transparent; border: none;
+      box-shadow: none; border-radius: 16px;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       padding: 6px; user-select: none; -webkit-user-select: none; touch-action: manipulation;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
       animation: gemFloat 3.5s ease-in-out infinite;
     }
-    #gemini-fab:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 12px 28px rgba(66, 133, 244, 0.45); }
+    #gemini-fab:hover { transform: translateY(-4px) scale(1.05); filter: drop-shadow(0 6px 16px rgba(43, 91, 215, 0.65)); }
     #gemini-fab:active { transform: scale(0.96); }
-    #gemini-fab svg { width: 100%; height: 100%; overflow: visible; }
+    #gemini-fab svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 10px rgba(16, 35, 96, 0.7)); }
+    #gemini-fab .gem-navy-glow { animation: gemNavyPulse 2.6s ease-in-out infinite; }
+    @keyframes gemNavyPulse {
+      0%, 100% { filter: drop-shadow(0 3px 8px rgba(22, 48, 122, 0.75)); }
+      50% { filter: drop-shadow(0 5px 16px rgba(84, 140, 255, 0.85)); }
+    }
     @keyframes gemFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
     @keyframes gemSparklePulse { 0%, 100% { filter: drop-shadow(0 0 3px rgba(66, 133, 244, 0.6)); } 50% { filter: drop-shadow(0 0 9px rgba(217, 101, 112, 0.75)); } }
     #gemini-fab .gem-spark-glow { animation: gemSparklePulse 2.6s ease-in-out infinite; }
@@ -263,6 +268,8 @@
       border-top-color: #a8c7fa; border-radius: 50%; animation: gemSpin 0.8s linear infinite; flex: 0 0 auto;
     }
     @keyframes gemSpin { to { transform: rotate(360deg); } }
+    a.gem-action-label { color: #a8c7fa; text-decoration: none; }
+    a.gem-action-label:hover { text-decoration: underline; }
     .gem-action-cancel { background: none; border: none; color: #a8c7fa; text-decoration: underline; cursor: pointer; font-size: 12px; padding: 0; margin-left: auto; font-family: inherit; }
     .gem-wa-btn {
       display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: #22c55e; color: #052e16;
@@ -318,6 +325,18 @@
     #gemini-send:hover { opacity: 0.9; }
     #gemini-send:disabled { opacity: 0.4; cursor: not-allowed; }
     #gemini-file { display: none; }
+
+    /* Floating jump-to-bottom button (appears when scrolled up) */
+    #gemini-main { position: relative; }
+    #gemini-jump {
+      position: absolute; right: 16px; bottom: 104px; z-index: 20; display: none;
+      align-items: center; gap: 6px; background: #282a2c; border: 1px solid var(--gem-border);
+      color: var(--gem-text); border-radius: 999px; padding: 8px 14px; font-size: 12.5px;
+      font-weight: 500; cursor: pointer; font-family: inherit;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+    #gemini-jump.show { display: inline-flex; }
+    #gemini-jump:hover { background: #333537; }
 
     /* Voice overlay (fullscreen, frosted) */
     #gemini-voice-overlay {
@@ -391,6 +410,7 @@
   const MEMORY_KEY = 'camaflix_ai_memory';
   const TTS_KEY = 'camaflix_ai_tts';
   const WAKE_KEY = 'camaflix_ai_wakeword';
+  const VOICE_KEY = 'camaflix_ai_voice';
   const HISTORY_LIMIT = 12;
 
   function lsGet(key, fallback) {
@@ -487,7 +507,7 @@
     const wrap = document.getElementById('gemini-attach-preview');
     if (!wrap) return;
     if (!img) { wrap.classList.remove('show'); wrap.innerHTML = ''; return; }
-    wrap.innerHTML = '<div class="gem-img-pill"><img src="data:' + img.mimeType + ';base64,' + img.data + '" alt=""><span>Screenshot attached</span><button type="button" id="gem-img-remove" aria-label="Remove image">\u2715</button></div>';
+    wrap.innerHTML = '<div class="gem-img-pill"><img src="data:' + img.mimeType + ';base64,' + img.data + '" alt=""><span>Screenshot attached</span><button type="button" id="gem-img-remove" aria-label="Remove image">' + IC.close + '</button></div>';
     wrap.classList.add('show');
     document.getElementById('gem-img-remove').addEventListener('click', () => setPendingImage(null));
   }
@@ -495,7 +515,7 @@
   /* ============================================================
      SECTION 4: TTS & SPEECH RECOGNITION
      ============================================================ */
-  let ttsEnabled = lsGet(TTS_KEY, true) !== false;
+  let ttsEnabled = lsGet(TTS_KEY, false) === true; // TTS is OFF until the user enables it
   let wakeEnabled = lsGet(WAKE_KEY, false) === true;
   let femaleVoice = null;
   let speechUnlocked = false;
@@ -503,6 +523,13 @@
   function pickVoice() {
     if (!window.speechSynthesis) return;
     const voices = speechSynthesis.getVoices() || [];
+    // 1) A voice the user explicitly picked in the sidebar
+    const savedName = lsGet(VOICE_KEY, '');
+    if (savedName) {
+      const saved = voices.find(v => v.name === savedName);
+      if (saved) { femaleVoice = saved; return; }
+    }
+    // 2) Auto default: natural female voice
     const prefer = ['Google UK English Female', 'Google US English', 'Aria', 'Jenny', 'Emma', 'Ava', 'Samantha', 'Victoria'];
     for (const name of prefer) {
       const hit = voices.find(v => v.name === name);
@@ -511,9 +538,21 @@
     femaleVoice = voices.find(v => /^en/i.test(v.lang) && /female|natural|neural/i.test(v.name)) ||
                   voices.find(v => /^en/i.test(v.lang)) || voices[0] || null;
   }
+
+  function renderVoiceOptions() {
+    if (!voiceSelect || !window.speechSynthesis) return;
+    const voices = speechSynthesis.getVoices() || [];
+    if (!voices.length) return;
+    const current = (femaleVoice && femaleVoice.name) || '';
+    const savedName = lsGet(VOICE_KEY, '');
+    const active = savedName && voices.some(v => v.name === savedName) ? savedName : current;
+    voiceSelect.innerHTML = '<option value="">Auto (default female)</option>' +
+      voices.map(v => '<option value="' + escapeHtml(v.name) + '"' + (v.name === active ? ' selected' : '') + '>' +
+        escapeHtml(v.name) + ' (' + escapeHtml(v.lang) + ')</option>').join('');
+  }
   if (window.speechSynthesis) {
     pickVoice();
-    speechSynthesis.onvoiceschanged = pickVoice;
+    speechSynthesis.onvoiceschanged = () => { pickVoice(); renderVoiceOptions(); };
   }
 
   function stripForSpeech(text) {
@@ -561,15 +600,46 @@
   // Existing custom Camaflix AI sparkle SVG (kept untouched)
   const SPARKLE_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gemSparkGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4285f4"/><stop offset="45%" stop-color="#9b72cb"/><stop offset="100%" stop-color="#d96570"/></linearGradient></defs><path class="gem-spark-glow" d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#gemSparkGrad)"/></svg>';
 
+  // Line icons (SVG everywhere — no emojis in the UI)
+  const IC = {
+    menu: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16.5 8.5a4.7 4.7 0 010 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    speakerOff: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg>',
+    send: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M3.4 20.4l17.8-8.4L3.4 3.6 3.4 10l12 2-12 2z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>',
+    expand: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></svg>',
+    collapse: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 20v-5h5M4 15h5v5M20 9h-5V4"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+    thumbUp: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 10.5V21H4a1 1 0 01-1-1v-8.5a1 1 0 011-1h3zm0 0l4.3-7.2A2.1 2.1 0 0115 5.2V9.5h4.4a2 2 0 012 2.4l-1.2 7A2 2 0 0118.2 21H7"/></svg>',
+    thumbDown: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" transform="rotate(180 12 12)"><path d="M7 10.5V21H4a1 1 0 01-1-1v-8.5a1 1 0 011-1h3zm0 0l4.3-7.2A2.1 2.1 0 0115 5.2V9.5h4.4a2 2 0 012 2.4l-1.2 7A2 2 0 0118.2 21H7"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V5a1 1 0 011-1h3a1 1 0 011 1v2M18 7l-1 13H7L6 7M10 11v6M14 11v6"/></svg>',
+    brain: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3a2.5 2.5 0 00-2.5 2.5c-1.5.3-2.7 1.6-2.7 3.2 0 .8.3 1.5.8 2.1A3.2 3.2 0 006 16.4 2.8 2.8 0 009.5 21c.9 0 1.8-.4 2.5-1.1V4.1A2.5 2.5 0 009.5 3z"/><path d="M14.5 3A2.5 2.5 0 0117 5.5c1.5.3 2.7 1.6 2.7 3.2 0 .8-.3 1.5-.8 2.1a3.2 3.2 0 01.9 5.6 2.8 2.8 0 01-3.5 4.6c-.9 0-1.8-.4-2.5-1.1V4.1A2.5 2.5 0 0114.5 3z"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 000-3l2-1.5-2-3.4-2.3 1a7.6 7.6 0 00-2.6-1.5L14 2.6h-4l-.5 2.5A7.6 7.6 0 006.9 6.6l-2.3-1-2 3.4 2 1.5a7.6 7.6 0 000 3l-2 1.5 2 3.4 2.3-1a7.6 7.6 0 002.6 1.5l.5 2.5h4l.5-2.5a7.6 7.6 0 002.6-1.5l2.3 1 2-3.4-2-1.5z"/></svg>',
+    down: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v14m0 0l-6-6m6 6l6-6"/></svg>',
+    keyboard: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 15.5h11"/></svg>',
+    film: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7.5 4v16M16.5 4v16M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"/></svg>',
+    play: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7 4.5l13 7.5-13 7.5v-15z"/></svg>',
+    search: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16 16"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s5.5 4.6 5.5 9.5a5.5 5.5 0 01-11 0c0-1.7.8-3.3 1.7-4.5C9.2 9.6 12 7.5 12 3z"/><path d="M12 21a5.5 5.5 0 01-5.5-5.5"/></svg>',
+    smile: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.6 4.6 0 007 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 00-7.6 13.2L3.2 20.8l4.5-1.1A8.8 8.8 0 1012 3.2z"/><path d="M8.8 8.2c.4 3.2 3 5.9 6.2 6.4l1.2-1.7-2.2-1-1 .6c-1.2-.5-1.9-1.2-2.4-2.4l.6-1-1-2.2-1.4 1.3z" fill="currentColor" stroke="none"/></svg>'
+  };
+
   const root = document.createElement('div');
   root.id = 'camaflix-ai-root';
+
+  // Glossy navy-blue mirror sparkle for the floating button (no white box)
+  const NAVY_SPARKLE_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gemNavyGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0a1638"/><stop offset="45%" stop-color="#16307a"/><stop offset="75%" stop-color="#2b5bd7"/><stop offset="100%" stop-color="#6ea8ff"/></linearGradient><linearGradient id="gemNavyGloss" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(255,255,255,0.55)"/><stop offset="40%" stop-color="rgba(255,255,255,0.08)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></linearGradient></defs><path class="gem-navy-glow" d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#gemNavyGrad)"/><path d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#gemNavyGloss)"/></svg>';
 
   const fab = document.createElement('button');
   fab.id = 'gemini-fab';
   fab.type = 'button';
   fab.setAttribute('aria-label', 'Open Camaflix AI');
   fab.title = 'Camaflix AI \u2014 tap to chat, hold for voice';
-  fab.innerHTML = SPARKLE_SVG;
+  fab.innerHTML = NAVY_SPARKLE_SVG;
 
   const panel = document.createElement('div');
   panel.id = 'gemini-panel';
@@ -577,17 +647,17 @@
   panel.setAttribute('aria-label', 'Camaflix AI Assistant');
   panel.innerHTML = `
     <div id="gemini-topbar">
-      <button id="gemini-menu" type="button" aria-label="Menu">\u2630</button>
+      <button id="gemini-menu" type="button" aria-label="Menu">${IC.menu}</button>
       <div id="gemini-title">
         ${SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGrad2')}
         <span id="gemini-title-name">Camaflix AI</span>
         <span id="gemini-model-badge" title="Active model">2.5 Flash \u25be</span>
       </div>
       <div id="gemini-topbar-actions">
-        <button id="gemini-tts" class="gem-icon-btn" type="button" aria-label="Toggle voice replies" title="Voice replies">\ud83d\udd0a</button>
-        <button id="gemini-voice" class="gem-icon-btn" type="button" aria-label="Voice mode" title="Voice mode">\ud83c\udf99\ufe0f</button>
-        <button id="gemini-expand" class="gem-icon-btn" type="button" aria-label="Full screen" title="Full screen">\u2922</button>
-        <button id="gemini-close" class="gem-icon-btn" type="button" aria-label="Close chat">\u2715</button>
+        <button id="gemini-tts" class="gem-icon-btn" type="button" aria-label="Toggle voice replies" title="Voice replies"></button>
+        <button id="gemini-voice" class="gem-icon-btn" type="button" aria-label="Voice mode" title="Voice mode">${IC.mic}</button>
+        <button id="gemini-expand" class="gem-icon-btn" type="button" aria-label="Full screen" title="Full screen">${IC.expand}</button>
+        <button id="gemini-close" class="gem-icon-btn" type="button" aria-label="Close chat">${IC.close}</button>
       </div>
     </div>
     <div id="gemini-body">
@@ -597,21 +667,25 @@
         <div id="gemini-sessions"></div>
         <div class="gem-side-bottom">
           <div class="gem-side-sec" id="gem-sec-memory">
-            <button type="button" class="gem-side-item">\ud83e\udde7 <span>Memory</span><span class="gem-sec-arrow">\u25be</span></button>
+            <button type="button" class="gem-side-item">${IC.brain} <span>Memory</span><span class="gem-sec-arrow">\u25be</span></button>
             <div class="gem-sec-body">
               <div id="gemini-memory-body"></div>
               <button id="gemini-memory-clear" type="button">Clear Memory</button>
             </div>
           </div>
           <div class="gem-side-sec" id="gem-sec-voice">
-            <button type="button" class="gem-side-item">\ud83d\udd0a <span>Voice &amp; TTS</span><span class="gem-sec-arrow">\u25be</span></button>
+            <button type="button" class="gem-side-item">${IC.speaker} <span>Voice &amp; TTS</span><span class="gem-sec-arrow">\u25be</span></button>
             <div class="gem-sec-body">
-              <div class="gem-toggle-row"><span>Female Voice TTS</span><label class="gem-switch"><input type="checkbox" id="gemini-tts-toggle"><em></em></label></div>
+              <div class="gem-toggle-row"><span>Voice Replies (TTS)</span><label class="gem-switch"><input type="checkbox" id="gemini-tts-toggle"><em></em></label></div>
               <div class="gem-toggle-row"><span>"Hey Camaflix" Wake Word</span><label class="gem-switch"><input type="checkbox" id="gemini-wake-toggle"><em></em></label></div>
+              <div class="gem-toggle-row" style="display:block">
+                <span style="display:block;margin-bottom:4px">Assistant Voice</span>
+                <select id="gemini-voice-select" style="width:100%;background:#282a2c;border:1px solid #333537;color:#e3e3e3;padding:7px 8px;border-radius:10px;font-size:12px;outline:none;font-family:inherit"></select>
+              </div>
             </div>
           </div>
           <div class="gem-side-sec" id="gem-sec-settings">
-            <button type="button" class="gem-side-item">\u2699\ufe0f <span>Settings</span><span class="gem-sec-arrow">\u25be</span></button>
+            <button type="button" class="gem-side-item">${IC.gear} <span>Settings</span><span class="gem-sec-arrow">\u25be</span></button>
             <div class="gem-sec-body">
               <button id="gemini-clear-chats" type="button">Clear all chats</button>
             </div>
@@ -624,10 +698,10 @@
             <div class="gem-greet-1" id="gem-greet-1">Hello there</div>
             <div class="gem-greet-2">What movie are we watching today?</div>
             <div id="gemini-suggest">
-              <button type="button" class="gem-scard" data-q="Guess a movie from this plot: a man fights ghosts for money"><span class="gem-scard-ico">\ud83d\udd75\ufe0f</span>Guess a movie from plot or photo</button>
-              <button type="button" class="gem-scard" data-q="Top action movies by Rocky Kimomo"><span class="gem-scard-ico">\ud83d\udd25</span>Top action by Rocky</button>
-              <button type="button" class="gem-scard" data-q="Resume what I was watching"><span class="gem-scard-ico">\u25b6\ufe0f</span>Resume what I was watching</button>
-              <button type="button" class="gem-scard" data-q="Cheer me up with a comedy"><span class="gem-scard-ico">\ud83d\ude02</span>Cheer me up with a comedy</button>
+              <button type="button" class="gem-scard" data-q="Guess a movie from this plot: a man fights ghosts for money"><span class="gem-scard-ico">${IC.search}</span>Guess a movie from plot or photo</button>
+              <button type="button" class="gem-scard" data-q="Top action movies by Rocky Kimomo"><span class="gem-scard-ico">${IC.flame}</span>Top action by Rocky</button>
+              <button type="button" class="gem-scard" data-q="Resume what I was watching"><span class="gem-scard-ico">${IC.play}</span>Resume what I was watching</button>
+              <button type="button" class="gem-scard" data-q="Cheer me up with a comedy"><span class="gem-scard-ico">${IC.smile}</span>Cheer me up with a comedy</button>
             </div>
           </div>
           <div id="gemini-stream"></div>
@@ -636,14 +710,15 @@
           <div id="gemini-attach-preview"></div>
           <textarea id="gemini-textarea" rows="1" placeholder="Ask Camaflix AI" maxlength="1000"></textarea>
           <div class="gem-prompt-row">
-            <button id="gemini-plus" type="button" aria-label="Attach image or screenshot" title="Attach image / screenshot">+</button>
+            <button id="gemini-plus" type="button" aria-label="Attach image or screenshot" title="Attach image / screenshot">${IC.plus}</button>
             <input id="gemini-file" type="file" accept="image/*">
-            <button id="gemini-chip" type="button" title="Ask about vision and the catalog">\ud83c\udfac Vision &amp; Catalog</button>
+            <button id="gemini-chip" type="button" title="Ask about vision and the catalog">${IC.film} Vision &amp; Catalog</button>
             <span class="gem-prompt-spacer"></span>
-            <button id="gemini-mic" type="button" aria-label="Voice mode" title="Voice mode">\ud83c\udf99\ufe0f</button>
-            <button id="gemini-send" type="submit" aria-label="Send">\u27a4</button>
+            <button id="gemini-mic" type="button" aria-label="Voice mode" title="Voice mode">${IC.mic}</button>
+            <button id="gemini-send" type="submit" aria-label="Send">${IC.send}</button>
           </div>
         </form>
+        <button id="gemini-jump" type="button" aria-label="Scroll to latest">${IC.down} Latest</button>
       </div>
     </div>
   `;
@@ -656,9 +731,9 @@
     <div id="gemini-voice-transcript"></div>
     <div id="gemini-voice-reply"></div>
     <div id="gemini-voice-controls">
-      <button id="gemini-voice-text-btn" type="button">\u2328\ufe0f Switch to Text</button>
-      <button id="gemini-voice-mic" type="button" aria-label="Microphone">\ud83c\udf99\ufe0f</button>
-      <button id="gemini-voice-close" type="button">\u2715 Close</button>
+      <button id="gemini-voice-text-btn" type="button">${IC.keyboard} Switch to Text</button>
+      <button id="gemini-voice-mic" type="button" aria-label="Microphone">${IC.mic}</button>
+      <button id="gemini-voice-close" type="button">${IC.close} Close</button>
     </div>
   `;
 
@@ -683,6 +758,8 @@
   const plusBtn = document.getElementById('gemini-plus');
   const chipBtn = document.getElementById('gemini-chip');
   const micBtn = document.getElementById('gemini-mic');
+  const jumpBtn = document.getElementById('gemini-jump');
+  const voiceSelect = document.getElementById('gemini-voice-select');
   const sessionsEl = document.getElementById('gemini-sessions');
   const memoryEl = document.getElementById('gemini-memory-body');
   const ttsToggle = document.getElementById('gemini-tts-toggle');
@@ -744,13 +821,13 @@
     if (g1) g1.textContent = mem && mem.name ? 'Hello, ' + mem.name : 'Hello there';
   }
 
-  /* --- Turn toolbars (\ud83d\udd0a Listen / \ud83d\udc4d / \ud83d\udc4e / \ud83d\udccb Copy) --- */
+  /* --- Turn toolbars (Listen / thumbs up / thumbs down / Copy) --- */
   function toolsHtml(text) {
     return '<div class="gem-tools">' +
-      '<button type="button" class="gem-tool gem-tool-listen" data-tool="listen" data-say="' + escapeHtml(text).slice(0, 400) + '" title="Listen">\ud83d\udd0a Listen</button>' +
-      '<button type="button" class="gem-tool" data-tool="up" title="Good response">\ud83d\udc4d</button>' +
-      '<button type="button" class="gem-tool" data-tool="down" title="Bad response">\ud83d\udc4e</button>' +
-      '<button type="button" class="gem-tool" data-tool="copy" title="Copy">\ud83d\udccb</button>' +
+      '<button type="button" class="gem-tool gem-tool-listen" data-tool="listen" data-say="' + escapeHtml(text).slice(0, 400) + '" title="Listen">' + IC.speaker + '<span>Listen</span></button>' +
+      '<button type="button" class="gem-tool" data-tool="up" title="Good response">' + IC.thumbUp + '</button>' +
+      '<button type="button" class="gem-tool" data-tool="down" title="Bad response">' + IC.thumbDown + '</button>' +
+      '<button type="button" class="gem-tool" data-tool="copy" title="Copy">' + IC.copy + '</button>' +
       '</div>';
   }
   function attachTurnTools(turn) {
@@ -760,13 +837,17 @@
         if (kind === 'listen') speak(el.getAttribute('data-say') || turn.dataset.raw || '');
         else if (kind === 'copy') {
           const raw = turn.dataset.raw || '';
+          const done = () => {
+            el.innerHTML = IC.check; el.title = 'Copied!';
+            setTimeout(() => { el.innerHTML = IC.copy; el.title = 'Copy'; }, 1600);
+          };
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(raw).catch(() => {});
+            navigator.clipboard.writeText(raw).then(done).catch(() => {});
           } else {
             try {
               const ta = document.createElement('textarea');
               ta.value = raw; document.body.appendChild(ta); ta.select();
-              document.execCommand('copy'); ta.remove();
+              document.execCommand('copy'); ta.remove(); done();
             } catch (e) {}
           }
         } else if (kind === 'up' || kind === 'down') {
@@ -811,6 +892,38 @@
     return div;
   }
 
+  /* --- Smart auto-scroll + typewriter ---
+     Follows the reply as it appears, pauses when the user scrolls up,
+     and shows the ⬇️ Latest button to jump back down. */
+  let autoScrollEnabled = true;
+  function isNearBottom() {
+    return scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 90;
+  }
+  function scrollToBottom() { scrollEl.scrollTop = scrollEl.scrollHeight; }
+  scrollEl.addEventListener('scroll', () => {
+    autoScrollEnabled = isNearBottom();
+    jumpBtn.classList.toggle('show', !autoScrollEnabled);
+  });
+  jumpBtn.addEventListener('click', () => {
+    scrollToBottom();
+    autoScrollEnabled = true;
+    jumpBtn.classList.remove('show');
+  });
+
+  async function typeOutResponse(turn, text) {
+    const body = turn.querySelector('.gem-ai-body');
+    const parts = String(text || '').split(/(\s+)/);
+    const step = Math.max(2, Math.ceil(parts.length / 70)); // finishes in ~70 ticks (~2s)
+    for (let i = 0; i < parts.length; i += step) {
+      body.innerHTML = renderBotHtml(parts.slice(0, Math.min(parts.length, i + step)).join(''));
+      if (autoScrollEnabled) scrollToBottom();
+      await new Promise(r => setTimeout(r, 28));
+    }
+    body.innerHTML = renderBotHtml(text);
+    turn.dataset.raw = text;
+    if (autoScrollEnabled) scrollToBottom();
+  }
+
   /* --- Movie cards --- */
   function watchPathOf(c) {
     return c.type === 'series' ? '/watch/tv/' + c.slug + '/1/1' : '/watch/' + c.slug;
@@ -834,8 +947,8 @@
           <div class="gem-card-sub">${escapeHtml([c.interpreter, c.year, c.type === 'series' ? 'Series' : 'Movie'].filter(Boolean).join(' \u2022 '))}</div>
           ${pillOf(c)}
           <div class="gem-card-btns">
-            <button type="button" class="gem-card-btn watch" data-nav="${watchPathOf(c)}">\u25b6 Watch</button>
-            ${c.trailer_url ? '<button type="button" class="gem-card-btn" data-trailer-card="' + escapeHtml(c.slug) + '">\ud83c\udfac</button>' : ''}
+            <button type="button" class="gem-card-btn watch" data-nav="${watchPathOf(c)}">${IC.play} Watch</button>
+            ${c.trailer_url ? '<button type="button" class="gem-card-btn" data-trailer-card="' + escapeHtml(c.slug) + '">' + IC.film + '</button>' : ''}
           </div>
         </div>
       </div>`).join('');
@@ -870,8 +983,8 @@
     }
     const actions = document.createElement('div');
     actions.className = 'gem-trailer-actions';
-    actions.innerHTML = '<button type="button" class="gem-trailer-close">\u2715 Close Trailer</button>' +
-      (card ? '<button type="button" class="gem-trailer-watch" data-nav="' + watchPathOf(card) + '">\u25b6 Watch Full Movie</button>' : '');
+    actions.innerHTML = '<button type="button" class="gem-trailer-close">' + IC.close + ' Close Trailer</button>' +
+      (card ? '<button type="button" class="gem-trailer-watch" data-nav="' + watchPathOf(card) + '">' + IC.play + ' Watch Full Movie</button>' : '');
     wrap.appendChild(actions);
     container.appendChild(wrap);
     actions.querySelector('.gem-trailer-close').addEventListener('click', () => destroyTrailers(container));
@@ -885,13 +998,15 @@
   /* --- Agent actions --- */
   let navTimer = null;
   function handleNavigate(action, container) {
+    const url = String(action.url || '');
+    if (!/^\/[A-Za-z0-9\-._~\/]*$/.test(url)) return; // only relative site paths
     const pill = document.createElement('div');
     pill.className = 'gem-action-pill';
-    pill.innerHTML = '<span class="gem-spinner"></span><span class="gem-action-label">' + escapeHtml(action.label || 'Opening...') + '</span><button type="button" class="gem-action-cancel">Cancel</button>';
+    pill.innerHTML = '<span class="gem-spinner"></span><a class="gem-action-label" href="' + escapeHtml(url) + '">' + escapeHtml(action.label || 'Opening...') + '</a><button type="button" class="gem-action-cancel">Cancel</button>';
     container.appendChild(pill);
     pill.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     speak(action.label || 'Opening...');
-    navTimer = setTimeout(() => { navTimer = null; window.location.href = action.url; }, 1200);
+    navTimer = setTimeout(() => { navTimer = null; window.location.href = url; }, 1200);
     pill.querySelector('.gem-action-cancel').addEventListener('click', () => {
       if (navTimer) { clearTimeout(navTimer); navTimer = null; }
       pill.remove();
@@ -904,12 +1019,18 @@
     a.href = 'https://wa.me/250798373539?text=' + encodeURIComponent(text);
     a.target = '_blank';
     a.rel = 'noopener';
-    a.innerHTML = '\ud83d\udcf2 Request "' + escapeHtml(action.movie || 'this movie') + '" on WhatsApp';
+    a.innerHTML = IC.wa + ' Request "' + escapeHtml(action.movie || 'this movie') + '" on WhatsApp';
     container.appendChild(a);
   }
   function handleTrailerAction(action, container) {
     if (!action.url) return;
     mountTrailer(container, action.url, action.card);
+  }
+  function processAction(action, container) {
+    if (!action || !container) return;
+    if (action.type === 'navigate') handleNavigate(action, container);
+    else if (action.type === 'request_whatsapp') handleWhatsApp(action, container);
+    else if (action.type === 'trailer') handleTrailerAction(action, container);
   }
 
   /* --- Sidebar rendering & session ops --- */
@@ -919,7 +1040,7 @@
     sessions.forEach(s => {
       const row = document.createElement('div');
       row.className = 'gem-session-row' + (s.id === sessionId ? ' active' : '');
-      row.innerHTML = '<span class="gem-session-title">' + escapeHtml(s.title) + '</span><button type="button" class="gem-session-del" aria-label="Delete chat">\ud83d\uddd1</button>';
+      row.innerHTML = '<span class="gem-session-title">' + escapeHtml(s.title) + '</span><button type="button" class="gem-session-del" aria-label="Delete chat">' + IC.trash + '</button>';
       row.querySelector('.gem-session-title').addEventListener('click', () => openSession(s.id));
       row.querySelector('.gem-session-del').addEventListener('click', (e) => { e.stopPropagation(); deleteSession(s.id); });
       sessionsEl.appendChild(row);
@@ -1031,6 +1152,7 @@
     setModelBadge(data.modelUsed);
     voiceReplyEl.innerHTML = renderBotHtml(data.reply) + cardsRowHtml(data.cards);
     attachCardHandlers(voiceReplyEl, data);
+    if (data.action) processAction(data.action, voiceReplyEl);
     voiceStateEl.textContent = '';
     speak(data.reply, () => {
       if (voiceOverlayEl.classList.contains('open') && !videoPlaying()) startVoiceListening();
@@ -1100,7 +1222,7 @@
     ttsEnabled = !!on;
     lsSet(TTS_KEY, ttsEnabled);
     ttsToggle.checked = ttsEnabled;
-    ttsBtn.textContent = ttsEnabled ? '\ud83d\udd0a' : '\ud83d\udd07';
+    ttsBtn.innerHTML = ttsEnabled ? IC.speaker : IC.speakerOff;
     ttsBtn.classList.toggle('off', !ttsEnabled);
     if (!ttsEnabled) cancelSpeech();
   }
@@ -1176,11 +1298,7 @@
     if (data.memoryUpdate) mergeMemory(data.memoryUpdate);
     setModelBadge(data.modelUsed);
     if (data.cards && data.cards.length) bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend', cardsRowHtml(data.cards));
-    if (data.action) {
-      if (data.action.type === 'navigate') handleNavigate(data.action, bubble.querySelector('.gem-ai-body'));
-      else if (data.action.type === 'request_whatsapp') handleWhatsApp(data.action, bubble.querySelector('.gem-ai-body'));
-      else if (data.action.type === 'trailer') handleTrailerAction(data.action, bubble.querySelector('.gem-ai-body'));
-    }
+    if (data.action) processAction(data.action, bubble.querySelector('.gem-ai-body'));
     attachCardHandlers(bubble, data);
     speak(data.reply);
   }
@@ -1216,16 +1334,16 @@
     destroyTrailers(stream);
 
     const loadingMsg = appendMessage('', 'bot', { loading: true });
+    if (autoScrollEnabled) scrollToBottom();
     const data = await requestChat(text, sentImage, loadingMsg);
 
     if (data) {
-      loadingMsg.innerHTML = '<div class="gem-ai-spark">' + SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGradR') + '</div>' +
-        '<div class="gem-ai-body">' + renderBotHtml(data.reply) + toolsHtml(data.reply) + '</div>';
-      loadingMsg.dataset.raw = data.reply;
       saveToHistory('bot', data.reply);
-      persistCurrentSession();
+      await typeOutResponse(loadingMsg, data.reply);
       applyChatResponse(data, loadingMsg);
       attachTurnTools(loadingMsg);
+      persistCurrentSession();
+      if (autoScrollEnabled) scrollToBottom();
     }
     input.disabled = false;
     sendBtn.disabled = false;
@@ -1287,7 +1405,7 @@
 
   expandBtn.addEventListener('click', () => {
     panel.classList.toggle('fullscreen');
-    expandBtn.textContent = panel.classList.contains('fullscreen') ? '\u2923' : '\u2922';
+    expandBtn.innerHTML = panel.classList.contains('fullscreen') ? IC.collapse : IC.expand;
     expandBtn.title = panel.classList.contains('fullscreen') ? 'Exit full screen' : 'Full screen';
   });
 
@@ -1309,6 +1427,12 @@
   ttsBtn.addEventListener('click', () => { unlockSpeech(); setTtsEnabled(!ttsEnabled); });
   ttsToggle.addEventListener('change', () => { unlockSpeech(); setTtsEnabled(ttsToggle.checked); });
   wakeToggle.addEventListener('change', () => setWakeEnabled(wakeToggle.checked));
+  voiceSelect.addEventListener('change', () => {
+    lsSet(VOICE_KEY, voiceSelect.value);
+    pickVoice();
+    renderVoiceOptions();
+    if (ttsEnabled) speak('Voice changed.');
+  });
 
   voiceBtn.addEventListener('click', openVoiceOverlay);
   micBtn.addEventListener('click', openVoiceOverlay);
@@ -1352,6 +1476,7 @@
   wakeToggle.checked = wakeEnabled;
   renderSidebarSessions();
   renderSidebarMemory();
+  renderVoiceOptions();
   refreshWelcome();
 
   (function restoreHistory() {
