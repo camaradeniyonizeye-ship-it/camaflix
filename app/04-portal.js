@@ -74,6 +74,8 @@ const OWNER_PORTAL_HTML = `
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
             <button type="button" id="tmdbFetchBtn" class="ghost" onclick="fetchTmdb4K()" style="padding:7px 14px;font-size:12.5px">🎬 Fetch TMDB 4K</button>
             <button type="button" id="tmdbNextMatchBtn" class="ghost" onclick="fetchTmdb4K(true)" title="Wrong movie brought? Fetch the next TMDB match, or paste a themoviedb.org link / id in the title box" style="padding:7px 14px;font-size:12.5px">🔁 Next match</button>
+            <button type="button" id="daddyFetchBtn" class="ghost" onclick="fetchDaddyM()" title="Paste a daddymfilms.com/watch/... link (or just the slug) in the title box, then fetch its title, dubber, poster, trailer and video links" style="padding:7px 14px;font-size:12.5px">📥 Fetch from Daddy M</button>
+            <span id="daddyFetchStatus" style="color:#25D366;font-size:12px"></span>
             <button type="button" id="posterRefreshBtn" class="ghost" onclick="refreshAllPosters()" style="padding:7px 14px;font-size:12.5px">🔄 Refresh All Posters (TMDB)</button>
             <span id="tmdbFetchStatus" style="color:#25D366;font-size:12px"></span>
             <span id="posterRefreshStatus" style="color:#25D366;font-size:12px"></span>

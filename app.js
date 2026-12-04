@@ -5,7 +5,7 @@
   var MODULES = ["00-config", "09-admin-api", "01-data", "02-cards", "03-catalog", "04-portal", "05-vip", "06-social", "07-admin", "08-chat", "08-boot"];
   for (var i = 0; i < MODULES.length; i++) {
     var s = document.createElement("script");
-    s.src = "/app/" + MODULES[i] + ".js?v=mpa37";
+    s.src = "/app/" + MODULES[i] + ".js?v=mpa38";
     s.async = false;
     document.head.appendChild(s);
   }
