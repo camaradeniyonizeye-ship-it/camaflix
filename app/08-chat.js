@@ -19,7 +19,7 @@
       --gem-text: #e3e3e3;
       --gem-muted: #c4c7c5;
       --gem-border: #333537;
-      --gem-spark: linear-gradient(74deg, #4285f4 0%, #9b72cb 45%, #d96570 100%);
+      --gem-spark: linear-gradient(74deg, #00f0ff 0%, #ff2df7 45%, #8a2dff 100%);
       font-family: "Google Sans", "Plus Jakarta Sans", system-ui, sans-serif;
       font-size: 16px; line-height: 1.75;
     }
@@ -34,16 +34,16 @@
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
       animation: gemFloat 3.5s ease-in-out infinite;
     }
-    #gemini-fab:hover { transform: translateY(-4px) scale(1.05); filter: drop-shadow(0 6px 16px rgba(43, 91, 215, 0.65)); }
+    #gemini-fab:hover { transform: translateY(-4px) scale(1.05); filter: drop-shadow(0 6px 16px rgba(255, 45, 247, 0.65)); }
     #gemini-fab:active { transform: scale(0.96); }
-    #gemini-fab svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 10px rgba(16, 35, 96, 0.7)); }
+    #gemini-fab svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 10px rgba(0, 240, 255, 0.55)); }
     #gemini-fab .gem-navy-glow { animation: gemNavyPulse 2.6s ease-in-out infinite; }
     @keyframes gemNavyPulse {
-      0%, 100% { filter: drop-shadow(0 3px 8px rgba(22, 48, 122, 0.75)); }
-      50% { filter: drop-shadow(0 5px 16px rgba(84, 140, 255, 0.85)); }
+      0%, 100% { filter: drop-shadow(0 3px 8px rgba(0, 240, 255, 0.8)); }
+      50% { filter: drop-shadow(0 5px 16px rgba(255, 45, 247, 0.9)); }
     }
     @keyframes gemFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
-    @keyframes gemSparklePulse { 0%, 100% { filter: drop-shadow(0 0 3px rgba(66, 133, 244, 0.6)); } 50% { filter: drop-shadow(0 0 9px rgba(217, 101, 112, 0.75)); } }
+    @keyframes gemSparklePulse { 0%, 100% { filter: drop-shadow(0 0 4px rgba(0, 240, 255, 0.85)); } 50% { filter: drop-shadow(0 0 11px rgba(255, 45, 247, 0.95)); } }
     #gemini-fab .gem-spark-glow { animation: gemSparklePulse 2.6s ease-in-out infinite; }
 
     /* Panel: compact popup + fullscreen workspace */
@@ -213,11 +213,24 @@
     .gem-dot-bullet { color: var(--gem-muted); flex: 0 0 auto; line-height: 1.75; }
     .gem-link { color: #a8c7fa; text-decoration: none; }
     .gem-link:hover { text-decoration: underline; }
-    .gem-thinking { color: var(--gem-muted); display: inline-flex; gap: 5px; align-items: center; }
-    .gem-thinking i { width: 6px; height: 6px; border-radius: 50%; background: var(--gem-muted); animation: gemBlink 1.2s infinite; font-style: normal; }
-    .gem-thinking i:nth-child(2) { animation-delay: 0.2s; }
-    .gem-thinking i:nth-child(3) { animation-delay: 0.4s; }
+    .gem-thinking { color: var(--gem-muted); display: inline-flex; gap: 7px; align-items: center; }
+    .gem-thinking i { width: 6px; height: 6px; border-radius: 50%; background: #00f0ff; animation: gemBlink 1.2s infinite, gemNeonDot 2.4s linear infinite; font-style: normal; }
+    .gem-thinking i:nth-child(2) { animation-delay: 0.2s, 0.8s; }
+    .gem-thinking i:nth-child(3) { animation-delay: 0.4s, 1.6s; }
     @keyframes gemBlink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+    @keyframes gemNeonDot {
+      0%, 100% { background-color: #00f0ff; box-shadow: 0 0 6px rgba(0, 240, 255, 0.85); }
+      33% { background-color: #ff2df7; box-shadow: 0 0 6px rgba(255, 45, 247, 0.85); }
+      66% { background-color: #8a2dff; box-shadow: 0 0 6px rgba(138, 45, 255, 0.85); }
+    }
+    /* While thinking, the sparkle beside the dots cycles neon colors as the loader */
+    .gem-loading-spark svg { animation: gemNeonSpin 1.6s linear infinite; }
+    @keyframes gemNeonSpin {
+      0% { filter: hue-rotate(0deg) drop-shadow(0 0 5px rgba(0, 240, 255, 0.95)) drop-shadow(0 0 12px rgba(0, 240, 255, 0.5)); transform: scale(1); }
+      33% { filter: hue-rotate(120deg) drop-shadow(0 0 5px rgba(255, 45, 247, 0.95)) drop-shadow(0 0 12px rgba(255, 45, 247, 0.5)); transform: scale(1.12); }
+      66% { filter: hue-rotate(240deg) drop-shadow(0 0 5px rgba(138, 45, 255, 0.95)) drop-shadow(0 0 12px rgba(138, 45, 255, 0.5)); transform: scale(1); }
+      100% { filter: hue-rotate(360deg) drop-shadow(0 0 5px rgba(0, 240, 255, 0.95)) drop-shadow(0 0 12px rgba(0, 240, 255, 0.5)); transform: scale(1.12); }
+    }
 
     /* Gemini bottom action toolbar */
     .gem-tools { display: flex; align-items: center; gap: 2px; margin-top: 8px; }
@@ -349,7 +362,7 @@
     #gemini-voice-overlay.open { display: flex; }
     #gemini-voice-orb {
       width: 130px; height: 130px; border-radius: 50%; margin: 9vh auto 12px; position: relative;
-      background: conic-gradient(from 0deg, #4285f4, #9b72cb, #d96570, #4285f4);
+      background: conic-gradient(from 0deg, #00f0ff, #ff2df7, #8a2dff, #00f0ff);
       filter: blur(2px); opacity: 0.85; transition: transform 0.4s ease;
       animation: gemOrbIdle 4s ease-in-out infinite;
     }
@@ -368,7 +381,7 @@
     #gemini-voice-controls { display: flex; align-items: center; gap: 18px; margin-top: auto; padding: 18px 0 6px; }
     #gemini-voice-mic {
       width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; font-size: 24px;
-      background: var(--gem-spark); color: #fff; box-shadow: 0 6px 22px rgba(66, 133, 244, 0.45);
+      background: var(--gem-spark); color: #fff; box-shadow: 0 6px 22px rgba(0, 240, 255, 0.45);
     }
     #gemini-voice-text-btn, #gemini-voice-close {
       background: #282a2c; border: 1px solid var(--gem-border); color: var(--gem-muted); border-radius: 999px;
@@ -598,7 +611,7 @@
      SECTION 5: GEMINI UI, DRAWER & CARDS
      ============================================================ */
   // Existing custom Camaflix AI sparkle SVG (kept untouched)
-  const SPARKLE_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gemSparkGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4285f4"/><stop offset="45%" stop-color="#9b72cb"/><stop offset="100%" stop-color="#d96570"/></linearGradient></defs><path class="gem-spark-glow" d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#gemSparkGrad)"/></svg>';
+  const SPARKLE_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gemSparkGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00f0ff"/><stop offset="45%" stop-color="#ff2df7"/><stop offset="100%" stop-color="#8a2dff"/></linearGradient></defs><path class="gem-spark-glow" d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#gemSparkGrad)"/></svg>';
 
   // Line icons (SVG everywhere — no emojis in the UI)
   const IC = {
@@ -632,7 +645,7 @@
   root.id = 'camaflix-ai-root';
 
   // Glossy navy-blue mirror sparkle for the floating button (no white box)
-  const NAVY_SPARKLE_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gemNavyGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0a1638"/><stop offset="45%" stop-color="#16307a"/><stop offset="75%" stop-color="#2b5bd7"/><stop offset="100%" stop-color="#6ea8ff"/></linearGradient><linearGradient id="gemNavyGloss" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(255,255,255,0.55)"/><stop offset="40%" stop-color="rgba(255,255,255,0.08)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></linearGradient></defs><path class="gem-navy-glow" d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#gemNavyGrad)"/><path d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#gemNavyGloss)"/></svg>';
+  const NAVY_SPARKLE_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gemNavyGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00f0ff"/><stop offset="45%" stop-color="#ff2df7"/><stop offset="75%" stop-color="#8a2dff"/><stop offset="100%" stop-color="#00f0ff"/></linearGradient><linearGradient id="gemNavyGloss" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="rgba(255,255,255,0.55)"/><stop offset="40%" stop-color="rgba(255,255,255,0.08)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></linearGradient></defs><path class="gem-navy-glow" d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#gemNavyGrad)"/><path d="M12 2 C13.2 8 16 10.8 22 12 C16 13.2 13.2 16 12 22 C10.8 16 8 13.2 2 12 C8 10.8 10.8 8 12 2 Z" fill="url(#gemNavyGloss)"/></svg>';
 
   const fab = document.createElement('button');
   fab.id = 'gemini-fab';
@@ -864,7 +877,7 @@
     const div = document.createElement('div');
     if (sender === 'bot') {
       div.className = 'gem-msg gem-ai';
-      div.innerHTML = '<div class="gem-ai-spark">' + SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGrad' + (Date.now() % 97 + 3)) + '</div>' +
+      div.innerHTML = '<div class="gem-ai-spark' + (opts.loading ? ' gem-loading-spark' : '') + '">' + SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGrad' + (Date.now() % 97 + 3)) + '</div>' +
         '<div class="gem-ai-body">' + (opts.loading
           ? '<span class="gem-thinking"><i></i><i></i><i></i></span>'
           : renderBotHtml(text) + toolsHtml(text)) + '</div>';
@@ -910,7 +923,13 @@
     jumpBtn.classList.remove('show');
   });
 
+  function stopThinkingSpark(turn) {
+    const sp = turn && turn.querySelector('.gem-loading-spark');
+    if (sp) sp.classList.remove('gem-loading-spark');
+  }
+
   async function typeOutResponse(turn, text) {
+    stopThinkingSpark(turn);
     const body = turn.querySelector('.gem-ai-body');
     const parts = String(text || '').split(/(\s+)/);
     const step = Math.max(2, Math.ceil(parts.length / 70)); // finishes in ~70 ticks (~2s)
@@ -1257,6 +1276,7 @@
       if (!res.ok) {
         const msg = data.error || 'Sorry, something went wrong.';
         if (loadingEl) {
+          stopThinkingSpark(loadingEl);
           loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg);
           loadingEl.dataset.raw = msg;
           attachTurnTools(loadingEl);
@@ -1267,6 +1287,7 @@
     } catch (err) {
       const msg = 'Network error. Please check your connection.';
       if (loadingEl) {
+        stopThinkingSpark(loadingEl);
         loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg);
         loadingEl.dataset.raw = msg;
         attachTurnTools(loadingEl);
