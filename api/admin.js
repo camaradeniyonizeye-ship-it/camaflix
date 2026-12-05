@@ -163,7 +163,7 @@ function srcMdDoc(md, slug, type) {
     if (yM) { doc.year = parseInt(yM[1], 10); doc.title = doc.title.slice(0, yM.index).trim(); }
   }
   const imgM = t.match(/!\[[^\]]*\]\((https?:\/\/[^\s\)]+)\)/i);
-  if (imgM) doc.poster = cleanSrcUrl(imgM[1]);
+  if (imgM) doc.poster = srcRealPoster(imgM[1]);
   const bodyM = t.match(/Markdown Content:\s*\n?([\s\S]*)/i);
   const body = bodyM ? bodyM[1] : t;
   const paras = body.split(/\n\s*\n/).map(p => p
@@ -209,7 +209,7 @@ function oshakurParsePage(html, slug) {
   doc.title = oshakurStripTags(h1 ? h1[1] : "").slice(0, 200);
   const ogImg = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-  if (ogImg) doc.poster = ogImg[1];
+  if (ogImg) doc.poster = srcRealPoster(ogImg[1]);
   const ogDesc = html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
   if (ogDesc) doc.description = ogDesc[1].replace(/\s+/g, " ").trim().slice(0, 900);
@@ -285,6 +285,16 @@ function oshakurParsePage(html, slug) {
     doc.parts.push(part);
   }
   return mergeMdDoc(doc, srcMdDoc(html, slug, "Movie"));
+}
+
+/* Some source sites expose a generic site-wide cover (Agasobanuye Now's
+   agasobanuye-cover.png) as og:image on every page — that is branding, not
+   the title's poster, so reject it and let the TMDB poster fill the row. */
+function srcRealPoster(raw) {
+  const u = cleanSrcUrl(raw);
+  if (!u) return "";
+  if (/(?:agasobanuye|oshakur|daddym?)[-_]?(?:cover|logo|placeholder)\.(?:png|jpe?g|webp|gif)(?:$|[?#])/i.test(u)) return "";
+  return u;
 }
 
 /* Merge a Markdown-parsed doc into the HTML-parsed one: any field the strict
@@ -367,7 +377,7 @@ function agasnowParseDetail(html, slug, type) {
   doc.dubber = guess.dubber ? guess.dubber.replace(/\b\w/g, c => c.toUpperCase()) : "";
   const ogImg = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-  if (ogImg) doc.poster = ogImg[1];
+  if (ogImg) doc.poster = srcRealPoster(ogImg[1]);
   const ogDesc = html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
   if (ogDesc) doc.description = oshakurStripTags(ogDesc[1]).slice(0, 900);

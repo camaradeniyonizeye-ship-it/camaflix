@@ -1089,8 +1089,8 @@ async function daddyBuildPayload(doc) {
     downloadOverride: "",
     telegramUrl: "",
     episodes,
-    img: doc.poster || "",
-    desc: String(doc.description || "").replace(/\r?\n/g, " "),
+    img: doc.poster || (meta && meta.poster_url) || "",
+    desc: String(doc.description || (meta && meta.description) || "").replace(/\r?\n/g, " ").slice(0, 900),
     coming_soon: false,
     trailer: doc.trailer || metaTrailer,
     vip_url: ""
