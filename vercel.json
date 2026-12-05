@@ -12,7 +12,7 @@
       "includeFiles": "node_modules/ffmpeg-static/**"
     },
     "api/download.js": {
-      "maxDuration": 60
+      "maxDuration": 300
     },
     "api/admin.js": {
       "maxDuration": 300

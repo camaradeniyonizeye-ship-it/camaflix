@@ -453,15 +453,20 @@ module.exports = async (req, res) => {
             const doc = agasnowParseDetail(detail.html, slug, type);
             if (type === "movie") {
               /* Watch page has the /download/ mp4; the ArtPlayer embed page
-                 has the real streaming mp4. Fetched in parallel. */
+                 has the real streaming mp4. Fetched in parallel. NOTE: the
+                 media.* files are hotlink-protected (Cloudflare 403 without
+                 an agasobanuyenow.com Referer), so the STREAMING link stored
+                 is their embed page (frame-ancestors * \u2014 plays in an iframe
+                 with their own referer); the direct file is only stored as
+                 the download link (api/download.js retries with Referer). */
               const [wRes, eRes] = await Promise.all([
                 agGet(base + "/watch").catch(() => ({ ok: false, html: "" })),
                 agGet("https://agasobanuyenow.com/embed/movie/" + encodeURIComponent(slug)).catch(() => ({ ok: false, html: "" }))
               ]);
               const wLinks = wRes.ok ? agasnowPickLinks(wRes.html) : { stream: "", download: "" };
               const stream = (eRes.ok ? agasnowEmbedStream(eRes.html) : "") || wLinks.stream;
-              const download = wLinks.download || wLinks.stream;
-              if (stream || download) doc.parts.push({ streamingLink: stream || download, downloadLink: download || stream, label: "" });
+              const download = wLinks.download || wLinks.stream || stream;
+              doc.parts.push({ streamingLink: "https://agasobanuyenow.com/embed/movie/" + encodeURIComponent(slug), downloadLink: download, label: "" });
             }
             docs.push(doc);
           } catch (ePg) {
@@ -479,13 +484,20 @@ module.exports = async (req, res) => {
           const s = parseInt(Array.isArray(pair) ? pair[0] : 1, 10) || 1;
           const e = parseInt(Array.isArray(pair) ? pair[1] : 0, 10) || 0;
           if (!e) continue;
+          /* Streaming = their per-episode embed page (iframe-able, plays with
+             their referer); download = the /download/ mp4 from the episode's
+             watch page (fetched for the link only \u2014 proxied at download time
+             by api/download.js with the right Referer). The part is kept even
+             when the watch page fetch fails: the embed link always works. */
+          const part = { streamingLink: "https://agasobanuyenow.com/embed/tv/" + encodeURIComponent(slug) + "/" + s + "/" + e, downloadLink: "", label: "Episode " + e, ep: e, season: s };
           try {
             const wRes = await agGet("https://agasobanuyenow.com/watch/tv/" + encodeURIComponent(slug) + "/" + s + "/" + e);
-            if (!wRes.ok) continue;
-            const links = agasnowPickLinks(wRes.html);
-            if (!links.stream && !links.download) continue;
-            parts.push({ streamingLink: links.stream || links.download, downloadLink: links.download || links.stream, label: "Episode " + e, ep: e, season: s });
-          } catch (eEp) { /* skip failed episode */ }
+            if (wRes.ok) {
+              const links = agasnowPickLinks(wRes.html);
+              part.downloadLink = links.download || links.stream || "";
+            }
+          } catch (eEp) { /* embed stream still works without the download link */ }
+          parts.push(part);
         }
         return json(res, 200, { slug: slug, parts: parts });
       }
