@@ -996,15 +996,21 @@ async function daddyBuildPayload(doc) {
   let watchUrl = "";
   let downloadUrl = "";
   if (isSeries && parts.length) {
+    const usedEps = new Set();
     parts.forEach((p, i) => {
       const parsed = parseUniversalLink(p.streamingLink || p.downloadLink || "");
       const dl = parseUniversalLink(p.downloadLink || p.streamingLink || "").downloadUrl;
       /* Some Daddy M episodes only have a MediaFire page + Drive file — fall
          back to the direct download URL so the episode still plays. Oshakur
-         season pages carry real "Episode N" labels — keep those numbers. */
+         season pages and Agasobanuye Now episode pages carry real "Episode N"
+         labels — keep those numbers (p.ep wins for multi-season series where
+         labels alone would collide; duplicates bump to the next free slot). */
       const lbl = p && p.label ? String(p.label) : "";
       const lblNum = lbl ? (parseInt((lbl.match(/(\d{1,3})/) || [])[1], 10) || 0) : 0;
-      episodes.push({ num: lblNum || i + 1, title: lbl || "Episode " + (i + 1), url: parsed.watchUrl || dl || "", dl: dl || "", added_at: new Date().toISOString() });
+      let epNum = (p && parseInt(p.ep, 10)) || lblNum || i + 1;
+      while (usedEps.has(epNum)) epNum += 1;
+      usedEps.add(epNum);
+      episodes.push({ num: epNum, title: lbl || "Episode " + epNum, url: parsed.watchUrl || dl || "", dl: dl || "", added_at: new Date().toISOString() });
     });
     watchUrl = episodes[0].url;
     downloadUrl = episodes[0].dl || watchUrl;
@@ -1551,6 +1557,312 @@ async function oshakurAddAllEpisodes(btnEl) {
   window._oshakurUpdates = [];
   if (btnEl) { btnEl.disabled = false; btnEl.style.display = "none"; }
   if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Oshakur episodes update finished \u2014 " + ok + " series updated (" + fresh + " new episodes)" + (failed ? ", " + failed + " failed" : "") + "."; }
+  try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
+}
+
+/* ===== AGASOBANUYE NOW: full-catalog scan + import (via /api/admin
+   "agasnow" proxy). Sitemaps give ~2,973 movies + ~713 series with the type
+   in the path and the dubber in the slug. Movies carry a direct mp4 stream
+   (from their ArtPlayer /embed/movie/<slug> page) + a /download/ mp4 from
+   the watch page. Each series page lists every episode as a
+   /watch/tv/<slug>/<season>/<ep> link whose page holds that episode's
+   stream + download. Everything feeds through the SAME Daddy-M pipeline
+   (daddyBuildPayload -> daddyInsertMovie / daddyAppendEpisodes). ===== */
+
+function agasnowProxy(payload) {
+  return adminWrite({ action: "agasnow", payload: payload });
+}
+
+/* Slug -> { title, dubber } guesses (mirrors the server-side helper; used for
+   scan-time display + matching \u2014 real values are confirmed at import). */
+function agasnowSlugParts(slug) {
+  const s = String(slug || "").toLowerCase().replace(/^agasobanuye-/, "").replace(/^movie-/, "");
+  const i = s.lastIndexOf("-by-");
+  if (i > 0) return { title: s.slice(0, i).replace(/-+/g, " ").trim(), dubber: s.slice(i + 4).replace(/-+/g, " ").trim() };
+  return { title: s.replace(/-+/g, " ").trim(), dubber: "" };
+}
+
+async function agasnowScan() {
+  const btn = document.getElementById("agasnowScanBtn");
+  const status = document.getElementById("agasnowStatus");
+  const box = document.getElementById("agasnowBox");
+  const oldLabel = btn ? btn.innerText : "";
+  if (btn) { btn.disabled = true; btn.innerText = "\u23f3 Scanning..."; }
+  try {
+    if (status) { status.style.color = "#25D366"; status.textContent = "Fetching Agasobanuye Now sitemaps ..."; }
+    if (box) box.style.display = "none";
+    const out = await agasnowProxy({ op: "sitemap" });
+    const entries = (out && out.entries) || [];
+    if (!entries.length) throw new Error("Agasobanuye Now sitemaps returned no titles");
+    if (status) status.textContent = "Loading your CamaFlix library ...";
+    const byTitle = await oshakurLibraryIndex();
+    const missing = [];
+    const tvHave = [];
+    entries.forEach(e => {
+      const gi = agasnowSlugParts(e.slug);
+      const k = daddyNormTitle(gi.title);
+      if (!k) return;
+      if (byTitle.has(k)) { if (e.type === "tv") tvHave.push(e); return; }
+      missing.push({ slug: e.slug, type: e.type, title: gi.title, guess: gi.title, dubber: gi.dubber });
+    });
+    window._agasnowMissing = missing;
+    window._agasnowTvHave = tvHave;
+    if (!box) return;
+    if (!missing.length) {
+      box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Nothing missing \u2014 CamaFlix already covers all ' + entries.length + ' Agasobanuye Now titles.</div>';
+      box.style.display = "block";
+      const ia = document.getElementById("agasnowImportAllBtn");
+      if (ia) ia.style.display = "none";
+    } else {
+      const nMovies = missing.filter(d => d.type === "movie").length;
+      let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83d\udc1d ' + missing.length + ' likely-missing of ' + entries.length + ' Agasobanuye Now titles (' + nMovies + ' movies, ' + (missing.length - nMovies) + ' series \u2014 titles + dubbers confirmed from their pages during import):</div>';
+      missing.slice(0, 400).forEach(d => {
+        html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
+          + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(d.guess) + (d.dubber ? ' \u2022 <span style="color:#9ca3af">' + escAdminHtml(d.dubber) + '</span>' : '') + (d.type === "tv" ? ' \u2022 <span style="color:#25D366">\ud83c\udfac series</span>' : '') + '</div>'
+          + '<div style="font-size:11px;color:#9ca3af">' + escAdminHtml(d.slug) + '</div></div>'
+          + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="agasnowImportOne(\'' + d.slug.replace(/'/g, "\\'") + '\', \'' + d.type + '\', this)">\u2b07\ufe0f Import</button></div>';
+      });
+      if (missing.length > 400) html += '<div style="color:#9ca3af;padding:6px 2px;font-size:12px">... and ' + (missing.length - 400) + ' more (use Import all)</div>';
+      box.innerHTML = html;
+      box.style.display = "block";
+      const ia2 = document.getElementById("agasnowImportAllBtn");
+      if (ia2) { ia2.style.display = "inline-block"; ia2.innerText = "\u2b07\ufe0f Import all " + missing.length + " missing"; }
+    }
+    const ub = document.getElementById("agasnowUpdatesBtn");
+    if (ub) { ub.style.display = tvHave.length ? "inline-block" : "none"; ub.innerText = "\ud83d\udd04 Check new episodes (" + tvHave.length + " series)"; }
+    if (status) { status.style.color = "#fbbf24"; status.textContent = "\ud83d\udc1d " + missing.length + " likely missing of " + entries.length + "."; }
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Scan failed"); }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = oldLabel; }
+  }
+}
+
+/* Fetch detail (+ movie watch/embed) pages in serverless-friendly batches. */
+async function agasnowFetchDocs(items, statusEl, baseMsg) {
+  const docs = [];
+  for (let i = 0; i < items.length; i += 3) {
+    const batch = items.slice(i, i + 3);
+    try {
+      const out = await agasnowProxy({ op: "pages", slugs: batch });
+      if (out && Array.isArray(out.docs)) docs.push.apply(docs, out.docs);
+    } catch (eBatch) { /* skip failed batch */ }
+    if (statusEl && baseMsg) statusEl.textContent = baseMsg + " (" + Math.min(i + 3, items.length) + "/" + items.length + ")";
+    await new Promise(r => setTimeout(r, 150));
+  }
+  return docs;
+}
+
+/* Fetch every episode's stream + download for one TV series, batches of 5. */
+async function agasnowFetchEps(slug, eps, statusEl, baseMsg) {
+  const parts = [];
+  for (let i = 0; i < eps.length; i += 5) {
+    const batch = eps.slice(i, i + 5);
+    try {
+      const out = await agasnowProxy({ op: "eps", slug: slug, eps: batch });
+      if (out && Array.isArray(out.parts)) parts.push.apply(parts, out.parts);
+    } catch (eBatch) { /* skip failed batch */ }
+    if (statusEl && baseMsg) statusEl.textContent = baseMsg + " \u2014 EP " + Math.min(i + 5, eps.length) + "/" + eps.length;
+    await new Promise(r => setTimeout(r, 150));
+  }
+  return parts;
+}
+
+async function agasnowBuildAndInsert(doc, statusEl) {
+  let parts = doc.parts || [];
+  if (doc.type === "Season") {
+    if (!doc.episodes || !doc.episodes.length) throw new Error("No episodes listed on the Agasobanuye Now page");
+    parts = await agasnowFetchEps(doc.slug, doc.episodes, statusEl, "Fetching episodes");
+    if (!parts.length) throw new Error("No episode video links found");
+  }
+  const payload = await daddyBuildPayload({ title: doc.title, dubber: doc.dubber, category: "", type: doc.type, poster: doc.poster, description: doc.description, parts: parts });
+  if (!payload) throw new Error("No video links on the Agasobanuye Now page");
+  await daddyInsertMovie(payload);
+  return payload;
+}
+
+async function agasnowImportOne(slug, type, btnEl) {
+  const status = document.getElementById("agasnowStatus");
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
+  try {
+    const docs = await agasnowFetchDocs([{ slug: slug, type: type }], status, "Fetching");
+    const doc = docs.find(d => d && d.slug === slug && !d.error);
+    if (!doc) throw new Error("Could not load the Agasobanuye Now page");
+    const payload = await agasnowBuildAndInsert(doc, status);
+    if (window._agasnowMissing) window._agasnowMissing = window._agasnowMissing.filter(d => d.slug !== slug);
+    if (btnEl) btnEl.innerText = "\u2705 Imported";
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported \"" + payload.title + "\"" + (payload.episodes && payload.episodes.length ? " (" + payload.episodes.length + " episodes)" : ""); }
+    try { logActivity("Imported from Agasobanuye Now: \"" + payload.title + "\"."); } catch (eLog) {}
+  } catch (err) {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Import failed"); }
+  }
+}
+
+async function agasnowImportAll() {
+  const list = (window._agasnowMissing || []).slice();
+  if (!list.length) return;
+  const nSeries = list.filter(d => d.type === "tv").length;
+  if (!confirm("Import all " + list.length + " likely-missing titles from Agasobanuye Now into Supabase?\n\n" + (list.length - nSeries) + " movies + " + nSeries + " series. Each title's real title, dubber, poster, description and video links are read from their pages. Series import EVERY episode (batches of 5), so titles with 300+ episodes take a long while \u2014 keep this tab open and online.")) return;
+  const btn = document.getElementById("agasnowImportAllBtn");
+  const status = document.getElementById("agasnowStatus");
+  const box = document.getElementById("agasnowBox");
+  if (btn) btn.disabled = true;
+  const byTitle = await oshakurLibraryIndex();
+  let ok = 0, skipped = 0, failed = 0, noLinks = 0;
+  /* Movies first (fast, 3-page batches), then series one by one. */
+  const movies = list.filter(d => d.type !== "tv");
+  const series = list.filter(d => d.type === "tv");
+  for (let i = 0; i < movies.length; i += 3) {
+    const batch = movies.slice(i, i + 3);
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing movies from Agasobanuye Now " + Math.min(i + 3, movies.length) + "/" + movies.length + " ..."; }
+    const docs = [];
+    try {
+      const out = await agasnowProxy({ op: "pages", slugs: batch.map(d => ({ slug: d.slug, type: d.type })) });
+      if (out && Array.isArray(out.docs)) docs.push.apply(docs, out.docs);
+    } catch (eBatch) { failed += batch.length; continue; }
+    for (const d of batch) {
+      const doc = docs.find(x => x && x.slug === d.slug && !x.error);
+      if (!doc) { failed++; continue; }
+      try {
+        const title = daddyCleanTitle(doc.title) || d.title;
+        const dd = String(doc.dubber || "").trim().toLowerCase();
+        const have = byTitle.get(daddyNormTitle(title));
+        if (have && (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown)) { skipped++; continue; }
+        const payload = await daddyBuildPayload(doc);
+        if (!payload) { noLinks++; continue; }
+        await daddyInsertMovie(payload);
+        ok++;
+        try { logActivity("Imported from Agasobanuye Now: \"" + payload.title + "\"."); } catch (eLog) {}
+        if (have) have.dubbers.add(dd || "unknown");
+      } catch (eImp) { failed++; }
+      await new Promise(r => setTimeout(r, 200));
+    }
+  }
+  for (let i = 0; i < series.length; i++) {
+    const d = series[i];
+    if (status) { status.style.color = "#25D366"; status.textContent = "\ud83c\udfac Importing series " + (i + 1) + "/" + series.length + ": " + d.title + " ..."; }
+    try {
+      const docs = await agasnowFetchDocs([{ slug: d.slug, type: "tv" }], status, "Fetching");
+      const doc = docs.find(x => x && x.slug === d.slug && !x.error);
+      if (!doc) { failed++; continue; }
+      const dd = String(doc.dubber || "").trim().toLowerCase();
+      const have = byTitle.get(daddyNormTitle(daddyCleanTitle(doc.title) || d.title));
+      if (have && (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown)) { skipped++; continue; }
+      const payload = await agasnowBuildAndInsert(doc, status);
+      ok++;
+      try { logActivity("Imported from Agasobanuye Now (series): \"" + payload.title + "\" with " + payload.episodes.length + " episodes."); } catch (eLog2) {}
+      if (have) have.dubbers.add(dd || "unknown");
+    } catch (eSer) { failed++; }
+    await new Promise(r => setTimeout(r, 200));
+  }
+  if (btn) { btn.disabled = false; btn.style.display = "none"; }
+  window._agasnowMissing = [];
+  if (box) {
+    box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Agasobanuye Now import finished \u2014 ' + ok + " imported"
+      + (skipped ? ", " + skipped + " skipped (already have that dubber's version)" : "")
+      + (noLinks ? ", " + noLinks + " skipped (no video links)" : "")
+      + (failed ? ", " + failed + " failed" : "") + ".</div>";
+  }
+  if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported " + ok + " titles from Agasobanuye Now."; }
+  try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
+}
+
+/* Series we already have: fetch their episode lists and report series where
+   Agasobanuye Now has MORE episodes than our rows. */
+async function agasnowCheckUpdates(btnEl) {
+  const status = document.getElementById("agasnowStatus");
+  const box = document.getElementById("agasnowBox");
+  const list = (window._agasnowTvHave || []).slice();
+  if (!list.length) { if (status) status.textContent = "\u2705 No series to check."; return; }
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 Checking..."; }
+  try {
+    if (status) status.textContent = "Loading your CamaFlix library ...";
+    const byTitle = await oshakurLibraryIndex();
+    const updates = [];
+    const docs = await agasnowFetchDocs(list.map(e => ({ slug: e.slug, type: "tv" })), status, "Checking series");
+    list.forEach(e => {
+      const doc = docs.find(x => x && x.slug === e.slug && !x.error);
+      if (!doc || !doc.episodes) return;
+      const gi = agasnowSlugParts(e.slug);
+      const have = byTitle.get(daddyNormTitle(daddyCleanTitle(doc.title) || gi.title));
+      const mine = have ? (have.epsMax || 0) : 0;
+      if (doc.episodes.length > mine) updates.push({ slug: e.slug, title: doc.title || gi.title, theirs: doc.episodes.length, mine: mine });
+    });
+    window._agasnowUpdates = updates;
+    if (box) {
+      if (!updates.length) {
+        box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 All ' + list.length + ' series you share with Agasobanuye Now are up to date.</div>';
+      } else {
+        let html = '<div style="color:#25D366;padding:10px 2px 4px;font-weight:700">\ud83c\udfac ' + updates.length + ' series with NEW episodes on Agasobanuye Now:</div>';
+        updates.forEach(u => {
+          html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
+            + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(u.title) + '</div>'
+            + '<div style="font-size:11px;color:#9ca3af">you have ' + u.mine + ' episodes \u2022 they have ' + u.theirs + '</div></div>'
+            + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="agasnowAddEpisodes(\'' + u.slug.replace(/'/g, "\\'") + '\', ' + u.mine + ', this)">\u2795 Add episodes</button></div>';
+        });
+        html += '<div style="padding:8px 2px"><button type="button" class="ghost" style="padding:5px 12px;font-size:12px" onclick="agasnowAddAllEpisodes(this)">\u2b07\ufe0f Add all new episodes</button></div>';
+        box.innerHTML = html;
+      }
+      box.style.display = "block";
+    }
+    if (status) { status.style.color = updates.length ? "#fbbf24" : "#25D366"; status.textContent = updates.length ? "\ud83c\udfac " + updates.length + " series with new episodes." : "\u2705 Everything up to date."; }
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Check failed"); }
+  } finally {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\ud83d\udd04 Check new episodes"; }
+  }
+}
+
+async function agasnowAddEpisodes(slug, mineCount, btnEl) {
+  const status = document.getElementById("agasnowStatus");
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
+  try {
+    const docs = await agasnowFetchDocs([{ slug: slug, type: "tv" }], status, "Fetching");
+    const doc = docs.find(d => d && d.slug === slug && !d.error);
+    if (!doc) throw new Error("Could not load the Agasobanuye Now page");
+    const all = (doc.episodes || []).slice();
+    /* Our episodes are numbered 1..mineCount \u2014 only fetch theirs beyond that. */
+    const fresh = typeof mineCount === "number" && mineCount > 0 ? all.slice(mineCount) : all;
+    if (!fresh.length) throw new Error("No new episodes found");
+    const parts = await agasnowFetchEps(slug, fresh, status, "Fetching new episodes");
+    if (!parts.length) throw new Error("No video links on the new episodes");
+    const msg = await daddyAppendEpisodes({ title: daddyCleanTitle(doc.title) || slug, dubber: doc.dubber, parts: parts });
+    if (btnEl) btnEl.innerText = "\u2705 Added";
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 " + msg; }
+    if (window._agasnowUpdates) window._agasnowUpdates = window._agasnowUpdates.filter(u => u.slug !== slug);
+  } catch (err) {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Add failed"); }
+  }
+}
+
+async function agasnowAddAllEpisodes(btnEl) {
+  const status = document.getElementById("agasnowStatus");
+  const list = (window._agasnowUpdates || []).slice();
+  if (!list.length) { if (status) status.textContent = "\u2705 Nothing to add."; return; }
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 Adding..."; }
+  let ok = 0, failed = 0, fresh = 0;
+  for (let i = 0; i < list.length; i++) {
+    const u = list[i];
+    if (status) status.textContent = "\ud83c\udfac Adding episodes " + (i + 1) + "/" + list.length + ": " + escAdminHtml(u.title) + " ...";
+    try {
+      const docs = await agasnowFetchDocs([{ slug: u.slug, type: "tv" }], status, "Fetching");
+      const doc = docs.find(d => d && d.slug === u.slug && !d.error);
+      if (!doc) { failed++; continue; }
+      const all = (doc.episodes || []).slice();
+      const freshEps = u.mine > 0 ? all.slice(u.mine) : all;
+      if (!freshEps.length) continue;
+      const parts = await agasnowFetchEps(u.slug, freshEps, status, "Fetching new episodes");
+      if (!parts.length) { failed++; continue; }
+      const msg = await daddyAppendEpisodes({ title: daddyCleanTitle(doc.title) || u.title, dubber: doc.dubber, parts: parts });
+      if (/^Added \d+/.test(msg)) { ok++; const mN = msg.match(/Added (\d+)/); fresh += mN ? parseInt(mN[1], 10) : 0; }
+    } catch (eAdd) { failed++; }
+    await new Promise(r => setTimeout(r, 300));
+  }
+  window._agasnowUpdates = [];
+  if (btnEl) { btnEl.disabled = false; btnEl.style.display = "none"; }
+  if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Agasobanuye Now episodes update finished \u2014 " + ok + " series updated (" + fresh + " new episodes)" + (failed ? ", " + failed + " failed" : "") + "."; }
   try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
 }
 
