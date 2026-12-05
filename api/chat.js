@@ -79,6 +79,8 @@ function parseJsonMarker(raw) {
   try { return JSON.parse(String(raw).replace(/\\+/g, "").trim()); } catch (e) { return null; }
 }
 
+module.exports.maxDuration = 60;
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
 
@@ -87,7 +89,7 @@ module.exports = async (req, res) => {
   const image = body.image && typeof body.image === "object" ? body.image : null;
 
   if (!message && !(image && image.data)) return json(res, 400, { error: "Missing message" });
-  if (message.length > 500) return json(res, 400, { error: "Message too long (max 500 characters)" });
+  if (message.length > 4000) return json(res, 400, { error: "Message too long (max 4000 characters)" });
   if (image && !IMAGE_MIME[image.mimeType]) return json(res, 400, { error: "Unsupported image type (jpeg, png or webp only)" });
   if (image && (typeof image.data !== "string" || image.data.length > MAX_IMAGE_B64)) {
     return json(res, 400, { error: "Image too large. Please try a smaller screenshot." });
@@ -190,16 +192,20 @@ module.exports = async (req, res) => {
     }
 
     const RETRYABLE = [429, 404, 500, 502, 503];
-    const callGemini = async (model, withThinking) => {
+    /* True Gemini streaming: server-sent events straight from
+       streamGenerateContent flow to the browser token by token (the exact
+       feel of the real Gemini app). Markers are stripped from the final text
+       and emitted once in the closing done event. */
+    const callStream = async (model, withThinking) => {
       const generationConfig = { temperature: 0.6, maxOutputTokens: 1400 };
       if (withThinking) generationConfig.thinkingConfig = { thinkingBudget: 1024 };
-      return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+      return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":streamGenerateContent?alt=sse", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": GEMINI_API_KEY
         },
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(55000),
         body: JSON.stringify({
           system_instruction: { parts: [{ text: SYSTEM }] },
           contents: contents,
@@ -215,7 +221,7 @@ module.exports = async (req, res) => {
       for (let attempt = 0; attempt < 2; attempt++) {
         if (attempt) await new Promise(r => setTimeout(r, 600));
         try {
-          resp = await callGemini(model, withThinking);
+          resp = await callStream(model, withThinking);
           netErr = null;
         } catch (e) { netErr = e; continue; }
         if (resp.ok || RETRYABLE.indexOf(resp.status) === -1) return { resp: resp, model: model };
@@ -248,11 +254,57 @@ module.exports = async (req, res) => {
       return json(res, 502, { error: "The assistant is unavailable right now. Please try again later." });
     }
 
-    const data = JSON.parse(await aiRes.text());
-    const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-    const clean = parts ? parts.filter(function (p) { return p && !p.thought && typeof p.text === "string"; }) : [];
-    const raw = clean.map(function (p) { return p.text; }).join("").trim();
-    if (!raw) return json(res, 502, { error: "The assistant returned an empty response. Please try again." });
+    // Switch the response to an SSE stream and forward every Gemini token.
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Accel-Buffering", "no");
+    if (typeof res.flushHeaders === "function") res.flushHeaders();
+    const send = (obj) => { try { res.write("data: " + JSON.stringify(obj) + "\n\n"); } catch (e) {} };
+
+    let raw = "";
+    try {
+      const reader = aiRes.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buf += dec.decode(chunk.value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf("\n")) !== -1) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (line.indexOf("data:") !== 0) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          let ev = null;
+          try { ev = JSON.parse(payload); } catch (eEv) { continue; }
+          const evParts = ev && ev.candidates && ev.candidates[0] && ev.candidates[0].content && ev.candidates[0].content.parts;
+          if (!evParts) continue;
+          for (const p of evParts) {
+            if (p && !p.thought && typeof p.text === "string" && p.text) {
+              raw += p.text;
+              send({ delta: p.text });
+            }
+          }
+        }
+      }
+    } catch (eStream) {
+      if (raw) {
+        send({ interrupted: true });
+      } else {
+        send({ error: "Connection interrupted. Please try again." });
+      }
+      res.end();
+      return;
+    }
+    raw = raw.trim();
+    if (!raw) {
+      send({ error: "The assistant returned an empty response. Please try again." });
+      res.end();
+      return;
+    }
 
     // Extract structured markers, then strip every HTML comment from the reply.
     // Some models escape or truncate the delimiters (\<!--ACTION:... / ...]>) —
@@ -356,7 +408,8 @@ module.exports = async (req, res) => {
       }
     }
 
-    return json(res, 200, { reply: reply, action: action, cards: cards, memoryUpdate: memoryUpdate, modelUsed: modelUsed || null });
+    send({ done: true, reply: reply, action: action, cards: cards, memoryUpdate: memoryUpdate, modelUsed: modelUsed || null });
+    res.end();
   } catch (err) {
     return json(res, 500, { error: "Network error. Please check your connection and try again." });
   }

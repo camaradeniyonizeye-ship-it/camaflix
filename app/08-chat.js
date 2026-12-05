@@ -390,9 +390,24 @@
     #gemini-voice-close { color: #f28b82; border-color: #3c2a2c; }
 
     /* Responsive */
+    /* Live-streaming caret (Gemini-style blinking block cursor) */
+    .gem-cursor {
+      display: inline-block; width: 9px; height: 1.05em; margin-left: 3px;
+      vertical-align: text-bottom; border-radius: 2px; background: var(--gem-text);
+      animation: gemCursorBlink 0.9s steps(1) infinite;
+    }
+    @keyframes gemCursorBlink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+
     @media (max-width: 768px) {
       #gemini-fab { bottom: 132px; right: 16px; width: 52px; height: 52px; border-radius: 14px; }
-      #gemini-panel { bottom: 192px; right: 16px; width: calc(100vw - 32px); height: 520px; }
+      /* Gemini-app style: the chat opens as an edge-to-edge bottom sheet on phones */
+      #gemini-panel {
+        inset: auto; right: 0; bottom: 0; left: 0;
+        width: 100vw; max-width: 100vw; height: 88vh; max-height: 88vh;
+        border-radius: 18px 18px 0 0; border-bottom: none;
+        box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.8);
+      }
+      #gemini-promptbar { padding-bottom: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
       .gem-greet-1, .gem-greet-2 { font-size: 30px; }
       #gemini-suggest { grid-template-columns: repeat(2, 1fr); }
       #gemini-chip { display: none; }
@@ -737,7 +752,7 @@
         </div>
         <form id="gemini-promptbar">
           <div id="gemini-attach-preview"></div>
-          <textarea id="gemini-textarea" rows="1" placeholder="Ask Camaflix AI" maxlength="1000"></textarea>
+          <textarea id="gemini-textarea" rows="1" placeholder="Ask Camaflix AI" maxlength="4000"></textarea>
           <div class="gem-prompt-row">
             <button id="gemini-plus" type="button" aria-label="Attach image or screenshot" title="Attach image / screenshot">${IC.plus}</button>
             <input id="gemini-file" type="file" accept="image/*">
@@ -1319,7 +1334,11 @@
     else { sendBtn.innerHTML = IC.send; sendBtn.setAttribute('aria-label', 'Send'); sendBtn.title = 'Send'; }
   }
 
-  async function requestChat(text, image, loadingEl) {
+  /* Reads the server's SSE chat stream: every Gemini token lands through
+     onDelta() the instant it is generated (the real Gemini feel), and the
+     closing done event carries the parsed reply + markers. Falls back to the
+     plain JSON shape for older cached responses. */
+  async function requestChat(text, image, loadingEl, onDelta) {
     const past = loadHistory();
     const payload = {
       message: text || '',
@@ -1332,6 +1351,16 @@
     if (image) payload.image = image;
     activeAbort = new AbortController();
     const signal = activeAbort.signal;
+    const fail = (msg, retry) => {
+      if (loadingEl) {
+        stopThinkingSpark(loadingEl);
+        loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg, { retry: !!retry });
+        loadingEl.dataset.raw = msg;
+        attachTurnTools(loadingEl);
+      }
+      buzz([30, 60, 30]);
+      return null;
+    };
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
@@ -1339,18 +1368,45 @@
         body: JSON.stringify(payload),
         signal
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const msg = data.error || 'Sorry, something went wrong.';
-        if (loadingEl) {
-          stopThinkingSpark(loadingEl);
-          loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg, { retry: true });
-          loadingEl.dataset.raw = msg;
-          attachTurnTools(loadingEl);
+      const ctype = res.headers.get('content-type') || '';
+      if (res.ok && ctype.indexOf('text/event-stream') !== -1 && res.body && res.body.getReader) {
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '', acc = '', finalData = null, streamErr = null;
+        for (;;) {
+          let chunk;
+          try { chunk = await reader.read(); }
+          catch (eRead) { if (eRead && eRead.name === 'AbortError') throw eRead; break; }
+          if (chunk.done) break;
+          buf += dec.decode(chunk.value, { stream: true });
+          let nl;
+          while ((nl = buf.indexOf('\n')) !== -1) {
+            const line = buf.slice(0, nl).trim();
+            buf = buf.slice(nl + 1);
+            if (line.indexOf('data:') !== 0) continue;
+            const payload = line.slice(5).trim();
+            if (!payload) continue;
+            let ev = null;
+            try { ev = JSON.parse(payload); } catch (eEv) { continue; }
+            if (ev.delta && typeof onDelta === 'function') {
+              acc += ev.delta;
+              onDelta(acc, ev.delta);
+            } else if (ev.delta) {
+              acc += ev.delta;
+            } else if (ev.done) {
+              finalData = ev;
+            } else if (ev.error) {
+              streamErr = ev.error;
+            }
+          }
         }
-        buzz([30, 60, 30]);
-        return null;
+        if (streamErr) return fail(streamErr, !acc);
+        if (finalData) return finalData;
+        if (acc) return { reply: acc, action: null, cards: [], memoryUpdate: null, interrupted: true };
+        return fail('The assistant returned an empty response. Please try again.', true);
       }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return fail(data.error || 'Sorry, something went wrong.', true);
       return data;
     } catch (err) {
       if (err && err.name === 'AbortError') {
@@ -1363,15 +1419,7 @@
         }
         return { stopped: true };
       }
-      const msg = 'Network error. Please check your connection.';
-      if (loadingEl) {
-        stopThinkingSpark(loadingEl);
-        loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg, { retry: true });
-        loadingEl.dataset.raw = msg;
-        attachTurnTools(loadingEl);
-      }
-      buzz([30, 60, 30]);
-      return null;
+      return fail('Network error. Please check your connection.', true);
     } finally {
       activeAbort = null;
     }
@@ -1436,14 +1484,29 @@
     setGeneratingUI(true); /* send button becomes the Stop button */
     const loadingMsg = appendMessage('', 'bot', { loading: true });
     if (autoScrollEnabled) scrollToBottom();
-    const data = await requestChat(text, image, loadingMsg);
+    /* Live streaming: the reply renders token-by-token as Gemini generates it,
+       with a blinking cursor, exactly like the real Gemini app. */
+    let streamed = false;
+    const onDelta = (acc) => {
+      if (genStopped) return;
+      if (!streamed) { streamed = true; stopThinkingSpark(loadingMsg); }
+      const body = loadingMsg.querySelector('.gem-ai-body');
+      body.innerHTML = renderBotHtml(acc) + '<span class="gem-cursor"></span>';
+      if (autoScrollEnabled) scrollToBottom();
+    };
+    const data = await requestChat(text, image, loadingMsg, onDelta);
 
     if (data && !data.stopped) {
       saveToHistory('bot', data.reply);
-      await typeOutResponse(loadingMsg, data.reply);
-      if (!genStopped) {
+      if (!streamed) await typeOutResponse(loadingMsg, data.reply);
+      else {
+        const body = loadingMsg.querySelector('.gem-ai-body');
+        body.innerHTML = renderBotHtml(data.reply);
+        loadingMsg.dataset.raw = data.reply;
+      }
+      if (!genStopped || streamed) {
         applyChatResponse(data, loadingMsg);
-        buzz(12);
+        if (!data.interrupted) buzz(12);
       }
       attachTurnTools(loadingMsg);
       persistCurrentSession();

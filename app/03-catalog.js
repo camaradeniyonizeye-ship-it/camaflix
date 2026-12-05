@@ -176,7 +176,7 @@ function openGenrePageLegacy(name) {
   const sub = document.getElementById("genrePageSub");
   const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === clean.toLowerCase())).length;
   if (head) head.innerText = clean;
-  if (sub) sub.innerHTML = n + " title" + (n === 1 ? "" : "s") + " \u2022 <a onclick=\"show('movies')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">" + icon("film", 13) + " All Movies \u2192</a> \u2022 <a onclick=\"show('series')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">" + icon("tv", 13) + " Series \u2192</a>";
+  if (sub) sub.innerHTML = n + " title" + (n === 1 ? "" : "s") + " \u2022 <a href=\"/movies\" onclick=\"event.preventDefault();show('movies')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">" + icon("film", 13) + " All Movies \u2192</a> \u2022 <a href=\"/series\" onclick=\"event.preventDefault();show('series')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">" + icon("tv", 13) + " Series \u2192</a>";
   renderMovies();
   paintGenreChips();
 }

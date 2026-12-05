@@ -110,6 +110,7 @@ const OWNER_PORTAL_HTML = `
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
             <button type="button" class="ghost" onclick="libraryCleanTitles()" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Clean titles (strip dubber names)</button>
             <button type="button" class="ghost" onclick="libraryFixTypes()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Fix types (TMDB live check)</button>
+            <button type="button" class="ghost" onclick="libraryAiCheck()" style="padding:7px 14px;font-size:12.5px">${icon("globe", 13)} AI fact-check (Gemini)</button>
             <button type="button" class="ghost" onclick="libraryMergeEpisodes()" style="padding:7px 14px;font-size:12.5px">${icon("play", 13)} Merge standalone episodes</button>
             <button type="button" class="ghost" onclick="libraryFixMeta()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Fix years &amp; genres (TMDB)</button>
             <button type="button" class="ghost" onclick="libraryDeleteDupes()" style="padding:7px 14px;font-size:12.5px">${icon("trash", 13)} Delete exact duplicates</button>

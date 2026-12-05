@@ -1021,7 +1021,7 @@ async function daddyBuildPayload(doc) {
      trailer and rating land on the row at import time (no more 2026 defaults). */
   const hintYear = parseInt(doc.year, 10) || 0;
   let meta = null;
-  try { meta = await tmdbLookup(clean, isSeries ? "series" : "movie", hintYear); } catch (eMeta) { meta = null; }
+  try { meta = await tmdbLookup(clean, isSeries ? "series" : "movie", hintYear, doc.description); } catch (eMeta) { meta = null; }
   const metaYear = meta && meta.year ? (parseInt(meta.year, 10) || 0) : 0;
   const metaGenre = meta && meta.genre ? String(meta.genre).trim() : "";
   const metaRating = meta && meta.rating ? (parseFloat(meta.rating) || 0) : 0;
@@ -2781,14 +2781,20 @@ function renderAllCatalogs() {
 /* ===== LIBRARY CLEANUP: titles, TMDB year/genre/trailer, dupes, dubber merge ===== */
 
 /* Public TMDB lookup (same endpoint the "Fetch TMDB 4K" button uses). Returns
-   { year, genre, country, trailer_url, rating } or null when nothing matches. */
-async function tmdbLookup(title, type, yearHint) {
+   { year, genre, country, trailer_url, rating, overview_score } or null when
+   nothing matches. Title + year + source synopsis together pick the right
+   title among same-name movies; overview_score (0-100) says how well the
+   TMDB plot matches the source description \u2014 patch only when it is high
+   or the row has no description to compare. */
+async function tmdbLookup(title, type, yearHint, overview) {
   const q = String(title || "").trim();
   if (!q) return null;
   try {
     let url = "/api/tmdb?query=" + encodeURIComponent(q) + "&type=" + (type === "series" ? "series" : "movie");
     const yHint = parseInt(yearHint, 10);
     if (yHint >= 1900 && yHint <= 2105) url += "&year=" + yHint;
+    const ov = String(overview || "").trim();
+    if (ov) url += "&overview=" + encodeURIComponent(ov.slice(0, 900));
     const res = await fetch(url);
     if (!res.ok) return null;
     const j = await res.json();
@@ -2853,7 +2859,7 @@ async function libraryCleanTitles() {
 async function libraryFixMeta() {
   const status = document.getElementById("libCleanStatus");
   try {
-    const rows = await adminRead("movies", { select: "id,title,type,year,genre,country,trailer", limit: 20000 });
+    const rows = await adminRead("movies", { select: "id,title,type,year,genre,country,trailer,\"desc\"", limit: 20000 });
     const targets = rows.filter(r => String(r.year) === "2026" || !String(r.year || "").trim() ||
       REGION_GENRES.has(String(r.genre || "").trim().toLowerCase()) || !String(r.trailer || "").trim() ||
       String(r.country || "").trim().toLowerCase() === "rwanda");
@@ -2866,12 +2872,16 @@ async function libraryFixMeta() {
     for (let i = 0; i < targets.length; i++) {
       const r = targets[i];
       if (status) status.textContent = "\ud83c\udfac TMDB fix " + (i + 1) + "/" + targets.length + ": " + r.title + " ...";
-      const meta = await tmdbLookup(r.title, r.type);
+      const meta = await tmdbLookup(r.title, r.type, r.year, r.desc);
       if (!meta || !meta.year) { noMatch++; continue; }
+      /* Same-title protection: when the row carries a synopsis and TMDB's plot
+         barely matches it, this is a different movie with the same name \u2014
+         do not write its year/genre/country onto the row. */
+      const plotOk = !String(r.desc || "").trim() || meta.overview_score == null || meta.overview_score >= 15;
       const patch = {};
-      if (String(r.year) === "2026" || !String(r.year || "").trim()) patch.year = parseInt(meta.year, 10) || r.year;
-      if (meta.genre && REGION_GENRES.has(String(r.genre || "").trim().toLowerCase())) patch.genre = meta.genre;
-      if (meta.country) {
+      if (plotOk && (String(r.year) === "2026" || !String(r.year || "").trim())) patch.year = parseInt(meta.year, 10) || r.year;
+      if (plotOk && meta.genre && REGION_GENRES.has(String(r.genre || "").trim().toLowerCase())) patch.genre = meta.genre;
+      if (plotOk && meta.country) {
         const c = normalizeCountryName(meta.country);
         if (c && c !== String(r.country || "").trim()) patch.country = c;
       }
@@ -3008,7 +3018,7 @@ async function libraryMergeEpisodes() {
 async function libraryFixTypes() {
   const status = document.getElementById("libCleanStatus");
   try {
-    const rows = await adminRead("movies", { select: "id,title,type,year,genre,country,trailer,episodes", limit: 20000 });
+    const rows = await adminRead("movies", { select: "id,title,type,year,genre,country,trailer,episodes,\"desc\"", limit: 20000 });
     const suspects = [];
     rows.forEach(r => {
       const type = String(r.type || "movie").toLowerCase();
@@ -3033,11 +3043,12 @@ async function libraryFixTypes() {
       } else {
         /* TV search first: a hit means it really is a series with episodes
            pending import \u2014 keep it. No TV hit + strong movie match = flip. */
-        const tv = await tmdbLookup(r.title, "series", r.year);
+        const tv = await tmdbLookup(r.title, "series", r.year, r.desc);
         const tvHit = tv && (String(tv.media_type || "tv") === "tv" || String(tv.media_type || "") === "");
         if (tvHit) { kept++; await new Promise(res => setTimeout(res, 350)); continue; }
-        const mv = await tmdbLookup(r.title, "movie", r.year);
-        const strong = mv && daddyNormTitle(mv.title || r.title) === daddyNormTitle(r.title);
+        const mv = await tmdbLookup(r.title, "movie", r.year, r.desc);
+        const plotOk = !String(r.desc || "").trim() || mv.overview_score == null || mv.overview_score >= 15;
+        const strong = mv && plotOk && daddyNormTitle(mv.title || r.title) === daddyNormTitle(r.title);
         if (mv && strong) {
           patch.type = "movie";
           patch.episodes = [];
@@ -3058,6 +3069,70 @@ async function libraryFixTypes() {
     try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
   } catch (err) {
     if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Type fix failed"); }
+  }
+}
+
+/* 3d) Live Google fact-check (Gemini + Search grounding) before any change.
+   Asks Gemini what the REAL title/type/year is for every suspect row (same
+   criteria as the TMDB type check, plus the 2026/missing-year rows), using
+   the row's synopsis to separate same-name films. Only high-confidence
+   verdicts are written: >=85 renames a mistitled row, >=70 fixes type/year. */
+async function libraryAiCheck() {
+  const status = document.getElementById("libCleanStatus");
+  try {
+    if (status) { status.style.color = "#25D366"; status.textContent = "Loading library ..."; }
+    const rows = await adminRead("movies", { select: "id,title,type,year,episodes,\"desc\"", limit: 20000 });
+    const suspects = rows.filter(r => {
+      const type = String(r.type || "movie").toLowerCase();
+      const eps = Array.isArray(r.episodes) ? r.episodes : [];
+      const badType = (type === "series" && !eps.length) || (type === "movie" && eps.length && eps.some(e => e && (e.num || /^episode/i.test(String(e.title || "")))));
+      const badYear = String(r.year) === "2026" || !String(r.year || "").trim();
+      return badType || badYear;
+    });
+    if (!suspects.length) {
+      if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Nothing to fact-check \u2014 years and types all look right."; }
+      return;
+    }
+    if (!confirm("Fact-check " + suspects.length + " row(s) with live Google search (Gemini)?\n\nGemini verifies each title against the real film and high-confidence verdicts fix the title, type and year. Requires GEMINI_API_KEY in the Vercel environment.")) return;
+    let ok = 0, renamed = 0, skipped = 0, fail = 0;
+    for (let i = 0; i < suspects.length; i++) {
+      const r = suspects[i];
+      if (status) status.textContent = "\ud83d\udd0d AI fact-check " + (i + 1) + "/" + suspects.length + ": " + r.title + " ...";
+      let verdict = null;
+      try {
+        const out = await adminWrite({ action: "ai_check", payload: { title: r.title, year: r.year, type: r.type, description: r.desc || "" } });
+        verdict = out && out.verdict;
+      } catch (eAi) {
+        if (/GEMINI_API_KEY/i.test(eAi.message || "")) {
+          if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (eAi.message || "Gemini key missing"); }
+          return;
+        }
+        fail++; continue;
+      }
+      const conf = parseInt(verdict && verdict.confidence, 10) || 0;
+      if (!verdict || conf < 60) { skipped++; continue; }
+      const patch = {};
+      const newTitle = String(verdict.real_title || "").trim();
+      if (newTitle && conf >= 85 && daddyNormTitle(newTitle) !== daddyNormTitle(r.title)) { patch.title = newTitle; renamed++; }
+      const vy = parseInt(verdict.year, 10);
+      if (vy >= 1900 && vy <= 2105 && (String(r.year) === "2026" || !String(r.year || "").trim()) && conf >= 70) patch.year = vy;
+      const vt = String(verdict.type || "").toLowerCase();
+      const eps = Array.isArray(r.episodes) ? r.episodes : [];
+      if (conf >= 70 && vt && vt !== String(r.type || "").toLowerCase()) {
+        if (vt === "movie" && !eps.length) patch.type = "movie";
+        else if (vt === "series") patch.type = "series";
+      }
+      if (Object.keys(patch).length) {
+        try { await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch }); ok++; }
+        catch (eUp) { fail++; }
+      } else skipped++;
+      await new Promise(res => setTimeout(res, 500));
+    }
+    if (status) status.textContent = "\u2705 AI fact-check done \u2014 " + ok + " rows fixed (" + renamed + " retitled), " + skipped + " confirmed/skipped, " + fail + " failed. Run Fix years & genres to finish metadata.";
+    try { logActivity("Library cleanup: Gemini fact-check \u2014 " + ok + " rows fixed."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "AI fact-check failed"); }
   }
 }
 

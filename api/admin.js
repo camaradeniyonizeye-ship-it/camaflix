@@ -705,6 +705,50 @@ module.exports = async (req, res) => {
     }
   }
 
+  if (action === "ai_check") {
+    /* Live Google fact-check (Gemini with Search grounding) \u2014 the 5th
+       opinion before any cleanup write. Uses the title, the source year/type
+       AND the scraped synopsis to resolve same-name films to the real one.
+       Set GEMINI_API_KEY in Vercel environment variables to enable. */
+    const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY || "";
+    if (!geminiKey) return json(res, 503, { error: "GEMINI_API_KEY is not configured in Vercel environment variables \u2014 add it to enable AI fact-check." });
+    const t = String((payload && payload.title) || "").trim();
+    if (!t || t.length > 300) return json(res, 400, { error: "Missing or invalid title" });
+    const srcYear = String((payload && payload.year) || "").trim().slice(0, 6);
+    const srcType = String((payload && payload.type) || "unknown").trim().slice(0, 20);
+    const srcDesc = String((payload && payload.description) || "").trim().slice(0, 900);
+    const prompt = "You are a film-database fact checker with web search. Identify the real film or series described below and answer ONLY with a JSON object, no other text.\n"
+      + "TITLE: " + t + "\n"
+      + "SOURCE YEAR: " + (srcYear || "unknown") + "\n"
+      + "SOURCE TYPE: " + (srcType || "unknown") + "\n"
+      + "SOURCE DESCRIPTION: " + (srcDesc || "none") + "\n"
+      + "Several different films can share this title \u2014 use the year and the plot description to pick the RIGHT one, and set same_title_different_film to true when the described film is NOT the most famous one.\n"
+      + 'Reply exactly as: {"real_title":"official title","type":"movie" or "series","year":number,"confidence":0-100,"same_title_different_film":true or false,"reason":"one short sentence"}';
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(geminiKey), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.1 }
+        }),
+        signal: AbortSignal.timeout(25000)
+      });
+      if (!r.ok) return json(res, 502, { error: "Gemini request failed (HTTP " + r.status + ")" });
+      const data = await r.json();
+      const cand = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+      const text = cand.map(p => p.text || "").join("");
+      const m = text.match(/\{[\s\S]*\}/);
+      let verdict = null;
+      if (m) { try { verdict = JSON.parse(m[0]); } catch (eParse) { verdict = null; } }
+      if (!verdict || !verdict.real_title) return json(res, 502, { error: "Gemini returned no usable verdict" });
+      return json(res, 200, { verdict: verdict });
+    } catch (eAi) {
+      return json(res, 502, { error: "Gemini unreachable" });
+    }
+  }
+
   if (!ALLOWED_TABLES.has(table)) return json(res, 400, { error: 'Table "' + table + '" is not permitted' });
 
   try {

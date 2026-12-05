@@ -61,6 +61,21 @@ module.exports = async (req, res) => {
     return (y >= 1900 && y <= 2105) ? y : null;
   })();
 
+  /* Optional source-synopsis hint (?overview=) \u2014 the description scraped
+     from the source site. Two movies can share a title AND a year; the plot
+     almost never lies. Candidates are re-ranked by plot-word overlap and the
+     response carries an overview_score so the caller can reject a bad match. */
+  const overviewHint = String(req.query.overview || "").slice(0, 1200).trim();
+  const normWords = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(w => w.length > 3);
+  const plotOverlap = (srcText, candText) => {
+    const src = new Set(normWords(srcText));
+    if (!src.size) return null;
+    const cand = normWords(candText);
+    if (!cand.length) return 0;
+    const hit = cand.reduce((n, w) => n + (src.has(w) ? 1 : 0), 0);
+    return Math.round(Math.min(100, (hit / Math.min(12, src.size)) * 100));
+  };
+
   // Season awareness: "Lupin: Season 1", "Lupin S02" or a pasted
   // themoviedb.org/tv/.../season/2 link targets one season — the search drops
   // the season suffix, and the response carries that season's poster and
@@ -127,6 +142,10 @@ module.exports = async (req, res) => {
           if (t === q) s += 4; else if (t.includes(q) || q.includes(t)) s += 2;
           const cy = yearOf(c);
           if (cy === yearHint) s += 3; else if (cy && Math.abs(cy - yearHint) <= 1) s += 1;
+          if (overviewHint) {
+            const ov = plotOverlap(overviewHint, c.overview || "");
+            if (ov !== null) s += ov >= 60 ? 4 : ov >= 40 ? 3 : ov >= 25 ? 2 : ov >= 10 ? 1 : 0;
+          }
           return { c, s, i };
         });
         scored.sort((a, b) => b.s - a.s || a.i - b.i);
@@ -189,6 +208,7 @@ module.exports = async (req, res) => {
     const trailerEmbedUrl = bestVideo ? "https://www.youtube.com/embed/" + bestVideo.key : null;
     return json(res, 200, {
       media_type: mediaType,
+      overview_score: overviewHint ? plotOverlap(overviewHint, d.overview || "") : null,
       title: d.title || d.name || "",
       year: releaseDate ? releaseDate.slice(0, 4) : "",
       country: (d.production_countries && d.production_countries[0] && d.production_countries[0].name) || (d.origin_country && d.origin_country[0]) || "",

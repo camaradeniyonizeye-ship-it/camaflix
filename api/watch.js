@@ -89,8 +89,9 @@ module.exports = async (req, res) => {
   const metaDesc = "Watch " + title + (year ? " (" + year + ")" : "") + " \u2014 " + (genre || "Movie") + (country ? " from " + country : "") +
     ", interpreted by " + dubberDisplay + ". Stream or download on Camaflix Films.";
   const poster = posterFor(m.img, 600);
-  const dubberAssigned = !!((m.dubber || "").trim());
-  const pageTitle = (dubberAssigned ? title + " - " + dubberDisplay : title) + " | Camaflix Films";
+  /* The <title> stays the clean film title \u2014 the dubber lives in the meta
+     description and the dubber pill, never glued to the title. */
+  const pageTitle = title + " | Camaflix Films";
   const src = videoSource(m) || (function () {
     /* Universal-link fallback: the SPA player iframes any http(s) link, but
        videoSource only knows specific hosts. Without this, movies pasted as
