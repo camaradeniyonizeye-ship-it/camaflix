@@ -74,9 +74,9 @@
       color: var(--gem-muted); font-size: 18px; cursor: pointer; flex: 0 0 auto; line-height: 1;
     }
     #gemini-menu:hover { background: var(--gem-surface-hover); color: var(--gem-text); }
-    #gemini-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #gemini-title { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
     #gemini-title svg { width: 24px; height: 24px; flex: 0 0 auto; }
-    #gemini-title-name { font-size: 16px; font-weight: 500; color: var(--gem-text); white-space: nowrap; }
+    #gemini-title-name { font-size: 16px; font-weight: 500; color: var(--gem-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #gemini-model-badge {
       display: inline-flex; align-items: center; gap: 4px; margin-left: 4px;
       font-size: 11.5px; font-weight: 500; color: var(--gem-muted);
@@ -84,6 +84,12 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px;
     }
     #gemini-topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+    @media (max-width: 480px) {
+      #gemini-topbar { padding: 0 6px 0 4px; gap: 4px; }
+      #gemini-title { gap: 6px; }
+      #gemini-title-name { font-size: 15px; }
+      #gemini-model-badge { max-width: 88px; font-size: 10.5px; padding: 2px 7px; }
+    }
     .gem-icon-btn {
       width: 36px; height: 36px; border-radius: 50%; border: none; background: none;
       color: var(--gem-muted); font-size: 15px; cursor: pointer; flex: 0 0 auto; line-height: 1;
@@ -295,6 +301,7 @@
     .gem-tool:hover { background: var(--gem-surface-hover); color: var(--gem-text); }
     .gem-tool.active { color: #a8c7fa; }
     .gem-tool.gem-tool-listen { width: auto; border-radius: 999px; padding: 0 10px; font-size: 12px; gap: 5px; }
+    .gem-tool.gem-tool-retry { width: auto; border-radius: 999px; padding: 0 10px; font-size: 12px; gap: 5px; margin-left: 6px; }
 
     /* Movie cards */
     .gem-cards-row { display: flex; gap: 10px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; }
@@ -989,9 +996,13 @@
       } catch (e) {}
     }
   }
+  /* Every bot turn gets the full toolbar: like / dislike sit side by side,
+     copy rides with them, and Rerun is a labelled pill (icon + word) so the
+     icon is always visible. opts.retry === false only hides it on restored
+     history turns. */
   function toolsHtml(text, opts) {
-    const retryBtn = (opts && opts.retry)
-      ? '<button type="button" class="gem-tool" data-tool="retry" title="Rerun">' + IC.refresh + '<span>Rerun</span></button>'
+    const retryBtn = (!opts || opts.retry !== false)
+      ? '<button type="button" class="gem-tool gem-tool-retry" data-tool="retry" title="Rerun">' + IC.refresh + '<span>Rerun</span></button>'
       : '';
     return '<div class="gem-tools">' +
       '<button type="button" class="gem-tool gem-tool-listen" data-tool="listen" data-say="' + escapeHtml(text).slice(0, 400) + '" title="Listen">' + IC.speaker + '<span>Listen</span></button>' +
@@ -1034,7 +1045,7 @@
       div.innerHTML = '<div class="gem-ai-spark' + (opts.loading ? ' gem-loading-spark' : '') + '">' + SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGrad' + (Date.now() % 97 + 3)) + '</div>' +
         '<div class="gem-ai-body">' + (opts.loading
           ? '<span class="gem-thinking"><i></i><i></i><i></i></span>'
-          : renderBotHtml(text) + toolsHtml(text)) + '</div>';
+          : renderBotHtml(text) + (opts.noTools ? '' : toolsHtml(text, { retry: false }))) + '</div>';
       if (!opts.loading) div.dataset.raw = text;
     } else {
       div.className = 'gem-msg gem-user';
@@ -1783,6 +1794,10 @@
         applyChatResponse(data, loadingMsg);
         if (!data.interrupted) buzz(12);
       }
+      /* The turn toolbar (like / dislike / copy / Rerun) must land on EVERY
+         reply, streamed or typed out - streamed finals previously skipped it. */
+      const finalBody = loadingMsg.querySelector('.gem-ai-body');
+      if (finalBody && !finalBody.querySelector('.gem-tools')) finalBody.insertAdjacentHTML('beforeend', toolsHtml(data.reply));
       attachTurnTools(loadingMsg);
       persistCurrentSession();
       if (autoScrollEnabled) scrollToBottom();

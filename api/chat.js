@@ -277,9 +277,15 @@ module.exports = async (req, res) => {
     /* Google Search grounding: the same live-web capability the Gemini app
        has. Grounding sources are collected and surfaced under the reply. */
     const groundTools = [{ google_search: {} }];
-    const callStream = async (model, withThinking) => {
+    const callStream = async (model, withThinking, withGround) => {
       const generationConfig = { temperature: 0.6, maxOutputTokens: 1400 };
       if (withThinking) generationConfig.thinkingConfig = { thinkingBudget: 1024 };
+      const reqBody = {
+        system_instruction: { parts: [{ text: SYSTEM }] },
+        contents: contents,
+        generationConfig: generationConfig
+      };
+      if (withGround !== false) reqBody.tools = groundTools;
       return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":streamGenerateContent?alt=sse", {
         method: "POST",
         headers: {
@@ -287,23 +293,18 @@ module.exports = async (req, res) => {
           "x-goog-api-key": GEMINI_API_KEY
         },
         signal: AbortSignal.timeout(55000),
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: SYSTEM }] },
-          contents: contents,
-          tools: groundTools,
-          generationConfig: generationConfig
-        })
+        body: JSON.stringify(reqBody)
       });
     };
 
     // One automatic retry (600ms) per model on 429/5xx or transient network
     // errors; if the model still fails, the caller fails over to the next one.
-    const callModelWithRetry = async (model, withThinking) => {
+    const callModelWithRetry = async (model, withThinking, withGround) => {
       let resp = null, netErr = null;
       for (let attempt = 0; attempt < 2; attempt++) {
         if (attempt) await new Promise(r => setTimeout(r, 600));
         try {
-          resp = await callStream(model, withThinking);
+          resp = await callStream(model, withThinking, withGround);
           netErr = null;
         } catch (e) { netErr = e; continue; }
         if (resp.ok || RETRYABLE.indexOf(resp.status) === -1) return { resp: resp, model: model };
@@ -318,16 +319,42 @@ module.exports = async (req, res) => {
     const picked = modelForChoice(body.model, hasVisual);
     const candidates = picked ? [picked] : [GEMINI_VISION_MODEL, GEMINI_MODEL];
     if (picked) candidates.push(picked === GEMINI_VISION_MODEL ? GEMINI_MODEL : GEMINI_VISION_MODEL);
-    let aiRes = null, modelUsed = null;
+    /* Progressive capability fallback: some model versions reject
+       thinkingConfig or the google_search tool with a 400, so each candidate
+       degrades before the next model is tried. A 404 means the model id
+       itself is gone (retired or misconfigured) - skip straight past it. */
+    const variants = [
+      { thinking: true, ground: true },
+      { thinking: false, ground: true },
+      { thinking: false, ground: false }
+    ];
+    let aiRes = null, modelUsed = null, sawModelMissing = false;
+    const tryModel = async (model) => {
+      for (const v of variants) {
+        const out = await callModelWithRetry(model, v.thinking, v.ground);
+        const st = out.resp ? out.resp.status : 0;
+        if (st === 404) { sawModelMissing = true; return null; }
+        if (out.resp && out.resp.ok) return out;
+      }
+      return null;
+    };
     try {
       for (const model of candidates) {
-        let out = await callModelWithRetry(model, true);
-        if (out.resp && out.resp.status === 400) {
-          // Some model versions reject thinkingConfig - retry once without it.
-          out = await callModelWithRetry(model, false);
+        const out = await tryModel(model);
+        if (out) { aiRes = out.resp; modelUsed = out.model; break; }
+      }
+      /* Every configured candidate 404'd: ask the live ListModels endpoint
+         which models exist right now and try up to three current flash
+         models before surfacing the unavailable error. */
+      if (!aiRes && sawModelMissing) {
+        const live = (await geminiModelList()) || [];
+        const pool = live
+          .filter(m => /flash/.test(m.id) && !/image|audio|tts|embed/.test(m.id) && candidates.indexOf(m.id) === -1)
+          .slice(0, 3);
+        for (const m of pool) {
+          const out = await tryModel(m.id);
+          if (out) { aiRes = out.resp; modelUsed = out.model; break; }
         }
-        aiRes = out.resp;
-        if (aiRes && aiRes.ok) { modelUsed = out.model; break; }
       }
     } catch (e) {
       return json(res, 502, { error: "The assistant is unavailable right now. Please try again later." });
