@@ -63,7 +63,7 @@ async function bioEnroll() {
     const cred = await navigator.credentials.create({ publicKey: {
       challenge: bioRandBytes(32),
       rp: { name: "CamaFlix Owner Portal", id: location.hostname },
-      user: { id: bioRandBytes(16), name: "camaflix-owner", displayName: "CamaFlix Owner" },
+      user: { id: bioRandBytes(16), name: "camaradeniyonizeye@gmail.com", displayName: "CamaFlix Owner (camaradeniyonizeye@gmail.com)" },
       pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
       authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
       timeout: 60000,
@@ -73,7 +73,7 @@ async function bioEnroll() {
     localStorage.setItem(BIO_KEY, JSON.stringify({ credId: bufToB64u(cred.rawId), enabled: true, date: new Date().toISOString() }));
     logActivity("Biometric lock enabled for the Owner Portal.");
     refreshBioUI();
-    alert("Fingerprint lock ON. Your passkey lives in your device's secure hardware and syncs through iCloud Keychain / Google Password Manager - so your prints work on every device signed into your account. Unlock with one touch, or the PIN if the sensor fails.");
+    alert("Fingerprint lock ON. The passkey is saved as camaradeniyonizeye@gmail.com - keep it in the Google Password Manager / iCloud Keychain of that same account and it syncs to all your devices. Unlock with one touch, or the PIN if the sensor fails.");
   } catch (eBioCreate) {
     alert("Biometric setup was cancelled or is not available on this device. The lock is unchanged.");
   }
