@@ -36,14 +36,56 @@ const ATTACH_MIME = {
 const MAX_FILE_B64 = 3500000;
 const MAX_FILES = 3;
 
-// Model picker (Gemini's Fast / Balanced / Pro switch). An attached image or
-// video always routes to the vision model first regardless of the pick.
+// Model picker (Gemini's Fast / Balanced / Pro switch, plus any explicit model
+// id from the live list). An attached image or video always routes to the
+// vision model first regardless of the pick.
 function modelForChoice(choice, hasVisual) {
   const c = String(choice || "").toLowerCase();
   if (hasVisual) return null; // vision routing owns this request
   if (c === "pro") return "gemini-2.5-pro";
   if (c === "balanced") return GEMINI_VISION_MODEL;
+  // Explicit model picked from the live list (e.g. gemini-2.5-pro,
+  // gemini-3.x-flash, thinking variants). Strict id check: this string is
+  // interpolated into the API URL.
+  if (/^gemini-[a-z0-9.\-]+$/.test(c)) return c;
   return GEMINI_MODEL;
+}
+
+/* Live model discovery: every Gemini model the API currently offers (2.x,
+   3.x, thinking variants, anything Google ships next) is served to the
+   client's model picker. Cached in memory for 10 minutes. */
+let modelListCache = null;
+let modelListTs = 0;
+async function geminiModelList() {
+  if (modelListCache && Date.now() - modelListTs < 600000) return modelListCache;
+  if (!GEMINI_API_KEY) return null;
+  const out = [];
+  let pageToken = "";
+  for (let page = 0; page < 5; page++) {
+    const url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" +
+      (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
+    let resp = null;
+    try { resp = await fetch(url, { headers: { "x-goog-api-key": GEMINI_API_KEY } }); }
+    catch (e) { break; }
+    if (!resp || !resp.ok) break;
+    const data = await resp.json().catch(() => ({}));
+    for (const m of (data.models || [])) {
+      if (!/^models\/gemini/.test(m.name || "")) continue;
+      const methods = m.supportedGenerationMethods || [];
+      if (methods.length && methods.indexOf("generateContent") === -1) continue;
+      out.push({
+        id: String(m.name).replace(/^models\//, ""),
+        name: String(m.displayName || m.name.replace(/^models\//, "")),
+        description: String(m.description || "").slice(0, 140)
+      });
+    }
+    pageToken = data.nextPageToken || "";
+    if (!pageToken) break;
+  }
+  if (!out.length) return null;
+  modelListCache = out;
+  modelListTs = Date.now();
+  return out;
 }
 
 // Full card metadata sent back to the client for rendering movie cards.
@@ -100,6 +142,12 @@ function parseJsonMarker(raw) {
 module.exports.maxDuration = 60;
 
 module.exports = async (req, res) => {
+  // GET /api/chat?models=1 — the live Gemini model list for the picker.
+  if (req.method === "GET" && req.query && req.query.models != null) {
+    const models = await geminiModelList();
+    if (!models) return json(res, 503, { error: "GEMINI_API_KEY is not configured or the model list is unavailable." });
+    return json(res, 200, { models: models });
+  }
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
 
   const body = req.body && typeof req.body === "object" ? req.body : {};

@@ -105,6 +105,11 @@
     .gem-model-opt b { color: var(--gem-text); font-size: 13px; font-weight: 500; }
     .gem-model-opt span { color: var(--gem-muted); font-size: 11.5px; }
     .gem-model-opt.active b::after { content: ' \u2713'; color: #a8c7fa; }
+    .gem-model-div {
+      color: var(--gem-muted); font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.5px; padding: 7px 10px 3px; border-top: 1px solid var(--gem-border); margin-top: 4px;
+    }
+    .gem-model-menu { max-height: 60vh; overflow-y: auto; scrollbar-width: thin; }
     .gem-gem-row {
       display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
       color: var(--gem-text); font-size: 13px; cursor: pointer;
@@ -1418,11 +1423,37 @@
   }
 
   /* --- Model picker (Auto / Fast / Balanced / Pro) --- */
+  /* Every Gemini model the API currently offers is fetched live from
+     /api/chat?models=1 (ListModels) and cached for a day, so new Google
+     releases (3.x, thinking variants, anything next) appear in the picker
+     automatically. */
+  const MODELS_CACHE_KEY = 'camaflix_ai_models_v1';
+  function loadModelCache() {
+    const c = lsGet(MODELS_CACHE_KEY, null);
+    if (c && c.ts && Date.now() - c.ts < 86400000 && Array.isArray(c.models) && c.models.length) return c.models;
+    return null;
+  }
+  async function refreshModelList() {
+    try {
+      const res = await fetch('/api/chat?models=1');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.models) && data.models.length) {
+        lsSet(MODELS_CACHE_KEY, { ts: Date.now(), models: data.models.slice(0, 40) });
+        if (modelMenu) renderModelMenu();
+      }
+    } catch (e) {}
+  }
+  function modelShortName(id) {
+    return id.replace(/^gemini-/, '').replace(/-latest$/, '').split('-')
+      .map(w => w === 'lite' ? 'Lite' : (/^\d/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+  }
   function updateModelBadge() {
     const badge = document.getElementById('gemini-model-badge');
     if (!badge) return;
+    const v = String(lsGet(MODEL_KEY, '') || '');
     const labels = { '': 'Auto', 'fast': 'Fast', 'balanced': 'Balanced', 'pro': 'Pro' };
-    badge.textContent = (labels[String(lsGet(MODEL_KEY, '') || '')] || 'Auto') + ' \u25be';
+    badge.textContent = (labels[v] != null ? labels[v] : modelShortName(v)) + ' \u25be';
   }
   let modelMenu = null;
   function closeModelMenu() {
@@ -1430,20 +1461,23 @@
     document.removeEventListener('pointerdown', onModelMenuDoc, true);
   }
   function onModelMenuDoc(e) { if (modelMenu && !modelMenu.contains(e.target)) closeModelMenu(); }
-  document.getElementById('gemini-model-badge').addEventListener('click', (e) => {
-    e.stopPropagation();
-    buzz(8);
-    if (modelMenu) { closeModelMenu(); return; }
+  function renderModelMenu() {
+    if (!modelMenu) return;
     const cur = String(lsGet(MODEL_KEY, '') || '');
-    modelMenu = document.createElement('div');
-    modelMenu.className = 'gem-model-menu';
-    modelMenu.innerHTML = [
-      ['', 'Auto', 'Picks the best model for you'],
-      ['fast', 'Fast', 'Quickest replies'],
-      ['balanced', 'Balanced', 'Smart and quick'],
-      ['pro', 'Pro', 'Deepest answers (slower)']
-    ].map(o => '<button type="button" class="gem-model-opt' + (cur === o[0] ? ' active' : '') + '" data-v="' + o[0] + '"><b>' + o[1] + '</b><span>' + o[2] + '</span></button>').join('');
-    document.getElementById('gemini-title').appendChild(modelMenu);
+    const base = [
+      { id: '', name: 'Auto', desc: 'Picks the best model for you' },
+      { id: 'fast', name: 'Fast', desc: 'Quickest replies' },
+      { id: 'balanced', name: 'Balanced', desc: 'Smart and quick' },
+      { id: 'pro', name: 'Pro', desc: 'Deepest answers (slower)' }
+    ];
+    const live = loadModelCache() || [];
+    const opts = live.length
+      ? base.concat([{ divider: 'All models (' + live.length + ')' }], live.map(m => ({ id: m.id, name: m.name || modelShortName(m.id), desc: m.description || m.id })))
+      : base;
+    modelMenu.innerHTML = opts.map(o => o.divider
+      ? '<div class="gem-model-div">' + escapeHtml(o.divider) + '</div>'
+      : '<button type="button" class="gem-model-opt' + (cur === o.id ? ' active' : '') + '" data-v="' + escapeHtml(o.id) + '"><b>' + escapeHtml(o.name) + '</b><span>' + escapeHtml(o.desc) + '</span></button>'
+    ).join('');
     modelMenu.querySelectorAll('.gem-model-opt').forEach(opt => {
       opt.addEventListener('click', () => {
         lsSet(MODEL_KEY, opt.getAttribute('data-v'));
@@ -1452,6 +1486,16 @@
         closeModelMenu();
       });
     });
+  }
+  document.getElementById('gemini-model-badge').addEventListener('click', (e) => {
+    e.stopPropagation();
+    buzz(8);
+    if (modelMenu) { closeModelMenu(); return; }
+    modelMenu = document.createElement('div');
+    modelMenu.className = 'gem-model-menu';
+    document.getElementById('gemini-title').appendChild(modelMenu);
+    renderModelMenu();
+    refreshModelList();
     setTimeout(() => document.addEventListener('pointerdown', onModelMenuDoc, true), 0);
   });
 
@@ -1666,7 +1710,10 @@
 
   function applyChatResponse(data, bubble) {
     if (data.memoryUpdate) mergeMemory(data.memoryUpdate);
-    setModelBadge(data.modelUsed);
+    /* Auto shows the model that actually answered; an explicit pick keeps
+       showing the user's own selection. */
+    if (String(lsGet(MODEL_KEY, '') || '')) updateModelBadge();
+    else setModelBadge(data.modelUsed);
     if (data.sources && data.sources.length) {
       bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend',
         '<div class="gem-sources"><div class="gem-sources-t">Sources</div>' +
