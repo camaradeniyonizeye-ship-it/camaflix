@@ -303,6 +303,43 @@ function agasnowPickLinks(html) {
   return { stream: stream, download: download };
 }
 
+/* Fetching source pages from a Vercel serverless function: some source sites
+   (Cloudflare / BunnyCDN bot protection) block datacenter IPs, so the exact
+   same fetch that works from a browser or the dev sandbox returns a challenge
+   page (or 403) from Vercel. Strategy: try a browser-looking direct fetch
+   first, then fall back to r.jina.ai \u2014 a read-only fetching relay that serves
+   the RAW HTML when called with X-Return-Format: html (verified: sitemaps keep
+   every <loc>, detail/embed/watch pages come back byte-complete). */
+const SOURCE_BROWSER_HEADERS = {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "en-US,en;q=0.9"
+};
+
+async function fetchSourceHtml(url) {
+  /* 1) direct, browser-looking */
+  try {
+    const r = await fetch(url, { headers: SOURCE_BROWSER_HEADERS, redirect: "follow", signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      const t = await r.text();
+      if (t && t.length > 800) return t;
+    }
+  } catch (eDirect) { /* fall through */ }
+  /* 2) r.jina.ai relay (returns raw HTML with X-Return-Format: html) */
+  try {
+    const r = await fetch("https://r.jina.ai/" + url, {
+      headers: { ...SOURCE_BROWSER_HEADERS, "X-Return-Format": "html" },
+      redirect: "follow",
+      signal: AbortSignal.timeout(25000)
+    });
+    if (r.ok) {
+      const t = await r.text();
+      if (t && t.length > 200) return t;
+    }
+  } catch (eJina) { /* give up */ }
+  return "";
+}
+
 module.exports = async (req, res) => {
 
   // Weekly TMDB poster refresh (see lib/refresh-posters.js). Reached directly
@@ -359,12 +396,10 @@ module.exports = async (req, res) => {
     //                 docs (title, dubber, category, poster, description,
     //                 external watch/download links).
     const op = String((payload && payload.op) || "");
-    const OSH_UA = { "User-Agent": "Mozilla/5.0 (compatible; CamaflixFilmsBot/1.0)" };
     try {
       if (op === "sitemap") {
-        const r = await fetch("https://www.oshakurfilms.com/sitemap.xml", { headers: OSH_UA });
-        const xml = await r.text();
-        if (!r.ok) return json(res, 502, { error: "Oshakur sitemap request failed (" + r.status + ")" });
+        const xml = await fetchSourceHtml("https://www.oshakurfilms.com/sitemap.xml");
+        if (!xml) return json(res, 502, { error: "Oshakur sitemap request failed (blocked or unreachable)" });
         const slugs = [];
         const re = /<loc>\s*https?:\/\/[^<\s]*\/watch\/([^<\s]+?)\s*<\/loc>/g;
         let m2;
@@ -382,10 +417,9 @@ module.exports = async (req, res) => {
           const slug = String(rawSlug || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 200);
           if (!slug) continue;
           try {
-            const r = await fetch("https://www.oshakurfilms.com/watch/" + slug, { headers: OSH_UA });
-            const html = await r.text();
-            if (r.ok && html) docs.push(oshakurParsePage(html, slug));
-            else docs.push({ slug: slug, error: "HTTP " + r.status });
+            const html = await fetchSourceHtml("https://www.oshakurfilms.com/watch/" + encodeURIComponent(slug));
+            if (html) docs.push(oshakurParsePage(html, slug));
+            else docs.push({ slug: slug, error: "blocked or unreachable" });
           } catch (ePg) {
             docs.push({ slug: slug, error: "fetch failed" });
           }
@@ -408,11 +442,9 @@ module.exports = async (req, res) => {
     //                 + /embed pages for stream + download links)
     //   op=eps     -> fetch up to 8 episode watch pages for one TV series
     const op = String((payload && payload.op) || "");
-    const AG_UA = { "User-Agent": "Mozilla/5.0 (compatible; CamaflixFilmsBot/1.0)" };
     const agGet = async (url) => {
-      const r = await fetch(url, { headers: AG_UA });
-      const html = await r.text();
-      return { ok: r.ok, status: r.status, html: html };
+      const html = await fetchSourceHtml(url);
+      return { ok: !!html, status: html ? 200 : 0, html: html };
     };
     try {
       if (op === "sitemap") {
