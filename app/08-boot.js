@@ -44,7 +44,9 @@ function watchEpPathFor(m, epNum){
   return "/watch/movie/" + slug;
 }
 function setWatchTitle(m, extra){
-  try { document.title = (m && m.title ? toTitleCase(m.title) : "Camaflix Films") + (extra || "") + (m && m.dubber ? " | " + m.dubber : "") + " | Camaflix Films"; } catch (e) {}
+  /* Tab title mirrors exactly what is open: "Title (Part A)" / "Title Episode 3"
+     \u2014 clean title, no dubber glued on (the dubber lives in its pill). */
+  try { document.title = (m && m.title ? toTitleCase(m.title) : "Camaflix Films") + (extra || "") + " | Camaflix Films"; } catch (e) {}
 }
 function tryOpenFromHash(){
   const h=(window.location.hash||"").replace(/^#/,"");
@@ -223,8 +225,11 @@ if (IS_IOS && !window.navigator.standalone && !installBannerRecentlyDismissed())
 function adFree(){
 if(/smart-tv|smarttv|googletv|appletv|hbbtv|netcast|web0s|webos|tizen|bravia|vizio|roku|firetv|aft[bsmkt]|crkey|android tv|viera/i.test(navigator.userAgent))return true;
 try{
+if(document.documentElement.classList.contains("tv"))return true;
 if(localStorage.getItem("camaflix_owner_device")==="1")return true;
-var exp=Date.parse(localStorage.getItem("camaflix_vip_ok")||"");
+var vip=localStorage.getItem("camaflix_vip_ok");
+if(vip==="1")return true;
+var exp=Date.parse(vip||"");
 if(exp&&Date.now()<exp)return true;
 }catch(e){}
 return false;

@@ -65,7 +65,7 @@ function renderHomeNotifs() {
           <b class="notif-title">${title}</b>
           <span class="notif-desc"><strong>${escapeHtml(n.movie || "New on Camaflix")}</strong> — ${escapeHtml(n.text || "")}</span>
         </div>
-        ${n.movie ? `<button class="notif-watch" onclick="openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</button>` : ""}
+        ${n.movie ? (mov ? `<a class="notif-watch" href="${watchPathFor(mov, 1)}" onclick="event.preventDefault();openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</a>` : `<button class="notif-watch" onclick="openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</button>`) : ""}
       </div>
       <button class="notif-close" title="Dismiss" aria-label="Close notification" onclick="dismissNotification(${n.id})">${icon("x", 13)}</button>
     </div>`;

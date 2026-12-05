@@ -176,13 +176,17 @@ function openGenrePageLegacy(name) {
   const sub = document.getElementById("genrePageSub");
   const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === clean.toLowerCase())).length;
   if (head) head.innerText = clean;
-  if (sub) sub.innerHTML = n + " title" + (n === 1 ? "" : "s") + " \u2022 <a onclick=\"show('movies')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">" + icon("film", 13) + " All Movies \u2192</a> \u2022 <a onclick=\"show('series')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">" + icon("tv", 13) + " Series \u2192</a>";
+  if (sub) sub.innerHTML = n + " title" + (n === 1 ? "" : "s") + " \u2022 <a href=\"/movies\" onclick=\"event.preventDefault();show('movies')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">" + icon("film", 13) + " All Movies \u2192</a> \u2022 <a href=\"/series\" onclick=\"event.preventDefault();show('series')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">" + icon("tv", 13) + " Series \u2192</a>";
   renderMovies();
   paintGenreChips();
 }
 function updateGenreUrl() {
-  const u = moviesUrlForFilters();
-  if (window.location.pathname + window.location.search + (window.location.hash || "") !== u) history.pushState(null, "", u);
+  /* On real pages (/genre/<slug>, /movies, ...) keep the clean path — only
+     swap the query so filters stay shareable; never rewrite to a /#hash. */
+  const pathNow = window.location.pathname || "/";
+  const u = new URL(moviesUrlForFilters(), window.location.origin);
+  const target = pathNow === "/" ? (u.pathname + u.search + u.hash) : (pathNow + (u.search || ""));
+  if (window.location.pathname + window.location.search + (window.location.hash || "") !== target) history.pushState(null, "", target);
   document.title = moviesPageTitle();
 }
 function openGenreFromSlug(slug) {
@@ -236,6 +240,16 @@ function syncMoviesUrl() {
   try {
     const midNow = activePageId();
     if (midNow !== "movies" && midNow !== "series" && midNow !== "genrePage") return;
+    /* Real pages (/movies, /series, /genre/...) keep their clean URL — a
+       refresh must reload the same page, never a /#hash SPA link that bounces
+       through the homepage. Only the SPA index uses hash URLs. */
+    const pathNow = window.location.pathname || "/";
+    if (pathNow !== "/") {
+      const u = new URL(moviesUrlForFilters(), window.location.origin);
+      const target = pathNow + (u.search || "");
+      if (window.location.pathname + window.location.search !== target) history.replaceState(null, "", target);
+      return;
+    }
     const h = moviesUrlForFilters();
     if (window.location.pathname + window.location.search + (window.location.hash || "") !== h) history.replaceState(null, "", h);
     document.title = moviesPageTitle();
@@ -273,7 +287,10 @@ function applyFiltersFromUrl() {
 function updateDubberUrl() {
   const el = document.getElementById("dpName");
   const name = el ? el.innerText : "";
-  const h = "/#dubber-" + (movieSlugFor(name) || "profile");
+  /* Real interpreter pages (/umusobanuzi/<slug>) keep their clean URL — only
+     the SPA index uses /#dubber-<slug> links. */
+  const pathNow = window.location.pathname || "/";
+  const h = pathNow === "/" ? "/#dubber-" + (movieSlugFor(name) || "profile") : pathNow;
   if (window.location.pathname + window.location.hash !== h) history.pushState(null, "", h);
   document.title = name ? name + " | Abasobanuzi | Camaflix Films" : "Interpreter | Camaflix Films";
   try {

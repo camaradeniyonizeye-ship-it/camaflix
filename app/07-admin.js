@@ -747,7 +747,40 @@ function daddyCleanTitle(t) {
   s = s.replace(/`/g, "'");
   s = s.replace(/\(\s*download\s*links\s*\)/gi, " ");
   s = s.replace(/\s+/g, " ");
+  s = daddyStripDubberSuffix(s);
   return s.replace(/^[\s\-_]+|[\s\-_]+$/g, "").trim();
+}
+
+/* Source titles arrive as "Inception - Gaheza" or "Inception (Gaheza)" — the
+   dubber must live in the dubber pill, never inside the title. Strip the
+   suffix ONLY when the tail matches a known dubber name, so real subtitles
+   ("Movie - Part II") survive untouched. */
+function daddyStripDubberSuffix(s) {
+  let out = String(s || "").trim();
+  const names = [];
+  const lists = [
+    (typeof DUBBERS !== "undefined" ? DUBBERS : []),
+    (typeof CLOUD_DUBBERS !== "undefined" ? CLOUD_DUBBERS : []),
+    (typeof CUSTOM_DUBBERS !== "undefined" ? CUSTOM_DUBBERS : []),
+    (typeof DEFAULT_DUBBERS !== "undefined" ? DEFAULT_DUBBERS : [])
+  ];
+  lists.forEach(list => (list || []).forEach(d => { if (d && d.name) names.push(String(d.name).toLowerCase()); }));
+  if (!names.length || !out) return out;
+  for (let guard = 0; guard < 3; guard++) {
+    let stripped = false;
+    const paren = out.match(/\s*\(([^()]{2,60})\)\s*$/);
+    if (paren && daddyDubberMatch(paren[1].trim().toLowerCase(), names)) {
+      out = out.slice(0, paren.index).trim();
+      stripped = true;
+    }
+    const sep = out.match(/\s*[-\u2013\u2014|]\s*([^\-\u2013\u2014|]{2,60})$/);
+    if (sep && daddyDubberMatch(sep[1].trim().toLowerCase(), names)) {
+      out = out.slice(0, sep.index).trim();
+      stripped = true;
+    }
+    if (!stripped) break;
+  }
+  return out;
 }
 
 /* Loose normalization so "THE MONGOOSE_GAHEZA" style mess still matches a
@@ -815,7 +848,7 @@ async function daddyMissingCheck() {
     const catalog = await daddyFetchCatalog();
     if (status) status.textContent = "Loading your CamaFlix library ...";
     let mine = [];
-    try { mine = await adminRead("movies", { select: "title,dubber,type,episodes", limit: 5000 }); } catch (eRead) {}
+    try { mine = await adminRead("movies", { select: "title,dubber,type,episodes", limit: 20000 }); } catch (eRead) {}
     if (!mine || !mine.length) mine = (typeof MOVIES !== "undefined" ? MOVIES : []).map(m => ({ title: m.title, dubber: m.dubber, type: m.type, episodes: m.episodes }));
     /* Same title with a DIFFERENT dubber is a separate version, not a
        duplicate — index your library by title -> dubbers so those still
@@ -978,13 +1011,17 @@ function daddyResolveDubber(dubberRaw) {
 async function daddyBuildPayload(doc) {
   if (!doc) return null;
   const parts = (doc.parts || []).filter(p => p && (p.streamingLink || p.downloadLink));
-  const isSeries = /^s/i.test(String(doc.type || ""));
   const clean = daddyCleanTitle(doc.title) || String(doc.title || "").trim();
+  /* Type safety net: a doc typed "Movie" whose parts carry real "Episode N"
+     labels (Oshakur/AgasNow season pages) is a season, not a movie. */
+  const episodeLabeled = parts.length >= 2 && parts.every(p => p.label && /episode/i.test(String(p.label)));
+  const isSeries = /^s/i.test(String(doc.type || "")) || episodeLabeled;
   if (!clean) return null;
   /* Live TMDB enrichment: real release year, precise genre, country, official
      trailer and rating land on the row at import time (no more 2026 defaults). */
+  const hintYear = parseInt(doc.year, 10) || 0;
   let meta = null;
-  try { meta = await tmdbLookup(clean, isSeries ? "series" : "movie"); } catch (eMeta) { meta = null; }
+  try { meta = await tmdbLookup(clean, isSeries ? "series" : "movie", hintYear, doc.description); } catch (eMeta) { meta = null; }
   const metaYear = meta && meta.year ? (parseInt(meta.year, 10) || 0) : 0;
   const metaGenre = meta && meta.genre ? String(meta.genre).trim() : "";
   const metaRating = meta && meta.rating ? (parseFloat(meta.rating) || 0) : 0;
@@ -1039,7 +1076,7 @@ async function daddyBuildPayload(doc) {
   return {
     title: toTitleCase(clean), /* dubber lives in the dubber pill, not the title */
     type: isSeries ? "series" : "movie",
-    year: metaYear || 2026,
+    year: metaYear || hintYear || 2026,
     country,
     genre: finalGenre,
     genres: [...new Set(finalGenre.split(/\s*,\s*/).concat("Kinyarwanda"))].filter(Boolean),
@@ -1052,8 +1089,8 @@ async function daddyBuildPayload(doc) {
     downloadOverride: "",
     telegramUrl: "",
     episodes,
-    img: doc.poster || "",
-    desc: String(doc.description || "").replace(/\r?\n/g, " "),
+    img: doc.poster || (meta && meta.poster_url) || "",
+    desc: String(doc.description || (meta && meta.description) || "").replace(/\r?\n/g, " ").slice(0, 900),
     coming_soon: false,
     trailer: doc.trailer || metaTrailer,
     vip_url: ""
@@ -1150,7 +1187,7 @@ async function daddyAppendEpisodes(doc) {
   if (!doc) throw new Error("Nothing to add");
   const newParts = (doc.parts || []).filter(p => p && (p.streamingLink || p.downloadLink));
   if (!newParts.length) throw new Error("No video links on Daddy M for this title");
-  const rows = await adminRead("movies", { select: "id,title,dubber,type,episodes", limit: 5000 });
+  const rows = await adminRead("movies", { select: "id,title,dubber,type,episodes", limit: 20000 });
   const wanted = [daddyNormTitle(doc.title)];
   const epM = String(doc.title || "").match(/\b(?:episode|ep\.?)\s*\d{1,3}\s*$/i);
   if (epM && daddyNormTitle(doc.title.slice(0, epM.index))) wanted.push(daddyNormTitle(doc.title.slice(0, epM.index)));
@@ -1324,7 +1361,7 @@ function oshakurSlugInfo(slug) {
    normalized base title -> dubbers / epsMax / isSeries. */
 async function oshakurLibraryIndex() {
   let mine = [];
-  try { mine = await adminRead("movies", { select: "title,dubber,type,episodes", limit: 5000 }); } catch (eRead) {}
+  try { mine = await adminRead("movies", { select: "title,dubber,type,episodes", limit: 20000 }); } catch (eRead) {}
   if (!mine || !mine.length) mine = (typeof MOVIES !== "undefined" ? MOVIES : []).map(m => ({ title: m.title, dubber: m.dubber, type: m.type, episodes: m.episodes }));
   const byTitle = new Map();
   (mine || []).forEach(m => {
@@ -2352,11 +2389,22 @@ async function revokeGrant(id) {
   refreshAdminUI();
 }
 
-// --- ADS MANAGER (Owner Portal -> home page ad boxes) ---
+// --- ADS MANAGER (Owner Portal -> ad boxes on home, watch and interpreter pages) ---
 async function loadAdsFromCloud() {
   if (!_supabase) { renderHomeAds(); return; }
   try {
-    const data = await adminRead('ads', { order: "id.desc" });
+    /* Ads are public content: every visitor reads them with the publishable
+       key. The old PIN-protected admin read meant visitors without the Owner
+       PIN got a 401 and never saw the owner's ads at all — only the
+       "Your Ad Here" placeholder. The PIN path stays as a portal fallback. */
+    let data = null;
+    try {
+      const res = await _supabase.from('ads').select('*').order('id', { ascending: false }).limit(100);
+      if (!res.error && Array.isArray(res.data)) data = res.data;
+    } catch (ePub) {}
+    if (!data && isAdminUnlocked) {
+      try { data = await adminRead('ads', { order: "id.desc", limit: 100 }); } catch (ePin) {}
+    }
     if (Array.isArray(data)) {
       const localOnly = ADS.filter(a => !data.some(c => (c.title || "").trim().toLowerCase() === (a.title || "").trim().toLowerCase()));
       ADS = [...localOnly, ...data];
@@ -2686,20 +2734,32 @@ function renderVipTables() {
 function renderAllCatalogs() {
   const promo = document.getElementById("trailersPromo");
   if (promo && localStorage.getItem("camaflix_promo_hidden_v1") !== "1") promo.style.display = "";
-  const moviesOnlyCount = MOVIES.filter(m => m.type !== "series").length;
-  const seriesOnlyCount = MOVIES.filter(m => m.type === "series").length;
+  /* Count badges + About stats show the FULL catalog size even while the
+     catalog is still loading: until the load is final, the known totals
+     (cache / exact-count probe) win over the partially-loaded rows. */
+  const KC = window.KNOWN_COUNTS || null;
+  let moviesOnlyCount = MOVIES.filter(m => m.type !== "series").length;
+  let seriesOnlyCount = MOVIES.filter(m => m.type === "series").length;
+  if (KC && window.CATALOG_FINAL) {
+    KC.movies = moviesOnlyCount; KC.series = seriesOnlyCount; KC.total = MOVIES.length; KC.dubbers = DUBBERS.length;
+    if (typeof countsSave === "function") { try { countsSave(); } catch (eKC) {} }
+  } else if (KC && KC.total > MOVIES.length) {
+    moviesOnlyCount = Math.max(moviesOnlyCount, KC.movies);
+    seriesOnlyCount = Math.max(seriesOnlyCount, KC.series);
+  }
   document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = moviesOnlyCount);
   document.querySelectorAll(".seriesCountBadge").forEach(el => el.innerText = seriesOnlyCount);
   loadNotificationsFromCloud();
   const dubCountEl = document.getElementById("dubbersCountBadge");
-  if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
+  const dubbersTotal = Math.max(DUBBERS.length, (KC && KC.total > MOVIES.length ? KC.dubbers : 0));
+  if (dubCountEl) dubCountEl.innerText = dubbersTotal;
 
   const aboutStatMovies = document.getElementById("aboutStatMovies");
-  if (aboutStatMovies && MOVIES.length > 0) aboutStatMovies.innerText = moviesOnlyCount + " movies";
+  if (aboutStatMovies && (MOVIES.length > 0 || (KC && KC.total > 0))) aboutStatMovies.innerText = moviesOnlyCount + " movies";
   const aboutStatSeries = document.getElementById("aboutStatSeries");
-  if (aboutStatSeries && MOVIES.length > 0) aboutStatSeries.innerText = seriesOnlyCount + " series";
+  if (aboutStatSeries && (MOVIES.length > 0 || (KC && KC.total > 0))) aboutStatSeries.innerText = seriesOnlyCount + " series";
   const aboutStatInterpreters = document.getElementById("aboutStatInterpreters");
-  if (aboutStatInterpreters) aboutStatInterpreters.innerText = DUBBERS.length + " interpreters";
+  if (aboutStatInterpreters) aboutStatInterpreters.innerText = dubbersTotal + " interpreters";
 
   /* "New on Camaflix" = newest release year first, upload time breaks ties. */
   const homeNew = [...MOVIES].sort((a, b) => {
@@ -2744,12 +2804,21 @@ function renderAllCatalogs() {
 /* ===== LIBRARY CLEANUP: titles, TMDB year/genre/trailer, dupes, dubber merge ===== */
 
 /* Public TMDB lookup (same endpoint the "Fetch TMDB 4K" button uses). Returns
-   { year, genre, country, trailer_url, rating } or null when nothing matches. */
-async function tmdbLookup(title, type) {
+   { year, genre, country, trailer_url, rating, overview_score } or null when
+   nothing matches. Title + year + source synopsis together pick the right
+   title among same-name movies; overview_score (0-100) says how well the
+   TMDB plot matches the source description \u2014 patch only when it is high
+   or the row has no description to compare. */
+async function tmdbLookup(title, type, yearHint, overview) {
   const q = String(title || "").trim();
   if (!q) return null;
   try {
-    const res = await fetch("/api/tmdb?query=" + encodeURIComponent(q) + "&type=" + (type === "series" ? "series" : "movie"));
+    let url = "/api/tmdb?query=" + encodeURIComponent(q) + "&type=" + (type === "series" ? "series" : "movie");
+    const yHint = parseInt(yearHint, 10);
+    if (yHint >= 1900 && yHint <= 2105) url += "&year=" + yHint;
+    const ov = String(overview || "").trim();
+    if (ov) url += "&overview=" + encodeURIComponent(ov.slice(0, 900));
+    const res = await fetch(url);
     if (!res.ok) return null;
     const j = await res.json();
     return j && !j.error ? j : null;
@@ -2780,7 +2849,7 @@ async function libraryCleanTitles() {
   const status = document.getElementById("libCleanStatus");
   try {
     if (status) { status.style.color = "#25D366"; status.textContent = "Loading library ..."; }
-    const rows = await adminRead("movies", { select: "id,title,dubber", limit: 5000 });
+    const rows = await adminRead("movies", { select: "id,title,dubber", limit: 20000 });
     const known = (typeof DUBBERS !== "undefined" ? DUBBERS : []).map(d => String(d.name || "").toLowerCase());
     let fixed = 0;
     for (const r of rows) {
@@ -2813,7 +2882,7 @@ async function libraryCleanTitles() {
 async function libraryFixMeta() {
   const status = document.getElementById("libCleanStatus");
   try {
-    const rows = await adminRead("movies", { select: "id,title,type,year,genre,country,trailer", limit: 5000 });
+    const rows = await adminRead("movies", { select: "id,title,type,year,genre,country,trailer,\"desc\"", limit: 20000 });
     const targets = rows.filter(r => String(r.year) === "2026" || !String(r.year || "").trim() ||
       REGION_GENRES.has(String(r.genre || "").trim().toLowerCase()) || !String(r.trailer || "").trim() ||
       String(r.country || "").trim().toLowerCase() === "rwanda");
@@ -2826,12 +2895,16 @@ async function libraryFixMeta() {
     for (let i = 0; i < targets.length; i++) {
       const r = targets[i];
       if (status) status.textContent = "\ud83c\udfac TMDB fix " + (i + 1) + "/" + targets.length + ": " + r.title + " ...";
-      const meta = await tmdbLookup(r.title, r.type);
+      const meta = await tmdbLookup(r.title, r.type, r.year, r.desc);
       if (!meta || !meta.year) { noMatch++; continue; }
+      /* Same-title protection: when the row carries a synopsis and TMDB's plot
+         barely matches it, this is a different movie with the same name \u2014
+         do not write its year/genre/country onto the row. */
+      const plotOk = !String(r.desc || "").trim() || meta.overview_score == null || meta.overview_score >= 15;
       const patch = {};
-      if (String(r.year) === "2026" || !String(r.year || "").trim()) patch.year = parseInt(meta.year, 10) || r.year;
-      if (meta.genre && REGION_GENRES.has(String(r.genre || "").trim().toLowerCase())) patch.genre = meta.genre;
-      if (meta.country) {
+      if (plotOk && (String(r.year) === "2026" || !String(r.year || "").trim())) patch.year = parseInt(meta.year, 10) || r.year;
+      if (plotOk && meta.genre && REGION_GENRES.has(String(r.genre || "").trim().toLowerCase())) patch.genre = meta.genre;
+      if (plotOk && meta.country) {
         const c = normalizeCountryName(meta.country);
         if (c && c !== String(r.country || "").trim()) patch.country = c;
       }
@@ -2857,7 +2930,7 @@ async function libraryFixMeta() {
 async function libraryDeleteDupes() {
   const status = document.getElementById("libCleanStatus");
   try {
-    const rows = await adminRead("movies", { select: "id,title,dubber,type,watchUrl", limit: 5000 });
+    const rows = await adminRead("movies", { select: "id,title,dubber,type,watchUrl", limit: 20000 });
     const groups = new Map();
     rows.forEach(r => {
       const k = String(r.title || "").trim().toLowerCase() + "::" + String(r.dubber || "").trim().toLowerCase() + "::" + String(r.type || "movie").trim().toLowerCase();
@@ -2891,6 +2964,201 @@ async function libraryDeleteDupes() {
   }
 }
 
+/* "Money Heist Episode 5" / "... S02E03" / "... Season 2 Episode 3" -> base
+   title + season + episode number. Returns null for normal titles. */
+function libraryEpisodeMarker(t) {
+  const s = String(t || "");
+  let m = s.match(/[\s\-\u2013\u2014_|]s(\d{1,2})[\s._\-]?e(\d{1,3})\s*$/i);
+  if (m) return { base: s.slice(0, m.index).replace(/[\s\-\u2013\u2014_|]+$/, ""), season: parseInt(m[1], 10) || 1, num: parseInt(m[2], 10) || 0 };
+  m = s.match(/[\s\-\u2013\u2014_|]season\s*\.?\s*(\d{1,2})[\s\-\u2013\u2014_|]*(?:episode|ep)?\s*\.?\s*(\d{1,3})\s*$/i);
+  if (m) return { base: s.slice(0, m.index).replace(/[\s\-\u2013\u2014_|]+$/, ""), season: parseInt(m[1], 10) || 1, num: parseInt(m[2], 10) || 0 };
+  m = s.match(/[\s\-\u2013\u2014_|](?:episode|ep|epizode)\s*\.?\s*(\d{1,3})\s*$/i);
+  if (m) return { base: s.slice(0, m.index).replace(/[\s\-\u2013\u2014_|]+$/, ""), season: 1, num: parseInt(m[1], 10) || 0 };
+  return null;
+}
+
+/* 3b) Fold standalone episode rows back into their mother series. A row
+   imported as "Series Name Episode 5" gets its link appended to the series
+   row's episodes array and the standalone row is deleted. When the mother
+   was wrongly typed "movie" it is flipped to "series" on the way. */
+async function libraryMergeEpisodes() {
+  const status = document.getElementById("libCleanStatus");
+  try {
+    if (status) { status.style.color = "#25D366"; status.textContent = "Loading library ..."; }
+    const rows = await adminRead("movies", { select: "id,title,type,dubber,watchUrl,downloadUrl,episodes", limit: 20000 });
+    const epRows = [];
+    rows.forEach(r => {
+      const marker = libraryEpisodeMarker(r.title);
+      if (marker && marker.base.trim()) epRows.push({ row: r, marker });
+    });
+    if (!epRows.length) {
+      if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 No standalone episode rows found \u2014 every episode already lives inside its series."; }
+      return;
+    }
+    if (!confirm("Merge " + epRows.length + " standalone episode rows into their series?\n\nEach episode link moves into the mother series' episode list and the standalone row is deleted. Sample: " + epRows.slice(0, 3).map(e => '"' + e.row.title + '"').join(", ") + "...")) return;
+    const byNorm = new Map();
+    rows.forEach(r => {
+      const k = daddyNormTitle(r.title);
+      if (k && !byNorm.has(k)) byNorm.set(k, r);
+    });
+    let merged = 0, flipped = 0, unmatched = 0, fail = 0;
+    for (let i = 0; i < epRows.length; i++) {
+      const e = epRows[i];
+      if (status) status.textContent = "\ud83e\uddf5 Merging episodes " + (i + 1) + "/" + epRows.length + ": " + e.row.title + " ...";
+      const baseNorm = daddyNormTitle(e.marker.base);
+      let mother = baseNorm ? byNorm.get(baseNorm) : null;
+      if (mother && mother.id === e.row.id) mother = null;
+      if (!mother) { unmatched++; continue; }
+      const url = String(e.row.watchUrl || e.row.downloadUrl || "").trim();
+      const eps = Array.isArray(mother.episodes) ? mother.episodes.slice() : [];
+      if (url && !eps.some(x => x && String(x.url || x.watchUrl || "") === url)) {
+        eps.push({ num: e.marker.num || eps.length + 1, title: "Episode " + (e.marker.num || eps.length + 1), url: url, dl: String(e.row.downloadUrl || "").trim(), added_at: new Date().toISOString() });
+        eps.sort((a, b) => (parseInt(a.num, 10) || 0) - (parseInt(b.num, 10) || 0));
+      }
+      const patch = { episodes: eps };
+      if (String(mother.type || "").toLowerCase() !== "series") { patch.type = "series"; flipped++; }
+      try {
+        await adminWrite({ action: "update", table: "movies", match: { id: mother.id }, payload: patch });
+        await adminWrite({ action: "delete", table: "movies", match: { id: e.row.id } });
+        merged++;
+      } catch (eMerge) { fail++; }
+      await new Promise(res => setTimeout(res, 120));
+    }
+    if (status) status.textContent = "\u2705 Merged " + merged + " episode rows" + (flipped ? ", " + flipped + " mothers flipped movie\u2192series" : "") + (unmatched ? ", " + unmatched + " had no matching series (left as-is)" : "") + (fail ? ", " + fail + " failed" : "") + ".";
+    try { logActivity("Library cleanup: merged " + merged + " standalone episode rows into their series."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Episode merge failed"); }
+  }
+}
+
+/* 3c) Fix wrong types with live TMDB verification:
+   - "series" rows with NO episodes that TMDB confirms as a film -> "movie"
+     (movies mistakenly marked series at import)
+   - "movie" rows carrying episode-part data -> "series"
+   Year/genre/country/trailer are corrected in the same patch using the row's
+   existing year as a disambiguation hint for same-name titles. */
+async function libraryFixTypes() {
+  const status = document.getElementById("libCleanStatus");
+  try {
+    const rows = await adminRead("movies", { select: "id,title,type,year,genre,country,trailer,episodes,\"desc\"", limit: 20000 });
+    const suspects = [];
+    rows.forEach(r => {
+      const type = String(r.type || "movie").toLowerCase();
+      const eps = Array.isArray(r.episodes) ? r.episodes : [];
+      if (type === "series" && !eps.length) suspects.push({ row: r, dir: "to-movie" });
+      else if (type === "movie" && eps.length && eps.some(e => e && (e.num || /^episode/i.test(String(e.title || ""))))) suspects.push({ row: r, dir: "to-series" });
+    });
+    if (!suspects.length) {
+      if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 No wrong types found \u2014 series and movie rows all check out."; }
+      return;
+    }
+    if (!confirm("Verify " + suspects.length + " suspect type(s) against live TMDB search?\n\nSeries rows with no episodes are checked on TMDB: confirmed films flip to movie. Movie rows carrying episode data flip to series. Year/genre/country/trailer are fixed in the same pass. Safe to re-run any time.")) return;
+    let ok = 0, kept = 0, fail = 0;
+    for (let i = 0; i < suspects.length; i++) {
+      const s = suspects[i];
+      const r = s.row;
+      if (status) status.textContent = "\ud83c\udfac Type check " + (i + 1) + "/" + suspects.length + ": " + r.title + " ...";
+      const patch = {};
+      if (s.dir === "to-series") {
+        patch.type = "series";
+        patch.episodes = r.episodes;
+      } else {
+        /* TV search first: a hit means it really is a series with episodes
+           pending import \u2014 keep it. No TV hit + strong movie match = flip. */
+        const tv = await tmdbLookup(r.title, "series", r.year, r.desc);
+        const tvHit = tv && (String(tv.media_type || "tv") === "tv" || String(tv.media_type || "") === "");
+        if (tvHit) { kept++; await new Promise(res => setTimeout(res, 350)); continue; }
+        const mv = await tmdbLookup(r.title, "movie", r.year, r.desc);
+        const plotOk = !String(r.desc || "").trim() || mv.overview_score == null || mv.overview_score >= 15;
+        const strong = mv && plotOk && daddyNormTitle(mv.title || r.title) === daddyNormTitle(r.title);
+        if (mv && strong) {
+          patch.type = "movie";
+          patch.episodes = [];
+          if (mv.year) patch.year = parseInt(mv.year, 10) || r.year;
+          if (mv.genre) patch.genre = mv.genre;
+          if (mv.country) patch.country = normalizeCountryName(mv.country) || r.country;
+          if (mv.trailer_url) patch.trailer = mv.trailer_url;
+        } else { kept++; await new Promise(res => setTimeout(res, 350)); continue; }
+      }
+      try {
+        await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch });
+        ok++;
+      } catch (eUp) { fail++; }
+      await new Promise(res => setTimeout(res, 350));
+    }
+    if (status) status.textContent = "\u2705 Type fix done \u2014 " + ok + " corrected, " + kept + " confirmed as-is, " + fail + " failed. Run Merge Standalone Episodes next if episodes were involved.";
+    try { logActivity("Library cleanup: TMDB type fix \u2014 " + ok + " rows corrected."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Type fix failed"); }
+  }
+}
+
+/* 3d) Live Google fact-check (Gemini + Search grounding) before any change.
+   Asks Gemini what the REAL title/type/year is for every suspect row (same
+   criteria as the TMDB type check, plus the 2026/missing-year rows), using
+   the row's synopsis to separate same-name films. Only high-confidence
+   verdicts are written: >=85 renames a mistitled row, >=70 fixes type/year. */
+async function libraryAiCheck() {
+  const status = document.getElementById("libCleanStatus");
+  try {
+    if (status) { status.style.color = "#25D366"; status.textContent = "Loading library ..."; }
+    const rows = await adminRead("movies", { select: "id,title,type,year,episodes,\"desc\"", limit: 20000 });
+    const suspects = rows.filter(r => {
+      const type = String(r.type || "movie").toLowerCase();
+      const eps = Array.isArray(r.episodes) ? r.episodes : [];
+      const badType = (type === "series" && !eps.length) || (type === "movie" && eps.length && eps.some(e => e && (e.num || /^episode/i.test(String(e.title || "")))));
+      const badYear = String(r.year) === "2026" || !String(r.year || "").trim();
+      return badType || badYear;
+    });
+    if (!suspects.length) {
+      if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Nothing to fact-check \u2014 years and types all look right."; }
+      return;
+    }
+    if (!confirm("Fact-check " + suspects.length + " row(s) with live Google search (Gemini)?\n\nGemini verifies each title against the real film and high-confidence verdicts fix the title, type and year. Requires GEMINI_API_KEY in the Vercel environment.")) return;
+    let ok = 0, renamed = 0, skipped = 0, fail = 0;
+    for (let i = 0; i < suspects.length; i++) {
+      const r = suspects[i];
+      if (status) status.textContent = "\ud83d\udd0d AI fact-check " + (i + 1) + "/" + suspects.length + ": " + r.title + " ...";
+      let verdict = null;
+      try {
+        const out = await adminWrite({ action: "ai_check", payload: { title: r.title, year: r.year, type: r.type, description: r.desc || "" } });
+        verdict = out && out.verdict;
+      } catch (eAi) {
+        if (/GEMINI_API_KEY/i.test(eAi.message || "")) {
+          if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (eAi.message || "Gemini key missing"); }
+          return;
+        }
+        fail++; continue;
+      }
+      const conf = parseInt(verdict && verdict.confidence, 10) || 0;
+      if (!verdict || conf < 60) { skipped++; continue; }
+      const patch = {};
+      const newTitle = String(verdict.real_title || "").trim();
+      if (newTitle && conf >= 85 && daddyNormTitle(newTitle) !== daddyNormTitle(r.title)) { patch.title = newTitle; renamed++; }
+      const vy = parseInt(verdict.year, 10);
+      if (vy >= 1900 && vy <= 2105 && (String(r.year) === "2026" || !String(r.year || "").trim()) && conf >= 70) patch.year = vy;
+      const vt = String(verdict.type || "").toLowerCase();
+      const eps = Array.isArray(r.episodes) ? r.episodes : [];
+      if (conf >= 70 && vt && vt !== String(r.type || "").toLowerCase()) {
+        if (vt === "movie" && !eps.length) patch.type = "movie";
+        else if (vt === "series") patch.type = "series";
+      }
+      if (Object.keys(patch).length) {
+        try { await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch }); ok++; }
+        catch (eUp) { fail++; }
+      } else skipped++;
+      await new Promise(res => setTimeout(res, 500));
+    }
+    if (status) status.textContent = "\u2705 AI fact-check done \u2014 " + ok + " rows fixed (" + renamed + " retitled), " + skipped + " confirmed/skipped, " + fail + " failed. Run Fix years & genres to finish metadata.";
+    try { logActivity("Library cleanup: Gemini fact-check \u2014 " + ok + " rows fixed."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "AI fact-check failed"); }
+  }
+}
+
 /* 4) Merge two dubbers: every movie moves to the surviving dubber, then the
    duplicate dubber profile is removed. No titles are lost. */
 async function syncDubberMergeSelects() {
@@ -2916,7 +3184,7 @@ async function mergeDubbers() {
   if (dubKey(from) === dubKey(to)) { if (status) status.textContent = "Pick two DIFFERENT dubbers."; return; }
   if (!confirm('Merge "' + from + '" into "' + to + '"?\n\nAll movies tagged "' + from + '" are re-tagged "' + to + '" (no titles are lost), and the duplicate "' + from + '" profile is removed from the roster.')) return;
   try {
-    const mine = await adminRead("movies", { select: "id", match: { dubber: from }, limit: 5000 });
+    const mine = await adminRead("movies", { select: "id", match: { dubber: from }, limit: 20000 });
     const n = (mine || []).length;
     if (n) await adminWrite({ action: "update", table: "movies", match: { dubber: from }, payload: { dubber: to } });
     /* Remove the duplicate profile from the cloud dubbers table */

@@ -35,10 +35,49 @@ const DEFAULT_MOVIES = [
   }
 ];
 
+/* Known catalog totals: painted into the nav badges and About stats the
+   instant any page boots — even before the full catalog finishes loading —
+   so visitors never see a tiny "1 title" catalog. Seeded from the last full
+   load (localStorage), then refreshed with a fast Supabase exact-count probe
+   that returns totals without downloading rows. */
+window.KNOWN_COUNTS = (function () {
+  try {
+    const c = JSON.parse(localStorage.getItem("camaflix_counts_cache_v1"));
+    if (c && (c.total || 0) > 0) return { movies: c.movies || 0, series: c.series || 0, dubbers: c.dubbers || 0, total: c.total || 0, final: false };
+  } catch (eKC) {}
+  return { movies: 0, series: 0, dubbers: 0, total: 0, final: false };
+})();
+window.CATALOG_FINAL = false;
+function countsSave() {
+  const k = window.KNOWN_COUNTS;
+  try { localStorage.setItem("camaflix_counts_cache_v1", JSON.stringify({ movies: k.movies, series: k.series, dubbers: k.dubbers, total: k.total, ts: Date.now() })); } catch (eKC) {}
+}
+function countsRefresh() {
+  if (!_supabase || window.CATALOG_FINAL) return;
+  (async () => {
+    let total = 0, series = 0;
+    try {
+      const r1 = await _supabase.from("movies").select("id", { count: "exact", head: true });
+      total = r1.count || 0;
+      const r2 = await _supabase.from("movies").select("id", { count: "exact", head: true }).eq("type", "series");
+      series = r2.count || 0;
+    } catch (eKC) { return; }
+    if (!total) return;
+    const k = window.KNOWN_COUNTS;
+    k.movies = Math.max(k.movies, total - series);
+    k.series = Math.max(k.series, series);
+    k.total = Math.max(k.total, total);
+    countsSave();
+    if (!window.CATALOG_FINAL && typeof renderAllCatalogs === "function") { try { renderAllCatalogs(); } catch (eKC) {} }
+  })();
+}
+
 async function loadMoviesFromCloud() {
   const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
   const cachedCloud = JSON.parse(localStorage.getItem("camaflix_movies_cache_v1")) || [];
+  countsRefresh();
   if (!_supabase) {
+    window.CATALOG_FINAL = true;
     MOVIES = [...localExtras, ...DEFAULT_MOVIES];
     syncDubbersList();
     syncGenreDropdowns();
@@ -55,6 +94,7 @@ async function loadMoviesFromCloud() {
     try { lastLoad = parseInt(sessionStorage.getItem("camaflix_last_cloud_load") || "0", 10) || 0; } catch (eT0) {}
     if (nowMs - lastLoad < 20000) {
       MOVIES = [...localExtras, ...cachedCloud].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
+      window.CATALOG_FINAL = true;
       syncDubbersList();
       syncGenreDropdowns();
       syncCountryDropdowns();
@@ -79,6 +119,7 @@ async function loadMoviesFromCloud() {
   }
   if (cachedCloud.length) {
     MOVIES = [...localExtras, ...cachedCloud].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
+    window.CATALOG_FINAL = true;
     syncDubbersList();
     renderAllCatalogs();
     initHeroSlideshow();
@@ -87,26 +128,54 @@ async function loadMoviesFromCloud() {
   try {
     /* PostgREST caps a single request at 1000 rows, so an unbounded select
        silently truncated the catalog (portal showed 1000, movie page fewer).
-       Page through with .range() until a short page ends the loop. */
+       Page through with .range() until a short page ends the loop. Two-phase
+       loading keeps the site "5G fast": the newest page paints immediately,
+       the remaining pages continue in the background and repaint. */
+    let resolveFirst = null;
+    const firstPaint = new Promise(res => { resolveFirst = res; });
+    const applyRows = (rows, isFinal) => {
+      if (!rows || !rows.length) return;
+      MOVIES = [...localExtras, ...rows].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
+      if (isFinal) {
+        try { localStorage.setItem("camaflix_movies_cache_v1", JSON.stringify(rows)); } catch (eQuota) {}
+        window.CATALOG_FINAL = true;
+        window.KNOWN_COUNTS.movies = rows.filter(r => String(r.type || "").toLowerCase() !== "series").length;
+        window.KNOWN_COUNTS.series = rows.length - window.KNOWN_COUNTS.movies;
+        window.KNOWN_COUNTS.total = rows.length;
+        countsSave();
+      }
+      syncDubbersList();
+      syncGenreDropdowns();
+      syncCountryDropdowns();
+      syncYearDropdown();
+      applyFiltersFromUrl();
+      renderAllCatalogs();
+      initHeroSlideshow();
+      refreshAdminUI();
+    };
     const cloudFetch = (async () => {
       const PAGE = 1000, MAX_ROWS = 20000;
       let all = [];
+      let gotFirst = false;
       for (let off = 0; off < MAX_ROWS; off += PAGE) {
         const { data: page, error: pageErr } = await _supabase.from('movies')
           .select('*').order('id', { ascending: false }).range(off, off + PAGE - 1);
         if (pageErr || !Array.isArray(page) || !page.length) break;
         all = all.concat(page);
+        if (!gotFirst) { gotFirst = true; resolveFirst(all.slice()); }
         if (page.length < PAGE) break;
       }
+      if (!gotFirst) resolveFirst(null);
       return { data: all.length ? all : null, error: all.length ? null : { message: 'catalog empty' } };
     })();
-    const cloudTimeout = new Promise(res => setTimeout(() => res({ data: null, error: { message: 'cloud timeout' } }), 25000));
-    const { data, error } = await Promise.race([cloudFetch, cloudTimeout]);
+    const cloudTimeout = new Promise(res => setTimeout(() => res(null), 25000));
+    const first = await Promise.race([firstPaint, cloudTimeout]);
+    if (first && first.length) applyRows(first, false);
+    const { data, error } = await Promise.race([cloudFetch, cloudTimeout.then(() => ({ data: null, error: { message: 'cloud timeout' } }))]);
     if (error || !data || data.length === 0) {
-      if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+      if (!cachedCloud.length && !first) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
     } else {
-      MOVIES = [...localExtras, ...data].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
-      try { localStorage.setItem("camaflix_movies_cache_v1", JSON.stringify(data)); } catch (eQuota) {}
+      applyRows(data, true);
     }
   } catch (err) {
     if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];

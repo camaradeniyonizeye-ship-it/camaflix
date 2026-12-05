@@ -141,13 +141,75 @@ function oshakurStripTags(s) {
     .replace(/\s+/g, " ").trim();
 }
 
+/* Release year found in a slug or title ("abominable-2019-...",
+   "air-force-one-down-2024-dylan", "A Man of Reason 2022"). Feeds the TMDB
+   search as a disambiguation hint so same-name titles from different eras
+   resolve to the right movie. */
+function yearFromSlugOrTitle(s) {
+  const m = String(s || "").match(/\b(19[2-9]\d|20[0-4]\d)\b/);
+  const y = m ? parseInt(m[1], 10) : 0;
+  return (y >= 1920 && y <= 2049) ? y : 0;
+}
+
+/* Markdown fallback (jina relay answers in Markdown, not HTML): rebuild the
+   Daddy-M-shaped doc from "Title:" headers, paragraphs, images and links. */
+function srcMdDoc(md, slug, type) {
+  const doc = { slug: slug, title: "", dubber: "", category: "", type: type || "Movie", poster: "", description: "", parts: [], episodes: [] };
+  const t = String(md || "");
+  const titleM = t.match(/^Title:\s*(.+)$/mi) || t.match(/^#\s+(.+)$/mi);
+  if (titleM) {
+    doc.title = titleM[1].replace(/\[(.+)\]\(.*\)/g, "$1").trim().slice(0, 200);
+    const yM = doc.title.match(/\s*\((19\d{2}|20\d{2})\)\s*$/);
+    if (yM) { doc.year = parseInt(yM[1], 10); doc.title = doc.title.slice(0, yM.index).trim(); }
+  }
+  const imgM = t.match(/!\[[^\]]*\]\((https?:\/\/[^\s\)]+)\)/i);
+  if (imgM) doc.poster = srcRealPoster(imgM[1]);
+  const bodyM = t.match(/Markdown Content:\s*\n?([\s\S]*)/i);
+  const body = bodyM ? bodyM[1] : t;
+  const paras = body.split(/\n\s*\n/).map(p => p
+    .replace(/!\[[^\]]*\]\([^\)]*\)/g, " ")
+    .replace(/\[([^\]]*)\]\([^\)]*\)/g, "$1")
+    .replace(/[#*_>`]/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+  const descPara = paras.find(p => p.length >= 60);
+  if (descPara) doc.description = descPara.slice(0, 900);
+  const SOCIAL = /(^|\.)(whatsapp\.com|chat\.whatsapp\.com|t\.me|telegram\.me|youtube\.com|youtu\.be|facebook\.com|instagram\.com|x\.com|twitter\.com|tiktok\.com|googleapis\.com|apple\.com|vercel\.com|nextjs\.org|github\.com|themoviedb\.org|image\.tmdb\.org|imdb\.com|oshakurfilms\.com|agasobanuyenow\.com)$/i;
+  const seen = new Set();
+  const linkRe = /\[([^\]]{0,40})\]\((https?:\/\/[^\s\)]+)\)/gi;
+  let lm2;
+  while ((lm2 = linkRe.exec(body))) {
+    const href = cleanSrcUrl(lm2[2]);
+    const host = (href.match(/https?:\/\/([^\/?#"']+)/i) || [])[1] || "";
+    if (!host) continue;
+    if (SOCIAL.test(host)) {
+      /* The source site's own watch pages ARE the real play links in a
+         Markdown dump \u2014 only its nav/category chrome is junk. */
+      const isSrcPage = /\/(watch|dl|download|episode)s?\//i.test(href) || /\.(mp4|mkv|mov|webm|avi|m4v)(\?|$)/i.test(href);
+      if (!isSrcPage) continue;
+    }
+    const text2 = String(lm2[1] || "").toLowerCase().trim();
+    if (seen.has(href)) continue;
+    if (/watch|play|stream/.test(text2) || /\.(mp4|mkv|mov|webm|avi|m4v)(\?|$)/i.test(href)) { doc.parts.push({ streamingLink: href, downloadLink: href }); seen.add(href); }
+    else if (/download|\bdl\b/.test(text2)) { doc.parts.push({ streamingLink: "", downloadLink: href }); seen.add(href); }
+    if (doc.parts.length >= 6) break;
+  }
+  return doc;
+}
+
 function oshakurParsePage(html, slug) {
+  /* Markdown-only response (jina free tier): parse the fallback doc, add the
+     year hint from the slug, and return early. */
+  if (!/<h1/i.test(html)) {
+    const mdDoc = srcMdDoc(html, slug, "Movie");
+    mdDoc.year = yearFromSlugOrTitle(slug) || yearFromSlugOrTitle(mdDoc.title);
+    return mdDoc;
+  }
   const doc = { slug: slug, title: "", dubber: "", category: "", type: "Movie", poster: "", description: "", parts: [] };
+  doc.year = yearFromSlugOrTitle(slug) || yearFromSlugOrTitle(doc.title);
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   doc.title = oshakurStripTags(h1 ? h1[1] : "").slice(0, 200);
   const ogImg = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-  if (ogImg) doc.poster = ogImg[1];
+  if (ogImg) doc.poster = srcRealPoster(ogImg[1]);
   const ogDesc = html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
   if (ogDesc) doc.description = ogDesc[1].replace(/\s+/g, " ").trim().slice(0, 900);
@@ -222,6 +284,29 @@ function oshakurParsePage(html, slug) {
     if (labels[i]) part.label = "Episode " + labels[i];
     doc.parts.push(part);
   }
+  return mergeMdDoc(doc, srcMdDoc(html, slug, "Movie"));
+}
+
+/* Some source sites expose a generic site-wide cover (Agasobanuye Now's
+   agasobanuye-cover.png) as og:image on every page — that is branding, not
+   the title's poster, so reject it and let the TMDB poster fill the row. */
+function srcRealPoster(raw) {
+  const u = cleanSrcUrl(raw);
+  if (!u) return "";
+  if (/(?:agasobanuye|oshakur|daddym?)[-_]?(?:cover|logo|placeholder)\.(?:png|jpe?g|webp|gif)(?:$|[?#])/i.test(u)) return "";
+  return u;
+}
+
+/* Merge a Markdown-parsed doc into the HTML-parsed one: any field the strict
+   HTML parser could not read (og tags hidden behind a bot wall) is filled
+   from the Markdown fallback so imports never publish empty titles. */
+function mergeMdDoc(doc, md) {
+  if (!md) return doc;
+  ["title", "dubber", "category", "poster", "description", "year"].forEach(k => {
+    if (!String(doc[k] || "").trim() && String(md[k] || "").trim()) doc[k] = md[k];
+  });
+  if ((!doc.parts || !doc.parts.length) && md.parts && md.parts.length) doc.parts = md.parts;
+  if ((!doc.episodes || !doc.episodes.length) && md.episodes && md.episodes.length) doc.episodes = md.episodes;
   return doc;
 }
 
@@ -254,8 +339,36 @@ function agasnowSlugParts(slug) {
 /* Parse a detail page (/movies/<slug> or /tv/<slug>) into a Daddy-M-shaped
    doc. Movies additionally get one part (stream + download) filled by the
    caller; TV docs carry an episodes array of [season, ep] pairs instead. */
+/* Episode links: /watch/tv/<slug>/<season>/<ep> (deduped, in order). The
+   scan runs on raw text, so it works identically on HTML and on the Markdown
+   dump the jina relay returns. */
+function agasnowEpisodesFromText(text, slug) {
+  const esc = String(slug).replace(/[.*+?^${}()[\]\\]/g, "\\$&");
+  const re = new RegExp("/watch/tv/" + esc + "/(\\d{1,2})/(\\d{1,3})", "gi");
+  const seen = new Set();
+  const eps = [];
+  let em;
+  while ((em = re.exec(text))) {
+    const key = em[1] + "-" + em[2];
+    if (seen.has(key)) continue;
+    seen.add(key);
+    eps.push([parseInt(em[1], 10) || 1, parseInt(em[2], 10) || 0]);
+  }
+  eps.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+  return eps;
+}
+
 function agasnowParseDetail(html, slug, type) {
+  /* Markdown-only response (jina free tier): fall back to the Markdown
+     parser and keep the TV episode scan (it works on plain text). */
+  if (!/<h1/i.test(html)) {
+    const mdDoc = srcMdDoc(html, slug, type === "tv" ? "Season" : "Movie");
+    mdDoc.year = yearFromSlugOrTitle(slug) || yearFromSlugOrTitle(mdDoc.title);
+    if (type === "tv") mdDoc.episodes = agasnowEpisodesFromText(html, slug);
+    return mdDoc;
+  }
   const doc = { slug: slug, type: type === "tv" ? "Season" : "Movie", title: "", dubber: "", poster: "", description: "", parts: [], episodes: [] };
+  doc.year = yearFromSlugOrTitle(slug) || yearFromSlugOrTitle(doc.title);
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   let title = oshakurStripTags(h1 ? h1[1] : "");
   title = title.replace(/\s*\((?:19|20)\d{2}\)\s*/g, " ").replace(/\s*Agasobanuye\s+by\s+[\s\S]*$/i, " ").replace(/\s*[-|]\s*Agasobanuye Now\s*$/i, " ").replace(/\s+/g, " ").trim();
@@ -264,25 +377,12 @@ function agasnowParseDetail(html, slug, type) {
   doc.dubber = guess.dubber ? guess.dubber.replace(/\b\w/g, c => c.toUpperCase()) : "";
   const ogImg = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-  if (ogImg) doc.poster = ogImg[1];
+  if (ogImg) doc.poster = srcRealPoster(ogImg[1]);
   const ogDesc = html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
   if (ogDesc) doc.description = oshakurStripTags(ogDesc[1]).slice(0, 900);
-  if (type === "tv") {
-    /* Episode links: /watch/tv/<slug>/<season>/<ep> (deduped, in order). */
-    const esc = String(slug).replace(/[.*+?^${}()[\]\\]/g, "\\$&");
-    const re = new RegExp("/watch/tv/" + esc + "/(\\d{1,2})/(\\d{1,3})", "gi");
-    const seen = new Set();
-    let em;
-    while ((em = re.exec(html))) {
-      const key = em[1] + "-" + em[2];
-      if (seen.has(key)) continue;
-      seen.add(key);
-      doc.episodes.push([parseInt(em[1], 10) || 1, parseInt(em[2], 10) || 0]);
-    }
-    doc.episodes.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
-  }
-  return doc;
+  if (type === "tv") doc.episodes = agasnowEpisodesFromText(html, slug);
+  return mergeMdDoc(doc, srcMdDoc(html, slug, type === "tv" ? "Season" : "Movie"));
 }
 
 /* The ArtPlayer embed page carries the real stream in  url: "..."  with
@@ -323,7 +423,19 @@ const SOURCE_HTML_TTL = 120000;    // 2 minutes
 function sourceHtmlLooksReal(t) {
   if (!t || t.length < 200) return false;
   if (/<html|<!doctype|<loc>|<urlset|<sitemapindex|<rss|<body/i.test(t)) return true;
-  return /^<\?xml/i.test(t.trim());
+  if (/^<\?xml/i.test(t.trim())) return true;
+  /* r.jina.ai's free tier now ignores the HTML format header and answers with
+     plain Markdown. A link dump or a "Title:" header is still real page
+     content — consumers have Markdown fallbacks — so accept it here instead of
+     discarding the only relay that gets past Cloudflare. */
+  if (/^Title:/m.test(t) && /\]\(https?:\/\//.test(t)) return true;
+  return false;
+}
+
+/* Whitespace inside a captured URL (line wrapping in some relays) breaks every
+   downstream regex — strip it as soon as a URL is captured. */
+function cleanSrcUrl(s) {
+  return String(s || "").replace(/\s+/g, "");
 }
 
 function sourceHtmlIsChallenge(t) {
@@ -345,11 +457,38 @@ function sourceHtmlMemoSet(url, html) {
   SOURCE_HTML_MEMO.set(url, { at: Date.now(), html: html });
 }
 
+/* Extract source-site sitemap slugs from ANY relay format: well-formed XML
+   <loc> entries first, then a raw URL scan that also picks up jina's Markdown
+   link dumps (only that relay survives some bot walls, and it never emits
+   <loc>). Every captured URL is whitespace-cleaned before parsing. */
+function extractSitemapUrls(text, pathRe) {
+  const found = [];
+  const seen = new Set();
+  const push = (u) => {
+    const url = cleanSrcUrl(u);
+    const m = url.match(pathRe);
+    if (m && m[1] && !seen.has(m[1])) {
+      seen.add(m[1]);
+      found.push(m[1]);
+    }
+  };
+  const locRe = /<loc>\s*([\s\S]*?)\s*<\/loc>/gi;
+  let lm;
+  while ((lm = locRe.exec(text))) push(lm[1]);
+  if (!found.length) {
+    const urlRe = /https?:\/\/[^\s\)\]"'<>]+/gi;
+    let um;
+    while ((um = urlRe.exec(text))) push(um[0]);
+  }
+  return found;
+}
+
 const SOURCE_RELAYS = [
   { name: "direct", build: (u) => u, headers: () => SOURCE_BROWSER_HEADERS, timeout: 8000 },
-  { name: "jina", build: (u) => "https://r.jina.ai/" + u, headers: () => ({ ...SOURCE_BROWSER_HEADERS, "X-Return-Format": "html" }), timeout: 25000 },
   { name: "allorigins", build: (u) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u), headers: () => ({ ...SOURCE_BROWSER_HEADERS, "Accept": "*/*" }), timeout: 20000 },
-  { name: "codetabs", build: (u) => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u), headers: () => ({ ...SOURCE_BROWSER_HEADERS, "Accept": "*/*" }), timeout: 20000 }
+  { name: "corsproxy", build: (u) => "https://corsproxy.io/?url=" + encodeURIComponent(u), headers: () => ({ ...SOURCE_BROWSER_HEADERS, "Accept": "*/*" }), timeout: 20000 },
+  { name: "codetabs", build: (u) => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u), headers: () => ({ ...SOURCE_BROWSER_HEADERS, "Accept": "*/*" }), timeout: 20000 },
+  { name: "jina", build: (u) => "https://r.jina.ai/" + u, headers: () => ({ ...SOURCE_BROWSER_HEADERS, "X-Return-Format": "html" }), timeout: 25000 }
 ];
 
 function sourceHtmlSleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -444,13 +583,7 @@ module.exports = async (req, res) => {
       if (op === "sitemap") {
         const xml = await fetchSourceHtml("https://www.oshakurfilms.com/sitemap.xml");
         if (!xml) return json(res, 502, { error: "Oshakur sitemap request failed (blocked or unreachable)" });
-        const slugs = [];
-        const re = /<loc>\s*https?:\/\/[^<\s]*\/watch\/([^<\s]+?)\s*<\/loc>/g;
-        let m2;
-        while ((m2 = re.exec(xml))) {
-          const s = String(m2[1] || "").toLowerCase();
-          if (s && slugs.indexOf(s) === -1) slugs.push(s);
-        }
+        const slugs = extractSitemapUrls(xml, /\/watch\/([A-Za-z0-9._~%-]+)$/i).map(s => s.toLowerCase());
         return json(res, 200, { slugs: slugs });
       }
       if (op === "pages") {
@@ -500,14 +633,13 @@ module.exports = async (req, res) => {
         const entries = [];
         const seen = new Set();
         const collect = (xml, type) => {
-          const re = /<loc>\s*https?:\/\/[^<\s]*\/(?:movies|tv)\/([^<\s]+?)\s*<\/loc>/g;
-          let m2;
-          while ((m2 = re.exec(xml))) {
-            const s = agasnowDecode(m2[1]).toLowerCase();
-            if (!s || seen.has(type + ":" + s)) continue;
-            seen.add(type + ":" + s);
-            entries.push({ slug: s, type: type });
-          }
+          const slugPath = type === "tv" ? /\/tv\/([A-Za-z0-9._~%-]+)$/i : /\/movies\/([A-Za-z0-9._~%-]+)$/i;
+          extractSitemapUrls(xml, slugPath).forEach(s => {
+            const dec = agasnowDecode(s).toLowerCase();
+            if (!dec || seen.has(type + ":" + dec)) return;
+            seen.add(type + ":" + dec);
+            entries.push({ slug: dec, type: type });
+          });
         };
         if (mRes.ok) collect(mRes.html, "movie");
         if (tRes.ok) collect(tRes.html, "tv");
@@ -580,6 +712,50 @@ module.exports = async (req, res) => {
       return json(res, 400, { error: "Invalid Agasobanuye Now op" });
     } catch (eAg) {
       return json(res, 502, { error: "Agasobanuye Now unreachable" });
+    }
+  }
+
+  if (action === "ai_check") {
+    /* Live Google fact-check (Gemini with Search grounding) \u2014 the 5th
+       opinion before any cleanup write. Uses the title, the source year/type
+       AND the scraped synopsis to resolve same-name films to the real one.
+       Set GEMINI_API_KEY in Vercel environment variables to enable. */
+    const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY || "";
+    if (!geminiKey) return json(res, 503, { error: "GEMINI_API_KEY is not configured in Vercel environment variables \u2014 add it to enable AI fact-check." });
+    const t = String((payload && payload.title) || "").trim();
+    if (!t || t.length > 300) return json(res, 400, { error: "Missing or invalid title" });
+    const srcYear = String((payload && payload.year) || "").trim().slice(0, 6);
+    const srcType = String((payload && payload.type) || "unknown").trim().slice(0, 20);
+    const srcDesc = String((payload && payload.description) || "").trim().slice(0, 900);
+    const prompt = "You are a film-database fact checker with web search. Identify the real film or series described below and answer ONLY with a JSON object, no other text.\n"
+      + "TITLE: " + t + "\n"
+      + "SOURCE YEAR: " + (srcYear || "unknown") + "\n"
+      + "SOURCE TYPE: " + (srcType || "unknown") + "\n"
+      + "SOURCE DESCRIPTION: " + (srcDesc || "none") + "\n"
+      + "Several different films can share this title \u2014 use the year and the plot description to pick the RIGHT one, and set same_title_different_film to true when the described film is NOT the most famous one.\n"
+      + 'Reply exactly as: {"real_title":"official title","type":"movie" or "series","year":number,"confidence":0-100,"same_title_different_film":true or false,"reason":"one short sentence"}';
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(geminiKey), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.1 }
+        }),
+        signal: AbortSignal.timeout(25000)
+      });
+      if (!r.ok) return json(res, 502, { error: "Gemini request failed (HTTP " + r.status + ")" });
+      const data = await r.json();
+      const cand = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+      const text = cand.map(p => p.text || "").join("");
+      const m = text.match(/\{[\s\S]*\}/);
+      let verdict = null;
+      if (m) { try { verdict = JSON.parse(m[0]); } catch (eParse) { verdict = null; } }
+      if (!verdict || !verdict.real_title) return json(res, 502, { error: "Gemini returned no usable verdict" });
+      return json(res, 200, { verdict: verdict });
+    } catch (eAi) {
+      return json(res, 502, { error: "Gemini unreachable" });
     }
   }
 

@@ -53,6 +53,29 @@ module.exports = async (req, res) => {
   let match = parseInt(req.query.match, 10);
   if (isNaN(match) || match < 0) match = 0;
 
+  /* Optional year hint (?year=) — pasted from source-site slugs or catalog
+     rows — disambiguates same-name titles from different eras by narrowing
+     the TMDB search and re-ranking candidates toward the hinted year. */
+  const yearHint = (() => {
+    const y = parseInt(req.query.year, 10);
+    return (y >= 1900 && y <= 2105) ? y : null;
+  })();
+
+  /* Optional source-synopsis hint (?overview=) \u2014 the description scraped
+     from the source site. Two movies can share a title AND a year; the plot
+     almost never lies. Candidates are re-ranked by plot-word overlap and the
+     response carries an overview_score so the caller can reject a bad match. */
+  const overviewHint = String(req.query.overview || "").slice(0, 1200).trim();
+  const normWords = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(w => w.length > 3);
+  const plotOverlap = (srcText, candText) => {
+    const src = new Set(normWords(srcText));
+    if (!src.size) return null;
+    const cand = normWords(candText);
+    if (!cand.length) return 0;
+    const hit = cand.reduce((n, w) => n + (src.has(w) ? 1 : 0), 0);
+    return Math.round(Math.min(100, (hit / Math.min(12, src.size)) * 100));
+  };
+
   // Season awareness: "Lupin: Season 1", "Lupin S02" or a pasted
   // themoviedb.org/tv/.../season/2 link targets one season — the search drops
   // the season suffix, and the response carries that season's poster and
@@ -82,17 +105,55 @@ module.exports = async (req, res) => {
     if (directId) {
       top = { id: directId };
     } else {
+      const yearQuery = yearHint
+        ? (mediaType === "tv" ? "&first_air_date_year=" + yearHint : "&year=" + yearHint)
+        : "";
       const searchRes = await fetch(
-        `https://api.themoviedb.org/3/search/${mediaType}?query=${encodeURIComponent(searchQuery)}&include_adult=true&language=en-US&page=1${keyQuery}`,
+        `https://api.themoviedb.org/3/search/${mediaType}?query=${encodeURIComponent(searchQuery)}&include_adult=true&language=en-US&page=1${yearQuery}${keyQuery}`,
         { headers, signal: AbortSignal.timeout(10000) }
       );
       if (!searchRes.ok) return json(res, 502, { error: await tmdbError(searchRes) });
       const searchData = await searchRes.json();
-      const results = (searchData && Array.isArray(searchData.results)) ? searchData.results : [];
+      let results = (searchData && Array.isArray(searchData.results)) ? searchData.results : [];
+      if (!results.length && yearHint) {
+        /* The hinted year can miss remakes stored under a different year —
+           retry once without the year filter so a wrong hint never 404s. */
+        const retryRes = await fetch(
+          `https://api.themoviedb.org/3/search/${mediaType}?query=${encodeURIComponent(searchQuery)}&include_adult=true&language=en-US&page=1${keyQuery}`,
+          { headers, signal: AbortSignal.timeout(10000) }
+        );
+        if (retryRes.ok) {
+          const retryData = await retryRes.json();
+          results = (retryData && Array.isArray(retryData.results)) ? retryData.results : [];
+        }
+      }
       if (!results.length) return json(res, 404, { error: `No match found on TMDB for '${searchQuery}' (searched as ${mediaType})` });
       matches = results.length;
       matchUsed = Math.min(match, matches - 1);
-      top = results[matchUsed];
+      /* With a year hint, exact-title same-year candidates win over whatever
+         TMDB's raw relevance put first (fixes "same name, different movie"). */
+      if (yearHint && !matchUsed) {
+        const norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+        const q = norm(searchQuery);
+        const yearOf = (c) => parseInt(String(c.release_date || c.first_air_date || "").slice(0, 4), 10) || 0;
+        const scored = results.slice(0, 8).map((c, i) => {
+          const t = norm(c.title || c.name || "");
+          let s = 0;
+          if (t === q) s += 4; else if (t.includes(q) || q.includes(t)) s += 2;
+          const cy = yearOf(c);
+          if (cy === yearHint) s += 3; else if (cy && Math.abs(cy - yearHint) <= 1) s += 1;
+          if (overviewHint) {
+            const ov = plotOverlap(overviewHint, c.overview || "");
+            if (ov !== null) s += ov >= 60 ? 4 : ov >= 40 ? 3 : ov >= 25 ? 2 : ov >= 10 ? 1 : 0;
+          }
+          return { c, s, i };
+        });
+        scored.sort((a, b) => b.s - a.s || a.i - b.i);
+        if (scored[0].s >= 4 && scored[0].i !== 0) top = scored[0].c;
+        else top = results[0];
+      } else {
+        top = results[matchUsed];
+      }
     }
 
     const detailRes = await fetch(
@@ -146,6 +207,8 @@ module.exports = async (req, res) => {
     const trailerUrl = bestVideo ? "https://www.youtube.com/watch?v=" + bestVideo.key : null;
     const trailerEmbedUrl = bestVideo ? "https://www.youtube.com/embed/" + bestVideo.key : null;
     return json(res, 200, {
+      media_type: mediaType,
+      overview_score: overviewHint ? plotOverlap(overviewHint, d.overview || "") : null,
       title: d.title || d.name || "",
       year: releaseDate ? releaseDate.slice(0, 4) : "",
       country: (d.production_countries && d.production_countries[0] && d.production_countries[0].name) || (d.origin_country && d.origin_country[0]) || "",

@@ -106,9 +106,12 @@ const OWNER_PORTAL_HTML = `
         </div>
         <div style="margin-top:14px;border-top:1px dashed #333;padding-top:12px">
           <b style="color:#ffcc00;font-size:13px">${icon("sparkles", 14)} Library Cleanup</b>
-          <p style="color:#999;font-size:12px;margin:6px 0 10px">Run in this order: <b>1)</b> Clean titles → <b>2)</b> Fix years &amp; genres (TMDB, ~6-10 min for the first run) → <b>3)</b> Refresh All Posters → <b>4)</b> Delete exact duplicates. Safe to re-run any time — already-fixed rows are skipped.</p>
+          <p style="color:#999;font-size:12px;margin:6px 0 10px">Run in this order: <b>1)</b> Clean titles → <b>2)</b> Fix types (TMDB) → <b>3)</b> Merge standalone episodes → <b>4)</b> Fix years &amp; genres (TMDB, ~6-10 min for the first run) → <b>5)</b> Refresh All Posters → <b>6)</b> Delete exact duplicates. Safe to re-run any time — already-fixed rows are skipped.</p>
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
             <button type="button" class="ghost" onclick="libraryCleanTitles()" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Clean titles (strip dubber names)</button>
+            <button type="button" class="ghost" onclick="libraryFixTypes()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Fix types (TMDB live check)</button>
+            <button type="button" class="ghost" onclick="libraryAiCheck()" style="padding:7px 14px;font-size:12.5px">${icon("globe", 13)} AI fact-check (Gemini)</button>
+            <button type="button" class="ghost" onclick="libraryMergeEpisodes()" style="padding:7px 14px;font-size:12.5px">${icon("play", 13)} Merge standalone episodes</button>
             <button type="button" class="ghost" onclick="libraryFixMeta()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Fix years &amp; genres (TMDB)</button>
             <button type="button" class="ghost" onclick="libraryDeleteDupes()" style="padding:7px 14px;font-size:12.5px">${icon("trash", 13)} Delete exact duplicates</button>
             <span id="libCleanStatus" style="color:#25D366;font-size:12px"></span>
