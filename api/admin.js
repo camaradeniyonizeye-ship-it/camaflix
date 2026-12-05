@@ -165,8 +165,11 @@ function oshakurParsePage(html, slug) {
     if (sp) dub = oshakurStripTags(sp[1]).slice(0, 60);
   }
   doc.dubber = dub;
-  if (/>Season</i.test(html) || /-s\d{1,2}-/.test(slug)) doc.type = "Season";
-  const SOCIAL = /(^|\.)(whatsapp\.com|chat\.whatsapp\.com|t\.me|telegram\.me|youtube\.com|youtu\.be|facebook\.com|instagram\.com|x\.com|twitter\.com|tiktok\.com|google\.com|googleapis\.com|apple\.com|vercel\.com|nextjs\.org|github\.com|themoviedb\.org|image\.tmdb\.org|imdb\.com|oshakurfilms\.com)$/i;
+  if (/>\s*Season\s*</i.test(html) || /-s\d{1,2}-/.test(slug)) doc.type = "Season";
+  /* NOTE: google.com is NOT in this suffix list on purpose \u2014 Drive links
+     (drive.google.com / docs.google.com) are the main video hosts. Plain
+     Google pages are excluded by exact host below instead. */
+  const SOCIAL = /(^|\.)(whatsapp\.com|chat\.whatsapp\.com|t\.me|telegram\.me|youtube\.com|youtu\.be|facebook\.com|instagram\.com|x\.com|twitter\.com|tiktok\.com|googleapis\.com|apple\.com|vercel\.com|nextjs\.org|github\.com|themoviedb\.org|image\.tmdb\.org|imdb\.com|oshakurfilms\.com)$/i;
   const watches = [];
   const downloads = [];
   const seen = new Set();
@@ -176,6 +179,8 @@ function oshakurParsePage(html, slug) {
     const href = am[1];
     const host = (href.match(/https?:\/\/([^\/?#"'']+)/i) || [])[1] || "";
     if (!host || SOCIAL.test(host)) continue;
+    /* Block bare Google pages (search/share/play badges) but keep Drive. */
+    if (/^(?:(?:www|play|accounts|mail|news|maps|sites)\.)?google\.com$/i.test(host)) continue;
     const text = oshakurStripTags(am[2]).toLowerCase();
     if (!text || text.length > 40 || seen.has(href)) continue;
     if (/watch|play|stream/.test(text)) { watches.push(href); seen.add(href); }
@@ -195,9 +200,27 @@ function oshakurParsePage(html, slug) {
       if (watches.length >= 6) break;
     }
   }
+  /* Season pages list every entry as "Episode N" + Watch + Download. Capture
+     those labels (between the Watch/Download heading and Summary) in order so
+     episodes keep their real numbers, and treat a multi-episode page as a
+     Season even when the slug does not say "season" (e.g. /watch/griselda). */
+  let seg = html;
+  const wHead = html.match(/Watch\s*\/\s*Download/i);
+  if (wHead && typeof wHead.index === "number") {
+    const after = html.slice(wHead.index);
+    const sumM = after.match(/>\s*Summary\s*</i);
+    seg = sumM && typeof sumM.index === "number" ? after.slice(0, sumM.index) : after;
+  }
+  const labels = [];
+  const lRe = />\s*Episode\s*(\d{1,3})\s*</gi;
+  let lm;
+  while ((lm = lRe.exec(seg))) labels.push(parseInt(lm[1], 10) || 0);
   const n = Math.max(watches.length, downloads.length);
+  if (labels.length >= 2 && n >= 2) doc.type = "Season";
   for (let i = 0; i < n; i++) {
-    doc.parts.push({ streamingLink: watches[i] || downloads[i] || "", downloadLink: downloads[i] || watches[i] || "" });
+    const part = { streamingLink: watches[i] || downloads[i] || "", downloadLink: downloads[i] || watches[i] || "" };
+    if (labels[i]) part.label = "Episode " + labels[i];
+    doc.parts.push(part);
   }
   return doc;
 }

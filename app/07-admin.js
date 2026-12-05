@@ -1000,8 +1000,11 @@ async function daddyBuildPayload(doc) {
       const parsed = parseUniversalLink(p.streamingLink || p.downloadLink || "");
       const dl = parseUniversalLink(p.downloadLink || p.streamingLink || "").downloadUrl;
       /* Some Daddy M episodes only have a MediaFire page + Drive file — fall
-         back to the direct download URL so the episode still plays. */
-      episodes.push({ num: i + 1, title: "Episode " + (i + 1), url: parsed.watchUrl || dl || "", dl: dl || "", added_at: new Date().toISOString() });
+         back to the direct download URL so the episode still plays. Oshakur
+         season pages carry real "Episode N" labels — keep those numbers. */
+      const lbl = p && p.label ? String(p.label) : "";
+      const lblNum = lbl ? (parseInt((lbl.match(/(\d{1,3})/) || [])[1], 10) || 0) : 0;
+      episodes.push({ num: lblNum || i + 1, title: lbl || "Episode " + (i + 1), url: parsed.watchUrl || dl || "", dl: dl || "", added_at: new Date().toISOString() });
     });
     watchUrl = episodes[0].url;
     downloadUrl = episodes[0].dl || watchUrl;
@@ -1281,14 +1284,25 @@ function oshakurProxy(payload) {
 }
 
 /* Slug -> comparable title + mother series + episode number.
-   "shaka-ilembe-ep8-senior"        -> mother "shaka-ilembe", ep 8
-   "la-casa-de-papel-s01-ep10-rocky" -> mother "la-casa-de-papel", ep 10
-   "robin-hood"                      -> no mother, no ep */
+   "shaka-ilembe-ep8-senior"        -> mother "shaka ilembe", ep 8
+   "la-casa-de-papel-s01-ep10-rocky" -> mother "la casa de papel", ep 10
+   "homeland-s1ep3-rocky"           -> mother "homeland", ep 3
+   "vis-a-vis-season-1"             -> SEASON ROOT, title "vis a vis season 1"
+   "lupin-season-3"                 -> SEASON ROOT, title "lupin season 3"
+   "robin-hood"                     -> no mother, no ep */
 function oshakurSlugInfo(slug) {
   const s = String(slug || "").toLowerCase();
-  const m = s.match(/^(.*?)(?:-s\d{1,2})?-ep?\.?(\d{1,3})[ab]?(?:-.+)?$/);
-  if (m && m[1]) return { title: s.replace(/-/g, " ").trim(), mother: m[1].replace(/-+/g, " ").trim(), ep: parseInt(m[2], 10) || 0 };
-  return { title: s.replace(/-/g, " ").trim(), mother: "", ep: 0 };
+  /* Season-root slugs: Oshakur's /seasons catalog puts a WHOLE season on one
+     page ("<base>-season-N"), so it imports as its own series titled
+     "<Base> Season N" (Lupin Season 2/3/4 stay separate rows). */
+  let m = s.match(/^(.*?)-seasons?-?(\d{1,2})$/);
+  if (m && m[1]) return { title: (m[1].replace(/-+/g, " ").trim() + " Season " + (parseInt(m[2], 10) || 1)).trim(), mother: "", ep: 0, season: parseInt(m[2], 10) || 1, isSeason: true };
+  /* Combined season+episode slugs ("homeland-s1ep3-rocky"). */
+  m = s.match(/^(.*?)-s\d{1,2}ep\.?(\d{1,3})[ab]?(?:-.+)?$/);
+  if (m && m[1]) return { title: s.replace(/-/g, " ").trim(), mother: m[1].replace(/-+/g, " ").trim(), ep: parseInt(m[2], 10) || 0, season: 0 };
+  m = s.match(/^(.*?)(?:-s\d{1,2})?-(?:ep|e)\.?-?(\d{1,3})[ab]?(?:-.+)?$/);
+  if (m && m[1]) return { title: s.replace(/-/g, " ").trim(), mother: m[1].replace(/-+/g, " ").trim(), ep: parseInt(m[2], 10) || 0, season: 0 };
+  return { title: s.replace(/-/g, " ").trim(), mother: "", ep: 0, season: 0 };
 }
 
 /* Index the CamaFlix library the same way daddyMissingCheck does: by
@@ -1352,7 +1366,7 @@ async function oshakurScan() {
       }
       const k = daddyNormTitle(info.title);
       if (byTitle.has(k)) return; /* likely already have (dubber confirmed at import time) */
-      missing.push({ slug: slug, mother: "", title: info.title, guess: info.title });
+      missing.push({ slug: slug, mother: "", title: info.title, guess: info.title, isSeason: !!info.isSeason });
     });
     window._oshakurMissing = missing;
     window._oshakurUpdates = updates;
@@ -1368,7 +1382,7 @@ async function oshakurScan() {
     let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83c\udf0d ' + missing.length + ' likely-missing of ' + slugs.length + ' Oshakur links (titles + dubbers confirmed from their pages during import):</div>';
     missing.slice(0, 400).forEach(d => {
       html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
-        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(d.guess) + (d.mother ? ' \u2022 <span style="color:#25D366">\ud83c\udfac episodes \u2192 one series</span>' : '') + '</div>'
+        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(d.guess) + (d.mother ? ' \u2022 <span style="color:#25D366">\ud83c\udfac episodes \u2192 one series</span>' : (d.isSeason ? ' \u2022 <span style="color:#25D366">\ud83d\udcfa season \u2192 one series</span>' : '')) + '</div>'
         + '<div style="font-size:11px;color:#9ca3af">' + escAdminHtml(d.slug) + '</div></div>'
         + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="oshakurImportOne(\'' + d.slug + '\', this)">\u2b07\ufe0f Import</button></div>';
     });
