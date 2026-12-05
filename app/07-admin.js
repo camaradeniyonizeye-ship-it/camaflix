@@ -37,14 +37,16 @@ function bioLockEnabled() {
   try { return bioSupported() && !!(JSON.parse(localStorage.getItem(BIO_KEY) || "null") || {}).credId; } catch (eBioEn) { return false; }
 }
 
+/* Assertion uses DISCOVERABLE credentials (no allowCredentials): any passkey
+   registered for this site can verify - the ones synced through iCloud
+   Keychain / Google Password Manager / Samsung Pass / Windows Hello, on every
+   device signed into the owner's account, plus the "use a phone" QR flow. */
 async function bioAssert() {
-  let st = null;
-  try { st = JSON.parse(localStorage.getItem(BIO_KEY) || "null"); } catch (eBioSt) { return false; }
-  if (!st || !st.credId) return false;
+  if (!bioSupported()) return false;
   try {
     const cred = await navigator.credentials.get({ publicKey: {
       challenge: bioRandBytes(32),
-      allowCredentials: [{ type: "public-key", id: b64uToBuf(st.credId) }],
+      rpId: location.hostname,
       userVerification: "required",
       timeout: 60000
     }});
@@ -63,7 +65,7 @@ async function bioEnroll() {
       rp: { name: "CamaFlix Owner Portal", id: location.hostname },
       user: { id: bioRandBytes(16), name: "camaflix-owner", displayName: "CamaFlix Owner" },
       pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
-      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+      authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
       timeout: 60000,
       attestation: "none"
     }});
@@ -71,7 +73,7 @@ async function bioEnroll() {
     localStorage.setItem(BIO_KEY, JSON.stringify({ credId: bufToB64u(cred.rawId), enabled: true, date: new Date().toISOString() }));
     logActivity("Biometric lock enabled for the Owner Portal.");
     refreshBioUI();
-    alert("Biometric lock ON. Unlocking the Owner Portal now needs your PIN AND your fingerprint / Face ID on this device.");
+    alert("Fingerprint lock ON. Your passkey lives in your device's secure hardware and syncs through iCloud Keychain / Google Password Manager - so your prints work on every device signed into your account. Unlock with one touch, or the PIN if the sensor fails.");
   } catch (eBioCreate) {
     alert("Biometric setup was cancelled or is not available on this device. The lock is unchanged.");
   }
@@ -109,8 +111,6 @@ function refreshBioUI() {
   if (hint) hint.style.display = on ? "block" : "none";
   const unlockBtn = document.getElementById("bioUnlockBtn");
   if (unlockBtn) unlockBtn.style.display = on ? "flex" : "none";
-  const pinWrap = document.getElementById("adminPinWrap");
-  if (pinWrap) pinWrap.style.display = on ? "none" : "block";
 }
 
 let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true" && !bioLockEnabled();
