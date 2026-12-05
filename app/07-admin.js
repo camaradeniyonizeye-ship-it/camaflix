@@ -95,6 +95,7 @@ async function disableBioWithPin() {
   localStorage.removeItem(BIO_KEY);
   logActivity("Biometric lock disabled with Owner PIN.");
   refreshBioUI();
+  refreshAdminUI();
   alert("Biometric lock disabled. Unlock the portal with your PIN now.");
 }
 
@@ -106,6 +107,10 @@ function refreshBioUI() {
   if (btn) btn.textContent = on ? "Disable biometric lock" : "Enable biometric lock";
   const hint = document.getElementById("bioLockHint");
   if (hint) hint.style.display = on ? "block" : "none";
+  const unlockBtn = document.getElementById("bioUnlockBtn");
+  if (unlockBtn) unlockBtn.style.display = on ? "flex" : "none";
+  const pinWrap = document.getElementById("adminPinWrap");
+  if (pinWrap) pinWrap.style.display = on ? "none" : "block";
 }
 
 let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true" && !bioLockEnabled();
@@ -113,15 +118,6 @@ let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true" &
 async function unlockAdmin() {
   const entered = document.getElementById("adminPinInput").value.trim();
   if (await verifyAdminPin(entered)) {
-    if (bioLockEnabled()) {
-      const okBio = await bioAssert();
-      if (!okBio) {
-        const errEl = document.getElementById("adminPinError");
-        errEl.innerHTML = 'Biometric check failed \u2014 use your fingerprint / Face ID. <button class="ghost" style="padding:4px 10px;font-size:11px;margin-left:6px" onclick="disableBioWithPin()">Disable with PIN</button>';
-        errEl.style.display = "block";
-        return;
-      }
-    }
     isAdminUnlocked = true;
     sessionStorage.setItem("camaflix_admin_auth", "true");
     try { sessionStorage.setItem("cama_admin_pin", entered); } catch (e) {}
@@ -135,6 +131,24 @@ async function unlockAdmin() {
   } else {
     document.getElementById("adminPinError").style.display = "block";
   }
+}
+
+/* Fingerprint-only unlock: one touch opens the portal, like a second screen
+   lock. The PIN below stays as a silent backup for sensor failures. */
+async function unlockBio() {
+  const okBio = await bioAssert();
+  if (!okBio) {
+    const errEl = document.getElementById("adminPinError");
+    errEl.textContent = "Fingerprint did not pass. Try again or use the PIN below.";
+    errEl.style.display = "block";
+    return;
+  }
+  isAdminUnlocked = true;
+  sessionStorage.setItem("camaflix_admin_auth", "true");
+  try { localStorage.setItem("camaflix_owner_device", "1"); } catch (e) {}
+  document.getElementById("adminPinError").style.display = "none";
+  logActivity("Admin portal unlocked with biometric.");
+  refreshAdminUI();
 }
 
 function lockAdmin() {

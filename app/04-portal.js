@@ -8,9 +8,15 @@ const OWNER_PORTAL_HTML = `
     <div style="margin-bottom:8px">${icon("lock", 34)}</div>
     <h2>Owner Access</h2>
     <p style="color:#999;font-size:13px;margin-top:6px">Enter your private PIN to continue.</p>
-    <p id="bioLockHint" style="display:none;color:#22c55e;font-size:12px;margin-top:6px">${icon("shield", 12)} Second lock ON: after your PIN, this device will ask for your fingerprint / Face ID.</p>
-    <input type="password" id="adminPinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()">
-    <button class="watch" style="width:100%;justify-content:center" onclick="unlockAdmin()">Unlock</button>
+    <p id="bioLockHint" style="display:none;color:#22c55e;font-size:13px;margin-top:8px;font-weight:700">${icon("shield", 13)} Fingerprint lock is ON — touch to open.</p>
+    <button class="watch" id="bioUnlockBtn" style="display:none;width:100%;justify-content:center;margin-top:8px" onclick="unlockBio()">${icon("shield", 14)} Unlock with fingerprint</button>
+    <div id="adminPinWrap" style="margin-top:8px">
+      <details style="margin-top:4px">
+        <summary style="color:#777;font-size:12px;cursor:pointer;text-align:center">Use PIN instead</summary>
+        <input type="password" id="adminPinInput" placeholder="••••" style="margin-top:8px" onkeydown="if(event.key==='Enter')unlockAdmin()">
+        <button class="watch" style="width:100%;justify-content:center" onclick="unlockAdmin()">Unlock with PIN</button>
+      </details>
+    </div>
     <p id="adminPinError" style="color:#ff4d4d;font-size:12px;margin-top:10px;display:none">Wrong PIN.</p>
   </div>
 
