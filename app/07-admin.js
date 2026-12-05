@@ -104,6 +104,8 @@ function refreshBioUI() {
   if (badge) { badge.textContent = on ? "ON" : "OFF"; badge.style.color = on ? "#22c55e" : "#777"; }
   const btn = document.getElementById("bioLockBtn");
   if (btn) btn.textContent = on ? "Disable biometric lock" : "Enable biometric lock";
+  const hint = document.getElementById("bioLockHint");
+  if (hint) hint.style.display = on ? "block" : "none";
 }
 
 let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true" && !bioLockEnabled();
