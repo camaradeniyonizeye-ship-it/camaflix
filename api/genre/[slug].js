@@ -6,6 +6,22 @@ const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
 const SITE = CANONICAL_HOST;
 const MOVIES_Q = "/rest/v1/movies?select=title,img,\"desc\",genre,dubber,year,country,type,created_at,coming_soon&order=created_at.desc&limit=1000";
 
+/* PostgREST caps a single request at 1000 rows; paginate until a short page. */
+async function fetchAllMovies() {
+  let all = [];
+  for (let off = 0; off < 5000; off += 1000) {
+    const r = await fetch(SUPABASE_URL + MOVIES_Q + "&offset=" + off, {
+      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+    });
+    if (!r.ok) break;
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows.length) break;
+    all = all.concat(rows);
+    if (rows.length < 1000) break;
+  }
+  return all;
+}
+
 function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
   return CANONICAL_HOST;
@@ -127,10 +143,7 @@ module.exports = async (req, res) => {
   if (!reqSlug) { res.statusCode = 302; res.setHeader("Location", SITE + "/movies"); return res.end(); }
 
   try {
-    const r = await fetch(SUPABASE_URL + MOVIES_Q, {
-      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
-    });
-    const rows = r.ok ? await r.json() : [];
+    const rows = await fetchAllMovies();
     const works = rows.filter(m => String(m.genre || "").split(",").some(part => slugify(part.trim()) === reqSlug));
     const name = (() => {
       for (const m of works) {

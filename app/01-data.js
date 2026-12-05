@@ -85,14 +85,28 @@ async function loadMoviesFromCloud() {
     refreshAdminUI();
   }
   try {
-    const cloudFetch = _supabase.from('movies').select('*').order('id', { ascending: false });
-    const cloudTimeout = new Promise(res => setTimeout(() => res({ data: null, error: { message: 'cloud timeout' } }), 15000));
+    /* PostgREST caps a single request at 1000 rows, so an unbounded select
+       silently truncated the catalog (portal showed 1000, movie page fewer).
+       Page through with .range() until a short page ends the loop. */
+    const cloudFetch = (async () => {
+      const PAGE = 1000, MAX_ROWS = 20000;
+      let all = [];
+      for (let off = 0; off < MAX_ROWS; off += PAGE) {
+        const { data: page, error: pageErr } = await _supabase.from('movies')
+          .select('*').order('id', { ascending: false }).range(off, off + PAGE - 1);
+        if (pageErr || !Array.isArray(page) || !page.length) break;
+        all = all.concat(page);
+        if (page.length < PAGE) break;
+      }
+      return { data: all.length ? all : null, error: all.length ? null : { message: 'catalog empty' } };
+    })();
+    const cloudTimeout = new Promise(res => setTimeout(() => res({ data: null, error: { message: 'cloud timeout' } }), 25000));
     const { data, error } = await Promise.race([cloudFetch, cloudTimeout]);
     if (error || !data || data.length === 0) {
       if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
     } else {
       MOVIES = [...localExtras, ...data].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
-      localStorage.setItem("camaflix_movies_cache_v1", JSON.stringify(data));
+      try { localStorage.setItem("camaflix_movies_cache_v1", JSON.stringify(data)); } catch (eQuota) {}
     }
   } catch (err) {
     if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];

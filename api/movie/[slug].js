@@ -10,7 +10,7 @@ function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
   return CANONICAL_HOST;
 }
-const FIELDS = 'select=title,img,"desc",dubber,genre,year,country,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=2000';
+const FIELDS = 'select=title,img,"desc",dubber,genre,year,country,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=1000';
 
 const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
 
@@ -100,24 +100,33 @@ function pageFor(m, slug, SITE, allRows) {
 
 // Catalog rows are shared across warm invocations so WhatsApp's crawler (short
 // fetch timeout) always gets a fast response; one retry guards transient errors.
+// PostgREST caps a single request at 1000 rows, so pages are fetched with
+// offset until a short page ends the loop.
 let _rowsCache = { rows: null, at: 0 };
 async function fetchCatalogRows() {
   if (_rowsCache.rows && Date.now() - _rowsCache.at < 60000) return _rowsCache.rows;
-  for (let i = 0; i < 2; i++) {
-    try {
-      const r = await fetch(SUPABASE_URL + "/rest/v1/movies?" + FIELDS, {
-        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
-      });
-      if (r.ok) {
+  let all = null;
+  for (let attempt = 0; attempt < 2 && !all; attempt++) {
+    all = [];
+    for (let off = 0; off < 5000; off += 1000) {
+      try {
+        const r = await fetch(SUPABASE_URL + "/rest/v1/movies?" + FIELDS + "&offset=" + off, {
+          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+        });
+        if (!r.ok) { all = null; break; }
         const rows = await r.json();
-        if (Array.isArray(rows) && rows.length) {
-          _rowsCache.rows = rows;
-          _rowsCache.at = Date.now();
-          return rows;
-        }
-      }
-    } catch (e) {}
-    if (i === 0) { await new Promise(function (res) { setTimeout(res, 400); }); }
+        if (!Array.isArray(rows)) { all = null; break; }
+        all = all.concat(rows);
+        if (rows.length < 1000) break;
+      } catch (e) { all = null; break; }
+    }
+    if (all && !all.length) all = null;
+    if (!all && attempt === 0) { await new Promise(function (res) { setTimeout(res, 400); }); }
+  }
+  if (all && all.length) {
+    _rowsCache.rows = all;
+    _rowsCache.at = Date.now();
+    return all;
   }
   return _rowsCache.rows || [];
 }
