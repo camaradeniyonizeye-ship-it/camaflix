@@ -1269,6 +1269,277 @@ async function daddyImportAll() {
   try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
 }
 
+/* ===== OSHAKUR FILMS: full-catalog scan + import (via /api/admin "oshakur"
+   proxy). Their site has no public JSON API and blocks cross-origin browser
+   fetches, so slugs come from their sitemap and each /watch/<slug> page is
+   parsed server-side into a Daddy-M-shaped doc, then fed through the SAME
+   pipeline as the Daddy M importer (daddyBuildPayload -> daddyInsertMovie,
+   daddyAppendEpisodes for new episodes). ===== */
+
+function oshakurProxy(payload) {
+  return adminWrite({ action: "oshakur", payload: payload });
+}
+
+/* Slug -> comparable title + mother series + episode number.
+   "shaka-ilembe-ep8-senior"        -> mother "shaka-ilembe", ep 8
+   "la-casa-de-papel-s01-ep10-rocky" -> mother "la-casa-de-papel", ep 10
+   "robin-hood"                      -> no mother, no ep */
+function oshakurSlugInfo(slug) {
+  const s = String(slug || "").toLowerCase();
+  const m = s.match(/^(.*?)(?:-s\d{1,2})?-ep?\.?(\d{1,3})[ab]?(?:-.+)?$/);
+  if (m && m[1]) return { title: s.replace(/-/g, " ").trim(), mother: m[1].replace(/-+/g, " ").trim(), ep: parseInt(m[2], 10) || 0 };
+  return { title: s.replace(/-/g, " ").trim(), mother: "", ep: 0 };
+}
+
+/* Index the CamaFlix library the same way daddyMissingCheck does: by
+   normalized base title -> dubbers / epsMax / isSeries. */
+async function oshakurLibraryIndex() {
+  let mine = [];
+  try { mine = await adminRead("movies", { select: "title,dubber,type,episodes", limit: 5000 }); } catch (eRead) {}
+  if (!mine || !mine.length) mine = (typeof MOVIES !== "undefined" ? MOVIES : []).map(m => ({ title: m.title, dubber: m.dubber, type: m.type, episodes: m.episodes }));
+  const byTitle = new Map();
+  (mine || []).forEach(m => {
+    const raw = String(m.title || "");
+    let base = raw;
+    let d = String(m.dubber || "").trim();
+    if (raw.includes(" - ")) {
+      base = raw.split(" - ")[0].trim();
+      if (!d || /^camaflix$/i.test(d)) d = raw.split(" - ").slice(1).join(" - ").trim();
+    }
+    const k = daddyNormTitle(base);
+    if (!k) return;
+    if (!byTitle.has(k)) byTitle.set(k, { dubbers: new Set(), unknown: false, epsMax: 0, isSeries: false });
+    const entry = byTitle.get(k);
+    if (d && !/^camaflix$/i.test(d)) entry.dubbers.add(d.toLowerCase());
+    else entry.unknown = true;
+    entry.epsMax = Math.max(entry.epsMax || 0, Array.isArray(m.episodes) ? m.episodes.length : 0);
+    if (String(m.type || "").toLowerCase() === "series") entry.isSeries = true;
+  });
+  return byTitle;
+}
+
+async function oshakurScan() {
+  const btn = document.getElementById("oshakurScanBtn");
+  const status = document.getElementById("oshakurStatus");
+  const box = document.getElementById("oshakurBox");
+  const oldLabel = btn ? btn.innerText : "";
+  if (btn) { btn.disabled = true; btn.innerText = "\u23f3 Scanning..."; }
+  try {
+    if (status) { status.style.color = "#25D366"; status.textContent = "Fetching Oshakur sitemap ..."; }
+    if (box) box.style.display = "none";
+    const out = await oshakurProxy({ op: "sitemap" });
+    const slugs = (out && out.slugs) || [];
+    if (!slugs.length) throw new Error("Oshakur sitemap returned no /watch/ links");
+    if (status) status.textContent = "Loading your CamaFlix library ...";
+    const byTitle = await oshakurLibraryIndex();
+    const missing = [];
+    const updates = [];
+    const seenMother = new Set();
+    slugs.forEach(slug => {
+      const info = oshakurSlugInfo(slug);
+      if (info.mother && info.ep) {
+        const mother = byTitle.get(daddyNormTitle(info.mother));
+        if (mother && (mother.isSeries || mother.epsMax > 0) && info.ep > mother.epsMax) {
+          if (!seenMother.has(info.mother)) {
+            seenMother.add(info.mother);
+            updates.push({ slug: slug, mother: info.mother, title: info.mother, ep: info.ep, mine: mother.epsMax, dubber: "" });
+          }
+          return;
+        }
+        if (mother) return; /* episode of a series we already have, up to date */
+        if (!missing.some(x => x.mother === info.mother)) missing.push({ slug: slug, mother: info.mother, title: info.title, guess: info.mother.replace(/-/g, " ") });
+        return;
+      }
+      const k = daddyNormTitle(info.title);
+      if (byTitle.has(k)) return; /* likely already have (dubber confirmed at import time) */
+      missing.push({ slug: slug, mother: "", title: info.title, guess: info.title });
+    });
+    window._oshakurMissing = missing;
+    window._oshakurUpdates = updates;
+    if (!box) return;
+    if (!missing.length && !updates.length) {
+      box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Nothing missing \u2014 CamaFlix already covers the Oshakur catalog (' + slugs.length + ' links scanned).</div>';
+      box.style.display = "block";
+      const ia = document.getElementById("oshakurImportAllBtn");
+      if (ia) ia.style.display = "none";
+      if (status) status.textContent = "\u2705 Nothing missing from Oshakur.";
+      return;
+    }
+    let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83c\udf0d ' + missing.length + ' likely-missing of ' + slugs.length + ' Oshakur links (titles + dubbers confirmed from their pages during import):</div>';
+    missing.slice(0, 400).forEach(d => {
+      html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
+        + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(d.guess) + (d.mother ? ' \u2022 <span style="color:#25D366">\ud83c\udfac episodes \u2192 one series</span>' : '') + '</div>'
+        + '<div style="font-size:11px;color:#9ca3af">' + escAdminHtml(d.slug) + '</div></div>'
+        + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="oshakurImportOne(\'' + d.slug + '\', this)">\u2b07\ufe0f Import</button></div>';
+    });
+    if (missing.length > 400) html += '<div style="color:#9ca3af;padding:6px 2px;font-size:12px">... and ' + (missing.length - 400) + ' more (use Import all)</div>';
+    if (updates.length) {
+      html += '<div style="color:#25D366;padding:10px 2px 4px;font-weight:700">\ud83c\udfac ' + updates.length + ' series with NEW episodes on Oshakur:</div>';
+      updates.forEach(u => {
+        html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
+          + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(u.title) + '</div>'
+          + '<div style="font-size:11px;color:#9ca3af">you have ' + u.mine + ' episodes \u2022 Oshakur has EP' + u.ep + '</div></div>'
+          + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="oshakurAddEpisodes(\'' + u.slug + '\', this)">\u2795 Add episodes</button></div>';
+      });
+      html += '<div style="padding:8px 2px"><button type="button" class="ghost" style="padding:5px 12px;font-size:12px" onclick="oshakurAddAllEpisodes(this)">\u2b07\ufe0f Add all new episodes</button></div>';
+    }
+    box.innerHTML = html;
+    box.style.display = "block";
+    const ia2 = document.getElementById("oshakurImportAllBtn");
+    if (ia2 && missing.length) { ia2.style.display = "inline-block"; ia2.innerText = "\u2b07\ufe0f Import all " + missing.length + " missing"; }
+    if (status) { status.style.color = "#fbbf24"; status.textContent = "\ud83c\udf0d " + missing.length + " likely missing, " + updates.length + " series with new episodes."; }
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Scan failed"); }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = oldLabel; }
+  }
+}
+
+/* Fetch Oshakur pages in small batches (serverless-friendly), tolerating
+   per-page failures. */
+async function oshakurFetchDocs(slugs, statusEl, baseMsg) {
+  const docs = [];
+  for (let i = 0; i < slugs.length; i += 6) {
+    const batch = slugs.slice(i, i + 6);
+    try {
+      const out = await oshakurProxy({ op: "pages", slugs: batch });
+      if (out && Array.isArray(out.docs)) docs.push.apply(docs, out.docs);
+    } catch (eBatch) { /* skip failed batch */ }
+    if (statusEl && baseMsg) statusEl.textContent = baseMsg + " (" + Math.min(i + 6, slugs.length) + "/" + slugs.length + ")";
+    await new Promise(r => setTimeout(r, 150));
+  }
+  return docs;
+}
+
+async function oshakurImportOne(slug, btnEl) {
+  const status = document.getElementById("oshakurStatus");
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
+  try {
+    const docs = await oshakurFetchDocs([slug], status, "Fetching");
+    const doc = docs.find(d => d && d.slug === slug && !d.error);
+    if (!doc) throw new Error("Could not load the Oshakur page");
+    const payload = await daddyBuildPayload(doc);
+    if (!payload) throw new Error("No video links on the Oshakur page");
+    await daddyInsertMovie(payload);
+    if (window._oshakurMissing) window._oshakurMissing = window._oshakurMissing.filter(d => d.slug !== slug);
+    if (btnEl) btnEl.innerText = "\u2705 Imported";
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported \"" + payload.title + "\""; }
+    try { logActivity("Imported from Oshakur: \"" + payload.title + "\"."); } catch (eLog) {}
+  } catch (err) {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Import failed"); }
+  }
+}
+
+async function oshakurImportAll() {
+  const list = (window._oshakurMissing || []).slice();
+  if (!list.length) return;
+  if (!confirm("Import all " + list.length + " likely-missing titles from Oshakur Films into Supabase?\n\nEach title's real title, dubber, poster, description and video links are read from their pages (batches of 6). Titles you already have with the same dubber are skipped automatically. This runs one by one and can take a long while \u2014 keep this tab open.")) return;
+  const btn = document.getElementById("oshakurImportAllBtn");
+  const status = document.getElementById("oshakurStatus");
+  const box = document.getElementById("oshakurBox");
+  if (btn) btn.disabled = true;
+  const byTitle = await oshakurLibraryIndex();
+  let ok = 0, skipped = 0, failed = 0, noLinks = 0;
+  for (let i = 0; i < list.length; i += 6) {
+    const batch = list.slice(i, i + 6);
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing from Oshakur " + Math.min(i + 6, list.length) + "/" + list.length + " ..."; }
+    const docs = [];
+    try {
+      const out = await oshakurProxy({ op: "pages", slugs: batch.map(d => d.slug) });
+      if (out && Array.isArray(out.docs)) docs.push.apply(docs, out.docs);
+    } catch (eBatch) { failed += batch.length; continue; }
+    for (const d of batch) {
+      const doc = docs.find(x => x && x.slug === d.slug && !x.error);
+      if (!doc) { failed++; continue; }
+      try {
+        const title = daddyCleanTitle(doc.title) || (d.mother ? d.mother.replace(/-/g, " ") : d.title);
+        const dd = String(doc.dubber || "").trim().toLowerCase();
+        const k = daddyNormTitle(title);
+        const have = byTitle.get(k);
+        if (have && (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown)) { skipped++; continue; }
+        /* Episode slugs of a series we do NOT have yet: import as one series. */
+        const info = oshakurSlugInfo(d.slug);
+        if (info.mother && info.ep) {
+          const sibs = list.filter(x => oshakurSlugInfo(x.slug).mother === info.mother);
+          if (sibs.length > 1 && sibs[0].slug !== d.slug) { skipped++; continue; } /* imported with the first sibling */
+          const motherTitle = info.mother.replace(/-/g, " ");
+          const payload = await daddyBuildPayload({ title: motherTitle, dubber: doc.dubber, category: doc.category, type: "Season", poster: doc.poster, description: doc.description, parts: docs.filter(x => x && !x.error && oshakurSlugInfo(x.slug).mother === info.mother).reduce((acc, x) => acc.concat(x.parts || []), []) });
+          if (!payload) { noLinks++; continue; }
+          await daddyInsertMovie(payload);
+          ok++;
+          try { logActivity("Imported from Oshakur (series): \"" + payload.title + "\" with " + payload.episodes.length + " episodes."); } catch (eLog2) {}
+        } else {
+          const payload = await daddyBuildPayload(doc);
+          if (!payload) { noLinks++; continue; }
+          await daddyInsertMovie(payload);
+          ok++;
+          try { logActivity("Imported from Oshakur: \"" + payload.title + "\"."); } catch (eLog3) {}
+        }
+        if (have) have.dubbers.add(dd || "unknown");
+      } catch (eImp) { failed++; }
+      await new Promise(r => setTimeout(r, 200));
+    }
+  }
+  if (btn) { btn.disabled = false; btn.style.display = "none"; }
+  window._oshakurMissing = [];
+  if (box) {
+    box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Oshakur import finished \u2014 ' + ok + " imported"
+      + (skipped ? ", " + skipped + " skipped (already have that dubber's version)" : "")
+      + (noLinks ? ", " + noLinks + " skipped (no video links)" : "")
+      + (failed ? ", " + failed + " failed" : "") + ".</div>";
+  }
+  if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported " + ok + " titles from Oshakur."; }
+  try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
+}
+
+async function oshakurAddEpisodes(slug, btnEl) {
+  const status = document.getElementById("oshakurStatus");
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
+  try {
+    const docs = await oshakurFetchDocs([slug], status, "Fetching");
+    const doc = docs.find(d => d && d.slug === slug && !d.error);
+    if (!doc) throw new Error("Could not load the Oshakur page");
+    /* Rewrite the episode title so daddyAppendEpisodes matches the mother row
+       ("shaka-ilembe-ep8-senior" -> "Shaka Ilembe Episode 8"). */
+    const info = oshakurSlugInfo(slug);
+    const motherTitle = (info.mother || doc.title).replace(/-+/g, " ");
+    const msg = await daddyAppendEpisodes({ title: daddyCleanTitle(motherTitle) + " Episode " + info.ep, dubber: doc.dubber, parts: doc.parts });
+    if (btnEl) btnEl.innerText = "\u2705 Added";
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 " + msg; }
+    if (window._oshakurUpdates) window._oshakurUpdates = window._oshakurUpdates.filter(u => u.slug !== slug);
+  } catch (err) {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Add failed"); }
+  }
+}
+
+async function oshakurAddAllEpisodes(btnEl) {
+  const status = document.getElementById("oshakurStatus");
+  const list = (window._oshakurUpdates || []).slice();
+  if (!list.length) { if (status) status.textContent = "\u2705 Nothing to add."; return; }
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 Adding..."; }
+  let ok = 0, failed = 0, fresh = 0;
+  for (let i = 0; i < list.length; i++) {
+    const u = list[i];
+    if (status) status.textContent = "\ud83c\udfac Adding episodes " + (i + 1) + "/" + list.length + ": " + escAdminHtml(u.title) + " ...";
+    try {
+      const docs = await oshakurFetchDocs([u.slug], status, "Fetching");
+      const doc = docs.find(d => d && d.slug === u.slug && !d.error);
+      if (!doc) { failed++; continue; }
+      const info = oshakurSlugInfo(u.slug);
+      const motherTitle = (info.mother || doc.title).replace(/-+/g, " ");
+      const msg = await daddyAppendEpisodes({ title: daddyCleanTitle(motherTitle) + " Episode " + info.ep, dubber: doc.dubber, parts: doc.parts });
+      if (/^Added \d+/.test(msg)) { ok++; const mN = msg.match(/Added (\d+)/); fresh += mN ? parseInt(mN[1], 10) : 0; }
+    } catch (eAdd) { failed++; }
+    await new Promise(r => setTimeout(r, 300));
+  }
+  window._oshakurUpdates = [];
+  if (btnEl) { btnEl.disabled = false; btnEl.style.display = "none"; }
+  if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Oshakur episodes update finished \u2014 " + ok + " series updated (" + fresh + " new episodes)" + (failed ? ", " + failed + " failed" : "") + "."; }
+  try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
+}
+
 function resetPublishForm() {
   document.getElementById("editMovieId").value = "";
   document.getElementById("qComingSoon").checked = false;
