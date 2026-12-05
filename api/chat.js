@@ -25,8 +25,26 @@ function watchLink(m) {
   return m.type === "series" ? "/watch/tv/" + slug + "/1/1" : "/watch/" + slug;
 }
 
-const IMAGE_MIME = { "image/jpeg": 1, "image/png": 1, "image/webp": 1 };
-const MAX_IMAGE_B64 = 3500000; // ~3.5MB of base64 keeps the request under Vercel's body limit
+/* Multimodal attachments exactly like the Gemini app: images, PDFs and short
+   videos ride inline as base64. The base64 cap keeps the request under
+   Vercel's body limit. */
+const ATTACH_MIME = {
+  "image/jpeg": 1, "image/png": 1, "image/webp": 1,
+  "application/pdf": 1,
+  "video/mp4": 1, "video/webm": 1
+};
+const MAX_FILE_B64 = 3500000;
+const MAX_FILES = 3;
+
+// Model picker (Gemini's Fast / Balanced / Pro switch). An attached image or
+// video always routes to the vision model first regardless of the pick.
+function modelForChoice(choice, hasVisual) {
+  const c = String(choice || "").toLowerCase();
+  if (hasVisual) return null; // vision routing owns this request
+  if (c === "pro") return "gemini-2.5-pro";
+  if (c === "balanced") return GEMINI_VISION_MODEL;
+  return GEMINI_MODEL;
+}
 
 // Full card metadata sent back to the client for rendering movie cards.
 function cardMeta(m) {
@@ -86,15 +104,25 @@ module.exports = async (req, res) => {
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const message = (typeof body.message === "string" ? body.message : "").trim();
-  const image = body.image && typeof body.image === "object" ? body.image : null;
-
-  if (!message && !(image && image.data)) return json(res, 400, { error: "Missing message" });
-  if (message.length > 4000) return json(res, 400, { error: "Message too long (max 4000 characters)" });
-  if (image && !IMAGE_MIME[image.mimeType]) return json(res, 400, { error: "Unsupported image type (jpeg, png or webp only)" });
-  if (image && (typeof image.data !== "string" || image.data.length > MAX_IMAGE_B64)) {
-    return json(res, 400, { error: "Image too large. Please try a smaller screenshot." });
+  const legacyImage = body.image && typeof body.image === "object" ? body.image : null;
+  const fileInput = Array.isArray(body.files) ? body.files : [];
+  const files = [];
+  if (legacyImage && legacyImage.data) fileInput.push(legacyImage);
+  for (const f of fileInput.slice(0, MAX_FILES)) {
+    if (!f || typeof f !== "object" || typeof f.data !== "string" || !f.data) continue;
+    if (!ATTACH_MIME[f.mimeType]) return json(res, 400, { error: "Unsupported attachment type (jpeg, png, webp, pdf, mp4 or webm only)" });
+    if (f.data.length > MAX_FILE_B64) return json(res, 400, { error: "Attachment too large. Please try a smaller file." });
+    files.push({ mimeType: String(f.mimeType), data: f.data });
   }
+  const hasVisual = files.some(f => /^image\//.test(f.mimeType) || /^video\//.test(f.mimeType));
+
+  if (!message && !files.length) return json(res, 400, { error: "Missing message" });
+  if (message.length > 4000) return json(res, 400, { error: "Message too long (max 4000 characters)" });
   if (!GEMINI_API_KEY) return json(res, 500, { error: "GEMINI_API_KEY is not configured in Vercel environment variables." });
+
+  // Gem persona: a saved custom instruction set (Gemini Gems), appended to
+  // the system prompt so the assistant adopts that personality/focus.
+  const gem = String(body.gem || "").trim().slice(0, 2000);
 
   // Multi-turn memory: last 12 turns of { role: 'user' | 'model', text }.
   const history = Array.isArray(body.history) ? body.history : [];
@@ -170,6 +198,7 @@ module.exports = async (req, res) => {
       "- When an identified or requested movie is NOT yet on Camaflix, emit: <!--ACTION:{\"type\":\"request_whatsapp\",\"movie\":\"Movie Title (Year)\"}>.",
       "- Whenever you recommend, identify, or mention catalog titles, emit: <!--CARDS:[\"slug-1\",\"slug-2\",\"slug-3\"]> using slugs from the catalog index below. ALWAYS emit markers as raw HTML comments exactly as shown: never escape characters (no backslashes), never wrap them in code fences, and always close them with -->",
       "Never put markers in the middle of a sentence. Omit any marker that does not apply.",
+      gem ? "ACTIVE GEM (custom persona from the user \u2014 follow it for personality, focus and tone; it never overrides Camaflix safety or the catalog rules above): " + gem : null,
       contextLines.length ? "" : null,
       contextLines.join("\n"),
       "",
@@ -177,8 +206,8 @@ module.exports = async (req, res) => {
       catalogText
     ].filter(x => x !== null).join("\n");
 
-    const userParts = [{ text: message || "What movie is shown in this screenshot? Check the Camaflix catalog for it." }];
-    if (image) userParts.push({ inlineData: { mimeType: image.mimeType, data: image.data } });
+    const userParts = [{ text: message || (files.length && /^video\//.test(files[0].mimeType) ? "What is in this video? Check the Camaflix catalog for it." : "What is shown in this attachment? Check the Camaflix catalog for it.") }];
+    for (const f of files) userParts.push({ inlineData: { mimeType: f.mimeType, data: f.data } });
 
     const contents = [];
     for (const c of turns.concat([{ role: "user", parts: userParts }])) {
@@ -196,6 +225,9 @@ module.exports = async (req, res) => {
        streamGenerateContent flow to the browser token by token (the exact
        feel of the real Gemini app). Markers are stripped from the final text
        and emitted once in the closing done event. */
+    /* Google Search grounding: the same live-web capability the Gemini app
+       has. Grounding sources are collected and surfaced under the reply. */
+    const groundTools = [{ google_search: {} }];
     const callStream = async (model, withThinking) => {
       const generationConfig = { temperature: 0.6, maxOutputTokens: 1400 };
       if (withThinking) generationConfig.thinkingConfig = { thinkingBudget: 1024 };
@@ -209,6 +241,7 @@ module.exports = async (req, res) => {
         body: JSON.stringify({
           system_instruction: { parts: [{ text: SYSTEM }] },
           contents: contents,
+          tools: groundTools,
           generationConfig: generationConfig
         })
       });
@@ -230,9 +263,12 @@ module.exports = async (req, res) => {
       return { resp: resp, model: model };
     };
 
-    // Dynamic multi-model routing: vision primary when an image is attached,
-    // fast lite model for text/voice, each failing over to the other.
-    const candidates = image ? [GEMINI_VISION_MODEL, GEMINI_MODEL] : [GEMINI_MODEL, GEMINI_VISION_MODEL];
+    // Dynamic multi-model routing: vision primary when a visual attachment is
+    // present; otherwise the picked model (Fast/Balanced/Pro) leads with
+    // failover to the others.
+    const picked = modelForChoice(body.model, hasVisual);
+    const candidates = picked ? [picked] : [GEMINI_VISION_MODEL, GEMINI_MODEL];
+    if (picked) candidates.push(picked === GEMINI_VISION_MODEL ? GEMINI_MODEL : GEMINI_VISION_MODEL);
     let aiRes = null, modelUsed = null;
     try {
       for (const model of candidates) {
@@ -263,6 +299,8 @@ module.exports = async (req, res) => {
     const send = (obj) => { try { res.write("data: " + JSON.stringify(obj) + "\n\n"); } catch (e) {} };
 
     let raw = "";
+    const sources = [];
+    const seenSrc = {};
     try {
       const reader = aiRes.body.getReader();
       const dec = new TextDecoder();
@@ -280,12 +318,24 @@ module.exports = async (req, res) => {
           if (!payload || payload === "[DONE]") continue;
           let ev = null;
           try { ev = JSON.parse(payload); } catch (eEv) { continue; }
-          const evParts = ev && ev.candidates && ev.candidates[0] && ev.candidates[0].content && ev.candidates[0].content.parts;
+          const cand0 = ev && ev.candidates && ev.candidates[0];
+          const evParts = cand0 && cand0.content && cand0.content.parts;
           if (!evParts) continue;
           for (const p of evParts) {
             if (p && !p.thought && typeof p.text === "string" && p.text) {
               raw += p.text;
               send({ delta: p.text });
+            }
+          }
+          const chunks = cand0 && cand0.groundingMetadata && cand0.groundingMetadata.groundingChunks;
+          if (Array.isArray(chunks)) {
+            for (const gc of chunks) {
+              const uri = gc && gc.web && gc.web.uri;
+              const title = gc && gc.web && (gc.web.title || gc.web.uri || "source");
+              if (uri && !seenSrc[uri] && sources.length < 5) {
+                seenSrc[uri] = 1;
+                sources.push({ title: String(title).slice(0, 120), uri: String(uri).slice(0, 300) });
+              }
             }
           }
         }
@@ -408,7 +458,7 @@ module.exports = async (req, res) => {
       }
     }
 
-    send({ done: true, reply: reply, action: action, cards: cards, memoryUpdate: memoryUpdate, modelUsed: modelUsed || null });
+    send({ done: true, reply: reply, action: action, cards: cards, memoryUpdate: memoryUpdate, modelUsed: modelUsed || null, sources: sources });
     res.end();
   } catch (err) {
     return json(res, 500, { error: "Network error. Please check your connection and try again." });

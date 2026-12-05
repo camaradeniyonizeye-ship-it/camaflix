@@ -44,7 +44,9 @@ function watchEpPathFor(m, epNum){
   return "/watch/movie/" + slug;
 }
 function setWatchTitle(m, extra){
-  try { document.title = (m && m.title ? toTitleCase(m.title) : "Camaflix Films") + (extra || "") + (m && m.dubber ? " | " + m.dubber : "") + " | Camaflix Films"; } catch (e) {}
+  /* Tab title mirrors exactly what is open: "Title (Part A)" / "Title Episode 3"
+     \u2014 clean title, no dubber glued on (the dubber lives in its pill). */
+  try { document.title = (m && m.title ? toTitleCase(m.title) : "Camaflix Films") + (extra || "") + " | Camaflix Films"; } catch (e) {}
 }
 function tryOpenFromHash(){
   const h=(window.location.hash||"").replace(/^#/,"");

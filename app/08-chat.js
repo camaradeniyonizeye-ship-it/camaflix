@@ -91,6 +91,54 @@
     }
     .gem-icon-btn:hover { background: var(--gem-surface-hover); color: var(--gem-text); }
     .gem-icon-btn.off { color: #5f6368; }
+    #gemini-title { position: relative; }
+    .gem-model-menu {
+      position: absolute; top: calc(100% + 8px); left: 30px; z-index: 60; min-width: 220px;
+      background: #1e1f20; border: 1px solid var(--gem-border); border-radius: 14px;
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.65); padding: 6px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .gem-model-opt {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left;
+      background: none; border: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; font-family: inherit;
+    }
+    .gem-model-opt:hover { background: var(--gem-surface-hover); }
+    .gem-model-opt b { color: var(--gem-text); font-size: 13px; font-weight: 500; }
+    .gem-model-opt span { color: var(--gem-muted); font-size: 11.5px; }
+    .gem-model-opt.active b::after { content: ' \u2713'; color: #a8c7fa; }
+    .gem-gem-row {
+      display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+      color: var(--gem-text); font-size: 13px; cursor: pointer;
+    }
+    .gem-gem-row:hover, .gem-gem-row.active { background: var(--gem-surface-hover); }
+    .gem-gem-name {
+      flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0;
+      background: none; border: none; color: inherit; font: inherit; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; padding: 0;
+    }
+    .gem-gem-dot { display: inline-flex; color: var(--gem-muted); flex: 0 0 auto; }
+    .gem-gem-row.active .gem-gem-dot { color: #a8c7fa; }
+    #gemini-gem-new {
+      margin-top: 4px; background: none; border: 1px dashed var(--gem-border); border-radius: 999px;
+      color: var(--gem-muted); font-size: 12.5px; padding: 7px 10px; cursor: pointer; font-family: inherit; width: 100%;
+    }
+    #gemini-gem-new:hover { color: var(--gem-text); border-color: var(--gem-muted); }
+    .gem-file-more {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 22px; padding: 0 6px; margin-left: -10px; margin-top: 42px;
+      background: #282a2c; border: 1px solid var(--gem-border); border-radius: 999px;
+      color: var(--gem-muted); font-size: 11px; font-weight: 600;
+    }
+    .gem-img-pill .gem-file-ico { display: inline-flex; color: var(--gem-muted); }
+    .gem-sources {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--gem-border);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .gem-sources-t { color: var(--gem-muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .gem-sources a {
+      color: #a8c7fa; font-size: 12.5px; text-decoration: none;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .gem-sources a:hover { text-decoration: underline; }
 
     /* Sidebar (260px): overlay drawer in compact, in-flow on fullscreen desktop */
     #gemini-sidebar {
@@ -440,7 +488,16 @@
   const WAKE_KEY = 'camaflix_ai_wakeword';
   const VOICE_KEY = 'camaflix_ai_voice';
   const VOICE_RATE_KEY = 'camaflix_ai_voice_rate';
+  const MODEL_KEY = 'camaflix_ai_model';
+  const GEMS_KEY = 'camaflix_ai_gems';
+  const GEM_ACTIVE_KEY = 'camaflix_ai_gem_active';
+  const TEMP_KEY = 'camaflix_ai_temp';
   const HISTORY_LIMIT = 12;
+
+  /* Temp chat (Gemini's incognito): nothing touches localStorage and the
+     thread lives only in memory until it is switched off. */
+  let tempChat = lsGet(TEMP_KEY, false) === true;
+  let tempHistory = [];
 
   function lsGet(key, fallback) {
     try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
@@ -451,10 +508,16 @@
   function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
 
   function loadHistory() {
+    if (tempChat) return tempHistory.slice(-HISTORY_LIMIT);
     const arr = lsGet(HISTORY_KEY, []);
     return Array.isArray(arr) ? arr.filter(m => m && typeof m.text === 'string').slice(-HISTORY_LIMIT) : [];
   }
   function saveToHistory(role, text) {
+    if (tempChat) {
+      tempHistory.push({ role: role, text: text });
+      tempHistory = tempHistory.slice(-HISTORY_LIMIT);
+      return;
+    }
     const arr = loadHistory();
     arr.push({ role: role, text: text });
     lsSet(HISTORY_KEY, arr.slice(-HISTORY_LIMIT));
@@ -498,6 +561,7 @@
     return first.replace(/\s+/g, ' ').trim().slice(0, 42) || 'New chat';
   }
   function persistCurrentSession() {
+    if (tempChat) return; /* temp chat: nothing is ever saved */
     const msgs = collectThread();
     if (!msgs.length) return;
     const sessions = loadSessions();
@@ -510,9 +574,10 @@
   }
 
   /* ============================================================
-     SECTION 3: IMAGE COMPRESSION & UPLOAD
+     SECTION 3: ATTACHMENTS (images, PDFs, videos) — like Gemini
      ============================================================ */
-  let pendingImage = null; // { mimeType, data }
+  let pendingFiles = []; // [{ mimeType, data, name }]
+  const MAX_ATTACH = 3;
 
   function compressImage(file) {
     return new Promise((resolve) => {
@@ -543,15 +608,41 @@
     });
   }
 
-  function setPendingImage(img) {
-    pendingImage = img;
+  function readFileB64(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve(null);
+      const reader = new FileReader();
+      reader.onload = () => resolve({ mimeType: file.type, data: String(reader.result || '').split(',')[1] || '', name: file.name || '' });
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function filePillHtml(f, i) {
+    if (/^image\//.test(f.mimeType)) {
+      return '<div class="gem-img-pill"><img src="data:' + f.mimeType + ';base64,' + f.data + '" alt=""><span>' + escapeHtml(f.name || 'Image') + '</span><button type="button" class="gem-file-remove" data-i="' + i + '" aria-label="Remove attachment">' + IC.close + '</button></div>';
+    }
+    const ico = /^video\//.test(f.mimeType) ? IC.play : IC.doc;
+    return '<div class="gem-img-pill gem-file-pill"><span class="gem-file-ico">' + ico + '</span><span>' + escapeHtml(f.name || (/^video\//.test(f.mimeType) ? 'Video' : 'PDF')) + '</span><button type="button" class="gem-file-remove" data-i="' + i + '" aria-label="Remove attachment">' + IC.close + '</button></div>';
+  }
+
+  function setPendingFiles(list) {
+    pendingFiles = (list || []).slice(0, MAX_ATTACH);
     const wrap = document.getElementById('gemini-attach-preview');
     if (!wrap) return;
-    if (!img) { wrap.classList.remove('show'); wrap.innerHTML = ''; return; }
-    wrap.innerHTML = '<div class="gem-img-pill"><img src="data:' + img.mimeType + ';base64,' + img.data + '" alt=""><span>Screenshot attached</span><button type="button" id="gem-img-remove" aria-label="Remove image">' + IC.close + '</button></div>';
+    if (!pendingFiles.length) { wrap.classList.remove('show'); wrap.innerHTML = ''; return; }
+    wrap.innerHTML = pendingFiles.map(filePillHtml).join('');
     wrap.classList.add('show');
-    document.getElementById('gem-img-remove').addEventListener('click', () => setPendingImage(null));
+    wrap.querySelectorAll('.gem-file-remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.getAttribute('data-i'), 10) || 0;
+        const next = pendingFiles.slice();
+        next.splice(i, 1);
+        setPendingFiles(next);
+      });
+    });
   }
+  function setPendingImage(img) { setPendingFiles(img ? [img] : []); }
 
   /* ============================================================
      SECTION 4: TTS & SPEECH RECOGNITION
@@ -667,7 +758,9 @@
     flame: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s5.5 4.6 5.5 9.5a5.5 5.5 0 01-11 0c0-1.7.8-3.3 1.7-4.5C9.2 9.6 12 7.5 12 3z"/><path d="M12 21a5.5 5.5 0 01-5.5-5.5"/></svg>',
     refresh: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
     smile: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.6 4.6 0 007 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01"/></svg>',
-    wa: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 00-7.6 13.2L3.2 20.8l4.5-1.1A8.8 8.8 0 1012 3.2z"/><path d="M8.8 8.2c.4 3.2 3 5.9 6.2 6.4l1.2-1.7-2.2-1-1 .6c-1.2-.5-1.9-1.2-2.4-2.4l.6-1-1-2.2-1.4 1.3z" fill="currentColor" stroke="none"/></svg>'
+    wa: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 00-7.6 13.2L3.2 20.8l4.5-1.1A8.8 8.8 0 1012 3.2z"/><path d="M8.8 8.2c.4 3.2 3 5.9 6.2 6.4l1.2-1.7-2.2-1-1 .6c-1.2-.5-1.9-1.2-2.4-2.4l.6-1-1-2.2-1.4 1.3z" fill="currentColor" stroke="none"/></svg>',
+    link: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11 6"/><path d="M14 10a5 5 0 00-7.07 0L4.1 12.83a5 5 0 007.07 7.07L13 18"/></svg>',
+    sparkles: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2.5l1.8 5.2 5.2 1.8-5.2 1.8L12 16.5l-1.8-5.2L5 9.5l5.2-1.8L12 2.5z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg>'
   };
 
   const root = document.createElement('div');
@@ -693,9 +786,10 @@
       <div id="gemini-title">
         ${SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGrad2')}
         <span id="gemini-title-name">Camaflix AI</span>
-        <span id="gemini-model-badge" title="Active model">2.5 Flash \u25be</span>
+        <button id="gemini-model-badge" type="button" title="Switch model">2.5 Flash \u25be</button>
       </div>
       <div id="gemini-topbar-actions">
+        <button id="gemini-share" class="gem-icon-btn" type="button" aria-label="Share chat" title="Share chat">${IC.link}</button>
         <button id="gemini-tts" class="gem-icon-btn" type="button" aria-label="Toggle voice replies" title="Voice replies"></button>
         <button id="gemini-voice" class="gem-icon-btn" type="button" aria-label="Voice mode" title="Voice mode">${IC.mic}</button>
         <button id="gemini-expand" class="gem-icon-btn" type="button" aria-label="Full screen" title="Full screen">${IC.expand}</button>
@@ -728,9 +822,17 @@
               </div>
             </div>
           </div>
+          <div class="gem-side-sec" id="gem-sec-gems">
+            <button type="button" class="gem-side-item">${IC.sparkles} <span>Gems</span><span class="gem-sec-arrow">\u25be</span></button>
+            <div class="gem-sec-body">
+              <div id="gemini-gems-list"></div>
+              <button id="gemini-gem-new" type="button">+ New Gem</button>
+            </div>
+          </div>
           <div class="gem-side-sec" id="gem-sec-settings">
             <button type="button" class="gem-side-item">${IC.gear} <span>Settings</span><span class="gem-sec-arrow">\u25be</span></button>
             <div class="gem-sec-body">
+              <div class="gem-toggle-row"><span>Temp chat (nothing saved)</span><label class="gem-switch"><input type="checkbox" id="gemini-temp-toggle"><em></em></label></div>
               <button id="gemini-clear-chats" type="button">Clear all chats</button>
             </div>
           </div>
@@ -755,7 +857,7 @@
           <textarea id="gemini-textarea" rows="1" placeholder="Ask Camaflix AI" maxlength="4000"></textarea>
           <div class="gem-prompt-row">
             <button id="gemini-plus" type="button" aria-label="Attach image or screenshot" title="Attach image / screenshot">${IC.plus}</button>
-            <input id="gemini-file" type="file" accept="image/*">
+            <input id="gemini-file" type="file" accept="image/*,.pdf,video/mp4,video/webm" multiple>
             <button id="gemini-chip" type="button" title="Ask about vision and the catalog">${IC.film} Vision &amp; Catalog</button>
             <span class="gem-prompt-spacer"></span>
             <button id="gemini-mic" type="button" aria-label="Voice mode" title="Voice mode">${IC.mic}</button>
@@ -813,6 +915,10 @@
   const voiceStateEl = document.getElementById('gemini-voice-state');
   const voiceTranscriptEl = document.getElementById('gemini-voice-transcript');
   const voiceReplyEl = document.getElementById('gemini-voice-reply');
+  const shareBtn = document.getElementById('gemini-share');
+  const gemsList = document.getElementById('gemini-gems-list');
+  const gemNewBtn = document.getElementById('gemini-gem-new');
+  const tempToggle = document.getElementById('gemini-temp-toggle');
 
   function setModelBadge(model) {
     const badge = document.getElementById('gemini-model-badge');
@@ -931,8 +1037,14 @@
         const img = document.createElement('img');
         img.className = 'gem-user-img';
         img.src = 'data:' + opts.imageData.mimeType + ';base64,' + opts.imageData.data;
-        img.alt = 'Attached screenshot';
+        img.alt = 'Attached image';
         div.appendChild(img);
+        if (opts.fileCount > 1) {
+          const more = document.createElement('span');
+          more.className = 'gem-file-more';
+          more.textContent = '+' + (opts.fileCount - 1);
+          div.appendChild(more);
+        }
       }
       if (text) {
         const pill = document.createElement('div');
@@ -1150,6 +1262,7 @@
   function newSession() {
     persistCurrentSession();
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    tempHistory = [];
     sessionId = null;
     stream.innerHTML = '';
     destroyTrailers(stream);
@@ -1304,6 +1417,109 @@
     if (!ttsEnabled) cancelSpeech();
   }
 
+  /* --- Model picker (Auto / Fast / Balanced / Pro) --- */
+  function updateModelBadge() {
+    const badge = document.getElementById('gemini-model-badge');
+    if (!badge) return;
+    const labels = { '': 'Auto', 'fast': 'Fast', 'balanced': 'Balanced', 'pro': 'Pro' };
+    badge.textContent = (labels[String(lsGet(MODEL_KEY, '') || '')] || 'Auto') + ' \u25be';
+  }
+  let modelMenu = null;
+  function closeModelMenu() {
+    if (modelMenu) { modelMenu.remove(); modelMenu = null; }
+    document.removeEventListener('pointerdown', onModelMenuDoc, true);
+  }
+  function onModelMenuDoc(e) { if (modelMenu && !modelMenu.contains(e.target)) closeModelMenu(); }
+  document.getElementById('gemini-model-badge').addEventListener('click', (e) => {
+    e.stopPropagation();
+    buzz(8);
+    if (modelMenu) { closeModelMenu(); return; }
+    const cur = String(lsGet(MODEL_KEY, '') || '');
+    modelMenu = document.createElement('div');
+    modelMenu.className = 'gem-model-menu';
+    modelMenu.innerHTML = [
+      ['', 'Auto', 'Picks the best model for you'],
+      ['fast', 'Fast', 'Quickest replies'],
+      ['balanced', 'Balanced', 'Smart and quick'],
+      ['pro', 'Pro', 'Deepest answers (slower)']
+    ].map(o => '<button type="button" class="gem-model-opt' + (cur === o[0] ? ' active' : '') + '" data-v="' + o[0] + '"><b>' + o[1] + '</b><span>' + o[2] + '</span></button>').join('');
+    document.getElementById('gemini-title').appendChild(modelMenu);
+    modelMenu.querySelectorAll('.gem-model-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        lsSet(MODEL_KEY, opt.getAttribute('data-v'));
+        updateModelBadge();
+        buzz(12);
+        closeModelMenu();
+      });
+    });
+    setTimeout(() => document.addEventListener('pointerdown', onModelMenuDoc, true), 0);
+  });
+
+  /* --- Gems: saved personas with their own instructions --- */
+  function loadGems() { const g = lsGet(GEMS_KEY, []); return Array.isArray(g) ? g : []; }
+  function renderGems() {
+    if (!gemsList) return;
+    const gems = loadGems();
+    const active = lsGet(GEM_ACTIVE_KEY, null);
+    gemsList.innerHTML = gems.length ? '' : '<div style="color:#5f6368;font-size:12.5px;padding:4px 0">No Gems yet \u2014 create one to give the AI a role.</div>';
+    gems.forEach(g => {
+      const row = document.createElement('div');
+      row.className = 'gem-gem-row' + (g.id === active ? ' active' : '');
+      row.innerHTML = '<button type="button" class="gem-gem-name" title="Use this Gem"><span class="gem-gem-dot">' + IC.sparkles + '</span>' + escapeHtml(g.name) + '</button>' +
+        '<button type="button" class="gem-session-del" aria-label="Delete Gem">' + IC.trash + '</button>';
+      row.querySelector('.gem-gem-name').addEventListener('click', () => {
+        const isActive = lsGet(GEM_ACTIVE_KEY, null) === g.id;
+        lsSet(GEM_ACTIVE_KEY, isActive ? null : g.id);
+        buzz(10);
+        renderGems();
+      });
+      row.querySelector('.gem-session-del').addEventListener('click', (e) => {
+        e.stopPropagation();
+        lsSet(GEMS_KEY, loadGems().filter(x => x.id !== g.id));
+        if (lsGet(GEM_ACTIVE_KEY, null) === g.id) lsSet(GEM_ACTIVE_KEY, null);
+        buzz(12);
+        renderGems();
+      });
+      gemsList.appendChild(row);
+    });
+  }
+  gemNewBtn.addEventListener('click', () => {
+    const name = (window.prompt('Name your Gem (e.g. Kinyarwanda tutor)') || '').trim().slice(0, 40);
+    if (!name) return;
+    const prompt = (window.prompt('What should this Gem always do? Its instructions.') || '').trim().slice(0, 2000);
+    if (!prompt) return;
+    const gems = loadGems();
+    gems.push({ id: 'g' + Date.now(), name: name, prompt: prompt });
+    lsSet(GEMS_KEY, gems);
+    buzz(14);
+    renderGems();
+  });
+
+  /* --- Temp chat: like Gemini's temporary chats, nothing is stored --- */
+  function setTempEnabled(on) {
+    tempChat = !!on;
+    lsSet(TEMP_KEY, tempChat);
+    tempToggle.checked = tempChat;
+    if (tempChat) { tempHistory = []; sessionId = null; }
+    renderSidebarSessions();
+  }
+  tempToggle.addEventListener('change', () => {
+    setTempEnabled(tempToggle.checked);
+    buzz(10);
+  });
+
+  /* --- Share: copies the whole conversation to the clipboard --- */
+  shareBtn.addEventListener('click', () => {
+    const msgs = collectThread();
+    if (!msgs.length) { buzz([20, 40, 20]); return; }
+    const text = 'Camaflix AI chat\n\n' + msgs.map(m => (m.role === 'user' ? 'Me: ' : 'Camaflix AI: ') + m.text).join('\n\n');
+    copyText(text, () => {
+      buzz(18);
+      shareBtn.title = 'Copied!';
+      setTimeout(() => { shareBtn.title = 'Share chat'; }, 1600);
+    });
+  });
+
   /* ============================================================
      SECTION 7: API + EVENT LISTENERS
      ============================================================ */
@@ -1346,9 +1562,13 @@
       currentPath: window.location.pathname,
       userMemory: loadMemory(),
       continueWatching: continueWatchingPayload(),
-      myList: lsGet('camaflix_favorites_v1', [])
+      myList: lsGet('camaflix_favorites_v1', []),
+      model: lsGet(MODEL_KEY, ''),
+      gem: (function () { const g = (lsGet(GEMS_KEY, []) || []).find(g => g && g.id === lsGet(GEM_ACTIVE_KEY, null)); return g ? String(g.prompt || '').slice(0, 2000) : ''; })(),
+      tempChat: tempChat
     };
-    if (image) payload.image = image;
+    if (Array.isArray(image) && image.length) payload.files = image;
+    else if (image && image.data) payload.files = [image];
     activeAbort = new AbortController();
     const signal = activeAbort.signal;
     const fail = (msg, retry) => {
@@ -1447,6 +1667,12 @@
   function applyChatResponse(data, bubble) {
     if (data.memoryUpdate) mergeMemory(data.memoryUpdate);
     setModelBadge(data.modelUsed);
+    if (data.sources && data.sources.length) {
+      bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend',
+        '<div class="gem-sources"><div class="gem-sources-t">Sources</div>' +
+        data.sources.map(s => '<a href="' + escapeHtml(s.uri || '') + '" target="_blank" rel="noopener">' + escapeHtml(s.title || s.uri || '') + '</a>').join('') +
+        '</div>');
+    }
     if (data.cards && data.cards.length) bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend', cardsRowHtml(data.cards));
     if (data.action) processAction(data.action, bubble.querySelector('.gem-ai-body'));
     attachCardHandlers(bubble, data);
@@ -1468,12 +1694,14 @@
     }
   });
 
-  async function runPrompt(text, image, appendUser) {
+  async function runPrompt(text, files, appendUser) {
     if (generating) return;
-    lastPrompt = { text: text || '', image: image || null };
+    const attachList = Array.isArray(files) ? files : (files ? [files] : []);
+    lastPrompt = { text: text || '', image: attachList.length === 1 ? attachList[0] : null, files: attachList };
     if (appendUser) {
-      appendMessage(text, 'user', { imageData: image });
-      saveToHistory('user', text || '[screenshot]');
+      const firstImg = attachList.find(f => /^image\//.test(f.mimeType));
+      appendMessage(text, 'user', { imageData: firstImg || null, fileCount: attachList.length });
+      saveToHistory('user', text || (firstImg ? '[screenshot]' : '[' + (attachList[0] && attachList[0].name || 'attachment') + ']'));
     }
     genStopped = false;
     input.value = '';
@@ -1494,7 +1722,7 @@
       body.innerHTML = renderBotHtml(acc) + '<span class="gem-cursor"></span>';
       if (autoScrollEnabled) scrollToBottom();
     };
-    const data = await requestChat(text, image, loadingMsg, onDelta);
+    const data = await requestChat(text, attachList, loadingMsg, onDelta);
 
     if (data && !data.stopped) {
       saveToHistory('bot', data.reply);
@@ -1530,28 +1758,40 @@
     e.preventDefault();
     if (generating) { stopGeneration(); return; } /* send button doubles as Stop */
     const text = input.value.trim();
-    if (!text && !pendingImage) return;
-    const sentImage = pendingImage;
-    setPendingImage(null);
+    if (!text && !pendingFiles.length) return;
+    const sentFiles = pendingFiles;
+    setPendingFiles([]);
     buzz(10);
-    await runPrompt(text, sentImage, true);
+    await runPrompt(text, sentFiles, true);
   });
 
   // Image upload: + button + clipboard paste
   plusBtn.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async () => {
-    const file = fileInput.files && fileInput.files[0];
+    const picked = Array.from(fileInput.files || []).slice(0, MAX_ATTACH);
     fileInput.value = '';
-    const img = await compressImage(file);
-    if (img) setPendingImage(img);
+    const next = pendingFiles.slice();
+    for (const file of picked) {
+      if (next.length >= MAX_ATTACH) break;
+      if (/^image\//.test(file.type)) {
+        const img = await compressImage(file);
+        if (img) next.push({ mimeType: img.mimeType, data: img.data, name: file.name || 'Image' });
+      } else if (/^application\/pdf$/.test(file.type) || /^video\/(mp4|webm)$/.test(file.type)) {
+        if (file.size > 2600000) { continue; } // keeps base64 under the server cap
+        const raw = await readFileB64(file);
+        if (raw && raw.data) next.push(raw);
+      }
+    }
+    setPendingFiles(next);
   });
   input.addEventListener('paste', async (e) => {
     const items = (e.clipboardData && e.clipboardData.items) || [];
     for (const it of items) {
       if (it.type && it.type.indexOf('image/') === 0) {
         e.preventDefault();
+        if (pendingFiles.length >= MAX_ATTACH) return;
         const img = await compressImage(it.getAsFile());
-        if (img) setPendingImage(img);
+        if (img) setPendingFiles(pendingFiles.concat([{ mimeType: img.mimeType, data: img.data, name: 'Pasted image' }]));
         return;
       }
     }
@@ -1680,8 +1920,11 @@
   // Init UI state
   setTtsEnabled(ttsEnabled);
   wakeToggle.checked = wakeEnabled;
+  tempToggle.checked = tempChat;
+  updateModelBadge();
   renderSidebarSessions();
   renderSidebarMemory();
+  renderGems();
   renderVoiceOptions();
   refreshWelcome();
 
