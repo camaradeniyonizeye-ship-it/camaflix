@@ -1288,6 +1288,15 @@ async function daddyImportAll() {
 function oshakurProxy(payload) {
   return adminWrite({ action: "oshakur", payload: payload });
 }
+/* One transient-failure retry for source-site batch fetches: a single dropped
+   batch used to mark every title in it as failed. */
+async function proxyWithRetry(fn) {
+  let lastErr;
+  for (let i = 0; i < 2; i++) {
+    try { return await fn(); } catch (e) { lastErr = e; await new Promise(r => setTimeout(r, 800)); }
+  }
+  throw lastErr;
+}
 
 /* Slug -> comparable title + mother series + episode number.
    "shaka-ilembe-ep8-senior"        -> mother "shaka ilembe", ep 8
@@ -1466,7 +1475,7 @@ async function oshakurImportAll() {
     if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing from Oshakur " + Math.min(i + 6, list.length) + "/" + list.length + " ..."; }
     const docs = [];
     try {
-      const out = await oshakurProxy({ op: "pages", slugs: batch.map(d => d.slug) });
+      const out = await proxyWithRetry(() => oshakurProxy({ op: "pages", slugs: batch.map(d => d.slug) }));
       if (out && Array.isArray(out.docs)) docs.push.apply(docs, out.docs);
     } catch (eBatch) { failed += batch.length; continue; }
     for (const d of batch) {
@@ -1718,7 +1727,7 @@ async function agasnowImportAll() {
     if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing movies from Agasobanuye Now " + Math.min(i + 3, movies.length) + "/" + movies.length + " ..."; }
     const docs = [];
     try {
-      const out = await agasnowProxy({ op: "pages", slugs: batch.map(d => ({ slug: d.slug, type: d.type })) });
+      const out = await proxyWithRetry(() => agasnowProxy({ op: "pages", slugs: batch.map(d => ({ slug: d.slug, type: d.type })) }));
       if (out && Array.isArray(out.docs)) docs.push.apply(docs, out.docs);
     } catch (eBatch) { failed += batch.length; continue; }
     for (const d of batch) {

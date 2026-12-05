@@ -287,7 +287,9 @@ function watchPathFor(m, epNum){
 function watchEpPathFor(m, epNum){
   const slug = movieSlugFor(m && m.title);
   const hasParts = !!getMovieParts(m);
-  const isTv = !hasParts && ((m && m.type === "series") || (Array.isArray(m && m.episodes) && m.episodes.length > 0));
+  /* TV = rows explicitly typed as series; movies with episode arrays are
+     multi-part movies (Part A/B...) and must not become /watch/tv/ URLs. */
+  const isTv = !hasParts && String(m && m.type || "").toLowerCase() === "series";
   if (isTv) {
     const n = (epNum && epNum > 0) ? epNum : (m.episodes && m.episodes[0] ? (m.episodes[0].num || 1) : 1);
     return "/watch/tv/" + slug + "/1/" + n;

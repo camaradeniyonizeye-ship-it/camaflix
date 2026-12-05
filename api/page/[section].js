@@ -5,6 +5,22 @@ const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
 const FIELDS = 'select=title,img,"desc",dubber,genre,year,country,rating,type,created_at,coming_soon&limit=1000';
 
+/* PostgREST caps a single request at 1000 rows; paginate until a short page. */
+async function fetchMovies(qs) {
+  let all = [];
+  for (let off = 0; off < 5000; off += 1000) {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/movies?" + qs + "&offset=" + off, {
+      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+    });
+    if (!r.ok) break;
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows.length) break;
+    all = all.concat(rows);
+    if (rows.length < 1000) break;
+  }
+  return all;
+}
+
 const KNOWN_SECTIONS = ["movies", "series", "interpreters", "vip", "about", "privacy", "terms"];
 const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
 
@@ -309,21 +325,11 @@ module.exports = async (req, res) => {
   let data;
   if (section === "movies" || section === "series") {
     let rows = [];
-    try {
-      const r = await fetch(SUPABASE_URL + "/rest/v1/movies?" + FIELDS, {
-        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
-      });
-      rows = r.ok ? await r.json() : [];
-    } catch (e) { rows = []; }
+    try { rows = await fetchMovies(FIELDS); } catch (e) { rows = []; }
     data = moviesPage(Array.isArray(rows) ? rows : [], SITE, section === "series");
   } else if (section === "interpreters") {
     let rows = [];
-    try {
-      const r = await fetch(SUPABASE_URL + "/rest/v1/movies?select=title,dubber&limit=1000", {
-        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
-      });
-      rows = r.ok ? await r.json() : [];
-    } catch (e) { rows = []; }
+    try { rows = await fetchMovies("select=title,dubber&limit=1000"); } catch (e) { rows = []; }
     data = interpretersPage(Array.isArray(rows) ? rows : [], SITE);
   } else if (section === "vip") {
     data = vipPage(SITE);

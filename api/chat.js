@@ -117,12 +117,19 @@ module.exports = async (req, res) => {
 
   try {
     // Full published catalog, no small cutoff — including Coming Soon rows.
-    const catRes = await fetch(SUPABASE_URL + "/rest/v1/movies?select=id,title,type,year,genre,dubber,rating,img,trailer,coming_soon,\"watchUrl\"&order=created_at.desc&limit=1000", {
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY }
-    });
+    // PostgREST caps a single request at 1000 rows; paginate until a short page.
+    const CAT_Q = "select=id,title,type,year,genre,dubber,rating,img,trailer,coming_soon,\"watchUrl\"&order=created_at.desc&limit=1000";
     let catalog = [];
-    if (catRes.ok) {
-      try { catalog = JSON.parse(await catRes.text()) || []; } catch (e) { catalog = []; }
+    for (let off = 0; off < 5000; off += 1000) {
+      const catRes = await fetch(SUPABASE_URL + "/rest/v1/movies?" + CAT_Q + "&offset=" + off, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY }
+      });
+      if (!catRes.ok) break;
+      let page = [];
+      try { page = JSON.parse(await catRes.text()) || []; } catch (e) { page = []; }
+      if (!Array.isArray(page) || !page.length) break;
+      catalog = catalog.concat(page);
+      if (page.length < 1000) break;
     }
     const catalogBySlug = {};
     for (const m of catalog) catalogBySlug[slugify(m.title)] = m;

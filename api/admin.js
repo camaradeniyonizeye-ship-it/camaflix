@@ -352,19 +352,34 @@ const SOURCE_RELAYS = [
   { name: "codetabs", build: (u) => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u), headers: () => ({ ...SOURCE_BROWSER_HEADERS, "Accept": "*/*" }), timeout: 20000 }
 ];
 
+function sourceHtmlSleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
 async function fetchSourceHtml(url) {
   const memo = sourceHtmlMemoGet(url);
   if (memo) return memo;
   for (const relay of SOURCE_RELAYS) {
-    try {
-      const r = await fetch(relay.build(url), { headers: relay.headers(), redirect: "follow", signal: AbortSignal.timeout(relay.timeout) });
-      if (!r.ok) continue;
-      const t = await r.text();
-      if (sourceHtmlLooksReal(t) && !sourceHtmlIsChallenge(t)) {
-        sourceHtmlMemoSet(url, t);
-        return t;
+    /* Transient failures (network blip, 429, 5xx) get one backoff retry on
+       the same relay before falling through to the next one. A real page
+       that is still a bot-challenge breaks out to the next relay at once. */
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await fetch(relay.build(url), { headers: relay.headers(), redirect: "follow", signal: AbortSignal.timeout(relay.timeout) });
+        if (r.status === 429 || r.status >= 500) {
+          if (attempt === 0) { await sourceHtmlSleep(700); continue; }
+          break;
+        }
+        if (!r.ok) break;
+        const t = await r.text();
+        if (sourceHtmlLooksReal(t) && !sourceHtmlIsChallenge(t)) {
+          sourceHtmlMemoSet(url, t);
+          return t;
+        }
+        break;
+      } catch (eRelay) {
+        if (attempt === 0) { await sourceHtmlSleep(500); continue; }
+        break;
       }
-    } catch (eRelay) { /* try next relay */ }
+    }
   }
   return "";
 }
@@ -572,15 +587,26 @@ module.exports = async (req, res) => {
 
   try {
     if (action === "select") {
-      const p = new URLSearchParams();
-      p.set("select", select || "*");
-      if (order) p.set("order", order);
-      if (limit) p.set("limit", String(parseInt(limit, 10) || 1000));
+      /* PostgREST caps any single request at 1000 rows server-side, so a
+         plain limit=5000 read silently returns 1000. Paginate with offset
+         until the requested ceiling (default 1000, hard cap 20000) or a
+         short page, so library-wide admin reads see every row. */
+      const base = new URLSearchParams();
+      base.set("select", select || "*");
+      if (order) base.set("order", order);
+      const max = Math.min(Math.max(parseInt(limit, 10) || 1000, 1000), 20000);
       const extra = matchToQuery(match);
-      const qs = extra ? p.toString() + "&" + extra : p.toString();
-      const out = await postgrest("GET", table, null, qs);
-      if (!out.ok) return json(res, out.status, { error: out.error });
-      return json(res, 200, { data: out.data || [] });
+      const extraQ = extra ? "&" + extra : "";
+      let data = [];
+      for (let off = 0; data.length < max && off < max; off += 1000) {
+        const pageQ = base.toString() + "&limit=1000&offset=" + off + extraQ;
+        const out = await postgrest("GET", table, null, pageQ);
+        if (!out.ok) return json(res, out.status, { error: out.error });
+        const rows = Array.isArray(out.data) ? out.data : [];
+        data = data.concat(rows);
+        if (rows.length < 1000) break;
+      }
+      return json(res, 200, { data: data });
     }
 
     if (action === "insert") {
