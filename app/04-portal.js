@@ -7,9 +7,13 @@ const OWNER_PORTAL_HTML = `
   <div id="adminLockBox" class="admin-lock">
     <div style="margin-bottom:8px">${icon("lock", 34)}</div>
     <h2>Owner Access</h2>
-    <p style="color:#999;font-size:13px;margin-top:6px">Enter your private PIN to continue.</p>
-    <input type="password" id="adminPinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()">
-    <button class="watch" style="width:100%;justify-content:center" onclick="unlockAdmin()">Unlock</button>
+    <p style="color:#999;font-size:13px;margin-top:6px">Open with your fingerprint or your PIN — whichever is faster right now.</p>
+    <p id="bioLockHint" style="display:none;color:#22c55e;font-size:13px;margin-top:8px;font-weight:700">${icon("shield", 13)} Fingerprint lock is ON — your passkey syncs across your devices via iCloud / Google.</p>
+    <button class="watch" id="bioUnlockBtn" style="display:none;width:100%;justify-content:center;margin-top:8px" onclick="unlockBio()">${icon("shield", 14)} Unlock with fingerprint</button>
+    <div id="adminPinWrap" style="margin-top:8px">
+      <input type="password" id="adminPinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()">
+      <button class="watch" style="width:100%;justify-content:center" onclick="unlockAdmin()">Unlock with PIN</button>
+    </div>
     <p id="adminPinError" style="color:#ff4d4d;font-size:12px;margin-top:10px;display:none">Wrong PIN.</p>
   </div>
 
@@ -23,6 +27,14 @@ const OWNER_PORTAL_HTML = `
         <button class="ghost" onclick="window.location.href='studio.html'">${icon("film", 13)} Open Studio</button>
         <button class="ghost" onclick="show('home')">← View Site</button>
         <button class="btn-del" onclick="lockAdmin()">${icon("lock", 13)} Lock</button>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#111;border:1px solid #222;border-radius:10px;padding:10px 14px;margin-bottom:14px;flex-wrap:wrap">
+      <div style="font-size:13px;color:#ccc">${icon("shield", 14)} Biometric lock (fingerprint / Face ID) — opens with any enrolled print: <b id="bioLockStatus" style="color:#777">OFF</b></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ghost" id="bioAddBtn" style="display:none" onclick="bioEnroll()">Add another fingerprint</button>
+        <button class="ghost" id="bioLockBtn" onclick="toggleBioLock()">Enable biometric lock</button>
       </div>
     </div>
 
