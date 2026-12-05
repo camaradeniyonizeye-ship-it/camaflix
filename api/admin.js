@@ -306,37 +306,66 @@ function agasnowPickLinks(html) {
 /* Fetching source pages from a Vercel serverless function: some source sites
    (Cloudflare / BunnyCDN bot protection) block datacenter IPs, so the exact
    same fetch that works from a browser or the dev sandbox returns a challenge
-   page (or 403) from Vercel. Strategy: try a browser-looking direct fetch
-   first, then fall back to r.jina.ai \u2014 a read-only fetching relay that serves
-   the RAW HTML when called with X-Return-Format: html (verified: sitemaps keep
-   every <loc>, detail/embed/watch pages come back byte-complete). */
+   page (or 403) from Vercel. Strategy (fetchSourceHtml v2): try a
+   browser-looking direct fetch first, then walk a chain of read-only relays
+   until one returns real content. Every response is validated (must look like
+   HTML/XML and must not be a bot-challenge page) and successful fetches are
+   memoized for 2 minutes so one request flow never refetches the same URL. */
 const SOURCE_BROWSER_HEADERS = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
   "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
   "Accept-Language": "en-US,en;q=0.9"
 };
 
+const SOURCE_HTML_MEMO = new Map(); // url -> { at, html }
+const SOURCE_HTML_TTL = 120000;    // 2 minutes
+
+function sourceHtmlLooksReal(t) {
+  if (!t || t.length < 200) return false;
+  if (/<html|<!doctype|<loc>|<urlset|<sitemapindex|<rss|<body/i.test(t)) return true;
+  return /^<\?xml/i.test(t.trim());
+}
+
+function sourceHtmlIsChallenge(t) {
+  if (!t) return true;
+  const head = t.slice(0, 4000);
+  const marker = /just a moment|enable javascript and cookies|attention required|checking your browser|cf-browser-verification|_Incapsula_Resource|verify you are a human/i.test(head);
+  return marker && !/<loc>|<urlset|<sitemapindex/i.test(t) && t.length < 60000;
+}
+
+function sourceHtmlMemoGet(url) {
+  const hit = SOURCE_HTML_MEMO.get(url);
+  if (hit && Date.now() - hit.at < SOURCE_HTML_TTL && hit.html) return hit.html;
+  if (hit) SOURCE_HTML_MEMO.delete(url);
+  return "";
+}
+
+function sourceHtmlMemoSet(url, html) {
+  if (SOURCE_HTML_MEMO.size > 300) SOURCE_HTML_MEMO.clear();
+  SOURCE_HTML_MEMO.set(url, { at: Date.now(), html: html });
+}
+
+const SOURCE_RELAYS = [
+  { name: "direct", build: (u) => u, headers: () => SOURCE_BROWSER_HEADERS, timeout: 8000 },
+  { name: "jina", build: (u) => "https://r.jina.ai/" + u, headers: () => ({ ...SOURCE_BROWSER_HEADERS, "X-Return-Format": "html" }), timeout: 25000 },
+  { name: "allorigins", build: (u) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u), headers: () => ({ ...SOURCE_BROWSER_HEADERS, "Accept": "*/*" }), timeout: 20000 },
+  { name: "codetabs", build: (u) => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u), headers: () => ({ ...SOURCE_BROWSER_HEADERS, "Accept": "*/*" }), timeout: 20000 }
+];
+
 async function fetchSourceHtml(url) {
-  /* 1) direct, browser-looking */
-  try {
-    const r = await fetch(url, { headers: SOURCE_BROWSER_HEADERS, redirect: "follow", signal: AbortSignal.timeout(8000) });
-    if (r.ok) {
+  const memo = sourceHtmlMemoGet(url);
+  if (memo) return memo;
+  for (const relay of SOURCE_RELAYS) {
+    try {
+      const r = await fetch(relay.build(url), { headers: relay.headers(), redirect: "follow", signal: AbortSignal.timeout(relay.timeout) });
+      if (!r.ok) continue;
       const t = await r.text();
-      if (t && t.length > 800) return t;
-    }
-  } catch (eDirect) { /* fall through */ }
-  /* 2) r.jina.ai relay (returns raw HTML with X-Return-Format: html) */
-  try {
-    const r = await fetch("https://r.jina.ai/" + url, {
-      headers: { ...SOURCE_BROWSER_HEADERS, "X-Return-Format": "html" },
-      redirect: "follow",
-      signal: AbortSignal.timeout(25000)
-    });
-    if (r.ok) {
-      const t = await r.text();
-      if (t && t.length > 200) return t;
-    }
-  } catch (eJina) { /* give up */ }
+      if (sourceHtmlLooksReal(t) && !sourceHtmlIsChallenge(t)) {
+        sourceHtmlMemoSet(url, t);
+        return t;
+      }
+    } catch (eRelay) { /* try next relay */ }
+  }
   return "";
 }
 

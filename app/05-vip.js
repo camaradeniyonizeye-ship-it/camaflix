@@ -187,7 +187,7 @@ async function activateVipDevice() {
   if (ownerDays) {
     const exp = new Date(Date.now() + ownerDays * 86400000);
     localStorage.setItem("camaflix_vip_ok", exp.toISOString());
-    alert(`👑 VIP activated on this device until ${exp.toLocaleDateString()} (${ownerDays} days). When the pass ends, VIP HD locks automatically.`);
+    alert(`VIP activated on this device until ${exp.toLocaleDateString()} (${ownerDays} days). When the pass ends, VIP HD locks automatically.`);
     if (currentMovie) switchServer("vip"); else show("home");
     return;
   }
@@ -214,7 +214,7 @@ async function activateVipDevice() {
     }
     if (!expMs || expMs <= Date.now()) { alert("\u23f3 This VIP token has expired. WhatsApp Camarade (0798373539) to renew."); return; }
     localStorage.setItem("camaflix_vip_ok", new Date(expMs).toISOString());
-    alert(`\ud83d\udc51 VIP activated on this device until ${new Date(expMs).toLocaleDateString()}. When the pass ends, VIP HD locks automatically.`);
+    alert(`VIP activated on this device until ${new Date(expMs).toLocaleDateString()}. When the pass ends, VIP HD locks automatically.`);
     if (currentMovie) switchServer("vip"); else show("home");
   } catch (err) { alert("VIP Activation Error: " + err.message); }
 }
@@ -225,7 +225,7 @@ function switchServer(serverNum) {
     if (!deviceVip()) { show("vip"); return; }
     const vips = currentMovie ? getVipUrls(currentMovie) : [];
     if (!currentMovie || !vips.length) {
-      alert("👑 VIP HD is not available for this title yet. Server 1 keeps playing — enjoy!");
+      alert("VIP HD is not available for this title yet. Server 1 keeps playing — enjoy!");
       return;
     }
     activeServer = "vip";
@@ -267,7 +267,7 @@ function switchServer(serverNum) {
     const dlRaw = currentMovie.downloadOverride || selectedPart.downloadUrl || parseUniversalLink(selectedPart.dl || pw || "").downloadUrl || "";
     markDl(dlBtn, dlRaw || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
     dlBtn.style.display = dlRaw ? "" : "none";
-    dlBtn.innerText = `⬇ Download Part ${activePart} (Camaflix films)`;
+    dlBtn.innerText = `Download Part ${activePart} (Camaflix films)`;
     const s1 = document.getElementById("serverBtn1");
     const s2 = document.getElementById("serverBtn2");
     if (s1) s1.style.display = pw ? "" : "none";
@@ -290,7 +290,7 @@ function switchServer(serverNum) {
   const dlRaw2 = currentMovie.downloadOverride || currentMovie.downloadUrl || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
   markDl(dlBtn, dlRaw2 || "#", `${currentMovie.title}-Camaflix.mp4`);
   dlBtn.style.display = dlRaw2 ? "" : "none";
-  dlBtn.innerText = "⬇ Download (Camaflix films)";
+  dlBtn.innerText = "Download (Camaflix films)";
 
   const s1b = document.getElementById("serverBtn1");
   const s2b = document.getElementById("serverBtn2");
@@ -312,7 +312,7 @@ function switchServer(serverNum) {
   else {
     const tf = trailerFallbackUrl(currentMovie);
     if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
-    else { showNoWatchPlaceholder(dlRaw2 ? "⬇ Watch link not added yet — Download is available below." : "Links not added yet — coming soon."); }
+    else { showNoWatchPlaceholder(dlRaw2 ? "Watch link not added yet — Download is available below." : "Links not added yet — coming soon."); }
   }
 }
 
@@ -345,13 +345,13 @@ function openDubber(name) {
 
 function toggleFollow(btn) {
   btn.classList.toggle("following");
-  btn.innerText = btn.classList.contains("following") ? "Following ✔" : "+ Follow";
+  btn.innerText = btn.classList.contains("following") ? "Following" : "+ Follow";
 }
 
 function watchShareText() {
   const title = document.getElementById("wTitle") ? document.getElementById("wTitle").innerText : (currentMovie ? currentMovie.title : "");
   const dub = currentMovie ? currentMovie.dubber : "";
-  return `🎤 ${dub} • Watch ${title} on Camaflix Films 🔥 ${window.location.href}`;
+  return `${dub} • Watch ${title} on Camaflix Films ${window.location.href}`;
 }
 
 function shareOnWhatsApp() {
@@ -381,7 +381,7 @@ function showWhatsAppSharePrompt(waCaption) {
   const box = document.createElement("div");
   box.style.cssText = "background:#101410;border:1px solid #25D366;border-radius:16px;max-width:430px;width:100%;padding:20px 18px;text-align:center;font-family:inherit;box-shadow:0 18px 60px rgba(0,0,0,.7);position:relative";
   const h = document.createElement("div");
-  h.textContent = "📢 Movie is live! Share it now";
+  h.textContent = "Movie is live! Share it now";
   h.style.cssText = "color:#25D366;font-weight:800;font-size:17px;margin-bottom:10px";
   const p = document.createElement("div");
   p.textContent = waCaption;
@@ -389,13 +389,13 @@ function showWhatsAppSharePrompt(waCaption) {
   const btnRow = document.createElement("div");
   btnRow.style.cssText = "display:flex;gap:8px;justify-content:center;flex-wrap:wrap";
   const shareBtn = document.createElement("button");
-  shareBtn.textContent = "Share on WhatsApp 📣";
+  shareBtn.textContent = "Share on WhatsApp";
   shareBtn.style.cssText = "background:#25D366;color:#000;border:none;border-radius:22px;padding:12px 22px;font-weight:800;font-size:15px;cursor:pointer;min-height:44px";
   const copyBtn = document.createElement("button");
   copyBtn.textContent = "Copy caption";
   copyBtn.style.cssText = "background:#1c1f1c;color:#eee;border:1px solid #3a4a3a;border-radius:22px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px";
   const closeBtn = document.createElement("button");
-  closeBtn.textContent = "✕";
+  closeBtn.innerHTML = icon("x", 14);
   closeBtn.setAttribute("aria-label", "Close");
   closeBtn.style.cssText = "background:transparent;color:#888;border:none;font-size:18px;cursor:pointer;padding:6px 10px;position:absolute;top:8px;right:12px";
   const openWa = function () {
@@ -419,7 +419,7 @@ function showWhatsAppSharePrompt(waCaption) {
   };
   copyBtn.onclick = function () {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(waCaption).then(function () { copyBtn.textContent = "✔ Copied!"; setTimeout(function () { copyBtn.textContent = "Copy caption"; }, 1800); }).catch(function () { openWa(); });
+      navigator.clipboard.writeText(waCaption).then(function () { copyBtn.textContent = "Copied!"; setTimeout(function () { copyBtn.textContent = "Copy caption"; }, 1800); }).catch(function () { openWa(); });
     } else { openWa(); }
   };
   closeBtn.onclick = function () { ov.remove(); };
@@ -448,7 +448,7 @@ function reportIssue() {
 }
 
 function openVipModal(plan) {
-  document.getElementById("modalPlanTitle").innerText = `👑 ${plan}`;
+  document.getElementById("modalPlanTitle").innerText = plan;
   document.getElementById("modalWaBtn").onclick = () => {
     window.open("https://wa.me/250798373539?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation to 1599372 (Camarade):"), "_blank");
   };

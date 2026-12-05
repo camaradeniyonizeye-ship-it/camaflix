@@ -292,7 +292,7 @@ async function addEpisodeToSeries() {
   localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
 
   document.getElementById("episodesList").innerHTML = eps.map(epRowHtml).join("");
-  pushNotification(`📺 New episode: ${currentMovie.title} — ${eps[eps.length - 1].title} is ready to watch!`, currentMovie.title);
+  pushNotification(`New episode: ${currentMovie.title} — ${eps[eps.length - 1].title} is ready to watch!`, currentMovie.title);
   document.getElementById("epCountBadge").innerText = eps.length + (eps.length === 1 ? " Ep" : " Eps");
 }
 
@@ -534,7 +534,7 @@ function editMovie(id) {
     document.getElementById("qTelegram").value = m.telegramUrl || "";
   }
 
-  document.getElementById("publishSubmitBtn").innerText = "Update Movie in Cloud ☁️";
+  document.getElementById("publishSubmitBtn").innerText = "Update Movie in Cloud";
   document.getElementById("cancelEditBtn").style.display = "inline-block";
   window.scrollTo({top: 0, behavior: "smooth"});
 }
@@ -601,12 +601,12 @@ async function fetchTmdb4K(next) {
   const btn = document.getElementById("tmdbFetchBtn");
   const status = document.getElementById("tmdbFetchStatus");
   const rawTitle = (titleInput.value || "").split(" - ")[0].trim();
-  if (!rawTitle) { if (status) status.textContent = "⚠️ Enter a title first, then fetch from TMDB."; return; }
+  if (!rawTitle) { if (status) status.textContent = "Enter a title first, then fetch from TMDB."; return; }
   const type = document.getElementById("qType").value === "series" ? "series" : "movie";
   if (!next) tmdbMatchIndex = 0; else tmdbMatchIndex += 1;
   const oldLabel = btn.innerText;
   btn.disabled = true;
-  btn.innerText = "⏳ Fetching...";
+  btn.innerText = "Fetching...";
   if (status) { status.textContent = ""; status.style.color = "#25D366"; }
   try {
     const res = await fetch(`/api/tmdb?query=${encodeURIComponent(rawTitle)}&type=${type}&match=${tmdbMatchIndex}`);
@@ -652,15 +652,15 @@ async function fetchTmdb4K(next) {
       }
     }
     if (typeof data.match === "number") tmdbMatchIndex = data.match;
-    let msg = "✅ " + toTitleCase(data.title || rawTitle) + " filled from TMDB (4K poster)";
+    let msg = toTitleCase(data.title || rawTitle) + " filled from TMDB (4K poster)";
     if (data.season && data.season_episodes) msg += " — Season " + data.season + ": " + data.season_episodes + " episodes";
     if (typeof data.match === "number" && data.matches > 1) {
       msg += " — match " + (data.match + 1) + " of " + data.matches;
-      if (data.match + 1 < data.matches) msg += " • wrong movie? Click 🔁 Next match";
+      if (data.match + 1 < data.matches) msg += " • wrong movie? Click Next match";
     }
     if (status) status.textContent = msg;
   } catch (err) {
-    if (status) { status.style.color = "#ff6b6b"; status.textContent = "⚠️ " + err.message; }
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = err.message; }
   } finally {
     btn.disabled = false;
     btn.innerText = oldLabel;
@@ -1900,7 +1900,7 @@ function resetPublishForm() {
   updatePosterPreview();
   const tmdbStatus = document.getElementById("tmdbFetchStatus");
   if (tmdbStatus) tmdbStatus.textContent = "";
-  document.getElementById("publishSubmitBtn").innerText = "Publish Live to Cloud ☁️";
+  document.getElementById("publishSubmitBtn").innerText = "Publish Live to Cloud";
   document.getElementById("cancelEditBtn").style.display = "none";
 }
 
@@ -2104,12 +2104,12 @@ async function adminQuickPublish(e) {
     try { idxUrl = window.location.origin + watchPathFor(fullLocalMovie, 1); } catch (eIdx0) {}
     notifySearchEngines(idxUrl);
   } catch (eIdx) {}
-  if (!editId) pushNotification(`🎬 New movie: ${meta.title} (${meta.dubber}) — watch now on Camaflix Films!`, meta.title);
+  if (!editId) pushNotification(`New movie: ${meta.title} (${meta.dubber}) — watch now on Camaflix Films!`, meta.title);
   await loadMoviesFromCloud();
   resetPublishForm();
   
   const msg = document.getElementById("uploadSuccessMsg");
-  msg.innerText = editId ? "✔ Updated live in Cloud!" : "✔ Published live to Cloud!";
+  msg.innerText = editId ? "Updated live in Cloud!" : "Published live to Cloud!";
   msg.style.display = "inline";
   setTimeout(() => { msg.style.display = "none"; }, 4500);
 
@@ -2122,7 +2122,7 @@ async function adminQuickPublish(e) {
     const partNote = hasTwoParts ? (partObjs && partObjs.length > 2 ? ` (${partObjs.length} Parts)` : " (Part A & Part B)") : "";
 
         let waCaption = waHookCaption({ title: meta.title + (partNote || ""), dubber: meta.dubber, genre: (genre || meta.genre), country: (typeof country !== "undefined" ? country : ""), type: type }, moviePageUrl);
-    if (comingSoonFlag) waCaption = "⏳ COMING SOON — not yet translated\n\n" + waCaption;
+    if (comingSoonFlag) waCaption = "COMING SOON — not yet translated\n\n" + waCaption;
 
     /* Mobile fix: navigator.share must run inside a fresh user tap — calling it
        here (after several awaits) gets rejected with NotAllowedError. Show a
@@ -2204,7 +2204,7 @@ function sendVipToken(code) {
   const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days" };
   const digits = (tok.customer || "").replace(/\D/g, "");
   const phone = digits.length >= 9 ? digits.replace(/^0+/, "250") : "";
-  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! 🎥 Your CamaFlix VIP token is ready:\n\n👑 ${code} — ${plan.label}\n⏳ It activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n\U0001f4f1 1 token = 1 device. To use it on another device, WhatsApp Camarade for approval.\n▶️ Watch Agasobanuye movies in HD: https://camaflix-films.vercel.app\n\nEnjoy! — Camarade`;
+  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! Your CamaFlix VIP token is ready.\n\n${code} — ${plan.label}\nIt activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n1 token = 1 device. To use it on another device, WhatsApp Camarade for approval.\nWatch Agasobanuye movies in HD: https://camaflix-films.vercel.app\n\nEnjoy! — Camarade`;
   window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
 }
 
@@ -2404,7 +2404,7 @@ function editAd(id) {
   document.getElementById("adBtnLabel").value = a.btn_label || "";
   document.getElementById("adBtnUrl").value = a.btn_url || "";
   document.getElementById("adActive").checked = a.active !== false;
-  document.getElementById("adSaveBtn").innerText = "💾 Update Ad";
+  document.getElementById("adSaveBtn").innerText = "Update Ad";
   document.getElementById("adCancelBtn").style.display = "inline-block";
   const adsTabBtn = document.querySelector('.admin-tab[onclick*="tabAds"]');
   if (adsTabBtn) switchAdminTab('tabAds', adsTabBtn);
@@ -2465,7 +2465,7 @@ function renderAdminAds() {
       </div>
       <div style="display:flex;gap:8px">
         <button class="ghost" style="padding:6px 12px;font-size:12px" onclick="toggleAd(${a.id})">${a.active === false ? "▶ Activate" : "⏸ Pause"}</button>
-        <button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editAd(${a.id})">✏️ Edit</button>
+        <button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editAd(${a.id})">${icon("edit", 12)} Edit</button>
         <button class="btn-del" onclick="deleteAd(${a.id})">Delete</button>
       </div>
     </div>`).join("") : `<div class="empty-state">No ads yet. Create one above — it appears on the home page.</div>`;
@@ -2546,17 +2546,17 @@ function refreshAdminUI() {
   document.getElementById("tabDubberCount").innerText = DUBBERS.length;
   document.getElementById("vipCountBadge").innerText = activeVipSubscribers().length;
 
-  document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `<div class="admin-row" style="background:#111"><div style="font-size:13px;color:#ccc">⚡ ${escapeHtml(l.text)}</div><div style="font-size:11px;color:#777">${l.date}</div></div>`).join("");
+  document.getElementById("adminLogsList").innerHTML = ADMIN_LOGS.map(l => `<div class="admin-row" style="background:#111"><div style="font-size:13px;color:#ccc">${icon("zap", 12)} ${escapeHtml(l.text)}</div><div style="font-size:11px;color:#777">${l.date}</div></div>`).join("");
   
   renderAdminMoviesList();
 
   document.getElementById("adminDubbersList").innerHTML = DUBBERS.map(d => {
     const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-    const editBtn = `<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">✎ Edit</button>`;
+    const editBtn = `<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">${icon("edit", 12)} Edit</button>`;
     const delBtn = d.isDefault
       ? `<span style="font-size:11px;color:#777">Core Interpreter</span>`
       : `<button class="btn-del" onclick="adminDeleteDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">Remove</button>`;
-    return `<div class="admin-row"><div class="admin-row-info"><img src="${d.img}" alt="" style="width:44px;height:44px;border-radius:50%" referrerpolicy="no-referrer"><div><b>${escapeHtml(toTitleCase(d.name))} ✔</b><div style="font-size:12px;color:#999">${count} titles • ${escapeHtml(d.bio)}</div></div></div><div style="display:flex;gap:8px">${editBtn}${delBtn}</div></div>`;
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${d.img}" alt="" style="width:44px;height:44px;border-radius:50%" referrerpolicy="no-referrer"><div><b>${escapeHtml(toTitleCase(d.name))} ${icon("check", 13)}</b><div style="font-size:12px;color:#999">${count} titles • ${escapeHtml(d.bio)}</div></div></div><div style="display:flex;gap:8px">${editBtn}${delBtn}</div></div>`;
   }).join("");
 
   renderVipTables();
@@ -2627,7 +2627,7 @@ function renderAdminMoviesList() {
   listEl.innerHTML = adminMatches.length ? adminMatches.map(m => {
     const parts = getMovieParts(m);
     const badge = parts ? ` <span style="background:#ffcc00;color:#000;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">${parts.list.length > 2 ? parts.list.length + " PARTS" : "PART A & B"}</span>` : "";
-    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(toTitleCase(m.dubber))}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">✏️ Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${m.img}" alt="" referrerpolicy="no-referrer" onerror="this.src=fallbackPoster('${(m.title||'').replace(/'/g,"\\'")}')"><div><b>${escapeHtml(m.title)} (${m.year})</b>${badge}<div style="font-size:12px;color:#999">${m.country||'Rwanda'} • ${escapeHtml(toTitleCase(m.dubber))}</div>${vipSplitHtml(m)}</div></div><div style="display:flex;gap:8px"><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editMovie(${m.id})">${icon("edit", 12)} Edit</button><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="openMovie('${(m.title||'').replace(/'/g,"\\'")}')">Watch</button><button class="btn-del" onclick="adminDeleteMovie(${m.id})">Delete</button></div></div>`;
   }).join("") : `<p style="color:#888;font-size:13px">No movie matches the current search & filters in the cloud database.</p>`;
 }
 
@@ -2635,7 +2635,7 @@ function renderVipTables() {
   document.getElementById("vipCountBadge").innerText = activeVipSubscribers().length;
   document.getElementById("vipTableBody").innerHTML = activeVipSubscribers().map(v => `
     <tr>
-      <td><b>👑 ${escapeHtml(v.name)}</b></td>
+      <td><b>${icon("crown", 13)} ${escapeHtml(v.name)}</b></td>
       <td>${escapeHtml(v.pass)}</td>
       <td style="color:#ffcc00;font-weight:700">${v.amount}</td>
       <td>${v.expires}</td>
@@ -2659,7 +2659,7 @@ function renderVipTables() {
         if (t.device_id || t.pending_device) cell += ` <button class="ghost" style="padding:3px 8px;font-size:11px" title="Unbind all devices" onclick="resetVipTokenDevice(${t.id})">\u267b\ufe0f</button>`;
         return cell;
       })()}</td>
-      <td><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="sendVipToken('${t.code}')">📲 WhatsApp</button></td>
+      <td><button class="ghost" style="padding:6px 12px;font-size:12px" onclick="sendVipToken('${t.code}')">${icon("phone", 12)} WhatsApp</button></td>
       <td><button class="btn-del" onclick="deleteVipToken(${t.id})">Delete</button></td>
     </tr>`;
   }).join("") || `<tr><td colspan="7" style="color:#777;font-size:12px;padding:10px">No tokens yet. Generate one above and send it on WhatsApp.</td></tr>`;

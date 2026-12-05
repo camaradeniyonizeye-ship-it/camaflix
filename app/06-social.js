@@ -2,7 +2,7 @@
 async function loadLikeState(title) {
   const btn = document.getElementById("wLikeBtn");
   if (!_supabase) { if (btn) btn.style.display = "none"; return; }
-  if (btn) { btn.style.display = ""; btn.disabled = true; btn.innerText = "🤍 Like"; }
+  if (btn) { btn.style.display = ""; btn.disabled = true; btn.innerText = "Like"; }
   try {
     const { count, error } = await _supabase.from('likes').select('*', { count: 'exact', head: true }).eq('movie', title);
     if (!error) LIKE_COUNTS[title] = count || 0;
@@ -19,7 +19,7 @@ function updateLikeBtn(title) {
   if (!btn) return;
   const liked = LIKED_SET.has(title);
   const n = LIKE_COUNTS[title] || 0;
-  btn.innerText = (liked ? "❤️ " : "🤍 ") + "Like" + (n ? ` • ${n}` : "");
+  btn.innerText = (liked ? "Liked" : "Like") + (n ? ` • ${n}` : "");
   btn.classList.toggle("liked", liked);
 }
 
@@ -67,8 +67,8 @@ function renderRateWidget() {
   if (!box || !currentMovie) return;
   const mine = myRatingFor(currentMovie.title);
   const { avg, count } = displayRating(currentMovie);
-  const stars = [1, 2, 3, 4, 5].map(s => `<button class="rate-star${mine && s <= Math.round(mine / 2) ? " on" : ""}" onclick="rateMovie(${s})" title="${s * 2}/10">★</button>`).join("");
-  box.innerHTML = `<span>Rate this:</span> ${stars} <span class="rate-info">${avg}★ from ${count} vote${count === 1 ? "" : "s"}${mine ? ` • you rated ${mine}/10` : ""}</span>`;
+  const stars = [1, 2, 3, 4, 5].map(s => `<button class="rate-star${mine && s <= Math.round(mine / 2) ? " on" : ""}" onclick="rateMovie(${s})" title="${s * 2}/10">${icon("star", 14)}</button>`).join("");
+  box.innerHTML = `<span>Rate this:</span> ${stars} <span class="rate-info">${avg}${icon("star", 12)} from ${count} vote${count === 1 ? "" : "s"}${mine ? ` • you rated ${mine}/10` : ""}</span>`;
 }
 
 async function rateMovie(stars) {
@@ -91,7 +91,7 @@ function updateRatingDisplay() {
   if (!currentMovie) return;
   const { avg, count } = displayRating(currentMovie);
   const el = document.getElementById("wRating");
-  if (el) el.innerText = `⭐ ${avg}${count ? ` (${count})` : ""}`;
+  if (el) el.innerText = `${avg}${count ? ` (${count})` : ""}`;
   renderRateWidget();
 }
 
@@ -146,7 +146,7 @@ function globalFilter() {
           <img src="${posterUrl(m.img, 300)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safe}')">
           <span class="hit-badge">${escapeHtml(partCountFor(m) ? partCountFor(m) + " PARTS" : (m.type === "series" ? "SERIES" : "MOVIE"))}</span>
         </span>
-        <span class="fav-btn fav-btn-sm" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safe}',event)">♡</span>
+        <span class="fav-btn fav-btn-sm" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safe}',event)">${icon("heart-o", 14)}</span>
         <span class="hit-info">
           <b>${toTitleCase(m.title)}</b>
           <small>${[m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).map(escapeHtml).join(" • ")}</small>
@@ -154,11 +154,11 @@ function globalFilter() {
         </span>
       </a>`;
       }).join("") : "")
-    + (dubHits.length ? `<div class="search-group-h">🎤 Interpreters</div>` + dubHits.map(d => {
+    + (dubHits.length ? `<div class="search-group-h">${icon("mic", 14)} Interpreters</div>` + dubHits.map(d => {
         const safeD = escapeHtml(d.name).replace(/'/g, "\\'");
         return `<a class="search-hit" href="#" onclick="event.preventDefault();event.stopPropagation();rememberSearch();closeSearchBar();openDubber('${safeD}')">
         <span class="hit-poster"><img src="${dubPhotoUrl(d.img, 200)}" alt="${escapeHtml(d.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span>
-        <span class="hit-info"><b>${escapeHtml(d.name)}</b><small>🎤 Interpreter</small></span>
+        <span class="hit-info"><b>${escapeHtml(d.name)}</b><small>${icon("mic", 12)} Interpreter</small></span>
       </a>`;
       }).join("") : "");
 }
@@ -233,7 +233,7 @@ async function syncLocalCommentsToCloud() {
   await migrateLocalCommentsToCloud();
   const remaining = COMMENTS.length;
   if (before - remaining > 0) {
-    alert(`✅ Synced ${before - remaining} local comment(s) to the cloud.`);
+    alert(`Synced ${before - remaining} local comment(s) to the cloud.`);
     logActivity(`Synced ${before - remaining} local comments to cloud.`);
   } else {
     alert(`Cloud did not accept the comments — check your connection and try again.`);
@@ -481,7 +481,7 @@ async function renderCommentsDashboard() {
   if (!filtered.length) { listEl.innerHTML = '<p style="color:#888;font-size:13px">No comments found.</p>'; return; }
   listEl.innerHTML = filtered.map(m => `
     <div class="cm-dash-movie">
-      <div class="cm-dash-movhead" onclick="this.classList.toggle('closed')">🎬 ${escapeHtml(m)} <span class="cm-chip">${byMovie[m].length}</span></div>
+      <div class="cm-dash-movhead" onclick="this.classList.toggle('closed')">${icon("film", 14)} ${escapeHtml(m)} <span class="cm-chip">${byMovie[m].length}</span></div>
       <div class="cm-dash-rows">${byMovie[m].map(cmRowHtml).join("")}</div>
     </div>`).join("");
 }
@@ -502,7 +502,7 @@ function cmRowHtml(c) {
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
       <button class="watch" style="padding:6px 12px;font-size:12px" onclick="cmDashToggleReply(${c.id})">↩ Reply</button>
-      <button class="btn-del" onclick="adminDeleteComment(${c.id})">🗑️ Delete</button>
+      <button class="btn-del" onclick="adminDeleteComment(${c.id})">${icon("trash", 13)} Delete</button>
     </div>
   </div>`;
 }
