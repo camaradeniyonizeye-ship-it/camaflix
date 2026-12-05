@@ -424,12 +424,16 @@
   const TTS_KEY = 'camaflix_ai_tts';
   const WAKE_KEY = 'camaflix_ai_wakeword';
   const VOICE_KEY = 'camaflix_ai_voice';
+  const VOICE_RATE_KEY = 'camaflix_ai_voice_rate';
   const HISTORY_LIMIT = 12;
 
   function lsGet(key, fallback) {
     try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
   }
   function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+
+  /* Haptic feedback (Android/Chrome; silently ignored elsewhere). */
+  function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {} }
 
   function loadHistory() {
     const arr = lsGet(HISTORY_KEY, []);
@@ -442,10 +446,19 @@
   }
 
   function loadMemory() { const m = lsGet(MEMORY_KEY, {}); return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {}; }
+  /* Auto-saved memory holds far more than names now: projects, attached files,
+     tasks, notes, preferences... Values are trimmed and the store is capped
+     at 40 keys (oldest dropped) so it never grows unbounded. */
   function mergeMemory(update) {
     if (!update || typeof update !== 'object') return loadMemory();
     const mem = loadMemory();
-    Object.keys(update).forEach(k => { mem[k] = update[k]; });
+    Object.keys(update).forEach(k => {
+      const key = String(k).trim().slice(0, 40);
+      if (!key) return;
+      mem[key] = String(update[k] == null ? '' : update[k]).slice(0, 300);
+    });
+    const keys = Object.keys(mem);
+    if (keys.length > 40) keys.slice(0, keys.length - 40).forEach(k => { delete mem[k]; });
     lsSet(MEMORY_KEY, mem);
     renderSidebarMemory();
     return mem;
@@ -597,7 +610,7 @@
     cancelSpeech();
     const u = new SpeechSynthesisUtterance(clean.slice(0, 600));
     if (femaleVoice) u.voice = femaleVoice;
-    u.rate = 1.02; u.pitch = 1.04; u.lang = (femaleVoice && femaleVoice.lang) || 'en-US';
+    u.rate = voiceRate(); u.pitch = 1.04; u.lang = (femaleVoice && femaleVoice.lang) || 'en-US';
     u.onstart = () => voiceState('speaking', true);
     u.onend = () => { voiceState('speaking', false); if (onDone) onDone(); };
     u.onerror = () => voiceState('speaking', false);
@@ -637,6 +650,7 @@
     play: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M7 4.5l13 7.5-13 7.5v-15z"/></svg>',
     search: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16 16"/></svg>',
     flame: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s5.5 4.6 5.5 9.5a5.5 5.5 0 01-11 0c0-1.7.8-3.3 1.7-4.5C9.2 9.6 12 7.5 12 3z"/><path d="M12 21a5.5 5.5 0 01-5.5-5.5"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
     smile: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.6 4.6 0 007 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01"/></svg>',
     wa: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 00-7.6 13.2L3.2 20.8l4.5-1.1A8.8 8.8 0 1012 3.2z"/><path d="M8.8 8.2c.4 3.2 3 5.9 6.2 6.4l1.2-1.7-2.2-1-1 .6c-1.2-.5-1.9-1.2-2.4-2.4l.6-1-1-2.2-1.4 1.3z" fill="currentColor" stroke="none"/></svg>'
   };
@@ -692,8 +706,10 @@
               <div class="gem-toggle-row"><span>Voice Replies (TTS)</span><label class="gem-switch"><input type="checkbox" id="gemini-tts-toggle"><em></em></label></div>
               <div class="gem-toggle-row"><span>"Hey Camaflix" Wake Word</span><label class="gem-switch"><input type="checkbox" id="gemini-wake-toggle"><em></em></label></div>
               <div class="gem-toggle-row" style="display:block">
-                <span style="display:block;margin-bottom:4px">Assistant Voice</span>
+                <span style="display:block;margin-bottom:4px">Assistant Voice (multi-voice)</span>
                 <select id="gemini-voice-select" style="width:100%;background:#282a2c;border:1px solid #333537;color:#e3e3e3;padding:7px 8px;border-radius:10px;font-size:12px;outline:none;font-family:inherit"></select>
+                <span style="display:block;margin:8px 0 4px">Speaking speed: <b id="gemini-voice-rate-val">1.0×</b></span>
+                <input type="range" id="gemini-voice-rate" min="0.6" max="1.6" step="0.1" style="width:100%">
               </div>
             </div>
           </div>
@@ -834,35 +850,47 @@
     if (g1) g1.textContent = mem && mem.name ? 'Hello, ' + mem.name : 'Hello there';
   }
 
-  /* --- Turn toolbars (Listen / thumbs up / thumbs down / Copy) --- */
-  function toolsHtml(text) {
+  /* --- Turn toolbars (Listen / thumbs up / thumbs down / Copy / Retry) --- */
+  function copyText(raw, done) {
+    const finish = () => { if (done) done(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(raw).then(finish).catch(() => {});
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = raw; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove(); finish();
+      } catch (e) {}
+    }
+  }
+  function toolsHtml(text, opts) {
+    const retryBtn = (opts && opts.retry)
+      ? '<button type="button" class="gem-tool" data-tool="retry" title="Rerun">' + IC.refresh + '<span>Rerun</span></button>'
+      : '';
     return '<div class="gem-tools">' +
       '<button type="button" class="gem-tool gem-tool-listen" data-tool="listen" data-say="' + escapeHtml(text).slice(0, 400) + '" title="Listen">' + IC.speaker + '<span>Listen</span></button>' +
       '<button type="button" class="gem-tool" data-tool="up" title="Good response">' + IC.thumbUp + '</button>' +
       '<button type="button" class="gem-tool" data-tool="down" title="Bad response">' + IC.thumbDown + '</button>' +
       '<button type="button" class="gem-tool" data-tool="copy" title="Copy">' + IC.copy + '</button>' +
+      retryBtn +
       '</div>';
   }
   function attachTurnTools(turn) {
     turn.querySelectorAll('.gem-tool').forEach(el => {
       el.addEventListener('click', () => {
         const kind = el.getAttribute('data-tool');
+        buzz(12);
         if (kind === 'listen') speak(el.getAttribute('data-say') || turn.dataset.raw || '');
         else if (kind === 'copy') {
           const raw = turn.dataset.raw || '';
-          const done = () => {
+          copyText(raw, () => {
+            buzz(18);
             el.innerHTML = IC.check; el.title = 'Copied!';
             setTimeout(() => { el.innerHTML = IC.copy; el.title = 'Copy'; }, 1600);
-          };
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(raw).then(done).catch(() => {});
-          } else {
-            try {
-              const ta = document.createElement('textarea');
-              ta.value = raw; document.body.appendChild(ta); ta.select();
-              document.execCommand('copy'); ta.remove(); done();
-            } catch (e) {}
-          }
+          });
+        } else if (kind === 'retry') {
+          buzz([15, 40, 15]);
+          retryLastPrompt(turn);
         } else if (kind === 'up' || kind === 'down') {
           const tools = turn.querySelectorAll('.gem-tool[data-tool="up"],.gem-tool[data-tool="down"]');
           tools.forEach(t => t.classList.remove('active'));
@@ -896,6 +924,18 @@
         pill.className = 'gem-user-pill';
         pill.textContent = text;
         div.appendChild(pill);
+        /* Copy prompt tool on the user's own message. */
+        const cp = document.createElement('button');
+        cp.type = 'button';
+        cp.className = 'gem-tool';
+        cp.title = 'Copy prompt';
+        cp.setAttribute('aria-label', 'Copy prompt');
+        cp.innerHTML = IC.copy;
+        cp.addEventListener('click', (ev) => {
+          ev.preventDefault(); ev.stopPropagation();
+          copyText(text, () => { buzz(18); cp.innerHTML = IC.check; cp.title = 'Copied!'; setTimeout(() => { cp.innerHTML = IC.copy; cp.title = 'Copy prompt'; }, 1600); });
+        });
+        div.appendChild(cp);
       }
     }
     stream.appendChild(div);
@@ -933,12 +973,15 @@
     const body = turn.querySelector('.gem-ai-body');
     const parts = String(text || '').split(/(\s+)/);
     const step = Math.max(2, Math.ceil(parts.length / 70)); // finishes in ~70 ticks (~2s)
+    let shown = 0;
     for (let i = 0; i < parts.length; i += step) {
-      body.innerHTML = renderBotHtml(parts.slice(0, Math.min(parts.length, i + step)).join(''));
+      if (genStopped) break; /* user tapped Stop while it was typing out */
+      shown = Math.min(parts.length, i + step);
+      body.innerHTML = renderBotHtml(parts.slice(0, shown).join(''));
       if (autoScrollEnabled) scrollToBottom();
       await new Promise(r => setTimeout(r, 28));
     }
-    body.innerHTML = renderBotHtml(text);
+    body.innerHTML = renderBotHtml(genStopped ? parts.slice(0, shown).join('') + ' \u2026' : text);
     turn.dataset.raw = text;
     if (autoScrollEnabled) scrollToBottom();
   }
@@ -1255,6 +1298,27 @@
       .sort((a, b) => b.ts - a.ts).slice(0, 5);
   }
 
+  /* Interruption support: the in-flight fetch can be aborted from the Stop
+     button (send button swaps to Stop while generating). */
+  let activeAbort = null;
+  let generating = false;
+  let genStopped = false;
+  let lastPrompt = null;
+
+  function stopGeneration() {
+    if (!generating) return;
+    genStopped = true;
+    buzz([20, 40, 20]);
+    if (activeAbort) { try { activeAbort.abort(); } catch (e) {} }
+  }
+
+  function setGeneratingUI(on) {
+    generating = on;
+    promptbar.classList.toggle('gem-generating', on);
+    if (on) { sendBtn.innerHTML = IC.close; sendBtn.setAttribute('aria-label', 'Stop'); sendBtn.title = 'Stop generating'; }
+    else { sendBtn.innerHTML = IC.send; sendBtn.setAttribute('aria-label', 'Send'); sendBtn.title = 'Send'; }
+  }
+
   async function requestChat(text, image, loadingEl) {
     const past = loadHistory();
     const payload = {
@@ -1266,33 +1330,50 @@
       myList: lsGet('camaflix_favorites_v1', [])
     };
     if (image) payload.image = image;
+    activeAbort = new AbortController();
+    const signal = activeAbort.signal;
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         const msg = data.error || 'Sorry, something went wrong.';
         if (loadingEl) {
           stopThinkingSpark(loadingEl);
-          loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg);
+          loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg, { retry: true });
           loadingEl.dataset.raw = msg;
           attachTurnTools(loadingEl);
         }
+        buzz([30, 60, 30]);
         return null;
       }
       return data;
     } catch (err) {
+      if (err && err.name === 'AbortError') {
+        if (loadingEl) {
+          stopThinkingSpark(loadingEl);
+          const msg = '\u23f9 Stopped.';
+          loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg, { retry: true });
+          loadingEl.dataset.raw = msg;
+          attachTurnTools(loadingEl);
+        }
+        return { stopped: true };
+      }
       const msg = 'Network error. Please check your connection.';
       if (loadingEl) {
         stopThinkingSpark(loadingEl);
-        loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg);
+        loadingEl.querySelector('.gem-ai-body').innerHTML = renderBotHtml(msg) + toolsHtml(msg, { retry: true });
         loadingEl.dataset.raw = msg;
         attachTurnTools(loadingEl);
       }
+      buzz([30, 60, 30]);
       return null;
+    } finally {
+      activeAbort = null;
     }
   }
 
@@ -1339,37 +1420,58 @@
     }
   });
 
-  promptbar.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const text = input.value.trim();
-    if (!text && !pendingImage) return;
-    appendMessage(text, 'user', { imageData: pendingImage });
-    saveToHistory('user', text || '[screenshot]');
-    const sentImage = pendingImage;
-    setPendingImage(null);
+  async function runPrompt(text, image, appendUser) {
+    if (generating) return;
+    lastPrompt = { text: text || '', image: image || null };
+    if (appendUser) {
+      appendMessage(text, 'user', { imageData: image });
+      saveToHistory('user', text || '[screenshot]');
+    }
+    genStopped = false;
     input.value = '';
     autoGrow();
     input.disabled = true;
-    sendBtn.disabled = true;
     cancelSpeech();
     destroyTrailers(stream);
-
+    setGeneratingUI(true); /* send button becomes the Stop button */
     const loadingMsg = appendMessage('', 'bot', { loading: true });
     if (autoScrollEnabled) scrollToBottom();
-    const data = await requestChat(text, sentImage, loadingMsg);
+    const data = await requestChat(text, image, loadingMsg);
 
-    if (data) {
+    if (data && !data.stopped) {
       saveToHistory('bot', data.reply);
       await typeOutResponse(loadingMsg, data.reply);
-      applyChatResponse(data, loadingMsg);
+      if (!genStopped) {
+        applyChatResponse(data, loadingMsg);
+        buzz(12);
+      }
       attachTurnTools(loadingMsg);
       persistCurrentSession();
       if (autoScrollEnabled) scrollToBottom();
     }
+    setGeneratingUI(false);
     input.disabled = false;
-    sendBtn.disabled = false;
     autoGrow();
     input.focus();
+  }
+
+  /* Rerun the last prompt after a failure or a stop — the failed bubble is
+     removed and the exact same message + attachment is sent again. */
+  function retryLastPrompt(bubbleEl) {
+    if (!lastPrompt || generating) return;
+    if (bubbleEl && bubbleEl.remove) bubbleEl.remove();
+    runPrompt(lastPrompt.text, lastPrompt.image, false);
+  }
+
+  promptbar.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (generating) { stopGeneration(); return; } /* send button doubles as Stop */
+    const text = input.value.trim();
+    if (!text && !pendingImage) return;
+    const sentImage = pendingImage;
+    setPendingImage(null);
+    buzz(10);
+    await runPrompt(text, sentImage, true);
   });
 
   // Image upload: + button + clipboard paste
@@ -1450,10 +1552,30 @@
   wakeToggle.addEventListener('change', () => setWakeEnabled(wakeToggle.checked));
   voiceSelect.addEventListener('change', () => {
     lsSet(VOICE_KEY, voiceSelect.value);
+    buzz(12);
     pickVoice();
     renderVoiceOptions();
     if (ttsEnabled) speak('Voice changed.');
   });
+
+  /* Speaking speed: 0.6 (slow) to 1.6 (fast), persisted per device. */
+  function voiceRate() {
+    const r = parseFloat(lsGet(VOICE_RATE_KEY, '1.02'));
+    return (r >= 0.5 && r <= 2) ? r : 1.02;
+  }
+
+  const rateInput = document.getElementById('gemini-voice-rate');
+  const rateVal = document.getElementById('gemini-voice-rate-val');
+  if (rateInput && rateVal) {
+    rateInput.value = String(voiceRate());
+    rateVal.textContent = voiceRate().toFixed(1) + '\u00d7';
+    rateInput.addEventListener('input', () => {
+      const r = parseFloat(rateInput.value) || 1.02;
+      lsSet(VOICE_RATE_KEY, String(r));
+      rateVal.textContent = r.toFixed(1) + '\u00d7';
+      buzz(6);
+    });
+  }
 
   voiceBtn.addEventListener('click', openVoiceOverlay);
   micBtn.addEventListener('click', openVoiceOverlay);
