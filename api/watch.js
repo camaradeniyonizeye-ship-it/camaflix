@@ -230,6 +230,8 @@ module.exports = async (req, res) => {
 
     <p class="desc" id="wDesc" style="color:#bbb;line-height:1.6;font-size:14px;margin-bottom:20px">${esc(desc)}</p>
 
+    <div id="homeAds"></div>
+
     <div class="comments-box">
       <h3>\uD83D\uDCAC Comments (<span id="movieCommentCount">0</span>)</h3>
       <form class="comment-form cf-comment-form" onsubmit="submitComment(event)">

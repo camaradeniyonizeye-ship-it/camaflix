@@ -102,6 +102,8 @@ module.exports = async (req, res) => {
     <span style="display:inline-block;background:#1c1c1c;border:1px solid #333;border-radius:20px;padding:6px 14px;color:#fff;font-size:12px;font-weight:700">${seriesCount} Series</span></p>
   </div>
 
+  <div id="homeAds"></div>
+
   <div class="section"><h2>Titles by ${esc(nameDisplay)}${verifiedBadgeFor()}</h2></div>
   <div class="grid">${works.map(watchCard).join("")}</div>
 </div>

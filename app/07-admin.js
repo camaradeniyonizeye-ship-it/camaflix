@@ -2389,11 +2389,22 @@ async function revokeGrant(id) {
   refreshAdminUI();
 }
 
-// --- ADS MANAGER (Owner Portal -> home page ad boxes) ---
+// --- ADS MANAGER (Owner Portal -> ad boxes on home, watch and interpreter pages) ---
 async function loadAdsFromCloud() {
   if (!_supabase) { renderHomeAds(); return; }
   try {
-    const data = await adminRead('ads', { order: "id.desc" });
+    /* Ads are public content: every visitor reads them with the publishable
+       key. The old PIN-protected admin read meant visitors without the Owner
+       PIN got a 401 and never saw the owner's ads at all — only the
+       "Your Ad Here" placeholder. The PIN path stays as a portal fallback. */
+    let data = null;
+    try {
+      const res = await _supabase.from('ads').select('*').order('id', { ascending: false }).limit(100);
+      if (!res.error && Array.isArray(res.data)) data = res.data;
+    } catch (ePub) {}
+    if (!data && isAdminUnlocked) {
+      try { data = await adminRead('ads', { order: "id.desc", limit: 100 }); } catch (ePin) {}
+    }
     if (Array.isArray(data)) {
       const localOnly = ADS.filter(a => !data.some(c => (c.title || "").trim().toLowerCase() === (a.title || "").trim().toLowerCase()));
       ADS = [...localOnly, ...data];
