@@ -22,7 +22,7 @@ function epRowHtml(ep, idx) {
     <span class="ep-name">${escapeHtml(ep.title || ("Episode " + (idx + 1)))}${isNew ? ' <span class="ep-new">NEW</span>' : ""}</span>
     <span class="ep-actions">
       <button class="ep-watch" type="button" onclick="event.stopPropagation();playEpisode(${idx}, this.closest('.ep-item'))">▶ Watch</button>
-      ${hasDl ? `<button class="ep-dl" type="button" onclick="event.stopPropagation();downloadEpisode(${idx})">⬇ Download</button>` : ""}
+      ${hasDl ? `<button class="ep-dl" type="button" onclick="event.stopPropagation();downloadEpisode(${idx})">${icon("download", 13)} Download</button>` : ""}
     </span>
   </div>`;
 }
@@ -67,7 +67,7 @@ function renderHomeNotifs() {
         </div>
         ${n.movie ? `<button class="notif-watch" onclick="openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</button>` : ""}
       </div>
-      <button class="notif-close" title="Dismiss" aria-label="Close notification" onclick="dismissNotification(${n.id})">✕</button>
+      <button class="notif-close" title="Dismiss" aria-label="Close notification" onclick="dismissNotification(${n.id})">${icon("x", 13)}</button>
     </div>`;
   }).join("");
 }
@@ -143,10 +143,10 @@ function renderNotifBellPanel() {
   const panel = document.getElementById("notifBellPanel");
   if (!panel) return;
   if (!NOTIFS.length) {
-    panel.innerHTML = '<div class="bell-empty">🔔 No new notifications yet.<small>New movie and episode alerts will appear here.</small></div>';
+    panel.innerHTML = `<div class="bell-empty">${icon("bell", 16)} No new notifications yet.<small>New movie and episode alerts will appear here.</small></div>`;
     return;
   }
-  panel.innerHTML = '<div class="bell-head"><b>🔔 Notifications</b><button type="button" class="bell-mark" onclick="markAllNotifsSeen()">Mark all seen</button></div>' +
+  panel.innerHTML = `<div class="bell-head"><b>${icon("bell", 15)} Notifications</b><button type="button" class="bell-mark" onclick="markAllNotifsSeen()">Mark all seen</button></div>` +
     NOTIFS.slice(0, 6).map(n => {
       const mov = MOVIES.find(x => x.title === n.movie);
       const pic = (mov && mov.img)
@@ -212,12 +212,12 @@ function vipSplitHtml(m) {
   const shown = labels.map((lb, i) => {
     const ok = i < vips.length;
     return ok
-      ? `<span style="white-space:nowrap"><a href="${escapeHtml(absoluteUrl(vips[i]))}" target="_blank" style="color:#25D366;text-decoration:none">${lb} ✔</a></span>`
-      : `<span style="white-space:nowrap;color:#ff5555">${lb} ✖</span>`;
+      ? `<span style="white-space:nowrap"><a href="${escapeHtml(absoluteUrl(vips[i]))}" target="_blank" style="color:#25D366;text-decoration:none">${lb} ${icon("check", 12)}</a></span>`
+      : `<span style="white-space:nowrap;color:#ff5555">${lb} ${icon("x", 12)}</span>`;
   }).join(" · ");
   const missing = labels.length - vips.length;
-  const warn = missing > 0 ? ` <b style="color:#ff5555">${missing} missing</b>` : ` <span style="color:#25D366">✔ complete</span>`;
-  return `<div style="font-size:11px;color:#999;margin-top:2px">👑 VIP ${vips.length}/${labels.length}${warn}: ${shown}</div>`;
+  const warn = missing > 0 ? ` <b style="color:#ff5555">${missing} missing</b>` : ` <span style="color:#25D366">${icon("check", 12)} complete</span>`;
+  return `<div style="font-size:11px;color:#999;margin-top:2px">${icon("gem", 12)} VIP ${vips.length}/${labels.length}${warn}: ${shown}</div>`;
 }
 
 function logActivity(text) {
@@ -230,7 +230,7 @@ async function uploadPosterFile(file) {
   if (!file.type || file.type.indexOf("image/") !== 0) { alert("Please choose an image file (jpg, png, webp...)."); return; }
   const status = document.getElementById("qPosterUploadStatus");
   try {
-    if (status) status.innerText = "⏳ Processing image...";
+    if (status) status.innerText = "Processing image...";
     const blob = await compressPoster(file);
     if (!_supabase) { alert("Cloud is not connected. Please paste a poster image link instead."); if (status) status.innerText = ""; return; }
     if (status) status.innerText = "↑ Uploading...";
@@ -241,7 +241,7 @@ async function uploadPosterFile(file) {
     const { data } = _supabase.storage.from("posters").getPublicUrl(path);
     if (!data || !data.publicUrl) { alert("Poster uploaded but the public URL could not be generated. Paste a link instead."); if (status) status.innerText = ""; return; }
     document.getElementById("qPoster").value = data.publicUrl;
-    if (status) status.innerText = "✅ Poster uploaded!";
+    if (status) status.innerText = "Poster uploaded!";
   } catch (e) {
     alert("Poster Upload Error: " + ((e && e.message) || "Could not process the image."));
     if (status) status.innerText = "";
@@ -400,7 +400,7 @@ function paintFavBadge(){
 function renderFavorites(){
   const grid=document.getElementById("favGrid");if(!grid)return;
   const list=MOVIES.filter(m=>favSet.has(m.title));
-  grid.innerHTML=list.length?list.map(card).join(""):`<div class="empty-state" style="grid-column:1/-1">♥ No favourites yet. Tap the ♡ heart on a movie you love to add it here.</div>`;
+  grid.innerHTML=list.length?list.map(card).join(""):`<div class="empty-state" style="grid-column:1/-1">${icon("heart-o", 15)} No favourites yet. Tap the heart on a movie you love to add it here.</div>`;
   paintFavBadge();syncFavMarks();
 }
 /* keep hearts in sync across every re-render (mutation-safe, debounced) */
@@ -486,9 +486,9 @@ function rowCard(m) {
   }
   if (m.comingSoon || m.coming_soon) {
     return `<a class="row-card" href="${watchPathFor(m, 1)}">
-    <span class="row-tag soon">⏳ COMING SOON</span>
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>
-<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
+    <span class="row-tag soon">${icon("clock", 12)} COMING SOON</span>
+    <span class="rating-badge">${icon("star", 12)} ${displayRating(m).avg}</span>
+<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">${icon("heart-o", 15)}</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h4>${escapeHtml(toTitleCase(m.title))}${isErotic ? adultTag() : ""}</h4>
     <p>${meta}</p>
@@ -497,8 +497,8 @@ function rowCard(m) {
   }
   return `<a class="row-card${fresh ? " fresh-card" : ""}" href="${watchPathFor(m, 1)}">
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>
-<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
+    <span class="rating-badge">${icon("star", 12)} ${displayRating(m).avg}</span>
+<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">${icon("heart-o", 15)}</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h4>${escapeHtml(toTitleCase(m.title))}${isErotic ? adultTag() : ""}</h4>
     <p>${meta}</p>
@@ -513,9 +513,9 @@ function card(m) {
   const parts = getMovieParts(m);
   if (m.comingSoon || m.coming_soon) {
     return `<a class="card" href="${watchPathFor(m, 1)}">
-    <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">⏳ COMING SOON</span>
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>
-<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
+    <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">${icon("clock", 12)} COMING SOON</span>
+    <span class="rating-badge">${icon("star", 12)} ${displayRating(m).avg}</span>
+<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">${icon("heart-o", 15)}</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h3>${toTitleCase(m.title)}${isErotic ? adultTag() : ""}</h3>
     <p>${metaLine(m, '<span class="meta-red">Coming Soon</span>')}</p>
@@ -524,8 +524,8 @@ function card(m) {
   }
   return `<a class="card${fresh ? " fresh-card" : ""}" href="${watchPathFor(m, 1)}">
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}
-    <span class="rating-badge">★ ${displayRating(m).avg}</span>
-<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">♡</span>
+    <span class="rating-badge">${icon("star", 12)} ${displayRating(m).avg}</span>
+<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">${icon("heart-o", 15)}</span>
         <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h3>${toTitleCase(m.title)}${isErotic ? adultTag() : ""}</h3>
     <p>${metaLine(m)}</p>

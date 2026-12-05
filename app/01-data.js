@@ -31,7 +31,7 @@ const DEFAULT_MOVIES = [
     watchUrl: "https://drive.google.com/file/d/1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As/preview",
     downloadUrl: "https://drive.google.com/uc?export=download&id=1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As",
     img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wNWiCtt6ELBz9y1W0xTwCEavBrX.jpg",
-    desc: "Back on Society — Full movie in Kinyarwanda. 🎤 Junior Giti"
+    desc: "Back on Society — Full movie in Kinyarwanda. Junior Giti"
   }
 ];
 
@@ -127,7 +127,7 @@ async function syncLocalMoviesToCloud(btn) {
     return;
   }
   const originalText = btn ? btn.innerText : "";
-  if (btn) { btn.disabled = true; btn.innerText = "⏳ Syncing..."; }
+  if (btn) { btn.disabled = true; btn.innerText = "Syncing..."; }
   try {
     const { data: cloudRows, error: selErr } = await _supabase.from('movies').select('id, title');
     if (selErr) {
@@ -169,7 +169,7 @@ async function syncLocalMoviesToCloud(btn) {
     localStorage.setItem("camaflix_local_movies_v1", "[]");
     logActivity(`Synced ${rows.length} local movie(s) to the cloud.`);
     await loadMoviesFromCloud();
-    alert(`✔ Synced ${rows.length} movie(s) to the cloud. They are now visible on every device.`);
+    alert(`Synced ${rows.length} movie(s) to the cloud. They are now visible on every device.`);
   } finally {
     if (btn) { btn.disabled = false; btn.innerText = originalText; }
   }

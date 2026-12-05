@@ -5,7 +5,7 @@
 const OWNER_PORTAL_HTML = `
 <div id="ownerPortal" class="page">
   <div id="adminLockBox" class="admin-lock">
-    <div style="font-size:34px;margin-bottom:8px">🔐</div>
+    <div style="margin-bottom:8px">${icon("lock", 34)}</div>
     <h2>Owner Access</h2>
     <p style="color:#999;font-size:13px;margin-top:6px">Enter your private PIN to continue.</p>
     <input type="password" id="adminPinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()">
@@ -20,27 +20,27 @@ const OWNER_PORTAL_HTML = `
         <h1 style="font-size:26px;margin-top:2px">CamaFlix Owner Portal</h1>
       </div>
       <div style="display:flex;gap:10px">
-        <button class="ghost" onclick="window.location.href='studio.html'">🎬 Open Studio</button>
+        <button class="ghost" onclick="window.location.href='studio.html'">${icon("film", 13)} Open Studio</button>
         <button class="ghost" onclick="show('home')">← View Site</button>
-        <button class="btn-del" onclick="lockAdmin()">Lock 🔒</button>
+        <button class="btn-del" onclick="lockAdmin()">${icon("lock", 13)} Lock</button>
       </div>
     </div>
 
     <div class="admin-tabs">
-      <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">➕ Publish to Cloud</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">🎬 Cloud Movies (<span id="tabMovieCount">0</span>)</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabDubbers',this)">🎙️ Interpreters (<span id="tabDubberCount">0</span>)</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">👑 VIP Subscribers Tracker (<span id="vipCountBadge">0</span>)</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">🛡️ Permissions & Grants</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabAds',this)">📣 Ads Manager (<span id="adCountBadge">0</span>)</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">💬 Comments Dashboard (<span id="cmDashCount">0</span>)</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">📊 Activity Log</button>
-      <button class="admin-tab" onclick="switchAdminTab('tabLinks',this)">🔗 Direct Links</button>
+      <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">${icon("plus", 13)} Publish to Cloud</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">${icon("film", 13)} Cloud Movies (<span id="tabMovieCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabDubbers',this)">${icon("mic", 13)} Interpreters (<span id="tabDubberCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabVip',this)">${icon("gem", 13)} VIP Subscribers Tracker (<span id="vipCountBadge">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabGrants',this)">${icon("shield", 13)} Permissions & Grants</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabAds',this)">${icon("megaphone", 13)} Ads Manager (<span id="adCountBadge">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabComments',this)">${icon("chat", 13)} Comments Dashboard (<span id="cmDashCount">0</span>)</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabActivity',this)">${icon("chart", 13)} Activity Log</button>
+      <button class="admin-tab" onclick="switchAdminTab('tabLinks',this)">${icon("link", 13)} Direct Links</button>
     </div>
 
     <!-- INSTANT SEARCH INDEXING (compact, always visible in Owner Portal) -->
     <div style="background:#141414;border:1px solid #242424;border-radius:14px;padding:14px 16px;margin:14px 0 4px">
-      <b style="display:block;margin-bottom:8px">⚡ Instant Search Indexing</b>
+      <b style="display:block;margin-bottom:8px">${icon("zap", 14)} Instant Search Indexing</b>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <input type="url" id="manual-index-url" placeholder="Paste full movie or interpreter URL..." style="flex:1;min-width:220px;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:#fff">
         <button type="button" id="manual-index-btn" class="watch" style="width:auto;min-height:42px" onclick="runManualIndex()">Index Now</button>
@@ -56,8 +56,8 @@ const OWNER_PORTAL_HTML = `
           <textarea id="bulkLinksInput" rows="8" placeholder="Other Mommy | https://example.com/movie.mp4&#10;Runner | https://example.com/runner.mp4"></textarea>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="watch" type="submit">🔗 Import Links to Cloud</button>
-          <button class="ghost" type="button" onclick="auditSources()">🩺 Audit All Sources</button>
+          <button class="watch" type="submit">${icon("link", 13)} Import Links to Cloud</button>
+          <button class="ghost" type="button" onclick="auditSources()">${icon("activity", 13)} Audit All Sources</button>
         </div>
       </form>
       <div id="bulkLinksResult" style="margin-top:14px"></div>
@@ -72,45 +72,45 @@ const OWNER_PORTAL_HTML = `
           <label>1. Title & Interpreter (e.g. "Let's Fight Ghost - Rocky Kimomo" or any new interpreter name)</label>
           <input id="qTitle" placeholder="e.g. The Shadow - New Dubber Name" required>
           <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
-            <button type="button" id="tmdbFetchBtn" class="ghost" onclick="fetchTmdb4K()" style="padding:7px 14px;font-size:12.5px">🎬 Fetch TMDB 4K</button>
-            <button type="button" id="tmdbNextMatchBtn" class="ghost" onclick="fetchTmdb4K(true)" title="Wrong movie brought? Fetch the next TMDB match, or paste a themoviedb.org link / id in the title box" style="padding:7px 14px;font-size:12.5px">🔁 Next match</button>
-            <button type="button" id="daddyFetchBtn" class="ghost" onclick="fetchDaddyM()" title="Paste a daddymfilms.com/watch/... link (or just the slug) in the title box, then fetch its title, dubber, poster, trailer and video links" style="padding:7px 14px;font-size:12.5px">📥 Fetch from Daddy M</button>
+            <button type="button" id="tmdbFetchBtn" class="ghost" onclick="fetchTmdb4K()" style="padding:7px 14px;font-size:12.5px">${icon("film", 13)} Fetch TMDB 4K</button>
+            <button type="button" id="tmdbNextMatchBtn" class="ghost" onclick="fetchTmdb4K(true)" title="Wrong movie brought? Fetch the next TMDB match, or paste a themoviedb.org link / id in the title box" style="padding:7px 14px;font-size:12.5px">${icon("refresh", 13)} Next match</button>
+            <button type="button" id="daddyFetchBtn" class="ghost" onclick="fetchDaddyM()" title="Paste a daddymfilms.com/watch/... link (or just the slug) in the title box, then fetch its title, dubber, poster, trailer and video links" style="padding:7px 14px;font-size:12.5px">${icon("download", 13)} Fetch from Daddy M</button>
             <span id="daddyFetchStatus" style="color:#25D366;font-size:12px"></span>
-            <button type="button" id="posterRefreshBtn" class="ghost" onclick="refreshAllPosters()" style="padding:7px 14px;font-size:12.5px">🔄 Refresh All Posters (TMDB)</button>
+            <button type="button" id="posterRefreshBtn" class="ghost" onclick="refreshAllPosters()" style="padding:7px 14px;font-size:12.5px">${icon("refresh", 13)} Refresh All Posters (TMDB)</button>
             <span id="tmdbFetchStatus" style="color:#25D366;font-size:12px"></span>
             <span id="posterRefreshStatus" style="color:#25D366;font-size:12px"></span>
-            <button type="button" id="daddyMissingBtn" class="ghost" onclick="daddyMissingCheck()" title="Compare Daddy M's full catalog (670+ titles) with CamaFlix and list everything you are missing, newest first" style="padding:7px 14px;font-size:12.5px">🔍 What am I missing?</button>
-            <button type="button" id="daddyImportAllBtn" class="ghost" onclick="daddyImportAll()" title="Import every missing Daddy M title straight into Supabase with poster, description, trailer, dubber and video links" style="display:none;padding:7px 14px;font-size:12.5px">⬇️ Import all missing</button>
+            <button type="button" id="daddyMissingBtn" class="ghost" onclick="daddyMissingCheck()" title="Compare Daddy M's full catalog (670+ titles) with CamaFlix and list everything you are missing, newest first" style="padding:7px 14px;font-size:12.5px">${icon("search", 13)} What am I missing?</button>
+            <button type="button" id="daddyImportAllBtn" class="ghost" onclick="daddyImportAll()" title="Import every missing Daddy M title straight into Supabase with poster, description, trailer, dubber and video links" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
             <span id="daddyMissingStatus" style="color:#25D366;font-size:12px"></span>
           </div>
           <div id="daddyMissingBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
           <div style="margin-top:10px;border-top:1px dashed #333;padding-top:10px">
-            <b style="color:#ffcc00;font-size:13px">🌍 Oshakur Films import</b>
+            <b style="color:#ffcc00;font-size:13px">${icon("globe", 14)} Oshakur Films import</b>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
-              <button type="button" id="oshakurScanBtn" class="ghost" onclick="oshakurScan()" title="Scan Oshakur Films’ full catalog (2,700+ titles) against your library" style="padding:7px 14px;font-size:12.5px">🌍 Scan Oshakur Films</button>
-              <button type="button" id="oshakurImportAllBtn" class="ghost" onclick="oshakurImportAll()" style="display:none;padding:7px 14px;font-size:12.5px">⬇️ Import all missing</button>
+              <button type="button" id="oshakurScanBtn" class="ghost" onclick="oshakurScan()" title="Scan Oshakur Films’ full catalog (2,700+ titles) against your library" style="padding:7px 14px;font-size:12.5px">${icon("globe", 13)} Scan Oshakur Films</button>
+              <button type="button" id="oshakurImportAllBtn" class="ghost" onclick="oshakurImportAll()" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
               <span id="oshakurStatus" style="color:#25D366;font-size:12px"></span>
             </div>
             <div id="oshakurBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
           </div>
           <div style="margin-top:10px;border-top:1px dashed #333;padding-top:10px">
-            <b style="color:#ffcc00;font-size:13px">🐝 Agasobanuye Now import</b>
+            <b style="color:#ffcc00;font-size:13px">${icon("bug", 14)} Agasobanuye Now import</b>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
-              <button type="button" id="agasnowScanBtn" class="ghost" onclick="agasnowScan()" title="Scan Agasobanuye Now’s full catalog (2,973 movies + 713 series) against your library" style="padding:7px 14px;font-size:12.5px">🐝 Scan Agasobanuye Now</button>
-              <button type="button" id="agasnowImportAllBtn" class="ghost" onclick="agasnowImportAll()" style="display:none;padding:7px 14px;font-size:12.5px">⬇️ Import all missing</button>
-              <button type="button" id="agasnowUpdatesBtn" class="ghost" onclick="agasnowCheckUpdates(this)" style="display:none;padding:7px 14px;font-size:12.5px">🔄 Check new episodes</button>
+              <button type="button" id="agasnowScanBtn" class="ghost" onclick="agasnowScan()" title="Scan Agasobanuye Now’s full catalog (2,973 movies + 713 series) against your library" style="padding:7px 14px;font-size:12.5px">${icon("bug", 13)} Scan Agasobanuye Now</button>
+              <button type="button" id="agasnowImportAllBtn" class="ghost" onclick="agasnowImportAll()" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
+              <button type="button" id="agasnowUpdatesBtn" class="ghost" onclick="agasnowCheckUpdates(this)" style="display:none;padding:7px 14px;font-size:12.5px">${icon("refresh", 13)} Check new episodes</button>
               <span id="agasnowStatus" style="color:#25D366;font-size:12px"></span>
             </div>
             <div id="agasnowBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
           </div>
         </div>
         <div style="margin-top:14px;border-top:1px dashed #333;padding-top:12px">
-          <b style="color:#ffcc00;font-size:13px">🧹 Library Cleanup</b>
-          <p style="color:#999;font-size:12px;margin:6px 0 10px">Run in this order: <b>1)</b> 🧽 Clean titles → <b>2)</b> 🧬 Fix years & genres (TMDB, ~6-10 min for the first run) → <b>3)</b> 🔄 Refresh All Posters → <b>4)</b> 🗑️ Delete exact duplicates. Safe to re-run any time — already-fixed rows are skipped.</p>
+          <b style="color:#ffcc00;font-size:13px">${icon("sparkles", 14)} Library Cleanup</b>
+          <p style="color:#999;font-size:12px;margin:6px 0 10px">Run in this order: <b>1)</b> Clean titles → <b>2)</b> Fix years &amp; genres (TMDB, ~6-10 min for the first run) → <b>3)</b> Refresh All Posters → <b>4)</b> Delete exact duplicates. Safe to re-run any time — already-fixed rows are skipped.</p>
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-            <button type="button" class="ghost" onclick="libraryCleanTitles()" style="padding:7px 14px;font-size:12.5px">🧽 Clean titles (strip dubber names)</button>
-            <button type="button" class="ghost" onclick="libraryFixMeta()" style="padding:7px 14px;font-size:12.5px">🧬 Fix years & genres (TMDB)</button>
-            <button type="button" class="ghost" onclick="libraryDeleteDupes()" style="padding:7px 14px;font-size:12.5px">🗑️ Delete exact duplicates</button>
+            <button type="button" class="ghost" onclick="libraryCleanTitles()" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Clean titles (strip dubber names)</button>
+            <button type="button" class="ghost" onclick="libraryFixMeta()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Fix years &amp; genres (TMDB)</button>
+            <button type="button" class="ghost" onclick="libraryDeleteDupes()" style="padding:7px 14px;font-size:12.5px">${icon("trash", 13)} Delete exact duplicates</button>
             <span id="libCleanStatus" style="color:#25D366;font-size:12px"></span>
           </div>
         </div>
@@ -185,7 +185,7 @@ const OWNER_PORTAL_HTML = `
 
         <!-- 2-PART MOVIE LINKS (PART A & PART B) -->
         <div id="movieTwoPartsFields" style="display:none;background:#181818;padding:16px;border-radius:10px;border:1px solid #ffcc00">
-          <label style="color:#ffcc00;font-size:14px;margin-bottom:10px">🎬 Multi-Part Movie Links (Part A, B, C...)</label>
+          <label style="color:#ffcc00;font-size:14px;margin-bottom:10px">${icon("film", 14)} Multi-Part Movie Links (Part A, B, C...)</label>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
             <input type="number" id="qPartCount" placeholder="Number of parts" min="2" max="26" value="2" oninput="generatePartInputs()" style="width:160px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:8px;border-radius:6px;font-size:13px">
             <small style="color:#aaa;font-size:12px">2 = the old Part A &amp; Part B. Part boxes appear automatically — up to 26 parts.</small>
@@ -195,7 +195,7 @@ const OWNER_PORTAL_HTML = `
         
         <!-- SERIES EPISODES GENERATOR -->
         <div id="seriesEpisodesSection" style="display:none;background:#181818;padding:14px;border-radius:10px;border:1px solid #333">
-          <label style="color:#ffcc00;font-size:14px">📺 Series Episode Generator</label>
+          <label style="color:#ffcc00;font-size:14px">${icon("tv", 14)} Series Episode Generator</label>
           <p style="color:#aaa;font-size:12px;margin-bottom:8px">Enter number of episodes. Input boxes will appear automatically!</p>
           <div style="display:flex;gap:10px;margin-bottom:10px">
             <input type="number" id="qEpCount" placeholder="Number of episodes" min="1" max="100" value="1" oninput="generateEpisodeInputs()">
@@ -206,10 +206,10 @@ const OWNER_PORTAL_HTML = `
         <div style="background:#2a2410;border:1px solid #ffcc00;padding:14px;border-radius:10px">
           <label style="color:#ffcc00;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px">
             <input type="checkbox" id="qComingSoon" style="width:18px;height:18px" onchange="toggleTrailerInput()">
-            ⏳ Coming Soon — translation not out yet (hides links, shows a Coming Soon page)
+            Coming Soon — translation not out yet (hides links, shows a Coming Soon page)
           </label>
           <div id="qTrailerWrap" style="display:block;margin-top:10px">
-            <label>🎬 Trailer Link — REQUIRED for every title (plays the ▶ Trailer button; also feeds the CamaFlix Trailers site)</label>
+            <label>${icon("film", 13)} Trailer Link — REQUIRED for every title (plays the ▶ Trailer button; also feeds the CamaFlix Trailers site)</label>
             <input id="qTrailerUrl" placeholder="https://youtube.com/watch?v=... — paste a YouTube trailer link for EVERY movie">
           </div>
         </div>
@@ -220,7 +220,7 @@ const OWNER_PORTAL_HTML = `
             <input type="file" id="qPosterFile" accept="image/*" onchange="uploadPosterFile(this.files[0])">
             <span id="qPosterUploadStatus" style="color:#25D366;font-size:12px"></span>
           </div>
-          <p style="color:#aaa;font-size:12px;margin:4px 0 8px">Pick an image file 📁 (or paste an image with Ctrl+V into the link box) — it compresses and uploads to your cloud automatically. You can still paste an image link instead.</p>
+          <p style="color:#aaa;font-size:12px;margin:4px 0 8px">Pick an image file (or paste an image with Ctrl+V into the link box) — it compresses and uploads to your cloud automatically. You can still paste an image link instead.</p>
           <input id="qPoster" placeholder="https://..." required onpaste="handlePosterPaste(event)" oninput="onPosterInput()">
           <img id="qPosterPreview" alt="Poster preview" style="display:none;width:92px;border-radius:8px;border:1px solid #333;margin-top:8px" referrerpolicy="no-referrer">
         </div>
@@ -241,9 +241,9 @@ const OWNER_PORTAL_HTML = `
         </div>
 
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-          <button type="submit" class="watch" id="publishSubmitBtn">Publish Live to Cloud ☁️</button>
+          <button type="submit" class="watch" id="publishSubmitBtn">${icon("cloud", 14)} Publish Live to Cloud</button>
           <button type="button" class="ghost" id="cancelEditBtn" style="display:none" onclick="resetPublishForm()">Cancel Edit</button>
-          <span id="uploadSuccessMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Published live to Cloud!</span>
+          <span id="uploadSuccessMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">${icon("check", 13)} Published live to Cloud!</span>
         </div>
       </form>
     </div>
@@ -253,16 +253,16 @@ const OWNER_PORTAL_HTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
         <b>All Movies & Series in Database</b>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="watch" style="padding:8px 16px;font-size:13px" onclick="syncLocalMoviesToCloud(this)">⬆️ Sync Local Movies to Cloud</button>
-          <button class="ghost" onclick="loadMoviesFromCloud()">🔄 Refresh Database</button>
+          <button class="watch" style="padding:8px 16px;font-size:13px" onclick="syncLocalMoviesToCloud(this)">${icon("upload", 13)} Sync Local Movies to Cloud</button>
+          <button class="ghost" onclick="loadMoviesFromCloud()">${icon("refresh", 13)} Refresh Database</button>
         </div>
       </div>
-      <input id="adminMoviesSearch" placeholder="🔍 Search a movie to update — title, interpreter, year, country, genre..." oninput="renderAdminMoviesList()" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:10px">
+      <input id="adminMoviesSearch" placeholder="Search a movie to update — title, interpreter, year, country, genre..." oninput="renderAdminMoviesList()" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:10px">
       <div id="adminMovieFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
         <select id="adminFilterType" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:110px">
           <option value="">Type: All</option>
-          <option value="movie">🎬 Movies</option>
-          <option value="series">📺 Series</option>
+          <option value="movie">Movies</option>
+          <option value="series">Series</option>
         </select>
         <select id="adminFilterDubber" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:140px">
           <option value="">Interpreter: All</option>
@@ -272,16 +272,16 @@ const OWNER_PORTAL_HTML = `
         </select>
         <select id="adminFilterStatus" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:130px">
           <option value="">Status: All</option>
-          <option value="available">✅ Available</option>
-          <option value="soon">⏳ Coming Soon</option>
-          <option value="parts">🎞️ Has Parts (A/B)</option>
+          <option value="available">Available</option>
+          <option value="soon">Coming Soon</option>
+          <option value="parts">Has Parts (A/B)</option>
         </select>
         <select id="adminSort" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:120px">
           <option value="new">Sort: Newest</option>
           <option value="old">Sort: Oldest</option>
           <option value="az">Sort: A → Z</option>
         </select>
-        <button onclick="resetAdminMovieFilters()" style="background:#1a1a1a;border:1px solid #333;color:#ccc;padding:9px 14px;border-radius:10px;font-size:12.5px;cursor:pointer">✕ Clear</button>
+        <button onclick="resetAdminMovieFilters()" style="background:#1a1a1a;border:1px solid #333;color:#ccc;padding:9px 14px;border-radius:10px;font-size:12.5px;cursor:pointer">${icon("x", 12)} Clear</button>
       </div>
       <div id="adminMoviesCount" style="color:#888;font-size:12px;margin:-6px 0 10px"></div>
       <div class="admin-list" id="adminMoviesList"></div>
@@ -290,7 +290,7 @@ const OWNER_PORTAL_HTML = `
     <!-- TAB 3: MANAGE & ADD NEW INTERPRETERS (DUBBERS) -->
     <div id="tabDubbers" class="admin-panel">
       <form class="quick-form" onsubmit="adminAddDubber(event)" style="margin-bottom:20px">
-        <b style="color:#ffcc00;font-size:15px">🎙️ Add & Save New Interpreter (Dubber) & Updatable Profile</b>
+        <b style="color:#ffcc00;font-size:15px">${icon("mic", 14)} Add &amp; Save New Interpreter (Dubber) &amp; Updatable Profile</b>
         <p style="color:#999;font-size:12px">Any new interpreter saved here is stored permanently on your site, added to the catalog filters, and gets their own updatable profile page.</p>
         <div class="admin-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
           <div>
@@ -308,18 +308,18 @@ const OWNER_PORTAL_HTML = `
         </div>
         <div style="display:flex;gap:12px;align-items:center">
           <button type="submit" id="dubberSubmitBtn" class="watch" style="padding:10px 18px;font-size:13px">+ Save / Update Interpreter</button>
-          <span id="dubberSavedMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">✔ Interpreter saved to site!</span>
+          <span id="dubberSavedMsg" style="color:#25D366;font-size:13px;font-weight:600;display:none">${icon("check", 13)} Interpreter saved to site!</span>
         </div>
       </form>
 
       <div style="margin-bottom:20px;border:1px dashed #333;border-radius:12px;padding:14px">
-        <b style="color:#ffcc00;font-size:14px">🔗 Merge Duplicate Interpreters</b>
+        <b style="color:#ffcc00;font-size:14px">${icon("link", 14)} Merge Duplicate Interpreters</b>
         <p style="color:#999;font-size:12px;margin:6px 0 10px">If the same person appears twice under different spellings, merge them: every movie moves to the surviving interpreter (nothing is lost) and the duplicate profile is removed from the roster.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
           <select id="dubMergeFrom" style="max-width:220px"></select>
-          <span style="color:#999;font-size:13px">➜</span>
+          <span style="color:#999;font-size:13px">${icon("arrow-right", 13)}</span>
           <select id="dubMergeTo" style="max-width:220px"></select>
-          <button type="button" class="ghost" onclick="mergeDubbers()" style="padding:7px 14px;font-size:12.5px">🔗 Merge</button>
+          <button type="button" class="ghost" onclick="mergeDubbers()" style="padding:7px 14px;font-size:12.5px">${icon("link", 13)} Merge</button>
           <span id="dubMergeStatus" style="color:#25D366;font-size:12px"></span>
         </div>
       </div>
@@ -330,7 +330,7 @@ const OWNER_PORTAL_HTML = `
     <!-- TAB 4: VIP TRACKER -->
     <div id="tabVip" class="admin-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <b>👑 Active VIP Subscribers Tracker</b>
+        <b>${icon("gem", 14)} Active VIP Subscribers Tracker</b>
         <button class="watch" style="padding:8px 16px;font-size:13px" onclick="openAddVipModal()">+ Add VIP Subscriber</button>
       </div>
       <div class="table-box">
@@ -348,7 +348,7 @@ const OWNER_PORTAL_HTML = `
         </table>
       </div>
       <div style="background:#181818;border:1px solid #333;border-radius:10px;padding:14px;margin:18px 0 14px">
-        <b style="color:#ffcc00;font-size:14px">🎟 VIP Pass Tokens</b>
+        <b style="color:#ffcc00;font-size:14px">${icon("card", 14)} VIP Pass Tokens</b>
         <p style="color:#999;font-size:12px;margin:6px 0 10px">Generate a token for a paying customer and send it on WhatsApp. The pass starts counting the moment the customer activates it, then auto-expires and leaves the Active list.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <select id="vipTokenPlan" style="background:#0c0c0c;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;min-height:42px">
@@ -358,7 +358,7 @@ const OWNER_PORTAL_HTML = `
             <option value="365">Annual Pass — 10,000 RWF (1 Year)</option>
           </select>
           <input id="vipTokenCustomer" placeholder="Customer name / phone (optional)" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;min-height:42px">
-          <button class="watch" style="padding:10px 16px;font-size:13px" onclick="generateVipToken()">Generate Token 🎟</button>
+          <button class="watch" style="padding:10px 16px;font-size:13px" onclick="generateVipToken()">${icon("card", 13)} Generate Token</button>
         </div>
       </div>
       <div class="table-box">
@@ -403,7 +403,7 @@ const OWNER_PORTAL_HTML = `
 
     <!-- TAB 6: ADS MANAGER -->
     <div id="tabAds" class="admin-panel">
-      <b style="display:block;margin-bottom:14px">📣 Manage Home Page Ads</b>
+      <b style="display:block;margin-bottom:14px">${icon("megaphone", 14)} Manage Home Page Ads</b>
       <div class="quick-form" style="margin-bottom:20px">
         <form id="adForm" onsubmit="saveAd(event)">
           <input id="adTitle" placeholder="Ad title (e.g. MTN Rwanda — Bundle Deals)" required maxlength="80">
@@ -418,7 +418,7 @@ const OWNER_PORTAL_HTML = `
           </label>
           <div style="display:flex;gap:10px;align-items:center">
             <button type="submit" class="watch" id="adSaveBtn" style="padding:10px 20px;font-size:13px">+ Save Ad</button>
-            <button type="button" class="ghost" id="adCancelBtn" onclick="cancelAdEdit()" style="display:none;padding:10px 16px;font-size:13px">✕ Cancel Edit</button>
+            <button type="button" class="ghost" id="adCancelBtn" onclick="cancelAdEdit()" style="display:none;padding:10px 16px;font-size:13px">${icon("x", 12)} Cancel Edit</button>
           </div>
         </form>
       </div>
@@ -434,11 +434,11 @@ const OWNER_PORTAL_HTML = `
         <button type="button" class="watch" onclick="saveGlobalPinnedComment()" style="padding:10px 20px;font-size:13px">\U0001F4CC Save Pinned Comment</button>
         <button type="button" class="admin-tab" onclick="syncLocalCommentsToCloud()" style="padding:10px 20px;font-size:13px">\u2b06\ufe0f Sync local comments to cloud</button>
       </div>
-      <b style="display:block;margin:22px 0 8px">💬 All visitor comments — read & delete</b>
+      <b style="display:block;margin:22px 0 8px">${icon("chat", 14)} All visitor comments — read &amp; delete</b>
       <p style="font-size:12px;color:#999;margin-bottom:10px">Every comment posted on the site, newest first, grouped by movie. Tap a movie to open its comments, delete anything you don’t like.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-        <input id="cmDashSearch" placeholder="🔍 Search comment, name or movie..." onkeydown="if(event.key==='Enter'){event.preventDefault();renderCommentsDashboard();}" style="flex:1;min-width:220px;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none">
-        <button type="button" class="watch" onclick="renderCommentsDashboard()" style="padding:10px 20px;font-size:13px">🔄 Refresh</button>
+        <input id="cmDashSearch" placeholder="Search comment, name or movie..." onkeydown="if(event.key==='Enter'){event.preventDefault();renderCommentsDashboard();}" style="flex:1;min-width:220px;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none">
+        <button type="button" class="watch" onclick="renderCommentsDashboard()" style="padding:10px 20px;font-size:13px">${icon("refresh", 13)} Refresh</button>
       </div>
       <p id="cmDashSummary" style="font-size:12px;color:#999;margin-bottom:10px"></p>
       <div class="admin-list" id="cmDashList"></div>
@@ -548,15 +548,14 @@ function initHeroSlideshow() {
     preloadPoster(nextHero.img, 600);
     heroPosterEl.onclick = () => openMovie(m.title, true);
     document.getElementById("heroTitle").innerText = toTitleCase(m.title);
-    document.getElementById("heroTypeMeta").innerText = (m.type === "series" ? "Series" : "Movie") + (m.dubber ? " • " + m.dubber : "");
     document.getElementById("heroGenreMeta").innerText = [m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).join(" • ");
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
     document.getElementById("heroDesc").innerHTML = `${renderDubberBadge(m.dubber, true)} ${escapeHtml(cleanDesc)}`;
     document.getElementById("heroTag").innerText = m.type === "series"
-      ? "— 👑 FEATURED VIP SERIES • KINYARWANDA"
+      ? "— FEATURED VIP SERIES • KINYARWANDA"
       : parts
-        ? (parts.list.length === 2 ? "— 👑 FEATURED VIP PREMIERE • PART A & B" : `— 👑 FEATURED VIP PREMIERE • ${parts.list.length} PARTS`)
-        : "— 👑 FEATURED VIP PREMIERE";
+        ? (parts.list.length === 2 ? "— FEATURED VIP PREMIERE • PART A & B" : `— FEATURED VIP PREMIERE • ${parts.list.length} PARTS`)
+        : "— FEATURED VIP PREMIERE";
     document.getElementById("heroWatchBtn").onclick = function(){ try { pressCardExit(watchPathFor(m)); } catch (eHero0) { openMovie(m.title, true); } };
     const heroPart = parts ? parts.partA : null;
     const heroDlBase = heroPart
@@ -631,13 +630,13 @@ function openMovie(title, autoPlay = false, opts = null) {
     const segs = ['<span id="wYear">' + escapeHtml(String(m.year || "").trim() || "New") + "</span>"];
     if (mCountry) segs.push('<span id="wCountryBadge">' + escapeHtml(mCountry) + "</span>");
     if (mGenre) segs.push("<span>" + escapeHtml(mGenre) + "</span>");
-    segs.push('<span id="wRating">⭐ New</span>');
+    segs.push('<span id="wRating">' + icon("star", 12) + ' New</span>');
     metaSub.innerHTML = (pill ? pill.outerHTML + '<span>•</span>' : "") + segs.join('<span>•</span>');
   } else {
     document.getElementById("wYear").innerText = m.year;
     document.getElementById("wCountryBadge").innerText = m.country || "";
   }
-  document.getElementById("wRating").innerText = `⭐ ${dr.avg}${dr.count ? ` (${dr.count})` : ""}`;
+  document.getElementById("wRating").innerText = `${dr.avg}${dr.count ? ` (${dr.count})` : ""}`;
   document.getElementById("wDesc").innerText = m.desc;
   renderRelated();
 
@@ -763,13 +762,13 @@ function playEpisode(index, el) {
     const epLabel = ep.title || `Episode ${index + 1}`;
     markDl(wdlBtn, dlSrc, `${currentMovie.title}-${epLabel}-Camaflix.mp4`);
     wdlBtn.style.display = (dlSrc && dlSrc !== "#") ? "" : "none";
-    wdlBtn.innerText = `⬇ Download ${epLabel} (Camaflix films)`;
+    wdlBtn.innerText = `Download ${epLabel} (Camaflix films)`;
   }
   if (src) { hideNoWatchPlaceholder(); setPlayerSrc(src); }
   else {
     const tf = trailerFallbackUrl(currentMovie);
     if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
-    else { showNoWatchPlaceholder(`⬇ Episode ${ep.num || index + 1} watch link not added yet — Download it below.`); }
+    else { showNoWatchPlaceholder(`Episode ${ep.num || index + 1} watch link not added yet — Download it below.`); }
   }
   try { history.replaceState(null, "", watchPathFor(currentMovie, ep.num || index + 1)); } catch (e) {}
   setWatchTitle(currentMovie, " Episode " + (ep.num || index + 1));

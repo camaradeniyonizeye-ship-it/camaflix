@@ -50,7 +50,7 @@ function paintMovies() {
   const shown = moviesFiltered.slice(0, moviesShown);
   grid.innerHTML = moviesFiltered.length
     ? shown.map(card).join("") + (moviesFiltered.length > moviesShown ? `<button class="load-more" onclick="loadMoreMovies()">Load more ↓</button>` : "")
-    : `<div class="empty-state">No movies found for this filter combination.<br><small style="color:#999">The catalog has ${MOVIES.length} titles — some filters don't match together (e.g. Series + a country that has no series yet).</small><br><button class="load-more" style="margin-top:14px" onclick="clearAllFilters()">✕ Clear all filters</button></div>`;
+    : `<div class="empty-state">No movies found for this filter combination.<br><small style="color:#999">The catalog has ${MOVIES.length} titles — some filters don't match together (e.g. Series + a country that has no series yet).</small><br><button class="load-more" style="margin-top:14px" onclick="clearAllFilters()">${icon("x", 12)} Clear all filters</button></div>`;
 }
 
 function loadMoreMovies() {
@@ -175,8 +175,8 @@ function openGenrePageLegacy(name) {
   const head = document.getElementById("genrePageHead");
   const sub = document.getElementById("genrePageSub");
   const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === clean.toLowerCase())).length;
-  if (head) head.innerText = "🎭 " + clean;
-  if (sub) sub.innerHTML = n + " title" + (n === 1 ? "" : "s") + " \u2022 <a onclick=\"show('movies')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">🎬 All Movies \u2192</a> \u2022 <a onclick=\"show('series')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">📺 Series \u2192</a>";
+  if (head) head.innerText = clean;
+  if (sub) sub.innerHTML = n + " title" + (n === 1 ? "" : "s") + " \u2022 <a onclick=\"show('movies')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">" + icon("film", 13) + " All Movies \u2192</a> \u2022 <a onclick=\"show('series')\" style=\"color:#ff4d4d;cursor:pointer;font-weight:800\">" + icon("tv", 13) + " Series \u2192</a>";
   renderMovies();
   paintGenreChips();
 }

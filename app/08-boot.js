@@ -125,13 +125,13 @@ function toggleMoreSheet() {
     sheet.id = "moreSheet";
     sheet.className = "more-sheet";
     sheet.innerHTML = '<div class="more-sheet-inner">' +
-      '<a href="/about">ℹ️ About Us</a>' +
-      '<a href="/privacy">🔒 Privacy Policy</a>' +
-      '<a href="/terms">📄 Terms &amp; Conditions</a>' +
-      '<a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank">💬 WhatsApp Channel</a>' +
-      '<a href="https://youtube.com/@camaflixfilms" target="_blank">▶️ YouTube</a>' +
-      '<a href="https://www.tiktok.com/@camaflixfilms" target="_blank">🎵 TikTok</a>' +
-      '<button class="more-sheet-close" onclick="toggleMoreSheet()">✕ Close</button>' +
+      '<a href="/about">' + icon("help", 13) + ' About Us</a>' +
+      '<a href="/privacy">' + icon("lock", 13) + ' Privacy Policy</a>' +
+      '<a href="/terms">' + icon("doc", 13) + ' Terms &amp; Conditions</a>' +
+      '<a href="https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b" target="_blank">' + icon("chat", 13) + ' WhatsApp Channel</a>' +
+      '<a href="https://youtube.com/@camaflixfilms" target="_blank">' + icon("play", 13) + ' YouTube</a>' +
+      '<a href="https://www.tiktok.com/@camaflixfilms" target="_blank">' + icon("music", 13) + ' TikTok</a>' +
+      '<button class="more-sheet-close" onclick="toggleMoreSheet()">' + icon("x", 13) + ' Close</button>' +
       '</div>';
     document.body.appendChild(sheet);
   }
