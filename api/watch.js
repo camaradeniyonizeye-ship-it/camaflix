@@ -5,14 +5,15 @@ function watchCard(m, dubberImgMap) {
   const slug = slugify(m.title);
   const poster = posterFor(m.img, 400);
   const year = m.year || "";
-  const country = m.country || "Rwanda";
+  const country = m.country || "";
   const genre = m.genre || "";
   const dImg = dubberImgMap ? dubberImgMap[String(m.dubber || "").trim().toLowerCase()] : "";
+  const metaSegs = [String(year || "").trim(), String(country || "").trim(), String(genre || "").trim()].filter(Boolean);
   return `<a class="card" href="/watch/${esc(slug)}">
     <span class="rating-badge">\u2B50 ${esc(m.rating || "New")}</span>
     <span class="card-poster"><img src="${esc(poster)}" alt="${esc(toTitleCase(m.title))} poster" width="500" height="750" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">${countPillFor(m)}</span>
     <h3>${esc(toTitleCase(m.title))}${String(genre).toLowerCase() === "erotic" ? adultTagFor() : ""}</h3>
-    <p>${esc(year)} \u2022 ${esc(country)}${genre ? " \u2022 " + esc(genre) : ""}</p>
+    <p>${esc(metaSegs.join(" \u2022 "))}</p>
     ${cardFootFor(m, dImg)}
   </a>`;
 }
@@ -69,14 +70,14 @@ module.exports = async (req, res) => {
     ]
   };
   const year = m.year || "";
-  const country = m.country || "Rwanda";
+  const country = m.country || "";
   const genre = m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "");
   const dubber = (m.dubber || "").trim() || "CamaFlix Team";
   const dubberSlug = String(dubber).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const dubberDisplay = toTitleCase(dubber);
   const desc = (m.desc || "").trim() ||
     "Watch " + title + (year ? " (" + year + ")" : "") + " interpreted in Kinyarwanda by " + dubberDisplay + ". Stream or download on Camaflix Films.";
-  const metaDesc = "Watch " + title + (year ? " (" + year + ")" : "") + " \u2014 " + (genre || "Movie") + " from " + country +
+  const metaDesc = "Watch " + title + (year ? " (" + year + ")" : "") + " \u2014 " + (genre || "Movie") + (country ? " from " + country : "") +
     ", interpreted by " + dubberDisplay + ". Stream or download on Camaflix Films.";
   const poster = posterFor(m.img, 600);
   const dubberAssigned = !!((m.dubber || "").trim());
@@ -189,7 +190,7 @@ module.exports = async (req, res) => {
           <span>\u2022</span>
           <span id="wYear">${esc(year || "New")}</span>
           <span>\u2022</span>
-          <span id="wCountryBadge">${esc(country)}</span>
+          <span id="wCountryBadge"${country ? "" : " style=\"display:none\""}>${esc(country)}</span>
           <span>\u2022</span>
           <span>${esc(genre || kindWord)}</span>
           <span>\u2022</span>

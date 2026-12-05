@@ -1024,8 +1024,8 @@ async function daddyBuildPayload(doc) {
   if (!watchUrl) return null;
   const cat = String(doc.category || "").trim();
   const genreLabel = cat ? cat.charAt(0) + cat.slice(1).toLowerCase() : "Action";
-  const fallbackCountry = cat === "INDIAN" ? "India" : (cat === "CHINESE" ? "China" : "Rwanda");
-  const country = normalizeCountryName((meta && meta.country) || fallbackCountry) || fallbackCountry;
+  const fallbackCountry = cat === "INDIAN" ? "India" : (cat === "CHINESE" ? "China" : "");
+  const country = normalizeCountryName((meta && meta.country) || fallbackCountry) || "";
   const finalGenre = metaGenre || genreLabel;
   return {
     title: toTitleCase(clean), /* dubber lives in the dubber pill, not the title */
@@ -1034,7 +1034,7 @@ async function daddyBuildPayload(doc) {
     country,
     genre: finalGenre,
     genres: [...new Set(finalGenre.split(/\s*,\s*/).concat("Kinyarwanda"))].filter(Boolean),
-    countries: [country],
+    countries: [country].filter(Boolean),
     dubber: dub,
     rating: metaRating || 8.9,
     views: 0,
@@ -2095,7 +2095,11 @@ function renderAllCatalogs() {
   const aboutStatInterpreters = document.getElementById("aboutStatInterpreters");
   if (aboutStatInterpreters) aboutStatInterpreters.innerText = DUBBERS.length + " interpreters";
 
+  /* "New on Camaflix" = newest release year first, upload time breaks ties. */
   const homeNew = [...MOVIES].sort((a, b) => {
+    const ya = parseInt(a.year, 10) || 0;
+    const yb = parseInt(b.year, 10) || 0;
+    if (yb !== ya) return yb - ya;
     const ta = Date.parse(a.created_at || a.added_at || "") || 0;
     const tb = Date.parse(b.created_at || b.added_at || "") || 0;
     return tb - ta;
@@ -2205,12 +2209,13 @@ async function libraryFixMeta() {
   try {
     const rows = await adminRead("movies", { select: "id,title,type,year,genre,country,trailer", limit: 5000 });
     const targets = rows.filter(r => String(r.year) === "2026" || !String(r.year || "").trim() ||
-      REGION_GENRES.has(String(r.genre || "").trim().toLowerCase()) || !String(r.trailer || "").trim());
+      REGION_GENRES.has(String(r.genre || "").trim().toLowerCase()) || !String(r.trailer || "").trim() ||
+      String(r.country || "").trim().toLowerCase() === "rwanda");
     if (!targets.length) {
       if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Nothing to fix \u2014 all years, genres and trailers look right."; }
       return;
     }
-    if (!confirm("Fix " + targets.length + " titles from live TMDB search?\n\nReal release year replaces 2026, region genres (Indian/Chinese/Asian) become the precise TMDB genre, country is set from TMDB, and missing trailers get the official YouTube link. Safe to re-run any time \u2014 fixed rows are skipped.")) return;
+    if (!confirm("Fix " + targets.length + " titles from live TMDB search?\n\nReal release year replaces 2026, region genres (Indian/Chinese/Asian) become the precise TMDB genre, wrongly-Rwanda countries are corrected to the TMDB country, and missing trailers get the official YouTube link. Safe to re-run any time \u2014 fixed rows are skipped.")) return;
     let ok = 0, noMatch = 0, fail = 0;
     for (let i = 0; i < targets.length; i++) {
       const r = targets[i];

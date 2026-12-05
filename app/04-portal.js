@@ -605,7 +605,7 @@ function openMovie(title, autoPlay = false, opts = null) {
   const dr = displayRating(m);
   document.getElementById("wRating").innerText = `⭐ ${dr.avg}${dr.count ? ` (${dr.count})` : ""}`;
   document.getElementById("wYear").innerText = m.year;
-  document.getElementById("wCountryBadge").innerText = m.country || "Rwanda";
+  document.getElementById("wCountryBadge").innerText = m.country || "";
   document.getElementById("wDesc").innerText = m.desc;
   renderRelated();
 
