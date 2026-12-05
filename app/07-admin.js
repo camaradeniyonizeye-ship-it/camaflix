@@ -37,6 +37,21 @@ function bioLockEnabled() {
   try { return bioSupported() && !!(JSON.parse(localStorage.getItem(BIO_KEY) || "null") || {}).credId; } catch (eBioEn) { return false; }
 }
 
+/* Multiple fingerprints are supported: every enrollment registers its own
+   passkey and any of them can verify (discoverable credentials), so extra
+   fingers, other people's devices and synced accounts all work side by side. */
+const BIO_MAX_PASSES = 10;
+
+function bioPassList() {
+  try {
+    const st = JSON.parse(localStorage.getItem(BIO_KEY) || "null");
+    if (!st) return [];
+    const ids = Array.isArray(st.credIds) ? st.credIds.slice() : [];
+    if (st.credId && !ids.includes(st.credId)) ids.push(st.credId);
+    return ids.filter(Boolean);
+  } catch (eBioList) { return []; }
+}
+
 /* Assertion uses DISCOVERABLE credentials (no allowCredentials): any passkey
    registered for this site can verify - the ones synced through iCloud
    Keychain / Google Password Manager / Samsung Pass / Windows Hello, on every
@@ -59,6 +74,10 @@ async function bioEnroll() {
     alert("Biometric lock needs a device with fingerprint / Face ID / Windows Hello and a secure (https) connection. This device stays PIN-only.");
     return;
   }
+  if (bioPassList().length >= BIO_MAX_PASSES) {
+    alert("Maximum " + BIO_MAX_PASSES + " fingerprints reached. Disable the biometric lock and enable it again to start fresh.");
+    return;
+  }
   try {
     const cred = await navigator.credentials.create({ publicKey: {
       challenge: bioRandBytes(32),
@@ -70,10 +89,15 @@ async function bioEnroll() {
       attestation: "none"
     }});
     if (!cred) return;
-    localStorage.setItem(BIO_KEY, JSON.stringify({ credId: bufToB64u(cred.rawId), enabled: true, date: new Date().toISOString() }));
-    logActivity("Biometric lock enabled for the Owner Portal.");
+    const ids = bioPassList();
+    const newId = bufToB64u(cred.rawId);
+    if (!ids.includes(newId)) ids.push(newId);
+    localStorage.setItem(BIO_KEY, JSON.stringify({ credId: newId, credIds: ids, enabled: true, date: new Date().toISOString() }));
+    logActivity(ids.length > 1 ? ("Fingerprint passkey added (" + ids.length + " enrolled).") : "Biometric lock enabled for the Owner Portal.");
     refreshBioUI();
-    alert("Fingerprint lock ON. The passkey is saved as camaradeniyonizeye@gmail.com - keep it in the Google Password Manager / iCloud Keychain of that same account and it syncs to all your devices. Unlock with one touch, or the PIN if the sensor fails.");
+    alert(ids.length > 1
+      ? "Fingerprint passkey added (" + ids.length + " enrolled). Any of them opens the portal - they sync through the Google Password Manager / iCloud Keychain of camaradeniyonizeye@gmail.com."
+      : "Fingerprint lock ON. The passkey is saved as camaradeniyonizeye@gmail.com - keep it in the Google Password Manager / iCloud Keychain of that same account and it syncs to all your devices. Unlock with one touch, or the PIN if the sensor fails.");
   } catch (eBioCreate) {
     alert("Biometric setup was cancelled or is not available on this device. The lock is unchanged.");
   }
@@ -81,7 +105,7 @@ async function bioEnroll() {
 
 async function toggleBioLock() {
   if (bioLockEnabled()) {
-    if (!confirm("Turn OFF the biometric lock? The portal will then unlock with the PIN only on this device.")) return;
+    if (!confirm("Turn OFF the biometric lock? ALL enrolled fingerprints (" + bioPassList().length + ") will be forgotten and the portal will unlock with the PIN only on this device.")) return;
     localStorage.removeItem(BIO_KEY);
     logActivity("Biometric lock disabled.");
     refreshBioUI();
@@ -103,10 +127,13 @@ async function disableBioWithPin() {
 
 function refreshBioUI() {
   const on = bioLockEnabled();
+  const n = bioPassList().length;
   const badge = document.getElementById("bioLockStatus");
-  if (badge) { badge.textContent = on ? "ON" : "OFF"; badge.style.color = on ? "#22c55e" : "#777"; }
+  if (badge) { badge.textContent = on ? ("ON \u00b7 " + n + (n === 1 ? " print" : " prints")) : "OFF"; badge.style.color = on ? "#22c55e" : "#777"; }
   const btn = document.getElementById("bioLockBtn");
   if (btn) btn.textContent = on ? "Disable biometric lock" : "Enable biometric lock";
+  const addBtn = document.getElementById("bioAddBtn");
+  if (addBtn) addBtn.style.display = on ? "inline-block" : "none";
   const hint = document.getElementById("bioLockHint");
   if (hint) hint.style.display = on ? "block" : "none";
   const unlockBtn = document.getElementById("bioUnlockBtn");
