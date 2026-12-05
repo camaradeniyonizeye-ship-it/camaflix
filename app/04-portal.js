@@ -93,6 +93,16 @@ const OWNER_PORTAL_HTML = `
             </div>
             <div id="oshakurBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
           </div>
+          <div style="margin-top:10px;border-top:1px dashed #333;padding-top:10px">
+            <b style="color:#ffcc00;font-size:13px">🐝 Agasobanuye Now import</b>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
+              <button type="button" id="agasnowScanBtn" class="ghost" onclick="agasnowScan()" title="Scan Agasobanuye Now’s full catalog (2,973 movies + 713 series) against your library" style="padding:7px 14px;font-size:12.5px">🐝 Scan Agasobanuye Now</button>
+              <button type="button" id="agasnowImportAllBtn" class="ghost" onclick="agasnowImportAll()" style="display:none;padding:7px 14px;font-size:12.5px">⬇️ Import all missing</button>
+              <button type="button" id="agasnowUpdatesBtn" class="ghost" onclick="agasnowCheckUpdates(this)" style="display:none;padding:7px 14px;font-size:12.5px">🔄 Check new episodes</button>
+              <span id="agasnowStatus" style="color:#25D366;font-size:12px"></span>
+            </div>
+            <div id="agasnowBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
+          </div>
         </div>
         <div style="margin-top:14px;border-top:1px dashed #333;padding-top:12px">
           <b style="color:#ffcc00;font-size:13px">🧹 Library Cleanup</b>
