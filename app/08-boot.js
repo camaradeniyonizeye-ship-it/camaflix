@@ -225,8 +225,11 @@ if (IS_IOS && !window.navigator.standalone && !installBannerRecentlyDismissed())
 function adFree(){
 if(/smart-tv|smarttv|googletv|appletv|hbbtv|netcast|web0s|webos|tizen|bravia|vizio|roku|firetv|aft[bsmkt]|crkey|android tv|viera/i.test(navigator.userAgent))return true;
 try{
+if(document.documentElement.classList.contains("tv"))return true;
 if(localStorage.getItem("camaflix_owner_device")==="1")return true;
-var exp=Date.parse(localStorage.getItem("camaflix_vip_ok")||"");
+var vip=localStorage.getItem("camaflix_vip_ok");
+if(vip==="1")return true;
+var exp=Date.parse(vip||"");
 if(exp&&Date.now()<exp)return true;
 }catch(e){}
 return false;
