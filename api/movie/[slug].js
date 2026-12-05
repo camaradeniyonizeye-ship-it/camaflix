@@ -148,7 +148,8 @@ module.exports = async (req, res) => {
     if (!m) { res.statusCode = 302; res.setHeader("Location", SITE + "/"); return res.end(); }
 
     if (!isBot) {
-      const tvKind = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
+      /* TV = rows explicitly typed as series; movies with parts stay movies. */
+      const tvKind = String(m.type || "").toLowerCase() === "series";
       res.statusCode = 302;
       res.setHeader("Location", SITE + (tvKind ? "/watch/tv/" + slug + "/1/1" : "/watch/movie/" + slug));
       return res.end();

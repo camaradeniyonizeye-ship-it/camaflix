@@ -61,7 +61,10 @@ module.exports = async (req, res) => {
   if (!m) return sendNotFound(res, "This movie or series is not available on Camaflix Films. It may have been removed or the link is wrong.");
 
   const title = toTitleCase(m.title) || "Camaflix Films";
-  const isTv = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
+  /* TV = rows explicitly typed as series. Movies with episode arrays are
+     multi-part movies (Part A/B...) — treating episodes as TV misfiled them
+     as series on the watch page, breadcrumbs and schema.org markup. */
+  const isTv = String(m.type || "").toLowerCase() === "series";
   const canonicalSlug = slugify(title);
   const watchUrl = SITE + "/watch/" + canonicalSlug;
   const catLabel = isTv ? "Series" : "Movies";
@@ -88,7 +91,14 @@ module.exports = async (req, res) => {
   const poster = posterFor(m.img, 600);
   const dubberAssigned = !!((m.dubber || "").trim());
   const pageTitle = (dubberAssigned ? title + " - " + dubberDisplay : title) + " | Camaflix Films";
-  const src = videoSource(m);
+  const src = videoSource(m) || (function () {
+    /* Universal-link fallback: the SPA player iframes any http(s) link, but
+       videoSource only knows specific hosts. Without this, movies pasted as
+       hgcloud.to / hlswish.com embed links rendered an empty player here. */
+    const w = String(m.watchUrl || "").trim();
+    if (/^https?:\/\//i.test(w) && !/mediafire\.com/i.test(w)) return { player: w };
+    return null;
+  })();
   // Third-party watermarks (e.g. daddymfilms.com) are burned into the video
   // pixels. When a movie is sourced from such a host, soft blur patches cover
   // the corners where their logos sit (top-right + bottom-left of the player).
