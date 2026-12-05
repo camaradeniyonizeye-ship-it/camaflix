@@ -144,12 +144,12 @@ function globalFilter() {
         return `<a class="search-hit" href="${watchPathFor(m, 1)}" onclick="event.stopPropagation();rememberSearch();closeSearchBar()">
         <span class="hit-poster">
           <img src="${posterUrl(m.img, 300)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safe}')">
-          <span class="hit-badge">${escapeHtml(String(m.genre || (Array.isArray(m.genres) ? m.genres[0] : "") || (m.type === "series" ? "Series" : "Movie")).toUpperCase())}</span>
+          <span class="hit-badge">${escapeHtml(partCountFor(m) ? partCountFor(m) + " PARTS" : (m.type === "series" ? "SERIES" : "MOVIE"))}</span>
         </span>
         <span class="fav-btn fav-btn-sm" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safe}',event)">♡</span>
         <span class="hit-info">
           <b>${toTitleCase(m.title)}</b>
-          <small>${partCountFor(m) ? `🎬 ${partCountFor(m)} Parts` : (m.type === "series" ? "📺 Series" : "🎬 Movie")}${m.year ? " • " + m.year : ""}</small>
+          <small>${[m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).map(escapeHtml).join(" • ")}</small>
           <small>${m.dubber ? `<b style="color:#ffcc00">${m.dubber}</b>` : ""}${m.dubber && uploadedAgo ? " • " : ""}${uploadedAgo}</small>
         </span>
       </a>`;

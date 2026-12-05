@@ -4,7 +4,7 @@ const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
 const SITE = CANONICAL_HOST;
-const MOVIES_Q = "/rest/v1/movies?select=title,img,\"desc\",genre,dubber,year,type,created_at,coming_soon&order=created_at.desc&limit=1000";
+const MOVIES_Q = "/rest/v1/movies?select=title,img,\"desc\",genre,dubber,year,country,type,created_at,coming_soon&order=created_at.desc&limit=1000";
 
 function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
@@ -64,9 +64,11 @@ function genrePage(name, works, req, reqSlug) {
     const poster = m.img ? esc(m.img) : esc(SITE + "/icon-512.png");
     const soon = !!(m.comingSoon || m.coming_soon);
     const dubSlug = m.dubber ? slugify(m.dubber) : "";
+    const metaSegs = [m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).map(x => esc(x)).join(" \u2022 ");
     return '<a class="mcard" href="/m/' + esc(ms) + '">' +
       '<img src="' + poster + '" alt="' + esc(m.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' +
-      "<h3>" + esc(m.title) + (m.year ? " (" + esc(m.year) + ")" : "") + (soon ? " &#9203;" : "") + "</h3>" +
+      "<h3>" + esc(m.title) + (soon ? " &#9203;" : "") + "</h3>" +
+      (metaSegs ? '<p>' + metaSegs + "</p>" : "") +
       (m.dubber ? '<span class="dub">&#127908; ' + esc(m.dubber) + "</span>" : "") +
       "</a>";
   }).filter(Boolean).join("\n");
@@ -96,6 +98,7 @@ function genrePage(name, works, req, reqSlug) {
     ".mcard{color:#fff;text-decoration:none;background:#141414;border-radius:12px;overflow:hidden;display:block}" +
     ".mcard img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#1c1c1c}" +
     ".mcard h3{font-size:14px;margin:8px 10px 2px}" +
+    ".mcard p{font-size:12px;margin:0 10px 4px;color:#999}" +
     ".mcard .dub{display:block;color:#FACC15;font-size:12px;font-weight:800;margin:0 10px 10px;text-decoration:none}" +
     "footer{border-top:1px solid #222;margin-top:30px;padding-top:14px;color:#777;font-size:13px}" +
     "footer a{color:#FACC15;text-decoration:none;margin:0 6px}" +

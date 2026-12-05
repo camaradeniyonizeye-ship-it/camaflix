@@ -10,7 +10,7 @@ function originFor(req) {
   const host = req.headers && (req.headers["x-forwarded-host"] || req.headers.host);
   return CANONICAL_HOST;
 }
-const FIELDS = 'select=title,img,"desc",dubber,genre,year,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=2000';
+const FIELDS = 'select=title,img,"desc",dubber,genre,year,country,rating,type,created_at,coming_soon,trailer,"watchUrl"&limit=2000';
 
 const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
 
@@ -35,6 +35,11 @@ function pageFor(m, slug, SITE, allRows) {
   const posterW = isIconPoster ? "512" : "480";
   const posterH = isIconPoster ? "512" : "720";
   const year = m.year || "";
+  const country = m.country || "";
+  /* Meta tag pattern: YEAR • COUNTRY • GENRE (genre kept as links) — empty segments skipped */
+  const metaParts = [String(year || "").trim(), String(country || "").trim()].filter(Boolean);
+  if (genreLinks) metaParts.push(genreLinks);
+  const metaLineHtml = metaParts.join(" \u2022 ");
   const dubber = m.dubber || "CamaFlix";
   const fullTitle = title + (year ? " (" + year + ")" : "");
   const isTvKind = m.type === "series" || (Array.isArray(m.episodes) && m.episodes.length > 0);
@@ -84,9 +89,9 @@ function pageFor(m, slug, SITE, allRows) {
     '<style>body{background:#0a0a0a;color:#fff;font-family:system-ui,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}img{width:180px;border-radius:12px;display:block;margin:0 auto 14px}h1{font-size:20px;margin:6px 0}p{color:#bbb;max-width:460px;line-height:1.6}a{display:inline-block;margin-top:18px;background:#FACC15;color:#000;font-weight:900;padding:12px 22px;border-radius:12px;text-decoration:none;font-size:15px}</style>\n' +
     "</head>\n<body>\n<div>\n" +
     '<img src="' + esc(poster) + '" alt="' + esc(title) + '">\n' +
-    "<h1>" + esc(title) + (year ? " (" + esc(year) + ")" : "") + "</h1>\n" +
+    "<h1>" + esc(title) + "</h1>\n" +
     '<p style="color:#FACC15;font-weight:700">Yasobanuwe na <a href="' + esc(SITE + "/dubber/" + slugify(dubber)) + '" style="color:#FACC15">' + esc(dubber) + " — Kinyarwanda</a></p>\n" +
-    (genreLinks ? "<p>&#127917; Icyiciro: " + genreLinks + "</p>\n" : "") +
+    (metaLineHtml ? "<p>" + metaLineHtml + "</p>\n" : "") +
     "<p>" + esc(desc.slice(0, 400)) + "</p>\n" +
     '<a href="' + esc(watch) + '">▶ YIREBE UBU kuri Camaflix Films</a>\n' +
     relatedHtml +

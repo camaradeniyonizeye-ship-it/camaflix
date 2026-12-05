@@ -1,6 +1,12 @@
 const { SITE, esc, slugify, toTitleCase, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchDubbers, fetchRatingCount, findDubberRow, countPillFor, cardFootFor, adultTagFor, verifiedBadgeFor } = require("../lib/layout");
 const { videoSource } = require("../lib/player");
 
+/* Meta tag pattern: YEAR • COUNTRY • GENRE — empty segments (and their dots) are skipped. */
+function watchMetaDots(segs) {
+  const visible = (segs || []).map(s => String(s || "").trim()).filter(Boolean).map(s => "<span>" + esc(s) + "</span>");
+  return visible.join('<span>\u2022</span>');
+}
+
 function watchCard(m, dubberImgMap) {
   const slug = slugify(m.title);
   const poster = posterFor(m.img, 400);
@@ -185,14 +191,10 @@ module.exports = async (req, res) => {
     <div class="watch-title-meta">
       <div>
         <h1 id="wTitle">${esc(title)}${String(m.genre || "").toLowerCase() === "erotic" ? adultTagFor() : ""}</h1>
-        <div class="watch-meta-sub">
+        <div class="watch-meta-sub" id="watchMetaSub">
           <span id="wDubberPill"><a class="dubber-pill large" href="/umusobanuzi/${esc(dubberSlug)}"><img class="dubber-pill-avatar" src="${esc(dubberPhoto)}" alt="${esc(toTitleCase(dubber))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${esc(toTitleCase(dubber))}</span>${verifiedBadgeFor()}</a></span>
           <span>\u2022</span>
-          <span id="wYear">${esc(year || "New")}</span>
-          <span>\u2022</span>
-          <span id="wCountryBadge"${country ? "" : " style=\"display:none\""}>${esc(country)}</span>
-          <span>\u2022</span>
-          <span>${esc(genre || kindWord)}</span>
+          ${watchMetaDots([year || "New", country, genre])}
           <span>\u2022</span>
           <span id="wRating">\u2B50 ${esc(m.rating || "New")}</span>
         </div>
