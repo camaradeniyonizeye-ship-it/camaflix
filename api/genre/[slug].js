@@ -1,4 +1,5 @@
 const { slugify } = require("../../lib/slug");
+const { ADNET_HEAD, ADNET_BANNER } = require("../../lib/adnet");
 
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
@@ -119,7 +120,9 @@ function genrePage(name, works, req, reqSlug) {
     "footer{border-top:1px solid #222;margin-top:30px;padding-top:14px;color:#777;font-size:13px}" +
     "footer a{color:#FACC15;text-decoration:none;margin:0 6px}" +
     "</style>\n" +
+    ADNET_HEAD + "\n" +
     "</head>\n<body>\n" +
+    ADNET_BANNER + "\n" +
     '<header><a class="brand" href="/">&#127916; Camaflix Films</a>' +
     '<nav class="topnav"><a href="/">Home</a><a href="/movies">Filime</a><a href="/series">Series</a><a href="/abasobanuzi">Abasobanuzi</a><a href="/vip">VIP</a></nav></header>\n' +
     "<h1>&#127917; " + esc(name) + " Movies</h1>" +
