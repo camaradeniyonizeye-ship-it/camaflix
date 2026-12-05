@@ -530,7 +530,7 @@ function initHeroSlideshow() {
     heroPosterEl.onclick = () => openMovie(m.title, true);
     document.getElementById("heroTitle").innerText = toTitleCase(m.title);
     document.getElementById("heroTypeMeta").innerText = (m.type === "series" ? "Series" : "Movie") + (m.dubber ? " • " + m.dubber : "");
-    document.getElementById("heroGenreMeta").innerText = m.genre || "";
+    document.getElementById("heroGenreMeta").innerText = [m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).join(" • ");
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
     document.getElementById("heroDesc").innerHTML = `${renderDubberBadge(m.dubber, true)} ${escapeHtml(cleanDesc)}`;
     document.getElementById("heroTag").innerText = m.type === "series"
@@ -603,9 +603,22 @@ function openMovie(title, autoPlay = false, opts = null) {
   document.getElementById("wDubberPill").innerHTML = renderDubberBadge(m.dubber, true);
   
   const dr = displayRating(m);
+  /* Meta tag pattern: YEAR • COUNTRY • GENRE (+ rating) — empty segments skipped, dots rebuilt; dubber pill preserved */
+  const metaSub = document.getElementById("watchMetaSub");
+  if (metaSub) {
+    const pill = document.getElementById("wDubberPill");
+    const mCountry = String(m.country || "").trim();
+    const mGenre = String(m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")).trim();
+    const segs = ['<span id="wYear">' + escapeHtml(String(m.year || "").trim() || "New") + "</span>"];
+    if (mCountry) segs.push('<span id="wCountryBadge">' + escapeHtml(mCountry) + "</span>");
+    if (mGenre) segs.push("<span>" + escapeHtml(mGenre) + "</span>");
+    segs.push('<span id="wRating">⭐ New</span>');
+    metaSub.innerHTML = (pill ? pill.outerHTML + '<span>•</span>' : "") + segs.join('<span>•</span>');
+  } else {
+    document.getElementById("wYear").innerText = m.year;
+    document.getElementById("wCountryBadge").innerText = m.country || "";
+  }
   document.getElementById("wRating").innerText = `⭐ ${dr.avg}${dr.count ? ` (${dr.count})` : ""}`;
-  document.getElementById("wYear").innerText = m.year;
-  document.getElementById("wCountryBadge").innerText = m.country || "Rwanda";
   document.getElementById("wDesc").innerText = m.desc;
   renderRelated();
 

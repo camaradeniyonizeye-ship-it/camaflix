@@ -24,6 +24,13 @@ function renderMovies() {
   const pageId = activePageId();
   if (pageId === "series") list = list.filter(m => m.type === "series");
   else if (pageId === "movies") list = list.filter(m => m.type !== "series");
+  if (currentMovieSort === "recent") list.sort((a, b) => {
+    /* "Recent" = newest release year first (2026, 2025, ...), upload time only breaks ties. */
+    const ya = parseInt(a.year, 10) || 0;
+    const yb = parseInt(b.year, 10) || 0;
+    if (yb !== ya) return yb - ya;
+    return (Date.parse(b.created_at || b.added_at || "") || 0) - (Date.parse(a.created_at || a.added_at || "") || 0);
+  });
   if (currentMovieSort === "popular") list.sort((a, b) => (b.views || 0) - (a.views || 0));
   if (currentMovieSort === "rated") list.sort((a, b) => displayRating(b).avg - displayRating(a).avg);
   

@@ -146,7 +146,7 @@ async function syncLocalMoviesToCloud(btn) {
       title: m.title || "Untitled",
       type: m.type || "movie",
       year: m.year || 2026,
-      country: m.country || "Rwanda",
+      country: m.country || "",
       genre: m.genre || "Action",
       genres: m.genres || [m.genre || "Action", "Kinyarwanda"],
       dubber: m.dubber || "CamaFlix",

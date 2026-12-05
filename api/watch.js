@@ -1,18 +1,25 @@
 const { SITE, esc, slugify, toTitleCase, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchDubbers, fetchRatingCount, findDubberRow, countPillFor, cardFootFor, adultTagFor, verifiedBadgeFor } = require("../lib/layout");
 const { videoSource } = require("../lib/player");
 
+/* Meta tag pattern: YEAR • COUNTRY • GENRE — empty segments (and their dots) are skipped. */
+function watchMetaDots(segs) {
+  const visible = (segs || []).map(s => String(s || "").trim()).filter(Boolean).map(s => "<span>" + esc(s) + "</span>");
+  return visible.join('<span>\u2022</span>');
+}
+
 function watchCard(m, dubberImgMap) {
   const slug = slugify(m.title);
   const poster = posterFor(m.img, 400);
   const year = m.year || "";
-  const country = m.country || "Rwanda";
+  const country = m.country || "";
   const genre = m.genre || "";
   const dImg = dubberImgMap ? dubberImgMap[String(m.dubber || "").trim().toLowerCase()] : "";
+  const metaSegs = [String(year || "").trim(), String(country || "").trim(), String(genre || "").trim()].filter(Boolean);
   return `<a class="card" href="/watch/${esc(slug)}">
     <span class="rating-badge">\u2B50 ${esc(m.rating || "New")}</span>
     <span class="card-poster"><img src="${esc(poster)}" alt="${esc(toTitleCase(m.title))} poster" width="500" height="750" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">${countPillFor(m)}</span>
     <h3>${esc(toTitleCase(m.title))}${String(genre).toLowerCase() === "erotic" ? adultTagFor() : ""}</h3>
-    <p>${esc(year)} \u2022 ${esc(country)}${genre ? " \u2022 " + esc(genre) : ""}</p>
+    <p>${esc(metaSegs.join(" \u2022 "))}</p>
     ${cardFootFor(m, dImg)}
   </a>`;
 }
@@ -69,14 +76,14 @@ module.exports = async (req, res) => {
     ]
   };
   const year = m.year || "";
-  const country = m.country || "Rwanda";
+  const country = m.country || "";
   const genre = m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "");
   const dubber = (m.dubber || "").trim() || "CamaFlix Team";
   const dubberSlug = String(dubber).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const dubberDisplay = toTitleCase(dubber);
   const desc = (m.desc || "").trim() ||
     "Watch " + title + (year ? " (" + year + ")" : "") + " interpreted in Kinyarwanda by " + dubberDisplay + ". Stream or download on Camaflix Films.";
-  const metaDesc = "Watch " + title + (year ? " (" + year + ")" : "") + " \u2014 " + (genre || "Movie") + " from " + country +
+  const metaDesc = "Watch " + title + (year ? " (" + year + ")" : "") + " \u2014 " + (genre || "Movie") + (country ? " from " + country : "") +
     ", interpreted by " + dubberDisplay + ". Stream or download on Camaflix Films.";
   const poster = posterFor(m.img, 600);
   const dubberAssigned = !!((m.dubber || "").trim());
@@ -184,14 +191,10 @@ module.exports = async (req, res) => {
     <div class="watch-title-meta">
       <div>
         <h1 id="wTitle">${esc(title)}${String(m.genre || "").toLowerCase() === "erotic" ? adultTagFor() : ""}</h1>
-        <div class="watch-meta-sub">
+        <div class="watch-meta-sub" id="watchMetaSub">
           <span id="wDubberPill"><a class="dubber-pill large" href="/umusobanuzi/${esc(dubberSlug)}"><img class="dubber-pill-avatar" src="${esc(dubberPhoto)}" alt="${esc(toTitleCase(dubber))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${esc(toTitleCase(dubber))}</span>${verifiedBadgeFor()}</a></span>
           <span>\u2022</span>
-          <span id="wYear">${esc(year || "New")}</span>
-          <span>\u2022</span>
-          <span id="wCountryBadge">${esc(country)}</span>
-          <span>\u2022</span>
-          <span>${esc(genre || kindWord)}</span>
+          ${watchMetaDots([year || "New", country, genre])}
           <span>\u2022</span>
           <span id="wRating">\u2B50 ${esc(m.rating || "New")}</span>
         </div>

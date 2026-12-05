@@ -3,7 +3,7 @@ const { slugify } = require("../../lib/slug");
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const CANONICAL_HOST = "https://camaflixfilms.vercel.app";
-const FIELDS = 'select=title,img,"desc",dubber,genre,year,rating,type,created_at,coming_soon&limit=1000';
+const FIELDS = 'select=title,img,"desc",dubber,genre,year,country,rating,type,created_at,coming_soon&limit=1000';
 
 const KNOWN_SECTIONS = ["movies", "series", "interpreters", "vip", "about", "privacy", "terms"];
 const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
@@ -96,13 +96,13 @@ function movieCard(m, SITE) {
   const slug = slugify(m.title);
   if (!slug) return "";
   const title = m.title || "";
-  const desc = String(m.desc || "").trim();
   const poster = m.img ? esc(m.img) : esc(SITE + "/icon-512.png");
   const soon = !!(m.comingSoon || m.coming_soon);
+  const metaSegs = [m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).map(x => esc(x)).join(" \u2022 ");
   return '<a class="mcard" href="/m/' + esc(slug) + '">' +
     '<img src="' + poster + '" alt="' + esc(title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' +
-    "<h3>" + esc(title) + (m.year ? " (" + esc(m.year) + ")" : "") + (soon ? " &#9203;" : "") + "</h3>" +
-    "<p>" + esc(desc ? desc.slice(0, 110) + (desc.length > 110 ? "&hellip;" : "") : "Yasobanuwe mu Kinyarwanda") + "</p>" +
+    "<h3>" + esc(title) + (soon ? " &#9203;" : "") + "</h3>" +
+    "<p>" + (metaSegs || "Yasobanuwe mu Kinyarwanda") + "</p>" +
     '<span class="dub">&#127908; ' + esc(m.dubber || "CamaFlix") + "</span>" +
     "</a>";
 }
