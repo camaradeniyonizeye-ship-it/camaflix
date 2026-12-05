@@ -225,6 +225,84 @@ function oshakurParsePage(html, slug) {
   return doc;
 }
 
+/* ===== Agasobanuye Now (agasobanuyenow.com) helpers. Their sitemaps list
+   every title with the type in the path (/movies/<slug> vs /tv/<slug>) and
+   the dubber encoded in the slug ("titanic-by-rocky"). Video links live one
+   hop deeper: movie streams on /embed/movie/<slug> (an ArtPlayer page with a
+   url: "https://media.agasobanuyenow.com/<Title>.mp4" config) and episode
+   streams/downloads directly in each /watch/tv/<slug>/<s>/<e> page HTML. */
+function agasnowDecode(s) {
+  return String(s || "")
+    .replace(/&apos;|&#0?39;|&#x27;/g, "'")
+    .replace(/&quot;/g, '"').replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
+    .trim();
+}
+
+/* "johnny-english-3:-strikes-again-by-junior-giti" -> title + dubber guess.
+   The dubber sits AFTER the LAST "-by-" (titles like "stand-by-me" keep
+   their inner "-by-", the dubber tail is always last). */
+function agasnowSlugParts(slug) {
+  const s = agasnowDecode(slug).toLowerCase().replace(/^agasobanuye-/, "").replace(/^movie-/, "");
+  const i = s.lastIndexOf("-by-");
+  if (i > 0) {
+    return { title: s.slice(0, i).replace(/-+/g, " ").trim(), dubber: s.slice(i + 4).replace(/-+/g, " ").trim() };
+  }
+  return { title: s.replace(/-+/g, " ").trim(), dubber: "" };
+}
+
+/* Parse a detail page (/movies/<slug> or /tv/<slug>) into a Daddy-M-shaped
+   doc. Movies additionally get one part (stream + download) filled by the
+   caller; TV docs carry an episodes array of [season, ep] pairs instead. */
+function agasnowParseDetail(html, slug, type) {
+  const doc = { slug: slug, type: type === "tv" ? "Season" : "Movie", title: "", dubber: "", poster: "", description: "", parts: [], episodes: [] };
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  let title = oshakurStripTags(h1 ? h1[1] : "");
+  title = title.replace(/\s*\((?:19|20)\d{2}\)\s*/g, " ").replace(/\s*Agasobanuye\s+by\s+[\s\S]*$/i, " ").replace(/\s*[-|]\s*Agasobanuye Now\s*$/i, " ").replace(/\s+/g, " ").trim();
+  const guess = agasnowSlugParts(slug);
+  doc.title = title || (guess.title.charAt(0).toUpperCase() + guess.title.slice(1));
+  doc.dubber = guess.dubber ? guess.dubber.replace(/\b\w/g, c => c.toUpperCase()) : "";
+  const ogImg = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i)
+    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  if (ogImg) doc.poster = ogImg[1];
+  const ogDesc = html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)
+    || html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
+  if (ogDesc) doc.description = oshakurStripTags(ogDesc[1]).slice(0, 900);
+  if (type === "tv") {
+    /* Episode links: /watch/tv/<slug>/<season>/<ep> (deduped, in order). */
+    const esc = String(slug).replace(/[.*+?^${}()[\]\\]/g, "\\$&");
+    const re = new RegExp("/watch/tv/" + esc + "/(\\d{1,2})/(\\d{1,3})", "gi");
+    const seen = new Set();
+    let em;
+    while ((em = re.exec(html))) {
+      const key = em[1] + "-" + em[2];
+      if (seen.has(key)) continue;
+      seen.add(key);
+      doc.episodes.push([parseInt(em[1], 10) || 1, parseInt(em[2], 10) || 0]);
+    }
+    doc.episodes.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+  }
+  return doc;
+}
+
+/* The ArtPlayer embed page carries the real stream in  url: "..."  with
+   escaped slashes (https:\/\/media...). Unescape and return it. */
+function agasnowEmbedStream(embedHtml) {
+  const m = embedHtml.match(/url:\s*["']([^"']+)["']/i);
+  if (!m) return "";
+  return m[1].replace(/\\\//g, "/").trim();
+}
+
+function agasnowPickLinks(html) {
+  const urls = [];
+  const re = /https?:\\?\/\\?\/[^"'\s<>\\]+\.mp4[^"'\s<>\\]*/gi;
+  let m;
+  while ((m = re.exec(html))) urls.push(m[0].replace(/\\\//g, "/").replace(/&amp;/g, "&"));
+  const stream = urls.find(u => u.indexOf("/download/") === -1) || "";
+  const download = urls.find(u => u.indexOf("/download/") !== -1) || "";
+  return { stream: stream, download: download };
+}
+
 module.exports = async (req, res) => {
 
   // Weekly TMDB poster refresh (see lib/refresh-posters.js). Reached directly
@@ -317,6 +395,115 @@ module.exports = async (req, res) => {
       return json(res, 400, { error: "Invalid Oshakur op" });
     } catch (eOs) {
       return json(res, 502, { error: "Oshakur unreachable" });
+    }
+  }
+
+  if (action === "agasnow") {
+    // Server-side proxy for Agasobanuye Now (agasobanuyenow.com). Their server
+    // sends no CORS headers for this origin, so the admin portal reaches it
+    // through here. Read-only:
+    //   op=sitemap -> every /movies/<slug> + /tv/<slug> entry from their
+    //                 sitemap-movies.xml / sitemap-tv.xml, type from the path
+    //   op=pages   -> fetch up to 5 detail pages (movies also get their /watch
+    //                 + /embed pages for stream + download links)
+    //   op=eps     -> fetch up to 8 episode watch pages for one TV series
+    const op = String((payload && payload.op) || "");
+    const AG_UA = { "User-Agent": "Mozilla/5.0 (compatible; CamaflixFilmsBot/1.0)" };
+    const agGet = async (url) => {
+      const r = await fetch(url, { headers: AG_UA });
+      const html = await r.text();
+      return { ok: r.ok, status: r.status, html: html };
+    };
+    try {
+      if (op === "sitemap") {
+        const [mRes, tRes] = await Promise.all([
+          agGet("https://agasobanuyenow.com/sitemap-movies.xml"),
+          agGet("https://agasobanuyenow.com/sitemap-tv.xml")
+        ]);
+        if (!mRes.ok && !tRes.ok) return json(res, 502, { error: "Agasobanuye Now sitemap request failed (" + mRes.status + ")" });
+        const entries = [];
+        const seen = new Set();
+        const collect = (xml, type) => {
+          const re = /<loc>\s*https?:\/\/[^<\s]*\/(?:movies|tv)\/([^<\s]+?)\s*<\/loc>/g;
+          let m2;
+          while ((m2 = re.exec(xml))) {
+            const s = agasnowDecode(m2[1]).toLowerCase();
+            if (!s || seen.has(type + ":" + s)) continue;
+            seen.add(type + ":" + s);
+            entries.push({ slug: s, type: type });
+          }
+        };
+        if (mRes.ok) collect(mRes.html, "movie");
+        if (tRes.ok) collect(tRes.html, "tv");
+        return json(res, 200, { entries: entries });
+      }
+      if (op === "pages") {
+        const items = Array.isArray(payload.slugs) ? payload.slugs : [];
+        if (!items.length || items.length > 5) return json(res, 400, { error: "Pass 1-5 Agasobanuye Now entries" });
+        const docs = [];
+        for (const rawItem of items) {
+          const item = (typeof rawItem === "string") ? { slug: rawItem, type: "movie" } : rawItem;
+          const slug = agasnowDecode(item && item.slug).toLowerCase().slice(0, 200);
+          const type = item && item.type === "tv" ? "tv" : "movie";
+          if (!slug) continue;
+          const base = "https://agasobanuyenow.com/" + (type === "tv" ? "tv/" : "movies/") + encodeURIComponent(slug);
+          try {
+            const detail = await agGet(base);
+            if (!detail.ok || !detail.html) { docs.push({ slug: slug, type: type, error: "HTTP " + detail.status }); continue; }
+            const doc = agasnowParseDetail(detail.html, slug, type);
+            if (type === "movie") {
+              /* Watch page has the /download/ mp4; the ArtPlayer embed page
+                 has the real streaming mp4. Fetched in parallel. NOTE: the
+                 media.* files are hotlink-protected (Cloudflare 403 without
+                 an agasobanuyenow.com Referer), so the STREAMING link stored
+                 is their embed page (frame-ancestors * \u2014 plays in an iframe
+                 with their own referer); the direct file is only stored as
+                 the download link (api/download.js retries with Referer). */
+              const [wRes, eRes] = await Promise.all([
+                agGet(base + "/watch").catch(() => ({ ok: false, html: "" })),
+                agGet("https://agasobanuyenow.com/embed/movie/" + encodeURIComponent(slug)).catch(() => ({ ok: false, html: "" }))
+              ]);
+              const wLinks = wRes.ok ? agasnowPickLinks(wRes.html) : { stream: "", download: "" };
+              const stream = (eRes.ok ? agasnowEmbedStream(eRes.html) : "") || wLinks.stream;
+              const download = wLinks.download || wLinks.stream || stream;
+              doc.parts.push({ streamingLink: "https://agasobanuyenow.com/embed/movie/" + encodeURIComponent(slug), downloadLink: download, label: "" });
+            }
+            docs.push(doc);
+          } catch (ePg) {
+            docs.push({ slug: slug, type: type, error: "fetch failed" });
+          }
+        }
+        return json(res, 200, { docs: docs });
+      }
+      if (op === "eps") {
+        const slug = agasnowDecode(payload.slug).toLowerCase().slice(0, 200);
+        const eps = Array.isArray(payload.eps) ? payload.eps : [];
+        if (!slug || !eps.length || eps.length > 8) return json(res, 400, { error: "Pass a slug and 1-8 [season, ep] pairs" });
+        const parts = [];
+        for (const pair of eps.slice(0, 8)) {
+          const s = parseInt(Array.isArray(pair) ? pair[0] : 1, 10) || 1;
+          const e = parseInt(Array.isArray(pair) ? pair[1] : 0, 10) || 0;
+          if (!e) continue;
+          /* Streaming = their per-episode embed page (iframe-able, plays with
+             their referer); download = the /download/ mp4 from the episode's
+             watch page (fetched for the link only \u2014 proxied at download time
+             by api/download.js with the right Referer). The part is kept even
+             when the watch page fetch fails: the embed link always works. */
+          const part = { streamingLink: "https://agasobanuyenow.com/embed/tv/" + encodeURIComponent(slug) + "/" + s + "/" + e, downloadLink: "", label: "Episode " + e, ep: e, season: s };
+          try {
+            const wRes = await agGet("https://agasobanuyenow.com/watch/tv/" + encodeURIComponent(slug) + "/" + s + "/" + e);
+            if (wRes.ok) {
+              const links = agasnowPickLinks(wRes.html);
+              part.downloadLink = links.download || links.stream || "";
+            }
+          } catch (eEp) { /* embed stream still works without the download link */ }
+          parts.push(part);
+        }
+        return json(res, 200, { slug: slug, parts: parts });
+      }
+      return json(res, 400, { error: "Invalid Agasobanuye Now op" });
+    } catch (eAg) {
+      return json(res, 502, { error: "Agasobanuye Now unreachable" });
     }
   }
 

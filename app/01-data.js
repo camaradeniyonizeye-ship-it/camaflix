@@ -348,8 +348,16 @@ function playerSrc(u) {
   // Dropbox share link -> direct-playable file link (stays in the page player)
   if (/dropbox\.com/i.test(str)) return str.replace(/([?&])dl=0/, "$1dl=1").replace(/([?&])raw=0/, "$1raw=1").replace("www.dropbox.com", "dl.dropboxusercontent.com");
   // Agasobanuyenow page URL -> embedded player form (never iframe the full site page)
-  const aga = str.match(/agasobanuyenow\.com\/(movie|movies|series)\/([^/?#]+)/i);
-  if (aga) return `https://agasobanuyenow.com/embed/${/^s/i.test(aga[1]) ? "series" : "movie"}/${aga[2]}`;
+  // /tv/<slug> page URLs have no series-root embed - their embed needs the
+  // episode path, so fall back to the first episode. ("series" embeds 404 -
+  // route them to the tv embed too.)
+  const aga = str.match(/agasobanuyenow\.com\/(movie|movies|series|tv)\/([^/?#]+)(?:\/(\d{1,2})\/(\d{1,3}))?/i);
+  if (aga) {
+    const kind = aga[1].toLowerCase();
+    if (kind === "tv") return `https://agasobanuyenow.com/embed/tv/${aga[2]}${aga[3] ? "/" + aga[3] + "/" + aga[4] : "/1/1"}`;
+    if (kind === "series") return `https://agasobanuyenow.com/embed/tv/${aga[2]}/1/1`;
+    return `https://agasobanuyenow.com/embed/movie/${aga[2]}`;
+  }
   // AVCaption watch page -> embed player (never iframe the site page, it blocks framing)
   const avc = str.match(/avcaption\.com\/(?:watch|embed)\/([a-f0-9]{16,64})/i);
   if (avc) return `https://avcaption.com/embed/${avc[1]}`;
@@ -775,6 +783,14 @@ function parseUniversalLink(rawInput) {
     };
   }
 
+  // Agasobanuye Now — their /embed/ pages play in an iframe (frame-ancestors *),
+  // while direct media.agasobanuyenow.com files are hotlink-protected: a
+  // visitor's browser gets 403 without an agasobanuyenow.com Referer, so raw
+  // files must never go into the player — they are download-only (the
+  // /api/download proxy retries with the right Referer).
+  const agEmb = input.match(/https?:\/\/agasobanuyenow\.com\/embed\/(?:movie|tv)\/[^\s?#]+(?:\/\d{1,2}\/\d{1,3})?/i);
+  if (agEmb) return { watchUrl: agEmb[0], downloadUrl: "" };
+  if (/^https?:\/\/media\.agasobanuyenow\.com\//i.test(input)) return { watchUrl: "", downloadUrl: input };
   // Any other direct video URL (mp4, m3u8, embed iframe) — only direct video
   // files count as downloadable; watch-only embeds get no Download button
   return { watchUrl: input, downloadUrl: isDirectFileUrl(input) ? input : "" };
