@@ -26,6 +26,11 @@ const OWNER_PORTAL_HTML = `
       </div>
     </div>
 
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#111;border:1px solid #222;border-radius:10px;padding:10px 14px;margin-bottom:14px;flex-wrap:wrap">
+      <div style="font-size:13px;color:#ccc">${icon("shield", 14)} Biometric lock (fingerprint / Face ID) on this device — unlock needs PIN <b>and</b> biometric: <b id="bioLockStatus" style="color:#777">OFF</b></div>
+      <button class="ghost" id="bioLockBtn" onclick="toggleBioLock()">Enable biometric lock</button>
+    </div>
+
     <div class="admin-tabs">
       <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">${icon("plus", 13)} Publish to Cloud</button>
       <button class="admin-tab" onclick="switchAdminTab('tabManage',this)">${icon("film", 13)} Cloud Movies (<span id="tabMovieCount">0</span>)</button>

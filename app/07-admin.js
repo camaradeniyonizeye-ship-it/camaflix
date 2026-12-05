@@ -1,14 +1,132 @@
 // ADMIN PORTAL & CLOUD SYNC
-let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true";
+
+/* ===== Owner Portal biometric lock (WebAuthn platform authenticator) =====
+   Additional device-local security ON TOP of the Owner PIN: once enabled,
+   unlocking the portal needs the PIN AND a successful fingerprint / Face ID /
+   Windows Hello verification (userVerification: "required") on the enrolled
+   device. Devices without biometrics or without a secure context simply keep
+   the PIN-only flow. The credential never leaves the device. */
+const BIO_KEY = "camaflix_owner_bio";
+
+function b64uToBuf(s) {
+  const b64 = (s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(b64);
+  const buf = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) buf[i] = raw.charCodeAt(i);
+  return buf;
+}
+
+function bufToB64u(buf) {
+  const bytes = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function bioRandBytes(n) {
+  const b = new Uint8Array(n);
+  crypto.getRandomValues(b);
+  return b;
+}
+
+function bioSupported() {
+  try { return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext); } catch (eBioSup) { return false; }
+}
+
+function bioLockEnabled() {
+  try { return bioSupported() && !!(JSON.parse(localStorage.getItem(BIO_KEY) || "null") || {}).credId; } catch (eBioEn) { return false; }
+}
+
+async function bioAssert() {
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem(BIO_KEY) || "null"); } catch (eBioSt) { return false; }
+  if (!st || !st.credId) return false;
+  try {
+    const cred = await navigator.credentials.get({ publicKey: {
+      challenge: bioRandBytes(32),
+      allowCredentials: [{ type: "public-key", id: b64uToBuf(st.credId) }],
+      userVerification: "required",
+      timeout: 60000
+    }});
+    return !!cred;
+  } catch (eBioGet) { return false; }
+}
+
+async function bioEnroll() {
+  if (!bioSupported()) {
+    alert("Biometric lock needs a device with fingerprint / Face ID / Windows Hello and a secure (https) connection. This device stays PIN-only.");
+    return;
+  }
+  try {
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: bioRandBytes(32),
+      rp: { name: "CamaFlix Owner Portal", id: location.hostname },
+      user: { id: bioRandBytes(16), name: "camaflix-owner", displayName: "CamaFlix Owner" },
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+      timeout: 60000,
+      attestation: "none"
+    }});
+    if (!cred) return;
+    localStorage.setItem(BIO_KEY, JSON.stringify({ credId: bufToB64u(cred.rawId), enabled: true, date: new Date().toISOString() }));
+    logActivity("Biometric lock enabled for the Owner Portal.");
+    refreshBioUI();
+    alert("Biometric lock ON. Unlocking the Owner Portal now needs your PIN AND your fingerprint / Face ID on this device.");
+  } catch (eBioCreate) {
+    alert("Biometric setup was cancelled or is not available on this device. The lock is unchanged.");
+  }
+}
+
+async function toggleBioLock() {
+  if (bioLockEnabled()) {
+    if (!confirm("Turn OFF the biometric lock? The portal will then unlock with the PIN only on this device.")) return;
+    localStorage.removeItem(BIO_KEY);
+    logActivity("Biometric lock disabled.");
+    refreshBioUI();
+    return;
+  }
+  await bioEnroll();
+}
+
+async function disableBioWithPin() {
+  const pin = prompt("Type your Owner PIN to disable the biometric lock on this device:");
+  if (!pin) return;
+  if (!(await verifyAdminPin(pin))) { alert("Wrong PIN."); return; }
+  localStorage.removeItem(BIO_KEY);
+  logActivity("Biometric lock disabled with Owner PIN.");
+  refreshBioUI();
+  alert("Biometric lock disabled. Unlock the portal with your PIN now.");
+}
+
+function refreshBioUI() {
+  const on = bioLockEnabled();
+  const badge = document.getElementById("bioLockStatus");
+  if (badge) { badge.textContent = on ? "ON" : "OFF"; badge.style.color = on ? "#22c55e" : "#777"; }
+  const btn = document.getElementById("bioLockBtn");
+  if (btn) btn.textContent = on ? "Disable biometric lock" : "Enable biometric lock";
+}
+
+let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true" && !bioLockEnabled();
 
 async function unlockAdmin() {
   const entered = document.getElementById("adminPinInput").value.trim();
   if (await verifyAdminPin(entered)) {
+    if (bioLockEnabled()) {
+      const okBio = await bioAssert();
+      if (!okBio) {
+        const errEl = document.getElementById("adminPinError");
+        errEl.innerHTML = 'Biometric check failed \u2014 use your fingerprint / Face ID. <button class="ghost" style="padding:4px 10px;font-size:11px;margin-left:6px" onclick="disableBioWithPin()">Disable with PIN</button>';
+        errEl.style.display = "block";
+        return;
+      }
+    }
     isAdminUnlocked = true;
     sessionStorage.setItem("camaflix_admin_auth", "true");
     try { sessionStorage.setItem("cama_admin_pin", entered); } catch (e) {}
     try { localStorage.setItem("camaflix_owner_device", "1"); } catch (e) {}
-    document.getElementById("adminPinError").style.display = "none";
+    const errEl2 = document.getElementById("adminPinError");
+    errEl2.textContent = "Wrong PIN.";
+    errEl2.style.display = "none";
     document.getElementById("adminPinInput").value = "";
     logActivity("Admin portal unlocked.");
     refreshAdminUI();
@@ -2597,6 +2715,7 @@ function refreshAdminUI() {
   if (!lockBox) return;
   lockBox.style.display = isAdminUnlocked ? "none" : "block";
   document.getElementById("adminDashboard").style.display = isAdminUnlocked ? "block" : "none";
+  refreshBioUI();
   if (!isAdminUnlocked) return;
   
   document.getElementById("tabMovieCount").innerText = MOVIES.length;
