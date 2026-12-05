@@ -2723,20 +2723,32 @@ function renderVipTables() {
 function renderAllCatalogs() {
   const promo = document.getElementById("trailersPromo");
   if (promo && localStorage.getItem("camaflix_promo_hidden_v1") !== "1") promo.style.display = "";
-  const moviesOnlyCount = MOVIES.filter(m => m.type !== "series").length;
-  const seriesOnlyCount = MOVIES.filter(m => m.type === "series").length;
+  /* Count badges + About stats show the FULL catalog size even while the
+     catalog is still loading: until the load is final, the known totals
+     (cache / exact-count probe) win over the partially-loaded rows. */
+  const KC = window.KNOWN_COUNTS || null;
+  let moviesOnlyCount = MOVIES.filter(m => m.type !== "series").length;
+  let seriesOnlyCount = MOVIES.filter(m => m.type === "series").length;
+  if (KC && window.CATALOG_FINAL) {
+    KC.movies = moviesOnlyCount; KC.series = seriesOnlyCount; KC.total = MOVIES.length; KC.dubbers = DUBBERS.length;
+    if (typeof countsSave === "function") { try { countsSave(); } catch (eKC) {} }
+  } else if (KC && KC.total > MOVIES.length) {
+    moviesOnlyCount = Math.max(moviesOnlyCount, KC.movies);
+    seriesOnlyCount = Math.max(seriesOnlyCount, KC.series);
+  }
   document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = moviesOnlyCount);
   document.querySelectorAll(".seriesCountBadge").forEach(el => el.innerText = seriesOnlyCount);
   loadNotificationsFromCloud();
   const dubCountEl = document.getElementById("dubbersCountBadge");
-  if (dubCountEl) dubCountEl.innerText = DUBBERS.length;
+  const dubbersTotal = Math.max(DUBBERS.length, (KC && KC.total > MOVIES.length ? KC.dubbers : 0));
+  if (dubCountEl) dubCountEl.innerText = dubbersTotal;
 
   const aboutStatMovies = document.getElementById("aboutStatMovies");
-  if (aboutStatMovies && MOVIES.length > 0) aboutStatMovies.innerText = moviesOnlyCount + " movies";
+  if (aboutStatMovies && (MOVIES.length > 0 || (KC && KC.total > 0))) aboutStatMovies.innerText = moviesOnlyCount + " movies";
   const aboutStatSeries = document.getElementById("aboutStatSeries");
-  if (aboutStatSeries && MOVIES.length > 0) aboutStatSeries.innerText = seriesOnlyCount + " series";
+  if (aboutStatSeries && (MOVIES.length > 0 || (KC && KC.total > 0))) aboutStatSeries.innerText = seriesOnlyCount + " series";
   const aboutStatInterpreters = document.getElementById("aboutStatInterpreters");
-  if (aboutStatInterpreters) aboutStatInterpreters.innerText = DUBBERS.length + " interpreters";
+  if (aboutStatInterpreters) aboutStatInterpreters.innerText = dubbersTotal + " interpreters";
 
   /* "New on Camaflix" = newest release year first, upload time breaks ties. */
   const homeNew = [...MOVIES].sort((a, b) => {
