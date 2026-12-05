@@ -8,7 +8,7 @@ const FIELDS = 'select=title,img,"desc",dubber,genre,year,country,rating,type,cr
 /* PostgREST caps a single request at 1000 rows; paginate until a short page. */
 async function fetchMovies(qs) {
   let all = [];
-  for (let off = 0; off < 5000; off += 1000) {
+  for (let off = 0; off < 20000; off += 1000) {
     const r = await fetch(SUPABASE_URL + "/rest/v1/movies?" + qs + "&offset=" + off, {
       headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
     });
