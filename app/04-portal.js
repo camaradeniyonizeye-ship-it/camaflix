@@ -84,6 +84,15 @@ const OWNER_PORTAL_HTML = `
             <span id="daddyMissingStatus" style="color:#25D366;font-size:12px"></span>
           </div>
           <div id="daddyMissingBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
+          <div style="margin-top:10px;border-top:1px dashed #333;padding-top:10px">
+            <b style="color:#ffcc00;font-size:13px">🌍 Oshakur Films import</b>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
+              <button type="button" id="oshakurScanBtn" class="ghost" onclick="oshakurScan()" title="Scan Oshakur Films’ full catalog (2,700+ titles) against your library" style="padding:7px 14px;font-size:12.5px">🌍 Scan Oshakur Films</button>
+              <button type="button" id="oshakurImportAllBtn" class="ghost" onclick="oshakurImportAll()" style="display:none;padding:7px 14px;font-size:12.5px">⬇️ Import all missing</button>
+              <span id="oshakurStatus" style="color:#25D366;font-size:12px"></span>
+            </div>
+            <div id="oshakurBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
+          </div>
         </div>
         <div style="margin-top:14px;border-top:1px dashed #333;padding-top:12px">
           <b style="color:#ffcc00;font-size:13px">🧹 Library Cleanup</b>

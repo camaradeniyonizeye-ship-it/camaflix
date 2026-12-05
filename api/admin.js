@@ -127,7 +127,106 @@ async function vipScope(res, reqBody) {
   }
 }
 
+/* Parse one Oshakur Films /watch/<slug> page (raw HTML) into a Daddy-M-shaped
+   doc: { title, dubber, category, type, poster, description, parts }. Their
+   markup is plain Next.js HTML, so everything is read defensively with regexes:
+   title from <h1>, poster/description from og: meta tags, genre from their
+   ?category= links, dubber from interpreter links, and the external Watch /
+   Download anchors (in page order) become the parts array. */
+function oshakurStripTags(s) {
+  return String(s || "")
+    .replace(/<[a-z\/!][^>]*>/gi, " ")
+    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&#x27;/g, "'")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+
+function oshakurParsePage(html, slug) {
+  const doc = { slug: slug, title: "", dubber: "", category: "", type: "Movie", poster: "", description: "", parts: [] };
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  doc.title = oshakurStripTags(h1 ? h1[1] : "").slice(0, 200);
+  const ogImg = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i)
+    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  if (ogImg) doc.poster = ogImg[1];
+  const ogDesc = html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)
+    || html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
+  if (ogDesc) doc.description = ogDesc[1].replace(/\s+/g, " ").trim().slice(0, 900);
+  const catM = html.match(/href=["'][^"']*category=([A-Za-z]+)[^"']*["']/i);
+  if (catM) doc.category = catM[1].toUpperCase();
+  let dub = "";
+  const dubRe = /<a[^>]+href=["'][^"']*(?:abasobanuzi|umusobanuzi|dubber|translator)[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let dm;
+  while ((dm = dubRe.exec(html))) {
+    const t = oshakurStripTags(dm[1]);
+    if (t && t.length <= 60 && t.toLowerCase() !== doc.title.toLowerCase()) { dub = t; break; }
+  }
+  if (!dub) {
+    const sp = html.match(/<(?:span|div|p)[^>]*class=["'][^"']*dubber[^"']*["'][^>]*>([\s\S]*?)<\/(?:span|div|p)>/i);
+    if (sp) dub = oshakurStripTags(sp[1]).slice(0, 60);
+  }
+  doc.dubber = dub;
+  if (/>\s*Season\s*</i.test(html) || /-s\d{1,2}-/.test(slug)) doc.type = "Season";
+  /* NOTE: google.com is NOT in this suffix list on purpose \u2014 Drive links
+     (drive.google.com / docs.google.com) are the main video hosts. Plain
+     Google pages are excluded by exact host below instead. */
+  const SOCIAL = /(^|\.)(whatsapp\.com|chat\.whatsapp\.com|t\.me|telegram\.me|youtube\.com|youtu\.be|facebook\.com|instagram\.com|x\.com|twitter\.com|tiktok\.com|googleapis\.com|apple\.com|vercel\.com|nextjs\.org|github\.com|themoviedb\.org|image\.tmdb\.org|imdb\.com|oshakurfilms\.com)$/i;
+  const watches = [];
+  const downloads = [];
+  const seen = new Set();
+  const aRe = /<a[^>]+href=["'](https?:\/\/[^"'\s]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let am;
+  while ((am = aRe.exec(html))) {
+    const href = am[1];
+    const host = (href.match(/https?:\/\/([^\/?#"'']+)/i) || [])[1] || "";
+    if (!host || SOCIAL.test(host)) continue;
+    /* Block bare Google pages (search/share/play badges) but keep Drive. */
+    if (/^(?:(?:www|play|accounts|mail|news|maps|sites)\.)?google\.com$/i.test(host)) continue;
+    const text = oshakurStripTags(am[2]).toLowerCase();
+    if (!text || text.length > 40 || seen.has(href)) continue;
+    if (/watch|play|stream/.test(text)) { watches.push(href); seen.add(href); }
+    else if (/download|\bdl\b/.test(text)) { downloads.push(href); seen.add(href); }
+  }
+  if (!watches.length && !downloads.length) {
+    /* Fallback: Watch/Download may be <button data-href=...> rather than
+       anchors — scan raw link attributes for external URLs as a last resort. */
+    const fbRe = /(?:href|data-(?:href|url|link))=["'](https?:\/\/[^"'\s]+)["']/gi;
+    let fm;
+    while ((fm = fbRe.exec(html))) {
+      const href = fm[1];
+      const host = (href.match(/https?:\/\/([^\/?#"'']+)/i) || [])[1] || "";
+      if (!host || SOCIAL.test(host) || seen.has(href)) continue;
+      if (/\.(png|jpe?g|webp|gif|svg|ico|css|js|woff2?)(\?|$)/i.test(href)) continue;
+      watches.push(href); seen.add(href);
+      if (watches.length >= 6) break;
+    }
+  }
+  /* Season pages list every entry as "Episode N" + Watch + Download. Capture
+     those labels (between the Watch/Download heading and Summary) in order so
+     episodes keep their real numbers, and treat a multi-episode page as a
+     Season even when the slug does not say "season" (e.g. /watch/griselda). */
+  let seg = html;
+  const wHead = html.match(/Watch\s*\/\s*Download/i);
+  if (wHead && typeof wHead.index === "number") {
+    const after = html.slice(wHead.index);
+    const sumM = after.match(/>\s*Summary\s*</i);
+    seg = sumM && typeof sumM.index === "number" ? after.slice(0, sumM.index) : after;
+  }
+  const labels = [];
+  const lRe = />\s*Episode\s*(\d{1,3})\s*</gi;
+  let lm;
+  while ((lm = lRe.exec(seg))) labels.push(parseInt(lm[1], 10) || 0);
+  const n = Math.max(watches.length, downloads.length);
+  if (labels.length >= 2 && n >= 2) doc.type = "Season";
+  for (let i = 0; i < n; i++) {
+    const part = { streamingLink: watches[i] || downloads[i] || "", downloadLink: downloads[i] || watches[i] || "" };
+    if (labels[i]) part.label = "Episode " + labels[i];
+    doc.parts.push(part);
+  }
+  return doc;
+}
+
 module.exports = async (req, res) => {
+
   // Weekly TMDB poster refresh (see lib/refresh-posters.js). Reached directly
   // at /api/refresh-posters through a vercel.json rewrite, or as
   // /api/admin?action=refresh_posters. Accepts Vercel Cron's Bearer secret or
@@ -170,6 +269,54 @@ module.exports = async (req, res) => {
       return json(res, 200, { data: data.result || [] });
     } catch (eDm) {
       return json(res, 502, { error: "Daddy M catalog unreachable" });
+    }
+  }
+
+  if (action === "oshakur") {
+    // Server-side proxy for Oshakur Films (Next.js site). Their server sends no
+    // CORS headers for this origin, so the admin portal reaches it through
+    // here. Read-only:
+    //   op=sitemap -> every /watch/<slug> slug from their sitemap.xml
+    //   op=pages   -> parse up to 6 /watch/<slug> pages into Daddy-M-shaped
+    //                 docs (title, dubber, category, poster, description,
+    //                 external watch/download links).
+    const op = String((payload && payload.op) || "");
+    const OSH_UA = { "User-Agent": "Mozilla/5.0 (compatible; CamaflixFilmsBot/1.0)" };
+    try {
+      if (op === "sitemap") {
+        const r = await fetch("https://www.oshakurfilms.com/sitemap.xml", { headers: OSH_UA });
+        const xml = await r.text();
+        if (!r.ok) return json(res, 502, { error: "Oshakur sitemap request failed (" + r.status + ")" });
+        const slugs = [];
+        const re = /<loc>\s*https?:\/\/[^<\s]*\/watch\/([^<\s]+?)\s*<\/loc>/g;
+        let m2;
+        while ((m2 = re.exec(xml))) {
+          const s = String(m2[1] || "").toLowerCase();
+          if (s && slugs.indexOf(s) === -1) slugs.push(s);
+        }
+        return json(res, 200, { slugs: slugs });
+      }
+      if (op === "pages") {
+        const slugs = Array.isArray(payload.slugs) ? payload.slugs : [];
+        if (!slugs.length || slugs.length > 6) return json(res, 400, { error: "Pass 1-6 Oshakur slugs" });
+        const docs = [];
+        for (const rawSlug of slugs) {
+          const slug = String(rawSlug || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 200);
+          if (!slug) continue;
+          try {
+            const r = await fetch("https://www.oshakurfilms.com/watch/" + slug, { headers: OSH_UA });
+            const html = await r.text();
+            if (r.ok && html) docs.push(oshakurParsePage(html, slug));
+            else docs.push({ slug: slug, error: "HTTP " + r.status });
+          } catch (ePg) {
+            docs.push({ slug: slug, error: "fetch failed" });
+          }
+        }
+        return json(res, 200, { docs: docs });
+      }
+      return json(res, 400, { error: "Invalid Oshakur op" });
+    } catch (eOs) {
+      return json(res, 502, { error: "Oshakur unreachable" });
     }
   }
 
