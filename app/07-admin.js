@@ -1178,6 +1178,8 @@ const SOURCE_JUNK_TITLE = /zasohotse|za week(?:nd|end)|weekly|zo kureba|yabaye i
 async function daddyBuildPayload(doc) {
   if (!doc) return null;
   const parts = (doc.parts || []).filter(p => p && (p.streamingLink || p.downloadLink));
+  /* Agasobanuye Now movies carry their VIP ref on the doc (one part). */
+  if (doc.vipRef && parts[0] && !parts[0].vipRef) parts[0].vipRef = doc.vipRef;
   const clean = daddyCleanTitle(doc.title) || String(doc.title || "").trim();
   if (SOURCE_JUNK_TITLE.test(clean) || SOURCE_JUNK_TITLE.test(String(doc.dubber || ""))) return null;
   /* Type safety net: a doc typed "Movie" whose parts carry real "Episode N"
@@ -1229,13 +1231,19 @@ async function daddyBuildPayload(doc) {
       const L = partLetter(i);
       const parsed = parseUniversalLink(p.streamingLink || p.downloadLink || "");
       const dl = parseUniversalLink(p.downloadLink || p.streamingLink || "").downloadUrl;
-      episodes.push({ part: L, title: "Part " + L, watchUrl: parsed.watchUrl || dl || "", dl: dl || "", downloadUrl: dl || parsed.downloadUrl || "", server2Url: "" });
+      episodes.push({ part: L, title: "Part " + L, watchUrl: parsed.watchUrl || dl || "", dl: dl || "", downloadUrl: dl || parsed.downloadUrl || "", server2Url: p.server2 || "" });
     });
     watchUrl = episodes[0].watchUrl;
     downloadUrl = episodes[0].downloadUrl;
   }
   if (!watchUrl && downloadUrl) watchUrl = downloadUrl;
   if (!watchUrl) return null;
+  /* Multi-server: Server 2 (direct mp4) and the VIP HD refs. VIP urls are
+     stored only with FULL per-part/episode coverage — the player maps them
+     by position, so a partial list would play the wrong part's stream. */
+  const vipRefs = parts.map(p => (p && p.vipRef) ? ("/api/agasnow-vip?ref=" + p.vipRef) : "");
+  const vipAll = parts.length > 0 && vipRefs.every(Boolean);
+  const telegram2 = parts.length === 1 && parts[0].server2 ? parts[0].server2 : "";
   const cat = String(doc.category || "").trim();
   const genreLabel = cat ? cat.charAt(0) + cat.slice(1).toLowerCase() : "Action";
   const fallbackCountry = cat === "INDIAN" ? "India" : (cat === "CHINESE" ? "China" : "");
@@ -1255,13 +1263,13 @@ async function daddyBuildPayload(doc) {
     watchUrl,
     downloadUrl,
     downloadOverride: "",
-    telegramUrl: "",
+    telegramUrl: telegram2,
     episodes,
     img: doc.poster || (meta && meta.poster_url) || "",
     desc: String(doc.description || (meta && meta.description) || "").replace(/\r?\n/g, " ").slice(0, 900),
     coming_soon: false,
     trailer: doc.trailer || metaTrailer,
-    vip_url: ""
+    vip_url: vipAll ? vipRefs.join("|") : ""
   };
 }
 
@@ -2025,6 +2033,94 @@ async function agasnowCheckUpdates(btnEl) {
     if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Check failed"); }
   } finally {
     if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\ud83d\udd04 Check new episodes"; }
+  }
+}
+
+/* Backfill Server 2 (direct mp4) + VIP HD refs onto every row we imported
+   from Agasobanuye Now. Movies: one batched pages call each. Series: reuse
+   the episode fetcher for per-episode vipRefs. Only fills — an existing
+   value is never overwritten with empty. */
+async function agasnowBackfillServers(btnEl) {
+  const status = document.getElementById("agasnowStatus");
+  const box = document.getElementById("agasnowBox");
+  const oldLabel = btnEl ? btnEl.innerText : "";
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 Scanning..."; }
+  const agaRe = /agasobanuyenow\.com\/(?:embed\/(?:movie|tv)\/|movies\/|tv\/)([A-Za-z0-9._~%-]+)/i;
+  try {
+    if (status) { status.style.color = "#25D366"; status.textContent = "Loading your CamaFlix library ..."; }
+    const out = await adminWrite({ action: "select", table: "movies", select: "id,title,type,watchUrl,telegramUrl,vip_url,episodes", limit: 20000 });
+    const rows = (out && out.data) || [];
+    const targets = rows.filter(r => {
+      if (agaRe.test(String(r.watchUrl || ""))) return true;
+      return Array.isArray(r.episodes) && r.episodes.some(e => e && agaRe.test(String(e.url || "")));
+    });
+    const movies = targets.filter(r => r.type !== "series");
+    const series = targets.filter(r => r.type === "series");
+    if (!targets.length) {
+      if (status) { status.style.color = "#fbbf24"; status.textContent = "No Agasobanuye Now rows found to backfill."; }
+      if (btnEl) { btnEl.disabled = false; btnEl.innerText = oldLabel; }
+      return;
+    }
+    let ok = 0, noServer2 = 0, failed = 0;
+    for (let i = 0; i < movies.length; i += 3) {
+      const batch = movies.slice(i, i + 3);
+      if (status) { status.style.color = "#25D366"; status.textContent = "\ud83d\udc1d Server 2 + VIP backfill " + Math.min(i + 3, movies.length) + "/" + movies.length + " movies ..."; }
+      const docs = await agasnowFetchDocs(batch.map(r => {
+        const m = String(r.watchUrl || "").match(agaRe);
+        return { slug: m ? m[1] : "", type: "movie" };
+      }).filter(d => d.slug), status, "");
+      for (const r of batch) {
+        const m = String(r.watchUrl || "").match(agaRe);
+        const doc = m && docs.find(x => x && x.slug === m[1] && !x.error);
+        const part = doc && doc.parts && doc.parts[0];
+        const s2 = part && part.server2;
+        const vip = doc && doc.vipRef ? ("/api/agasnow-vip?ref=" + doc.vipRef) : "";
+        if (!s2 && !vip) { noServer2++; continue; }
+        try {
+          const patch = {};
+          if (s2) patch.telegramUrl = s2;
+          if (vip) patch.vip_url = vip;
+          await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch });
+          ok++;
+        } catch (eUp) { failed++; }
+        await new Promise(rs => setTimeout(rs, 150));
+      }
+    }
+    let sOk = 0, sNoVip = 0;
+    for (let i = 0; i < series.length; i++) {
+      const r = series[i];
+      if (status) { status.style.color = "#25D366"; status.textContent = "\ud83c\udfac VIP backfill series " + (i + 1) + "/" + series.length + ": " + (r.title || "") + " ..."; }
+      const ep0 = (r.episodes || []).find(e => e && agaRe.test(String(e.url || "")));
+      const m = ep0 ? String(ep0.url || "").match(/agasobanuyenow\.com\/embed\/tv\/([A-Za-z0-9._~%-]+)\/(\d{1,2})\/(\d{1,3})/i) : null;
+      if (!m || !Array.isArray(r.episodes) || !r.episodes.length) { sNoVip++; continue; }
+      const slug = m[1];
+      const eps = r.episodes.map(e => [1, parseInt(e.num, 10) || 0]).filter(p => p[1]);
+      const parts = await agasnowFetchEps(slug, eps, status, "");
+      const byNum = {};
+      (parts || []).forEach(p => { if (p && p.vipRef) byNum[p.ep] = p.vipRef; });
+      const refs = r.episodes.map(e => byNum[parseInt(e.num, 10) || 0] ? ("/api/agasnow-vip?ref=" + byNum[parseInt(e.num, 10) || 0]) : "");
+      if (!refs.length || !refs.every(Boolean)) { sNoVip++; continue; }
+      try {
+        await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: { vip_url: refs.join("|") } });
+        sOk++;
+      } catch (eUp2) { failed++; }
+      await new Promise(rs => setTimeout(rs, 200));
+    }
+    if (box) {
+      box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Server 2 + VIP backfill finished \u2014 ' + ok + " movies updated"
+        + (noServer2 ? ", " + noServer2 + " movies without an extra server" : "")
+        + (sOk ? ", " + sOk + " series VIP-filled" : "")
+        + (sNoVip ? ", " + sNoVip + " series without per-episode VIP" : "")
+        + (failed ? ", " + failed + " failed" : "") + ".</div>";
+      box.style.display = "block";
+    }
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Backfilled " + (ok + sOk) + " Agasobanuye Now rows with Server 2 / VIP."; }
+    try { logActivity("Backfilled Agasobanuye Now servers: " + ok + " movies, " + sOk + " series."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Backfill failed"); }
+  } finally {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = oldLabel; }
   }
 }
 

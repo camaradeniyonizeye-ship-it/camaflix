@@ -766,8 +766,35 @@ function armSeekRecovery(video, srcBase) {
 }
 function stopDirectVideo() {
   const v = document.getElementById("driveVideo");
-  if (v) { v.onloadedmetadata = null; v.onerror = null; v.onseeking = null; v.onseeked = null; clearTimeout(v.__seekTimer); v.__seekFixes = 0; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
+  if (v) { if (v.__hls) { try { v.__hls.destroy(); } catch (eHls) {} v.__hls = null; } v.onloadedmetadata = null; v.onerror = null; v.onseeking = null; v.onseeked = null; clearTimeout(v.__seekTimer); v.__seekFixes = 0; try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} v.style.display = "none"; }
   setPlayerBoxAspect(0);
+}
+/* HLS (m3u8) playback for browsers without native support (Chrome, Firefox):
+   hls.js is loaded from CDN only when an m3u8 actually needs playing. */
+let _hlsLoadPromise = null;
+function ensureHlsSrc(video, src) {
+  const attach = function() {
+    if (window.Hls && window.Hls.isSupported()) {
+      if (video.__hls) { try { video.__hls.destroy(); } catch (eD) {} }
+      const hls = new window.Hls();
+      hls.loadSource(src);
+      hls.attachMedia(video);
+      video.__hls = hls;
+    } else {
+      video.src = src;
+    }
+  };
+  if (window.Hls) { attach(); return; }
+  if (!_hlsLoadPromise) {
+    _hlsLoadPromise = new Promise(function(resolve) {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js";
+      s.onload = function() { resolve(); };
+      s.onerror = function() { resolve(); };
+      document.head.appendChild(s);
+    });
+  }
+  _hlsLoadPromise.then(attach);
 }
 function setPlayerSrc(u) {
   const final = playerSrc(u);
@@ -777,6 +804,12 @@ function setPlayerSrc(u) {
   if (bar) bar.style.display = STREAM_HOST_HELP.test(final) ? "flex" : "none";
   if (!iframe) return;
   if (final && video && isDirectFileUrl(final)) {
+    if (/\.m3u8([?#]|$)/i.test(final) && !(video.canPlayType && video.canPlayType("application/vnd.apple.mpegurl"))) {
+      video.style.display = "block";
+      iframe.removeAttribute("src");
+      ensureHlsSrc(video, final);
+      return;
+    }
     video.style.display = "block";
     video.onloadedmetadata = function() {
       const w = video.videoWidth || 0, h = video.videoHeight || 0;

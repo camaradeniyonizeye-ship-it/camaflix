@@ -401,6 +401,26 @@ function agasnowEmbedStream(embedHtml) {
   return m[1].replace(/\\\//g, "/").trim();
 }
 
+/* Server 2 watch page (/watch/server/2): its player script carries
+   const downloadId = "...mp4"  — a direct file our own player can stream.
+   Non-mp4 ids (wixmp urlset) need manifests we cannot repackage, so they
+   are skipped and the title keeps Server 1 only. */
+function agasnowServer2(html) {
+  const m = String(html || "").match(/const\s+downloadId\s*=\s*"([^"]+)"/i);
+  if (!m) return "";
+  const u = m[1].replace(/\\\//g, "/").trim();
+  return /\.mp4([?#]|$)/i.test(u) ? u : "";
+}
+
+/* VIP watch page (/watch/server/vip):  const vipRef = "<opaque ref>"  is the
+   per-title key their player sends to /api/vip/get_stream.php. Their token
+   gate stays theirs — we store the ref and resolve the m3u8 at play time
+   through /api/agasnow-vip (their links expire after ~4h). */
+function agasnowVipRef(html) {
+  const m = String(html || "").match(/const\s+vipRef\s*=\s*"([^"]+)"/i);
+  return m ? m[1].trim() : "";
+}
+
 function agasnowPickLinks(html) {
   const urls = [];
   const re = /https?:\\?\/\\?\/[^"'\s<>\\]+\.mp4[^"'\s<>\\]*/gi;
@@ -810,14 +830,19 @@ module.exports = async (req, res) => {
                  is their embed page (frame-ancestors * \u2014 plays in an iframe
                  with their own referer); the direct file is only stored as
                  the download link (api/download.js retries with Referer). */
-              const [wRes, eRes] = await Promise.all([
+              /* 4 pages in parallel: Server 1 watch + embed, Server 2 watch
+                 (direct mp4) and the VIP watch page (per-title vipRef). */
+              const [wRes, eRes, s2Res, vipRes] = await Promise.all([
                 agGet(base + "/watch").catch(() => ({ ok: false, html: "" })),
-                agGet("https://agasobanuyenow.com/embed/movie/" + encodeURIComponent(slug)).catch(() => ({ ok: false, html: "" }))
+                agGet("https://agasobanuyenow.com/embed/movie/" + encodeURIComponent(slug)).catch(() => ({ ok: false, html: "" })),
+                agGet(base + "/watch/server/2").catch(() => ({ ok: false, html: "" })),
+                agGet(base + "/watch/server/vip").catch(() => ({ ok: false, html: "" }))
               ]);
               const wLinks = wRes.ok ? agasnowPickLinks(wRes.html) : { stream: "", download: "" };
               const stream = (eRes.ok ? agasnowEmbedStream(eRes.html) : "") || wLinks.stream;
               const download = wLinks.download || wLinks.stream || stream;
-              doc.parts.push({ streamingLink: "https://agasobanuyenow.com/embed/movie/" + encodeURIComponent(slug), downloadLink: download, label: "" });
+              doc.parts.push({ streamingLink: "https://agasobanuyenow.com/embed/movie/" + encodeURIComponent(slug), downloadLink: download, label: "", server2: agasnowServer2(s2Res.html) });
+              doc.vipRef = agasnowVipRef(vipRes.html);
             }
             docs.push(doc);
           } catch (ePg) {
@@ -842,11 +867,17 @@ module.exports = async (req, res) => {
              when the watch page fetch fails: the embed link always works. */
           const part = { streamingLink: "https://agasobanuyenow.com/embed/tv/" + encodeURIComponent(slug) + "/" + s + "/" + e, downloadLink: "", label: "Episode " + e, ep: e, season: s };
           try {
-            const wRes = await agGet("https://agasobanuyenow.com/watch/tv/" + encodeURIComponent(slug) + "/" + s + "/" + e);
+            /* Server 1 watch page (download link) + VIP watch page (vipRef)
+               in parallel. TV has no per-episode Server 2 — that 404s. */
+            const [wRes, vRes] = await Promise.all([
+              agGet("https://agasobanuyenow.com/watch/tv/" + encodeURIComponent(slug) + "/" + s + "/" + e).catch(() => ({ ok: false, html: "" })),
+              agGet("https://agasobanuyenow.com/watch/tv/" + encodeURIComponent(slug) + "/" + s + "/" + e + "/server/vip").catch(() => ({ ok: false, html: "" }))
+            ]);
             if (wRes.ok) {
               const links = agasnowPickLinks(wRes.html);
               part.downloadLink = links.download || links.stream || "";
             }
+            part.vipRef = agasnowVipRef(vRes.html);
           } catch (eEp) { /* embed stream still works without the download link */ }
           parts.push(part);
         }
