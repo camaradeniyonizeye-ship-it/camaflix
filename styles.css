@@ -303,6 +303,9 @@
   .skeleton{background:linear-gradient(90deg,#15151b 25%,#20202a 37%,#15151b 63%);background-size:400% 100%;animation:skShimmer 1.3s ease infinite;border-radius:10px;display:inline-block}
   @keyframes skShimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
   .sk-card{width:130px;height:230px;flex:0 0 auto}
+  .sk-hero-line{display:block;width:min(420px,82%);height:14px;margin:7px 0;border-radius:7px}
+  .sk-hero-short{width:min(300px,58%)}
+  .sk-dub{width:132px;height:150px;flex:0 0 auto}
   /* Continue watching */
   .resume-wrap{display:inline-flex;flex-direction:column}
   .resume-bar{height:4px;background:#333;border-radius:2px;margin:6px 0 4px;overflow:hidden;width:130px}

@@ -178,6 +178,7 @@ function toggleSearchBar() {
   const opening = ov.style.display === "none" || !ov.style.display;
   ov.style.display = opening ? "flex" : "none";
   if (opening) {
+    if (typeof ensureFullCatalog === "function") { try { ensureFullCatalog(); } catch (eFC) {} }
     document.body.style.overflow = "hidden";
     if (activePageId() !== "watch") searchUrlSnapshot = window.location.pathname + window.location.search + (window.location.hash || "");
     setTimeout(() => document.getElementById("globalSearch").focus(), 50);

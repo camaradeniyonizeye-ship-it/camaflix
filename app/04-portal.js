@@ -579,8 +579,13 @@ function initHeroSlideshow() {
   const heroPosterEl = document.getElementById("heroPoster");
   if (!heroBgEl || !heroPosterEl) return;
   const heroMovies = MOVIES.slice(0, 5);
+  if (!heroMovies.length) return;
   function updateHero() {
+    /* MOVIES can shrink between ticks (fast home paint vs full catalog load),
+       so the index always clamps back into range. */
+    if (heroIndex >= heroMovies.length) heroIndex = 0;
     const m = heroMovies[heroIndex];
+    if (!m) return;
     const parts = getMovieParts(m);
     heroBgEl.src = posterUrl(m.img, 800);
     heroPosterEl.src = posterUrl(m.img, 600);

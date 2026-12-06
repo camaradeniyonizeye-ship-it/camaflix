@@ -2571,7 +2571,31 @@ async function adminDeleteMovie(movieId) {
   await loadMoviesFromCloud();
 }
 
-function openAddVipModal() { document.getElementById("addVipModal").classList.add("open"); }
+/* Heavy hidden modals build their inner HTML only on first open so they never
+   slow the initial DOM render. */
+function ensureAddVipModal() {
+  const el = document.getElementById("addVipModal");
+  if (!el || el.firstElementChild) return;
+  el.innerHTML = `
+  <div class="modal" style="text-align:left">
+    <h3><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> Add VIP Subscriber</h3>
+    <form onsubmit="saveVipSubscriber(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <label style="font-size:12px;color:#aaa">Subscriber Name / Phone Number</label>
+      <input id="newVipName" placeholder="e.g. 0781234567 or Jean Paul" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+      <label style="font-size:12px;color:#aaa">Pass Type</label>
+      <select id="newVipPass" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+        <option value="Daily Pass (500 RWF)">Daily VIP Pass (500 RWF)</option>
+        <option value="Weekly Pass (1,500 RWF)" selected>Weekly VIP Pass (1,500 RWF)</option>
+        <option value="Monthly Pass (2,000 RWF)">Monthly VIP Pass (2,000 RWF)</option>
+      </select>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
+        <button type="button" class="ghost" onclick="closeAddVipModal()">Cancel</button>
+        <button type="submit" class="watch" style="padding:8px 16px">Save VIP</button>
+      </div>
+    </form>
+  </div>`;
+}
+function openAddVipModal() { ensureAddVipModal(); document.getElementById("addVipModal").classList.add("open"); }
 function closeAddVipModal() { document.getElementById("addVipModal").classList.remove("open"); }
 
 function saveTokensLocal() {
@@ -2727,7 +2751,29 @@ async function deleteVip(id) {
   refreshAdminUI();
 }
 
-function openGrantModal() { document.getElementById("addGrantModal").classList.add("open"); }
+function ensureGrantModal() {
+  const el = document.getElementById("addGrantModal");
+  if (!el || el.firstElementChild) return;
+  el.innerHTML = `
+  <div class="modal" style="text-align:left">
+    <h3>Grant Permissions</h3>
+    <form onsubmit="saveGrant(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <label style="font-size:12px;color:#aaa">User Identifier (Email or Phone)</label>
+      <input id="grantUser" placeholder="e.g. editor@camaflix.com" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+      <label style="font-size:12px;color:#aaa">Access Role</label>
+      <select id="grantRole" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+        <option value="Full Admin Publisher">Full Admin Publisher</option>
+        <option value="Content Editor">Content Editor</option>
+        <option value="VIP Validator">VIP Validator</option>
+      </select>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
+        <button type="button" class="ghost" onclick="closeGrantModal()">Cancel</button>
+        <button type="submit" class="watch" style="padding:8px 16px">Grant Access</button>
+      </div>
+    </form>
+  </div>`;
+}
+function openGrantModal() { ensureGrantModal(); document.getElementById("addGrantModal").classList.add("open"); }
 function closeGrantModal() { document.getElementById("addGrantModal").classList.remove("open"); }
 
 async function saveGrant(e) {
@@ -3128,8 +3174,11 @@ function renderAllCatalogs() {
     moviesOnlyCount = Math.max(moviesOnlyCount, KC.movies);
     seriesOnlyCount = Math.max(seriesOnlyCount, KC.series);
   }
-  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = moviesOnlyCount);
-  document.querySelectorAll(".seriesCountBadge").forEach(el => el.innerText = seriesOnlyCount);
+  /* Visitors never see a waiting "(0)": unknown totals show "..." until the
+     exact-count probe or the catalog load answers. */
+  const countsUnknown = !(window.CATALOG_FINAL || (KC && KC.total > 0));
+  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = moviesOnlyCount || (countsUnknown ? "..." : "0"));
+  document.querySelectorAll(".seriesCountBadge").forEach(el => el.innerText = seriesOnlyCount || (countsUnknown ? "..." : "0"));
   loadNotificationsFromCloud();
   const dubCountEl = document.getElementById("dubbersCountBadge");
   const dubbersTotal = Math.max(DUBBERS.length, (KC && KC.total > MOVIES.length ? KC.dubbers : 0));
@@ -3154,23 +3203,15 @@ function renderAllCatalogs() {
   const homeSeries = MOVIES.filter(m => m.type === "series").slice(0, 12);
   const homeTop = [...MOVIES].sort((a, b) => displayRating(b).avg - displayRating(a).avg).slice(0, 12);
   renderResumeRow();
-  const homeRowNewEl = document.getElementById("homeRowNew");
-  if (homeRowNewEl) homeRowNewEl.innerHTML = homeNew.length ? homeNew.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
-  const homeRowSeriesEl = document.getElementById("homeRowSeries");
-  if (homeRowSeriesEl) homeRowSeriesEl.innerHTML = homeSeries.length ? homeSeries.map(rowCard).join("") : `<p class="row-empty">No series yet.</p>`;
-  const homeRowTopEl = document.getElementById("homeRowTop");
-  if (homeRowTopEl) homeRowTopEl.innerHTML = homeTop.length ? homeTop.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
   const homeRank = MOVIES.filter(m => !(m.comingSoon || m.coming_soon)).sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 10);
-  const rankEl = document.getElementById("homeRowRank");
-  if (rankEl) rankEl.innerHTML = homeRank.length ? homeRank.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
+  renderHomeSections({
+    new: homeNew,
+    series: homeSeries,
+    top: homeTop,
+    rank: homeRank,
+    dubbers: DUBBERS.map(d => ({ name: d.name, img: d.img, count: MOVIES.filter(m => sameName(m.dubber, d.name)).length }))
+  });
   paintFavBadge();
-  const dubStrip = document.getElementById("homeDubStrip");
-  if (dubStrip) {
-    dubStrip.innerHTML = DUBBERS.map(d => {
-      const stripCount = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-      return `<a class="dub-strip-item" href="/umusobanuzi/${dubberSlugFor(d.name)}"><img class="expandable-pic" src="${dubPhotoUrl(d.img, 200)}" alt="${escapeHtml(toTitleCase(d.name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.preventDefault();event.stopPropagation();expandPic(this.src,this.alt)"><b>${escapeHtml(toTitleCase(d.name))}</b><small>${stripCount} movies</small></a>`;
-    }).join("");
-  }
   syncYearDropdown();
   renderMovies();
   paintGenreChips();

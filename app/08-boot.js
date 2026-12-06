@@ -6,7 +6,16 @@ syncCountryDropdowns();
 toggleNewGenreInput();
 toggleNewCountryInput();
 renderHomeAds();
-loadMoviesFromCloud();
+/* 5G-fast boot: exact catalog counts download zero rows and run in parallel
+   right now; the homepage paints from the localStorage snapshot and slim
+   two-wave queries (loadHomeFast). Every other page — Movies, Series, watch
+   pages, search — loads the full paginated catalog as before. */
+countsRefresh();
+if (typeof activePageId === "function" && activePageId() === "home" && document.getElementById("homeRowNew") && typeof loadHomeFast === "function") {
+  loadHomeFast();
+} else {
+  loadMoviesFromCloud();
+}
 toggleEpisodeInputs();
 generateEpisodeInputs();
 

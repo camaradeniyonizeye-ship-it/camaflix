@@ -42,7 +42,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/captions.js"></script>
 
-<link rel="stylesheet" href="/styles.css?v=15">
+<link rel="stylesheet" href="/styles.css?v=16">
 <script>
 /* SMART-TV / 10-FOOT MODE: big UI on televisions and TV sticks */
 (function(){try{if(/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[BSMKT]|CrKey|GoogleTV|Android TV|Roku|Viera|AppleTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search)){document.documentElement.classList.add("tv");}}catch(e){}})();
@@ -57,8 +57,8 @@
   </div>
   <nav>
     <a id="nav-home" class="active" href="/">Home</a>
-    <a id="nav-movies" href="/movies"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg> Movies (<span class="movieCountBadge">0</span>)</a>
-    <a id="nav-series" href="/series"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg> Series (<span class="seriesCountBadge">0</span>)</a>
+    <a id="nav-movies" href="/movies"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg> Movies (<span class="movieCountBadge">...</span>)</a>
+    <a id="nav-series" href="/series"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg> Series (<span class="seriesCountBadge">...</span>)</a>
     <a id="nav-dubbers" href="/abasobanuzi">Interpreters</a>
     <a id="nav-favorites" href="/favorites"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 21C7 16.5 2 13 2 8.5 2 5.4 4.4 3 7.5 3c1.8 0 3.4.9 4.5 2.3C13.1 3.9 14.7 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4.5-5 8-10 12.5z" fill="currentColor" stroke="none"/></svg> My List</a>
     <a id="nav-about" href="/about">About Us</a>
@@ -151,13 +151,13 @@
 <!-- HOME WITH HERO -->
 <div id="home" class="page active">
   <div class="hero">
-    <img class="hero-bg" id="heroBg" src="" alt="" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">
+    <img class="hero-bg" id="heroBg" src="" alt="" loading="eager" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">
     <div class="hero-inner">
       <div class="hero-content">
         <small id="heroTag">— <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> FEATURED VIP PREMIERE • KINYARWANDA</small>
         <h1 id="heroTitle">CamaFlix Cloud</h1>
         <div class="hero-meta"><span id="heroGenreMeta"></span></div>
-        <p id="heroDesc">Loading movies...</p>
+        <p id="heroDesc"><span class="skeleton sk-hero-line"></span><span class="skeleton sk-hero-line sk-hero-short"></span></p>
         <div class="btn-row">
           <button class="watch" id="heroWatchBtn" onclick="">▶ Watch Now</button>
           <button class="trailer-btn" id="heroTrailerBtn" onclick="">▶ Trailer</button>
@@ -165,7 +165,7 @@
           <a class="vip" href="/vip"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> Buy VIP</a>
         </div>
       </div>
-      <span class="hero-poster-wrap"><img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" decoding="async" fetchpriority="high" referrerpolicy="no-referrer"></span>
+      <span class="hero-poster-wrap"><img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" loading="eager" decoding="async" fetchpriority="high" referrerpolicy="no-referrer"></span>
     </div>
   </div>
 
@@ -208,7 +208,7 @@
     <h2><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg> Interpreters</h2>
     <button class="view-all" onclick="location.href='/abasobanuzi'">View all →</button>
   </div>
-  <div class="dub-strip" id="homeDubStrip"></div>
+  <div class="dub-strip" id="homeDubStrip"><span class="skeleton sk-dub"></span><span class="skeleton sk-dub"></span><span class="skeleton sk-dub"></span><span class="skeleton sk-dub"></span><span class="skeleton sk-dub"></span><span class="skeleton sk-dub"></span></div>
 
   <div class="section row-head">
     <h2><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg> Series &amp; Episodes</h2>
@@ -225,7 +225,7 @@
     <h2><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.6-4.1 1.5-6 .5 2.5 2 4.5 4 6.5 1.4 1.4 2 3 2 4.5a5.5 5.5 0 1 1-11 0c0-1.2.4-2.3 1-3.5z"/></svg> Top Watched</h2>
     <button class="view-all" onclick="viewAllMovies('popular')">View all →</button>
   </div>
-  <div class="row rank-row" id="homeRowRank"></div>
+  <div class="row rank-row" id="homeRowRank"><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span><span class="skeleton sk-card"></span></div>
 
   <div class="section row-head">
     <h2><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg> Genres</h2>
@@ -242,61 +242,14 @@
 
 <!-- ADD VIP MODAL -->
 <div class="modal-bg" id="addVipModal" onclick="if(event.target===this)closeAddVipModal()">
-  <div class="modal" style="text-align:left">
-    <h3><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> Add VIP Subscriber</h3>
-    <form onsubmit="saveVipSubscriber(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
-      <label style="font-size:12px;color:#aaa">Subscriber Name / Phone Number</label>
-      <input id="newVipName" placeholder="e.g. 0781234567 or Jean Paul" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
-      
-      <label style="font-size:12px;color:#aaa">Pass Type</label>
-      <select id="newVipPass" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
-        <option value="Daily Pass (500 RWF)">Daily VIP Pass (500 RWF)</option>
-        <option value="Weekly Pass (1,500 RWF)" selected>Weekly VIP Pass (1,500 RWF)</option>
-        <option value="Monthly Pass (2,000 RWF)">Monthly VIP Pass (2,000 RWF)</option>
-      </select>
-
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
-        <button type="button" class="ghost" onclick="closeAddVipModal()">Cancel</button>
-        <button type="submit" class="watch" style="padding:8px 16px">Save VIP</button>
-      </div>
-    </form>
-  </div>
 </div>
 
 <!-- ADD GRANT MODAL -->
 <div class="modal-bg" id="addGrantModal" onclick="if(event.target===this)closeGrantModal()">
-  <div class="modal" style="text-align:left">
-    <h3>Grant Permissions</h3>
-    <form onsubmit="saveGrant(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
-      <label style="font-size:12px;color:#aaa">User Identifier (Email or Phone)</label>
-      <input id="grantUser" placeholder="e.g. editor@camaflix.com" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
-      
-      <label style="font-size:12px;color:#aaa">Access Role</label>
-      <select id="grantRole" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
-        <option value="Full Admin Publisher">Full Admin Publisher</option>
-        <option value="Content Editor">Content Editor</option>
-        <option value="VIP Validator">VIP Validator</option>
-      </select>
-
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
-        <button type="button" class="ghost" onclick="closeGrantModal()">Cancel</button>
-        <button type="submit" class="watch" style="padding:8px 16px">Grant Access</button>
-      </div>
-    </form>
-  </div>
 </div>
 
 <!-- VIP MOMO MODAL -->
 <div class="modal-bg" id="vipModal" onclick="if(event.target===this)closeVipModal()">
-  <div class="modal">
-    <h3 id="modalPlanTitle"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> Weekly VIP Pass — 1,500 RWF</h3>
-    <p>Send payment via <b>MTN MoMo</b> to <b>Camarade (1599372)</b> [USSD: *182*8*1*1599372#], then confirm on WhatsApp for instant <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> VIP activation:</p>
-    <div class="momo-code">MoMo: 1599372 (Camarade) — dial *182*8*1*1599372#</div>
-    <div style="display:flex;gap:10px;justify-content:center">
-      <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> Confirm on WhatsApp</button>
-      <button class="ghost" onclick="closeVipModal()">Close</button>
-    </div>
-  </div>
 </div>
 
 <footer>
@@ -345,6 +298,7 @@
 
 
 
+<script>/* Instant catalog counts from localStorage — visitors never wait to see totals */(function(){try{var c=null;try{c=JSON.parse(localStorage.getItem("camaflix_counts")||"null")}catch(e1){}if(!c||!(c.total>0)){try{c=JSON.parse(localStorage.getItem("camaflix_counts_cache_v1")||"null")}catch(e2){}}if(!c||!(c.total>0))return;var p=function(s,v){document.querySelectorAll(s).forEach(function(el){el.innerText=v})};if(c.movies)p(".movieCountBadge",String(c.movies));if(c.series)p(".seriesCountBadge",String(c.series));var d=document.getElementById("dubbersCountBadge");if(d&&c.dubbers)d.innerText=String(c.dubbers);var am=document.getElementById("aboutStatMovies");if(am&&c.movies)am.innerText=c.movies+" movies";var asr=document.getElementById("aboutStatSeries");if(asr&&c.series)asr.innerText=c.series+" series";var ai=document.getElementById("aboutStatInterpreters");if(ai&&c.dubbers)ai.innerText=c.dubbers+" interpreters"}catch(e3){}})();</script>
 <script defer src="/app.js"></script>
 </body>
 </html>
