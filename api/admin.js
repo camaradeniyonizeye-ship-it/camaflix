@@ -1047,7 +1047,9 @@ module.exports = async (req, res) => {
         });
         lastStatus = resp.status;
         if (resp.ok) { r = resp; break; }
-        if (resp.status === 400 || resp.status === 403 || resp.status === 404) continue;
+        /* 429 (rate limit) also falls through to the next model so one
+           exhausted quota never fails the whole fact-check. */
+        if (resp.status === 400 || resp.status === 403 || resp.status === 404 || resp.status === 429) continue;
         return json(res, 502, { error: "Gemini request failed (HTTP " + resp.status + ")" });
       }
       if (!r) return json(res, 502, { error: "Gemini request failed (HTTP " + lastStatus + ") \u2014 no available model" });
