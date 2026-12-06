@@ -151,6 +151,16 @@ module.exports = async (req, res) => {
   }
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
 
+  /* Free-tier abuse brake: a generous per-IP daily cap (in-memory, resets on
+     cold start). The real free-tier limit lives client-side so VIP/owner
+     devices are exempt; this only stops runaway scripts and scrapers. */
+  const ip = String((req.headers["x-forwarded-for"] || "")).split(",")[0].trim() || "unknown";
+  const today = new Date().toISOString().slice(0, 10);
+  if (!global.__cfChatUsage || global.__cfChatUsage.date !== today) global.__cfChatUsage = { date: today, ips: {} };
+  const usedToday = global.__cfChatUsage.ips[ip] || 0;
+  if (usedToday >= 80) return json(res, 429, { error: "You have reached today's Camaflix AI message limit. Please try again tomorrow." });
+  global.__cfChatUsage.ips[ip] = usedToday + 1;
+
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const message = (typeof body.message === "string" ? body.message : "").trim();
   const legacyImage = body.image && typeof body.image === "object" ? body.image : null;
