@@ -119,11 +119,17 @@ function genrePage(name, works, req, reqSlug) {
     ".mcard .dub{display:block;color:#FACC15;font-size:12px;font-weight:800;margin:0 10px 10px;text-decoration:none}" +
     "footer{border-top:1px solid #222;margin-top:30px;padding-top:14px;color:#777;font-size:13px}" +
     "footer a{color:#FACC15;text-decoration:none;margin:0 6px}" +
+    ".breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:14px 2px 2px;font-size:13.5px;color:#8a8a8a}" +
+    ".breadcrumb a{color:#c9c9c9;text-decoration:none;font-weight:600}" +
+    ".breadcrumb a:hover{color:#FACC15}" +
+    ".breadcrumb .crumb-sep{color:#555}" +
+    ".breadcrumb .crumb-here{color:#fff;font-weight:800}" +
     "</style>\n" +
     ADNET_HEAD + "\n" +
     "</head>\n<body>\n" +
     '<header><a class="brand" href="/">&#127916; Camaflix Films</a>' +
     '<nav class="topnav"><a href="/">Home</a><a href="/movies">Filime</a><a href="/series">Series</a><a href="/abasobanuzi">Abasobanuzi</a><a href="/vip">VIP</a></nav></header>\n' +
+    '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span class="crumb-sep">\u203A</span><a href="/movies">Movies</a><span class="crumb-sep">\u203A</span><span class="crumb-here">' + esc(name) + "</span></nav>\n" +
     "<h1>&#127917; " + esc(name) + " Movies</h1>" +
     "<p>" + works.length + " filime n'amaseries ya \"" + esc(name) + "\" yasobanuwe mu Kinyarwanda. Kanda kuri filime ubone yose — kubuntu, nta konti.</p>" +
     '<a class="btn" href="' + esc(appHash) + '">\\u25b6 REBA NONAHA kuri Camaflix app</a>\n' +

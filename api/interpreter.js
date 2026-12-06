@@ -1,4 +1,4 @@
-const { SITE, esc, slugify, toTitleCase, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow, countPillFor, timeAgoFor, adultTagFor, verifiedBadgeFor } = require("../lib/layout");
+const { SITE, esc, slugify, toTitleCase, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, findDubberRow, countPillFor, timeAgoFor, adultTagFor, verifiedBadgeFor, breadcrumbTrail } = require("../lib/layout");
 
 function dubberSlugOf(name) {
   return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -93,7 +93,7 @@ module.exports = async (req, res) => {
 
 
   const body = `<div id="dubberProfile" class="page active">
-  <div class="breadcrumb"><a href="/">Home</a> \u203A <a href="/abasobanuzi">Interpreters</a> \u203A <b style="color:#fff">${esc(nameDisplay)}</b></div>
+  ${breadcrumbTrail([{ label: "Home", href: "/" }, { label: "Interpreters", href: "/abasobanuzi" }, { label: nameDisplay }])}
 
   <div class="dub-profile-head" style="text-align:center;padding:30px 20px 10px">
     <img src="${esc(poster)}" alt="${esc(nameDisplay)}" data-full="${esc(photoLarge)}" onclick="cfExpandAvatar(this)" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #ff2d2d;cursor:zoom-in" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'">
