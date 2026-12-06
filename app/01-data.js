@@ -101,6 +101,18 @@ async function loadMoviesFromCloud() {
     initHeroSlideshow();
     refreshAdminUI();
   };
+  /* OSHAKUR-STYLE FIRST PAINT: the server already delivered the newest rows
+     inside the HTML (window.__BOOT_ROWS__, see api/page/[section].js home).
+     Paint them the instant boot runs — zero database wait for the first grid
+     and hero — then the full catalog load below proceeds exactly as always and
+     repaints when it lands (stale-while-revalidate, same rendering). */
+  try {
+    const bootRows = window.__BOOT_ROWS__;
+    if (Array.isArray(bootRows) && bootRows.length && !window.__bootRowsPainted) {
+      window.__bootRowsPainted = true;
+      paint(bootRows, false);
+    }
+  } catch (eBoot) {}
   if (!_supabase) {
     window.CATALOG_FINAL = true;
     paint(DEFAULT_MOVIES, false);
