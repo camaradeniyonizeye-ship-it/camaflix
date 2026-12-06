@@ -10,7 +10,7 @@ const MOVIES_Q = "/rest/v1/movies?select=title,img,\"desc\",genre,dubber,year,co
 /* PostgREST caps a single request at 1000 rows; paginate until a short page. */
 async function fetchAllMovies() {
   let all = [];
-  for (let off = 0; off < 20000; off += 1000) {
+  for (let off = 0; ; off += 1000) {
     const r = await fetch(SUPABASE_URL + MOVIES_Q + "&offset=" + off, {
       headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
     });
@@ -122,13 +122,13 @@ function genrePage(name, works, req, reqSlug) {
     "</style>\n" +
     ADNET_HEAD + "\n" +
     "</head>\n<body>\n" +
-    ADNET_BANNER + "\n" +
     '<header><a class="brand" href="/">&#127916; Camaflix Films</a>' +
     '<nav class="topnav"><a href="/">Home</a><a href="/movies">Filime</a><a href="/series">Series</a><a href="/abasobanuzi">Abasobanuzi</a><a href="/vip">VIP</a></nav></header>\n' +
     "<h1>&#127917; " + esc(name) + " Movies</h1>" +
     "<p>" + works.length + " filime n'amaseries ya \"" + esc(name) + "\" yasobanuwe mu Kinyarwanda. Kanda kuri filime ubone yose — kubuntu, nta konti.</p>" +
     '<a class="btn" href="' + esc(appHash) + '">\\u25b6 REBA NONAHA kuri Camaflix app</a>\n' +
     '<div class="grid">' + cards + "</div>\n" +
+    ADNET_BANNER + "\n" +
     "<footer>" +
     '<p><a href="/movies">Filime zose</a> &middot; <a href="/series">Series</a> &middot; <a href="/abasobanuzi">Abasobanuzi</a> &middot; <a href="/">Home</a></p>' +
     "<p>&copy; 2026 Camaflix Films</p>" +
