@@ -126,11 +126,18 @@ module.exports = async (req, res) => {
   const src = videoSource(m) || (function () {
     /* Universal-link fallback: the SPA player iframes any http(s) link, but
        videoSource only knows specific hosts. Without this, movies pasted as
-       hgcloud.to / hlswish.com embed links rendered an empty player here. */
+       hgcloud.to / hlswish.com embed links rendered an empty player here.
+       Purged Bunny libraries stay dead - never iframe them. */
     const w = String(m.watchUrl || "").trim();
-    if (/^https?:\/\//i.test(w) && !/mediafire\.com/i.test(w)) return { player: w };
+    if (/^https?:\/\//i.test(w) && !/mediafire\.com/i.test(w) && !/iframe\.mediadelivery\.net\/embed\/(539190|747755)\//i.test(w)) return { player: w };
     return null;
   })();
+  /* No playable stream (dead or blocked link, not a real Coming Soon title):
+     show the download placeholder instead of silently playing the trailer.
+     Real Coming Soon rows still get their trailer via videoSource. */
+  const noStream = !src && !(m.coming_soon || m.comingSoon);
+  const rawDl = String(m.downloadOverride || m.downloadUrl || "").trim();
+  const dlHref = /iframe\.mediadelivery\.net\/embed\/(539190|747755)\//i.test(rawDl) ? "" : rawDl;
   // Third-party watermarks (e.g. daddymfilms.com) are burned into the video
   // pixels. When a movie is sourced from such a host, soft blur patches cover
   // the corners where their logos sit (top-right + bottom-left of the player).
@@ -209,10 +216,10 @@ module.exports = async (req, res) => {
           <h3>COMING SOON</h3>
           <p>This movie is being interpreted in Kinyarwanda. It will be available here very soon \u2014 check back!</p>
         </div>
-        <div class="coming-soon-box" id="noWatchBox" style="display:none">
+        <div class="coming-soon-box" id="noWatchBox" style="display:${noStream ? "flex" : "none"}">
           <div class="soon-icon">\u2B07</div>
           <h3>WATCH LINK SOON</h3>
-          <p id="noWatchMsg">Watch link not added yet \u2014 use the Download button below.</p>
+          <p id="noWatchMsg">${noStream ? "This title's watch link is not available right now \u2014 use the Download button below." : "Watch link not added yet \u2014 use the Download button below."}</p>
         </div>
       </div>
     </div>
@@ -223,7 +230,7 @@ module.exports = async (req, res) => {
         <span id="partTabs" style="display:flex;gap:2px;flex-wrap:wrap;justify-content:center"></span>
       </div>
 
-      <div class="server-bar" id="serverBar">
+      <div class="server-bar" id="serverBar"${noStream ? ' style="display:none"' : ""}>
         <span class="server-badge clickable" id="serverBadgeVip" title="VIP HD server \u2014 VIP subscribers only" onclick="switchServer('vip')">\uD83D\uDC51 VIP HD</span>
         <button class="server-tab active" id="serverBtn1" onclick="switchServer(1)">Server 1 \u2022 HD</button>
         <button class="server-tab" id="serverBtn2" onclick="switchServer(2)">Server 2 \u2022 HD</button>
@@ -247,8 +254,8 @@ module.exports = async (req, res) => {
 
     <div class="action-buttons-row">
       <span class="action-btn soon-btn" id="wSoonBtn" style="display:none">\u23F3 Coming Soon</span>
-      <a class="action-btn trailer-btn" id="wTrailerBtn" href="#" onclick="playTrailerHere();return false;">\u25B6 Trailer</a>
-      <a class="action-btn download" id="wDownloadBtn" href="#" target="_blank">\u2B07 Download (Camaflix films)</a>
+      <a class="action-btn trailer-btn" id="wTrailerBtn" href="#"${String(m.trailer || "").trim() ? "" : ' style="display:none"'} onclick="playTrailerHere();return false;">\u25B6 Trailer</a>
+      <a class="action-btn download" id="wDownloadBtn" href="${esc(dlHref || "#")}" target="_blank"${dlHref ? "" : ' style="display:none"'}>\u2B07 Download (Camaflix films)</a>
       <button class="action-btn" id="wLikeBtn" onclick="toggleLike()">\uD83E\uDD0D Like</button>
       <button class="action-btn" id="wShareBtn" onclick="shareMovie()" title="Share" aria-label="Share"><svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><line x1="8.2" y1="10.8" x2="15.8" y2="6.2"/><line x1="8.2" y1="13.2" x2="15.8" y2="17.8"/></g></svg> Share</button>
       <button class="action-btn" onclick="reportIssue()">\uD83D\uDEA9 Report</button>

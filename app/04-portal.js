@@ -699,14 +699,15 @@ async function openMovie(title, autoPlay = false, opts = null) {
   renderRelated();
 
   const hasSeasonEps = m.type === "series" && Array.isArray(m.episodes) && m.episodes.length > 0;
-  const soon = !!(m.comingSoon || m.coming_soon) || (!watchSrcFor(m) && !parts && !hasSeasonEps);
+  const soon = !!(m.comingSoon || m.coming_soon);
+  const noStream = !soon && !watchSrcFor(m) && !parts && !hasSeasonEps;
   document.getElementById("comingSoonBox").style.display = soon ? "flex" : "none";
   document.getElementById("wDownloadBtn").style.display = "none";
   const trailerLink0 = (m.trailer || m.trailerUrl || "").trim();
   const wTB = document.getElementById("wTrailerBtn");
-  if (wTB) wTB.style.display = (!soon && trailerLink0) ? "" : "none";
+  if (wTB) wTB.style.display = trailerLink0 ? "" : "none";
   document.getElementById("wSoonBtn").style.display = soon ? "inline-flex" : "none";
-  document.getElementById("serverBar").style.display = soon ? "none" : "";
+  document.getElementById("serverBar").style.display = (soon || noStream) ? "none" : "";
   const soonPoster = document.getElementById("soonPoster");
   if (soonPoster) {
     if (soon) { soonPoster.src = posterUrl(m.img, 800); soonPoster.style.display = "block"; }
@@ -823,11 +824,7 @@ function playEpisode(index, el) {
     wdlBtn.innerText = `Download ${epLabel} (Camaflix films)`;
   }
   if (src) { hideNoWatchPlaceholder(); if (activeServer === "vip" && String(src).indexOf("/api/watch?vip=1") !== -1) playVipSrc(src); else setPlayerSrc(src); }
-  else {
-    const tf = trailerFallbackUrl(currentMovie);
-    if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
-    else { showNoWatchPlaceholder(`Episode ${ep.num || index + 1} watch link not added yet — Download it below.`); }
-  }
+  else { showNoWatchPlaceholder(`Episode ${ep.num || index + 1} watch link is not available right now — Download it below.`); }
   try { history.replaceState(null, "", watchPathFor(currentMovie, ep.num || index + 1)); } catch (e) {}
   setWatchTitle(currentMovie, " Episode " + (ep.num || index + 1));
 }
