@@ -115,6 +115,34 @@ const OWNER_PORTAL_HTML = `
             </div>
             <div id="agasnowBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
           </div>
+          <div style="margin-top:10px;border-top:1px dashed #333;padding-top:10px">
+            <b style="color:#ffcc00;font-size:13px">${icon("globe", 14)} More sources import</b>
+            <p style="color:#999;font-size:12px;margin:6px 0 10px">KinyaFilms \u2022 Agasobanuye Live \u2022 Agasobanuye Films \u2022 NCD TV. Scan against your library, then import \u2014 every title is TMDB-verified at import (year, genres, poster, trailer) before it reaches the DB.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
+              <button type="button" id="kinyafilmsScanBtn" class="ghost" onclick="newSrcScan('kinyafilms')" title="Scan KinyaFilms' full catalog (790+ titles, Bunny embed streams)" style="padding:7px 14px;font-size:12.5px">${icon("film", 13)} Scan KinyaFilms</button>
+              <button type="button" id="kinyafilmsImportAllBtn" class="ghost" onclick="newSrcImportAll('kinyafilms')" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
+              <span id="kinyafilmsStatus" style="color:#25D366;font-size:12px"></span>
+            </div>
+            <div id="kinyafilmsBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
+              <button type="button" id="agasliveScanBtn" class="ghost" onclick="newSrcScan('agaslive')" title="Scan Agasobanuye Live's WordPress catalog (1,400+ posts)" style="padding:7px 14px;font-size:12.5px">${icon("tv", 13)} Scan Agasobanuye Live</button>
+              <button type="button" id="agasliveImportAllBtn" class="ghost" onclick="newSrcImportAll('agaslive')" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
+              <span id="agasliveStatus" style="color:#25D366;font-size:12px"></span>
+            </div>
+            <div id="agasliveBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
+              <button type="button" id="agasfilmsScanBtn" class="ghost" onclick="newSrcScan('agasfilms')" title="Scan Agasobanuye Films' catalog (2,100+ watch pages)" style="padding:7px 14px;font-size:12.5px">${icon("play", 13)} Scan Agasobanuye Films</button>
+              <button type="button" id="agasfilmsImportAllBtn" class="ghost" onclick="newSrcImportAll('agasfilms')" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
+              <span id="agasfilmsStatus" style="color:#25D366;font-size:12px"></span>
+            </div>
+            <div id="agasfilmsBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
+              <button type="button" id="ncdtvScanBtn" class="ghost" onclick="newSrcScan('ncdtv')" title="Scan NCD TV's catalog (890+ titles)" style="padding:7px 14px;font-size:12.5px">${icon("zap", 13)} Scan NCD TV</button>
+              <button type="button" id="ncdtvImportAllBtn" class="ghost" onclick="newSrcImportAll('ncdtv')" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
+              <span id="ncdtvStatus" style="color:#25D366;font-size:12px"></span>
+            </div>
+            <div id="ncdtvBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
+          </div>
         </div>
         <div style="margin-top:14px;border-top:1px dashed #333;padding-top:12px">
           <b style="color:#ffcc00;font-size:13px">${icon("sparkles", 14)} Library Cleanup</b>

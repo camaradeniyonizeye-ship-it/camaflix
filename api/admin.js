@@ -411,6 +411,140 @@ function agasnowPickLinks(html) {
   return { stream: stream, download: download };
 }
 
+/* ===== New source fetchers (KinyaFilms, Agasobanuye Live, Agasobanuye
+   Films, NCD TV) — shared helpers. Every parser emits the same Daddy-M-shaped
+   doc the importers feed into daddyBuildPayload, where live TMDB enrichment
+   happens at import time. HTML pages go through fetchSourceHtml so 403 bot
+   walls fall back through the relay chain. ===== */
+
+const KINYA_REST = "https://hunhqcyiabjnxbwpjlma.supabase.co/rest/v1";
+const KINYA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh1bmhxY3lpYWJqbnhid3BqbG1hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM5OTYwMjIsImV4cCI6MjA2OTU3MjAyMn0.MvYy1YtEZwPZTZiwGPKfq9dCT1GKdLZZE8oGZ8dCBs4";
+
+/* KinyaFilms stores Bunny Stream player links on player.mediadelivery.net;
+   the iframe.mediadelivery.net/embed form is the one that loads (200) and
+   carries no x-frame-options / frame-ancestors, so it plays in our iframe. */
+function kinyaNormalizeVideoUrl(u) {
+  const url = cleanSrcUrl(u);
+  const m = url.match(/mediadelivery\.net\/(?:play|embed)\/(\d+)\/([A-Za-z0-9-]+)/i);
+  if (m) return "https://iframe.mediadelivery.net/embed/" + m[1] + "/" + m[2];
+  return url;
+}
+
+function kinyaDocFromRow(row) {
+  const doc = {
+    slug: "kinyafilms-" + (row && row.id),
+    _kinyaId: row && row.id,
+    title: String((row && row.title) || "").replace(/\s+/g, " ").trim().slice(0, 200),
+    dubber: String((row && row.umusobanuzi) || "").trim().slice(0, 60),
+    category: String((row && row.genre) || "").trim(),
+    type: (row && row.type) === "Series" ? "Season" : "Movie",
+    poster: srcRealPoster(String((row && row.posterImageUrl) || "")),
+    description: String((row && row.description) || "").replace(/\s+/g, " ").trim().slice(0, 900),
+    year: parseInt(row && row.year, 10) || 0,
+    parts: [],
+    episodes: []
+  };
+  if (SRC_JUNK_TITLE.test(doc.title)) doc.title = "";
+  const stream = kinyaNormalizeVideoUrl(row && row.video_url);
+  const dl = cleanSrcUrl((row && row.download_link) || "");
+  if (stream) doc.parts.push({ streamingLink: stream, downloadLink: dl || stream });
+  else if (dl) doc.parts.push({ streamingLink: "", downloadLink: dl });
+  return doc;
+}
+
+/* Scan href/src URLs in a source detail page into doc.parts + doc.trailer.
+   Direct video files and Drive links stream; file-locker hosts download;
+   YouTube becomes the trailer. The source site's own pages are ignored. */
+function srcScanLinks(html, doc, srcHost) {
+  const SOCIAL = /(^|\.)(whatsapp\.com|chat\.whatsapp\.com|t\.me|telegram\.me|facebook\.com|instagram\.com|x\.com|twitter\.com|tiktok\.com|vercel\.com|github\.com|themoviedb\.org|image\.tmdb\.org|imdb\.com)$/i;
+  const VIDEO_FILE = /\.(mp4|mkv|mov|webm|avi|m4v|m3u8)(\?|$)/i;
+  const LOCKER = /(mediafire\.com|mega\.nz|mega\.io|dropbox\.com|terabox|sendspace|pixeldrain|gofile|krakenfiles|4shared)/i;
+  const ownRe = srcHost ? new RegExp("(^|\\.)" + srcHost.replace(/\./g, "\\.") + "$", "i") : null;
+  const seen = new Set();
+  const urlRe = /(?:href|src)=['"](https?:\/\/[^"'\s]+)['"]/gi;
+  let m;
+  while ((m = urlRe.exec(html))) {
+    const href = cleanSrcUrl(m[1]);
+    if (seen.has(href)) continue;
+    const host = (href.match(/https?:\/\/([^\/?#"']+)/i) || [])[1] || "";
+    if (!host) continue;
+    seen.add(href);
+    if (/(^|\.)youtube\.com$/i.test(host) || /(^|\.)youtu\.be$/i.test(host)) {
+      if (!doc.trailer) doc.trailer = href;
+      continue;
+    }
+    if (SOCIAL.test(host) || (ownRe && ownRe.test(host))) continue;
+    /* File-locker pages download-only, even when the URL ends in .mp4. */
+    if (LOCKER.test(href)) doc.parts.push({ streamingLink: "", downloadLink: href });
+    else if (VIDEO_FILE.test(href)) doc.parts.push({ streamingLink: href, downloadLink: href });
+    else if (/(drive|docs)\.google\.com/i.test(href)) doc.parts.push({ streamingLink: href, downloadLink: href });
+    if (doc.parts.length >= 8) break;
+  }
+}
+
+function srcPageDescription(html) {
+  const og = html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)
+    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:description["']/i)
+    || html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
+  if (og) return og[1].replace(/\s+/g, " ").trim().slice(0, 900);
+  const body = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
+  const paras = body.replace(/<[^>]+>/g, "\n").split(/\n+/).map(s => oshakurStripTags(s)).filter(p => p.length >= 60);
+  return paras.length ? paras[0].slice(0, 900) : "";
+}
+
+function srcPageDubber(html, title) {
+  const dubRe = /<a[^>]+href=["'][^"']*(?:abasobanuzi|umusobanuzi|dubber|interpreter)[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let dm;
+  while ((dm = dubRe.exec(html))) {
+    const t = oshakurStripTags(dm[1]);
+    if (t && t.length <= 60 && t.toLowerCase() !== String(title || "").toLowerCase()) return t;
+  }
+  const sp = html.match(/<(?:span|div|p)[^>]*class=["'][^"']*(?:dubber|umusobanuzi)[^"']*["'][^>]*>([\s\S]*?)<\/(?:span|div|p)>/i);
+  return sp ? oshakurStripTags(sp[1]).slice(0, 60) : "";
+}
+
+/* Generic source detail page (agasobanuyefilms.com/watch/<id>/,
+   ncdtv.net/title/<slug>): title from <h1>, poster/description from og meta,
+   dubber from interpreter links, video/download/trailer links scanned. */
+function srcPageDoc(html, slug, type, srcHost) {
+  if (!/<h1/i.test(html)) {
+    /* Relay answered in Markdown (jina free tier) — reuse the shared
+       Markdown doc builder, which scans the same link shapes. */
+    const md = srcMdDoc(html, slug, type || "Movie");
+    md.year = md.year || yearFromSlugOrTitle(slug);
+    return md;
+  }
+  const doc = { slug: slug, title: "", dubber: "", category: "", type: type || "Movie", poster: "", description: "", parts: [], trailer: "" };
+  doc.year = yearFromSlugOrTitle(slug);
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  doc.title = oshakurStripTags(h1 ? h1[1] : "").slice(0, 200);
+  if (SRC_JUNK_TITLE.test(doc.title)) doc.title = "";
+  const ogImg = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i)
+    || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  if (ogImg) doc.poster = srcRealPoster(ogImg[1]);
+  doc.description = srcPageDescription(html);
+  doc.dubber = srcPageDubber(html, doc.title);
+  if (/>\s*Season\s*\d+/i.test(html) || /-s\d{1,2}(-|$)/.test(slug) || /\bS\d{1,2}\b/.test(doc.title)) doc.type = "Season";
+  srcScanLinks(html, doc, srcHost);
+  return doc;
+}
+
+/* Agasobanuye Live WordPress post (content.rendered HTML) -> doc. */
+function agasliveParsePost(post) {
+  const doc = { slug: "agaslive-" + (post && post.id), title: "", dubber: "", category: "", type: "Movie", poster: "", description: "", parts: [], trailer: "" };
+  doc.title = oshakurStripTags((post && post.title && post.title.rendered) || "").slice(0, 200);
+  if (SRC_JUNK_TITLE.test(doc.title)) doc.title = "";
+  if (/\bS\d{1,2}\b/i.test(doc.title) || /season/i.test(doc.title)) doc.type = "Season";
+  doc.year = yearFromSlugOrTitle(String((post && post.link) || "")) || yearFromSlugOrTitle(doc.title);
+  const content = String((post && post.content && post.content.rendered) || "");
+  const imgM = content.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (imgM) doc.poster = srcRealPoster(imgM[1]);
+  doc.description = srcPageDescription(content);
+  doc.dubber = srcPageDubber(content, doc.title);
+  srcScanLinks(content, doc, "agasobanuyelive.com");
+  return doc;
+}
+
 /* Fetching source pages from a Vercel serverless function: some source sites
    (Cloudflare / BunnyCDN bot protection) block datacenter IPs, so the exact
    same fetch that works from a browser or the dev sandbox returns a challenge
@@ -720,6 +854,158 @@ module.exports = async (req, res) => {
       return json(res, 400, { error: "Invalid Agasobanuye Now op" });
     } catch (eAg) {
       return json(res, 502, { error: "Agasobanuye Now unreachable" });
+    }
+  }
+
+  if (action === "kinyafilms") {
+    // Server-side proxy for KinyaFilms (kinyafilms.com, Next.js on Supabase).
+    // Their public anon key only reads from a browser origin, so the admin
+    // portal reaches their REST through here. Read-only:
+    //   op=rows -> Movies page (offset/limit <= 300) as Daddy-M-shaped docs
+    //   op=eps  -> episodes for up to 100 series ids, grouped by series_id
+    const op = String((payload && payload.op) || "");
+    try {
+      if (op === "rows") {
+        const offset = Math.max(0, parseInt(payload.offset, 10) || 0);
+        const limit = Math.min(300, Math.max(1, parseInt(payload.limit, 10) || 200));
+        const sel = encodeURIComponent("id,title,type,year,umusobanuzi,posterImageUrl,description,genre,video_url,download_link");
+        const r = await fetch(KINYA_REST + "/Movies?select=" + sel + "&limit=" + limit + "&offset=" + offset + "&order=id", {
+          headers: { "apikey": KINYA_KEY, "Authorization": "Bearer " + KINYA_KEY },
+          signal: AbortSignal.timeout(15000)
+        });
+        if (!r.ok) return json(res, 502, { error: "KinyaFilms catalog request failed (" + r.status + ")" });
+        const rows = await r.json();
+        return json(res, 200, { docs: (Array.isArray(rows) ? rows : []).map(kinyaDocFromRow) });
+      }
+      if (op === "eps") {
+        const ids = (Array.isArray(payload.ids) ? payload.ids : []).map(n => parseInt(n, 10)).filter(Boolean).slice(0, 100);
+        if (!ids.length) return json(res, 400, { error: "Pass 1-100 KinyaFilms series ids" });
+        const sel = encodeURIComponent("series_id,episode_number,title,video_url");
+        const r = await fetch(KINYA_REST + "/episodes?select=" + sel + "&series_id=in.(" + ids.join(",") + ")&order=series_id.asc,episode_number.asc", {
+          headers: { "apikey": KINYA_KEY, "Authorization": "Bearer " + KINYA_KEY },
+          signal: AbortSignal.timeout(15000)
+        });
+        if (!r.ok) return json(res, 502, { error: "KinyaFilms episodes request failed (" + r.status + ")" });
+        const eps = await r.json();
+        const byId = {};
+        (Array.isArray(eps) ? eps : []).forEach(e => {
+          const u = kinyaNormalizeVideoUrl(e && e.video_url);
+          if (!u || !e.series_id) return;
+          const num = parseInt(e.episode_number, 10) || 0;
+          (byId[e.series_id] = byId[e.series_id] || []).push({ streamingLink: u, downloadLink: "", label: e.title ? String(e.title).slice(0, 80) : "Episode " + num, ep: num });
+        });
+        return json(res, 200, { byId: byId });
+      }
+      return json(res, 400, { error: "Invalid KinyaFilms op" });
+    } catch (eKi) {
+      return json(res, 502, { error: "KinyaFilms unreachable" });
+    }
+  }
+
+  if (action === "agaslive") {
+    // Server-side proxy for Agasobanuye Live (agasobanuyelive.com, WordPress
+    // wp-json). Read-only:
+    //   op=titles -> one page (100 posts) of id + title, junk posts skipped
+    //   op=posts  -> full content of up to 6 posts, parsed into docs
+    const op = String((payload && payload.op) || "");
+    try {
+      if (op === "titles") {
+        const page = Math.max(1, Math.min(200, parseInt(payload.page, 10) || 1));
+        const r = await fetch("https://www.agasobanuyelive.com/wp-json/wp/v2/posts?per_page=100&page=" + page + "&_fields=" + encodeURIComponent("id,title,date,link"), {
+          headers: { ...SOURCE_BROWSER_HEADERS, "Accept": "application/json" },
+          signal: AbortSignal.timeout(15000)
+        });
+        if (!r.ok) return json(res, 502, { error: "Agasobanuye Live posts request failed (" + r.status + ")" });
+        const posts = await r.json();
+        const titles = [];
+        (Array.isArray(posts) ? posts : []).forEach(p => {
+          const t = oshakurStripTags((p && p.title && p.title.rendered) || "");
+          if (t && !SRC_JUNK_TITLE.test(t)) titles.push({ id: p.id, title: t.slice(0, 200), date: p.date });
+        });
+        return json(res, 200, { titles: titles, hasMore: (Array.isArray(posts) ? posts.length : 0) >= 100 });
+      }
+      if (op === "posts") {
+        const ids = (Array.isArray(payload.ids) ? payload.ids : []).map(n => parseInt(n, 10)).filter(Boolean).slice(0, 6);
+        if (!ids.length) return json(res, 400, { error: "Pass 1-6 Agasobanuye Live post ids" });
+        const r = await fetch("https://www.agasobanuyelive.com/wp-json/wp/v2/posts?per_page=6&include=" + ids.join(",") + "&_fields=" + encodeURIComponent("id,title,content,link"), {
+          headers: { ...SOURCE_BROWSER_HEADERS, "Accept": "application/json" },
+          signal: AbortSignal.timeout(25000)
+        });
+        if (!r.ok) return json(res, 502, { error: "Agasobanuye Live post request failed (" + r.status + ")" });
+        const posts = await r.json();
+        return json(res, 200, { docs: (Array.isArray(posts) ? posts : []).map(agasliveParsePost) });
+      }
+      return json(res, 400, { error: "Invalid Agasobanuye Live op" });
+    } catch (eAl) {
+      return json(res, 502, { error: "Agasobanuye Live unreachable" });
+    }
+  }
+
+  if (action === "agasfilms") {
+    // Server-side proxy for Agasobanuye Films (agasobanuyefilms.com).
+    // Read-only:
+    //   op=sitemap -> every /watch/<id>/ id from sitemap-films.xml
+    //   op=pages   -> parse up to 6 watch pages into docs (fetchSourceHtml
+    //                 relay chain handles their bot wall)
+    const op = String((payload && payload.op) || "");
+    try {
+      if (op === "sitemap") {
+        const xml = await fetchSourceHtml("https://agasobanuyefilms.com/sitemap-films.xml");
+        if (!xml) return json(res, 502, { error: "Agasobanuye Films sitemap request failed (blocked or unreachable)" });
+        return json(res, 200, { ids: extractSitemapUrls(xml, /\/watch\/([A-Za-z0-9._~%-]+?)\/?$/i) });
+      }
+      if (op === "pages") {
+        const ids = (Array.isArray(payload.slugs) ? payload.slugs : []).map(s => String(s || "").replace(/[^A-Za-z0-9._~%-]/g, "")).filter(Boolean).slice(0, 6);
+        if (!ids.length) return json(res, 400, { error: "Pass 1-6 Agasobanuye Films ids" });
+        const docs = [];
+        for (const id of ids) {
+          try {
+            const html = await fetchSourceHtml("https://agasobanuyefilms.com/watch/" + encodeURIComponent(id) + "/");
+            if (html) docs.push(srcPageDoc(html, id, "Movie", "agasobanuyefilms.com"));
+            else docs.push({ slug: id, error: "blocked or unreachable" });
+          } catch (ePg) {
+            docs.push({ slug: id, error: "fetch failed" });
+          }
+        }
+        return json(res, 200, { docs: docs });
+      }
+      return json(res, 400, { error: "Invalid Agasobanuye Films op" });
+    } catch (eAf) {
+      return json(res, 502, { error: "Agasobanuye Films unreachable" });
+    }
+  }
+
+  if (action === "ncdtv") {
+    // Server-side proxy for NCD TV (ncdtv.net). Their robots.txt only
+    // disallows /watch/ and /api/ — sitemap.xml and /title/<slug> are fair
+    // game. Read-only:
+    //   op=sitemap -> every /title/<slug> from sitemap.xml
+    //   op=pages   -> parse up to 6 title pages into docs
+    const op = String((payload && payload.op) || "");
+    try {
+      if (op === "sitemap") {
+        const xml = await fetchSourceHtml("https://ncdtv.net/sitemap.xml");
+        if (!xml) return json(res, 502, { error: "NCD TV sitemap request failed (blocked or unreachable)" });
+        return json(res, 200, { slugs: extractSitemapUrls(xml, /\/title\/([A-Za-z0-9._~%-]+)$/i) });
+      }
+      if (op === "pages") {
+        const slugs = (Array.isArray(payload.slugs) ? payload.slugs : []).map(s => String(s || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 200)).filter(Boolean).slice(0, 6);
+        if (!slugs.length) return json(res, 400, { error: "Pass 1-6 NCD TV slugs" });
+        const docs = [];
+        for (const slug of slugs) {
+          try {
+            const html = await fetchSourceHtml("https://ncdtv.net/title/" + encodeURIComponent(slug));
+            if (html) docs.push(srcPageDoc(html, slug, "Movie", "ncdtv.net"));
+            else docs.push({ slug: slug, error: "blocked or unreachable" });
+          } catch (ePg) {
+            docs.push({ slug: slug, error: "fetch failed" });
+          }
+        }
+        return json(res, 200, { docs: docs });
+      }
+      return json(res, 400, { error: "Invalid NCD TV op" });
+    } catch (eNc) {
+      return json(res, 502, { error: "NCD TV unreachable" });
     }
   }
 
