@@ -219,13 +219,13 @@ async function activateVipDevice() {
   } catch (err) { alert("VIP Activation Error: " + err.message); }
 }
 
-/* Agasobanuye Now VIP refs resolve at play time through /api/agasnow-vip
+/* Agasobanuye Now VIP refs resolve at play time through /api/watch?vip=1
    (their m3u8 links expire after ~4h, so they are never stored playable).
    Every other vip url plays as stored. */
 let _vipResolving = false;
 async function playVipSrc(raw) {
   const s = String(raw || "");
-  if (s.indexOf("/api/agasnow-vip") === -1) { setPlayerSrc(s); return; }
+  if (s.indexOf("/api/watch?vip=1") === -1) { setPlayerSrc(s); return; }
   if (_vipResolving) return;
   _vipResolving = true;
   try {

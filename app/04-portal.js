@@ -908,7 +908,7 @@ function playEpisode(index, el) {
     wdlBtn.style.display = (dlSrc && dlSrc !== "#") ? "" : "none";
     wdlBtn.innerText = `Download ${epLabel} (Camaflix films)`;
   }
-  if (src) { hideNoWatchPlaceholder(); if (activeServer === "vip" && String(src).indexOf("/api/agasnow-vip") !== -1) playVipSrc(src); else setPlayerSrc(src); }
+  if (src) { hideNoWatchPlaceholder(); if (activeServer === "vip" && String(src).indexOf("/api/watch?vip=1") !== -1) playVipSrc(src); else setPlayerSrc(src); }
   else {
     const tf = trailerFallbackUrl(currentMovie);
     if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }

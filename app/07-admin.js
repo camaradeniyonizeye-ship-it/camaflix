@@ -1241,7 +1241,7 @@ async function daddyBuildPayload(doc) {
   /* Multi-server: Server 2 (direct mp4) and the VIP HD refs. VIP urls are
      stored only with FULL per-part/episode coverage — the player maps them
      by position, so a partial list would play the wrong part's stream. */
-  const vipRefs = parts.map(p => (p && p.vipRef) ? ("/api/agasnow-vip?ref=" + p.vipRef) : "");
+  const vipRefs = parts.map(p => (p && p.vipRef) ? ("/api/watch?vip=1&ref=" + p.vipRef) : "");
   const vipAll = parts.length > 0 && vipRefs.every(Boolean);
   const telegram2 = parts.length === 1 && parts[0].server2 ? parts[0].server2 : "";
   const cat = String(doc.category || "").trim();
@@ -2074,7 +2074,7 @@ async function agasnowBackfillServers(btnEl) {
         const doc = m && docs.find(x => x && x.slug === m[1] && !x.error);
         const part = doc && doc.parts && doc.parts[0];
         const s2 = part && part.server2;
-        const vip = doc && doc.vipRef ? ("/api/agasnow-vip?ref=" + doc.vipRef) : "";
+        const vip = doc && doc.vipRef ? ("/api/watch?vip=1&ref=" + doc.vipRef) : "";
         if (!s2 && !vip) { noServer2++; continue; }
         try {
           const patch = {};
@@ -2098,7 +2098,7 @@ async function agasnowBackfillServers(btnEl) {
       const parts = await agasnowFetchEps(slug, eps, status, "");
       const byNum = {};
       (parts || []).forEach(p => { if (p && p.vipRef) byNum[p.ep] = p.vipRef; });
-      const refs = r.episodes.map(e => byNum[parseInt(e.num, 10) || 0] ? ("/api/agasnow-vip?ref=" + byNum[parseInt(e.num, 10) || 0]) : "");
+      const refs = r.episodes.map(e => byNum[parseInt(e.num, 10) || 0] ? ("/api/watch?vip=1&ref=" + byNum[parseInt(e.num, 10) || 0]) : "");
       if (!refs.length || !refs.every(Boolean)) { sNoVip++; continue; }
       try {
         await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: { vip_url: refs.join("|") } });

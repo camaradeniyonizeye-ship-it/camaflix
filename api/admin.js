@@ -415,7 +415,7 @@ function agasnowServer2(html) {
 /* VIP watch page (/watch/server/vip):  const vipRef = "<opaque ref>"  is the
    per-title key their player sends to /api/vip/get_stream.php. Their token
    gate stays theirs — we store the ref and resolve the m3u8 at play time
-   through /api/agasnow-vip (their links expire after ~4h). */
+   through /api/watch?vip=1 (their links expire after ~4h). */
 function agasnowVipRef(html) {
   const m = String(html || "").match(/const\s+vipRef\s*=\s*"([^"]+)"/i);
   return m ? m[1].trim() : "";
