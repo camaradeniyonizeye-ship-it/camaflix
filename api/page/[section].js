@@ -21,6 +21,31 @@ async function fetchMovies(qs) {
   return all;
 }
 
+/* OSHAKUR-STYLE FIRST PAINT: oshakurfilms.com feels faster because the first
+   screen's data comes from a CDN edge instead of a client-side database wait.
+   This endpoint (/boot-catalog, edge-cached) hands the SPA the newest catalog
+   rows in ONE request; the SPA paints the grid and hero from it instantly and
+   then still fetches the full catalog in the background exactly as before.
+   No new serverless function. BOOT_FIELDS must mirror app/01-data.js
+   CATALOG_FIELDS (minus episodes) so boot rows have exactly the SPA's shape. */
+const BOOT_FIELDS = 'id,title,type,year,genre,genres,country,countries,dubber,rating,views,img,desc,watchUrl,downloadUrl,downloadOverride,telegramUrl,trailer,coming_soon,created_at,vip_url';
+const BOOT_LIMIT = 250;
+let _bootRows = null;
+let _bootAt = 0;
+async function bootRows() {
+  if (_bootRows && Date.now() - _bootAt < 30000) return _bootRows;
+  try {
+    const r = await fetch(SUPABASE_URL + "/rest/v1/movies?select=" + BOOT_FIELDS + "&order=id.desc&limit=" + BOOT_LIMIT, {
+      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+    });
+    if (r.ok) {
+      const rows = await r.json();
+      if (Array.isArray(rows) && rows.length) { _bootRows = rows; _bootAt = Date.now(); }
+    }
+  } catch (e) {}
+  return _bootRows;
+}
+
 const KNOWN_SECTIONS = ["movies", "series", "interpreters", "vip", "about", "privacy", "terms"];
 const BOT_RE = /(bot|crawl|slurp|spider|facebookexternalhit|embedly|lighthouse|headless|preview|whatsapp|twitterbot|slackbot|discordapp|google|bing|yandex|duckduck|baidu)/;
 
@@ -306,6 +331,20 @@ module.exports = async (req, res) => {
   if (require("../../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
   const SITE = originFor(req);
   const section = String((req.query && req.query.section) || "").toLowerCase();
+  if (section === "home") {
+    if (String(req.query && req.query.format) !== "json") {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.end("Not found");
+      return;
+    }
+    let rows = [];
+    try { rows = (await bootRows()) || []; } catch (e) { rows = []; }
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
+    return res.end(JSON.stringify(rows));
+  }
   if (KNOWN_SECTIONS.indexOf(section) === -1) {
     res.statusCode = 404;
     res.setHeader("Content-Type", "text/plain; charset=utf-8");

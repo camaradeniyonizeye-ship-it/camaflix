@@ -101,6 +101,21 @@ async function loadMoviesFromCloud() {
     initHeroSlideshow();
     refreshAdminUI();
   };
+  /* OSHAKUR-STYLE FIRST PAINT: pull the newest rows from the edge-cached
+     /boot-catalog endpoint in ONE request (see api/page/[section].js home)
+     and paint the grid + hero immediately — instead of waiting for the full
+     4-page Supabase pagination below. The full load still runs exactly as
+     always and repaints when it lands (same rendering, fresher data). */
+  (async function bootFromServer() {
+    try {
+      const r = await fetch("/boot-catalog", { headers: { accept: "application/json" } });
+      if (!r.ok) return;
+      const bootRows = await r.json();
+      if (!Array.isArray(bootRows) || !bootRows.length || window.__bootRowsPainted || window.CATALOG_FINAL) return;
+      window.__bootRowsPainted = true;
+      paint(bootRows, false);
+    } catch (eBoot) {}
+  })();
   if (!_supabase) {
     window.CATALOG_FINAL = true;
     paint(DEFAULT_MOVIES, false);

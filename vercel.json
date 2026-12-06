@@ -20,6 +20,11 @@
   },
   "redirects": [
     {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
@@ -28,11 +33,6 @@
         }
       ],
       "destination": "https://camaflixfilms.vercel.app/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/index.html",
-      "destination": "/",
       "permanent": true
     },
     {
@@ -65,6 +65,10 @@
     {
       "source": "/api/refresh-posters",
       "destination": "/api/admin?action=refresh_posters"
+    },
+    {
+      "source": "/boot-catalog",
+      "destination": "/api/page/home?format=json"
     },
     {
       "source": "/favorites",
