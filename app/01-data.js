@@ -72,13 +72,22 @@ function countsRefresh() {
   })();
 }
 
+/* HARD RESET: the site always matches the database. Every boot paginates the
+   whole movies table (no row caps, no time windows, no stale-cache paints);
+   the localStorage copy is a last-resort OFFLINE fallback only, under a new
+   cache key so a poisoned old cache can never paint a shrunken catalog. */
 async function loadMoviesFromCloud() {
   const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
-  const cachedCloud = JSON.parse(localStorage.getItem("camaflix_movies_cache_v1")) || [];
   countsRefresh();
-  if (!_supabase) {
-    window.CATALOG_FINAL = true;
-    MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+  const paint = (rows, isFinal) => {
+    MOVIES = [...localExtras, ...rows].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
+    if (isFinal) {
+      window.CATALOG_FINAL = true;
+      window.KNOWN_COUNTS.movies = rows.filter(r => String(r.type || "").toLowerCase() !== "series").length;
+      window.KNOWN_COUNTS.series = rows.length - window.KNOWN_COUNTS.movies;
+      window.KNOWN_COUNTS.total = rows.length;
+      countsSave();
+    }
     syncDubbersList();
     syncGenreDropdowns();
     syncCountryDropdowns();
@@ -87,109 +96,44 @@ async function loadMoviesFromCloud() {
     renderAllCatalogs();
     initHeroSlideshow();
     refreshAdminUI();
+  };
+  if (!_supabase) {
+    window.CATALOG_FINAL = true;
+    paint(DEFAULT_MOVIES, false);
+    loadEngagementFromCloud();
     return;
   }
-  if (cachedCloud.length) {
-    var nowMs = Date.now(), lastLoad = 0;
-    try { lastLoad = parseInt(sessionStorage.getItem("camaflix_last_cloud_load") || "0", 10) || 0; } catch (eT0) {}
-    if (nowMs - lastLoad < 20000) {
-      MOVIES = [...localExtras, ...cachedCloud].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
-      window.CATALOG_FINAL = true;
-      syncDubbersList();
-      syncGenreDropdowns();
-      syncCountryDropdowns();
-      syncYearDropdown();
-      applyFiltersFromUrl();
-      renderAllCatalogs();
-      initHeroSlideshow();
-      refreshAdminUI();
-      return;
-    }
-    try { sessionStorage.setItem("camaflix_last_cloud_load", String(nowMs)); } catch (eT1) {}
-  }
-  if (!cachedCloud.length) {
-    // Fast first paint: show local + default catalog immediately, cloud data replaces it when it arrives
-    MOVIES = [...localExtras, ...DEFAULT_MOVIES];
-    syncDubbersList();
-    syncGenreDropdowns();
-    syncCountryDropdowns();
-    syncYearDropdown();
-    renderAllCatalogs();
-    initHeroSlideshow();
-  }
-  if (cachedCloud.length) {
-    MOVIES = [...localExtras, ...cachedCloud].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
-    window.CATALOG_FINAL = true;
-    syncDubbersList();
-    renderAllCatalogs();
-    initHeroSlideshow();
-    refreshAdminUI();
-  }
+  let fellBack = false;
   try {
-    /* PostgREST caps a single request at 1000 rows, so an unbounded select
-       silently truncated the catalog (portal showed 1000, movie page fewer).
-       Page through with .range() until a short page ends the loop. Two-phase
-       loading keeps the site "5G fast": the newest page paints immediately,
-       the remaining pages continue in the background and repaint. */
-    let resolveFirst = null;
-    const firstPaint = new Promise(res => { resolveFirst = res; });
-    const applyRows = (rows, isFinal) => {
-      if (!rows || !rows.length) return;
-      MOVIES = [...localExtras, ...rows].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
-      if (isFinal) {
-        try { localStorage.setItem("camaflix_movies_cache_v1", JSON.stringify(rows)); } catch (eQuota) {}
-        window.CATALOG_FINAL = true;
-        window.KNOWN_COUNTS.movies = rows.filter(r => String(r.type || "").toLowerCase() !== "series").length;
-        window.KNOWN_COUNTS.series = rows.length - window.KNOWN_COUNTS.movies;
-        window.KNOWN_COUNTS.total = rows.length;
-        countsSave();
-      }
-      syncDubbersList();
-      syncGenreDropdowns();
-      syncCountryDropdowns();
-      syncYearDropdown();
-      applyFiltersFromUrl();
-      renderAllCatalogs();
-      initHeroSlideshow();
-      refreshAdminUI();
-    };
-    const cloudFetch = (async () => {
-      const PAGE = 1000, MAX_ROWS = 20000;
-      let all = [];
-      let gotFirst = false;
-      for (let off = 0; off < MAX_ROWS; off += PAGE) {
-        const { data: page, error: pageErr } = await _supabase.from('movies')
-          .select('*').order('id', { ascending: false }).range(off, off + PAGE - 1);
-        if (pageErr || !Array.isArray(page) || !page.length) break;
-        all = all.concat(page);
-        if (!gotFirst) { gotFirst = true; resolveFirst(all.slice()); }
-        if (page.length < PAGE) break;
-      }
-      if (!gotFirst) resolveFirst(null);
-      return { data: all.length ? all : null, error: all.length ? null : { message: 'catalog empty' } };
-    })();
-    const cloudTimeout = new Promise(res => setTimeout(() => res(null), 25000));
-    const first = await Promise.race([firstPaint, cloudTimeout]);
-    if (first && first.length) applyRows(first, false);
-    const { data, error } = await Promise.race([cloudFetch, cloudTimeout.then(() => ({ data: null, error: { message: 'cloud timeout' } }))]);
-    if (error || !data || data.length === 0) {
-      if (!cachedCloud.length && !first) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+    const PAGE = 1000;
+    let all = [];
+    for (let off = 0; ; off += PAGE) {
+      const { data: page, error: pageErr } = await _supabase.from('movies')
+        .select('*').order('id', { ascending: false }).range(off, off + PAGE - 1);
+      if (pageErr || !Array.isArray(page) || !page.length) break;
+      all = all.concat(page);
+      if (page.length < PAGE) break;
+    }
+    if (all.length) {
+      try {
+        localStorage.setItem("camaflix_movies_cache_v2", JSON.stringify(all));
+        localStorage.removeItem("camaflix_movies_cache_v1");
+      } catch (eQuota) {}
+      paint(all, true);
     } else {
-      applyRows(data, true);
+      fellBack = true;
+      const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v2")) || [];
+      paint(offline.length ? offline : DEFAULT_MOVIES, false);
+      window.CATALOG_FINAL = true;
     }
   } catch (err) {
-    if (!cachedCloud.length) MOVIES = [...localExtras, ...DEFAULT_MOVIES];
+    fellBack = true;
+    const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v2")) || [];
+    paint(offline.length ? offline : DEFAULT_MOVIES, false);
+    window.CATALOG_FINAL = true;
   }
-  syncDubbersList();
-  syncGenreDropdowns();
-  syncCountryDropdowns();
-  syncYearDropdown();
-  applyFiltersFromUrl();
-  renderAllCatalogs();
-  initHeroSlideshow();
-  refreshAdminUI();
   loadEngagementFromCloud();
-  if (!MOVIES.length && !window.camaflix_cloud_retry) {
+  if (fellBack && !window.camaflix_cloud_retry) {
     window.camaflix_cloud_retry = true;
     setTimeout(function () { try { loadMoviesFromCloud(); } catch (eRetry) {} }, 6000);
   }
