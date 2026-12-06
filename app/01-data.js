@@ -95,7 +95,7 @@ function countsRefresh() {
    .limit() selects that touch only the card fields. The full paginated
    catalog loads only for Movies / Series / View-all / Search (see
    ensureFullCatalog), plus once in the background after the homepage settles. */
-const HOME_CARD_FIELDS = "id,title,type,year,genre,country,dubber,img,rating,views,episodes,coming_soon,created_at,updated_at";
+const HOME_CARD_FIELDS = "id,title,type,year,genre,country,dubber,img,rating,views,episodes,coming_soon,created_at";
 const HOME_HERO_FIELDS = "id,title,type,year,genre,genres,country,dubber,img,desc,rating,views,trailer,downloadUrl,downloadOverride,episodes,created_at";
 function homeCacheLoad() { try { return JSON.parse(localStorage.getItem("camaflix_home_cache")); } catch (eHC) { return null; } }
 function homeCacheSave(sections) { try { localStorage.setItem("camaflix_home_cache", JSON.stringify(Object.assign({ ts: Date.now() }, sections))); } catch (eHC) {} }
