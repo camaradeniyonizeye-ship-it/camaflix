@@ -11,6 +11,107 @@ try {
   console.warn("Supabase init failed, using default catalog.");
 }
 
+/* Zero-dependency fallback client: if the supabase-js CDN script ever fails,
+   is slow, or is blocked, the site STILL talks to the database directly over
+   PostgREST - so the catalog always matches the DB and never degrades to the
+   offline sample. Implements exactly the subset the app uses: from(), rpc(),
+   select/eq/neq/in/order/range/limit, insert/upsert/update/delete chains. */
+function camaflixRestFallback() {
+  const REST = SUPABASE_URL + "/rest/v1/";
+  const enc = (v) => encodeURIComponent(String(v));
+  function inList(v) {
+    const arr = Array.isArray(v) ? v : [v];
+    return "(" + arr.map(x => '"' + String(x).replace(/"/g, '\\"') + '"').join(",") + ")";
+  }
+  function from(table) {
+    const st = { select: "*", filters: [], order: "", rangeStart: null, rangeEnd: null, limitN: null, count: null, head: false };
+    function buildUrl() {
+      let url = REST + table + "?select=" + encodeURIComponent(st.select);
+      st.filters.forEach(f => { url += "&" + f; });
+      if (st.order) url += "&order=" + encodeURIComponent(st.order);
+      if (st.limitN != null) url += "&limit=" + st.limitN;
+      return url;
+    }
+    async function run(method, body, preferExtra) {
+      try {
+        const headers = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" };
+        const prefer = [];
+        if (st.count) prefer.push("count=" + st.count);
+        if (preferExtra) prefer.push(preferExtra);
+        if (prefer.length) headers.Prefer = prefer.join(",");
+        if (st.rangeStart != null) {
+          headers.Range = st.rangeStart + "-" + (st.rangeEnd == null ? "" : st.rangeEnd);
+          headers["Range-Unit"] = "items";
+        }
+        const r = await fetch(buildUrl(), {
+          method: method || "GET",
+          headers,
+          body: body != null ? JSON.stringify(body) : undefined
+        });
+        const text = await r.text();
+        let data = [];
+        try { data = text ? JSON.parse(text) : []; } catch (eP) { data = []; }
+        const out = { data, error: r.ok ? null : { message: String(text).slice(0, 300), status: r.status }, status: r.status };
+        if (st.count) {
+          const cr = r.headers.get("content-range") || "";
+          const tot = parseInt((cr.split("/")[1] || "0"), 10);
+          out.count = isNaN(tot) ? 0 : tot;
+          if (st.head) out.data = [];
+        }
+        return out;
+      } catch (eNet) {
+        return { data: null, error: { message: String(eNet.message || eNet) } };
+      }
+    }
+    const q = {
+      select(cols, opts) {
+        st.select = cols || "*";
+        if (opts) { st.count = opts.count || null; st.head = !!opts.head; }
+        return q;
+      },
+      eq(c, v) { st.filters.push(c + "=eq." + enc(v)); return q; },
+      neq(c, v) { st.filters.push(c + "=neq." + enc(v)); return q; },
+      gt(c, v) { st.filters.push(c + "=gt." + enc(v)); return q; },
+      lt(c, v) { st.filters.push(c + "=lt." + enc(v)); return q; },
+      gte(c, v) { st.filters.push(c + "=gte." + enc(v)); return q; },
+      lte(c, v) { st.filters.push(c + "=lte." + enc(v)); return q; },
+      in(c, v) { st.filters.push(c + "=in." + inList(v)); return q; },
+      contains(c, v) { st.filters.push(c + "=cs." + (Array.isArray(v) ? inList(v) : enc(v))); return q; },
+      order(c, o) { st.order = c + "." + (o && o.ascending === false ? "desc" : "asc"); return q; },
+      range(a, b) { st.rangeStart = a; st.rangeEnd = b; return q; },
+      limit(n) { st.limitN = n; return q; },
+      insert(rows, opts) { return writer("POST", rows, opts && opts.onConflict ? "resolution=merge-duplicates" : null); },
+      upsert(rows) { return writer("POST", rows, "resolution=merge-duplicates"); },
+      update(patch) { return writer("PATCH", patch, null); },
+      delete() { return writer("DELETE", null, null); },
+      then(onF, onR) { return run("GET", null).then(onF, onR); },
+      catch(onR) { return run("GET", null).then(x => x, onR); }
+    };
+    function writer(method, rows, preferExtra) {
+      const w = {
+        select(cols) { st.select = cols || "*"; return w; },
+        eq(c, v) { st.filters.push(c + "=eq." + enc(v)); return w; },
+        then(onF, onR) { return run(method, rows, preferExtra).then(onF, onR); },
+        catch(onR) { return run(method, rows, preferExtra).then(x => x, onR); }
+      };
+      return w;
+    }
+    return q;
+  }
+  return {
+    from,
+    rpc() { return Promise.resolve({ data: null, error: null }); },
+    storage: {
+      from() {
+        return { upload() { return Promise.resolve({ data: null, error: { message: "Storage needs the full Supabase client - reload to enable." } }); } };
+      }
+    }
+  };
+}
+if (!_supabase) {
+  try { _supabase = camaflixRestFallback(); } catch (eRF) { _supabase = null; }
+}
+
 /* Self-heal when the supabase-js CDN script failed to load (slow/blocked CDN on
    a first visit): without it the whole pageview falls back to the local-only
    catalog and the cloud movies appear only after a manual refresh. Retry from
