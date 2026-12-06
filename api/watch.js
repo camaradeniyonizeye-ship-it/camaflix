@@ -39,6 +39,36 @@ function relatedMovies(rows, m) {
 module.exports = async (req, res) => {
   if (require("../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
   const q = req.query || {};
+
+  /* Agasobanuye Now VIP HD stream resolver (?vip=1&ref=<per-title ref>).
+     Folded into this function to stay inside the Vercel Hobby plan's
+     12-functions-per-deployment cap (a 13th api/*.js file fails every
+     build). Their subscriber token lives in the AGASNOW_VIP_TOKEN env var;
+     the m3u8 links they issue expire after ~4h, so the stream is resolved
+     at play time and never stored playable. Without the token the player
+     falls back to Server 1. */
+  if (q.vip) {
+    const sendJson = function (code, obj) { res.statusCode = code; res.setHeader("Content-Type", "application/json"); res.setHeader("Cache-Control", "no-store"); res.end(JSON.stringify(obj)); };
+    const ref = String(q.ref || "").trim().slice(0, 160);
+    if (!ref) return sendJson(400, { success: false, error: "Missing ref" });
+    const token = process.env.AGASNOW_VIP_TOKEN || "";
+    if (!token) return sendJson(503, { success: false, error: "AGASNOW_VIP_TOKEN is not configured in Vercel environment variables." });
+    try {
+      const r = await fetch("https://agasobanuyenow.com/api/vip/get_stream.php?ref=" + encodeURIComponent(ref), {
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Referer": "https://agasobanuyenow.com/",
+          "Origin": "https://agasobanuyenow.com",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        },
+        signal: AbortSignal.timeout(15000)
+      });
+      const data = await r.json().catch(function () { return null; });
+      if (!r.ok || !data) return sendJson(502, { success: false, error: "VIP stream resolve failed (HTTP " + r.status + ")" });
+      return sendJson(200, { success: !!data.success, stream_url: String(data.stream_url || ""), error: String(data.message || "") });
+    } catch (eVip) { return sendJson(502, { success: false, error: "VIP stream unreachable" }); }
+  }
+
   const url = String(req.url || "").split("?")[0];
   const seg = url.split("/").filter(Boolean);
   const kind = (seg[1] || "").toLowerCase();

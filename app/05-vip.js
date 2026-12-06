@@ -219,6 +219,29 @@ async function activateVipDevice() {
   } catch (err) { alert("VIP Activation Error: " + err.message); }
 }
 
+/* Agasobanuye Now VIP refs resolve at play time through /api/watch?vip=1
+   (their m3u8 links expire after ~4h, so they are never stored playable).
+   Every other vip url plays as stored. */
+let _vipResolving = false;
+async function playVipSrc(raw) {
+  const s = String(raw || "");
+  if (s.indexOf("/api/watch?vip=1") === -1) { setPlayerSrc(s); return; }
+  if (_vipResolving) return;
+  _vipResolving = true;
+  try {
+    const r = await fetch(s, { headers: { "x-admin-pin": (typeof _adminPin === "function" && typeof isAdminUnlocked !== "undefined" && isAdminUnlocked) ? _adminPin() : "" } });
+    const data = await r.json().catch(() => null);
+    if (data && data.success && data.stream_url) setPlayerSrc(data.stream_url);
+    else {
+      alert("VIP HD stream could not be resolved right now" + (data && data.error ? " (" + data.error + ")" : "") + ". Server 1 keeps playing \u2014 enjoy!");
+      switchServer(1);
+    }
+  } catch (eVip) {
+    alert("VIP HD stream could not be resolved right now. Server 1 keeps playing \u2014 enjoy!");
+    switchServer(1);
+  } finally { _vipResolving = false; }
+}
+
 function switchServer(serverNum) {
   if (currentMovie && (currentMovie.comingSoon || currentMovie.coming_soon)) return;
   if (serverNum === "vip") {
@@ -240,7 +263,7 @@ function switchServer(serverNum) {
     }
     const parts = getMovieParts(currentMovie);
     const vIdx = parts ? Math.max(partIndex(activePart), 0) : 0;
-    setPlayerSrc(vips[Math.min(vIdx, vips.length - 1)]);
+    playVipSrc(vips[Math.min(vIdx, vips.length - 1)]);
     return;
   }
   activeServer = serverNum;

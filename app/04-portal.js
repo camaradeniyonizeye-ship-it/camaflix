@@ -111,6 +111,7 @@ const OWNER_PORTAL_HTML = `
               <button type="button" id="agasnowScanBtn" class="ghost" onclick="agasnowScan()" title="Scan Agasobanuye Now’s full catalog (2,973 movies + 713 series) against your library" style="padding:7px 14px;font-size:12.5px">${icon("bug", 13)} Scan Agasobanuye Now</button>
               <button type="button" id="agasnowImportAllBtn" class="ghost" onclick="agasnowImportAll()" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
               <button type="button" id="agasnowUpdatesBtn" class="ghost" onclick="agasnowCheckUpdates(this)" style="display:none;padding:7px 14px;font-size:12.5px">${icon("refresh", 13)} Check new episodes</button>
+              <button type="button" id="agasnowServersBtn" class="ghost" onclick="agasnowBackfillServers(this)" style="padding:7px 14px;font-size:12.5px">${icon("gem", 13)} Backfill Server 2 + VIP</button>
               <span id="agasnowStatus" style="color:#25D366;font-size:12px"></span>
             </div>
             <div id="agasnowBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
@@ -907,7 +908,7 @@ function playEpisode(index, el) {
     wdlBtn.style.display = (dlSrc && dlSrc !== "#") ? "" : "none";
     wdlBtn.innerText = `Download ${epLabel} (Camaflix films)`;
   }
-  if (src) { hideNoWatchPlaceholder(); setPlayerSrc(src); }
+  if (src) { hideNoWatchPlaceholder(); if (activeServer === "vip" && String(src).indexOf("/api/watch?vip=1") !== -1) playVipSrc(src); else setPlayerSrc(src); }
   else {
     const tf = trailerFallbackUrl(currentMovie);
     if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
