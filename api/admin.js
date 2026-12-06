@@ -666,6 +666,7 @@ async function fetchSourceHtml(url) {
 }
 
 module.exports = async (req, res) => {
+  if (require("../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
 
   // Weekly TMDB poster refresh (see lib/refresh-posters.js). Reached directly
   // at /api/refresh-posters through a vercel.json rewrite, or as
@@ -1029,17 +1030,27 @@ module.exports = async (req, res) => {
       + "Several different films can share this title \u2014 use the year and the plot description to pick the RIGHT one, and set same_title_different_film to true when the described film is NOT the most famous one.\n"
       + 'Reply exactly as: {"real_title":"official title","type":"movie" or "series","year":number,"confidence":0-100,"same_title_different_film":true or false,"reason":"one short sentence"}';
     try {
-      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(geminiKey), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          tools: [{ google_search: {} }],
-          generationConfig: { temperature: 0.1 }
-        }),
-        signal: AbortSignal.timeout(25000)
-      });
-      if (!r.ok) return json(res, 502, { error: "Gemini request failed (HTTP " + r.status + ")" });
+      /* Model fallback list: Google retires Gemini models over time, so try
+         newest-first and use the first one that still answers. */
+      const MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"];
+      let r = null, lastStatus = 0;
+      for (const model of MODELS) {
+        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(geminiKey), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }],
+            generationConfig: { temperature: 0.1 }
+          }),
+          signal: AbortSignal.timeout(25000)
+        });
+        lastStatus = resp.status;
+        if (resp.ok) { r = resp; break; }
+        if (resp.status === 400 || resp.status === 403 || resp.status === 404) continue;
+        return json(res, 502, { error: "Gemini request failed (HTTP " + resp.status + ")" });
+      }
+      if (!r) return json(res, 502, { error: "Gemini request failed (HTTP " + lastStatus + ") \u2014 no available model" });
       const data = await r.json();
       const cand = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
       const text = cand.map(p => p.text || "").join("");

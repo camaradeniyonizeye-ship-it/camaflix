@@ -303,6 +303,7 @@ function termsPage() {
 }
 
 module.exports = async (req, res) => {
+  if (require("../../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
   const SITE = originFor(req);
   const section = String((req.query && req.query.section) || "").toLowerCase();
   if (KNOWN_SECTIONS.indexOf(section) === -1) {

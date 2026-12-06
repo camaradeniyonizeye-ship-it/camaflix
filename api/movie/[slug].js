@@ -132,6 +132,7 @@ async function fetchCatalogRows() {
 }
 
 module.exports = async (req, res) => {
+  if (require("../../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
   const SITE = originFor(req);
   const slug = String((req.query && req.query.slug) || "").toLowerCase().replace(/^-+|-+$/g, "");
   const ua = String(req.headers["user-agent"] || "").toLowerCase();

@@ -23,6 +23,7 @@ function decodeSafelink(u) {
 }
 
 module.exports = async (req, res) => {
+  if (require("../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
   try {
     const u = String((req.query && req.query.u) || "");
     const f = String((req.query && req.query.f) || "");
