@@ -245,7 +245,7 @@ return false;
 }
 window.camaflixAdFree=adFree;
 if(adFree())return;
-var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="false";s.async=true;try{s.fetchPriority="high";}catch(e){}s.src=src;document.body.appendChild(s);};
+var mk=function(src){var s=document.createElement("script");s.dataset.cfasync="false";s.async=true;try{s.fetchPriority="low";}catch(e){}s.src=src;document.body.appendChild(s);};
 window.camaflixAds=function(fn){setTimeout(function(){try{fn();}catch(e){}},0);};
 /* SAME PATTERN AS AGASOBANUYENOW: every pop does exactly this —
    1) window.open(destination, "_blank")  2) win.focus()  3) window.location.href = ad.
