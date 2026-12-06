@@ -98,6 +98,25 @@
   .hero-inner{position:relative;z-index:2;padding:10px 24px;display:flex;gap:36px;align-items:center;justify-content:center;max-width:1040px;width:100%;margin:0 auto}
   .hero-poster{cursor:pointer;width:247px;aspect-ratio:2/3;height:auto;object-fit:cover;object-position:center top;border-radius:16px;border:2px solid rgba(255,255,255,.25);box-shadow:0 20px 50px rgba(0,0,0,.9);flex-shrink:0}
   .hero-poster-wrap{display:block;position:relative;flex-shrink:0;max-width:100%}
+  /* Hero slideshow: every slide is self-contained (bg + poster + text + buttons)
+     and cross-fades as a whole, so a poster can never stay behind new text. */
+  #heroSlides{position:absolute;inset:0}
+  .hero-slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:36px 20px;opacity:0;visibility:hidden;transform:scale(1.03);transition:opacity .6s ease,transform .6s ease,visibility 0s linear .6s;pointer-events:none}
+  .hero-slide.active{opacity:1;visibility:visible;transform:scale(1);transition:opacity .6s ease,transform .6s ease;pointer-events:auto;z-index:2}
+  .hero-poster{transition:opacity .35s ease}
+  .hero-poster-skel{display:none;position:absolute;inset:0;border-radius:16px}
+  .hero-slide.is-loading .hero-poster{opacity:0}
+  .hero-slide.is-loading .hero-bg{opacity:0}
+  .hero-slide.is-loading .hero-poster-skel{display:block}
+  .hero-skel-poster{display:block;width:247px;aspect-ratio:2/3;border-radius:16px}
+  .hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.45);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.7;transition:background .2s ease,opacity .2s ease;backdrop-filter:blur(3px);padding:0}
+  .hero-arrow:hover,.hero-arrow:focus-visible{background:rgba(229,9,20,.85);opacity:1}
+  .hero-prev{left:12px}
+  .hero-next{right:12px}
+  .hero-dots{position:absolute;left:0;right:0;bottom:10px;z-index:6;display:flex;gap:6px;justify-content:center}
+  .hero-dot{width:28px;height:16px;border:0;background:transparent;cursor:pointer;padding:0;position:relative}
+  .hero-dot::after{content:"";position:absolute;left:3px;right:3px;top:6px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);transition:background .25s ease}
+  .hero-dot.active::after{background:#e50914}
   .hero-content{max-width:580px}
   .hero small{color:#ff2d2d;letter-spacing:2px;font-weight:800;font-size:12px}
   .hero h1{font-size:42px;margin:8px 0;line-height:1.1}
@@ -303,6 +322,9 @@
   .skeleton{background:linear-gradient(90deg,#15151b 25%,#20202a 37%,#15151b 63%);background-size:400% 100%;animation:skShimmer 1.3s ease infinite;border-radius:10px;display:inline-block}
   @keyframes skShimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
   .sk-card{width:130px;height:230px;flex:0 0 auto}
+  .sk-hero-line{display:block;width:min(420px,82%);height:14px;margin:7px 0;border-radius:7px}
+  .sk-hero-short{width:min(300px,58%)}
+  .sk-dub{width:132px;height:150px;flex:0 0 auto}
   /* Continue watching */
   .resume-wrap{display:inline-flex;flex-direction:column}
   .resume-bar{height:4px;background:#333;border-radius:2px;margin:6px 0 4px;overflow:hidden;width:130px}
@@ -595,6 +617,10 @@
     .hero-poster{width:200px;height:auto;aspect-ratio:2/3;margin:0 auto}
     .hero-content{display:flex;flex-direction:column;align-items:center}
     .hero h1{font-size:28px}
+    .hero-arrow{width:34px;height:34px;font-size:19px;opacity:.55;top:auto;bottom:44px;transform:none}
+    .hero-prev{left:6px}
+    .hero-next{right:6px}
+    .hero-skel-poster{width:200px}
     .btn-row{justify-content:center;gap:10px}
     .btn-row .watch,.btn-row .ghost,.btn-row .vip{min-height:42px}
 

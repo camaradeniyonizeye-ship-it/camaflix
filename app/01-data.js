@@ -40,37 +40,161 @@ const DEFAULT_MOVIES = [
    so visitors never see a tiny "1 title" catalog. Seeded from the last full
    load (localStorage), then refreshed with a fast Supabase exact-count probe
    that returns totals without downloading rows. */
+/* Catalog totals painted into the nav badges the instant any page boots —
+   read from localStorage (camaflix_counts) synchronously so visitors see real
+   numbers at first render, never a waiting "(0)". Refreshed with fast
+   head:true exact-count probes that download zero rows. */
 window.KNOWN_COUNTS = (function () {
-  try {
-    const c = JSON.parse(localStorage.getItem("camaflix_counts_cache_v1"));
-    if (c && (c.total || 0) > 0) return { movies: c.movies || 0, series: c.series || 0, dubbers: c.dubbers || 0, total: c.total || 0, final: false };
-  } catch (eKC) {}
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem("camaflix_counts")); } catch (eKC) {}
+  if (!c || !(c.total > 0)) { try { c = JSON.parse(localStorage.getItem("camaflix_counts_cache_v1")); } catch (eKC2) {} }
+  if (c && (c.total || 0) > 0) return { movies: c.movies || 0, series: c.series || 0, dubbers: c.dubbers || 0, total: c.total || 0, final: false };
   return { movies: 0, series: 0, dubbers: 0, total: 0, final: false };
 })();
 window.CATALOG_FINAL = false;
 function countsSave() {
   const k = window.KNOWN_COUNTS;
-  try { localStorage.setItem("camaflix_counts_cache_v1", JSON.stringify({ movies: k.movies, series: k.series, dubbers: k.dubbers, total: k.total, ts: Date.now() })); } catch (eKC) {}
+  const payload = JSON.stringify({ movies: k.movies, series: k.series, dubbers: k.dubbers, total: k.total, ts: Date.now() });
+  try { localStorage.setItem("camaflix_counts", payload); } catch (eKC) {}
+  try { localStorage.setItem("camaflix_counts_cache_v1", payload); } catch (eKC2) {}
+}
+function paintCountBadges() {
+  const k = window.KNOWN_COUNTS;
+  const unknown = !(window.CATALOG_FINAL || k.total > 0);
+  document.querySelectorAll(".movieCountBadge").forEach(el => { el.innerText = (window.CATALOG_FINAL || k.movies > 0) ? String(k.movies) : (unknown ? "..." : "0"); });
+  document.querySelectorAll(".seriesCountBadge").forEach(el => { el.innerText = (window.CATALOG_FINAL || k.series > 0) ? String(k.series) : (unknown ? "..." : "0"); });
+  const dubEl = document.getElementById("dubbersCountBadge");
+  if (dubEl && (k.dubbers > 0 || window.CATALOG_FINAL)) dubEl.innerText = String(k.dubbers);
 }
 function countsRefresh() {
   if (!_supabase || window.CATALOG_FINAL) return;
   (async () => {
     let total = 0, series = 0;
     try {
-      const r1 = await _supabase.from("movies").select("id", { count: "exact", head: true });
+      const [r1, r2] = await Promise.all([
+        _supabase.from("movies").select("id", { count: "exact", head: true }),
+        _supabase.from("movies").select("id", { count: "exact", head: true }).eq("type", "series")
+      ]);
       total = r1.count || 0;
-      const r2 = await _supabase.from("movies").select("id", { count: "exact", head: true }).eq("type", "series");
       series = r2.count || 0;
     } catch (eKC) { return; }
     if (!total) return;
     const k = window.KNOWN_COUNTS;
-    k.movies = Math.max(k.movies, total - series);
-    k.series = Math.max(k.series, series);
-    k.total = Math.max(k.total, total);
+    k.movies = total - series;
+    k.series = series;
+    k.total = total;
     countsSave();
+    paintCountBadges();
     if (!window.CATALOG_FINAL && typeof renderAllCatalogs === "function") { try { renderAllCatalogs(); } catch (eKC) {} }
   })();
 }
+
+/* ===== 5G-FAST HOMEPAGE: stale-while-revalidate + two-wave slim queries =====
+   The homepage never downloads the catalog. It paints a localStorage snapshot
+   (camaflix_home_cache) at 0ms, then revalidates every section with slim
+   .limit() selects that touch only the card fields. The full paginated
+   catalog loads only for Movies / Series / View-all / Search (see
+   ensureFullCatalog), plus once in the background after the homepage settles. */
+const HOME_CARD_FIELDS = "id,title,type,year,genre,country,dubber,img,rating,views,episodes,coming_soon,created_at,updated_at";
+const HOME_HERO_FIELDS = "id,title,type,year,genre,genres,country,dubber,img,desc,rating,views,trailer,downloadUrl,downloadOverride,episodes,created_at";
+function homeCacheLoad() { try { return JSON.parse(localStorage.getItem("camaflix_home_cache")); } catch (eHC) { return null; } }
+function homeCacheSave(sections) { try { localStorage.setItem("camaflix_home_cache", JSON.stringify(Object.assign({ ts: Date.now() }, sections))); } catch (eHC) {} }
+function applyHomeRows(rows) {
+  if (!rows || !rows.length) return;
+  const seen = new Set(MOVIES.map(m => m.id));
+  const add = rows.filter(r => r && r.title && !seen.has(r.id)).map(m => Object.assign({}, m, { dubber: cleanCatalogName(m.dubber) }));
+  if (add.length) MOVIES = MOVIES.concat(add);
+}
+function renderHomeSections(data) {
+  const paint = (id, list, emptyText) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = (list && list.length) ? list.map(rowCard).join("") : `<p class="row-empty">${emptyText}</p>`;
+  };
+  paint("homeRowNew", data.new, "Nothing here yet.");
+  paint("homeRowSeries", data.series, "No series yet.");
+  paint("homeRowTop", data.top, "Nothing here yet.");
+  paint("homeRowRank", data.rank, "Nothing here yet.");
+  const dubStrip = document.getElementById("homeDubStrip");
+  if (dubStrip && data.dubbers) {
+    dubStrip.innerHTML = data.dubbers.map(d => {
+      return `<a class="dub-strip-item" href="/umusobanuzi/${dubberSlugFor(d.name)}"><img class="expandable-pic" src="${dubPhotoUrl(d.img, 200)}" alt="${escapeHtml(toTitleCase(d.name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.preventDefault();event.stopPropagation();expandPic(this.src,this.alt)"><b>${escapeHtml(toTitleCase(d.name))}</b><small>${d.count || 0} movies</small></a>`;
+    }).join("");
+  }
+}
+async function dubberCountRows() {
+  const counts = {};
+  if (!_supabase) return counts;
+  try {
+    const PAGE = 1000;
+    for (let off = 0; off < 20000; off += PAGE) {
+      const { data } = await _supabase.from("movies").select("dubber").range(off, off + PAGE - 1);
+      if (!Array.isArray(data) || !data.length) break;
+      data.forEach(r => { const k = cleanCatalogName(r && r.dubber); if (k) counts[k] = (counts[k] || 0) + 1; });
+      if (data.length < PAGE) break;
+    }
+  } catch (eDC) {}
+  return counts;
+}
+async function loadHomeFast() {
+  const cached = homeCacheLoad();
+  if (cached) {
+    applyHomeRows([].concat(cached.hero || [], cached.new || [], cached.series || [], cached.top || [], cached.rank || []));
+    renderHomeSections({ new: cached.new, series: cached.series, top: cached.top, rank: cached.rank, dubbers: cached.dubbers });
+    initHeroSlideshow();
+  }
+  if (!_supabase) { loadMoviesFromCloud(); return; }
+  try {
+    /* Wave 1 (immediate): Featured Hero + New on Camaflix, in parallel. */
+    const [heroRes, newRes] = await Promise.all([
+      _supabase.from("movies").select(HOME_HERO_FIELDS).order("id", { ascending: false }).limit(5),
+      _supabase.from("movies").select(HOME_CARD_FIELDS).order("year", { ascending: false }).order("created_at", { ascending: false }).limit(12)
+    ]);
+    if ((newRes.error || !newRes.data) && (heroRes.error || !heroRes.data)) throw new Error((newRes.error && newRes.error.message) || "home query failed");
+    const heroRows = heroRes.data || [];
+    const newRows = newRes.data || [];
+    applyHomeRows(heroRows);
+    applyHomeRows(newRows);
+    renderHomeSections({ new: newRows });
+    initHeroSlideshow();
+    const sections = { hero: heroRows, new: newRows };
+    homeCacheSave(sections);
+    /* Wave 2 (right after Wave 1 renders): Interpreters, Series, Top Rated, Top Watched. */
+    const [seriesRes, topRes, rankRes, dubRes, dubCounts] = await Promise.all([
+      _supabase.from("movies").select(HOME_CARD_FIELDS).eq("type", "series").order("id", { ascending: false }).limit(12),
+      _supabase.from("movies").select(HOME_CARD_FIELDS).order("rating", { ascending: false }).limit(12),
+      _supabase.from("movies").select(HOME_CARD_FIELDS).order("views", { ascending: false }).limit(10),
+      _supabase.from("dubbers").select("name,img,bio,rank").order("id", { ascending: false }),
+      dubberCountRows()
+    ]);
+    const seriesRows = seriesRes.data || [];
+    const topRows = topRes.data || [];
+    const rankRows = (rankRes.data || []).filter(m => !(m.coming_soon || m.comingSoon));
+    const dubbers = (dubRes.data || []).map(r => ({ name: cleanCatalogName(r.name), img: r.img || "", count: dubCounts[cleanCatalogName(r.name)] || 0 })).filter(d => d.name);
+    applyHomeRows(seriesRows);
+    applyHomeRows(topRows);
+    applyHomeRows(rankRows);
+    renderHomeSections({ new: newRows, series: seriesRows, top: topRows, rank: rankRows, dubbers: dubbers });
+    sections.series = seriesRows;
+    sections.top = topRows;
+    sections.rank = rankRows;
+    sections.dubbers = dubbers;
+    homeCacheSave(sections);
+    if (!window.CATALOG_FINAL) { window.KNOWN_COUNTS.dubbers = Math.max(window.KNOWN_COUNTS.dubbers, dubbers.length); countsSave(); paintCountBadges(); }
+  } catch (eHF) {
+    loadMoviesFromCloud();
+  }
+}
+let __fullCatalogStarted = false;
+function ensureFullCatalog() {
+  if (__fullCatalogStarted || window.CATALOG_FINAL) return;
+  __fullCatalogStarted = true;
+  loadMoviesFromCloud();
+}
+(function scheduleIdleFullCatalog() {
+  const go = () => setTimeout(function () { try { ensureFullCatalog(); } catch (eIF) {} }, 3500);
+  if (typeof requestIdleCallback === "function") { try { requestIdleCallback(go, { timeout: 9000 }); return; } catch (eIC) {} }
+  go();
+})();
 
 /* HARD RESET: the site always matches the database. Every boot paginates the
    whole movies table (no row caps, no time windows, no stale-cache paints);

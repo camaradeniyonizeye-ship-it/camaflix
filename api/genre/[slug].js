@@ -137,6 +137,7 @@ function genrePage(name, works, req, reqSlug) {
 }
 
 module.exports = async (req, res) => {
+  if (require("../../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
   const reqSlug = String((req.query && req.query.slug) || "").toLowerCase().replace(/^-+|-+$/g, "");
   const ua = String(req.headers["user-agent"] || "").toLowerCase();
   const isBot = BOT_RE.test(ua);

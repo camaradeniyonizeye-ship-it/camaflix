@@ -38,7 +38,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/captions.js"></script>
 
-<link rel="stylesheet" href="/styles.css?v=15">
+<link rel="stylesheet" href="/styles.css?v=17">
 <script>
 /* SMART-TV / 10-FOOT MODE: big UI on televisions and TV sticks */
 (function(){try{if(/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[BSMKT]|CrKey|GoogleTV|Android TV|Roku|Viera|AppleTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search)){document.documentElement.classList.add("tv");}}catch(e){}})();
@@ -54,8 +54,8 @@
   </div>
   <nav>
     <a id="nav-home" href="/">Home</a>
-    <a id="nav-movies" href="/movies"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg> Movies (<span class="movieCountBadge">0</span>)</a>
-    <a id="nav-series" href="/series"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg> Series (<span class="seriesCountBadge">0</span>)</a>
+    <a id="nav-movies" href="/movies"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg> Movies (<span class="movieCountBadge">...</span>)</a>
+    <a id="nav-series" href="/series"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg> Series (<span class="seriesCountBadge">...</span>)</a>
     <a id="nav-dubbers" href="/abasobanuzi">Interpreters</a>
     <a id="nav-favorites" href="/favorites"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 21C7 16.5 2 13 2 8.5 2 5.4 4.4 3 7.5 3c1.8 0 3.4.9 4.5 2.3C13.1 3.9 14.7 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4.5-5 8-10 12.5z" fill="currentColor" stroke="none"/></svg> My List</a>
     <a id="nav-about" class="active" href="/about">About Us</a>
@@ -250,6 +250,7 @@
 
 
 
+<script>/* Instant catalog counts from localStorage — visitors never wait to see totals */(function(){try{var c=null;try{c=JSON.parse(localStorage.getItem("camaflix_counts")||"null")}catch(e1){}if(!c||!(c.total>0)){try{c=JSON.parse(localStorage.getItem("camaflix_counts_cache_v1")||"null")}catch(e2){}}if(!c||!(c.total>0))return;var p=function(s,v){document.querySelectorAll(s).forEach(function(el){el.innerText=v})};if(c.movies)p(".movieCountBadge",String(c.movies));if(c.series)p(".seriesCountBadge",String(c.series));var d=document.getElementById("dubbersCountBadge");if(d&&c.dubbers)d.innerText=String(c.dubbers);var am=document.getElementById("aboutStatMovies");if(am&&c.movies)am.innerText=c.movies+" movies";var asr=document.getElementById("aboutStatSeries");if(asr&&c.series)asr.innerText=c.series+" series";var ai=document.getElementById("aboutStatInterpreters");if(ai&&c.dubbers)ai.innerText=c.dubbers+" interpreters"}catch(e3){}})();</script>
 <script defer src="/app.js"></script>
 </body>
 </html>

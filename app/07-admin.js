@@ -2080,6 +2080,218 @@ async function agasnowAddAllEpisodes(btnEl) {
   try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
 }
 
+/* ===== More sources: KinyaFilms, Agasobanuye Live, Agasobanuye Films and
+   NCD TV — one shared scan/compare/import pipeline. Every doc goes through
+   daddyBuildPayload (live TMDB enrichment = the proof check) then
+   daddyInsertMovie, exactly like the Daddy M / Oshakur / Agasobanuye Now
+   importers. ===== */
+
+const NEW_SRC_CFG = {
+  kinyafilms: { action: "kinyafilms", label: "KinyaFilms" },
+  agaslive: { action: "agaslive", label: "Agasobanuye Live" },
+  agasfilms: { action: "agasfilms", label: "Agasobanuye Films" },
+  ncdtv: { action: "ncdtv", label: "NCD TV" }
+};
+
+function newSrcProxy(key, payload) {
+  return adminWrite({ action: NEW_SRC_CFG[key].action, payload: payload });
+}
+
+function newSrcEls(key) {
+  return {
+    btn: document.getElementById(key + "ScanBtn"),
+    ia: document.getElementById(key + "ImportAllBtn"),
+    status: document.getElementById(key + "Status"),
+    box: document.getElementById(key + "Box")
+  };
+}
+
+/* Per-source candidate lists. Each entry: { k (unique id), title, guess,
+   dubber, type (movie/tv), doc? (KinyaFilms rows arrive fully parsed). */
+async function kinyaScanEntries() {
+  const entries = [];
+  for (let off = 0; off < 6000; off += 300) {
+    const out = await newSrcProxy("kinyafilms", { op: "rows", offset: off, limit: 300 });
+    const page = (out && out.docs) || [];
+    page.forEach(d => {
+      if (!d || !d.title) return;
+      entries.push({ k: d.slug, title: d.title, guess: d.title, dubber: d.dubber, type: d.type === "Season" ? "tv" : "movie", doc: d });
+    });
+    if (page.length < 300) break;
+  }
+  return entries;
+}
+
+async function agasliveScanEntries(statusEl) {
+  const entries = [];
+  for (let page = 1; page <= 40; page++) {
+    const out = await newSrcProxy("agaslive", { op: "titles", page: page });
+    const list = (out && out.titles) || [];
+    list.forEach(t => entries.push({ k: "agaslive-" + t.id, title: t.title, guess: t.title, type: /\bS\d{1,2}\b/i.test(t.title) || /season/i.test(t.title) ? "tv" : "movie" }));
+    if (statusEl) statusEl.textContent = "Scanning Agasobanuye Live (page " + page + ") ...";
+    if (!out || !out.hasMore) break;
+  }
+  return entries;
+}
+
+async function agasfilmsScanEntries() {
+  const out = await newSrcProxy("agasfilms", { op: "sitemap" });
+  return ((out && out.ids) || []).map(id => ({ k: String(id), slug: String(id), title: "", guess: "Film #" + id, type: "movie" }));
+}
+
+async function ncdtvScanEntries() {
+  const out = await newSrcProxy("ncdtv", { op: "sitemap" });
+  return ((out && out.slugs) || []).map(slug => ({ k: slug, slug: slug, title: "", guess: slug.replace(/-+/g, " "), type: /-s\d{1,2}(-|$)/.test(slug) ? "tv" : "movie" }));
+}
+
+const NEW_SRC_SCAN = {
+  kinyafilms: () => kinyaScanEntries(),
+  agaslive: (statusEl) => agasliveScanEntries(statusEl),
+  agasfilms: () => agasfilmsScanEntries(),
+  ncdtv: () => ncdtvScanEntries()
+};
+
+async function newSrcScan(key) {
+  const cfg = NEW_SRC_CFG[key];
+  if (!cfg) return;
+  const els = newSrcEls(key);
+  const oldLabel = els.btn ? els.btn.innerText : "";
+  if (els.btn) { els.btn.disabled = true; els.btn.innerText = "\u23f3 Scanning..."; }
+  try {
+    if (els.status) { els.status.style.color = "#25D366"; els.status.textContent = "Scanning " + cfg.label + " ..."; }
+    if (els.box) els.box.style.display = "none";
+    const entries = await NEW_SRC_SCAN[key](els.status);
+    if (!entries.length) throw new Error(cfg.label + " returned no titles");
+    if (els.status) els.status.textContent = "Loading your CamaFlix library ...";
+    const byTitle = await oshakurLibraryIndex();
+    const missing = entries.filter(e => {
+      const k = daddyNormTitle(e.title || e.guess || "");
+      return !k || !byTitle.has(k);
+    });
+    window["_newSrc_" + key] = missing;
+    if (!els.box) return;
+    if (!missing.length) {
+      els.box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Nothing missing \u2014 CamaFlix already covers all ' + entries.length + ' ' + cfg.label + ' titles.</div>';
+      els.box.style.display = "block";
+      if (els.ia) els.ia.style.display = "none";
+    } else {
+      const nTv = missing.filter(d => d.type === "tv").length;
+      let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83d\udcdd ' + missing.length + ' likely-missing of ' + entries.length + ' ' + cfg.label + ' titles (' + (missing.length - nTv) + ' movies, ' + nTv + ' series):</div>';
+      missing.slice(0, 400).forEach(d => {
+        html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
+          + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(d.title || d.guess) + (d.dubber ? ' \u2022 <span style="color:#9ca3af">' + escAdminHtml(d.dubber) + '</span>' : '') + (d.type === "tv" ? ' \u2022 <span style="color:#25D366">\ud83c\udfac series</span>' : '') + '</div>'
+          + '<div style="font-size:11px;color:#9ca3af">' + escAdminHtml(d.k) + '</div></div>'
+          + '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="newSrcImportOne(\'' + key + '\', \'' + String(d.k).replace(/'/g, "\\'") + '\', this)">\u2b07\ufe0f Import</button></div>';
+      });
+      if (missing.length > 400) html += '<div style="color:#9ca3af;padding:6px 2px;font-size:12px">... and ' + (missing.length - 400) + ' more (use Import all)</div>';
+      els.box.innerHTML = html;
+      els.box.style.display = "block";
+      if (els.ia) { els.ia.style.display = "inline-block"; els.ia.innerText = "\u2b07\ufe0f Import all " + missing.length + " missing"; }
+    }
+    if (els.status) { els.status.style.color = "#fbbf24"; els.status.textContent = "\ud83d\udcdd " + missing.length + " likely missing of " + entries.length + "."; }
+  } catch (err) {
+    if (els.status) { els.status.style.color = "#ff6b6b"; els.status.textContent = "\u26a0\ufe0f " + (err.message || "Scan failed"); }
+  } finally {
+    if (els.btn) { els.btn.disabled = false; els.btn.innerText = oldLabel; }
+  }
+}
+
+/* Fetch parsed docs for a batch of entries (already-complete docs for
+   KinyaFilms; server-side page/post parsing for the other three). */
+async function newSrcDocsFor(key, items, statusEl) {
+  if (key === "kinyafilms") return items.map(e => e.doc).filter(Boolean);
+  if (key === "agaslive") {
+    const out = await newSrcProxy("agaslive", { op: "posts", ids: items.map(e => parseInt(String(e.k).replace("agaslive-", ""), 10) || 0) });
+    return (out && out.docs) || [];
+  }
+  const out = await newSrcProxy(key, { op: "pages", slugs: items.map(e => e.slug || e.k) });
+  return (out && out.docs) || [];
+}
+
+/* KinyaFilms series episodes live in their separate episodes table. */
+async function kinyaAttachEps(doc) {
+  if (!doc || doc.type !== "Season" || !doc._kinyaId) return;
+  const out = await newSrcProxy("kinyafilms", { op: "eps", ids: [doc._kinyaId] });
+  const parts = out && out.byId && out.byId[doc._kinyaId];
+  if (parts && parts.length) doc.parts = parts;
+}
+
+async function newSrcImportOne(key, k, btnEl) {
+  const cfg = NEW_SRC_CFG[key];
+  const els = newSrcEls(key);
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
+  try {
+    const list = window["_newSrc_" + key] || [];
+    const entry = list.find(e => String(e.k) === String(k));
+    if (!entry) throw new Error("Entry not found \u2014 scan again");
+    const docs = await proxyWithRetry(() => newSrcDocsFor(key, [entry], els.status));
+    const doc = (docs || []).find(d => d && !d.error && String(d.slug) === String(k));
+    if (!doc) throw new Error("Could not load the " + cfg.label + " page");
+    await kinyaAttachEps(doc);
+    const payload = await daddyBuildPayload(doc);
+    if (!payload) throw new Error("No video links on the " + cfg.label + " page");
+    await daddyInsertMovie(payload);
+    window["_newSrc_" + key] = list.filter(e => String(e.k) !== String(k));
+    if (btnEl) btnEl.innerText = "\u2705 Imported";
+    if (els.status) { els.status.style.color = "#25D366"; els.status.textContent = "\u2705 Imported \"" + payload.title + "\""; }
+    try { logActivity("Imported from " + cfg.label + ": \"" + payload.title + "\"."); } catch (eLog) {}
+  } catch (err) {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
+    if (els.status) { els.status.style.color = "#ff6b6b"; els.status.textContent = "\u26a0\ufe0f " + (err.message || "Import failed"); }
+  }
+}
+
+async function newSrcImportAll(key) {
+  const cfg = NEW_SRC_CFG[key];
+  if (!cfg) return;
+  const els = newSrcEls(key);
+  const list = (window["_newSrc_" + key] || []).slice();
+  if (!list.length) return;
+  const nTv = list.filter(d => d.type === "tv").length;
+  if (!confirm("Import all " + list.length + " likely-missing titles from " + cfg.label + " into Supabase?\n\n" + (list.length - nTv) + " movies + " + nTv + " series. Every title is verified against TMDB at import; titles CamaFlix already has are skipped. Keep this tab open and online.")) return;
+  if (els.ia) els.ia.disabled = true;
+  const byTitle = await oshakurLibraryIndex();
+  let ok = 0, skipped = 0, failed = 0, noLinks = 0;
+  const BATCH = key === "kinyafilms" ? 6 : 4;
+  for (let i = 0; i < list.length; i += BATCH) {
+    const batch = list.slice(i, i + BATCH);
+    if (els.status) { els.status.style.color = "#25D366"; els.status.textContent = "\u2b07\ufe0f Importing from " + cfg.label + " " + Math.min(i + BATCH, list.length) + "/" + list.length + " ..."; }
+    let docs = [];
+    try {
+      docs = await proxyWithRetry(() => newSrcDocsFor(key, batch, els.status));
+    } catch (eBatch) { failed += batch.length; continue; }
+    for (const e of batch) {
+      const doc = (docs || []).find(x => x && !x.error && String(x.slug) === String(e.k));
+      if (!doc) { failed++; continue; }
+      try {
+        await kinyaAttachEps(doc);
+        const title = daddyCleanTitle(doc.title) || e.title || e.guess || "";
+        const dd = String(doc.dubber || "").trim().toLowerCase();
+        const have = byTitle.get(daddyNormTitle(title));
+        if (have && (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown)) { skipped++; continue; }
+        const payload = await daddyBuildPayload(doc);
+        if (!payload) { noLinks++; continue; }
+        await daddyInsertMovie(payload);
+        ok++;
+        try { logActivity("Imported from " + cfg.label + ": \"" + payload.title + "\"."); } catch (eLog) {}
+        if (have) have.dubbers.add(dd || "unknown");
+      } catch (eImp) { failed++; }
+      await new Promise(r => setTimeout(r, 200));
+    }
+  }
+  if (els.ia) { els.ia.disabled = false; els.ia.style.display = "none"; }
+  window["_newSrc_" + key] = [];
+  if (els.box) {
+    els.box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 ' + cfg.label + " import finished \u2014 " + ok + " imported"
+      + (skipped ? ", " + skipped + " skipped (already have)" : "")
+      + (noLinks ? ", " + noLinks + " skipped (no video links)" : "")
+      + (failed ? ", " + failed + " failed" : "") + ".</div>";
+    els.box.style.display = "block";
+  }
+  if (els.status) { els.status.style.color = "#25D366"; els.status.textContent = "\u2705 Imported " + ok + " titles from " + cfg.label + "."; }
+  try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
+}
+
 function resetPublishForm() {
   document.getElementById("editMovieId").value = "";
   document.getElementById("qComingSoon").checked = false;
@@ -2359,7 +2571,31 @@ async function adminDeleteMovie(movieId) {
   await loadMoviesFromCloud();
 }
 
-function openAddVipModal() { document.getElementById("addVipModal").classList.add("open"); }
+/* Heavy hidden modals build their inner HTML only on first open so they never
+   slow the initial DOM render. */
+function ensureAddVipModal() {
+  const el = document.getElementById("addVipModal");
+  if (!el || el.firstElementChild) return;
+  el.innerHTML = `
+  <div class="modal" style="text-align:left">
+    <h3><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> Add VIP Subscriber</h3>
+    <form onsubmit="saveVipSubscriber(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <label style="font-size:12px;color:#aaa">Subscriber Name / Phone Number</label>
+      <input id="newVipName" placeholder="e.g. 0781234567 or Jean Paul" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+      <label style="font-size:12px;color:#aaa">Pass Type</label>
+      <select id="newVipPass" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+        <option value="Daily Pass (500 RWF)">Daily VIP Pass (500 RWF)</option>
+        <option value="Weekly Pass (1,500 RWF)" selected>Weekly VIP Pass (1,500 RWF)</option>
+        <option value="Monthly Pass (2,000 RWF)">Monthly VIP Pass (2,000 RWF)</option>
+      </select>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
+        <button type="button" class="ghost" onclick="closeAddVipModal()">Cancel</button>
+        <button type="submit" class="watch" style="padding:8px 16px">Save VIP</button>
+      </div>
+    </form>
+  </div>`;
+}
+function openAddVipModal() { ensureAddVipModal(); document.getElementById("addVipModal").classList.add("open"); }
 function closeAddVipModal() { document.getElementById("addVipModal").classList.remove("open"); }
 
 function saveTokensLocal() {
@@ -2515,7 +2751,29 @@ async function deleteVip(id) {
   refreshAdminUI();
 }
 
-function openGrantModal() { document.getElementById("addGrantModal").classList.add("open"); }
+function ensureGrantModal() {
+  const el = document.getElementById("addGrantModal");
+  if (!el || el.firstElementChild) return;
+  el.innerHTML = `
+  <div class="modal" style="text-align:left">
+    <h3>Grant Permissions</h3>
+    <form onsubmit="saveGrant(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <label style="font-size:12px;color:#aaa">User Identifier (Email or Phone)</label>
+      <input id="grantUser" placeholder="e.g. editor@camaflix.com" required style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+      <label style="font-size:12px;color:#aaa">Access Role</label>
+      <select id="grantRole" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
+        <option value="Full Admin Publisher">Full Admin Publisher</option>
+        <option value="Content Editor">Content Editor</option>
+        <option value="VIP Validator">VIP Validator</option>
+      </select>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
+        <button type="button" class="ghost" onclick="closeGrantModal()">Cancel</button>
+        <button type="submit" class="watch" style="padding:8px 16px">Grant Access</button>
+      </div>
+    </form>
+  </div>`;
+}
+function openGrantModal() { ensureGrantModal(); document.getElementById("addGrantModal").classList.add("open"); }
 function closeGrantModal() { document.getElementById("addGrantModal").classList.remove("open"); }
 
 async function saveGrant(e) {
@@ -2916,8 +3174,11 @@ function renderAllCatalogs() {
     moviesOnlyCount = Math.max(moviesOnlyCount, KC.movies);
     seriesOnlyCount = Math.max(seriesOnlyCount, KC.series);
   }
-  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = moviesOnlyCount);
-  document.querySelectorAll(".seriesCountBadge").forEach(el => el.innerText = seriesOnlyCount);
+  /* Visitors never see a waiting "(0)": unknown totals show "..." until the
+     exact-count probe or the catalog load answers. */
+  const countsUnknown = !(window.CATALOG_FINAL || (KC && KC.total > 0));
+  document.querySelectorAll(".movieCountBadge").forEach(el => el.innerText = moviesOnlyCount || (countsUnknown ? "..." : "0"));
+  document.querySelectorAll(".seriesCountBadge").forEach(el => el.innerText = seriesOnlyCount || (countsUnknown ? "..." : "0"));
   loadNotificationsFromCloud();
   const dubCountEl = document.getElementById("dubbersCountBadge");
   const dubbersTotal = Math.max(DUBBERS.length, (KC && KC.total > MOVIES.length ? KC.dubbers : 0));
@@ -2942,23 +3203,15 @@ function renderAllCatalogs() {
   const homeSeries = MOVIES.filter(m => m.type === "series").slice(0, 12);
   const homeTop = [...MOVIES].sort((a, b) => displayRating(b).avg - displayRating(a).avg).slice(0, 12);
   renderResumeRow();
-  const homeRowNewEl = document.getElementById("homeRowNew");
-  if (homeRowNewEl) homeRowNewEl.innerHTML = homeNew.length ? homeNew.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
-  const homeRowSeriesEl = document.getElementById("homeRowSeries");
-  if (homeRowSeriesEl) homeRowSeriesEl.innerHTML = homeSeries.length ? homeSeries.map(rowCard).join("") : `<p class="row-empty">No series yet.</p>`;
-  const homeRowTopEl = document.getElementById("homeRowTop");
-  if (homeRowTopEl) homeRowTopEl.innerHTML = homeTop.length ? homeTop.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
   const homeRank = MOVIES.filter(m => !(m.comingSoon || m.coming_soon)).sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 10);
-  const rankEl = document.getElementById("homeRowRank");
-  if (rankEl) rankEl.innerHTML = homeRank.length ? homeRank.map(rowCard).join("") : `<p class="row-empty">Nothing here yet.</p>`;
+  renderHomeSections({
+    new: homeNew,
+    series: homeSeries,
+    top: homeTop,
+    rank: homeRank,
+    dubbers: DUBBERS.map(d => ({ name: d.name, img: d.img, count: MOVIES.filter(m => sameName(m.dubber, d.name)).length }))
+  });
   paintFavBadge();
-  const dubStrip = document.getElementById("homeDubStrip");
-  if (dubStrip) {
-    dubStrip.innerHTML = DUBBERS.map(d => {
-      const stripCount = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-      return `<a class="dub-strip-item" href="/umusobanuzi/${dubberSlugFor(d.name)}"><img class="expandable-pic" src="${dubPhotoUrl(d.img, 200)}" alt="${escapeHtml(toTitleCase(d.name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'" onclick="event.preventDefault();event.stopPropagation();expandPic(this.src,this.alt)"><b>${escapeHtml(toTitleCase(d.name))}</b><small>${stripCount} movies</small></a>`;
-    }).join("");
-  }
   syncYearDropdown();
   renderMovies();
   paintGenreChips();

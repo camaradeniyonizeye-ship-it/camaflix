@@ -447,7 +447,24 @@ function reportIssue() {
   window.open("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b", "_blank");
 }
 
+/* Heavy hidden modal builds its inner HTML only on first open so it never
+   slows the initial DOM render. */
+function ensureVipModal() {
+  const el = document.getElementById("vipModal");
+  if (!el || el.firstElementChild) return;
+  el.innerHTML = `
+  <div class="modal">
+    <h3 id="modalPlanTitle"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> Weekly VIP Pass — 1,500 RWF</h3>
+    <p>Send payment via <b>MTN MoMo</b> to <b>Camarade (1599372)</b> [USSD: *182*8*1*1599372#], then confirm on WhatsApp for instant <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> VIP activation:</p>
+    <div class="momo-code">MoMo: 1599372 (Camarade) — dial *182*8*1*1599372#</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> Confirm on WhatsApp</button>
+      <button class="ghost" onclick="closeVipModal()">Close</button>
+    </div>
+  </div>`;
+}
 function openVipModal(plan) {
+  ensureVipModal();
   document.getElementById("modalPlanTitle").innerText = plan;
   document.getElementById("modalWaBtn").onclick = () => {
     window.open("https://wa.me/250798373539?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation to 1599372 (Camarade):"), "_blank");

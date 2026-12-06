@@ -31,6 +31,7 @@ async function tmdbError(res) {
 }
 
 module.exports = async (req, res) => {
+  if (require("../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
   if (req.method !== "GET") return json(res, 405, { error: "Method not allowed" });
 
   const query = typeof req.query.query === "string" ? req.query.query.trim() : "";

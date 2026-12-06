@@ -93,6 +93,7 @@ function filterSeriesTab() {
 let currentGenrePageName = "";
 let suspendedGenre = null;
 function mountCatalog(mountId, mode) {
+  if (typeof ensureFullCatalog === "function") { try { ensureFullCatalog(); } catch (eFC) {} }
   const bar = document.getElementById("moviesFilters");
   const grid = document.getElementById("moviesGrid");
   const mount = document.getElementById(mountId);
