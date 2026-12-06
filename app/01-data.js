@@ -383,7 +383,7 @@ function playerSrc(u) {
   /* Hosts serving X-Frame-Options: SAMEORIGIN render the browser's "refused
      to connect" error page inside the player - refuse them up front so the
      no-watch placeholder (or download button) takes over instead. */
-  if (/^https?:\/\/(?:[^\/]*\.)?(?:media\.cm|playmogo\.com|filemoon\.org)\//i.test(str) || /^https?:\/\/drive\.usercontent\.google\.com\/download/i.test(str)) return "";
+  if (/^https?:\/\/(?:[^\/]*\.)?(?:media\.cm|playmogo\.com|filemoon\.org)\//i.test(str) || /^https?:\/\/drive\.usercontent\.google\.com\/download/i.test(str) || PURGED_BUNNY_RE.test(str)) return "";
   /* swishsrv.com/<id> is a full site page wrapping the same id on hgcloud */
   const sw = str.match(/swishsrv\.com\/(?:e\/)?([a-zA-Z0-9]+)/i);
   if (sw) return `https://hgcloud.to/e/${sw[1]}`;
@@ -467,9 +467,16 @@ function playerSrc(u) {
   return str;
 }
 
+/* Bunny streaming libraries 539190 and 747755 were purged provider-side -
+   every link on them was verified dead, so they never count as a watch src. */
+const PURGED_BUNNY_RE = /iframe\.mediadelivery\.net\/embed\/(539190|747755)\//i;
+
+function deadStreamUrl(u) { return PURGED_BUNNY_RE.test(String(u || "")); }
+
 function watchSrcFor(m) {
   if (!m) return "";
-  if ((m.watchUrl || "").trim()) return m.watchUrl;
+  const w = (m.watchUrl || "").trim();
+  if (w && !PURGED_BUNNY_RE.test(w)) return w;
   const dl = parseUniversalLink(m.downloadOverride || m.downloadUrl || "");
   return dl.watchUrl || "";
 }

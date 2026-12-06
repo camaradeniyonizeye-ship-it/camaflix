@@ -302,15 +302,12 @@ function switchServer(serverNum) {
       return;
     }
     if (pw) { hideNoWatchPlaceholder(); setPlayerSrc(pw); }
-    else {
-      const tf = trailerFallbackUrl(currentMovie);
-      if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
-      else { showNoWatchPlaceholder(dlRaw ? `Watch link not added for Part ${activePart} yet — Download Part ${activePart} below.` : `Part ${activePart} links not added yet — coming soon.`); }
-    }
+    else { showNoWatchPlaceholder(dlRaw ? `Watch link not added for Part ${activePart} yet — Download Part ${activePart} below.` : `Part ${activePart} links not added yet — coming soon.`); }
     return;
   }
 
-  const dlRaw2 = currentMovie.downloadOverride || currentMovie.downloadUrl || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
+  const rawDl2 = currentMovie.downloadOverride || currentMovie.downloadUrl || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
+  const dlRaw2 = deadStreamUrl(rawDl2) ? "" : rawDl2;
   markDl(dlBtn, dlRaw2 || "#", `${currentMovie.title}-Camaflix.mp4`);
   dlBtn.style.display = dlRaw2 ? "" : "none";
   dlBtn.innerText = "Download (Camaflix films)";
@@ -332,11 +329,7 @@ function switchServer(serverNum) {
   }
   const wSrc = watchSrcFor(currentMovie);
   if (wSrc) { hideNoWatchPlaceholder(); setPlayerSrc(wSrc); }
-  else {
-    const tf = trailerFallbackUrl(currentMovie);
-    if (tf) { hideNoWatchPlaceholder(); setPlayerSrc(tf); }
-    else { showNoWatchPlaceholder(dlRaw2 ? "Watch link not added yet — Download is available below." : "Links not added yet — coming soon."); }
-  }
+  else { showNoWatchPlaceholder(dlRaw2 ? "This title's watch link is not available right now — Download it below." : "The watch link for this title is not available right now — check back soon."); }
 }
 
 function expandPic(src, name) {

@@ -1795,6 +1795,22 @@ function agasnowProxy(payload) {
   return adminWrite({ action: "agasnow", payload: payload });
 }
 
+/* Does the real media filename an embed page plays agree with the title we
+   are about to store? Compares normalized words, ignoring the episode
+   prefix ("S01 - EP01 -") and the dubber tail (" - Perfect"). When the
+   source itself mislabeled its video, the import refuses it instead of
+   putting the wrong movie under the wrong title again. */
+function streamFileMatches(title, file) {
+  if (!file) return true;
+  const norm = (s) => String(s || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "").trim();
+  const a = norm(String(title || "").replace(/\s*by\s+[^-]*$/i, ""));
+  const f = norm(String(file).replace(/^S\d+\s*-\s*EP\d+\s*-\s*/i, "").split(/\s+-\s+/)[0]);
+  const ff = norm(file);
+  if (!a || !f) return true;
+  if (ff.includes(a) || a.includes(ff) || f.includes(a) || a.includes(f)) return true;
+  return a.length > 5 && f.length > 5 && a.slice(0, 12) === f.slice(0, 12);
+}
+
 /* Slug -> { title, dubber } guesses (mirrors the server-side helper; used for
    scan-time display + matching \u2014 real values are confirmed at import). */
 function agasnowSlugParts(slug) {
@@ -1897,6 +1913,7 @@ async function agasnowBuildAndInsert(doc, statusEl) {
     parts = await agasnowFetchEps(doc.slug, doc.episodes, statusEl, "Fetching episodes");
     if (!parts.length) throw new Error("No episode video links found");
   }
+  if (!streamFileMatches(doc.title, doc.streamFile)) throw new Error("Refused: their video file is \"" + doc.streamFile + "\", not \"" + doc.title + "\" - re-check on the source site");
   const payload = await daddyBuildPayload({ title: doc.title, dubber: doc.dubber, category: "", type: doc.type, poster: doc.poster, description: doc.description, parts: parts });
   if (!payload) throw new Error("No video links on the Agasobanuye Now page");
   await daddyInsertMovie(payload);
@@ -1931,7 +1948,7 @@ async function agasnowImportAll() {
   const box = document.getElementById("agasnowBox");
   if (btn) btn.disabled = true;
   const byTitle = await oshakurLibraryIndex();
-  let ok = 0, skipped = 0, failed = 0, noLinks = 0;
+  let ok = 0, skipped = 0, failed = 0, noLinks = 0, mismatched = 0;
   /* Movies first (fast, 3-page batches), then series one by one. */
   const movies = list.filter(d => d.type !== "tv");
   const series = list.filter(d => d.type === "tv");
@@ -1951,6 +1968,7 @@ async function agasnowImportAll() {
         const dd = String(doc.dubber || "").trim().toLowerCase();
         const have = byTitle.get(daddyNormTitle(title));
         if (have && (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown)) { skipped++; continue; }
+        if (!streamFileMatches(title, doc.streamFile)) { mismatched++; continue; }
         const payload = await daddyBuildPayload(doc);
         if (!payload) { noLinks++; continue; }
         await daddyInsertMovie(payload);
@@ -1984,6 +2002,7 @@ async function agasnowImportAll() {
     box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Agasobanuye Now import finished \u2014 ' + ok + " imported"
       + (skipped ? ", " + skipped + " skipped (already have that dubber's version)" : "")
       + (noLinks ? ", " + noLinks + " skipped (no video links)" : "")
+      + (mismatched ? ", " + mismatched + " REFUSED (source video does not match the title)" : "")
       + (failed ? ", " + failed + " failed" : "") + ".</div>";
   }
   if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported " + ok + " titles from Agasobanuye Now."; }
@@ -3561,6 +3580,65 @@ async function libraryMergeEpisodes() {
     try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
   } catch (err) {
     if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Episode merge failed"); }
+  }
+}
+
+/* 4) Live content check + reset of broken Agasobanuye Now links. The server
+   opens every embed page and compares the REAL media filename it plays with
+   the row title, and checks BOTH download fields (Server 1 = downloadUrl,
+   Server 2 = downloadOverride) for title match and liveness. Wrong-content
+   rows are DELETED (their metadata is wrong too), dead-stream rows keep
+   their title but lose the dead watchUrl (download-only), and broken
+   downloads lose only the offending field. A full backup of every touched
+   row comes back in the response and is saved to a downloadable file before
+   anything is written. */
+async function libraryLinkReset() {
+  const status = document.getElementById("libCleanStatus");
+  try {
+    const wrong = [], dead = [], deadDl = [], wrongDl = [], unverified = [];
+    const backup = [];
+    let total = 0, offset = 0, okCount = 0;
+    for (;;) {
+      if (status) status.textContent = "\ud83d\udd0d Content check " + offset + "/" + (total || "?") + " Agasobanuye Now titles (streams + downloads) ...";
+      const out = await adminWrite({ action: "linkscan", payload: { offset: offset, limit: 120 } });
+      total = out.total || total;
+      okCount += out.ok || 0;
+      (out.wrong || []).forEach(x => wrong.push(x));
+      (out.dead || []).forEach(x => dead.push(x));
+      (out.dead_dl || []).forEach(x => { if (!deadDl.some(d => d.id === x.id && d.server === x.server)) deadDl.push(x); });
+      (out.wrong_dl || []).forEach(x => { if (!wrongDl.some(d => d.id === x.id && d.server === x.server)) wrongDl.push(x); });
+      (out.unverified || []).forEach(x => unverified.push(x));
+      (out.backup || []).forEach(x => backup.push(x));
+      offset += out.scanned || 120;
+      if (!out.scanned || offset >= total) break;
+    }
+    if (status) status.textContent = "\u2705 Checked " + total + " titles \u2014 " + okCount + " verified, " + wrong.length + " wrong video, " + dead.length + " dead stream, " + wrongDl.length + " mismatched download, " + deadDl.length + " dead download, " + unverified.length + " unverifiable.";
+    if (!wrong.length && !dead.length && !deadDl.length && !wrongDl.length) return;
+    const wrongList = wrong.slice(0, 12).map(x => "\u2022 " + x.title + " \u2192 actually plays \"" + x.file + "\"").join("\n");
+    const wrongDlList = wrongDl.slice(0, 8).map(x => "\u2022 " + x.title + " (Server " + x.server + ") \u2192 downloads \"" + x.file + "\"").join("\n");
+    const msg = "Content check finished.\n\n"
+      + okCount + " titles verified correct.\n"
+      + wrong.length + " play the WRONG video under their title:\n" + wrongList + (wrong.length > 12 ? "\n\u2026 and " + (wrong.length - 12) + " more" : "")
+      + "\n\n" + dead.length + " dead streams (removed from the source site).\n"
+      + wrongDl.length + " download links carry the WRONG movie (Server 1 = main download, Server 2 = backup):\n" + wrongDlList + (wrongDl.length > 8 ? "\n\u2026 and " + (wrongDl.length - 8) + " more" : "")
+      + "\n\n" + deadDl.length + " dead download links.\n"
+      + unverified.length + " use wrapper players that cannot be checked automatically (left untouched).\n\n"
+      + "RESET: the " + wrong.length + " wrong titles will be DELETED, the " + dead.length + " dead watch links cleared (titles stay, download-only) and the " + (wrongDl.length + deadDl.length) + " broken download links cleared (only the broken Server 1/Server 2 field, streams kept).\n"
+      + "A full backup file of every touched row will download first. Continue?";
+    if (!confirm(msg)) { if (status) status.textContent = "\u2139\ufe0f Reset cancelled \u2014 nothing was changed."; return; }
+    const blob = new Blob([JSON.stringify({ generated: new Date().toISOString(), wrong: wrong, dead: dead, wrong_dl: wrongDl, dead_dl: deadDl, unverified: unverified, backup: backup }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "camaflix-reset-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    if (status) status.textContent = "\u2699\ufe0f Resetting " + wrong.length + " titles + " + dead.length + " dead links ...";
+    const out = await adminWrite({ action: "reset_broken", payload: { wrong_ids: wrong.map(x => x.id), dead_ids: dead.map(x => x.id), wrong_dl_ids: wrongDl.map(x => ({ id: x.id, server: x.server || 1 })), dead_dl_ids: deadDl.map(x => ({ id: x.id, server: x.server || 1 })) } });
+    if (status) status.style.color = "#25D366";
+    if (status) status.textContent = "\u2705 Reset done \u2014 " + (out.deleted || 0) + " wrong titles deleted, " + (out.nulled || 0) + " dead watch links cleared, " + (out.dl_cleared || 0) + " broken downloads cleared (" + (out.dl1_cleared || 0) + " Server 1, " + (out.dl2_cleared || 0) + " Server 2). Backup downloaded.";
+    try { logActivity("Library reset: " + (out.deleted || 0) + " wrong-content titles deleted, " + (out.nulled || 0) + " dead watch links cleared, " + (out.dl_cleared || 0) + " broken downloads cleared (content-verified scan)."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Content check failed"); }
   }
 }
 
