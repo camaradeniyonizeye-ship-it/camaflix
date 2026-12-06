@@ -17,7 +17,7 @@
     "api/admin.js": {
       "maxDuration": 300
     },
-    "api/page/[section].js": {
+    "api/page/\\[section\\].js": {
       "includeFiles": "index.html"
     }
   },
