@@ -743,12 +743,26 @@ let currentMovie = null;
 let activeServer = 1;
 let activePart = "A";
 
-function openMovie(title, autoPlay = false, opts = null) {
+async function openMovie(title, autoPlay = false, opts = null) {
   const m = MOVIES.find(x => x.title === title) || MOVIES[0];
   if (!m) return;
   currentMovie = m;
   activeServer = 1;
   activePart = "A";
+  /* Episodes no longer ride inside the big catalog download (5G-fast boot).
+     A watch page hydrates just the row it needs - one indexed query - before
+     rendering, so the episode sidebar, /watch/.../ep-N deep links and part
+     tabs behave exactly as before. */
+  if (!Array.isArray(m.episodes) && !m.__epTried && _supabase && m.id) {
+    m.__epTried = true;
+    try {
+      const hy = await Promise.race([
+        _supabase.from("movies").select("id,episodes").eq("id", m.id).single(),
+        new Promise(r => setTimeout(() => r({ data: null }), 4000))
+      ]);
+      if (hy && hy.data && Array.isArray(hy.data.episodes) && hy.data.episodes.length) m.episodes = hy.data.episodes;
+    } catch (eHy) {}
+  }
   try {
     const path = window.location.pathname || "";
     if (!path.startsWith("/watch/")) {
