@@ -3300,7 +3300,7 @@ function renderAllCatalogs() {
   const homeTop = [...MOVIES].sort((a, b) => displayRating(b).avg - displayRating(a).avg).slice(0, 12);
   renderResumeRow();
   const homeRank = MOVIES.filter(m => !(m.comingSoon || m.coming_soon)).sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 10);
-  renderHomeSections({
+  if (typeof renderHomeSections === "function") renderHomeSections({
     new: homeNew,
     series: homeSeries,
     top: homeTop,
