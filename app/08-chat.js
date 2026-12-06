@@ -1752,8 +1752,42 @@
     }
   });
 
+  /* Free-tier message cap: 20 chats per day for non-VIP devices. VIP and
+     owner devices (deviceVip()) are unlimited. Usage lives in localStorage
+     per calendar day; the server adds a generous per-IP abuse brake. */
+  const FREE_CHAT_LIMIT = 20;
+  function chatUsage() {
+    const today = new Date().toISOString().slice(0, 10);
+    try {
+      const u = JSON.parse(localStorage.getItem('camaflix_chat_usage') || '{}');
+      if (u && u.date === today && typeof u.count === 'number') return u;
+    } catch (e) {}
+    return { date: today, count: 0 };
+  }
+  function bumpChatUsage() {
+    const u = chatUsage();
+    u.count += 1;
+    try { localStorage.setItem('camaflix_chat_usage', JSON.stringify(u)); } catch (e) {}
+  }
+  function chatLimitReached() {
+    if (typeof deviceVip === 'function' && deviceVip()) return false;
+    return chatUsage().count >= FREE_CHAT_LIMIT;
+  }
+  function showChatLimitBubble() {
+    const msg = 'You have used all ' + FREE_CHAT_LIMIT + ' free Camaflix AI messages for today. Your messages reset at midnight \u2014 or activate a VIP pass on this device for unlimited AI chats.';
+    const m = appendMessage('', 'bot', {});
+    const body = m.querySelector('.gem-ai-body');
+    body.innerHTML = renderBotHtml(msg);
+    m.dataset.raw = msg;
+    attachTurnTools(m);
+    if (autoScrollEnabled) scrollToBottom();
+    buzz([30, 60, 30]);
+  }
+
   async function runPrompt(text, files, appendUser) {
     if (generating) return;
+    if (chatLimitReached()) { showChatLimitBubble(); return; }
+    bumpChatUsage();
     const attachList = Array.isArray(files) ? files : (files ? [files] : []);
     lastPrompt = { text: text || '', image: attachList.length === 1 ? attachList[0] : null, files: attachList };
     if (appendUser) {

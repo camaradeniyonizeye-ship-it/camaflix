@@ -447,6 +447,13 @@ const UQLOAD_EMBED = /((?:[a-z0-9-]+\.)?uqload\.[a-z]{2,4})\/(?:embed-)?([a-zA-Z
 
 function playerSrc(u) {
   const str = absoluteUrl(u);
+  /* Hosts serving X-Frame-Options: SAMEORIGIN render the browser's "refused
+     to connect" error page inside the player - refuse them up front so the
+     no-watch placeholder (or download button) takes over instead. */
+  if (/^https?:\/\/(?:[^\/]*\.)?(?:media\.cm|playmogo\.com|filemoon\.org)\//i.test(str)) return "";
+  /* swishsrv.com/<id> is a full site page wrapping the same id on hgcloud */
+  const sw = str.match(/swishsrv\.com\/(?:e\/)?([a-zA-Z0-9]+)/i);
+  if (sw) return `https://hgcloud.to/e/${sw[1]}`;
   const hg = str.match(STREAM_HOST_EMBED);
   if (hg) return `https://hgcloud.to/e/${hg[1]}`;
   const yt = str.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
@@ -835,6 +842,15 @@ function setPlayerSrc(u) {
   } else {
     stopDirectVideo();
     iframe.removeAttribute("src");
+    /* A non-empty link that no transform could embed (blocked host) gets the
+       placeholder instead of a silent dead player. Server buttons stay
+       visible so Server 2 / VIP remain reachable. */
+    if (u && /^https?:/i.test(absoluteUrl(u))) {
+      const msg = document.getElementById("noWatchMsg");
+      const box = document.getElementById("noWatchBox");
+      if (msg) msg.innerText = "This video host blocks embedded playback \u2014 use the Download button below or switch servers.";
+      if (box) box.style.display = "flex";
+    }
   }
 }
 
