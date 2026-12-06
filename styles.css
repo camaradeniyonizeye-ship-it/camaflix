@@ -222,8 +222,12 @@
   .meta-red{color:#ff4d4d;font-weight:700}
 
   /* Detail / Watch Page */
-  .breadcrumb{padding:16px 30px;color:#999;font-size:12px}
-  .breadcrumb a{color:#999;cursor:pointer;text-decoration:none}.breadcrumb a:hover{color:#fff}
+  .breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:14px 30px 2px;font-size:13.5px;color:#8a8a8a;line-height:1.4}
+  .breadcrumb a{color:#c9c9c9;cursor:pointer;text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:5px;transition:color .15s}
+  .breadcrumb a:hover{color:#ff4d4d}
+  .breadcrumb a .ic{vertical-align:-2px}
+  .breadcrumb .crumb-sep{color:#555;user-select:none;font-size:12px}
+  .breadcrumb .crumb-here{color:#fff;font-weight:800;display:inline-flex;align-items:center;gap:5px;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   .watch-container{width:100%;max-width:1520px;margin:0 auto;padding:16px 3%}
   .player-box{background:#000;border-radius:12px;overflow:hidden;border:1px solid #222;box-shadow:0 10px 30px rgba(0,0,0,.8);margin-bottom:14px;width:100%;position:relative}
@@ -260,6 +264,11 @@
   .watch-title-meta h1{font-size:26px;margin-bottom:4px}
   .watch-meta-sub{color:#999;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .watch-meta-sub b{color:#ff4d4d}
+  .watch-meta-sub #wDubberPill{display:inline-flex;align-items:center;min-width:0}
+  .watch-meta-sub .dubber-pill{margin-top:0}
+  .watch-meta-sub .dubber-pill.large{padding:4px 14px 4px 6px}
+  .watch-meta-sub .dubber-pill.large .dubber-pill-avatar{width:28px;height:28px}
+  .watch-meta-sub .dubber-pill.large .dubber-pill-name{font-size:13.5px;max-width:42vw}
 
   .action-buttons-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
   .action-btn{background:#18181c;color:#fff;border:1px solid #2e2e36;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:.2s}
@@ -627,7 +636,8 @@
     .section{padding:18px 16px 8px}
     .filters{padding:12px 16px;gap:8px;margin:0}
     .filters button,.filters select{min-height:42px;padding:8px 14px;font-size:13px;max-width:100%}
-    .breadcrumb{padding:14px 16px}
+    .breadcrumb{padding:12px 16px 2px;font-size:12.5px;gap:6px}
+    .breadcrumb .crumb-here{max-width:52vw}
     .profile{padding:10px 16px 24px}
     .ad{margin:12px 16px}
     .vip-box{margin:16px}

@@ -48,6 +48,11 @@ window.KNOWN_COUNTS = (function () {
   return { movies: 0, series: 0, dubbers: 0, total: 0, final: false };
 })();
 window.CATALOG_FINAL = false;
+/* Watch pages (server-rendered /watch/... hydrated by the SPA) carry no home
+   grids — the heavy catalog rendering is skipped there so taps respond fast. */
+function isWatchPath() {
+  try { return (window.location.pathname || "").indexOf("/watch/") === 0; } catch (eWP) { return false; }
+}
 function countsSave() {
   const k = window.KNOWN_COUNTS;
   try { localStorage.setItem("camaflix_counts_cache_v1", JSON.stringify({ movies: k.movies, series: k.series, dubbers: k.dubbers, total: k.total, ts: Date.now() })); } catch (eKC) {}
@@ -98,7 +103,7 @@ async function loadMoviesFromCloud() {
     syncYearDropdown();
     applyFiltersFromUrl();
     renderAllCatalogs();
-    initHeroSlideshow();
+    if (!isWatchPath()) initHeroSlideshow();
     refreshAdminUI();
   };
   /* OSHAKUR-STYLE FIRST PAINT: pull the newest rows from the edge-cached
@@ -378,7 +383,7 @@ function playerSrc(u) {
   /* Hosts serving X-Frame-Options: SAMEORIGIN render the browser's "refused
      to connect" error page inside the player - refuse them up front so the
      no-watch placeholder (or download button) takes over instead. */
-  if (/^https?:\/\/(?:[^\/]*\.)?(?:media\.cm|playmogo\.com|filemoon\.org)\//i.test(str)) return "";
+  if (/^https?:\/\/(?:[^\/]*\.)?(?:media\.cm|playmogo\.com|filemoon\.org)\//i.test(str) || /^https?:\/\/drive\.usercontent\.google\.com\/download/i.test(str)) return "";
   /* swishsrv.com/<id> is a full site page wrapping the same id on hgcloud */
   const sw = str.match(/swishsrv\.com\/(?:e\/)?([a-zA-Z0-9]+)/i);
   if (sw) return `https://hgcloud.to/e/${sw[1]}`;

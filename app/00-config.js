@@ -478,7 +478,8 @@ function syncCountryDropdowns() {
   const qSel = document.getElementById("qCountry");
   if (qSel) {
     const cur = qSel.value;
-    qSel.innerHTML = countries.map(c => `<option value="${escapeHtml(c.v)}">${escapeHtml(c.l)}</option>`).join("") +
+    qSel.innerHTML = `<option value="">Country of origin…</option>` +
+      countries.map(c => `<option value="${escapeHtml(c.v)}">${escapeHtml(c.l)}</option>`).join("") +
       `<option value="__NEW__">New</option>`;
     if (cur && cur !== "__NEW__" && countries.some(c => c.v === cur || countryKey(c.v) === countryKey(cur))) qSel.value = countries.find(c => c.v === cur || countryKey(c.v) === countryKey(cur)).v;
   }

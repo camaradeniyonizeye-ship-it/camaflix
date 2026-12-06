@@ -1,4 +1,4 @@
-const { SITE, esc, slugify, toTitleCase, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchDubbers, fetchRatingCount, findDubberRow, countPillFor, cardFootFor, adultTagFor, verifiedBadgeFor } = require("../lib/layout");
+const { SITE, esc, slugify, toTitleCase, posterFor, dubberImgFor, renderPage, sendNotFound, fetchCatalogRows, fetchDubbers, fetchRatingCount, findDubberRow, countPillFor, cardFootFor, adultTagFor, verifiedBadgeFor, breadcrumbTrail } = require("../lib/layout");
 const { videoSource } = require("../lib/player");
 
 /* Meta tag pattern: YEAR • COUNTRY • GENRE — empty segments (and their dots) are skipped. */
@@ -190,7 +190,7 @@ module.exports = async (req, res) => {
     : "<p class=\"row-empty\">Nothing here yet.</p>";
 
   const body = `<div id="watch" class="page active">
-  <div class="breadcrumb"><a href="/">Home</a> \u203A <a href="${esc(catUrl)}">${esc(catLabel)}</a> \u203A <b style="color:#fff" id="wTitle2">${esc(title)}</b></div>
+  ${breadcrumbTrail([{ label: "Home", href: "/" }, { label: catLabel, href: catUrl }, { label: title, id: "wTitle2" }])}
 
   <div class="watch-container">
     <div class="watch-split" id="watchSplit">

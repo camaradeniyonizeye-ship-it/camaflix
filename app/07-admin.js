@@ -2411,7 +2411,10 @@ function resetPublishForm() {
   syncCountryDropdowns();
   document.getElementById("qGenre").value = "Action";
   document.getElementById("qNewGenreInput").value = "";
-  document.getElementById("qCountry").value = "Rwanda";
+  /* No country preselect: a forced default silently stamped "Rwanda" onto
+     foreign titles (Gladiator II, Furiosa...). The publisher picks the real
+     origin, TMDB fetch fills it, or it stays empty — never a wrong guess. */
+  document.getElementById("qCountry").value = "";
   document.getElementById("qNewCountryInput").value = "";
   toggleNewGenreInput();
   toggleNewCountryInput();
@@ -2434,6 +2437,11 @@ async function adminQuickPublish(e) {
   const hasTwoParts = type === "movie" && document.getElementById("qHasTwoParts").value === "yes";
   const year = parseInt(document.getElementById("qYear").value) || 2026;
   let country = document.getElementById("qCountry").value;
+  if (!country) {
+    alert("Select the country of origin first (or choose New and type it). The TMDB fetch button also fills it automatically.");
+    document.getElementById("qCountry").focus();
+    return;
+  }
   const driveRaw = document.getElementById("qDrive").value.trim();
   const telegramRaw = document.getElementById("qTelegram").value.trim();
   const downloadOverride = document.getElementById("qDownloadOverride").value.trim();
@@ -3279,6 +3287,12 @@ function renderAllCatalogs() {
   const dubCountEl = document.getElementById("dubbersCountBadge");
   const dubbersTotal = Math.max(DUBBERS.length, (KC && KC.total > MOVIES.length ? KC.dubbers : 0));
   if (dubCountEl) dubCountEl.innerText = dubbersTotal;
+
+  /* WATCH PAGES: keep the header count badges above, then stop — the home
+     grids do not exist there, and sorting + rendering the full 3,399-row
+     catalog on every paint blocked the main thread and delayed every button
+     on the watch page. */
+  if (typeof isWatchPath === "function" && isWatchPath()) { paintFavBadge(); return; }
 
   const aboutStatMovies = document.getElementById("aboutStatMovies");
   if (aboutStatMovies && (MOVIES.length > 0 || (KC && KC.total > 0))) aboutStatMovies.innerText = moviesOnlyCount + " movies";
