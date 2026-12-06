@@ -1073,8 +1073,8 @@ module.exports = async (req, res) => {
     try {
       /* Model fallback list: Google retires Gemini models over time, so try
          newest-first and use the first one that still answers. */
-      const MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"];
-      let r = null, lastStatus = 0;
+      const MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3-flash-preview", "gemini-3.1-flash-lite"];
+      let r = null, lastStatus = 0, lastBody = "";
       for (const model of MODELS) {
         const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(geminiKey), {
           method: "POST",
@@ -1088,12 +1088,13 @@ module.exports = async (req, res) => {
         });
         lastStatus = resp.status;
         if (resp.ok) { r = resp; break; }
+        if (!lastBody) lastBody = (await resp.text().catch(() => "")).slice(0, 200);
         /* 429 (rate limit) also falls through to the next model so one
            exhausted quota never fails the whole fact-check. */
         if (resp.status === 400 || resp.status === 403 || resp.status === 404 || resp.status === 429) continue;
         return json(res, 502, { error: "Gemini request failed (HTTP " + resp.status + ")" });
       }
-      if (!r) return json(res, 502, { error: "Gemini request failed (HTTP " + lastStatus + ") \u2014 no available model" });
+      if (!r) return json(res, 502, { error: "Gemini request failed (HTTP " + lastStatus + ") \u2014 no available model" + (lastBody ? ": " + lastBody : "") });
       const data = await r.json();
       const cand = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
       const text = cand.map(p => p.text || "").join("");
