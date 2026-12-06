@@ -406,10 +406,20 @@ function agasnowEmbedStream(embedHtml) {
    Non-mp4 ids (wixmp urlset) need manifests we cannot repackage, so they
    are skipped and the title keeps Server 1 only. */
 function agasnowServer2(html) {
-  const m = String(html || "").match(/const\s+downloadId\s*=\s*"([^"]+)"/i);
-  if (!m) return "";
-  const u = m[1].replace(/\\\//g, "/").trim();
-  return /\.mp4([?#]|$)/i.test(u) ? u : "";
+  const s = String(html || "");
+  const m = s.match(/const\s+downloadId\s*=\s*"([^"]+)"/i);
+  if (m) {
+    const u = m[1].replace(/\\\//g, "/").trim();
+    if (/\.mp4([?#]|$)/i.test(u)) return u;
+  }
+  /* Server 2's dominant shape: a third-party embed host (abyssplayer.com)
+     rendered inside .player-container. Those hosts ship no X-Frame-Options,
+     so the iframe URL plays directly in our page player. */
+  const ifr = s.match(/<div class="player-container">\s*<iframe[^>]*src="(https?:\/\/[^"\s]+)"/i)
+    || s.match(/<iframe[^>]*class="[^"]*player[^"]*"[^>]*src="(https?:\/\/[^"\s]+)"/i)
+    || s.match(/<iframe[^>]*src="(https?:\/\/[^"\s]+)"[^>]*>\s*<\/iframe>\s*<\/div>\s*<div[^>]*class="[^"]*player-actions/i);
+  if (ifr && !/agasobanuyenow\.com\/(?:movies|movie|tv|series)\//i.test(ifr[1])) return ifr[1].replace(/&amp;/g, "&").trim();
+  return "";
 }
 
 /* VIP watch page (/watch/server/vip):  const vipRef = "<opaque ref>"  is the
