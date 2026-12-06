@@ -1169,10 +1169,17 @@ function daddyResolveDubber(dubberRaw) {
   return toTitleCase(raw);
 }
 
+/* Weekly-digest / recap posts from the source sites ("Films Zasohotse",
+   "Za Weekend", "Yabaye Iki"...) are catalog noise, never real titles. Every
+   importer funnels through daddyBuildPayload, so one gate here keeps them out
+   of the DB for good. */
+const SOURCE_JUNK_TITLE = /zasohotse|za week(?:nd|end)|weekly|zo kureba|yabaye iki|ukunda agasobanuye|nizindi\b|films za muri|icyumweru cya|urukurikirane rw\s*'|iyi paji/i;
+
 async function daddyBuildPayload(doc) {
   if (!doc) return null;
   const parts = (doc.parts || []).filter(p => p && (p.streamingLink || p.downloadLink));
   const clean = daddyCleanTitle(doc.title) || String(doc.title || "").trim();
+  if (SOURCE_JUNK_TITLE.test(clean) || SOURCE_JUNK_TITLE.test(String(doc.dubber || ""))) return null;
   /* Type safety net: a doc typed "Movie" whose parts carry real "Episode N"
      labels (Oshakur/AgasNow season pages) is a season, not a movie. */
   const episodeLabeled = parts.length >= 2 && parts.every(p => p.label && /episode/i.test(String(p.label)));
