@@ -16,12 +16,14 @@
     },
     "api/admin.js": {
       "maxDuration": 300
-    },
-    "api/page/\\[section\\].js": {
-      "includeFiles": "index.html"
     }
   },
   "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
     {
       "source": "/:path*",
       "has": [
@@ -59,40 +61,36 @@
       "permanent": true
     }
   ],
-  "rewrites": {
-    "beforeFiles": [
-      {
-        "source": "/",
-        "destination": "/api/page/home"
-      }
-    ],
-    "afterFiles": [
-      {
-        "source": "/api/refresh-posters",
-        "destination": "/api/admin?action=refresh_posters"
-      },
-      {
-        "source": "/favorites",
-        "destination": "/favorites.html"
-      },
-      {
-        "source": "/sitemap.xml",
-        "destination": "/api/sitemap"
-      },
-      {
-        "source": "/watch/:path*",
-        "destination": "/api/watch"
-      },
-      {
-        "source": "/umusobanuzi/:path*",
-        "destination": "/api/interpreter"
-      },
-      {
-        "source": "/genre/:slug",
-        "destination": "/api/genre/:slug"
-      }
-    ]
-  },
+  "rewrites": [
+    {
+      "source": "/api/refresh-posters",
+      "destination": "/api/admin?action=refresh_posters"
+    },
+    {
+      "source": "/boot-catalog",
+      "destination": "/api/page/home?format=json"
+    },
+    {
+      "source": "/favorites",
+      "destination": "/favorites.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/watch/:path*",
+      "destination": "/api/watch"
+    },
+    {
+      "source": "/umusobanuzi/:path*",
+      "destination": "/api/interpreter"
+    },
+    {
+      "source": "/genre/:slug",
+      "destination": "/api/genre/:slug"
+    }
+  ],
   "headers": [
     {
       "source": "/app/(.*)",

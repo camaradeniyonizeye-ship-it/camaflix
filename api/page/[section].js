@@ -1,5 +1,3 @@
-const fs = require("fs");
-const path = require("path");
 const { slugify } = require("../../lib/slug");
 
 const SUPABASE_URL = "https://tawnugozqkjukpchjehd.supabase.co";
@@ -23,15 +21,13 @@ async function fetchMovies(qs) {
   return all;
 }
 
-/* OSHAKUR-STYLE FIRST PAINT: oshakurfilms.com feels faster because every byte
-   a visitor needs for the first screen arrives INSIDE the HTML from a CDN edge
-   — no client-side database wait before the first grid paints. The homepage is
-   served here (rewrite / -> /api/page/home) with the newest catalog rows
-   inlined as window.__BOOT_ROWS__; the SPA paints from that instantly and then
-   still fetches the full catalog in the background exactly as before. Edge-
-   cached like oshakur's BunnyCDN. Same rendering, no new serverless function.
-   FIELDS must mirror app/01-data.js CATALOG_FIELDS (minus episodes) so the
-   boot rows have exactly the shape the SPA expects. */
+/* OSHAKUR-STYLE FIRST PAINT: oshakurfilms.com feels faster because the first
+   screen's data comes from a CDN edge instead of a client-side database wait.
+   This endpoint (/boot-catalog, edge-cached) hands the SPA the newest catalog
+   rows in ONE request; the SPA paints the grid and hero from it instantly and
+   then still fetches the full catalog in the background exactly as before.
+   No new serverless function. BOOT_FIELDS must mirror app/01-data.js
+   CATALOG_FIELDS (minus episodes) so boot rows have exactly the SPA's shape. */
 const BOOT_FIELDS = 'id,title,type,year,genre,genres,country,countries,dubber,rating,views,img,desc,watchUrl,downloadUrl,downloadOverride,telegramUrl,trailer,coming_soon,created_at,vip_url';
 const BOOT_LIMIT = 250;
 let _bootRows = null;
@@ -48,15 +44,6 @@ async function bootRows() {
     }
   } catch (e) {}
   return _bootRows;
-}
-function homeShell(req, rows) {
-  let html;
-  try { html = fs.readFileSync(path.join(__dirname, "..", "..", "index.html"), "utf8"); } catch (e) { return null; }
-  if (!html || html.indexOf("</body>") === -1) return null;
-  const boot = rows && rows.length
-    ? '<script>window.__BOOT_ROWS__=' + JSON.stringify(rows).split("<").join("\\u003c") + ';window.__BOOT_TS__=' + Date.now() + '</script>'
-    : "";
-  return html.replace("</body>", boot + "\n</body>");
 }
 
 const KNOWN_SECTIONS = ["movies", "series", "interpreters", "vip", "about", "privacy", "terms"];
@@ -345,18 +332,18 @@ module.exports = async (req, res) => {
   const SITE = originFor(req);
   const section = String((req.query && req.query.section) || "").toLowerCase();
   if (section === "home") {
-    let rows = null;
-    try { rows = await bootRows(); } catch (e) { rows = null; }
-    const html = homeShell(req, rows);
-    if (html) {
-      res.statusCode = 200;
-      res.setHeader("Content-Type", "text/html; charset=utf-8");
-      res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
-      return res.end(html);
+    if (String(req.query && req.query.format) !== "json") {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.end("Not found");
+      return;
     }
-    res.statusCode = 302;
-    res.setHeader("Location", SITE + "/index.html");
-    return res.end();
+    let rows = [];
+    try { rows = (await bootRows()) || []; } catch (e) { rows = []; }
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
+    return res.end(JSON.stringify(rows));
   }
   if (KNOWN_SECTIONS.indexOf(section) === -1) {
     res.statusCode = 404;
