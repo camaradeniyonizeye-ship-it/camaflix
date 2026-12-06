@@ -1,12 +1,27 @@
 /* Camaflix Films - shared frontend entry.
-   Loads the app modules in order on every page (async=false keeps execution order).
-   Supabase client, routing, search/filter and rendering all live in /app/*.js. */
+   Loads the app modules in order (async=false keeps execution order).
+   5G-fast boot: the Camaflix AI module (108KB, fully self-contained FAB) is
+   the only module not needed for the first paint - it loads right after the
+   page goes interactive instead of blocking it. */
 (function () {
-  var MODULES = ["00-config", "09-admin-api", "01-data", "02-cards", "03-catalog", "04-portal", "05-vip", "06-social", "07-admin", "08-chat", "08-boot"];
-  for (var i = 0; i < MODULES.length; i++) {
-    var s = document.createElement("script");
-    s.src = "/app/" + MODULES[i] + ".js?v=mpa54";
-    s.async = false;
-    document.head.appendChild(s);
+  var V = "mpa54";
+  var CORE = ["00-config", "09-admin-api", "01-data", "02-cards", "03-catalog", "04-portal", "05-vip", "06-social", "07-admin", "08-boot"];
+  var HEAVY = ["08-chat"];
+  function load(list) {
+    for (var i = 0; i < list.length; i++) {
+      var s = document.createElement("script");
+      s.src = "/app/" + list[i] + ".js?v=" + V;
+      s.async = false;
+      document.head.appendChild(s);
+    }
   }
+  load(CORE);
+  var kicked = false;
+  var kick = function () { if (kicked) return; kicked = true; load(HEAVY); };
+  var idleKick = function () {
+    if (typeof requestIdleCallback === "function") { try { requestIdleCallback(kick, { timeout: 4000 }); return; } catch (eIdle) {} }
+    setTimeout(kick, 2500);
+  };
+  if (document.readyState === "complete") idleKick();
+  else window.addEventListener("load", idleKick);
 })();

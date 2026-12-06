@@ -75,7 +75,11 @@ function countsRefresh() {
 /* HARD RESET: the site always matches the database. Every boot paginates the
    whole movies table (no row caps, no time windows, no stale-cache paints);
    the localStorage copy is a last-resort OFFLINE fallback only, under a new
-   cache key so a poisoned old cache can never paint a shrunken catalog. */
+   cache key so a poisoned old cache can never paint a shrunken catalog.
+   5G-fast: the boot download carries every card/watch field EXCEPT episodes,
+   which are 57% of the raw catalog JSON — they arrive in a background pass
+   (loadEpisodesInBackground) and watch pages hydrate the one row they need. */
+const CATALOG_FIELDS = "id,title,type,year,genre,genres,country,countries,dubber,rating,views,img,desc,watchUrl,downloadUrl,downloadOverride,telegramUrl,trailer,coming_soon,created_at,vip_url";
 async function loadMoviesFromCloud() {
   const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
   countsRefresh();
@@ -109,26 +113,28 @@ async function loadMoviesFromCloud() {
     let all = [];
     for (let off = 0; ; off += PAGE) {
       const { data: page, error: pageErr } = await _supabase.from('movies')
-        .select('*').order('id', { ascending: false }).range(off, off + PAGE - 1);
+        .select(CATALOG_FIELDS).order('id', { ascending: false }).range(off, off + PAGE - 1);
       if (pageErr || !Array.isArray(page) || !page.length) break;
       all = all.concat(page);
       if (page.length < PAGE) break;
     }
     if (all.length) {
       try {
-        localStorage.setItem("camaflix_movies_cache_v2", JSON.stringify(all));
+        localStorage.setItem("camaflix_movies_cache_v3", JSON.stringify(all));
+        localStorage.removeItem("camaflix_movies_cache_v2");
         localStorage.removeItem("camaflix_movies_cache_v1");
       } catch (eQuota) {}
       paint(all, true);
+      loadEpisodesInBackground();
     } else {
       fellBack = true;
-      const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v2")) || [];
+      const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v3")) || [];
       paint(offline.length ? offline : DEFAULT_MOVIES, false);
       window.CATALOG_FINAL = true;
     }
   } catch (err) {
     fellBack = true;
-    const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v2")) || [];
+    const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v3")) || [];
     paint(offline.length ? offline : DEFAULT_MOVIES, false);
     window.CATALOG_FINAL = true;
   }
@@ -137,6 +143,37 @@ async function loadMoviesFromCloud() {
     window.camaflix_cloud_retry = true;
     setTimeout(function () { try { loadMoviesFromCloud(); } catch (eRetry) {} }, 6000);
   }
+}
+
+/* Episodes are 57% of the raw catalog JSON — too heavy for the boot download.
+   They arrive here, right after the grid is already on screen, and restore the
+   episode pills, part tabs and card labels; watch pages additionally hydrate
+   their own row the moment they open. */
+let _episodesLoaded = false;
+async function loadEpisodesInBackground() {
+  if (_episodesLoaded || !_supabase) return;
+  _episodesLoaded = true;
+  const run = async () => {
+    try {
+      const PAGE = 1000;
+      let merged = false;
+      for (let off = 0; ; off += PAGE) {
+        const { data, error } = await _supabase.from("movies")
+          .select("id,episodes").not("episodes", "is", null)
+          .order("id", { ascending: false }).range(off, off + PAGE - 1);
+        if (error || !Array.isArray(data) || !data.length) break;
+        for (const row of data) {
+          const m = MOVIES.find(x => x.id === row.id);
+          if (m && !Array.isArray(m.episodes) && Array.isArray(row.episodes) && row.episodes.length) m.episodes = row.episodes;
+        }
+        merged = true;
+        if (data.length < PAGE) break;
+      }
+      if (merged) renderAllCatalogs();
+    } catch (eEps) {}
+  };
+  if (typeof requestIdleCallback === "function") { try { requestIdleCallback(run, { timeout: 12000 }); return; } catch (eIdle) {} }
+  setTimeout(run, 3500);
 }
 
 // One-time rescue tool: movies published before the Supabase schema fix were

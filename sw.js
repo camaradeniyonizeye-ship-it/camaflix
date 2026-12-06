@@ -48,6 +48,20 @@ async function swr(req, cacheName) {
   return res;
 }
 
+/* App modules and versioned assets (?v=) must ALWAYS come from the network:
+   answering a new version's URL from the install cache served stale old code
+   next to new code and broke pages. The cache is only the offline fallback. */
+async function networkFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) cache.put(req, res.clone());
+    return res;
+  } catch (eNet) {
+    return (await cache.match(req)) || (await cache.match(new URL(req.url).pathname));
+  }
+}
+
 /* API data: fresh when possible, cache as backup */
 function netThenCache(req, ms) {
   return new Promise((resolve) => {
@@ -84,7 +98,15 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(swr(req, SHELL_CACHE).then((res) => res || caches.match("/index.html")));
     return;
   }
-  if (isFont || (sameOrigin && (ASSET_EXT.test(url.pathname) || url.pathname.startsWith("/app/")))) {
+  if (sameOrigin && (url.pathname === "/app.js" || url.pathname.startsWith("/app/"))) {
+    e.respondWith(networkFirst(req, ASSET_CACHE));
+    return;
+  }
+  if (sameOrigin && url.search && ASSET_EXT.test(url.pathname)) {
+    e.respondWith(networkFirst(req, ASSET_CACHE));
+    return;
+  }
+  if (isFont || (sameOrigin && ASSET_EXT.test(url.pathname))) {
     e.respondWith(swr(req, ASSET_CACHE));
     return;
   }
