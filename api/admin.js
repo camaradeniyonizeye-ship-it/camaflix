@@ -151,6 +151,11 @@ function yearFromSlugOrTitle(s) {
   return (y >= 1920 && y <= 2049) ? y : 0;
 }
 
+/* Weekly-digest / recap posts on the source sites ("Films Zasohotse",
+   "Za Weekend", "Yabaye Iki"...) are catalog noise, never real titles. The
+   parsers blank their titles so no importer can file them into the DB. */
+const SRC_JUNK_TITLE = /zasohotse|za week(?:nd|end)|weekly|zo kureba|yabaye iki|ukunda agasobanuye|nizindi\b|films za muri|icyumweru cya|urukurikirane rw\s*'|iyi paji/i;
+
 /* Markdown fallback (jina relay answers in Markdown, not HTML): rebuild the
    Daddy-M-shaped doc from "Title:" headers, paragraphs, images and links. */
 function srcMdDoc(md, slug, type) {
@@ -159,6 +164,7 @@ function srcMdDoc(md, slug, type) {
   const titleM = t.match(/^Title:\s*(.+)$/mi) || t.match(/^#\s+(.+)$/mi);
   if (titleM) {
     doc.title = titleM[1].replace(/\[(.+)\]\(.*\)/g, "$1").trim().slice(0, 200);
+    if (SRC_JUNK_TITLE.test(doc.title)) doc.title = "";
     const yM = doc.title.match(/\s*\((19\d{2}|20\d{2})\)\s*$/);
     if (yM) { doc.year = parseInt(yM[1], 10); doc.title = doc.title.slice(0, yM.index).trim(); }
   }
@@ -207,6 +213,7 @@ function oshakurParsePage(html, slug) {
   doc.year = yearFromSlugOrTitle(slug) || yearFromSlugOrTitle(doc.title);
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   doc.title = oshakurStripTags(h1 ? h1[1] : "").slice(0, 200);
+  if (SRC_JUNK_TITLE.test(doc.title)) doc.title = "";
   const ogImg = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
   if (ogImg) doc.poster = srcRealPoster(ogImg[1]);
@@ -374,6 +381,7 @@ function agasnowParseDetail(html, slug, type) {
   title = title.replace(/\s*\((?:19|20)\d{2}\)\s*/g, " ").replace(/\s*Agasobanuye\s+by\s+[\s\S]*$/i, " ").replace(/\s*[-|]\s*Agasobanuye Now\s*$/i, " ").replace(/\s+/g, " ").trim();
   const guess = agasnowSlugParts(slug);
   doc.title = title || (guess.title.charAt(0).toUpperCase() + guess.title.slice(1));
+  if (SRC_JUNK_TITLE.test(doc.title)) doc.title = "";
   doc.dubber = guess.dubber ? guess.dubber.replace(/\b\w/g, c => c.toUpperCase()) : "";
   const ogImg = html.match(/<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i)
     || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
