@@ -155,6 +155,7 @@ const OWNER_PORTAL_HTML = `
             <button type="button" class="ghost" onclick="libraryMergeEpisodes()" style="padding:7px 14px;font-size:12.5px">${icon("play", 13)} Merge standalone episodes</button>
             <button type="button" class="ghost" onclick="libraryFixMeta()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Fix years &amp; genres (TMDB)</button>
             <button type="button" class="ghost" onclick="libraryDeleteDupes()" style="padding:7px 14px;font-size:12.5px">${icon("trash", 13)} Delete exact duplicates</button>
+            <button type="button" class="ghost" onclick="libraryLinkReset()" style="padding:7px 14px;font-size:12.5px">${icon("download", 13)} Content check &amp; reset broken links</button>
             <span id="libCleanStatus" style="color:#25D366;font-size:12px"></span>
           </div>
         </div>

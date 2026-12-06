@@ -1,0 +1,1954 @@
+{
+  "generated": "2026-12-06T19:08:18.440Z",
+  "wrong_content_deleted": [
+    131,
+    2437,
+    2759,
+    2771,
+    3294,
+    3393,
+    3518
+  ],
+  "dead_stream_watchurl_cleared": [
+    2212,
+    2313,
+    2331,
+    2615,
+    2707,
+    2832,
+    3135,
+    3383,
+    3396,
+    3401,
+    3494,
+    3579,
+    3578,
+    3581,
+    3580,
+    3582,
+    3583,
+    3645,
+    3665,
+    3666,
+    3896,
+    3943
+  ],
+  "dead_download_cleared": [
+    208,
+    212,
+    224,
+    223,
+    227,
+    225,
+    229,
+    230,
+    235,
+    232,
+    496,
+    497,
+    556,
+    540,
+    879,
+    889,
+    974,
+    979,
+    982,
+    1033,
+    1137,
+    1648
+  ],
+  "rows": [
+    {
+      "id": 131,
+      "title": "The 3 Killer Pigs",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Horror",
+      "genres": [
+        "Horror",
+        "Kinyarwanda"
+      ],
+      "dubber": "Siniya",
+      "rating": 8.9,
+      "views": 1001,
+      "desc": "A desperate farmer resorts to a dark blood pact to recover his stolen livestock, unleashing three vicious killer pigs that return to their birthplace for a bloody rampage.",
+      "img": "https://image.tmdb.org/t/p/original/mfNvQfGDRVp4NWofAtxNaZsLJDq.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-cycle-by-siniya",
+      "downloadUrl": null,
+      "telegramUrl": "https://abyssplayer.com/xsHSypu-k",
+      "episodes": [],
+      "created_at": "2026-11-25T14:30:19.682865+00:00",
+      "country": "US",
+      "downloadOverride": null,
+      "countries": [
+        "USA"
+      ],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=beOOgQoo6i0"
+    },
+    {
+      "id": 208,
+      "title": "Tangled",
+      "type": "movie",
+      "year": 2025,
+      "genre": "Animation",
+      "genres": [
+        "Animation",
+        "Kinyarwanda"
+      ],
+      "dubber": "CamaFlix",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "Feisty teenager Rapunzel, who has long and magical hair, wants to go and see sky lanterns on her eighteenth birthday, but she's bound to a tower by her overprotective mother. She strikes a deal with Flynn Rider, a charming wanted thief, and the duo set off on an action-packed escapade.",
+      "img": "https://image.tmdb.org/t/p/original/a7svpe2ivTjhqX0OfIF1FgXCpyQ.jpg",
+      "watchUrl": "https://drive.google.com/file/d/15ZJsvO3-RsMZGWhRqTtP2REaDW9PXv_N/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=15ZJsvO3-RsMZGWhRqTtP2REaDW9PXv_N&export=download&confirm=t",
+      "telegramUrl": "https://drive.google.com/file/d/15ZJsvO3-RsMZGWhRqTtP2REaDW9PXv_N/preview",
+      "episodes": [],
+      "created_at": "2026-12-03T20:50:24.999014+00:00",
+      "country": "USA",
+      "downloadOverride": "",
+      "countries": [
+        "USA"
+      ],
+      "coming_soon": false,
+      "vip_url": "https://drive.google.com/file/d/15ZJsvO3-RsMZGWhRqTtP2REaDW9PXv_N/view?usp=drive_link",
+      "trailer": "https://www.youtube.com/watch?v=ycoY201RTRo"
+    },
+    {
+      "id": 212,
+      "title": "El Candidato",
+      "type": "series",
+      "year": 2020,
+      "genre": "Action & Adventure",
+      "genres": [
+        "Action & Adventure",
+        "Kinyarwanda"
+      ],
+      "dubber": "Sikov",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "Rookie CIA field operative Isabel Alfaro works alongside infamous CIA legend Wayne Addison to bring down Rafael Bautista, Mexico's most vicious and brilliant narco. Her mission brings her into conflict with Eduardo Yzaguirre, her former boyfriend and the current Mayor of Mexico City, the cleanest and most inspirational politician in the country.",
+      "img": "https://image.tmdb.org/t/p/original/pKOc4pD4epSNobTJBHYKUeCYQc3.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1XSJjdqmJIX8eVHpzu1wilmId-RmwAWXz/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1XSJjdqmJIX8eVHpzu1wilmId-RmwAWXz&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": [
+        {
+          "dl": "",
+          "num": 1,
+          "url": "https://drive.google.com/file/d/1XSJjdqmJIX8eVHpzu1wilmId-RmwAWXz/preview",
+          "title": "Episode 1",
+          "added_at": "2026-12-03T21:14:26.477Z"
+        },
+        {
+          "dl": "",
+          "num": 2,
+          "url": "https://drive.google.com/file/d/1eoKkguURFXhUxc5urUR32CPyeUa7Wuf2/preview",
+          "title": "Episode 2",
+          "added_at": "2026-12-03T21:14:26.477Z"
+        },
+        {
+          "dl": "",
+          "num": 3,
+          "url": "https://drive.google.com/file/d/1PLbF9uj3HQIu2fzMMPjoK_85qRZn9fEC/preview",
+          "title": "Episode 3",
+          "added_at": "2026-12-03T21:14:26.477Z"
+        },
+        {
+          "dl": "",
+          "num": 4,
+          "url": "https://drive.google.com/file/d/1P7JA2VcSK7ATXUTaU5xZzNLJ52rg2SPU/preview",
+          "title": "Episode 4",
+          "added_at": "2026-12-03T21:14:26.477Z"
+        },
+        {
+          "dl": "",
+          "num": 5,
+          "url": "https://drive.google.com/file/d/1jVRw_HOGNxVoS0KSUYvMUhPJYDdMYntU/preview",
+          "title": "Episode 5",
+          "added_at": "2026-12-03T21:14:26.478Z"
+        },
+        {
+          "dl": "",
+          "num": 6,
+          "url": "https://drive.google.com/file/d/1EWyAYOkXzwBYcXEHplzAGM7o_q23rllY/preview",
+          "title": "Episode 6",
+          "added_at": "2026-12-03T21:14:26.478Z"
+        },
+        {
+          "dl": "",
+          "num": 7,
+          "url": "https://drive.google.com/file/d/19MvVM0F4nXiXH0VRjwJ5AGZ894cc-sqr/preview",
+          "title": "Episode 7",
+          "added_at": "2026-12-03T21:14:26.478Z"
+        },
+        {
+          "dl": "",
+          "num": 8,
+          "url": "https://drive.google.com/file/d/1sadCV1Bt6fLhI5ugACk-w8gXhXpiJLxg/preview",
+          "title": "Episode 8",
+          "added_at": "2026-12-03T21:14:26.478Z"
+        },
+        {
+          "dl": "",
+          "num": 9,
+          "url": "https://drive.google.com/file/d/1zPjQvN-8Mv-MLb_Th6afo6VTxR1pF19k/preview",
+          "title": "Episode 9",
+          "added_at": "2026-12-03T21:14:26.478Z"
+        },
+        {
+          "dl": "",
+          "num": 10,
+          "url": "https://drive.google.com/file/d/1Bx7HIs0SVm9KmtUMchBfpLCwcrPFXWcD/preview",
+          "title": "Episode 10",
+          "added_at": "2026-12-03T21:14:26.478Z"
+        }
+      ],
+      "created_at": "2026-12-03T21:14:28.284803+00:00",
+      "country": "Mexico",
+      "downloadOverride": "",
+      "countries": [
+        "Mexico"
+      ],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=iQ0UfQ08irc"
+    },
+    {
+      "id": 223,
+      "title": "Kesong Puti",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Erotic",
+      "genres": [
+        "Erotic",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Kabosi",
+      "rating": 8.9,
+      "views": 2,
+      "desc": "Have a taste of VMX Newest Temptation Apphle Celso. Lena, a Kesong Puti vendor, meets a charming dairy supplier Manny. Their chemistry sparks a daring secret that transforms her humble cheese into their town’s obsession.",
+      "img": "https://image.tmdb.org/t/p/original/8zYU8hlKR5111IToxXvv5575tZG.jpg",
+      "watchUrl": "https://drive.google.com/file/d/19Sf67FyVexwKWMNZ5RE316ZTM1TQUrfq/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=19Sf67FyVexwKWMNZ5RE316ZTM1TQUrfq&export=download&confirm=t",
+      "telegramUrl": "https://drive.google.com/file/d/19Sf67FyVexwKWMNZ5RE316ZTM1TQUrfq/preview",
+      "episodes": [],
+      "created_at": "2026-12-03T23:22:56.282278+00:00",
+      "country": "Philippines",
+      "downloadOverride": "",
+      "countries": [
+        "Philippines"
+      ],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=DDW1sMYwhTo"
+    },
+    {
+      "id": 224,
+      "title": "Hayok",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Drama",
+      "genres": [
+        "Erotic",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Kabosi",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "A feisty thriller about a fiercely independent woman who becomes the obsession of a contractor desperate to possess her. But when betrayal turns violent, she strikes back with a revenge that destroys his pride and control.",
+      "img": "https://image.tmdb.org/t/p/original/i4FFY9mskUpJLnLXQwZSTn3f1Ek.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1_ysPIgLXYFCot8TN2CIw5fA5Aa4LvN8A/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1_ysPIgLXYFCot8TN2CIw5fA5Aa4LvN8A&export=download&confirm=t",
+      "telegramUrl": "https://drive.google.com/file/d/1_ysPIgLXYFCot8TN2CIw5fA5Aa4LvN8A/preview",
+      "episodes": [],
+      "created_at": "2026-12-03T23:26:00.40219+00:00",
+      "country": "Philippines",
+      "downloadOverride": "",
+      "countries": [
+        "Philippines"
+      ],
+      "coming_soon": false,
+      "vip_url": "https://drive.google.com/file/d/1_ysPIgLXYFCot8TN2CIw5fA5Aa4LvN8A/view?usp=drive_link",
+      "trailer": "https://www.youtube.com/watch?v=GgfnANIRCzE"
+    },
+    {
+      "id": 225,
+      "title": "Barurot",
+      "type": "movie",
+      "year": 2025,
+      "genre": "Erotic",
+      "genres": [
+        "Erotic",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Kabosi",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "Marco is a tricycle driver who is not only fast on the road, but also with women - having multiple partners at the same time. But when he meets the mysterious Lucy, will Marco finally tame his wild desires?",
+      "img": "https://image.tmdb.org/t/p/original/rCwhCTq7ztgTKTP6u25eWfTvUBo.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1Em33uKivRkqd1t7Q7rQlpGKiJ4qcmrF5/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1Em33uKivRkqd1t7Q7rQlpGKiJ4qcmrF5&export=download&confirm=t",
+      "telegramUrl": "https://drive.google.com/file/d/1Em33uKivRkqd1t7Q7rQlpGKiJ4qcmrF5/preview",
+      "episodes": [],
+      "created_at": "2026-12-03T23:29:02.885312+00:00",
+      "country": "Philippines",
+      "downloadOverride": "",
+      "countries": [
+        "Philippines"
+      ],
+      "coming_soon": false,
+      "vip_url": "https://drive.google.com/file/d/1Em33uKivRkqd1t7Q7rQlpGKiJ4qcmrF5/view?usp=drive_link",
+      "trailer": "https://www.youtube.com/watch?v=y6gCswd7SuA"
+    },
+    {
+      "id": 227,
+      "title": "Sawsawan",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Erotic",
+      "genres": [
+        "Erotic",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Kabosi",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "Karen plays Dolor, a street food vendor with big dreams. Men flock Dolor's stall not just for her dipping sauce but for the secret pleasure that comes with it.",
+      "img": "https://image.tmdb.org/t/p/original/6L9hxSBK7JNISnvhrnnHb4BYRd6.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1Pw38gr3WqAHQStWqtWwLQhnL7Yw7S8BN/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1Pw38gr3WqAHQStWqtWwLQhnL7Yw7S8BN&export=download&confirm=t",
+      "telegramUrl": "https://drive.google.com/file/d/1Pw38gr3WqAHQStWqtWwLQhnL7Yw7S8BN/preview",
+      "episodes": [],
+      "created_at": "2026-12-03T23:34:47.996701+00:00",
+      "country": "Philippines",
+      "downloadOverride": "",
+      "countries": [
+        "Philippines"
+      ],
+      "coming_soon": false,
+      "vip_url": "https://drive.google.com/file/d/1Pw38gr3WqAHQStWqtWwLQhnL7Yw7S8BN/view?usp=drive_link",
+      "trailer": "https://www.youtube.com/watch?v=JVJqlGQiG9A"
+    },
+    {
+      "id": 229,
+      "title": "Tayuan2",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Erotic",
+      "genres": [
+        "Erotic",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Kabosi",
+      "rating": 8.9,
+      "views": 1,
+      "desc": "A charming bus conductor drawn to both men and women who feels an unexpected spark with a shy commuter. On crowded bus rides where bodies brush, desire grows and love becomes messy.",
+      "img": "https://image.tmdb.org/t/p/original/gkHNa8q3RNhgj2EMuoYWJUHsMa6.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1F1dl0szO7qnsCeHiJIEO_Yc73JpU_Jog/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1F1dl0szO7qnsCeHiJIEO_Yc73JpU_Jog&export=download&confirm=t",
+      "telegramUrl": "https://drive.google.com/file/d/1F1dl0szO7qnsCeHiJIEO_Yc73JpU_Jog/preview",
+      "episodes": [],
+      "created_at": "2026-12-03T23:49:18.16642+00:00",
+      "country": "Philippines",
+      "downloadOverride": "",
+      "countries": [
+        "Philippines"
+      ],
+      "coming_soon": false,
+      "vip_url": "https://drive.google.com/file/d/1F1dl0szO7qnsCeHiJIEO_Yc73JpU_Jog/view?usp=drive_link",
+      "trailer": "https://www.youtube.com/watch?v=1c-0boR4bq8"
+    },
+    {
+      "id": 230,
+      "title": "Dilig",
+      "type": "movie",
+      "year": 2024,
+      "genre": "Erotic",
+      "genres": [
+        "Erotic",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Eric",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "About to get married to an old, wealthy businessman, Resa enlists the help of gardener Otso to seduce her fiancé’s daughter, Katelyn, and record his sexploits with her in order to get her disowned.",
+      "img": "https://image.tmdb.org/t/p/original/lDn02aAZFUb7JpM7l7iuHdbWEHH.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1Ze068psgrOh1HQSkHPeDn66MFWIm4L7w/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1Ze068psgrOh1HQSkHPeDn66MFWIm4L7w&export=download&confirm=t",
+      "telegramUrl": "https://drive.google.com/file/d/1Ze068psgrOh1HQSkHPeDn66MFWIm4L7w/preview",
+      "episodes": [],
+      "created_at": "2026-12-04T00:08:28.278659+00:00",
+      "country": "Philippines",
+      "downloadOverride": "",
+      "countries": [
+        "Philippines"
+      ],
+      "coming_soon": false,
+      "vip_url": "https://drive.google.com/file/d/1Ze068psgrOh1HQSkHPeDn66MFWIm4L7w/view?usp=drive_link",
+      "trailer": "https://www.youtube.com/watch?v=J5HmvVv9LpU"
+    },
+    {
+      "id": 232,
+      "title": "Sex Trip",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Erotic",
+      "genres": [
+        "Erotic",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Eric",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "On a final trip after college graduation, five friends go on a hiking trip and discover a mystical cave that unleashes forbidden desires within them, igniting a night of uninhibited passion, partner-swapping, and raw sexual exploration leaving them forever changed.",
+      "img": "https://image.tmdb.org/t/p/original/oVyD6sX6Vr5Ej8X1DLrs12zG40Y.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1_8I5xioE7G5ZXmtyuYhG1085FNmyvDu8/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1_8I5xioE7G5ZXmtyuYhG1085FNmyvDu8&export=download&confirm=t",
+      "telegramUrl": "https://drive.google.com/file/d/1_8I5xioE7G5ZXmtyuYhG1085FNmyvDu8/preview",
+      "episodes": [],
+      "created_at": "2026-12-04T00:28:49.16762+00:00",
+      "country": "Philippines",
+      "downloadOverride": "",
+      "countries": [
+        "Philippines"
+      ],
+      "coming_soon": false,
+      "vip_url": "https://drive.google.com/file/d/1_8I5xioE7G5ZXmtyuYhG1085FNmyvDu8/view?usp=sharing",
+      "trailer": "https://www.youtube.com/watch?v=uOmq4fNpkSw"
+    },
+    {
+      "id": 235,
+      "title": "Kiss and Kill",
+      "type": "movie",
+      "year": 2020,
+      "genre": "Erotic",
+      "genres": [
+        "Erotic",
+        "Kinyarwanda"
+      ],
+      "dubber": "Genius",
+      "rating": 8.9,
+      "views": 1,
+      "desc": "A reckless night of indiscretion and lust leads a woman into the dark world of blackmail and murder. When revealing photos of her sexual tryst unexpectedly surface, Katy is forced to submit to whatever her tormentors desire.",
+      "img": "https://image.tmdb.org/t/p/original/27jp5M8ogNPDs0Mc9a5PyO56v3N.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1fY5oIWhyDl0xeNYStaVNOeYueloa3uH7/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1fY5oIWhyDl0xeNYStaVNOeYueloa3uH7&export=download&confirm=t",
+      "telegramUrl": "https://drive.google.com/file/d/1fY5oIWhyDl0xeNYStaVNOeYueloa3uH7/preview",
+      "episodes": [],
+      "created_at": "2026-12-04T00:44:04.371517+00:00",
+      "country": "USA",
+      "downloadOverride": "",
+      "countries": [
+        "USA"
+      ],
+      "coming_soon": false,
+      "vip_url": "https://drive.google.com/file/d/1fY5oIWhyDl0xeNYStaVNOeYueloa3uH7/view?usp=drive_link",
+      "trailer": "https://www.youtube.com/watch?v=A5pvSizCj2Q"
+    },
+    {
+      "id": 496,
+      "title": "Pinocchio",
+      "type": "series",
+      "year": 2014,
+      "genre": "Drama",
+      "genres": [
+        "Asian",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky Kimomo",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "Dal-po, a man whose family was ruined by a news channel, and In-ha, his friend who has the Pinocchio Syndrome forbidding her from speaking lies, become journalists and strive to fight for justice.",
+      "img": "https://image.tmdb.org/t/p/original/zVdHTEYEruxU8lis7OdY5tRg0UF.jpg",
+      "watchUrl": "https://drive.google.com/file/d/11U6daoUlJ6Nk9S0t7KgpVKerAy0lZLsc/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=11U6daoUlJ6Nk9S0t7KgpVKerAy0lZLsc&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": [
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=11U6daoUlJ6Nk9S0t7KgpVKerAy0lZLsc&export=download&confirm=t",
+          "num": 1,
+          "url": "https://drive.google.com/file/d/11U6daoUlJ6Nk9S0t7KgpVKerAy0lZLsc/preview",
+          "title": "Episode 1",
+          "added_at": "2026-12-04T19:21:40.497Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1gHdfk4rybgQvaVkR9yudit2oOdMYOz7H&export=download&confirm=t",
+          "num": 2,
+          "url": "https://drive.google.com/file/d/1gHdfk4rybgQvaVkR9yudit2oOdMYOz7H/preview",
+          "title": "Episode 2",
+          "added_at": "2026-12-04T19:21:40.497Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1VfvTwgNAy2SO8Wq8AIMtxaQ2AZCyDpIB&export=download&confirm=t",
+          "num": 3,
+          "url": "https://drive.google.com/file/d/1VfvTwgNAy2SO8Wq8AIMtxaQ2AZCyDpIB/preview",
+          "title": "Episode 3",
+          "added_at": "2026-12-04T19:21:40.497Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1UquzQGojT3mLvRVhnqJvZpgaurl5l5WJ&export=download&confirm=t",
+          "num": 4,
+          "url": "https://drive.google.com/file/d/1UquzQGojT3mLvRVhnqJvZpgaurl5l5WJ/preview",
+          "title": "Episode 4",
+          "added_at": "2026-12-04T19:21:40.498Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1RpCu8x1vVIiCE6L9erJjbmivoREWp3YE&export=download&confirm=t",
+          "num": 5,
+          "url": "https://drive.google.com/file/d/1RpCu8x1vVIiCE6L9erJjbmivoREWp3YE/preview",
+          "title": "Episode 5",
+          "added_at": "2026-12-04T19:21:40.498Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1jZaCGblhthBcKECNUyaTc4vdTBzcLPgS&export=download&confirm=t",
+          "num": 6,
+          "url": "https://drive.google.com/file/d/1jZaCGblhthBcKECNUyaTc4vdTBzcLPgS/preview",
+          "title": "Episode 6",
+          "added_at": "2026-12-04T19:21:40.498Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1j07WDaw6WOQe3NVaPIu1bWBcvRYTxCr-&export=download&confirm=t",
+          "num": 7,
+          "url": "https://drive.google.com/file/d/1j07WDaw6WOQe3NVaPIu1bWBcvRYTxCr-/preview",
+          "title": "Episode 7",
+          "added_at": "2026-12-04T19:21:40.499Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1t5_rfUxUBkERwvwL5kQVcPA4Fcu1jEw8&export=download&confirm=t",
+          "num": 8,
+          "url": "https://drive.google.com/file/d/1t5_rfUxUBkERwvwL5kQVcPA4Fcu1jEw8/preview",
+          "title": "Episode 8",
+          "added_at": "2026-12-04T19:21:40.499Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1KgMzSH-xd263aC15WD3NN36H3QvCRRvv&export=download&confirm=t",
+          "num": 9,
+          "url": "https://drive.google.com/file/d/1KgMzSH-xd263aC15WD3NN36H3QvCRRvv/preview",
+          "title": "Episode 9",
+          "added_at": "2026-12-04T19:21:40.500Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1Mg9gIvSsvhhBZ3Ei_Bcp-ZoJdRMEp-cL&export=download&confirm=t",
+          "num": 10,
+          "url": "https://drive.google.com/file/d/1Mg9gIvSsvhhBZ3Ei_Bcp-ZoJdRMEp-cL/preview",
+          "title": "Episode 10",
+          "added_at": "2026-12-04T19:21:40.500Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1nRjobN_eeQ0UHXYCxDzDOZNC74ENZKhr&export=download&confirm=t",
+          "num": 11,
+          "url": "https://drive.google.com/file/d/1nRjobN_eeQ0UHXYCxDzDOZNC74ENZKhr/preview",
+          "title": "Episode 11",
+          "added_at": "2026-12-04T19:21:40.500Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1oxzJLyRpttE12zXko0SZS3n_pS8PxV1O&export=download&confirm=t",
+          "num": 12,
+          "url": "https://drive.google.com/file/d/1oxzJLyRpttE12zXko0SZS3n_pS8PxV1O/preview",
+          "title": "Episode 12",
+          "added_at": "2026-12-04T19:21:40.501Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1gUc6Y5O60JlzMxo6DUgnU6dY8SrqeZbc&export=download&confirm=t",
+          "num": 13,
+          "url": "https://drive.google.com/file/d/1gUc6Y5O60JlzMxo6DUgnU6dY8SrqeZbc/preview",
+          "title": "Episode 13",
+          "added_at": "2026-12-04T19:21:40.501Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1cVAKVChlJBsNTukzBkivCcSZpRIq8M7x&export=download&confirm=t",
+          "num": 14,
+          "url": "https://drive.google.com/file/d/1cVAKVChlJBsNTukzBkivCcSZpRIq8M7x/preview",
+          "title": "Episode 14",
+          "added_at": "2026-12-04T19:21:40.501Z"
+        },
+        {
+          "dl": "https://www.mediafire.com/file/0k2t9yarrn5fqp2/Pinocchio_Ep_14_Hd.mp4/file",
+          "num": 15,
+          "url": "https://drive.google.com/file/d/1eM-K1QsZiUtrzwRxkVkkV80Iig3VeNzE/preview",
+          "title": "Episode 15",
+          "added_at": "2026-12-04T19:21:40.501Z"
+        },
+        {
+          "dl": "https://www.mediafire.com/file/kgav0goduxi3d4j/Pinocchio_Ep_15_Hd.mp4/file",
+          "num": 16,
+          "url": "https://drive.google.com/file/d/18jMht2pJwL6e2RfvldqB2v5AeHr5sjDz/preview",
+          "title": "Episode 16",
+          "added_at": "2026-12-04T19:21:40.501Z"
+        },
+        {
+          "dl": "https://www.mediafire.com/file/keaylnqu4zziser/Pinocchio_Ep_16_Hd.mp4/file",
+          "num": 17,
+          "url": "https://drive.google.com/file/d/1Iu9pVrIhNLcTOmTyPQcXaW9cPFEhzGqE/preview",
+          "title": "Episode 17",
+          "added_at": "2026-12-04T19:21:40.502Z"
+        },
+        {
+          "dl": "https://www.mediafire.com/file/3hpyf6gfczog143/Pinocchio_Ep_17_Hd.mp4/file",
+          "num": 18,
+          "url": "https://drive.google.com/file/d/107fPYJ3b4hfVkqbuKFE7J9DgZT-KRFmd/preview",
+          "title": "Episode 18",
+          "added_at": "2026-12-04T19:21:40.502Z"
+        },
+        {
+          "dl": "https://www.mediafire.com/file/iwqyff95bxi23ab/Pinocchio_Ep_18_Hd.mp4/file",
+          "num": 19,
+          "url": "https://drive.google.com/file/d/1JweLRo4xDMOtategCHjVEGq5Sn_hqocN/preview",
+          "title": "Episode 19",
+          "added_at": "2026-12-04T19:21:40.502Z"
+        },
+        {
+          "dl": "https://www.mediafire.com/file/u9w44svcbdmgl2h/Pinocchio_Ep_19_Hd.mp4/file",
+          "num": 20,
+          "url": "https://drive.google.com/file/d/1LERZvwY9o_9_Mt-l72MBd00MNFIYNoKS/preview",
+          "title": "Episode 20",
+          "added_at": "2026-12-04T19:21:40.502Z"
+        },
+        {
+          "dl": "https://www.mediafire.com/file/1v4j81hnuxcdq0m/Pinocchio_Ep_20_Final_Hd.mp4/file",
+          "num": 21,
+          "url": "https://drive.google.com/file/d/10PUGr8dvrfJr6HR5YWEu-BFSezpHZFPn/preview",
+          "title": "Episode 21",
+          "added_at": "2026-12-04T19:21:40.502Z"
+        }
+      ],
+      "created_at": "2026-12-04T19:21:42.913688+00:00",
+      "country": "South Korea",
+      "downloadOverride": "",
+      "countries": [
+        "Rwanda"
+      ],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://youtu.be/itaLosPDLZE"
+    },
+    {
+      "id": 497,
+      "title": "Lawless Lawyer",
+      "type": "series",
+      "year": 2018,
+      "genre": "Crime",
+      "genres": [
+        "Asian",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky Kimomo",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "Lawyer Bong Sang Pil establishes his own firm and hires a problematic attorney, Ha Jae Yi. They work together to fight injustice while searching for clues pointing out to his mother's murderer",
+      "img": "https://image.tmdb.org/t/p/original/xxYjcLQQzM0E97JGsdpz5ydGDuC.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1ao6n_Ja8F00V-32LBTrmrVSbyiNMGsv5/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1ao6n_Ja8F00V-32LBTrmrVSbyiNMGsv5&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": [
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1ao6n_Ja8F00V-32LBTrmrVSbyiNMGsv5&export=download&confirm=t",
+          "num": 1,
+          "url": "https://drive.google.com/file/d/1ao6n_Ja8F00V-32LBTrmrVSbyiNMGsv5/preview",
+          "title": "Episode 1",
+          "added_at": "2026-12-04T19:21:43.063Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1cFGm-zNzvPHEkLOrBgCJn4opcQ0hcRKE&export=download&confirm=t",
+          "num": 2,
+          "url": "https://drive.google.com/file/d/1cFGm-zNzvPHEkLOrBgCJn4opcQ0hcRKE/preview",
+          "title": "Episode 2",
+          "added_at": "2026-12-04T19:21:43.063Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1ey5vPONTYQOxwdLFO1bWoSRzueZD8s-S&export=download&confirm=t",
+          "num": 3,
+          "url": "https://drive.google.com/file/d/1ey5vPONTYQOxwdLFO1bWoSRzueZD8s-S/preview",
+          "title": "Episode 3",
+          "added_at": "2026-12-04T19:21:43.063Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1icScMeAfr5rtAKLlVTgvPBy3UYTexqFY&export=download&confirm=t",
+          "num": 4,
+          "url": "https://drive.google.com/file/d/1icScMeAfr5rtAKLlVTgvPBy3UYTexqFY/preview",
+          "title": "Episode 4",
+          "added_at": "2026-12-04T19:21:43.063Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1hX39inTZ1q8AzmRLl3IAWmZMQywiWKTh&export=download&confirm=t",
+          "num": 5,
+          "url": "https://drive.google.com/file/d/1hX39inTZ1q8AzmRLl3IAWmZMQywiWKTh/preview",
+          "title": "Episode 5",
+          "added_at": "2026-12-04T19:21:43.063Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1Zjxu517c5-gd3a3NyxBkkZDrcynp3RW5&export=download&confirm=t",
+          "num": 6,
+          "url": "https://drive.google.com/file/d/1Zjxu517c5-gd3a3NyxBkkZDrcynp3RW5/preview",
+          "title": "Episode 6",
+          "added_at": "2026-12-04T19:21:43.063Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1E2e_mrRbzkL_gsioDOsuQobQmgsv51pq&export=download&confirm=t",
+          "num": 7,
+          "url": "https://drive.google.com/file/d/1E2e_mrRbzkL_gsioDOsuQobQmgsv51pq/preview",
+          "title": "Episode 7",
+          "added_at": "2026-12-04T19:21:43.064Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1N3TBLLqMaak1T32I35FySb0bjR_gLrob&export=download&confirm=t",
+          "num": 8,
+          "url": "https://drive.google.com/file/d/1N3TBLLqMaak1T32I35FySb0bjR_gLrob/preview",
+          "title": "Episode 8",
+          "added_at": "2026-12-04T19:21:43.064Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=13KRdUk7CXqfLgmCvh9e953RWDub2SJ-o&export=download&confirm=t",
+          "num": 9,
+          "url": "https://drive.google.com/file/d/13KRdUk7CXqfLgmCvh9e953RWDub2SJ-o/preview",
+          "title": "Episode 9",
+          "added_at": "2026-12-04T19:21:43.064Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1XEHRSKl7rdiBhkWMjdYbKdZfXAWs4xYl&export=download&confirm=t",
+          "num": 10,
+          "url": "https://drive.google.com/file/d/1XEHRSKl7rdiBhkWMjdYbKdZfXAWs4xYl/preview",
+          "title": "Episode 10",
+          "added_at": "2026-12-04T19:21:43.065Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1Z82l2gAYV7bSbShMYY0UP3qiLwBimpoQ&export=download&confirm=t",
+          "num": 11,
+          "url": "https://drive.google.com/file/d/1Z82l2gAYV7bSbShMYY0UP3qiLwBimpoQ/preview",
+          "title": "Episode 11",
+          "added_at": "2026-12-04T19:21:43.065Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=16M1jNvd_hpFooV0ybtp8QrIpFJh_nwM1&export=download&confirm=t",
+          "num": 12,
+          "url": "https://drive.google.com/file/d/16M1jNvd_hpFooV0ybtp8QrIpFJh_nwM1/preview",
+          "title": "Episode 12",
+          "added_at": "2026-12-04T19:21:43.065Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1Pc41KxEl_QiaW5x-TpB3lSdyO_5L39f_&export=download&confirm=t",
+          "num": 13,
+          "url": "https://drive.google.com/file/d/1Pc41KxEl_QiaW5x-TpB3lSdyO_5L39f_/preview",
+          "title": "Episode 13",
+          "added_at": "2026-12-04T19:21:43.065Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1MZnRaXqiHONueYDKq2JlLD1JCd5gV9_a&export=download&confirm=t",
+          "num": 14,
+          "url": "https://drive.google.com/file/d/1MZnRaXqiHONueYDKq2JlLD1JCd5gV9_a/preview",
+          "title": "Episode 14",
+          "added_at": "2026-12-04T19:21:43.065Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1I_pFFxWV1516XR78ZI_ufYFIRjnF15YF&export=download&confirm=t",
+          "num": 15,
+          "url": "https://drive.google.com/file/d/1I_pFFxWV1516XR78ZI_ufYFIRjnF15YF/preview",
+          "title": "Episode 15",
+          "added_at": "2026-12-04T19:21:43.065Z"
+        }
+      ],
+      "created_at": "2026-12-04T19:21:45.40106+00:00",
+      "country": "South Korea",
+      "downloadOverride": "",
+      "countries": [
+        "Rwanda"
+      ],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://youtu.be/IQCbCI1hvLg"
+    },
+    {
+      "id": 540,
+      "title": "Badass Ravi Kumar",
+      "type": "movie",
+      "year": 2025,
+      "genre": "Action",
+      "genres": [
+        "Indian",
+        "Kinyarwanda"
+      ],
+      "dubber": "Perfect",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "A rogue cop takes on a dangerous crime syndicate, using his own over-the-top methods to deliver justice in a high-octane, stylized action world.",
+      "img": "https://image.tmdb.org/t/p/original/kqdb3ffSsyRlRjddG0XPpssy5ok.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1UXjyTEtZ4tYe8jxIvQS_mZwrQX3gUq5b/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1UXjyTEtZ4tYe8jxIvQS_mZwrQX3gUq5b&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": [],
+      "created_at": "2026-12-04T19:24:13.198768+00:00",
+      "country": "India",
+      "downloadOverride": "",
+      "countries": [
+        "India"
+      ],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://youtu.be/hWBdGt_CaZM"
+    },
+    {
+      "id": 556,
+      "title": "Aeon Flux",
+      "type": "movie",
+      "year": 2005,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Kappo",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "Aeon Flux, who is a member of an underground organisation, is tasked with assassinating a high-ranking government official. On her mission to achieve this, she uncovers a larger conspiracy.",
+      "img": "https://image.tmdb.org/t/p/original/5958Nt4QX6aRSUdQnvNw8wqjTJQ.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1GT367LvZJ9InRld0GNBHQj1b4NZbXVnp/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1GT367LvZJ9InRld0GNBHQj1b4NZbXVnp&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": [],
+      "created_at": "2026-12-04T19:25:00.277582+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "",
+      "countries": [
+        "Rwanda"
+      ],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://youtu.be/f0XQB6j5gpg"
+    },
+    {
+      "id": 879,
+      "title": "Chicken Run",
+      "type": "movie",
+      "year": 2000,
+      "genre": "Animation",
+      "genres": [
+        "Animation",
+        "Kinyarwanda"
+      ],
+      "dubber": "Kim",
+      "rating": 6.9,
+      "views": 0,
+      "desc": "Mu gace ka Yorkshire mu Bwongereza, hari farm y’inkoko iyobowe n’umugore w’igitugu witwa Mrs. Tweedy n’umugabo we Mr. Tweedy. Inkoko ziba zifungiye mu buryo bu…",
+      "img": "https://image.tmdb.org/t/p/original/8XgmIsbpVamdhwcNVsYzohFZTtT.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1rSB9f1tY-PjcFrcPWQsuDOfdDDqAJbkn/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1rSB9f1tY-PjcFrcPWQsuDOfdDDqAJbkn&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": [],
+      "created_at": "2026-12-05T09:21:30.597285+00:00",
+      "country": "France",
+      "downloadOverride": "",
+      "countries": [
+        "France"
+      ],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=rUSoF2nwPw8"
+    },
+    {
+      "id": 889,
+      "title": "Chicken Run",
+      "type": "series",
+      "year": 2000,
+      "genre": "Animation",
+      "genres": [
+        "Animation",
+        "Kinyarwanda"
+      ],
+      "dubber": "Kim",
+      "rating": 6.9,
+      "views": 0,
+      "desc": "Hugh's Chicken Run was a programme as part of Channel 4's 'Food Fight' series in which celebrity chef Hugh Fearnley-Whittingstall launched the campaign to encourage more consumers to demand free range chicken. Hugh was joined on the campaign by fellow celebrity chef, Jamie Oliver, who chose to highlight the issues in the more graphic Jamie's Fowl Dinners.\n\nIn the series Hugh set about the highlighting the differences in standards by creating his own intensive and free range chicken farms, as well as mentoring a community project in Axminster.\n\nHugh heralded the campaign a success when he managed to get to the point where the majority of the whole fresh chicken consumed in the town of Axminster was free range. Since then the campaign has gone countrywide with over 128,000 viewers having pledged on the campaign website to only buy free range products. The show has been linked with the larg",
+      "img": "https://image.tmdb.org/t/p/original/uXrrjZpWLehdPYYU9UkJdjpcRj0.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1g4j3uqaRaLiQCup8JM8_UbJzCZJVKeOp/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1g4j3uqaRaLiQCup8JM8_UbJzCZJVKeOp&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": [
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1rSB9f1tY-PjcFrcPWQsuDOfdDDqAJbkn&export=download&confirm=t",
+          "num": 1,
+          "url": "https://drive.google.com/file/d/1rSB9f1tY-PjcFrcPWQsuDOfdDDqAJbkn/preview",
+          "title": "Part 1",
+          "added_at": "2026-12-05T09:41:07.431Z"
+        },
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=1g4j3uqaRaLiQCup8JM8_UbJzCZJVKeOp&export=download&confirm=t",
+          "num": 2,
+          "url": "https://drive.google.com/file/d/1g4j3uqaRaLiQCup8JM8_UbJzCZJVKeOp/preview",
+          "title": "Part B 1",
+          "added_at": "2026-12-05T09:41:11.553Z"
+        }
+      ],
+      "created_at": "2026-12-05T09:21:39.787057+00:00",
+      "country": "France",
+      "downloadOverride": "",
+      "countries": [
+        "France"
+      ],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=rUSoF2nwPw8"
+    },
+    {
+      "id": 974,
+      "title": "XXX RETEURN OF XANDER CAGE",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Gaheza",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "Xander Cage, a former xXx operative, is forced to return to active service to find and retrieve Pandora&#x27;s Box, a satellite-controlling device, which gets stole…",
+      "img": "https://oshakurfilms.com/icon.png",
+      "watchUrl": "https://drive.google.com/file/d/1JFiRv2pACse_Xn25NL3UiCqACzcmdQd3/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1JFiRv2pACse_Xn25NL3UiCqACzcmdQd3&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": null,
+      "created_at": "2026-12-05T09:22:50.930048+00:00",
+      "country": "",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 979,
+      "title": "AQUAMAN AND THE LOST KINGDOM HD",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Gaheza",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "After failing to defeat Aquaman the first time, Black Manta wields the power of the mythic Black Trident to unleash an ancient and malevolent force. Hoping to…",
+      "img": "https://oshakurfilms.com/icon.png",
+      "watchUrl": "https://drive.google.com/file/d/11SDkhP5Y0BlMAu4nZ9yzw0XCRwwkSVRx/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=11SDkhP5Y0BlMAu4nZ9yzw0XCRwwkSVRx&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": null,
+      "created_at": "2026-12-05T09:22:55.107921+00:00",
+      "country": "",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 982,
+      "title": "AMERICAN SNIPER",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Bigwi",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "After serving in Iraq for years, Chris Kyle, a lethal US sniper, returns home to his wife and son. However, he cannot cope with the traumatic experiences of wa…",
+      "img": "https://image.tmdb.org/t/p/original/i1U46OwMc6vlm7OoSUKfqUH615e.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1ezwq2Ahyjg-yPxtV45S1rearjvYg_JIk/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1ezwq2Ahyjg-yPxtV45S1rearjvYg_JIk&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": null,
+      "created_at": "2026-12-05T09:22:57.669351+00:00",
+      "country": "",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=iq7smHSQPho"
+    },
+    {
+      "id": 1033,
+      "title": "Undisputed 1",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B the Great",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "When George, a heavyweight champion who is convicted of rape, lands in prison, a resident gangster arranges a boxing match between George and Hutchens, the rei…",
+      "img": "https://image.tmdb.org/t/p/original/hNnMGIhOguJHZDfryXbsdggWPM7.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1aS_YfLR402HxMtP8SD6CchJxw3n4W3sq/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1aS_YfLR402HxMtP8SD6CchJxw3n4W3sq&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": null,
+      "created_at": "2026-12-05T09:23:41.286394+00:00",
+      "country": "",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=AKu7CigaE3A"
+    },
+    {
+      "id": 1137,
+      "title": "INZOKA MUNTU",
+      "type": "series",
+      "year": 2026,
+      "genre": "Drama",
+      "genres": [
+        "Drama",
+        "Kinyarwanda"
+      ],
+      "dubber": "Oshakur",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "",
+      "img": "",
+      "watchUrl": "https://drive.google.com/file/d/G-FT980EE9FX/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=G-FT980EE9FX&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": [
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=G-FT980EE9FX&export=download&confirm=t",
+          "num": 1,
+          "url": "https://drive.google.com/file/d/G-FT980EE9FX/preview",
+          "title": "Episode 1",
+          "added_at": "2026-12-05T09:25:09.245Z"
+        }
+      ],
+      "created_at": "2026-12-05T09:25:09.461868+00:00",
+      "country": "",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 1648,
+      "title": "Squid Game S3",
+      "type": "series",
+      "year": 2021,
+      "genre": "Action & Adventure",
+      "genres": [
+        "Action & Adventure",
+        "Kinyarwanda"
+      ],
+      "dubber": "Nkuba",
+      "rating": 7.8,
+      "views": 0,
+      "desc": "The third and final season of the South Korean dystopian survival thriller television series Squid Game, marketed as Squid Game 3, created for television by So…",
+      "img": "https://image.tmdb.org/t/p/original/okJESjE3wqN4qDNFOM8TecUVfHX.jpg",
+      "watchUrl": "https://drive.google.com/file/d/G-FT980EE9FX/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=G-FT980EE9FX&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": [
+        {
+          "dl": "https://drive.usercontent.google.com/download?id=G-FT980EE9FX&export=download&confirm=t",
+          "num": 1,
+          "url": "https://drive.google.com/file/d/G-FT980EE9FX/preview",
+          "title": "Episode 1",
+          "added_at": "2026-12-05T09:33:14.875Z"
+        }
+      ],
+      "created_at": "2026-12-05T09:33:15.105732+00:00",
+      "country": "South Korea",
+      "downloadOverride": "",
+      "countries": [
+        "South Korea"
+      ],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=qBBlHpQBH-8"
+    },
+    {
+      "id": 2212,
+      "title": "Road to High %26 Low",
+      "type": "movie",
+      "year": 2016,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Steppin",
+      "rating": 5.4,
+      "views": 1000,
+      "desc": "Three inseparable friends are torn apart when one of them joins a criminal syndicate threatening to overpower his old friends' gang.",
+      "img": "https://image.tmdb.org/t/p/original/cGSVXmkXbCVZYms3wqr5cWw1bhC.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/road-to-high-%2526-low-by-vj-steppin",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:27.33584+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=OsNWYPaezIo"
+    },
+    {
+      "id": 2313,
+      "title": "Lilo %26 Stitch",
+      "type": "movie",
+      "year": 2025,
+      "genre": "Family",
+      "genres": [
+        "Family",
+        "Kinyarwanda"
+      ],
+      "dubber": "Mungeli",
+      "rating": 7.2,
+      "views": 1000,
+      "desc": "The wildly funny and touching story of a lonely Hawaiian girl and the fugitive alien who helps to mend her broken family.",
+      "img": "https://image.tmdb.org/t/p/original/ckQzKpQJO4ZQDCN5evdpKcfm7Ys.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/lilo-%2526-stitch-by-mungeli",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:29.581382+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=VWqJifMMgZE"
+    },
+    {
+      "id": 2331,
+      "title": "Drishyam a",
+      "type": "movie",
+      "year": 2022,
+      "genre": "Thriller",
+      "genres": [
+        "Thriller",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky Kimomo",
+      "rating": 8.1,
+      "views": 1000,
+      "desc": "7 years after the case related to Vijay Salgaonkar and his family was closed, a series of unexpected events bring truth to light that threatens to change everything for the Salgaonkars. Can Vijay save his family this time?",
+      "img": "https://image.tmdb.org/t/p/original/sACyr4aoAiOr97HvevgcxDmOYVL.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/drishyam-a-by-rocky",
+      "downloadUrl": "",
+      "telegramUrl": "https://abyssplayer.com/tM3V_hIWk",
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:30.704853+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 2437,
+      "title": "Movie War",
+      "type": "movie",
+      "year": 2005,
+      "genre": "Drama",
+      "genres": [
+        "Drama",
+        "Kinyarwanda"
+      ],
+      "dubber": "Perfect",
+      "rating": null,
+      "views": 1000,
+      "desc": "It is the year 1965. Yu-jeong and Hak-song reaches the marriageable ages. They have the 4th date at the ostentatious Kukje Jungang Cafeteria and feel awkward to talk to each other. Now they find a common point in their ideas.",
+      "img": "https://image.tmdb.org/t/p/original/mqqgZU1yvqR9KjrpqvYVrkaFFyd.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/war-movie-by-perfect",
+      "downloadUrl": "",
+      "telegramUrl": "https://abyssplayer.com/pneU_K6uW",
+      "episodes": [],
+      "created_at": "2026-12-06T08:55:32.917714+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 2615,
+      "title": "Queen %26 Slim",
+      "type": "movie",
+      "year": 2019,
+      "genre": "Crime",
+      "genres": [
+        "Crime",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Tcr",
+      "rating": 7.1,
+      "views": 1000,
+      "desc": "While on a forgettable first date together in Ohio, a black man and a black woman are pulled over for a minor traffic infraction. The situation escalates, with sudden and tragic results.",
+      "img": "https://image.tmdb.org/t/p/original/qfIJOmsiBcum6EGosiy5gTF6ihk.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/queen-%2526-slim-by-vj-tcr",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:36.483561+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=Ip3iE416WxE"
+    },
+    {
+      "id": 2707,
+      "title": "Deadpool %26 Wolverine",
+      "type": "movie",
+      "year": 2024,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Professor",
+      "rating": 7.6,
+      "views": 1000,
+      "desc": "A listless Wade Wilson toils away in civilian life with his days as the morally flexible mercenary, Deadpool, behind him. But when his homeworld faces an existential threat, Wade must reluctantly suit-up again with an even more reluctant Wolverine.",
+      "img": "https://image.tmdb.org/t/p/original/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/deadpool-%2526-wolverine-by-professor",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:37.984153+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=Idh8n5XuYIA"
+    },
+    {
+      "id": 2759,
+      "title": "Elvira: Mistress of the Dark",
+      "type": "movie",
+      "year": 1988,
+      "genre": "Comedy",
+      "genres": [
+        "Comedy",
+        "Kinyarwanda"
+      ],
+      "dubber": "Kim",
+      "rating": 6.7,
+      "views": 1000,
+      "desc": "Arriving in the small town of Fallwell, Massachusetts to claim her inheritance, horror hostess Elvira receives a less than enthusiastic reception from the conservative locals, including her sinister uncle Vincent.",
+      "img": "https://image.tmdb.org/t/p/original/tr9ajyzn0xRZhgp30SMdwhzFNJW.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-mistress-by-kim",
+      "downloadUrl": "",
+      "telegramUrl": "https://abyssplayer.com/4Bv7yFXSW",
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:39.039697+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 2771,
+      "title": "The Good, the Bad and the Ugly",
+      "type": "movie",
+      "year": 1966,
+      "genre": "Western",
+      "genres": [
+        "Western",
+        "Kinyarwanda"
+      ],
+      "dubber": "Kappo",
+      "rating": 8.5,
+      "views": 1000,
+      "desc": "While the Civil War rages on between the Union and the Confederacy, three men – a quiet loner, a ruthless hitman, and a Mexican bandit – comb the American Southwest in search of a strongbox containing $200,000 in stolen gold.",
+      "img": "https://image.tmdb.org/t/p/original/bX2xnavhMYjWDoZp1VM6VnU1xwe.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/good-bad-ugly-by-kappo",
+      "downloadUrl": "",
+      "telegramUrl": "https://abyssplayer.com/pS3IjU_Ex",
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:39.039697+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=WCnRSl24FPA"
+    },
+    {
+      "id": 2832,
+      "title": "The Blacksheep Affair %7c Another Meltdown",
+      "type": "movie",
+      "year": 1998,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Hakim",
+      "rating": 6.5,
+      "views": 1000,
+      "desc": "After disobeying orders during a hostage rescue, Chinese special agent Yim Dong is reassigned to the Eastern European nation of Lavernia, where he reunites with his old friend Hung Wai-Kwok. Soon after arriving, the pair capture Keizo Mishima, the fanatical leader of a Japanese terrorist organisation. When Yim Dong is ordered to escort Mishima to the airport, he becomes caught in a deadly conspiracy surrounding his prisoner that also brings him face to face with his former girlfriend, Chan Pun.",
+      "img": "https://image.tmdb.org/t/p/original/wqINp7DO75HfGELLPnN1zlSeYn0.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-blacksheep-affair-%257c-another-meltdown-by-hakim",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:41.209302+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=MVRmucmHegs"
+    },
+    {
+      "id": 3135,
+      "title": "William Tell",
+      "type": "movie",
+      "year": 2025,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Sikov",
+      "rating": 6.2,
+      "views": 1000,
+      "desc": "The narrative unfolds in the 14th Century, when the European nations vie for supremacy within the Holy Roman Empire. The ambitious Austrian Empire, desiring more land, invades neighbouring Switzerland, a serene and pastoral nation. Protagonist William Tell, a formerly peaceful hunter, finds himself forced to take action as his family and homeland come under threat from the oppressive Austrian King and his ruthless warlords.",
+      "img": "https://image.tmdb.org/t/p/original/8SdaetXSTPyQVDb5pTEPRLBSx15.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/william-tell-by-sikov",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:47.368438+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=dex9bWjroao"
+    },
+    {
+      "id": 3294,
+      "title": "Ultimate 90s Movie",
+      "type": "movie",
+      "year": null,
+      "genre": "",
+      "genres": [
+        "Kinyarwanda"
+      ],
+      "dubber": "",
+      "rating": null,
+      "views": 1000,
+      "desc": "A nostalgic coming-of-age drama set in summer 1998, following 14-year-old Josh navigating family, friendship, first love, and identity in a working-class Illinois town.",
+      "img": "https://image.tmdb.org/t/p/original/nXDQb3dPVEMJJaYMSkHPVl6KCwJ.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/movie-after-everything",
+      "downloadUrl": "",
+      "telegramUrl": "https://anonsharing.com/file/1d682f92eee8b031/After.mp4",
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:50.218553+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=VZ5PVvZxvQY"
+    },
+    {
+      "id": 3383,
+      "title": "Slash%2fback",
+      "type": "movie",
+      "year": 2022,
+      "genre": "Science Fiction",
+      "genres": [
+        "Science Fiction",
+        "Kinyarwanda"
+      ],
+      "dubber": "Cyber",
+      "rating": 6.4,
+      "views": 1000,
+      "desc": "In a remote Arctic community, a group of Inuit girls fight off an alien invasion, all while trying to make it to the coolest party in town.",
+      "img": "https://image.tmdb.org/t/p/original/fmmRFQtsRrNOpmcfoxVIyE1LxxT.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/slash%252fback-by-cyber",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:51.975112+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 3393,
+      "title": "Movie Kill",
+      "type": "movie",
+      "year": 2021,
+      "genre": "Mystery",
+      "genres": [
+        "Mystery",
+        "Kinyarwanda"
+      ],
+      "dubber": "",
+      "rating": 5.3,
+      "views": 1000,
+      "desc": "Newlyweds Nana and Shota move into an apartment. Two situations, different from the drama series, take place: \"What if Shota attends the resident's meeting and not Nana?\" and \"What if exchange murder game doesn't begin?\"",
+      "img": "https://image.tmdb.org/t/p/original/9xpNFqiTSpujLjj5xNf9dJbTnMR.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/movie-kill",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:51.975112+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 3396,
+      "title": "Ruth %26 Boaz",
+      "type": "movie",
+      "year": 2025,
+      "genre": "Romance",
+      "genres": [
+        "Romance",
+        "Kinyarwanda"
+      ],
+      "dubber": "Siniya",
+      "rating": 7.3,
+      "views": 1000,
+      "desc": "A talented singer leaves the Atlanta music scene and starts over in small-town Tennessee, where she finds love and new purpose but can't escape the past.",
+      "img": "https://image.tmdb.org/t/p/original/mtMJEIHjeHcLtvP0tFPAptk1Var.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/ruth-%2526-boaz-by-siniya",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:51.975112+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=TXPxYr5Efn4"
+    },
+    {
+      "id": 3401,
+      "title": "Pel%c3%a9",
+      "type": "movie",
+      "year": 2004,
+      "genre": "Documentary",
+      "genres": [
+        "Documentary",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky Kimomo",
+      "rating": 7.2,
+      "views": 1000,
+      "desc": "The life of the \"King of Football\" Pelé is shown through testimonials from former players, friends and important celebrities of the time. Following a chronological order, several of his goals, key moves and facts that marked his career are displayed.",
+      "img": "https://image.tmdb.org/t/p/original/wqdh3dEGHqllqu6UDtteD7GZYkZ.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/pel%25c3%25a9-by-rocky",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:51.975112+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 3494,
+      "title": "The Woman in Cabin 10",
+      "type": "movie",
+      "year": 2025,
+      "genre": "Mystery",
+      "genres": [
+        "Mystery",
+        "Kinyarwanda"
+      ],
+      "dubber": "Six",
+      "rating": 6.1,
+      "views": 1000,
+      "desc": "On a lavish yacht for an assignment, a journalist sees a passenger go overboard. But when no one believes her, she risks her life to uncover the truth.",
+      "img": "https://image.tmdb.org/t/p/original/4kpdyePOlcELQQJcxXPF5GB1Adw.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-woman-in-cabin-10-by-six",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:53.471406+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=1QbfJzTPY4w"
+    },
+    {
+      "id": 3518,
+      "title": "Movie Wanted",
+      "type": "movie",
+      "year": 2008,
+      "genre": "Erotic",
+      "genres": [
+        "Erotic",
+        "Kinyarwanda"
+      ],
+      "dubber": "",
+      "rating": null,
+      "views": 1000,
+      "desc": "In this revealing look at a taboo world, 16 of the hottest adult film stars provide a candid and raw insight into their careers, lifestyles, and the dangers of the gay porn industry.",
+      "img": "https://image.tmdb.org/t/p/original/hQw0xistfPWf84EDXtgcIfl869m.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/movie-wanted",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:53.471406+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 3578,
+      "title": "Too Good to Be True",
+      "type": "movie",
+      "year": 1988,
+      "genre": "Thriller",
+      "genres": [
+        "Thriller",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj King",
+      "rating": 5,
+      "views": 1000,
+      "desc": "A self-entitled woman is determined to keep her new man to herself at all costs.",
+      "img": "https://image.tmdb.org/t/p/original/qFUiZWnKOl7jBRpaFJOqLV6mr9X.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/too-good-to-be-true-by-vj-king",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:56.089162+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 3579,
+      "title": "Destan",
+      "type": "movie",
+      "year": 1974,
+      "genre": "Drama",
+      "genres": [
+        "Drama",
+        "Kinyarwanda"
+      ],
+      "dubber": "Da Prince",
+      "rating": 9.5,
+      "views": 1000,
+      "desc": "The film tells the story of Şah's revenge on Ökkeş Ağa and his son Ömer. Ökkeş Ağa assigns his man Gaffar to kill Hamza, who married the girl he loved, and his family. Gaffar cannot bring himself to kill Hamza's young son. He names him Şah and raises him in a cave like a warrior. Years later, when Ömer shoots Ali, the son of the village headman who married the girl he loved, at his wedding, the villagers inform Şah. Şah, who is Ali's friend, swears to kill Ökkeş Ağa and Ömer. Ömer, unaware that he is sealing his own fate, kills Ali's widow and her father after Ali.",
+      "img": "https://image.tmdb.org/t/p/original/aNroLtIAVak40rG5c8FRMtpNmrD.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/destan-by-da-prince",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:56.089162+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 3580,
+      "title": "Roja",
+      "type": "movie",
+      "year": 1992,
+      "genre": "Drama",
+      "genres": [
+        "Drama",
+        "Kinyarwanda"
+      ],
+      "dubber": "Siniya",
+      "rating": 7,
+      "views": 1000,
+      "desc": "Roja, a simple girl from a village in Tamil Nadu, makes desperate efforts to find her husband, Rishi, after he is kidnapped by militants during a secret undercover mission in Kashmir.",
+      "img": "https://image.tmdb.org/t/p/original/4vsfaW8actUgPRK79zgGlgpSSeB.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/roja-by-siniya",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:56.089162+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=Y30vs1tzckg"
+    },
+    {
+      "id": 3581,
+      "title": "His and Hers",
+      "type": "movie",
+      "year": 1961,
+      "genre": "Comedy",
+      "genres": [
+        "Comedy",
+        "Kinyarwanda"
+      ],
+      "dubber": "Sikov",
+      "rating": 5.3,
+      "views": 1000,
+      "desc": "Author-explorer Reggie Blake takes an unorthodox approach to his craft, apparently finding inspiration in the adventures suggested by his agent Charles Lunton; it matters little that most of his experiences are wildly embellished or even entirely fictitious...",
+      "img": "https://image.tmdb.org/t/p/original/3rCm7Zci1RajncTi5RE7y6SQPMe.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/his-and-hers-by-sikov",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:56.089162+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "id": 3582,
+      "title": "Mariam",
+      "type": "movie",
+      "year": 2019,
+      "genre": "Drama",
+      "genres": [
+        "Drama",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rwakilala",
+      "rating": 6.5,
+      "views": 1000,
+      "desc": "In a remote village on the Kazakh steppe,  Mariam lives with her husband and four young children in a home without light or water. One winter day, her husband disappears. Without a body, he cannot be declared dead and Mariam is unable to receive state financial support. A very reserved person who buries her emotions, she must face survival of her family on her own in the harsh, rural winter. Inspired by actual events in Mariam's life, who portrays herself in a film that blurs documentary and drama as it paints her life's mundane details.",
+      "img": "https://image.tmdb.org/t/p/original/t9xZu75NbVQTMKxc4FlvUhsCnN5.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/mariam-by-rwakilala",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:56.089162+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=VLqQ_sNX58o"
+    },
+    {
+      "id": 3583,
+      "title": "Come Back to Me",
+      "type": "movie",
+      "year": 2014,
+      "genre": "Horror",
+      "genres": [
+        "Horror",
+        "Kinyarwanda"
+      ],
+      "dubber": "Buringanire",
+      "rating": 5.8,
+      "views": 1000,
+      "desc": "Sarah and Josh are married suburbanites. After a car accident, Sarah suffers blackouts and ends up pregnant though Josh is sterile. As her life spirals she hides a camera in her home and unlocks a horrific secret with far-reaching consequences.",
+      "img": "https://image.tmdb.org/t/p/original/28OBRBfGBgORAgQiXHVI3NMZySZ.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/come-back-to-me-by-buringanire",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": null,
+      "created_at": "2026-12-06T08:55:56.089162+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=-isZwofD9_Y"
+    },
+    {
+      "id": 3645,
+      "title": "When Life Gives You Tangerines",
+      "type": "series",
+      "year": 2025,
+      "genre": "Drama",
+      "genres": [
+        "Drama",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Tcr",
+      "rating": 8.8,
+      "views": 1000,
+      "desc": "In Jeju, a spirited girl and a steadfast boy's island story blossoms into a lifelong tale of setbacks and triumphs — proving love endures across time.",
+      "img": "https://image.tmdb.org/t/p/original/1VC3sEFxYXYDqQUCAnvWfUsYg1s.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/tv/when-life-gives-you-tangerines-by-vj-tcr/1/1",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": [
+        {
+          "dl": "",
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/when-life-gives-you-tangerines-by-vj-tcr/1/1",
+          "title": "Episode 1",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        }
+      ],
+      "created_at": "2026-12-06T08:55:58.584609+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=4ECAaQkNAbc"
+    },
+    {
+      "id": 3665,
+      "title": "Can This Love Be Translated?",
+      "type": "series",
+      "year": 2026,
+      "genre": "Drama",
+      "genres": [
+        "Drama",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Tcr",
+      "rating": 8.4,
+      "views": 1000,
+      "desc": "The emotions of a celebrity and her interpreter get lost in translation as they travel the world filming a TV show. Will love find its own language?",
+      "img": "https://image.tmdb.org/t/p/original/iaFykXvbKC24mbXWdhOZZk9rnO0.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/1",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": [
+        {
+          "dl": "",
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/1",
+          "title": "Episode 1",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/2",
+          "title": "Episode 2",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/3",
+          "title": "Episode 3",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/4",
+          "title": "Episode 4",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/5",
+          "title": "Episode 5",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/6",
+          "title": "Episode 6",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/7",
+          "title": "Episode 7",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 8,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/8",
+          "title": "Episode 8",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/9",
+          "title": "Episode 9",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/10",
+          "title": "Episode 10",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 11,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/11",
+          "title": "Episode 11",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        },
+        {
+          "dl": "",
+          "num": 12,
+          "url": "https://agasobanuyenow.com/embed/tv/can-this-love-be-translated%253f-by-vj-tcr/1/12",
+          "title": "Episode 12",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        }
+      ],
+      "created_at": "2026-12-06T08:55:58.584609+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=tNZG1aLBATY"
+    },
+    {
+      "id": 3666,
+      "title": "Lakshmi Niwas",
+      "type": "series",
+      "year": 2026,
+      "genre": "Family",
+      "genres": [
+        "Family",
+        "Kinyarwanda"
+      ],
+      "dubber": "Bingo",
+      "rating": null,
+      "views": 1000,
+      "desc": "Born into wealth, Lakshmi chooses love over privilege and leads a life of sacrifice with Shriniwas. Years later, the couple still pursues a home of their own and their daughter’s perfect wedding.",
+      "img": "https://image.tmdb.org/t/p/original/8zClbboNpgsibtZZ6tFWjU4TEv8.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/tv/lakshmi-niwas-by-bingo/1/1",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": [
+        {
+          "dl": "",
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/lakshmi-niwas-by-bingo/1/1",
+          "title": "Episode 1",
+          "added_at": "2026-12-06T08:54:48.488Z"
+        }
+      ],
+      "created_at": "2026-12-06T08:55:58.584609+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=tOCSo_I6knw"
+    },
+    {
+      "id": 3896,
+      "title": "Korea–Khitan War",
+      "type": "series",
+      "year": 2023,
+      "genre": "Drama",
+      "genres": [
+        "Drama",
+        "Kinyarwanda"
+      ],
+      "dubber": "Vj Steppin",
+      "rating": 8.3,
+      "views": 1000,
+      "desc": "King Hyeonjong and Kang Kam-chan led the 8-year-long 2nd and 3rd Goryeo-Khitan Wars to victory and began an era of peace in East Asia and prosperity in Goryeo.",
+      "img": "https://image.tmdb.org/t/p/original/zSSEmiz6nK6qqrhHPhrcSDDVxxr.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/tv/korea%25e2%2580%2593khitan-war-by-vj-steppin/1/1",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": [
+        {
+          "dl": "",
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/korea%25e2%2580%2593khitan-war-by-vj-steppin/1/1",
+          "title": "Episode 1",
+          "added_at": "2026-12-06T08:54:48.503Z"
+        },
+        {
+          "dl": "",
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/korea%25e2%2580%2593khitan-war-by-vj-steppin/1/2",
+          "title": "Episode 2",
+          "added_at": "2026-12-06T08:54:48.503Z"
+        }
+      ],
+      "created_at": "2026-12-06T08:56:08.980743+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=fuWr5iPCet8"
+    },
+    {
+      "id": 3943,
+      "title": "Hijack",
+      "type": "series",
+      "year": 2023,
+      "genre": "Drama",
+      "genres": [
+        "Drama",
+        "Kinyarwanda"
+      ],
+      "dubber": "Dylan Kabaka",
+      "rating": 7.5,
+      "views": 1000,
+      "desc": "Expert negotiator Sam Nelson is in for the ride of his life—and so is everyone on board with him—after a group of hijackers take control. Sam will try every move in his playbook to take them down...as the stakes grow higher by the second.",
+      "img": "https://image.tmdb.org/t/p/original/2C51clnxQdiqPDeqQlXcUx70hse.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/tv/hijack-by-dylan/1/1",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": [
+        {
+          "dl": "",
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/hijack-by-dylan/1/1",
+          "title": "Episode 1",
+          "added_at": "2026-12-06T08:54:48.505Z"
+        }
+      ],
+      "created_at": "2026-12-06T08:56:10.503117+00:00",
+      "country": "Rwanda",
+      "downloadOverride": null,
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=WxwKzsklvJo"
+    }
+  ]
+}

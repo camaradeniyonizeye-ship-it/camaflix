@@ -851,6 +851,10 @@ module.exports = async (req, res) => {
               const wLinks = wRes.ok ? agasnowPickLinks(wRes.html) : { stream: "", download: "" };
               const stream = (eRes.ok ? agasnowEmbedStream(eRes.html) : "") || wLinks.stream;
               const download = wLinks.download || wLinks.stream || stream;
+              /* The real media filename the embed plays ("Title - Dubber.mp4")
+                 - the client verifies it against the title BEFORE inserting so
+                 a mislabeled source video can never enter the DB. */
+              doc.streamFile = stream ? decodeURIComponent(stream.split("/").pop()).replace(/\.mp4$/i, "") : "";
               doc.parts.push({ streamingLink: "https://agasobanuyenow.com/embed/movie/" + encodeURIComponent(slug), downloadLink: download, label: "", server2: agasnowServer2(s2Res.html) });
               doc.vipRef = agasnowVipRef(vipRes.html);
             }
@@ -1106,6 +1110,132 @@ module.exports = async (req, res) => {
     } catch (eAi) {
       return json(res, 502, { error: "Gemini unreachable" });
     }
+  }
+
+  if (action === "linkscan") {
+    /* Content-level live check of every Agasobanuye Now embed link in the DB:
+       each embed page is fetched server-side and the REAL media filename it
+       plays is compared with the row title. Catches "title says X, the video
+       is Y" cases that slug or page-title checks cannot see. BOTH download
+       fields are checked independently (downloadUrl = Server 1 and
+       downloadOverride = Server 2): media.agasobanuyenow.com files carry the
+       movie name in the filename and answer a ranged GET with their Referer,
+       Drive links get a plain liveness probe; mediafire and other hosts 403
+       datacenter IPs and are skipped. A wrong download filename lands in
+       wrong_dl (only the download gets cleared, never the row). Read-only -
+       nothing is written. Chunked: pass offset/limit (max 200) and loop
+       until offset >= total. */
+    const offset = Math.max(0, parseInt((payload && payload.offset) || 0, 10) || 0);
+    const limit = Math.min(200, Math.max(1, parseInt((payload && payload.limit) || 120, 10) || 120));
+    const r0 = await postgrest("GET", "movies", null, "select=id,title,type,watchUrl,downloadUrl,downloadOverride&order=id&limit=20000", "");
+    if (!r0.ok) return json(res, 502, { error: r0.error });
+    const agasRows = (r0.data || []).filter(x => /agasobanuyenow\.com\/embed\//i.test(x.watchUrl || ""));
+    const slice = agasRows.slice(offset, offset + limit);
+    const norm = (s) => String(s || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "").trim();
+    const matchesTitle = (rowTitle, file) => {
+      const a = norm(String(rowTitle || "").replace(/\s*by\s+[^-]*$/i, ""));
+      const f = norm(String(file || "").replace(/^S\d+\s*-\s*EP\d+\s*-\s*/i, "").split(/\s+-\s+/)[0]);
+      const ff = norm(file);
+      if (!a || !f) return true;
+      if (ff.includes(a) || a.includes(ff) || f.includes(a) || a.includes(f)) return true;
+      return a.length > 5 && f.length > 5 && a.slice(0, 12) === f.slice(0, 12);
+    };
+    const okRows = [], wrong = [], dead = [], deadDl = [], wrongDl = [], unverified = [];
+    const dlAlive = async (u) => {
+      try {
+        const headers = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36", Range: "bytes=0-1023" };
+        if (/agasobanuyenow\.com/i.test(u)) headers.Referer = "https://agasobanuyenow.com/";
+        const resp = await fetch(u, { headers: headers, signal: AbortSignal.timeout(12000) });
+        return resp.status === 200 || resp.status === 206;
+      } catch (eDl) { return false; }
+    };
+    let i = 0;
+    const worker = async () => {
+      while (i < slice.length) {
+        const r = slice[i++];
+        const d1 = String(r.downloadUrl || "").trim();
+        const d2 = String(r.downloadOverride || "").trim();
+        const dlLinks = [{ server: 1, url: d1 }].concat(d2 && d2 !== d1 ? [{ server: 2, url: d2 }] : []);
+        for (let ci = 0; ci < dlLinks.length; ci++) {
+          const cand = dlLinks[ci];
+          if (/media\.agasobanuyenow\.com/i.test(cand.url)) {
+            let dlFile = "";
+            try { dlFile = decodeURIComponent(cand.url.split("/").pop()); } catch (eN) { dlFile = cand.url.split("/").pop(); }
+            if (!matchesTitle(r.title, dlFile.replace(/\.mp4$/i, ""))) { wrongDl.push({ id: r.id, title: r.title, file: dlFile, server: cand.server }); continue; }
+          } else if (!/drive\.google\.com/i.test(cand.url)) {
+            continue;
+          }
+          if (!(await dlAlive(cand.url))) deadDl.push({ id: r.id, title: r.title, url: cand.url.slice(0, 90), server: cand.server });
+        }
+        try {
+          const resp = await fetch(r.watchUrl, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36" }, signal: AbortSignal.timeout(12000) });
+          const html = await resp.text();
+          if (resp.status !== 200 || /<title>\s*404\s*<\/title>|\bnot found\b/i.test(html.slice(0, 400))) { dead.push({ id: r.id, title: r.title }); continue; }
+          const um = html.match(/url:\s*"((?:[^"\\]|\\.)*)"/i);
+          if (!um) { unverified.push({ id: r.id, title: r.title, host: (html.match(/iframe src="([^"]*)"/) || ["", "wrapper player"])[1].slice(0, 60) }); continue; }
+          const url = um[1].replace(/\\\//g, "/");
+          let file = "";
+          try { file = decodeURIComponent(url.split("/").pop()); } catch (eD) { file = url.split("/").pop(); }
+          file = file.replace(/\.mp4$/i, "").trim();
+          if (matchesTitle(r.title, file)) okRows.push(r.id);
+          else if (!wrong.some(x => x.id === r.id)) wrong.push({ id: r.id, title: r.title, file: file });
+        } catch (eScan) { unverified.push({ id: r.id, title: r.title, host: "fetch error" }); }
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    const badIds = wrong.concat(dead, wrongDl, deadDl).map(x => x.id);
+    const backup = badIds.length ? ((await postgrest("GET", "movies", null, "select=*&id=in.(" + badIds.join(",") + ")", "")).data || []) : [];
+    return json(res, 200, { total: agasRows.length, offset: offset, scanned: slice.length, ok: okRows.length, wrong: wrong, dead: dead, dead_dl: deadDl, wrong_dl: wrongDl, unverified: unverified, backup: backup });
+  }
+
+  if (action === "reset_broken") {
+    /* Executes the reset confirmed by the owner: deletes the wrong-content
+       rows outright, nulls the watchUrl of dead-stream rows (they stay as
+       download-only) and clears broken download links. Download ids may be
+       plain numbers (clear both download fields, legacy) or {id, server}
+       objects - server 1 clears downloadUrl, server 2 clears downloadOverride
+       (Server 2), so a good Server 2 link is never lost to a bad Server 1.
+       Returns a full backup of every touched row. */
+    const wrongIds = (Array.isArray(payload && payload.wrong_ids) ? payload.wrong_ids : []).map(n => parseInt(n, 10)).filter(n => n > 0).slice(0, 200);
+    const deadIds = (Array.isArray(payload && payload.dead_ids) ? payload.dead_ids : []).map(n => parseInt(n, 10)).filter(n => n > 0).slice(0, 200);
+    const toDlEntry = (v) => {
+      if (v && typeof v === "object") { const id = parseInt(v.id, 10); return id > 0 ? { id: id, server: parseInt(v.server, 10) === 2 ? 2 : 0 } : null; }
+      const id = parseInt(v, 10); return id > 0 ? { id: id, server: 0 } : null;
+    };
+    const dlEntries = ((Array.isArray(payload && payload.wrong_dl_ids) ? payload.wrong_dl_ids : []).concat(Array.isArray(payload && payload.dead_dl_ids) ? payload.dead_dl_ids : []))
+      .map(toDlEntry).filter(Boolean).slice(0, 400);
+    const seenDl = {};
+    dlEntries.forEach(e => { const k = e.id + ":" + e.server; if (!seenDl[k]) seenDl[k] = e; });
+    const uniqueDl = Object.keys(seenDl).map(k => seenDl[k]);
+    const dl1Ids = uniqueDl.filter(e => e.server !== 2).map(e => e.id);
+    const dl2Ids = uniqueDl.filter(e => e.server === 2).map(e => e.id);
+    if (!wrongIds.length && !deadIds.length && !uniqueDl.length) return json(res, 400, { error: "Nothing to reset - pass wrong_ids and/or dead_ids" });
+    const allIds = wrongIds.concat(deadIds, uniqueDl.map(e => e.id));
+    const bRes = await postgrest("GET", "movies", null, "select=*&id=in.(" + allIds.join(",") + ")", "");
+    const backup = bRes.ok ? (bRes.data || []) : [];
+    let deleted = 0, nulled = 0;
+    if (wrongIds.length) {
+      const dRes = await postgrest("DELETE", "movies", null, "id=in.(" + wrongIds.join(",") + ")&select=id", "return=representation");
+      if (!dRes.ok) return json(res, 400, { error: "Delete failed: " + dRes.error });
+      deleted = (dRes.data || []).length;
+    }
+    if (deadIds.length) {
+      const nRes = await postgrest("PATCH", "movies", { watchUrl: "" }, "id=in.(" + deadIds.join(",") + ")&select=id", "return=representation");
+      if (!nRes.ok) return json(res, 400, { error: "Nulling watchUrl failed: " + nRes.error });
+      nulled = (nRes.data || []).length;
+    }
+    let dlCleared = 0;
+    if (dl1Ids.length) {
+      const dRes = await postgrest("PATCH", "movies", { downloadUrl: "", downloadOverride: "" }, "id=in.(" + dl1Ids.join(",") + ")&select=id", "return=representation");
+      if (!dRes.ok) return json(res, 400, { error: "Clearing dead download links failed: " + dRes.error });
+      dlCleared += (dRes.data || []).length;
+    }
+    if (dl2Ids.length) {
+      const dRes2 = await postgrest("PATCH", "movies", { downloadOverride: "" }, "id=in.(" + dl2Ids.join(",") + ")&select=id", "return=representation");
+      if (!dRes2.ok) return json(res, 400, { error: "Clearing Server 2 download links failed: " + dRes2.error });
+      dlCleared += (dRes2.data || []).length;
+    }
+    return json(res, 200, { deleted: deleted, nulled: nulled, dl_cleared: dlCleared, dl1_cleared: dl1Ids.length, dl2_cleared: dl2Ids.length, backup: backup });
   }
 
   if (!ALLOWED_TABLES.has(table)) return json(res, 400, { error: 'Table "' + table + '" is not permitted' });
