@@ -568,157 +568,57 @@ function show(id, push = true) {
 
 let heroIndex = 0;
 let heroTimer = null;
-let heroHoverPause = false;
-const HERO_AUTOPLAY_MS = 6000;
-function heroTagText(m) {
-  const parts = getMovieParts(m);
-  if (String(m.type) === "series") return "FEATURED VIP SERIES \u2022 KINYARWANDA";
-  if (parts) return parts.list.length === 2 ? "FEATURED VIP PREMIERE \u2022 PART A & B" : `FEATURED VIP PREMIERE \u2022 ${parts.list.length} PARTS`;
-  return "FEATURED VIP PREMIERE";
-}
-function heroSlideEls() {
-  const w = document.getElementById("heroSlides");
-  return w ? Array.prototype.slice.call(w.querySelectorAll(".hero-slide")) : [];
-}
-function heroImagesReady(slide) {
-  const img = slide.querySelector(".hero-poster");
-  const bg = slide.querySelector(".hero-bg");
-  return !!(img && img.complete && img.naturalWidth > 0 && bg && bg.complete && bg.naturalWidth > 0);
-}
-/* While a slide's poster is still downloading, show a dark shimmer placeholder
-   in the poster area instead of leaving another movie's poster visible. */
-function armHeroLoadGate(slide) {
-  const img = slide.querySelector(".hero-poster");
-  const bg = slide.querySelector(".hero-bg");
-  if (!img) return;
-  if (heroImagesReady(slide)) { slide.classList.remove("is-loading"); return; }
-  slide.classList.add("is-loading");
-  if (slide.dataset.gateArmed) return;
-  slide.dataset.gateArmed = "1";
-  const done = () => { if (heroImagesReady(slide)) slide.classList.remove("is-loading"); };
-  [img, bg].forEach(el => {
-    if (!el || el.complete) return;
-    el.addEventListener("load", done, { once: true });
-    el.addEventListener("error", done, { once: true });
-  });
-}
-function heroSyncDots() {
-  document.querySelectorAll("#heroDots .hero-dot").forEach((d, k) => d.classList.toggle("active", k === heroIndex));
-}
-function heroShow(i) {
-  const slides = heroSlideEls();
-  if (!slides.length) return;
-  heroIndex = ((i % slides.length) + slides.length) % slides.length;
-  slides.forEach((s, k) => s.classList.toggle("active", k === heroIndex));
-  armHeroLoadGate(slides[heroIndex]);
-  heroSyncDots();
-}
-function heroNav(dir) { heroGoTo(heroIndex + dir); }
-function heroGoTo(i) { heroShow(i); heroStartTimer(); }
-function heroStopTimer() { if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } }
-function heroStartTimer() {
-  heroStopTimer();
-  if (heroHoverPause || document.hidden || heroSlideEls().length < 2) return;
-  heroTimer = setInterval(() => {
-    const slides = heroSlideEls();
-    if (slides.length < 2) return;
-    const next = (heroIndex + 1) % slides.length;
-    /* auto-advance only into a fully loaded slide; otherwise wait for the next tick */
-    if (heroImagesReady(slides[next])) heroShow(next);
-  }, HERO_AUTOPLAY_MS);
-}
-function heroSlideHtml(m, i) {
-  const first = i === 0;
-  const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
-  const meta = [m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).join(" \u2022 ");
-  const hasTrailer = !!(m.trailer || m.trailerUrl || "").trim();
-  const eager = first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-  const safeTitle = (m.title || "").replace(/'/g, "\\'");
-  return `<div class="hero-slide${first ? " active" : ""}">
-    <img class="hero-bg" src="${posterUrl(m.img, 800)}" alt="" ${eager} decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.opacity='0'">
-    <div class="hero-inner">
-      <div class="hero-content">
-        <small class="hero-tag">— ${icon("gem", 13)} ${heroTagText(m)}</small>
-        <h1 class="hero-title">${escapeHtml(toTitleCase(m.title))}</h1>
-        <div class="hero-meta"><span class="hero-genre-meta">${escapeHtml(meta)}</span></div>
-        <p class="hero-desc">${renderDubberBadge(m.dubber, true)} ${escapeHtml(cleanDesc)}</p>
-        <div class="btn-row">
-          <button class="watch" type="button">▶ Watch Now</button>
-          <button class="trailer-btn" type="button"${hasTrailer ? "" : ' style="display:none"'}>▶ Trailer</button>
-          <a class="ghost" data-hero-dl href="#" target="_blank">${icon("download", 13)} Download</a>
-          <a class="vip" href="/vip">${icon("gem", 14)} Buy VIP</a>
-        </div>
-      </div>
-      <span class="hero-poster-wrap">
-        <span class="hero-poster-skel skeleton"></span>
-        <img class="hero-poster" src="${posterUrl(m.img, 600)}" alt="${escapeHtml(m.title)}" ${eager} decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">
-      </span>
-    </div>
-  </div>`;
-}
-function heroBindControls() {
-  const hero = document.getElementById("heroBanner");
-  if (!hero || hero.dataset.heroBound) return;
-  hero.dataset.heroBound = "1";
-  hero.addEventListener("mouseenter", () => { heroHoverPause = true; heroStopTimer(); });
-  hero.addEventListener("mouseleave", () => { heroHoverPause = false; heroStartTimer(); });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) heroStopTimer(); else heroStartTimer(); });
-  let tx = 0, ty = 0, tt = 0;
-  hero.addEventListener("touchstart", (e) => { const t = e.changedTouches && e.changedTouches[0]; if (!t) return; tx = t.clientX; ty = t.clientY; tt = Date.now(); }, { passive: true });
-  hero.addEventListener("touchend", (e) => {
-    const t = e.changedTouches && e.changedTouches[0]; if (!t) return;
-    const dx = t.clientX - tx, dy = t.clientY - ty;
-    if (Date.now() - tt < 900 && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) heroGoTo(heroIndex + (dx < 0 ? 1 : -1));
-  }, { passive: true });
-}
 function initHeroSlideshow() {
-  const wrap = document.getElementById("heroSlides");
-  if (!wrap) return;
   if (!MOVIES.length) {
-    heroStopTimer();
-    wrap.innerHTML = `<div class="hero-slide active"><div class="hero-inner"><div class="hero-content"><small class="hero-tag">— ${icon("gem", 13)} FEATURED VIP PREMIERE</small><h1 class="hero-title">Camaflix Films</h1><p class="hero-desc">New movies drop every day \u2014 reconnect or check back in a moment.</p></div></div></div>`;
-    const dots0 = document.getElementById("heroDots");
-    if (dots0) dots0.innerHTML = "";
+    const t0 = document.getElementById("heroTitle");
+    const d0 = document.getElementById("heroDesc");
+    if (t0) t0.innerText = "Camaflix Films";
+    if (d0) d0.innerText = "New movies drop every day — reconnect or check back in a moment.";
     return;
   }
+  const heroBgEl = document.getElementById("heroBg");
+  const heroPosterEl = document.getElementById("heroPoster");
+  if (!heroBgEl || !heroPosterEl) return;
   const heroMovies = MOVIES.slice(0, 5);
-  const sig = heroMovies.map(m => (m.id || m.title) + ":" + (m.img || "")).join("|");
-  /* Slides are self-contained, so an unchanged featured list never rebuilds —
-     the visitor keeps reading the slide they are on and the timer never stacks. */
-  if (wrap.dataset.sig === sig) return;
-  wrap.dataset.sig = sig;
-  heroStopTimer();
-  /* Preload every hero poster + backdrop in memory the moment slides are built */
-  heroMovies.forEach(m => { preloadPoster(m.img, 800); preloadPoster(m.img, 600); });
-  wrap.innerHTML = heroMovies.map((m, i) => heroSlideHtml(m, i)).join("");
-  heroMovies.forEach((m, i) => {
-    const slide = wrap.children[i];
-    const watchBtn = slide.querySelector(".btn-row .watch");
-    if (watchBtn) watchBtn.onclick = function () { try { pressCardExit(watchPathFor(m)); } catch (eHero0) { openMovie(m.title, true); } };
-    const trailerBtn = slide.querySelector(".btn-row .trailer-btn");
-    if (trailerBtn) trailerBtn.onclick = () => openHeroTrailer(m.title);
-    const poster = slide.querySelector(".hero-poster");
-    if (poster) poster.onclick = () => openMovie(m.title, true);
-    const dlBtn = slide.querySelector("[data-hero-dl]");
-    if (dlBtn) {
-      const parts = getMovieParts(m);
-      const heroPart = parts ? parts.partA : null;
-      const heroDlBase = heroPart
-        ? (heroPart.downloadUrl || parseUniversalLink(heroPart.dl || partWatchableUrl(heroPart)).downloadUrl || "")
-        : (m.downloadUrl || parseUniversalLink(watchSrcFor(m) || parseUniversalLink((m.episodes && m.episodes[0] && (m.episodes[0].dl || m.episodes[0].url)) || "").watchUrl || "").downloadUrl || "");
-      const heroDlRaw = m.downloadOverride || heroDlBase;
-      markDl(dlBtn, heroDlRaw || "#", `${m.title}-Camaflix.mp4`);
-      dlBtn.style.display = heroDlRaw ? "" : "none";
-    }
-    armHeroLoadGate(slide);
-  });
-  const dots = document.getElementById("heroDots");
-  if (dots) dots.innerHTML = heroMovies.length > 1 ? heroMovies.map((_, i) => `<button class="hero-dot${i === 0 ? " active" : ""}" type="button" aria-label="Slide ${i + 1}" onclick="heroGoTo(${i})"></button>`).join("") : "";
-  heroIndex = 0;
-  heroShow(0);
-  heroBindControls();
-  heroStartTimer();
+  function updateHero() {
+    const m = heroMovies[heroIndex];
+    const parts = getMovieParts(m);
+    heroBgEl.src = posterUrl(m.img, 800);
+    heroPosterEl.src = posterUrl(m.img, 600);
+    heroBgEl.fetchPriority = "high";
+    heroPosterEl.fetchPriority = "high";
+    const nextHero = heroMovies[(heroIndex + 1) % heroMovies.length];
+    preloadPoster(nextHero.img, 800);
+    preloadPoster(nextHero.img, 600);
+    heroPosterEl.onclick = () => openMovie(m.title, true);
+    document.getElementById("heroTitle").innerText = toTitleCase(m.title);
+    document.getElementById("heroGenreMeta").innerText = [m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).join(" • ");
+    const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
+    document.getElementById("heroDesc").innerHTML = `${renderDubberBadge(m.dubber, true)} ${escapeHtml(cleanDesc)}`;
+    document.getElementById("heroTag").innerText = m.type === "series"
+      ? "— FEATURED VIP SERIES • KINYARWANDA"
+      : parts
+        ? (parts.list.length === 2 ? "— FEATURED VIP PREMIERE • PART A & B" : `— FEATURED VIP PREMIERE • ${parts.list.length} PARTS`)
+        : "— FEATURED VIP PREMIERE";
+    document.getElementById("heroWatchBtn").onclick = function(){ try { pressCardExit(watchPathFor(m)); } catch (eHero0) { openMovie(m.title, true); } };
+    const heroPart = parts ? parts.partA : null;
+    const heroDlBase = heroPart
+      ? (heroPart.downloadUrl || parseUniversalLink(heroPart.dl || partWatchableUrl(heroPart)).downloadUrl || "")
+      : (m.downloadUrl || parseUniversalLink(watchSrcFor(m) || parseUniversalLink((m.episodes && m.episodes[0] && (m.episodes[0].dl || m.episodes[0].url)) || "").watchUrl || "").downloadUrl || "");
+    const heroDlRaw = m.downloadOverride || heroDlBase;
+    const hdBtn = document.getElementById("heroDownloadBtn");
+    markDl(hdBtn, heroDlRaw || "#", `${m.title}-Camaflix.mp4`);
+    if (hdBtn) hdBtn.style.display = heroDlRaw ? "" : "none";
+    const htBtn = document.getElementById("heroTrailerBtn");
+    if (htBtn) htBtn.style.display = (m.trailer || m.trailerUrl || "").trim() ? "" : "none";
+    document.getElementById("heroTrailerBtn").onclick = () => openHeroTrailer(m.title);
+    heroIndex = (heroIndex + 1) % heroMovies.length;
+  }
+  updateHero();
+  if (heroTimer) clearInterval(heroTimer);
+  heroTimer = setInterval(updateHero, 5000);
 }
+
 function playTrailerHere() {
   if (!currentMovie) return;
   const t = (currentMovie.trailer || currentMovie.trailerUrl || "").trim();
