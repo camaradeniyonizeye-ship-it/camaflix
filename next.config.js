@@ -8,6 +8,7 @@ module.exports = {
   async rewrites() {
     return [
       { source: "/api/refresh-posters", destination: "/api/admin?action=refresh_posters" },
+      { source: "/boot-catalog", destination: "/api/page/home?format=json" },
       { source: "/sitemap.xml", destination: "/api/sitemap" },
       { source: "/watch/:path*", destination: "/api/watch" },
       { source: "/umusobanuzi/:path*", destination: "/api/interpreter" },
