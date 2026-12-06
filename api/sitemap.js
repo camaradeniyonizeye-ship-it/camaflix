@@ -62,6 +62,7 @@ async function buildSitemap(urls, now) {
 }
 
 module.exports = async (req, res) => {
+  if (require("../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
   const now = new Date().toISOString().slice(0, 10);
   let urls = staticUrls(now);
   try {

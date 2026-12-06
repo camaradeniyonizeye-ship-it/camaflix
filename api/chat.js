@@ -142,6 +142,7 @@ function parseJsonMarker(raw) {
 module.exports.maxDuration = 60;
 
 module.exports = async (req, res) => {
+  if (require("../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
   // GET /api/chat?models=1 — the live Gemini model list for the picker.
   if (req.method === "GET" && req.query && req.query.models != null) {
     const models = await geminiModelList();

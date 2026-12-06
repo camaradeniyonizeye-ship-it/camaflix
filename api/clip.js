@@ -225,6 +225,7 @@ function cutArgs(mode, url, start, dur, re, headers) {
 }
 
 module.exports = async (req, res) => {
+  if (require("../lib/shield").blocked(req)) { res.statusCode = 403; res.setHeader("Content-Type", "text/plain; charset=utf-8"); res.end("Forbidden"); return; }
   const q = req.query || {};
   const json = (code, o) => { try { res.status(code).json(o); } catch (e) {} };
   if (!pinOk(q.pin)) return json(403, { ok: false, error: "Owner PIN required." });
