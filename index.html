@@ -42,7 +42,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/captions.js"></script>
 
-<link rel="stylesheet" href="/styles.css?v=16">
+<link rel="stylesheet" href="/styles.css?v=17">
 <script>
 /* SMART-TV / 10-FOOT MODE: big UI on televisions and TV sticks */
 (function(){try{if(/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[BSMKT]|CrKey|GoogleTV|Android TV|Roku|Viera|AppleTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search)){document.documentElement.classList.add("tv");}}catch(e){}})();
@@ -150,23 +150,23 @@
 
 <!-- HOME WITH HERO -->
 <div id="home" class="page active">
-  <div class="hero">
-    <img class="hero-bg" id="heroBg" src="" alt="" loading="eager" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">
-    <div class="hero-inner">
-      <div class="hero-content">
-        <small id="heroTag">— <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> FEATURED VIP PREMIERE • KINYARWANDA</small>
-        <h1 id="heroTitle">CamaFlix Cloud</h1>
-        <div class="hero-meta"><span id="heroGenreMeta"></span></div>
-        <p id="heroDesc"><span class="skeleton sk-hero-line"></span><span class="skeleton sk-hero-line sk-hero-short"></span></p>
-        <div class="btn-row">
-          <button class="watch" id="heroWatchBtn" onclick="">▶ Watch Now</button>
-          <button class="trailer-btn" id="heroTrailerBtn" onclick="">▶ Trailer</button>
-          <a class="ghost" id="heroDownloadBtn" href="#" target="_blank"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Download</a>
-          <a class="vip" href="/vip"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> Buy VIP</a>
+  <div class="hero" id="heroBanner">
+    <div id="heroSlides">
+      <div class="hero-slide active">
+        <div class="hero-inner">
+          <div class="hero-content">
+            <small class="hero-tag">— <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> FEATURED VIP PREMIERE • KINYARWANDA</small>
+            <h1 class="hero-title">CamaFlix Films</h1>
+            <div class="hero-meta"><span class="hero-genre-meta"></span></div>
+            <p class="hero-desc"><span class="skeleton sk-hero-line"></span><span class="skeleton sk-hero-line sk-hero-short"></span></p>
+          </div>
+          <span class="hero-poster-wrap"><span class="skeleton hero-skel-poster"></span></span>
         </div>
       </div>
-      <span class="hero-poster-wrap"><img class="hero-poster" id="heroPoster" src="" alt="Featured Poster" loading="eager" decoding="async" fetchpriority="high" referrerpolicy="no-referrer"></span>
     </div>
+    <button class="hero-arrow hero-prev" id="heroPrevBtn" type="button" aria-label="Previous slide" onclick="heroNav(-1)">‹</button>
+    <button class="hero-arrow hero-next" id="heroNextBtn" type="button" aria-label="Next slide" onclick="heroNav(1)">›</button>
+    <div class="hero-dots" id="heroDots"></div>
   </div>
 
   <div id="offlineToast"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> You are offline — showing saved content</div>
