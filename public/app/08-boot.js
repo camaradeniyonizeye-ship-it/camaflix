@@ -7,8 +7,10 @@ toggleNewGenreInput();
 toggleNewCountryInput();
 renderHomeAds();
 loadMoviesFromCloud();
-toggleEpisodeInputs();
-generateEpisodeInputs();
+/* Admin-form helpers live in 07-admin (deferred module) — it runs them itself
+   once it loads; they only touch the owner-portal form. */
+if (typeof toggleEpisodeInputs === "function") toggleEpisodeInputs();
+if (typeof generateEpisodeInputs === "function") generateEpisodeInputs();
 
 if (window.location.hash === "#owner-cama") show("ownerPortal");
 applyFiltersFromUrl();
@@ -68,7 +70,10 @@ function tryOpenFromWatchPath(pushIt){
   const slugRaw=(kind==="movie"||kind==="tv")?seg[2]:seg[1];
   const slug=String(slugRaw||"").toLowerCase().replace(/^-+|-+$/g,"");
   if(!slug)return true;
-  const m=MOVIES.find(x=>movieSlugFor(x.title)===slug);
+  let m=MOVIES.find(x=>movieSlugFor(x.title)===slug);
+  /* The SSR watch page inlines its own row (__WATCH_ROW) — hydrate from it
+     immediately instead of waiting for the full catalog pagination. */
+  if(!m&&window.__WATCH_ROW&&movieSlugFor(window.__WATCH_ROW.title)===slug){ window.__WATCH_ROW.__inlined=true; MOVIES.unshift(window.__WATCH_ROW); m=window.__WATCH_ROW; }
   if(!m)return false;
   const epA=parseInt(seg[3],10)||0;
   const epNum=parseInt(seg[4],10)||epA;
@@ -105,6 +110,9 @@ function applyHashPage(){
   if(h.startsWith("movie-")||h==="owner-cama")return;
   const el=document.getElementById(h);
   if(el&&el.classList.contains("page")&&!el.classList.contains("active"))show(h,false);
+  /* MPA: this page has no such SPA section — go to its real URL instead of
+     showing a blank page (stale /#about, /#privacy… links from old shares). */
+  else if(!el&&h&&typeof SPA_ROUTES!=="undefined"&&SPA_ROUTES[h]){ window.location.replace(SPA_ROUTES[h]); }
 }
 window.addEventListener("popstate",applyHashPage);
 if((window.location.hash||"").replace(/^#/,""))applyHashPage();
@@ -310,6 +318,11 @@ if(card){var mt=(card.getAttribute("onclick")||"").match(/openMovie\('((?:\\.|[^
 if(mt){var slug=slugFor(mt[1].replace(/\\(.)/g,"$1"));if(slug)href=window.location.origin+"/watch/"+slug;}}
 }
 if(!href)return;
+/* Internal navigation is never hijacked: swapping the current tab to the ad
+   while the destination opened in a background tab made filters, sort chips,
+   pager links and card opens feel dead ("nothing works on this site"). The
+   destination now just loads normally; external links keep the swap. */
+if(href.indexOf(window.location.origin)===0)return;
 if(el)e.preventDefault();
 e.stopPropagation();
 try{window.__cfNavPending=false;}catch(err){}

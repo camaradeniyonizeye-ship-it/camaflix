@@ -244,6 +244,14 @@ async function playVipSrc(raw) {
 
 function switchServer(serverNum) {
   if (currentMovie && (currentMovie.comingSoon || currentMovie.coming_soon)) return;
+  if (!currentMovie) {
+    /* Catalog still booting — recover the row from the SSR watch page (or the
+       loaded catalog) instead of failing silently; remember which server the
+       visitor asked for and apply it once the movie is open. */
+    window.__pendingServer = serverNum;
+    try { if (tryOpenFromWatchPath(false)) return; } catch (eW) {}
+    return;
+  }
   if (serverNum === "vip") {
     if (!deviceVip()) { show("vip"); return; }
     const vips = currentMovie ? getVipUrls(currentMovie) : [];

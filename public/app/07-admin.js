@@ -3077,42 +3077,6 @@ function renderAdminAds() {
     </div>`).join("") : `<div class="empty-state">No ads yet. Create one above — it appears on the home page.</div>`;
 }
 
-function triggerAd(url) {
-  try { if (window.camaflixAdFree && window.camaflixAdFree()) return; } catch (eAd0) {}
-  const clean = String(url || "").trim();
-  if (!clean) return;
-  let w = null;
-  try { w = window.open(window.location.href, "_blank"); } catch (e) {}
-  if (!w) return;
-  try { window.location.href = absoluteUrl(clean); } catch (e2) {}
-}
-
-function renderHomeAds() {
-  const wrap = document.getElementById("homeAds");
-  if (!wrap) return;
-  try { if (window.camaflixAdFree && window.camaflixAdFree()) { wrap.style.display = "none"; return; } } catch (eAd1) {}
-  const activeAds = ADS.filter(a => a.active !== false);
-  if (!activeAds.length) {
-    wrap.innerHTML = `<div class="ad">
-      <div>
-        <small style="font-weight:800;letter-spacing:1px">ADVERTISEMENT</small><br>
-        <b style="font-size:16px">Your Ad Here — 10,000 RWF / Week</b><br>
-        <span style="font-size:12px;opacity:.9">Reach Rwandan movie viewers daily on CamaFlix</span>
-      </div>
-      <button onclick="window.open('https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b','_blank')"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> Join WhatsApp Channel →</button>
-    </div>`;
-    return;
-  }
-  wrap.innerHTML = activeAds.map(a => `<div class="ad">
-    <div>
-      <small style="font-weight:800;letter-spacing:1px">ADVERTISEMENT</small><br>
-      <b style="font-size:16px">${escapeHtml(a.title)}</b><br>
-      ${a.text ? `<span style="font-size:12px;opacity:.9">${escapeHtml(a.text)}</span><br>` : ""}
-    </div>
-    ${a.btn_url ? `<button onclick="triggerAd('${(a.btn_url || "").replace(/'/g, "\\'")}')">${a.img ? `<img src="${a.img}" alt="" class="wa-icon" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ""}${escapeHtml(a.btn_label || "Learn more")} →</button>` : ""}
-  </div>`).join("");
-}
-
 async function loadVipFromCloud() {
   if (!_supabase) return;
   try {
@@ -3818,3 +3782,8 @@ async function mergeDubbers() {
     if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Merge failed"); }
   }
 }
+
+/* Self-init: 07-admin loads after the page goes interactive, so it runs the
+   boot calls that used to live at the top of 08-boot. */
+try { toggleEpisodeInputs(); } catch (eInit1) {}
+try { generateEpisodeInputs(); } catch (eInit2) {}

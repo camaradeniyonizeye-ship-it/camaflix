@@ -104,7 +104,7 @@ async function loadMoviesFromCloud() {
     applyFiltersFromUrl();
     renderAllCatalogs();
     if (!isWatchPath()) initHeroSlideshow();
-    refreshAdminUI();
+    if (typeof refreshAdminUI === "function") refreshAdminUI();
   };
   /* OSHAKUR-STYLE FIRST PAINT: pull the newest rows from the edge-cached
      /boot-catalog endpoint in ONE request (see api/page/[section].js home)
@@ -469,7 +469,9 @@ function playerSrc(u) {
 
 /* Bunny streaming libraries 539190 and 747755 were purged provider-side -
    every link on them was verified dead, so they never count as a watch src. */
-const PURGED_BUNNY_RE = /iframe\.mediadelivery\.net\/embed\/(539190|747755)\//i;
+/* Purged Bunny libraries: dead on both embed host forms (parseUniversalLink
+   rewrites them to player.mediadelivery.net, so both must match). */
+const PURGED_BUNNY_RE = /(?:player|iframe)\.mediadelivery\.net\/(?:embed|play)\/(539190|747755)\//i;
 
 function deadStreamUrl(u) { return PURGED_BUNNY_RE.test(String(u || "")); }
 
@@ -478,7 +480,10 @@ function watchSrcFor(m) {
   const w = (m.watchUrl || "").trim();
   if (w && !PURGED_BUNNY_RE.test(w)) return w;
   const dl = parseUniversalLink(m.downloadOverride || m.downloadUrl || "");
-  return dl.watchUrl || "";
+  /* A purged-Bunny download link re-embedded by parseUniversalLink is still a
+     purged library — dead player, never a watch source. */
+  const dlu = dl.watchUrl || "";
+  return dlu && !PURGED_BUNNY_RE.test(dlu) ? dlu : "";
 }
 
 function setPlayerBoxAspect(ratio) {
@@ -777,6 +782,9 @@ function setPlayerSrc(u) {
   } else if (final && /^https?:/i.test(final)) {
     /* UNIVERSAL LINK RESPONDER: EVERY link is transformed into its embedded form
        and played right here in the page player — no "open in new tab" fallback. */
+    /* Same embed already in the iframe (late catalog hydration re-runs this on
+       SSR watch pages) — keep it, re-assigning src restarts the movie. */
+    if (iframe.src && iframe.src === absoluteUrl(final) && (!video || video.style.display !== "block")) return;
     stopDirectVideo();
     iframe.src = final;
   } else {
