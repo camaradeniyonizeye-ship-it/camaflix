@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /studio.html
+Disallow: /search
 
 # AI / scraping bots are not welcome
 User-agent: GPTBot
@@ -38,3 +40,5 @@ Disallow: /
 
 User-agent: PetalBot
 Disallow: /
+
+Sitemap: https://camaflixfilms.vercel.app/sitemap.xml

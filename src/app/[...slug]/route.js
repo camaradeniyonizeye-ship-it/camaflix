@@ -1,17 +1,29 @@
 import { Readable } from "stream";
 
-/* Slim catch-all for the reset build. The old build served every page and
-   endpoint from one dispatcher (see legacy/old-build/src/app/catchall-route.js.txt);
-   only the three keep-features remain reachable:
+/* Single serverless function for every dynamic endpoint. Vercel Hobby caps
+   deployments at 12 serverless functions, so the 12 legacy api/*.js handlers
+   now live in lib/api/ and are dispatched from here by request path:
 
-     /api/admin            owner portal API            (lib/api/admin.js)
-     /api/refresh-posters  poster refresh cron         (lib/api/admin.js)
-     /api/chat             AI assistant endpoint       (lib/api/chat.js)
-
-   Everything else answers 404 until the agasobanuyenow-style rebuild lands. */
+     /api/admin, /api/chat, /api/clip, /api/download, /api/google-index,
+     /api/interpreter, /api/sitemap, /api/tmdb, /api/watch,
+     /api/genre/<slug>, /api/movie/<slug>, /api/page/<section>
+   plus the public URLs they used to serve through vercel.json rewrites:
+     /watch/*, /umusobanuzi/*, /genre/<slug>, /about, /privacy, /terms,
+     /boot-catalog, /sitemap.xml, /api/refresh-posters (cron). */
 
 const admin = require("../../../lib/api/admin");
 const chat = require("../../../lib/api/chat");
+const clip = require("../../../lib/api/clip");
+const download = require("../../../lib/api/download");
+const googleIndex = require("../../../lib/api/google-index");
+const interpreter = require("../../../lib/api/interpreter");
+const sitemap = require("../../../lib/api/sitemap");
+const tmdb = require("../../../lib/api/tmdb");
+const watch = require("../../../lib/api/watch");
+const genreHandler = require("../../../lib/api/genre/[slug]");
+const movieHandler = require("../../../lib/api/movie/[slug]");
+const pageHandler = require("../../../lib/api/page/[section]");
+const { sendNotFound } = require("../../../lib/layout");
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -79,20 +91,35 @@ async function dispatch(request) {
       case "admin": handler = admin; break;
       case "refresh-posters": handler = admin; patch = { action: "refresh_posters" }; break;
       case "chat": handler = chat; break;
+      case "clip": handler = clip; break;
+      case "download": handler = download; break;
+      case "google-index": handler = googleIndex; break;
+      case "interpreter": handler = interpreter; break;
+      case "sitemap": handler = sitemap; break;
+      case "tmdb": handler = tmdb; break;
+      case "watch": handler = watch; break;
+      case "genre": if (segs[2]) { handler = genreHandler; patch = { slug: segs[2] }; } break;
+      case "movie": if (segs[2]) { handler = movieHandler; patch = { slug: segs[2] }; } break;
+      case "page": if (segs[2]) { handler = pageHandler; patch = { section: segs[2] }; } break;
+    }
+  } else {
+    switch (segs[0]) {
+      case "watch": handler = watch; break;
+      case "umusobanuzi": handler = interpreter; break;
+      case "genre": if (segs[1]) { handler = genreHandler; patch = { slug: segs[1] }; } break;
+      case "about": handler = pageHandler; patch = { section: "about" }; break;
+      case "privacy": handler = pageHandler; patch = { section: "privacy" }; break;
+      case "terms": handler = pageHandler; patch = { section: "terms" }; break;
+      case "boot-catalog": handler = pageHandler; patch = { section: "home", format: "json" }; break;
+      case "sitemap.xml": handler = sitemap; break;
     }
   }
 
   if (!handler) {
-    return new Response(
-      '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Page not found | Camaflix Films</title></head>' +
-      '<body style="margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a0a0a;color:#fff;text-align:center;font-family:system-ui,sans-serif;padding:40px 20px">' +
-      '<div style="font-size:56px">\uD83C\uDFAC</div>' +
-      '<h1 style="font-size:26px;margin:0 0 8px">This page ran out of reels</h1>' +
-      '<p style="color:#999;margin:0 0 22px;font-size:14px">The new Camaflix build is on its way. This page will return with it.</p>' +
-      '<a href="/" style="background:#ff2d2d;color:#fff;font-weight:800;padding:12px 26px;border-radius:24px;text-decoration:none">Back to Camaflix Films</a>' +
-      "</body></html>",
-      { status: 404, headers: { "content-type": "text/html; charset=utf-8" } }
-    );
+    const out = makeRes();
+    sendNotFound(out.res, "This page was not found. Head back to the Camaflix home page to browse the catalog.");
+    out.headers.set("content-type", "text/html; charset=utf-8");
+    return new Response(Buffer.concat(out.chunks), { status: out.code(), headers: out.headers });
   }
 
   let bodyText = null;
