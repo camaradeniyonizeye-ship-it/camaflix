@@ -1,4 +1,4 @@
-const VERSION = "v81";
+const VERSION = "v82";
 const SHELL_CACHE = "camaflix-shell-" + VERSION;
 const ASSET_CACHE = "camaflix-assets-" + VERSION;
 const CORE = [
@@ -84,6 +84,22 @@ function netThenCache(req, ms) {
   });
 }
 
+/* HTML navigations: network-first with a short timeout, cache only as the
+   fallback (slow network / offline). Stale-first serving here made every
+   revisit show the OLD page under NEW code - watch pages crashed in
+   openMovie, footer links died, layouts mixed - until a second visit. */
+async function navFresh(req, ms) {
+  let done = false;
+  const cacheP = caches.open(SHELL_CACHE);
+  const net = fetch(req).then((res) => {
+    if (!done) { done = true; if (res && res.ok) cacheP.then((c) => c.put(req, res.clone())); return res; }
+    return undefined;
+  }).catch(() => undefined);
+  const timer = new Promise((r) => setTimeout(() => { if (!done) { done = true; r(undefined); } }, ms));
+  const res = await Promise.race([net, timer]);
+  return res || (await cacheP.then((c) => c.match(req))) || (await caches.match("/index.html")) || Response.error();
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -95,7 +111,7 @@ self.addEventListener("fetch", (e) => {
   const accept = String(req.headers.get("accept") || "");
 
   if (req.mode === "navigate" || (sameOrigin && accept.indexOf("text/html") !== -1)) {
-    e.respondWith(swr(req, SHELL_CACHE).then((res) => res || caches.match("/index.html")));
+    e.respondWith(navFresh(req, 3000));
     return;
   }
   if (sameOrigin && (url.pathname === "/app.js" || url.pathname.startsWith("/app/"))) {
@@ -103,6 +119,13 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (sameOrigin && url.search && ASSET_EXT.test(url.pathname)) {
+    e.respondWith(networkFirst(req, ASSET_CACHE));
+    return;
+  }
+  /* Code assets without a ?v= stamp (styles.css, sw-adjacent scripts) must be
+     fresh too - stale-first CSS mixed old layout with new markup (the dubber
+     pills "settling" complaint). Fonts/images stay stale-first (immutable). */
+  if (sameOrigin && /\.(css|js|mjs)($|\?)/.test(url.pathname)) {
     e.respondWith(networkFirst(req, ASSET_CACHE));
     return;
   }

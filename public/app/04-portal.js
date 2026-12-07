@@ -677,7 +677,14 @@ async function openMovie(title, autoPlay = false, opts = null) {
   document.getElementById("wTitle").innerText = parts ? `${toTitleCase(m.title)} (Part A)` : `${toTitleCase(m.title)}`;
   document.getElementById("wTitle2").innerText = toTitleCase(m.title);
   
-  document.getElementById("wDubberPill").innerHTML = renderDubberBadge(m.dubber, true);
+  /* SSR already rendered this exact pill with the dubber's photo — re-building
+     it here swaps in a different photo URL and the pill visibly "settles" late.
+     Only rebuild when the name differs (SPA-opened / admin-edited movies). */
+  const pillWrap = document.getElementById("wDubberPill");
+  const pillName = pillWrap && pillWrap.querySelector(".dubber-pill-name");
+  if (pillWrap && (!pillName || pillName.textContent !== toTitleCase(m.dubber || ""))) {
+    pillWrap.innerHTML = renderDubberBadge(m.dubber, true);
+  }
   
   const dr = displayRating(m);
   /* Meta tag pattern: YEAR • COUNTRY • GENRE (+ rating) — empty segments skipped, dots rebuilt; dubber pill preserved */
@@ -746,6 +753,13 @@ async function openMovie(title, autoPlay = false, opts = null) {
   } else {
     sidebar.style.display = "none";
     switchServer(1);
+    /* The visitor tapped Server 2 while the catalog was still booting —
+       apply their choice now that the movie is open (VIP taps just keep
+       Server 1; no navigation away from the movie). */
+    if (window.__pendingServer === 2 && !soon && !noStream) {
+      window.__pendingServer = null;
+      switchServer(2);
+    }
   }
   
   if (soon) {
