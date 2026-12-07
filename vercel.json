@@ -5,18 +5,5 @@
       "path": "/api/refresh-posters",
       "schedule": "0 3 * * 1"
     }
-  ],
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "camaflix.vercel.app"
-        }
-      ],
-      "destination": "https://camaflixfilms.vercel.app/:path*",
-      "permanent": true
-    }
   ]
 }

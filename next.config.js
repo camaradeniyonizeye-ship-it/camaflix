@@ -20,6 +20,12 @@ module.exports = {
   },
   async redirects() {
     return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "camaflix.vercel.app" }],
+        destination: "https://camaflixfilms.vercel.app/:path*",
+        permanent: true
+      },
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/m/:slug", destination: "/watch/:slug", permanent: true },
       { source: "/interpreters", destination: "/abasobanuzi", permanent: true },
