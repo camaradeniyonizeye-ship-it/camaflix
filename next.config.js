@@ -1,11 +1,14 @@
 /** @type {import('next').NextConfig} */
 
-/* Single catch-all dispatcher (src/app/[...slug]/route.js) serves the kept
-   endpoints (/api/admin, /api/chat, /api/refresh-posters) so the deployment
-   stays under the Vercel Hobby 12-serverless-function cap. The agasobanuyenow-
-   style rebuild will serve its pages through the same pattern. */
+/* All dynamic endpoints (public pages + /api/*) are served by the single
+   catch-all dispatcher at src/app/[...slug]/route.js, which keeps the
+   deployment under the Vercel Hobby 12-serverless-function cap. */
 module.exports = {
   reactStrictMode: true,
+  serverExternalPackages: ["ffmpeg-static", "googleapis"],
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/ffmpeg-static/ffmpeg"]
+  },
   async redirects() {
     return [
       {
@@ -14,14 +17,35 @@ module.exports = {
         destination: "https://camaflixfilms.vercel.app/:path*",
         permanent: true
       },
-      { source: "/index.html", destination: "/", permanent: true }
+      { source: "/index.html", destination: "/", permanent: true },
+      { source: "/m/:slug", destination: "/watch/:slug", permanent: true },
+      { source: "/interpreters", destination: "/abasobanuzi", permanent: true },
+      { source: "/interpreters.html", destination: "/abasobanuzi", permanent: true },
+      { source: "/interpreter/:path*", destination: "/umusobanuzi/:path*", permanent: true },
+      { source: "/dubber/:path*", destination: "/umusobanuzi/:path*", permanent: true },
+      { source: "/favorites", destination: "/favorites.html", permanent: false },
+      { source: "/vip", destination: "/vip.html", permanent: false },
+      { source: "/studio", destination: "/studio.html", permanent: false },
+      { source: "/abasobanuzi", destination: "/abasobanuzi.html", permanent: false }
     ];
   },
   async headers() {
     return [
       {
+        source: "/app/(.*)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=60" }]
+      },
+      {
+        source: "/(styles.css|app.js|captions.js)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=300, stale-while-revalidate=60" }]
+      },
+      {
         source: "/(icon-192.png|icon-512.png|favicon.svg|camaflix-watermark.png|whatsapp-icon.png)",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800" }]
+      },
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "public, max-age=300" }]
       }
     ];
   }
