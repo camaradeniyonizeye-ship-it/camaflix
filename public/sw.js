@@ -1,8 +1,8 @@
-const VERSION = "v82";
+const VERSION = "v83";
 const SHELL_CACHE = "camaflix-shell-" + VERSION;
 const ASSET_CACHE = "camaflix-assets-" + VERSION;
 const CORE = [
-  "/", "/index.html", "/404.html",
+  "/", "/offline.html",
   "/movies", "/series", "/abasobanuzi", "/about", "/favorites", "/vip", "/privacy", "/terms",
   "/app.js", "/captions.js", "/styles.css",
   "/app/00-config.js", "/app/01-data.js", "/app/02-cards.js", "/app/03-catalog.js",
@@ -90,14 +90,45 @@ function netThenCache(req, ms) {
    openMovie, footer links died, layouts mixed - until a second visit. */
 async function navFresh(req, ms) {
   let done = false;
+  let slowRes;
   const cacheP = caches.open(SHELL_CACHE);
   const net = fetch(req).then((res) => {
-    if (!done) { done = true; if (res && res.ok) cacheP.then((c) => c.put(req, res.clone())); return res; }
+    if (res && res.ok) {
+      slowRes = res;
+      cacheP.then((c) => c.put(req, res.clone()));
+    }
+    if (!done) { done = true; return res; }
     return undefined;
   }).catch(() => undefined);
   const timer = new Promise((r) => setTimeout(() => { if (!done) { done = true; r(undefined); } }, ms));
   const res = await Promise.race([net, timer]);
-  return res || (await cacheP.then((c) => c.match(req))) || (await caches.match("/index.html")) || Response.error();
+  if (res) return res;
+  const cached = await cacheP.then((c) => c.match(req));
+  if (cached) return cached;
+  if (slowRes) return slowRes;
+  return (await net) || (await caches.match("/offline.html")) || offlinePage();
+}
+
+/* Last-resort navigation answer. Never Response.error(): a service worker that
+   fails a navigation shows Chrome's "This site can't be reached - ERR_FAILED",
+   which looks like the whole site is down even when the origin is healthy. */
+function offlinePage() {
+  const html = "<!doctype html><html><head><meta charset=\"utf-8\">"
+    + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+    + "<title>Camaflix Films</title></head>"
+    + "<body style=\"margin:0;font-family:system-ui,sans-serif;background:#0b0b10;color:#f1f1f4;"
+    + "min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center\">"
+    + "<div style=\"padding:24px\"><div style=\"font-size:40px\">🎬</div>"
+    + "<h1 style=\"font-size:20px;margin:12px 0 8px\">Slow connection</h1>"
+    + "<p style=\"color:#9a9aa5;margin:0 0 20px\">Camaflix is taking too long to reach."
+    + "<br>Check your data connection and try again.</p>"
+    + "<button onclick=\"location.reload()\" style=\"background:#e50914;color:#fff;border:0;border-radius:8px;"
+    + "padding:12px 28px;font-size:15px;font-weight:600\">Try again</button> "
+    + "<a href=\"/\" style=\"color:#7cc4ff;margin-left:12px\">Home</a></div></body></html>";
+  return new Response(html, {
+    status: 200,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }
+  });
 }
 
 self.addEventListener("fetch", (e) => {
