@@ -1,4 +1,4 @@
-const VERSION = "v86";
+const VERSION = "v87";
 const SHELL_CACHE = "camaflix-shell-" + VERSION;
 const ASSET_CACHE = "camaflix-assets-" + VERSION;
 const CORE = [
@@ -137,6 +137,11 @@ self.addEventListener("fetch", (e) => {
   const sameOrigin = url.origin === self.location.origin;
   const isFont = FONT_HOST.test(req.url);
   if (!sameOrigin && !isFont) return;
+
+  /* Speculative <link rel=prefetch> requests: let the browser and the CDN
+     handle them natively. Routing them through navFresh would fill the shell
+     cache with pages the visitor never actually opened. */
+  if (req.headers.get("sec-purpose") === "prefetch" || req.headers.get("purpose") === "prefetch") return;
 
   const accept = String(req.headers.get("accept") || "");
 
