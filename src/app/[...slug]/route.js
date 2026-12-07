@@ -61,6 +61,11 @@ function makeRes() {
     getHeader(k) { return headers.get(String(k)) || undefined; },
     removeHeader(k) { headers.delete(String(k)); return res; },
     status(c) { code = c; return res; },
+    send(text) {
+      if (!headers.has("content-type")) headers.set("content-type", "text/plain; charset=utf-8");
+      chunks.push(Buffer.from(String(text)));
+      return res;
+    },
     json(o) {
       if (!headers.has("content-type")) headers.set("content-type", "application/json; charset=utf-8");
       chunks.push(Buffer.from(JSON.stringify(o)));
