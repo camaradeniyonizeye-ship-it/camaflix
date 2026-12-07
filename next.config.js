@@ -26,6 +26,8 @@ module.exports = {
       { source: "/favorites", destination: "/favorites.html", permanent: false },
       { source: "/vip", destination: "/vip.html", permanent: false },
       { source: "/studio", destination: "/studio.html", permanent: false },
+      { source: "/Admin", destination: "/admin.html", permanent: false },
+      { source: "/admin", destination: "/admin.html", permanent: false },
       { source: "/abasobanuzi", destination: "/abasobanuzi.html", permanent: false }
     ];
   },

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>Camaflix</title>
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="stylesheet" href="/styles.css?v=mpa57">
+<style>
+  html,body{margin:0;background:#0a0a0a;color:#f1f1f4;font-family:system-ui,Arial,sans-serif;min-height:100vh}
+  .admin-lock,.admin-wrap{max-width:1100px;margin:0 auto;padding:20px}
+  #adminPinInput{background:#141414;border:1px solid #2a2a2a;color:#fff;border-radius:10px;padding:12px 14px;font-size:16px;width:100%;box-sizing:border-box}
+  .watch{display:inline-flex;align-items:center;gap:6px;background:#e50914;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+  .ghost{background:#141414;color:#ddd;border:1px solid #2a2a2a;border-radius:10px;padding:10px 16px;cursor:pointer}
+</style>
+</head>
+<body>
+<noscript>Enable JavaScript to use this page.</noscript>
+
+<script>
+/* Standalone owner portal shell. The visitor app never loads the admin
+   modules; only this page does. show() is a tiny stub for portal buttons
+   that navigate back into the public site. */
+function show(id) {
+  if (id === "home") window.location.href = "/";
+  else if (id === "vip") window.location.href = "/vip";
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+<script src="/captions.js" defer></script>
+<script src="/app/00-config.js?v=mpa57" defer></script>
+<script src="/app/01-data.js?v=mpa57" defer></script>
+<script src="/app/02-cards.js?v=mpa57" defer></script>
+<script src="/app/09-admin-api.js?v=mpa57" defer></script>
+<script src="/app/07-admin.js?v=mpa57" defer></script>
+<script defer>
+/* After the modules land: inject the portal UI, then run the form builders
+   that 07-admin self-runs too early (before the markup exists). */
+window.addEventListener("DOMContentLoaded", function () {
+  var bootPortal = function () {
+    try { ensureOwnerPortal(); } catch (e) {}
+    try { toggleEpisodeInputs(); } catch (e) {}
+    try { generateEpisodeInputs(); } catch (e) {}
+    try { if (typeof refreshAdminUI === "function") refreshAdminUI(); } catch (e) {}
+  };
+  if (window.document.readyState === "complete") bootPortal();
+  else window.addEventListener("load", bootPortal);
+});
+</script>
+</body>
+</html>

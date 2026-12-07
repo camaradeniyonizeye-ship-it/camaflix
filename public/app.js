@@ -4,11 +4,11 @@
    the only module not needed for the first paint - it loads right after the
    page goes interactive instead of blocking it. */
 (function () {
-  var V = "mpa56";
-  /* 07-admin (211KB, owner-portal only) is the heaviest module and no visitor
-     needs it — it loads after the page goes interactive, like the chat FAB. */
-  var CORE = ["00-config", "09-admin-api", "01-data", "02-cards", "03-catalog", "04-portal", "05-vip", "06-social", "08-boot"];
-  var HEAVY = ["07-admin", "08-chat"];
+  var V = "mpa57";
+  /* Modules below cover the public site only; private tooling lives on its
+     own page and is never listed here. */
+  var CORE = ["00-config", "01-data", "02-cards", "03-catalog", "04-portal", "05-vip", "06-social", "08-boot"];
+  var HEAVY = ["08-chat"];
   function load(list) {
     for (var i = 0; i < list.length; i++) {
       var s = document.createElement("script");
