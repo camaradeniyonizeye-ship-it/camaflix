@@ -1,5 +1,4 @@
 {
-  "cleanUrls": true,
   "crons": [
     {
       "path": "/api/refresh-posters",
@@ -20,11 +19,6 @@
   },
   "redirects": [
     {
-      "source": "/index.html",
-      "destination": "/",
-      "permanent": true
-    },
-    {
       "source": "/:path*",
       "has": [
         {
@@ -34,108 +28,6 @@
       ],
       "destination": "https://camaflixfilms.vercel.app/:path*",
       "permanent": true
-    },
-    {
-      "source": "/interpreters",
-      "destination": "/abasobanuzi",
-      "permanent": true
-    },
-    {
-      "source": "/interpreters.html",
-      "destination": "/abasobanuzi",
-      "permanent": true
-    },
-    {
-      "source": "/interpreter/:path*",
-      "destination": "/umusobanuzi/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/m/:slug",
-      "destination": "/watch/:slug",
-      "permanent": true
-    },
-    {
-      "source": "/dubber/:slug",
-      "destination": "/umusobanuzi/:slug",
-      "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/api/refresh-posters",
-      "destination": "/api/admin?action=refresh_posters"
-    },
-    {
-      "source": "/boot-catalog",
-      "destination": "/api/page/home?format=json"
-    },
-    {
-      "source": "/favorites",
-      "destination": "/favorites.html"
-    },
-    {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
-    },
-    {
-      "source": "/watch/:path*",
-      "destination": "/api/watch"
-    },
-    {
-      "source": "/umusobanuzi/:path*",
-      "destination": "/api/interpreter"
-    },
-    {
-      "source": "/genre/:slug",
-      "destination": "/api/genre/:slug"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/app/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=300, stale-while-revalidate=60"
-        }
-      ]
-    },
-    {
-      "source": "/(styles.css|app.js|captions.js)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=300, stale-while-revalidate=60"
-        }
-      ]
-    },
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=604800"
-        }
-      ]
-    },
-    {
-      "source": "/(icon-192.png|icon-512.png|apple-touch-icon.png|favicon.ico|favicon.svg|camaflix-watermark.png|whatsapp-icon.png)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=604800"
-        }
-      ]
-    },
-    {
-      "source": "/sw.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=300"
-        }
-      ]
     }
   ]
 }
