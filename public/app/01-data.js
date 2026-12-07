@@ -747,6 +747,40 @@ function ensureHlsSrc(video, src) {
   }
   _hlsLoadPromise.then(attach);
 }
+/* PLAYER FACADE (agasobanuyenow-style): watch pages ship an empty player plus
+   a poster facade — no third-party embed loads until the visitor taps play.
+   __facadeHold marks the automatic first mount attempt while a watch page
+   opens (deferred behind the facade); any direct user tap mounts instantly. */
+window.__facadeDone = false;
+window.__facadePending = null;
+window.__facadeHold = false;
+function showPlayerFacade() {
+  const f = document.getElementById("playerFacade");
+  if (!f) { window.__facadeDone = true; return; }
+  const m = (typeof currentMovie !== "undefined" && currentMovie) || window.__WATCH_ROW;
+  if (m) {
+    const img = f.querySelector("img");
+    if (img && !img.getAttribute("src")) img.src = posterUrl(m.img, 800);
+  }
+  f.style.display = "flex";
+}
+function hidePlayerFacade() {
+  window.__facadeDone = true;
+  const f = document.getElementById("playerFacade");
+  if (f) f.style.display = "none";
+}
+function startStreamFromFacade() {
+  hidePlayerFacade();
+  const pending = window.__facadePending;
+  window.__facadePending = null;
+  if (pending) { setPlayerSrc(pending); return; }
+  if (typeof currentMovie !== "undefined" && currentMovie && currentMovie.type === "series" && Array.isArray(currentMovie.episodes) && currentMovie.episodes.length) {
+    const i = Math.max(currentEpIndex || 0, 0);
+    playEpisode(i, document.querySelectorAll(".ep-item")[i]);
+  } else {
+    switchServer(1);
+  }
+}
 function setPlayerSrc(u) {
   const final = playerSrc(u);
   const iframe = document.getElementById("drivePlayer");
@@ -754,6 +788,10 @@ function setPlayerSrc(u) {
   const bar = document.getElementById("playerHelpBar");
   if (bar) bar.style.display = STREAM_HOST_HELP.test(final) ? "flex" : "none";
   if (!iframe) return;
+  if (!window.__facadeDone && document.getElementById("playerFacade")) {
+    if (window.__facadeHold) { window.__facadePending = final || u; showPlayerFacade(); return; }
+    hidePlayerFacade();
+  }
   if (final && video && isDirectFileUrl(final)) {
     if (/\.m3u8([?#]|$)/i.test(final) && !(video.canPlayType && video.canPlayType("application/vnd.apple.mpegurl"))) {
       video.style.display = "block";
