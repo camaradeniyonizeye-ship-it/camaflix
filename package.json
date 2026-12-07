@@ -4,7 +4,8 @@
     "googleapis": "^144.0.0",
     "next": "^15.5.29",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "sharp": "^0.34.5"
   },
   "allowScripts": {
     "ffmpeg-static": true

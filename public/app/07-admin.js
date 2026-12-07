@@ -62,6 +62,16 @@ const OWNER_PORTAL_HTML = `
       <div id="manual-index-status" style="font-size:12px;margin-top:6px;color:#888"></div>
     </div>
 
+    <!-- AVIF POSTER PIPELINE (bulk conversion sweep) -->
+    <div style="background:#141414;border:1px solid #242424;border-radius:14px;padding:14px 16px;margin:14px 0 4px">
+      <b style="display:block;margin-bottom:8px">${icon("cloud", 14)} AVIF Posters (self-hosted, ~20 KB each)</b>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button type="button" id="avif-sweep-btn" class="watch" style="width:auto;min-height:42px" onclick="runAvifSweep()">Convert next batch</button>
+        <span style="font-size:12px;color:#888">Republishes every hotlinked poster as a 600\u00d7900 AVIF in Supabase Storage \u2014 originals stay backed up in backup_img. Each click converts a time-budgeted batch; repeat until it says all done.</span>
+      </div>
+      <div id="avif-sweep-status" style="font-size:12px;margin-top:6px;color:#888"></div>
+    </div>
+
     <!-- TAB 8: BULK DIRECT-LINK IMPORT & SOURCE AUDIT -->
     <div id="tabLinks" class="admin-panel">
       <form class="quick-form" onsubmit="importDirectLinks(event)">
@@ -769,6 +779,28 @@ async function runManualIndex() {
     rememberIndexState(url, msg, "#f87171");
   }
   if (btn) btn.disabled = false;
+}
+
+async function runAvifSweep() {
+  const btn = document.getElementById("avif-sweep-btn");
+  const status = document.getElementById("avif-sweep-status");
+  if (btn) btn.disabled = true;
+  if (status) { status.innerText = "Converting batch (download \u2192 AVIF \u2192 upload)..."; status.style.color = "#ccc"; }
+  try {
+    const res = await fetch("/api/admin?action=convert_posters", { headers: { "x-admin-pin": _adminPin() } });
+    const d = await res.json();
+    if (!res.ok || d.error) throw new Error(d.error || ("HTTP " + res.status));
+    const failed = (d.errors || []).length;
+    const msg = (d.done ? "\u2705 " + d.message : (d.message || "Batch done."))
+      + " Converted this run: " + (d.converted || []).length + "."
+      + (failed ? " " + failed + " failed \u2014 they retry on the next click." : "");
+    if (status) { status.innerText = msg; status.style.color = failed ? "#facc15" : "#4ade80"; }
+    logActivity("\ud83d\uddbc AVIF poster sweep: " + (d.converted || []).length + " converted, " + (d.remaining == null ? "?" : d.remaining) + " left.");
+  } catch (err) {
+    if (status) { status.innerText = "Error: " + err.message; status.style.color = "#f87171"; }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 function switchAdminTab(tabId, btn) {
