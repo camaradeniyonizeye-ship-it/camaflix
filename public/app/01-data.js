@@ -104,7 +104,7 @@ async function loadMoviesFromCloud() {
     applyFiltersFromUrl();
     renderAllCatalogs();
     if (!isWatchPath()) initHeroSlideshow();
-    refreshAdminUI();
+    if (typeof refreshAdminUI === "function") refreshAdminUI();
   };
   /* OSHAKUR-STYLE FIRST PAINT: pull the newest rows from the edge-cached
      /boot-catalog endpoint in ONE request (see api/page/[section].js home)

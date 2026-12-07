@@ -7,8 +7,10 @@ toggleNewGenreInput();
 toggleNewCountryInput();
 renderHomeAds();
 loadMoviesFromCloud();
-toggleEpisodeInputs();
-generateEpisodeInputs();
+/* Admin-form helpers live in 07-admin (deferred module) — it runs them itself
+   once it loads; they only touch the owner-portal form. */
+if (typeof toggleEpisodeInputs === "function") toggleEpisodeInputs();
+if (typeof generateEpisodeInputs === "function") generateEpisodeInputs();
 
 if (window.location.hash === "#owner-cama") show("ownerPortal");
 applyFiltersFromUrl();

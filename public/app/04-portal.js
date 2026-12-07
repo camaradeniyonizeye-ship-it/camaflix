@@ -540,7 +540,7 @@ function show(id, push = true) {
     if (iframe) iframe.src = "";
     stopDirectVideo();
   }
-  if (id === "ownerPortal") refreshAdminUI();
+  if (id === "ownerPortal" && typeof refreshAdminUI === "function") refreshAdminUI();
   if (id === "tournament") updateTournamentGate();
   if (id === "vipDash") loadVipDashboard();
   if (id === "movies") { mountCatalog("moviesCatalogMount", "movies"); renderMovies(); }
@@ -748,7 +748,7 @@ async function openMovie(title, autoPlay = false, opts = null) {
     currentEpIndex = 0;
     document.getElementById("episodesList").innerHTML = m.episodes.map(epRowHtml).join("");
     const epAddBtn = document.getElementById("epAddBtn");
-    if (epAddBtn) epAddBtn.style.display = isAdminUnlocked ? "inline-block" : "none";
+    if (epAddBtn) epAddBtn.style.display = (typeof isAdminUnlocked !== "undefined" && isAdminUnlocked) ? "inline-block" : "none";
     playEpisode(0, document.querySelector(".ep-item"));
   } else {
     sidebar.style.display = "none";
