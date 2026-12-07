@@ -1,4 +1,4 @@
-const VERSION = "v85";
+const VERSION = "v86";
 const SHELL_CACHE = "camaflix-shell-" + VERSION;
 const ASSET_CACHE = "camaflix-assets-" + VERSION;
 const CORE = [
@@ -141,7 +141,10 @@ self.addEventListener("fetch", (e) => {
   const accept = String(req.headers.get("accept") || "");
 
   if (req.mode === "navigate" || (sameOrigin && accept.indexOf("text/html") !== -1)) {
-    e.respondWith(navFresh(req, 3000));
+    /* 8s: first-ever visits on slow Rwandan mobile networks regularly exceed
+       3s; giving up that early showed the "Slow connection" page for pages
+       that load fine. Repeat visits still answer instantly from SHELL_CACHE. */
+    e.respondWith(navFresh(req, 8000));
     return;
   }
   if (sameOrigin && (url.pathname === "/app.js" || url.pathname.startsWith("/app/"))) {
