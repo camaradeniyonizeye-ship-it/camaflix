@@ -47,7 +47,7 @@ module.exports = {
       },
       {
         source: "/sw.js",
-        headers: [{ key: "Cache-Control", value: "public, max-age=300" }]
+        headers: [{ key: "Cache-Control", value: "no-cache" }]
       }
     ];
   }
