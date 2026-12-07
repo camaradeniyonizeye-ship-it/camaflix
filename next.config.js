@@ -1,22 +1,13 @@
 /** @type {import('next').NextConfig} */
 
-/* The site keeps its proven Vercel serverless API (api/*.js) next to the
-   Next.js app; these rewrites mirror the old vercel.json routing so every
-   public URL stays exactly the same. */
+/* All dynamic endpoints (public pages + /api/*) are served by the single
+   catch-all dispatcher at src/app/[...slug]/route.js, which keeps the
+   deployment under the Vercel Hobby 12-serverless-function cap. */
 module.exports = {
   reactStrictMode: true,
-  async rewrites() {
-    return [
-      { source: "/api/refresh-posters", destination: "/api/admin?action=refresh_posters" },
-      { source: "/boot-catalog", destination: "/api/page/home?format=json" },
-      { source: "/sitemap.xml", destination: "/api/sitemap" },
-      { source: "/watch/:path*", destination: "/api/watch" },
-      { source: "/umusobanuzi/:path*", destination: "/api/interpreter" },
-      { source: "/genre/:slug", destination: "/api/genre/:slug" },
-      { source: "/about", destination: "/api/page/about" },
-      { source: "/privacy", destination: "/api/page/privacy" },
-      { source: "/terms", destination: "/api/page/terms" }
-    ];
+  serverExternalPackages: ["ffmpeg-static", "googleapis"],
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/ffmpeg-static/ffmpeg"]
   },
   async redirects() {
     return [
