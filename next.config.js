@@ -5,7 +5,7 @@
    deployment under the Vercel Hobby 12-serverless-function cap. */
 module.exports = {
   reactStrictMode: true,
-  serverExternalPackages: ["ffmpeg-static", "googleapis"],
+  serverExternalPackages: ["ffmpeg-static", "googleapis", "sharp"],
   outputFileTracingIncludes: {
     "/**": ["./node_modules/ffmpeg-static/ffmpeg"]
   },
