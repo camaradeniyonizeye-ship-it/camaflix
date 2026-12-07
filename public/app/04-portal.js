@@ -134,6 +134,10 @@ async function openMovie(title, autoPlay = false, opts = null) {
   currentMovie = m;
   activeServer = 1;
   activePart = "A";
+  /* The automatic first stream mount while this watch page opens is deferred
+     behind the poster facade; direct user taps (episodes, servers, trailer)
+     mount immediately. */
+  window.__facadeHold = true;
   /* Episodes no longer ride inside the big catalog download (5G-fast boot).
      A watch page hydrates just the row it needs - one indexed query - before
      rendering, so the episode sidebar, /watch/.../ep-N deep links and part
@@ -272,6 +276,7 @@ async function openMovie(title, autoPlay = false, opts = null) {
     const ePos = eIdx >= 0 ? eIdx : (opts.epNum - 1 >= 0 && opts.epNum - 1 < m.episodes.length ? opts.epNum - 1 : -1);
     if (ePos > 0) playEpisode(ePos, document.querySelectorAll(".ep-item")[ePos]);
   }
+  window.__facadeHold = false;
   awardReferral();
 }
 
