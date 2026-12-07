@@ -1,4 +1,5 @@
 {
+  "framework": "nextjs",
   "crons": [
     {
       "path": "/api/refresh-posters",
@@ -7,8 +8,7 @@
   ],
   "functions": {
     "api/clip.js": {
-      "maxDuration": 300,
-      "includeFiles": "node_modules/ffmpeg-static/**"
+      "maxDuration": 300
     },
     "api/download.js": {
       "maxDuration": 300
