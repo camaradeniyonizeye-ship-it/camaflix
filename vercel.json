@@ -1,22 +1,11 @@
 {
+  "framework": "nextjs",
   "crons": [
     {
       "path": "/api/refresh-posters",
       "schedule": "0 3 * * 1"
     }
   ],
-  "functions": {
-    "api/clip.js": {
-      "maxDuration": 300,
-      "includeFiles": "node_modules/ffmpeg-static/**"
-    },
-    "api/download.js": {
-      "maxDuration": 300
-    },
-    "api/admin.js": {
-      "maxDuration": 300
-    }
-  },
   "redirects": [
     {
       "source": "/:path*",
