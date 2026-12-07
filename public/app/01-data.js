@@ -266,8 +266,7 @@ function handleLogoTap() {
   clearTimeout(logoTapTimer);
   if (logoTapCount >= 5) {
     logoTapCount = 0;
-    logActivity("Unlocked admin portal via logo tap.");
-    show("ownerPortal");
+    window.location.href = "/admin.html";
     return;
   }
   logoTapTimer = setTimeout(() => { logoTapCount = 0; show("home"); }, 450);

@@ -7,12 +7,11 @@ toggleNewGenreInput();
 toggleNewCountryInput();
 renderHomeAds();
 loadMoviesFromCloud();
-/* Admin-form helpers live in 07-admin (deferred module) — it runs them itself
-   once it loads; they only touch the owner-portal form. */
+/* Optional form helpers self-run when their module is present. */
 if (typeof toggleEpisodeInputs === "function") toggleEpisodeInputs();
 if (typeof generateEpisodeInputs === "function") generateEpisodeInputs();
 
-if (window.location.hash === "#owner-cama") show("ownerPortal");
+if (window.location.hash === "#owner-cama") window.location.href = "/admin.html";
 applyFiltersFromUrl();
 if ((window.location.hash || "") === "#dashboard" && document.getElementById("vipDash")) show("vipDash", false);
 if ((window.location.hash || "") === "#tournament" && document.getElementById("tournament")) show("tournament", false);
