@@ -503,6 +503,9 @@ try{
 var t=document.createElement("template");
 t.innerHTML=OWNER_PORTAL_HTML.trim();
 var portalEl=t.content.firstElementChild;
+/* Standalone /admin.html has no show() page switcher: styles.css hides every
+   .page until it carries .active, so the injected portal must start visible. */
+portalEl.classList.add("active");
 var footerEl=document.querySelector("footer");
 if (footerEl && footerEl.parentNode) footerEl.parentNode.insertBefore(portalEl, footerEl);
 else document.body.appendChild(portalEl);
