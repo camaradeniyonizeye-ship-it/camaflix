@@ -220,6 +220,7 @@
   .dubber-pill .dubber-pill-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid #ff2d2d;flex-shrink:0}
   .dubber-pill .dubber-pill-name{color:#ff4d4d;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
   .dubber-pill:hover .dubber-pill-name{color:#fff}
+  .dubber-pill:focus-visible{outline:2px solid #ff2d2d;outline-offset:1px}
   .dubber-pill.large{padding:4px 12px 4px 5px}
   .dubber-pill.large .dubber-pill-avatar{width:26px;height:26px}
   .dubber-pill.large .dubber-pill-name{font-size:13px}
@@ -227,6 +228,8 @@
   .series-tag{position:absolute;top:10px;left:10px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
   .part-tag{position:absolute;top:10px;left:10px;background:#ffcc00;color:#000;font-size:10px;font-weight:900;padding:3px 7px;border-radius:6px;z-index:2}
   .meta-red{color:#ff4d4d;font-weight:700}
+  /* Genre inside the card meta line: Camaflix brand red; year/country stay muted */
+  .meta-genre{color:#ff2d2d;font-weight:600}
 
   /* Detail / Watch Page */
   .breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:14px 30px 2px;font-size:13.5px;color:#8a8a8a;line-height:1.4}
