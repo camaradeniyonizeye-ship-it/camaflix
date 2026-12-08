@@ -797,7 +797,8 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
 .card-foot .dubber-pill{margin-top:0;min-width:0}
 .card-time{margin-left:auto;font-size:11.5px;color:#9ca3af;white-space:nowrap;flex:0 0 auto}
 @media (max-width:640px){
-  .card-time{margin-left:0}
+  /* Small screens: the timestamp always drops to its own line UNDER the pill */
+  .card-time{margin-left:0;flex-basis:100%}
 }
 /* Desktop polish: hide hamburger, wider hero */
 @media (min-width:1024px){
