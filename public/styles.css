@@ -213,12 +213,12 @@
      The hero and whatever is on screen always render normally. */
   .row,footer{content-visibility:auto;contain-intrinsic-size:auto 340px}
   .grid > .card{content-visibility:auto;contain-intrinsic-size:auto 320px}
-  .dubber-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px 3px 4px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;cursor:pointer;transition:.2s;width:fit-content;max-width:100%;vertical-align:middle;text-decoration:none;color:inherit}
+  .dubber-pill{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px 3px 4px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:20px;cursor:pointer;transition:.2s;width:fit-content;max-width:100%;min-width:0;vertical-align:middle;text-decoration:none;color:inherit}
   .dubber-pill:hover{text-decoration:none}
   .dubber-pill:visited{color:inherit}
   .dubber-pill:hover{border-color:#ff2d2d;background:#241414}
   .dubber-pill .dubber-pill-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid #ff2d2d;flex-shrink:0}
-  .dubber-pill .dubber-pill-name{color:#ff4d4d;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dubber-pill .dubber-pill-name{color:#ff4d4d;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
   .dubber-pill:hover .dubber-pill-name{color:#fff}
   .dubber-pill.large{padding:4px 12px 4px 5px}
   .dubber-pill.large .dubber-pill-avatar{width:26px;height:26px}
@@ -793,11 +793,12 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
 /* Bottom-center parts/episodes pill inside poster + card footer timestamp */
 .cf-count-pill{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(12,15,22,.88);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;z-index:3;pointer-events:none}
 .cf-count-pill svg{flex:0 0 auto;display:block}
-.card-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;width:100%}
-.card-foot .dubber-pill{margin-top:0}
+.card-foot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;width:100%;margin-top:3px;position:relative;z-index:2}
+.card-foot .dubber-pill{margin-top:0;min-width:0}
 .card-time{margin-left:auto;font-size:11.5px;color:#9ca3af;white-space:nowrap;flex:0 0 auto}
 @media (max-width:640px){
-  .card-time{margin-left:0}
+  /* Small screens: the timestamp always drops to its own line UNDER the pill */
+  .card-time{margin-left:0;flex-basis:100%}
 }
 /* Desktop polish: hide hamburger, wider hero */
 @media (min-width:1024px){
