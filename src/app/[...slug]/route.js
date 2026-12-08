@@ -107,6 +107,8 @@ async function dispatch(request) {
       case "watch": handler = watch; break;
       case "umusobanuzi": handler = interpreter; break;
       case "genre": if (segs[1]) { handler = genreHandler; patch = { slug: segs[1] }; } break;
+      case "abasobanuzi":
+      case "abasobanuzi.html": handler = pageHandler; patch = { section: "abasobanuzi" }; break;
       case "about": handler = pageHandler; patch = { section: "about" }; break;
       case "privacy": handler = pageHandler; patch = { section: "privacy" }; break;
       case "terms": handler = pageHandler; patch = { section: "terms" }; break;
