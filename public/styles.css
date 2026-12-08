@@ -227,6 +227,8 @@
   .series-tag{position:absolute;top:10px;left:10px;background:#ff2d2d;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;z-index:2}
   .part-tag{position:absolute;top:10px;left:10px;background:#ffcc00;color:#000;font-size:10px;font-weight:900;padding:3px 7px;border-radius:6px;z-index:2}
   .meta-red{color:#ff4d4d;font-weight:700}
+  /* Genre inside the card meta line: Camaflix brand red; year/country stay muted */
+  .meta-genre{color:#ff2d2d;font-weight:600}
 
   /* Detail / Watch Page */
   .breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:14px 30px 2px;font-size:13.5px;color:#8a8a8a;line-height:1.4}

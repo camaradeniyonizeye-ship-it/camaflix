@@ -464,13 +464,15 @@ function cardFoot(m){
 }
 
 /* Meta line under a title: YEAR • COUNTRY • GENRE — nothing else.
-   Multi-part / episode counts live in the poster badge (countPill). */
+   Year/country stay muted gray; genre is wrapped in .meta-genre (brand red).
+   Returns HTML — every segment is escaped here. Multi-part / episode counts
+   live in the poster badge (countPill). */
 function metaLine(m, extraHtml) {
   const segs = [];
-  if (m.year) segs.push(String(m.year));
+  if (m.year) segs.push(escapeHtml(String(m.year)));
   const ctry = String(m.country || "").trim();
-  if (ctry) segs.push(ctry);
-  if (m.genre) segs.push(String(m.genre));
+  if (ctry) segs.push(escapeHtml(ctry));
+  if (m.genre) segs.push('<span class="meta-genre">' + escapeHtml(String(m.genre).trim()) + "</span>");
   let out = segs.join(" • ");
   if (extraHtml) out += (out ? " • " : "") + extraHtml;
   return out;
