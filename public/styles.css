@@ -220,6 +220,7 @@
   .dubber-pill .dubber-pill-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid #ff2d2d;flex-shrink:0}
   .dubber-pill .dubber-pill-name{color:#ff4d4d;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
   .dubber-pill:hover .dubber-pill-name{color:#fff}
+  .dubber-pill:focus-visible{outline:2px solid #ff2d2d;outline-offset:1px}
   .dubber-pill.large{padding:4px 12px 4px 5px}
   .dubber-pill.large .dubber-pill-avatar{width:26px;height:26px}
   .dubber-pill.large .dubber-pill-name{font-size:13px}
