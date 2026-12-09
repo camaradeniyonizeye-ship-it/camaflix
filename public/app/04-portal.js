@@ -72,7 +72,17 @@ function initHeroSlideshow() {
     heroPosterEl.src = posterUrl(m.img, 600);
     /* Site-wide background follows the hero: swap the fixed .page-bg layer
        to the current slideshow poster so background and hero always match. */
-    const pageBgImg = document.querySelector(".page-bg img");
+    let pageBgImg = document.querySelector(".page-bg img");
+    if (!pageBgImg && m.img) {
+      /* Pages rendered without a server bg still get the layer, so the
+         background follows the hero slideshow on every page. */
+      const layer = document.createElement("div");
+      layer.className = "page-bg";
+      layer.setAttribute("aria-hidden", "true");
+      layer.innerHTML = '<img alt="" decoding="async" referrerpolicy="no-referrer"><span class="page-bg-veil"></span>';
+      document.body.insertBefore(layer, document.body.firstChild);
+      pageBgImg = layer.querySelector("img");
+    }
     if (pageBgImg) pageBgImg.src = posterUrl(m.img, 400);
     heroBgEl.fetchPriority = "high";
     heroPosterEl.fetchPriority = "high";
