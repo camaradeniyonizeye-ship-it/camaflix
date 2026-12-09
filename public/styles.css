@@ -833,3 +833,17 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
   @keyframes bellSwing{0%,100%{transform:rotate(0deg)}10%{transform:rotate(18deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-10deg)}50%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}70%{transform:rotate(0deg)}}
   @media (prefers-reduced-motion:reduce){.bell-btn svg{animation:none}}
   @media(max-width:768px){.bell-btn{width:38px;height:38px;min-width:38px}.bell-btn svg{width:18px;height:18px}.notif-bell-panel{top:46px}}
+
+/* Site-wide poster background: the current hero poster, blurred + dimmed,
+   as a fixed layer behind every page (matches the hero treatment, but kept
+   subtle so it never disturbs reading or clicks). */
+.page-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.page-bg img{width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:blur(34px) brightness(.30) saturate(1.1);transform:scale(1.15)}
+.page-bg-veil{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,10,10,.55) 0%,rgba(10,10,10,.75) 55%,rgba(10,10,10,.92) 100%)}
+.page-content{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.page-bg img{transition:none}}
+
+/* Download-button click feedback: quick double blink so every tap visibly
+   registers (cards + hero download flow through markDl/data-dl). */
+@keyframes dlBlink{0%,100%{opacity:1}20%{opacity:.25}40%{opacity:1}60%{opacity:.35}80%{opacity:1}}
+.dl-blink{animation:dlBlink .8s ease}

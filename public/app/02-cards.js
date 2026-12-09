@@ -330,6 +330,23 @@ function markDl(btn,rawUrl,fname){
   btn.setAttribute("data-url",u||"#");
   btn.setAttribute("data-filename",fname||"Camaflix-Download.mp4");
 }
+/* CLICK FEEDBACK: every download button (cards + hero) blinks twice when
+   tapped so the tap always visibly registers, even before navigation. */
+document.addEventListener("click",function(eDL){
+  try{
+    const t=eDL.target;
+    const btn=t&&t.closest?t.closest("a[data-dl],#heroDownloadBtn"):null;
+    if(!btn)return;
+    btn.classList.remove("dl-blink");
+    void btn.offsetWidth;
+    btn.classList.add("dl-blink");
+  }catch(eDL2){}
+},true);
+document.addEventListener("animationend",function(eAE){
+  try{
+    if(eAE.animationName==="dlBlink"&&eAE.target&&eAE.target.classList)eAE.target.classList.remove("dl-blink");
+  }catch(eAE2){}
+},true);
 function isDirectFileUrl(u){
   const s=String(u||"").toLowerCase();
   if(/\.(mp4|mkv|webm|mov|avi|m4v|mp3|m4a|aac|ogg|wav|3gp|ts)(\?|#|$)/.test(s))return true;
