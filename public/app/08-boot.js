@@ -165,6 +165,12 @@ setTimeout(function () {
 
 let deferredInstall = null;
 const installBtnEl = document.getElementById("installBtn");
+/* Hamburger-menu install shortcuts share the same visibility logic. */
+const installCtaEls = Array.prototype.slice.call(document.querySelectorAll(".js-install"));
+function setInstallVisible(v){
+  if (installBtnEl) installBtnEl.style.display = v ? "" : "none";
+  installCtaEls.forEach(function (el) { el.style.display = v ? "" : "none"; });
+}
 
 try { const v = (parseInt(localStorage.getItem("camaflix_visits_v1") || "0", 10) || 0) + 1; localStorage.setItem("camaflix_visits_v1", String(v)); } catch (e) {}
 window.addEventListener("offline", () => { const t = document.getElementById("offlineToast"); if (t) t.style.display = "block"; });
@@ -195,12 +201,12 @@ function dismissInstallBanner() {
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstall = e;
-  if (installBtnEl) installBtnEl.style.display = "";
+  setInstallVisible(true);
   maybeShowInstallBanner();
 });
 window.addEventListener("appinstalled", () => {
   deferredInstall = null;
-  if (installBtnEl) installBtnEl.style.display = "none";
+  setInstallVisible(false);
   try { localStorage.setItem("camaflix_install_banner_off", String(Date.now())); } catch (e) {}
   const el = document.getElementById("installBanner");
   if (el) el.style.display = "none";
@@ -213,7 +219,7 @@ function promptInstall() {
   deferredInstall.prompt();
   deferredInstall.userChoice.then(() => {
     deferredInstall = null;
-    if (installBtnEl) installBtnEl.style.display = "none";
+    setInstallVisible(false);
     const el = document.getElementById("installBanner");
     if (el) el.style.display = "none";
   }).catch(() => {});
