@@ -79,7 +79,8 @@ export async function GET(req) {
   const html = renderPage({
     title: "Watch Movies & Series Agasobanuye | Camaflix Films",
     description: "CamaFlix is Rwanda's #1 entertainment platform. Watch and download the best movies & series in Kinyarwanda, interpreted by Rocky, Giti, Sankara, Savimbi, Gaheza Simba and more. New movies every day. Watch anywhere, anytime.",
-    url: SITE + "/", active: "home", body: body, counts: counts, jsonLd: [jsonLd]
+    url: SITE + "/", active: "home", body: body, counts: counts, jsonLd: [jsonLd],
+    bgImage: featured && featured.img ? posterFor(featured.img, 400) : ""
   });
 
   const res = new NextResponse(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });

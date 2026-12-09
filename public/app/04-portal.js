@@ -70,6 +70,10 @@ function initHeroSlideshow() {
     const parts = getMovieParts(m);
     heroBgEl.src = posterUrl(m.img, 800);
     heroPosterEl.src = posterUrl(m.img, 600);
+    /* Site-wide background follows the hero: swap the fixed .page-bg layer
+       to the current slideshow poster so background and hero always match. */
+    const pageBgImg = document.querySelector(".page-bg img");
+    if (pageBgImg) pageBgImg.src = posterUrl(m.img, 400);
     heroBgEl.fetchPriority = "high";
     heroPosterEl.fetchPriority = "high";
     const nextHero = heroMovies[(heroIndex + 1) % heroMovies.length];

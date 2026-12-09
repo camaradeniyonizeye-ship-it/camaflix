@@ -2,7 +2,7 @@
 async function loadLikeState(title) {
   const btn = document.getElementById("wLikeBtn");
   if (!_supabase) { if (btn) btn.style.display = "none"; return; }
-  if (btn) { btn.style.display = ""; btn.disabled = true; btn.innerText = "Like"; }
+  if (btn) { btn.style.display = ""; btn.disabled = true; btn.innerHTML = icon("heart-o", 15) + " Like"; }
   try {
     const { count, error } = await _supabase.from('likes').select('*', { count: 'exact', head: true }).eq('movie', title);
     if (!error) LIKE_COUNTS[title] = count || 0;
@@ -19,7 +19,8 @@ function updateLikeBtn(title) {
   if (!btn) return;
   const liked = LIKED_SET.has(title);
   const n = LIKE_COUNTS[title] || 0;
-  btn.innerText = (liked ? "Liked" : "Like") + (n ? ` • ${n}` : "");
+  /* Heart icon on the Like button (filled red heart when liked). */
+  btn.innerHTML = icon(liked ? "heart" : "heart-o", 15) + " " + (liked ? "Liked" : "Like") + (n ? ` • ${n}` : "");
   btn.classList.toggle("liked", liked);
 }
 
@@ -49,7 +50,9 @@ async function loadEngagementFromCloud() {
     const { data, error } = await _supabase.from('ratings').select('movie,value,device').limit(2000);
     if (!error && Array.isArray(data) && data.length) {
       CLOUD_RATINGS = data;
-      renderAllCatalogs();
+      /* Guarded: renderAllCatalogs (07-admin) is absent on public pages;
+         without the guard updateRatingDisplay() below never ran. */
+      if (typeof renderAllCatalogs === "function") { try { renderAllCatalogs(); } catch (eRAC3) {} }
       updateRatingDisplay();
     }
   } catch (err) {}

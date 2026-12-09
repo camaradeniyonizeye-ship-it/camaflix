@@ -102,7 +102,10 @@ async function loadMoviesFromCloud() {
     syncCountryDropdowns();
     syncYearDropdown();
     applyFiltersFromUrl();
-    renderAllCatalogs();
+    /* renderAllCatalogs lives in 07-admin (owner tooling, NOT in the public
+       CORE loader list) - guard it so a missing owner module can never throw
+       a ReferenceError that kills paint() before the hero slideshow starts. */
+    if (typeof renderAllCatalogs === "function") { try { renderAllCatalogs(); } catch (eRAC) {} }
     if (!isWatchPath()) initHeroSlideshow();
     if (typeof refreshAdminUI === "function") refreshAdminUI();
   };
@@ -189,7 +192,12 @@ async function loadEpisodesInBackground() {
         merged = true;
         if (data.length < PAGE) break;
       }
-      if (merged) renderAllCatalogs();
+      /* Guarded repaint: renderAllCatalogs lives in 07-admin (owner tooling,
+         not in the public CORE loader). Without the guard this silently
+         threw and the grid never repainted after episodes landed in the
+         background - so the "N Episodes" / "N Parts" poster pills vanished
+         on every client-rendered card. */
+      if (merged && typeof renderAllCatalogs === "function") { try { renderAllCatalogs(); } catch (eRAC2) {} }
     } catch (eEps) {}
   };
   if (typeof requestIdleCallback === "function") { try { requestIdleCallback(run, { timeout: 12000 }); return; } catch (eIdle) {} }
