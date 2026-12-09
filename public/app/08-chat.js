@@ -59,6 +59,7 @@
     #gemini-panel.open { display: flex; }
     #gemini-panel.fullscreen {
       inset: 0; width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh;
+      height: 100dvh; max-height: 100dvh;
       border-radius: 0; border: none; bottom: 0; right: 0; z-index: 10000;
     }
     #gemini-body { display: flex; flex: 1; min-height: 0; position: relative; }
@@ -460,10 +461,15 @@
 
     @media (max-width: 768px) {
       #gemini-fab { bottom: 132px; right: 16px; width: 52px; height: 52px; border-radius: 14px; }
-      /* Gemini-app style: the chat opens as an edge-to-edge bottom sheet on phones */
-      #gemini-panel {
+      /* Gemini-app style: the chat opens as an edge-to-edge bottom sheet on
+         phones. dvh + --gem-kb (set from visualViewport in JS) keep the
+         promptbar above the on-screen keyboard: 88vh alone never shrinks when
+         the keyboard opens, so the input ends up hidden behind it. */
+      #gemini-panel:not(.fullscreen) {
         inset: auto; right: 0; bottom: 0; left: 0;
-        width: 100vw; max-width: 100vw; height: 88vh; max-height: 88vh;
+        width: 100vw; max-width: 100vw;
+        height: var(--gem-kb, 88vh); max-height: var(--gem-kb, 88vh);
+        height: var(--gem-kb, 88dvh); max-height: var(--gem-kb, 88dvh);
         border-radius: 18px 18px 0 0; border-bottom: none;
         box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.8);
       }
@@ -472,6 +478,12 @@
       #gemini-suggest { grid-template-columns: repeat(2, 1fr); }
       #gemini-chip { display: none; }
       #gemini-title-name { font-size: 14.5px; }
+      /* 16px input font stops iOS Safari from auto-zooming on focus */
+      #gemini-textarea { font-size: 16px; }
+      /* Comfortable touch targets on phones (36px is too small) */
+      .gem-icon-btn, #gemini-plus { width: 42px; height: 42px; }
+      /* Header drag-to-dismiss the sheet */
+      #gemini-topbar { touch-action: none; }
     }
     @media (min-width: 1025px) {
       #gemini-panel.fullscreen #gemini-sidebar {
@@ -479,6 +491,18 @@
       }
       #gemini-panel.fullscreen.side-collapsed #gemini-sidebar { display: none; }
     }
+
+    /* ---- Mobile usability: scroll containment, drawer backdrop, page lock ---- */
+    #gemini-scroll, #gemini-sidebar {
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    }
+    body.gem-chat-open { overflow: hidden; }
+    #gemini-side-backdrop {
+      display: none; position: absolute; inset: 0; z-index: 39;
+      background: rgba(0, 0, 0, 0.5); border: none; padding: 0; cursor: default;
+    }
+    #gemini-side-backdrop.show { display: block; }
+    #gemini-panel.fullscreen #gemini-side-backdrop { display: none !important; }
   `;
   document.head.appendChild(style);
 
@@ -809,6 +833,7 @@
       </div>
     </div>
     <div id="gemini-body">
+      <button id="gemini-side-backdrop" type="button" tabindex="-1" aria-label="Close menu"></button>
       <div id="gemini-sidebar">
         <button id="gemini-newchat" type="button">+ New chat</button>
         <div class="gem-side-label">Recent</div>
@@ -1288,9 +1313,15 @@
     refreshWelcome();
     input.focus();
   }
+  /* Drawer backdrop: tapping the dimmed area closes the sidebar (mobile). */
+  const sideBackdrop = document.getElementById('gemini-side-backdrop');
+  function syncSideBackdrop() {
+    if (sideBackdrop) sideBackdrop.classList.toggle('show', sidebar.classList.contains('open') && !panel.classList.contains('fullscreen'));
+  }
   function closeSidebar() {
     sidebar.classList.remove('open');
     panel.classList.remove('side-collapsed');
+    syncSideBackdrop();
   }
 
   /* ============================================================
@@ -1303,7 +1334,7 @@
   }
 
   function openVoiceOverlay() {
-    panel.classList.remove('open');
+    setPanel(false);
     voiceOverlayEl.classList.add('open');
     cancelSpeech();
     startVoiceListening();
@@ -1904,24 +1935,74 @@
   fab.addEventListener('pointerup', cancelPress);
   fab.addEventListener('pointerleave', cancelPress);
   fab.addEventListener('pointercancel', cancelPress);
+  /* ---- Mobile usability helpers ----
+     setPanel(): the single open/close path; locks the page behind the phone
+     sheet, keeps the keyboard-aware height in sync, and only auto-focuses
+     the input (which pops the soft keyboard) when a real mouse pointer is
+     present - on phones the welcome screen stays readable first. */
+  const FOCUS_OK = !(window.matchMedia && matchMedia('(pointer: coarse)').matches && matchMedia('(max-width: 768px)').matches);
+  function setPanel(open) {
+    panel.classList.toggle('open', !!open);
+    document.body.classList.toggle('gem-chat-open', !!open);
+    if (open) { refreshWelcome(); if (FOCUS_OK) input.focus(); syncVv(); }
+    else { panel.style.removeProperty('--gem-kb'); panel.style.transform = ''; }
+  }
+  /* Track the visual viewport so the sheet is exactly as tall as the visible
+     area: with the soft keyboard open the promptbar stays above it instead of
+     being covered (100vh/88vh never shrinks on iOS/Android). */
+  const vvp = window.visualViewport;
+  function syncVv() {
+    if (!vvp || !panel.classList.contains('open') || panel.classList.contains('fullscreen')) return;
+    const kb = window.innerHeight - vvp.height - vvp.offsetTop;
+    if (kb > 120) {
+      panel.style.setProperty('--gem-kb', Math.round(vvp.height) + 'px');
+      scrollEl.scrollTop = scrollEl.scrollHeight;
+    } else {
+      panel.style.removeProperty('--gem-kb');
+    }
+    panel.style.transform = vvp.offsetTop > 1 ? 'translateY(' + Math.round(vvp.offsetTop) + 'px)' : '';
+  }
+  if (vvp) { vvp.addEventListener('resize', syncVv); vvp.addEventListener('scroll', syncVv); }
+  window.addEventListener('orientationchange', () => setTimeout(syncVv, 250));
+
+  /* Swipe down on the header dismisses the phone bottom sheet. */
+  const topbar = document.getElementById('gemini-topbar');
+  let swipeY = null;
+  topbar.addEventListener('pointerdown', (e) => {
+    if (panel.classList.contains('fullscreen') || matchMedia('(min-width: 769px)').matches) return;
+    swipeY = { y: e.clientY, id: e.pointerId };
+  });
+  topbar.addEventListener('pointermove', (e) => {
+    if (!swipeY || e.pointerId !== swipeY.id) return;
+    const dy = e.clientY - swipeY.y;
+    panel.style.transform = dy > 0 ? 'translateY(' + Math.round(dy * 0.6) + 'px)' : '';
+  });
+  const endSwipe = (e) => {
+    if (!swipeY || (e.pointerId !== undefined && e.pointerId !== swipeY.id)) return;
+    const dy = e.clientY - swipeY.y;
+    swipeY = null;
+    panel.style.transform = '';
+    if (dy > 90) setPanel(false);
+  };
+  topbar.addEventListener('pointerup', endSwipe);
+  topbar.addEventListener('pointercancel', endSwipe);
+
   fab.addEventListener('click', () => {
     if (longPressFired) { longPressFired = false; return; }
-    panel.classList.toggle('open');
-    if (panel.classList.contains('open')) { refreshWelcome(); input.focus(); }
+    setPanel(!panel.classList.contains('open'));
   });
 
-  closeBtn.addEventListener('click', () => { panel.classList.remove('open'); cancelSpeech(); closeSidebar(); });
+  closeBtn.addEventListener('click', () => { setPanel(false); cancelSpeech(); });
   document.addEventListener('pointerdown', (e) => {
     if (!panel.classList.contains('open')) return;
     if (panel.classList.contains('fullscreen')) return;
     if (panel.contains(e.target) || fab.contains(e.target)) return;
-    panel.classList.remove('open');
-    closeSidebar();
+    setPanel(false);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (voiceOverlayEl.classList.contains('open')) closeVoiceOverlay();
-      else if (panel.classList.contains('open')) { panel.classList.remove('open'); closeSidebar(); }
+      else if (panel.classList.contains('open')) setPanel(false);
     }
   });
 
@@ -1934,7 +2015,9 @@
   menuBtn.addEventListener('click', () => {
     if (panel.classList.contains('fullscreen')) panel.classList.toggle('side-collapsed');
     else sidebar.classList.toggle('open');
+    syncSideBackdrop();
   });
+  if (sideBackdrop) sideBackdrop.addEventListener('click', closeSidebar);
   document.getElementById('gemini-newchat').addEventListener('click', newSession);
   document.getElementById('gemini-memory-clear').addEventListener('click', clearMemory);
   document.getElementById('gemini-clear-chats').addEventListener('click', () => {
@@ -1981,9 +2064,8 @@
   document.getElementById('gemini-voice-close').addEventListener('click', closeVoiceOverlay);
   document.getElementById('gemini-voice-text-btn').addEventListener('click', () => {
     closeVoiceOverlay();
-    panel.classList.add('open');
-    refreshWelcome();
-    input.focus();
+    setPanel(true);
+    input.focus(); /* user explicitly switched to text: keyboard is wanted */
   });
   voiceMicBtn.addEventListener('click', () => {
     if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) {
