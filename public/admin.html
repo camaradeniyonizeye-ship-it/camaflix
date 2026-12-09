@@ -8,7 +8,7 @@
 <title>Camaflix</title>
 <link rel="icon" type="image/png" href="/icon-192.png">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="/styles.css?v=mpa59">
+<link rel="stylesheet" href="/styles.css?v=mpa63">
 <style>
   html,body{margin:0;background:#0a0a0a;color:#f1f1f4;font-family:system-ui,Arial,sans-serif;min-height:100vh}
   .admin-lock,.admin-wrap{max-width:1100px;margin:0 auto;padding:20px}
@@ -31,16 +31,26 @@ function show(id) {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
 <script src="/captions.js" defer></script>
-<script src="/app/00-config.js?v=mpa59" defer></script>
-<script src="/app/01-data.js?v=mpa59" defer></script>
-<script src="/app/02-cards.js?v=mpa59" defer></script>
-<script src="/app/09-admin-api.js?v=mpa59" defer></script>
-<script src="/app/07-admin.js?v=mpa59" defer></script>
+<script src="/app/00-config.js?v=mpa65" defer></script>
+<script src="/app/01-data.js?v=mpa65" defer></script>
+<script src="/app/02-cards.js?v=mpa65" defer></script>
+<script src="/app/03-catalog.js?v=mpa65" defer></script>
+<script src="/app/04-portal.js?v=mpa65" defer></script>
+<script src="/app/06-social.js?v=mpa65" defer></script>
+<script src="/app/09-admin-api.js?v=mpa65" defer></script>
+<script src="/app/07-admin.js?v=mpa65" defer></script>
 <script defer>
 /* After the modules land: inject the portal UI, then run the form builders
    that 07-admin self-runs too early (before the markup exists). */
 window.addEventListener("DOMContentLoaded", function () {
   var bootPortal = function () {
+    /* keep the lightweight stub: on this bare page show(id) must always
+       navigate, never try to switch SPA pages that do not exist here. */
+    window.show = function (id) {
+      if (id === "home") window.location.href = "/";
+      else if (id === "vip") window.location.href = "/vip";
+      else if (id === "ownerPortal") window.location.href = "/admin.html";
+    };
     try { ensureOwnerPortal(); } catch (e) {}
     try { toggleEpisodeInputs(); } catch (e) {}
     try { generateEpisodeInputs(); } catch (e) {}

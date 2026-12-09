@@ -372,7 +372,13 @@ function proxyDownload(u,fname){
 function downloadFile(url,fname){
   const u=absoluteUrl(String(url||"").trim());
   if(!u||u==="#")return;
-  if(!isDirectFileUrl(u)){window.open(u,"_blank");return;}
+  /* FILE-HOST FAMILY: vibuxer.com/f/<id> is the host's streaming page and
+     never starts a download on its own - its real "Download File" page lives
+     at /f/<id>_n (one recaptcha tap). Send the visitor straight there so the
+     download button actually leads to a download instead of a video page. */
+  const fam=u.match(/^(https?:\/\/(?:www\.)?vibuxer\.com\/f\/([a-zA-Z0-9]+))\/?(?:[?#].*)?$/i);
+  const openUrl=(fam&&!/_n$/i.test(fam[2]))?fam[1]+"_n":u;
+  if(!isDirectFileUrl(openUrl)){window.open(openUrl,"_blank");return;}
   let so=false;
   try{so=new URL(u,window.location.href).origin===window.location.origin;}catch(e){}
   if(so)downloadAnchor(u,fname||"Camaflix-Download.mp4");
