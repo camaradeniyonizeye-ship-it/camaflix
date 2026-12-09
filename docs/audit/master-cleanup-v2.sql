@@ -71,7 +71,7 @@ WHERE LOWER(TRIM(name)) IN ('kaboss', 'skov', 'eric da cheif', 'remy', 'dylan', 
 -- MediaFire EP1 download, 1569 an EP11 download. Copy EP1 as the row's
 -- download anchor (consistent with every other kept series), then delete.
 UPDATE public.movies
-SET downloadUrl = 'https://www.mediafire.com/file/fayyd5p0ajvv147/Ashok_Ep1.mp4/file'
+SET "downloadUrl" = 'https://www.mediafire.com/file/fayyd5p0ajvv147/Ashok_Ep1.mp4/file'
 WHERE id = 3807;
 
 DELETE FROM public.movies

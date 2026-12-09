@@ -16,23 +16,23 @@ BEGIN;
 --    Keepers verified empty where links are copied; source links probed live.
 -- ============================================================================
 -- %26 rename rows hold NO links; their NULL-dubber twins hold the live ones:
-UPDATE public.movies SET watchUrl    = (SELECT watchUrl    FROM public.movies WHERE id = 1796588063317) WHERE id = 2707; -- Deadpool & Wolverine
-UPDATE public.movies SET watchUrl    = (SELECT watchUrl    FROM public.movies WHERE id = 1796587957248),
-                            downloadUrl = (SELECT downloadUrl FROM public.movies WHERE id = 1796587957248) WHERE id = 2313; -- Lilo & Stitch
-UPDATE public.movies SET watchUrl    = (SELECT watchUrl    FROM public.movies WHERE id = 1796587963556) WHERE id = 2615; -- Queen & Slim
-UPDATE public.movies SET watchUrl    = (SELECT watchUrl    FROM public.movies WHERE id = 1796587955772),
-                            downloadUrl = (SELECT downloadUrl FROM public.movies WHERE id = 1796587955772) WHERE id = 2212; -- Road to High & Low
-UPDATE public.movies SET watchUrl    = (SELECT watchUrl    FROM public.movies WHERE id = 1796587949813),
-                            downloadUrl = (SELECT downloadUrl FROM public.movies WHERE id = 1796587949813) WHERE id = 3396; -- Ruth & Boaz
+UPDATE public.movies SET "watchUrl"    = (SELECT "watchUrl"    FROM public.movies WHERE id = 1796588063317) WHERE id = 2707; -- Deadpool & Wolverine
+UPDATE public.movies SET "watchUrl"    = (SELECT "watchUrl"    FROM public.movies WHERE id = 1796587957248),
+                            "downloadUrl" = (SELECT "downloadUrl" FROM public.movies WHERE id = 1796587957248) WHERE id = 2313; -- Lilo & Stitch
+UPDATE public.movies SET "watchUrl"    = (SELECT "watchUrl"    FROM public.movies WHERE id = 1796587963556) WHERE id = 2615; -- Queen & Slim
+UPDATE public.movies SET "watchUrl"    = (SELECT "watchUrl"    FROM public.movies WHERE id = 1796587955772),
+                            "downloadUrl" = (SELECT "downloadUrl" FROM public.movies WHERE id = 1796587955772) WHERE id = 2212; -- Road to High & Low
+UPDATE public.movies SET "watchUrl"    = (SELECT "watchUrl"    FROM public.movies WHERE id = 1796587949813),
+                            "downloadUrl" = (SELECT "downloadUrl" FROM public.movies WHERE id = 1796587949813) WHERE id = 3396; -- Ruth & Boaz
 -- Keeper-side dead/empty links repaired from the duplicate being deleted:
-UPDATE public.movies SET downloadUrl = (SELECT downloadUrl FROM public.movies WHERE id = 100)  WHERE id = 359;  -- Mongoose: 359 download 404-dead
-UPDATE public.movies SET watchUrl    = (SELECT watchUrl    FROM public.movies WHERE id = 1688) WHERE id = 89;   -- Burning Betrayal: watch empty
-UPDATE public.movies SET downloadUrl = (SELECT downloadUrl FROM public.movies WHERE id = 2096) WHERE id = 144;  -- Man of War: download empty
-UPDATE public.movies SET watchUrl    = (SELECT watchUrl    FROM public.movies WHERE id = 1859) WHERE id = 43;   -- Fast & Furious 3: watch empty
-UPDATE public.movies SET downloadUrl = (SELECT downloadUrl FROM public.movies WHERE id = 478)  WHERE id = 146;  -- Mortal Kombat II: download empty
-UPDATE public.movies SET downloadUrl = (SELECT downloadUrl FROM public.movies WHERE id = 3381) WHERE id = 1796588042873; -- Blade: download empty
-UPDATE public.movies SET downloadUrl = (SELECT downloadUrl FROM public.movies WHERE id = 2610) WHERE id = 1796587968056; -- Leo: download empty
-UPDATE public.movies SET watchUrl    = (SELECT watchUrl    FROM public.movies WHERE id = 1973) WHERE id = 34;   -- Beware Boiuna: watch empty
+UPDATE public.movies SET "downloadUrl" = (SELECT "downloadUrl" FROM public.movies WHERE id = 100)  WHERE id = 359;  -- Mongoose: 359 download 404-dead
+UPDATE public.movies SET "watchUrl"    = (SELECT "watchUrl"    FROM public.movies WHERE id = 1688) WHERE id = 89;   -- Burning Betrayal: watch empty
+UPDATE public.movies SET "downloadUrl" = (SELECT "downloadUrl" FROM public.movies WHERE id = 2096) WHERE id = 144;  -- Man of War: download empty
+UPDATE public.movies SET "watchUrl"    = (SELECT "watchUrl"    FROM public.movies WHERE id = 1859) WHERE id = 43;   -- Fast & Furious 3: watch empty
+UPDATE public.movies SET "downloadUrl" = (SELECT "downloadUrl" FROM public.movies WHERE id = 478)  WHERE id = 146;  -- Mortal Kombat II: download empty
+UPDATE public.movies SET "downloadUrl" = (SELECT "downloadUrl" FROM public.movies WHERE id = 3381) WHERE id = 1796588042873; -- Blade: download empty
+UPDATE public.movies SET "downloadUrl" = (SELECT "downloadUrl" FROM public.movies WHERE id = 2610) WHERE id = 1796587968056; -- Leo: download empty
+UPDATE public.movies SET "watchUrl"    = (SELECT "watchUrl"    FROM public.movies WHERE id = 1973) WHERE id = 34;   -- Beware Boiuna: watch empty
 
 -- ============================================================================
 -- 1. RENAMES (rows the audit wanted deleted but which are the ONLY copy)
