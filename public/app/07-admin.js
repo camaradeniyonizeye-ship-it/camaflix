@@ -1460,6 +1460,13 @@ function daddyCleanTitle(t) {
   s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "");
   s = s.replace(/`/g, "'");
   s = s.replace(/\(\s*download\s*links\s*\)/gi, " ");
+  s = s.replace(/\(\s*18\s*\+\s*\)/gi, " ");
+  /* FULL SOURCE AUDIT (owner rule): release/quality tags arrive glued to
+     source titles ("Movie 1080p", "Film HDRip", "Series WEB-DL x264") and
+     would defeat every duplicate check. BOTH sides of every comparison (my
+     library keys AND scanned source titles) run through here, so stripping
+     the tags BEFORE matching is what prevents the duplicates. */
+  s = s.replace(/\b(2160p|1080p|1080i|720p|480p|360p|4k|uhd|hdrip|web[\s-]?rip|web[\s-]?dl|blu[\s-]?ray|dvd[\s-]?rip|hdcam|hdts|x26[45]|h\.?26[45]|hevc|10bit|dual[\s-]?audio|hd|hq)\b/gi, " ");
   s = s.replace(/\s+/g, " ");
   s = daddyStripDubberSuffix(s);
   return s.replace(/^[\s\-_]+|[\s\-_]+$/g, "").trim();
@@ -1535,6 +1542,65 @@ function daddyLev1(a, b) {
     prev = cur;
   }
   return prev[b.length] <= 1;
+}
+
+/* Typo-tolerant duplicate guard (owner rule: trim + typo-fix + audit BEFORE
+   comparing with my DB). A source key that misses exactly still counts as
+   "have" when it is within 1-2 edits of a library key, so a misspelled
+   source title ("Jhon Wick", "Fast & Furios") can never create a duplicate
+   row. Buckets keyed by first char + length band keep full-catalog scans
+   fast; the bucket scan also tries neighbouring first chars because the
+   typo is often the very first letter. */
+function daddyLevMax(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  /* Damerau-Levenshtein (transpositions count as ONE edit): "jhon" -> "john"
+     is the most common source typo and plain Levenshtein scores it 2. */
+  let prev2 = null;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let best = i;
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+      cur[j] = v;
+      best = Math.min(best, v);
+    }
+    if (best > max) return max + 1;
+    prev2 = prev;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+function fuzzyHave(byTitle, k) {
+  if (!k) return false;
+  if (byTitle.has(k)) return true;
+  if (k.length < 6) return false;
+  if (!byTitle.__fuzzy) {
+    const buckets = new Map();
+    byTitle.forEach((v, key) => {
+      if (!key || key.length < 6) return;
+      const b = key[0] + Math.floor(key.length / 3);
+      (buckets.get(b) || buckets.set(b, []).get(b)).push(key);
+    });
+    byTitle.__fuzzy = buckets;
+  }
+  const buckets = byTitle.__fuzzy;
+  const max = k.length >= 10 ? 2 : 1;
+  const firsts = [k[0], String.fromCharCode(k.charCodeAt(0) - 1), String.fromCharCode(k.charCodeAt(0) + 1)];
+  const band = Math.floor(k.length / 3);
+  for (const f of firsts) {
+    for (let b = band - 1; b <= band + 1; b++) {
+      const list = buckets.get(f + b);
+      if (!list) continue;
+      for (const c of list) {
+        if (Math.abs(c.length - k.length) > max) continue;
+        if (daddyLevMax(k, c, max) <= max) return true;
+      }
+    }
+  }
+  return false;
 }
 
 function daddyDubberMatch(dd, dubbers) {
@@ -1828,6 +1894,27 @@ async function daddyBuildPayload(doc) {
 
 async function daddyInsertMovie(payload) {
   const OPTIONAL_COLUMNS = ["vip_url", "coming_soon", "trailer", "genres", "countries", "downloadOverride", "telegramUrl", "episodes"];
+  /* PROOFCHECK BEFORE THE DB WRITE (owner rule, applies to EVERY source):
+     the links we are about to store are fetched server-side and their real
+     content compared with the title. A definitive "the source plays a
+     different film" (mismatch) or a dead link refuses the import; a blocked
+     verification (bot wall) never does - the linkscan re-checks it later. */
+  try {
+    const items = [{ title: payload.title, url: payload.watchUrl }]
+      .concat((payload.episodes || []).slice(0, 2).map(e => ({ title: payload.title, url: (e && (e.url || e.watchUrl)) || "" })))
+      .filter(x => x.url)
+      .slice(0, 4);
+    const out = items.length ? await adminWrite({ action: "proof_links", payload: { items: items } }) : null;
+    const bad = ((out && out.results) || []).find(r => r && (r.verdict === "mismatch" || r.verdict === "dead"));
+    if (bad) {
+      throw new Error(bad.verdict === "mismatch"
+        ? "Proofcheck refused: the source video is \"" + (bad.file || "different content") + "\", not \"" + payload.title + "\""
+        : "Proofcheck refused: the streaming link is dead (" + (bad.status || "404") + ")");
+    }
+  } catch (eProof) {
+    if (/Proofcheck refused/.test(eProof.message || "")) throw eProof;
+    /* verifier itself unreachable -> proceed (never block on our own outage) */
+  }
   let attempt = { ...payload };
   for (;;) {
     try {
@@ -2146,7 +2233,7 @@ async function oshakurScan() {
         return;
       }
       const k = daddyNormTitle(info.title);
-      if (byTitle.has(k)) return; /* likely already have (dubber confirmed at import time) */
+      if (fuzzyHave(byTitle, k)) return; /* already have, even with a source typo (dubber confirmed at import time) */
       missing.push({ slug: slug, mother: "", title: info.title, guess: info.title, isSeason: !!info.isSeason });
     });
     window._oshakurMissing = missing;
@@ -2393,7 +2480,7 @@ async function agasnowScan() {
       const gi = agasnowSlugParts(e.slug);
       const k = daddyNormTitle(gi.title);
       if (!k) return;
-      if (byTitle.has(k)) { if (e.type === "tv") tvHave.push(e); return; }
+      if (fuzzyHave(byTitle, k)) { if (e.type === "tv") tvHave.push(e); return; }
       missing.push({ slug: e.slug, type: e.type, title: gi.title, guess: gi.title, dubber: gi.dubber });
     });
     window._agasnowMissing = missing;
@@ -2521,6 +2608,7 @@ async function agasnowImportAll() {
         const dd = String(doc.dubber || "").trim().toLowerCase();
         const have = byTitle.get(daddyNormTitle(title));
         if (have && (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown)) { skipped++; continue; }
+        if (!have && fuzzyHave(byTitle, daddyNormTitle(title))) { skipped++; continue; } /* typo duplicate */
         if (!streamFileMatches(title, doc.streamFile)) { mismatched++; continue; }
         const payload = await daddyBuildPayload(doc);
         if (!payload) { noLinks++; continue; }
@@ -2542,6 +2630,7 @@ async function agasnowImportAll() {
       const dd = String(doc.dubber || "").trim().toLowerCase();
       const have = byTitle.get(daddyNormTitle(daddyCleanTitle(doc.title) || d.title));
       if (have && (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown)) { skipped++; continue; }
+      if (!have && fuzzyHave(byTitle, daddyNormTitle(daddyCleanTitle(doc.title) || d.title))) { skipped++; continue; } /* typo duplicate */
       const payload = await agasnowBuildAndInsert(doc, status);
       ok++;
       try { logActivity("Imported from Agasobanuye Now (series): \"" + payload.title + "\" with " + payload.episodes.length + " episodes."); } catch (eLog2) {}
@@ -2834,7 +2923,7 @@ async function newSrcScan(key) {
     const byTitle = await oshakurLibraryIndex();
     const missing = entries.filter(e => {
       const k = daddyNormTitle(e.title || e.guess || "");
-      return !k || !byTitle.has(k);
+      return !k || !fuzzyHave(byTitle, k);
     });
     window["_newSrc_" + key] = missing;
     if (!els.box) return;
@@ -2937,6 +3026,7 @@ async function newSrcImportAll(key) {
         const dd = String(doc.dubber || "").trim().toLowerCase();
         const have = byTitle.get(daddyNormTitle(title));
         if (have && (!dd || daddyDubberMatch(dd, have.dubbers) || have.unknown)) { skipped++; continue; }
+        if (!have && fuzzyHave(byTitle, daddyNormTitle(title))) { skipped++; continue; } /* typo duplicate */
         const payload = await daddyBuildPayload(doc);
         if (!payload) { noLinks++; continue; }
         await daddyInsertMovie(payload);
