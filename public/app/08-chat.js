@@ -503,6 +503,58 @@
     }
     #gemini-side-backdrop.show { display: block; }
     #gemini-panel.fullscreen #gemini-side-backdrop { display: none !important; }
+
+    /* ---- Workspace: projects, thread search, connector pills, rich cards ---- */
+    #gemini-thread-search {
+      width: 100%; background: #282a2c; border: 1px solid #333537; color: #e3e3e3;
+      padding: 6px 10px; border-radius: 10px; font-size: 12px; outline: none;
+      font-family: inherit; margin-bottom: 6px;
+    }
+    #gemini-thread-search::placeholder { color: var(--gem-muted); }
+    #gemini-nb-list { display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; }
+    .gem-nb-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      padding: 5px 10px; border-radius: 8px; cursor: pointer; color: var(--gem-muted);
+      font-size: 12.5px; font-family: inherit; border: none; background: none; width: 100%; text-align: left;
+    }
+    .gem-nb-row:hover { background: var(--gem-surface-hover); }
+    .gem-nb-row.active { background: rgba(138, 180, 248, 0.12); color: var(--gem-text); font-weight: 600; }
+    .gem-nb-row .gem-session-del { opacity: 0; }
+    .gem-nb-row:hover .gem-session-del { opacity: 1; }
+    #gemini-nb-form { display: none; padding: 2px 0 6px; }
+    #gemini-nb-form.show { display: block; }
+    #gemini-nb-form input, #gemini-nb-form textarea {
+      width: 100%; background: #282a2c; border: 1px solid #333537; color: #e3e3e3;
+      padding: 6px 8px; border-radius: 10px; font-size: 12px; outline: none;
+      font-family: inherit; margin-bottom: 5px; resize: none;
+    }
+    #gemini-nb-save {
+      width: 100%; background: #8ab4f8; color: #0b0e14; border: none; border-radius: 999px;
+      padding: 6px 0; font-weight: 600; font-size: 12px; cursor: pointer; font-family: inherit;
+    }
+    .gem-conn-row { display: flex; align-items: center; gap: 5px; padding: 0 10px 6px; flex-wrap: wrap; }
+    .gem-conn {
+      display: inline-flex; align-items: center; gap: 4px; background: none;
+      border: 1px solid var(--gem-border); color: var(--gem-muted); border-radius: 999px;
+      padding: 3px 9px; font-size: 11px; cursor: pointer; font-family: inherit; font-weight: 500;
+    }
+    .gem-conn.on { color: #8ab4f8; border-color: #3c4a6b; background: rgba(66, 133, 244, 0.12); }
+    .gem-badge {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 500;
+      border: 1px solid var(--gem-border); border-radius: 999px; padding: 2px 8px; color: var(--gem-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; flex: 0 0 auto;
+    }
+    .gem-badge.nb { color: #fdd663; border-color: #4a4331; background: rgba(253, 214, 99, 0.1); }
+    .gem-badge.ctx { color: #81c995; border-color: #2d4a3a; background: rgba(129, 201, 149, 0.1); }
+    .gem-genimg { margin-top: 10px; max-width: 300px; border: 1px solid var(--gem-border); border-radius: 14px; overflow: hidden; background: #1e1f20; }
+    .gem-genimg img { display: block; width: 100%; }
+    .gem-genimg-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; font-size: 11px; color: var(--gem-muted); }
+    .gem-genimg-bar a { background: #8ab4f8; color: #0b0e14; border-radius: 999px; padding: 4px 12px; text-decoration: none; font-weight: 600; font-size: 11px; }
+    .gem-tmdb { display: flex; gap: 10px; margin-top: 10px; padding: 10px; border: 1px solid var(--gem-border); border-radius: 14px; background: #1e1f20; }
+    .gem-tmdb img { width: 64px; height: 96px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+    .gem-tmdb-body { min-width: 0; font-size: 12.5px; color: var(--gem-text); }
+    .gem-tmdb-body p { color: var(--gem-muted); margin: 4px 0 0; font-size: 12px; }
+    @media (max-width: 480px) { .gem-badge { max-width: 92px; } }
   `;
   document.head.appendChild(style);
 
@@ -527,6 +579,9 @@
   const MODEL_KEY = 'camaflix_ai_model';
   const GEMS_KEY = 'camaflix_ai_gems';
   const GEM_ACTIVE_KEY = 'camaflix_ai_gem_active';
+  const NB_KEY = 'camaflix_ai_notebooks';
+  const NB_ACTIVE_KEY = 'camaflix_ai_nb_active';
+  const CONN_KEY = 'camaflix_ai_connectors';
   const TEMP_KEY = 'camaflix_ai_temp';
   const HISTORY_LIMIT = 12;
 
@@ -603,7 +658,7 @@
     const sessions = loadSessions();
     if (!sessionId) sessionId = 's' + Date.now();
     const existing = sessions.find(s => s.id === sessionId);
-    const entry = { id: sessionId, title: sessionTitle(msgs), ts: Date.now(), messages: msgs.slice(-60) };
+    const entry = { id: sessionId, title: sessionTitle(msgs), ts: Date.now(), nb: activeNbId(), messages: msgs.slice(-60) };
     if (existing) Object.assign(existing, entry); else sessions.push(entry);
     saveSessions(sessions);
     renderSidebarSessions();
@@ -823,6 +878,8 @@
         ${SPARKLE_SVG.replace('gemSparkGrad', 'gemSparkGrad2')}
         <span id="gemini-title-name">Camaflix AI</span>
         <button id="gemini-model-badge" type="button" title="Switch model">2.5 Flash \u25be</button>
+        <span id="gemini-nb-badge" class="gem-badge nb" style="display:none"></span>
+        <span id="gemini-page-badge" class="gem-badge ctx" style="display:none"></span>
       </div>
       <div id="gemini-topbar-actions">
         <button id="gemini-share" class="gem-icon-btn" type="button" aria-label="Share chat" title="Share chat">${IC.link}</button>
@@ -836,7 +893,16 @@
       <button id="gemini-side-backdrop" type="button" tabindex="-1" aria-label="Close menu"></button>
       <div id="gemini-sidebar">
         <button id="gemini-newchat" type="button">+ New chat</button>
+        <div class="gem-side-label">Projects</div>
+        <div id="gemini-nb-list"></div>
+        <div id="gemini-nb-form">
+          <input id="gemini-nb-name" type="text" placeholder="Project name" maxlength="40">
+          <textarea id="gemini-nb-ctx" rows="2" placeholder="Instructions the AI follows inside this project..." maxlength="1000"></textarea>
+          <button id="gemini-nb-save" type="button">Save project</button>
+        </div>
+        <button id="gemini-nb-new" type="button">+ New project</button>
         <div class="gem-side-label">Recent</div>
+        <input id="gemini-thread-search" type="text" placeholder="Search chats..." autocomplete="off">
         <div id="gemini-sessions"></div>
         <div class="gem-side-bottom">
           <div class="gem-side-sec" id="gem-sec-memory">
@@ -890,11 +956,16 @@
           <div id="gemini-stream"></div>
         </div>
         <form id="gemini-promptbar">
+          <div class="gem-conn-row" id="gemini-conn-row">
+            <button type="button" class="gem-conn" data-conn="catalog" title="Camaflix catalog grounding">\ud83d\uddc4 Catalog</button>
+            <button type="button" class="gem-conn" data-conn="tmdb" title="Live TMDB movie info">\ud83c\udfac TMDB</button>
+            <button type="button" class="gem-conn" data-conn="social" title="WhatsApp / YouTube channel links">\ud83d\udcf1 Social</button>
+          </div>
           <div id="gemini-attach-preview"></div>
           <textarea id="gemini-textarea" rows="1" placeholder="Ask Camaflix AI" maxlength="4000"></textarea>
           <div class="gem-prompt-row">
             <button id="gemini-plus" type="button" aria-label="Attach image or screenshot" title="Attach image / screenshot">${IC.plus}</button>
-            <input id="gemini-file" type="file" accept="image/*,.pdf,video/mp4,video/webm" multiple>
+            <input id="gemini-file" type="file" accept="image/*,.pdf,video/mp4,video/webm,.txt,.srt,.csv,.md,text/plain" multiple>
             <button id="gemini-chip" type="button" title="Ask about vision and the catalog">${IC.film} Vision &amp; Catalog</button>
             <span class="gem-prompt-spacer"></span>
             <button id="gemini-mic" type="button" aria-label="Voice mode" title="Voice mode">${IC.mic}</button>
@@ -956,6 +1027,16 @@
   const gemsList = document.getElementById('gemini-gems-list');
   const gemNewBtn = document.getElementById('gemini-gem-new');
   const tempToggle = document.getElementById('gemini-temp-toggle');
+  const nbList = document.getElementById('gemini-nb-list');
+  const nbNewBtn = document.getElementById('gemini-nb-new');
+  const nbForm = document.getElementById('gemini-nb-form');
+  const nbNameIn = document.getElementById('gemini-nb-name');
+  const nbCtxIn = document.getElementById('gemini-nb-ctx');
+  const nbSaveBtn = document.getElementById('gemini-nb-save');
+  const threadSearch = document.getElementById('gemini-thread-search');
+  const connRow = document.getElementById('gemini-conn-row');
+  const nbBadge = document.getElementById('gemini-nb-badge');
+  const pageBadge = document.getElementById('gemini-page-badge');
 
   function setModelBadge(model) {
     const badge = document.getElementById('gemini-model-badge');
@@ -1264,8 +1345,88 @@
   }
 
   /* --- Sidebar rendering & session ops --- */
+  /* ---- Projects (Notebooks): threads grouped into workspace folders that
+     carry their own AI instructions. All client-side, like Gemini's. ---- */
+  function loadNotebooks() { const n = lsGet(NB_KEY, []); return Array.isArray(n) ? n : []; }
+  function saveNotebooks(n) { lsSet(NB_KEY, Array.isArray(n) ? n : []); }
+  function activeNbId() { const v = lsGet(NB_ACTIVE_KEY, null); return typeof v === 'string' ? v : null; }
+  function activeNotebook() { return loadNotebooks().find(n => n && n.id === activeNbId()) || null; }
+  function updateNbBadge() {
+    const nb = activeNotebook();
+    nbBadge.style.display = nb ? '' : 'none';
+    if (nb) nbBadge.textContent = '\ud83d\uddd2 ' + nb.name;
+  }
+  function renderNotebooks() {
+    const list = loadNotebooks(); const act = activeNbId();
+    nbList.innerHTML = '<button type="button" class="gem-nb-row' + (!act ? ' active' : '') + '" data-nb="">\ud83d\udcc1 All threads</button>' +
+      list.map(n => '<button type="button" class="gem-nb-row' + (act === n.id ? ' active' : '') + '" data-nb="' + escapeHtml(n.id) + '" title="' + escapeHtml(n.ctx || '') + '">\ud83d\uddd2 ' + escapeHtml(n.name) + '<span class="gem-session-del" role="button" aria-label="Delete project">' + IC.trash + '</span></button>').join('');
+    nbList.querySelectorAll('.gem-nb-row').forEach(row => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('.gem-session-del')) return;
+        const id = row.getAttribute('data-nb') || null;
+        lsSet(NB_ACTIVE_KEY, id);
+        renderNotebooks(); renderSidebarSessions(); updateNbBadge(); buzz(8);
+      });
+    });
+    nbList.querySelectorAll('.gem-session-del').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.closest('.gem-nb-row').getAttribute('data-nb');
+        saveNotebooks(loadNotebooks().filter(n => n.id !== id));
+        if (activeNbId() === id) lsSet(NB_ACTIVE_KEY, null);
+        renderNotebooks(); renderSidebarSessions(); updateNbBadge(); buzz(12);
+      });
+    });
+  }
+  nbNewBtn.addEventListener('click', () => { nbForm.classList.toggle('show'); if (nbForm.classList.contains('show')) nbNameIn.focus(); });
+  nbSaveBtn.addEventListener('click', () => {
+    const name = (nbNameIn.value || '').trim();
+    if (!name) { nbNameIn.focus(); return; }
+    const nb = { id: 'nb' + Date.now(), name: name.slice(0, 40), ctx: (nbCtxIn.value || '').trim().slice(0, 1000) };
+    saveNotebooks(loadNotebooks().concat([nb]));
+    lsSet(NB_ACTIVE_KEY, nb.id);
+    nbNameIn.value = ''; nbCtxIn.value = ''; nbForm.classList.remove('show');
+    renderNotebooks(); renderSidebarSessions(); updateNbBadge(); buzz(12);
+  });
+
+  /* ---- Connector pills: which live sources the AI may use ---- */
+  function loadConnectors() {
+    const c = lsGet(CONN_KEY, {}); const o = c && typeof c === 'object' ? c : {};
+    return { catalog: o.catalog !== false, tmdb: o.tmdb !== false, social: o.social !== false };
+  }
+  function renderConnectors() {
+    if (!connRow) return;
+    const c = loadConnectors();
+    connRow.querySelectorAll('.gem-conn').forEach(p => p.classList.toggle('on', !!c[p.getAttribute('data-conn')]));
+  }
+  if (connRow) connRow.addEventListener('click', (e) => {
+    const p = e.target.closest('.gem-conn'); if (!p) return;
+    const c = loadConnectors(); const k = p.getAttribute('data-conn');
+    c[k] = !c[k]; lsSet(CONN_KEY, c); renderConnectors(); buzz(12);
+  });
+
+  /* ---- Page-aware context badge (watch page / interpreter profile) ---- */
+  function updatePageBadge() {
+    if (!pageBadge) return;
+    const p = window.location.pathname || '';
+    let label = '';
+    if (p.indexOf('/watch/') === 0) {
+      const parts = p.split('/').filter(Boolean);
+      const slug = (parts[1] === 'tv' ? parts[2] : parts[1]) || '';
+      label = '\ud83c\udfac ' + decodeURIComponent(slug).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    } else if (p.indexOf('/umusobanuzi/') === 0) {
+      label = '\ud83c\udf99 ' + decodeURIComponent(p.replace('/umusobanuzi/', '')).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+    pageBadge.style.display = label ? '' : 'none';
+    if (label) pageBadge.textContent = label;
+  }
+
   function renderSidebarSessions() {
-    const sessions = loadSessions().slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const q = ((threadSearch && threadSearch.value) || '').trim().toLowerCase();
+    const nb = activeNbId();
+    const sessions = loadSessions().slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))
+      .filter(s => !nb || s.nb === nb)
+      .filter(s => !q || String(s.title || '').toLowerCase().indexOf(q) !== -1);
     sessionsEl.innerHTML = sessions.length ? '' : '<div style="color:#5f6368;font-size:12.5px;padding:6px 10px">No saved chats yet</div>';
     sessions.forEach(s => {
       const row = document.createElement('div');
@@ -1651,6 +1812,8 @@
       myList: lsGet('camaflix_favorites_v1', []),
       model: lsGet(MODEL_KEY, ''),
       gem: (function () { const g = (lsGet(GEMS_KEY, []) || []).find(g => g && g.id === lsGet(GEM_ACTIVE_KEY, null)); return g ? String(g.prompt || '').slice(0, 2000) : ''; })(),
+      notebook: (function () { const nb = activeNotebook(); return nb && nb.ctx ? String(nb.ctx).slice(0, 2000) : ''; })(),
+      connectors: loadConnectors(),
       tempChat: tempChat
     };
     if (Array.isArray(image) && image.length) payload.files = image;
@@ -1761,6 +1924,19 @@
         '<div class="gem-sources"><div class="gem-sources-t">Sources</div>' +
         data.sources.map(s => '<a href="' + escapeHtml(s.uri || '') + '" target="_blank" rel="noopener">' + escapeHtml(s.title || s.uri || '') + '</a>').join('') +
         '</div>');
+    }
+    if (data.tmdb && data.tmdb.found) {
+      const t = data.tmdb;
+      bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend',
+        '<div class="gem-tmdb">' + (t.poster ? '<img src="' + escapeHtml(t.poster) + '" alt="" loading="lazy">' : '') +
+        '<div class="gem-tmdb-body"><b>' + escapeHtml(t.title || '') + (t.year ? ' (' + escapeHtml(t.year) + ')' : '') + '</b>' +
+        (t.rating != null ? ' \u2b50 ' + t.rating : '') +
+        (t.overview ? '<p>' + escapeHtml(t.overview) + '</p>' : '') + '</div></div>');
+    }
+    if (data.image && data.image.url) {
+      bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend',
+        '<div class="gem-genimg"><img src="' + escapeHtml(data.image.url) + '" alt="' + escapeHtml(data.image.prompt || 'AI generated image') + '" loading="lazy">' +
+        '<div class="gem-genimg-bar"><span>\u2728 AI generated</span><a href="' + escapeHtml(data.image.url) + '" download="camaflix-ai-poster.jpg" target="_blank" rel="noopener">Save</a></div></div>');
     }
     if (data.cards && data.cards.length) bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend', cardsRowHtml(data.cards));
     if (data.action) processAction(data.action, bubble.querySelector('.gem-ai-body'));
@@ -1907,6 +2083,12 @@
         if (file.size > 2600000) { continue; } // keeps base64 under the server cap
         const raw = await readFileB64(file);
         if (raw && raw.data) next.push(raw);
+      } else if (/^(text\/plain|text\/csv|text\/markdown|application\/x-subrip)/.test(file.type) || /\.(txt|srt|csv|md)$/i.test(file.name || '')) {
+        /* Documents: .txt, .srt subtitles, .csv, .md - read as plain text so
+           Gemini can summarize/translate them (0.9 MB of text is plenty). */
+        if (file.size > 900000) { continue; }
+        const raw = await readFileB64(file);
+        if (raw && raw.data) next.push({ mimeType: 'text/plain', data: raw.data, name: file.name || 'Document' });
       }
     }
     setPendingFiles(next);
@@ -1944,7 +2126,7 @@
   function setPanel(open) {
     panel.classList.toggle('open', !!open);
     document.body.classList.toggle('gem-chat-open', !!open);
-    if (open) { refreshWelcome(); if (FOCUS_OK) input.focus(); syncVv(); }
+    if (open) { refreshWelcome(); if (FOCUS_OK) input.focus(); syncVv(); updatePageBadge(); }
     else { panel.style.removeProperty('--gem-kb'); panel.style.transform = ''; }
   }
   /* Track the visual viewport so the sheet is exactly as tall as the visible
@@ -2100,6 +2282,11 @@
   wakeToggle.checked = wakeEnabled;
   tempToggle.checked = tempChat;
   updateModelBadge();
+  renderNotebooks();
+  renderConnectors();
+  updateNbBadge();
+  updatePageBadge();
+  if (threadSearch) threadSearch.addEventListener('input', () => renderSidebarSessions());
   renderSidebarSessions();
   renderSidebarMemory();
   renderGems();
