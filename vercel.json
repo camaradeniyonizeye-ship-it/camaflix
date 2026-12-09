@@ -6,6 +6,10 @@
     {
       "path": "/api/refresh-posters",
       "schedule": "0 3 * * 1"
+    },
+    {
+      "path": "/api/trailers-fetch",
+      "schedule": "0 5 * * *"
     }
   ]
 }
