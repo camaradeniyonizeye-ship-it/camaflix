@@ -4,7 +4,7 @@
    the only module not needed for the first paint - it loads right after the
    page goes interactive instead of blocking it. */
 (function () {
-  var V = "mpa62";
+  var V = "mpa63";
   /* Modules below cover the public site only; private tooling lives on its
      own page and is never listed here. */
   var CORE = ["00-config", "01-data", "02-cards", "03-catalog", "04-portal", "05-vip", "06-social", "08-boot"];
