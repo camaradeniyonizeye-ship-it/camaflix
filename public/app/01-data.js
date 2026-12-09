@@ -57,8 +57,32 @@ function countsSave() {
   const k = window.KNOWN_COUNTS;
   try { localStorage.setItem("camaflix_counts_cache_v1", JSON.stringify({ movies: k.movies, series: k.series, dubbers: k.dubbers, total: k.total, ts: Date.now() })); } catch (eKC) {}
 }
+/* SERVER-SEEDED COUNTS: the top-nav badges (Movies / Series / Interpreters)
+   must never render 0 or flash while the full catalog is still paginating.
+   /api/catalog-stats answers with edge-cached server-side totals (s-maxage=300)
+   and built-in fallbacks, so even a Supabase cold start cannot blank the nav. */
+function countsFromServer() {
+  if (window.CATALOG_FINAL || (window.KNOWN_COUNTS && window.KNOWN_COUNTS.total > 0)) return;
+  (async () => {
+    try {
+      const r = await fetch("/api/catalog-stats", { headers: { accept: "application/json" } });
+      if (!r.ok) return;
+      const s = await r.json();
+      if (!s || !(s.total > 0) || window.CATALOG_FINAL) return;
+      const k = window.KNOWN_COUNTS;
+      k.movies = Math.max(k.movies || 0, s.movies || 0);
+      k.series = Math.max(k.series || 0, s.series || 0);
+      k.dubbers = Math.max(k.dubbers || 0, s.interpreters || 0);
+      k.total = Math.max(k.total || 0, s.total || 0);
+      countsSave();
+      if (typeof renderAllCatalogs === "function") { try { renderAllCatalogs(); } catch (eRAC) {} }
+    } catch (eStats) {}
+  })();
+}
+
 function countsRefresh() {
-  if (!_supabase || window.CATALOG_FINAL) return;
+  if (!_supabase || window.CATALOG_FINAL) { if (!_supabase) countsFromServer(); return; }
+  countsFromServer();
   (async () => {
     let total = 0, series = 0;
     try {
@@ -67,7 +91,7 @@ function countsRefresh() {
       const r2 = await _supabase.from("movies").select("id", { count: "exact", head: true }).eq("type", "series");
       series = r2.count || 0;
     } catch (eKC) { return; }
-    if (!total) return;
+    if (!total) { countsFromServer(); return; }
     const k = window.KNOWN_COUNTS;
     k.movies = Math.max(k.movies, total - series);
     k.series = Math.max(k.series, series);
