@@ -159,7 +159,7 @@ const OWNER_PORTAL_HTML = `
         </div>
         <div style="margin-top:14px;border-top:1px dashed #333;padding-top:12px">
           <b style="color:#ffcc00;font-size:13px">${icon("sparkles", 14)} Library Cleanup</b>
-          <p style="color:#999;font-size:12px;margin:6px 0 10px">Run in this order: <b>1)</b> Clean titles → <b>2)</b> Fix types (TMDB) → <b>3)</b> Merge standalone episodes → <b>4)</b> Fix years &amp; genres (TMDB, ~6-10 min for the first run) → <b>5)</b> Refresh All Posters → <b>6)</b> Delete exact duplicates. Safe to re-run any time — already-fixed rows are skipped.</p>
+          <p style="color:#999;font-size:12px;margin:6px 0 10px">Run in this order: <b>1)</b> Clean titles → <b>2)</b> Fix types (TMDB) → <b>3)</b> Merge standalone episodes → <b>4)</b> Fix years &amp; genres (TMDB, ~6-10 min for the first run) → <b>5)</b> Refresh All Posters → <b>6)</b> Delete exact duplicates → <b>7)</b> Remove near-duplicate titles (same film spelled differently, e.g. "Don't Move" / "Dont Move"). Safe to re-run any time — already-fixed rows are skipped.</p>
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
             <button type="button" class="ghost" onclick="libraryCleanTitles()" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Clean titles (strip dubber names)</button>
             <button type="button" class="ghost" onclick="libraryFixTypes()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Fix types (TMDB live check)</button>
@@ -167,6 +167,7 @@ const OWNER_PORTAL_HTML = `
             <button type="button" class="ghost" onclick="libraryMergeEpisodes()" style="padding:7px 14px;font-size:12.5px">${icon("play", 13)} Merge standalone episodes</button>
             <button type="button" class="ghost" onclick="libraryFixMeta()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Fix years &amp; genres (TMDB)</button>
             <button type="button" class="ghost" onclick="libraryDeleteDupes()" style="padding:7px 14px;font-size:12.5px">${icon("trash", 13)} Delete exact duplicates</button>
+            <button type="button" class="ghost" onclick="libraryDedup()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Remove near-duplicate titles</button>
             <button type="button" class="ghost" onclick="libraryLinkReset()" style="padding:7px 14px;font-size:12.5px">${icon("download", 13)} Content check &amp; reset broken links</button>
             <span id="libCleanStatus" style="color:#25D366;font-size:12px"></span>
           </div>
@@ -4246,6 +4247,52 @@ async function libraryLinkReset() {
     try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
   } catch (err) {
     if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Content check failed"); }
+  }
+}
+
+/* 3b-bis) Remove NEAR-duplicate titles: the same film imported twice under
+   different spellings ("Don't Move" / "Dont Move", "Big Foot Family" /
+   "Bigfoot Family", "10 000 Bc" / "10000 BC"). Titles are normalized
+   (lowercase, quality/release tags stripped, punctuation removed) and grouped
+   with their type; rows whose years agree within 1 are merged into the most
+   complete row (trailer > poster > longer synopsis) and the losers deleted.
+   Same name but years 2+ apart (e.g. two different "Robin Hood" films) is a
+   different movie and is never touched. A full backup downloads first. */
+async function libraryDedup() {
+  const status = document.getElementById("libCleanStatus");
+  try {
+    if (status) status.textContent = "\ud83d\udd0d Scanning the catalog for near-duplicate titles ...";
+    const scan = await adminWrite({ action: "dedup_scan", payload: {} });
+    const groups = scan.groups || [];
+    if (!groups.length) {
+      if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 No near-duplicates found \u2014 every title is unique."; }
+      return;
+    }
+    const lines = groups.slice(0, 14).map(g =>
+      "\u2022 KEEP \"" + g.keep.title + "" + (g.keep.year ? " (" + g.keep.year + ")" : "") + "\"  \u2192  DELETE "
+      + g.remove.map(m => "\"" + m.title + "" + (m.year ? " (" + m.year + ")" : "") + "\"").join(", ")
+      + (g.needs_review ? "  [check]" : "")
+    ).join("\n");
+    const msg = "Near-duplicate cleanup found " + groups.length + " groups (" + (scan.to_remove || 0) + " rows to delete):\n\n"
+      + lines + (groups.length > 14 ? "\n\u2026 and " + (groups.length - 14) + " more groups" : "")
+      + "\n\nEach duplicate's poster/trailer/synopsis is merged into the kept row first, a full backup file downloads, then the duplicates are deleted. Continue?";
+    if (!confirm(msg)) { if (status) status.textContent = "\u2139\ufe0f Dedup cancelled \u2014 nothing was changed."; return; }
+    if (status) status.textContent = "\u2699\ufe0f Merging + deleting duplicates ...";
+    const out = await adminWrite({ action: "dedup_clean", payload: {} });
+    const backup = out.backup || [];
+    if (backup.length) {
+      const blob = new Blob([JSON.stringify({ generated: new Date().toISOString(), action: "dedup_clean", backup: backup }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "camaflix-dedup-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    if (status) status.style.color = "#25D366";
+    if (status) status.textContent = "\u2705 Dedup done \u2014 " + (out.deleted || 0) + " duplicate rows deleted, " + (out.merged || 0) + " kept rows enriched (" + (out.kept || 0) + " groups). Backup downloaded.";
+    try { logActivity("Near-duplicate cleanup: " + (out.deleted || 0) + " rows deleted across " + (out.kept || 0) + " groups, " + (out.merged || 0) + " rows enriched."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Dedup failed"); }
   }
 }
 
