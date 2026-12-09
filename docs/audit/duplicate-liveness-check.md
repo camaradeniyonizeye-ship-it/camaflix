@@ -41,10 +41,12 @@ All other deleted copies' links are duplicated on their keepers (same stream fam
 
 1. `public.interpreters` does not exist → profiles live in `public.dubbers` (image column `img`).
    The original `DELETE FROM public.interpreters` / `avatar_url` UPDATE would abort the transaction.
-2. Junk dubber rows actually present: CamaFlix(84), Eric da cheif(93), Estimator(94), PK(48),
+2. Junk dubber rows actually present: CamaFlix(84), Eric da cheif(93), Estimator(94),
    Remy(101). kaboss / skov / dylan aliases are already absent from `dubbers` (their movies
    UPDATEs are verified no-ops; movie-side counts: kaboss 0, skov 0, eric da cheif 1, remy 9,
    dylan 1, pk 78, camaflix 2, estimator 2).
+3. **PK(48) is KEPT** — user confirmed PK and Master P are two distinct dubbers (distinct
+   catalogs; see movie-cleanup-liveness-check.md §8). No merge, no delete.
 3. Ghost profiles with 0 active titles: Oshakur(67), Dj Danny Wamipango(83) — optional delete
    left commented in the SQL (the frontend ghost-filter also hides them).
 4. "Ambulance B . Junior Giti": dubber is already `Junior Giti` (misattribution previously

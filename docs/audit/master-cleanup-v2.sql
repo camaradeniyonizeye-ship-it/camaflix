@@ -27,7 +27,9 @@ UPDATE public.movies SET dubber = 'Sikov'         WHERE TRIM(dubber) ILIKE 'skov
 UPDATE public.movies SET dubber = 'Eric Da Chief' WHERE TRIM(dubber) ILIKE 'eric da cheif'; -- verified: 1 row (4042)
 UPDATE public.movies SET dubber = 'Remmy Debande' WHERE TRIM(dubber) ILIKE 'remy';          -- verified: 9 rows
 UPDATE public.movies SET dubber = 'Dylan Kabaka'  WHERE TRIM(dubber) ILIKE 'dylan';         -- verified: 1 row (945)
-UPDATE public.movies SET dubber = 'Master P'      WHERE TRIM(dubber) ILIKE 'pk';            -- verified: 78 rows
+-- PK (48) is KEPT: user confirmed PK and Master P are two distinct dubbers
+-- (PK: Fast & Furious / Fifty Shades / Kingsman, 78 rows; Master P: Alvin /
+-- Coco / Jumong). No merge, no delete of dubbers id 48.
 
 UPDATE public.movies
 SET dubber = NULL
@@ -44,9 +46,10 @@ WHERE title ILIKE 'Ambulance B . Junior Giti%';
 -- CORRECTED: the profiles table is public.dubbers (there is NO
 -- public.interpreters table in this database) and the image column is `img`.
 -- Verified present and deleted here: CamaFlix(84), Eric da cheif(93),
--- Estimator(94), PK(48), Remy(101). kaboss / skov / dylan are already absent.
+-- Estimator(94), Remy(101). kaboss / skov / dylan are already absent.
+-- PK(48) deliberately NOT deleted — PK and Master P are distinct dubbers.
 DELETE FROM public.dubbers
-WHERE LOWER(TRIM(name)) IN ('kaboss', 'skov', 'eric da cheif', 'remy', 'dylan', 'pk', 'camaflix', 'estimator');
+WHERE LOWER(TRIM(name)) IN ('kaboss', 'skov', 'eric da cheif', 'remy', 'dylan', 'camaflix', 'estimator');
 
 -- OPTIONAL ghost profiles (0 active titles, verified): Oshakur(67),
 -- Dj Danny Wamipango(83). Uncomment to remove them too:
