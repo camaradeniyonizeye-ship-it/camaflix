@@ -13,5 +13,8 @@ export async function GET(req) {
     title: "Watch Movies Agasobanuye in Kinyarwanda",
     desc: "Browse every movie interpreted in Kinyarwanda on Camaflix Films \u2014 filter by genre, year, country or interpreter, then watch and download free."
   });
+  if (out.redirect) {
+    return NextResponse.redirect(new URL(out.redirect, req.url), { status: 301 });
+  }
   return new NextResponse(out.html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, s-maxage=" + out.cache + ", stale-while-revalidate=600" } });
 }
