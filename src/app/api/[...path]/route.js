@@ -31,6 +31,7 @@ const genreHandler = require("../../../../lib/api/genre/[slug]");
 const movieHandler = require("../../../../lib/api/movie/[slug]");
 const pageHandler = require("../../../../lib/api/page/[section]");
 const catalogBatch = require("../../../../lib/api/catalog-batch");
+const catalogApi = require("../../../../lib/api/catalog");
 const catalogStats = require("../../../../lib/api/catalog-stats");
 const trailersFetch = require("../../../../lib/api/trailers-fetch");
 const paypack = require("../../../../lib/api/paypack");
@@ -117,6 +118,7 @@ async function dispatch(request) {
       case "movie": if (segs[2]) { handler = movieHandler; patch = { slug: segs[2] }; } break;
       case "page": if (segs[2]) { handler = pageHandler; patch = { section: segs[2] }; } break;
       case "catalog-batch": handler = catalogBatch; break;
+      case "catalog": handler = catalogApi; break;
       case "catalog-stats": handler = catalogStats; break;
       case "trailers-fetch": handler = trailersFetch; break;
       case "boot-catalog": handler = pageHandler; patch = { section: "home", format: "json" }; break;

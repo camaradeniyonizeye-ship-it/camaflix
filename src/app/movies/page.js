@@ -1,4 +1,5 @@
 import DocPage from "../doc-page";
+import CatalogGridLoadMore from "../../components/CatalogGridLoadMore";
 const { runBuilder } = require("../../../lib/handler-adapter");
 const { catalogPage } = require("../../../lib/ssr-page");
 
@@ -27,5 +28,27 @@ export default async function Page({ searchParams }) {
       desc: "Browse every movie interpreted in Kinyarwanda on Camaflix Films \u2014 filter by genre, year, country or interpreter, then watch and download free."
     }
   });
-  return <DocPage doc={out.text} />;
+
+  const filters = {
+    genre: typeof sp.genre === "string" ? sp.genre : (typeof sp.g === "string" ? sp.g : ""),
+    interpreter: typeof sp.interpreter === "string" ? sp.interpreter : (typeof sp.dubber === "string" ? sp.dubber : ""),
+    year: typeof sp.year === "string" ? sp.year : "",
+    q: typeof sp.q === "string" ? sp.q : "",
+    sort: typeof sp.sort === "string" ? sp.sort : "recent",
+  };
+  const page1 = new URLSearchParams();
+  if (filters.genre) page1.set("genre", filters.genre);
+  if (filters.interpreter) page1.set("interpreter", filters.interpreter);
+  if (filters.year) page1.set("year", filters.year);
+  if (filters.q) page1.set("q", filters.q);
+  if (filters.sort && filters.sort !== "recent") page1.set("sort", filters.sort);
+  page1.set("page", "2");
+  const nextPageHref = "/movies?" + page1.toString();
+
+  return (
+    <>
+      <DocPage doc={out.text} />
+      <CatalogGridLoadMore mountId="catalogLoadMore" type="movie" filters={filters} nextPageHref={nextPageHref} />
+    </>
+  );
 }

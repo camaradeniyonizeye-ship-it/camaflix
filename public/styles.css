@@ -1279,3 +1279,14 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
 .gem-follow{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:500;color:#d7d7dd;cursor:pointer;font-family:inherit}
 .gem-follow:hover{background:rgba(229,9,20,.16);border-color:rgba(229,9,20,.5);color:#fff}
 .gem-fav-note{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12.5px;color:#a8c7fa}
+
+/* ===== Load More catalog pagination (oshakurfilms.com style) ===== */
+.cf-loadmore{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 20px 34px}
+.cf-lm-progress{margin:0;color:#9a9aa3;font-size:13px;font-weight:700;letter-spacing:.02em}
+.cf-lm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#e50914;color:#fff;border:0;border-radius:10px;padding:12px 28px;font-size:14.5px;font-weight:800;font-family:inherit;cursor:pointer;transition:background .18s,transform .12s;min-width:200px}
+.cf-lm-btn:hover{background:#ff1f2c}
+.cf-lm-btn:active{transform:scale(.98)}
+.cf-lm-btn:disabled{opacity:.75;cursor:progress}
+.cf-lm-spin{animation:cfLmSpin .8s linear infinite}
+@keyframes cfLmSpin{to{transform:rotate(360deg)}}
+.cf-lm-next{color:#ff4d4d;font-weight:700;font-size:13px;text-decoration:none;padding:8px 14px}

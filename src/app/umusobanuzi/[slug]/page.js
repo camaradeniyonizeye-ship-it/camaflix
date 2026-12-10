@@ -1,4 +1,5 @@
 import DocPage from "../../doc-page";
+import CatalogGridLoadMore from "../../../components/CatalogGridLoadMore";
 import { notFound } from "next/navigation";
 const { runHandler } = require("../../../../lib/handler-adapter");
 const interpreter = require("../../../../lib/api/interpreter");
@@ -18,5 +19,13 @@ export default async function Page({ params, searchParams }) {
 
   const out = await runHandler(interpreter, { url: url });
   if (out.status === 404) notFound();
-  return <DocPage doc={out.text} />;
+
+  const pageNo = Math.max(1, parseInt(sp && sp.page, 10) || 1);
+  const nextPageHref = pageNo > 0 ? "/umusobanuzi/" + encodeURIComponent(slug) + "?page=" + (pageNo + 1) : "";
+  return (
+    <>
+      <DocPage doc={out.text} />
+      <CatalogGridLoadMore mountId="catalogLoadMore" type="all" filters={{}} nextPageHref={nextPageHref} />
+    </>
+  );
 }
