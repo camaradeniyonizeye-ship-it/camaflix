@@ -146,6 +146,7 @@ async function openMovie(title, autoPlay = false, opts = null) {
   const m = MOVIES.find(x => x.title === title) || MOVIES[0];
   if (!m) return;
   currentMovie = m;
+  try { window.cfSetTitle && cfSetTitle(["Playing: " + (m.title || ""), m.dubber || ""]); } catch (eT) {}
   activeServer = 1;
   activePart = "A";
   /* The automatic first stream mount while this watch page opens is deferred
@@ -324,6 +325,7 @@ function playEpisode(index, el) {
   if (!currentMovie.episodes || !currentMovie.episodes[index]) return;
   currentEpIndex = index;
   const ep = currentMovie.episodes[index];
+  try { window.cfSetTitle && cfSetTitle(["Playing: " + (currentMovie.title || "") + " - " + (ep.title || "Part " + (index + 1)), currentMovie.dubber || ""]); } catch (eT) {}
   document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
   if (el) el.classList.add("active");
   const iframe = document.getElementById("drivePlayer");

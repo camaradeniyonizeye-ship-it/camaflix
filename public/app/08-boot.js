@@ -236,6 +236,7 @@ if (IS_IOS && !window.navigator.standalone && !installBannerRecentlyDismissed())
 
 (function(){
 function adFree(){
+if(window.__IS_SMART_TV__||window.__CAMAFLIX_AD_FREE__)return true;
 if(/smart-tv|smarttv|googletv|appletv|hbbtv|netcast|web0s|webos|tizen|bravia|vizio|roku|firetv|aft[bsmkt]|crkey|android tv|viera/i.test(navigator.userAgent))return true;
 try{
 if(document.documentElement.classList.contains("tv"))return true;
@@ -298,6 +299,7 @@ window.addEventListener("load",function(){setTimeout(start,3000);});
 
 (function(){
 var POP_URL="https://araplhn.org/4/7eb381303d8949517ae8d2deb4e174a2";
+if(window.__IS_SMART_TV__||window.__CAMAFLIX_AD_FREE__)return;
 if(window.camaflixAdFree&&window.camaflixAdFree())return;
 var ENABLE_AFTER=3000,REPEAT_DELAY=120000,armed=false;
 setTimeout(function(){armed=true;},ENABLE_AFTER);

@@ -584,11 +584,17 @@
   const CONN_KEY = 'camaflix_ai_connectors';
   const TEMP_KEY = 'camaflix_ai_temp';
   const HISTORY_LIMIT = 12;
+  const WEB_KEY = 'camaflix_ai_web';
 
   /* Temp chat (Gemini's incognito): nothing touches localStorage and the
      thread lives only in memory until it is switched off. */
   let tempChat = lsGet(TEMP_KEY, false) === true;
   let tempHistory = [];
+
+  /* Composer + menu state: Create Image mode and the Web Search ON/OFF
+     switch (grounding with google_search on the server). */
+  let imageMode = false;
+  let webOn = lsGet(WEB_KEY, true) !== false;
 
   function lsGet(key, fallback) {
     try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
@@ -851,7 +857,14 @@
     smile: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.6 4.6 0 007 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01"/></svg>',
     wa: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 00-7.6 13.2L3.2 20.8l4.5-1.1A8.8 8.8 0 1012 3.2z"/><path d="M8.8 8.2c.4 3.2 3 5.9 6.2 6.4l1.2-1.7-2.2-1-1 .6c-1.2-.5-1.9-1.2-2.4-2.4l.6-1-1-2.2-1.4 1.3z" fill="currentColor" stroke="none"/></svg>',
     link: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11 6"/><path d="M14 10a5 5 0 00-7.07 0L4.1 12.83a5 5 0 007.07 7.07L13 18"/></svg>',
-    sparkles: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2.5l1.8 5.2 5.2 1.8-5.2 1.8L12 16.5l-1.8-5.2L5 9.5l5.2-1.8L12 2.5z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg>'
+    sparkles: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2.5l1.8 5.2 5.2 1.8-5.2 1.8L12 16.5l-1.8-5.2L5 9.5l5.2-1.8L12 2.5z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg>',
+    catalog: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7.5 4v16M16.5 4v16M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-8 8H4l2.2-2.6A8 8 0 1121 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>',
+    imageIc: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18.5l5-5 3.5 3.5 3-3L21 18"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L9.5 22 19 9.5h-6.5L13 2z"/></svg>',
+    star: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="12 2 15 9 22 9.3 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9.3 9 9"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21C7 16.5 2 13 2 8.5 2 5.4 4.4 3 7.5 3c1.8 0 3.4.9 4.5 2.3C13.1 3.9 14.7 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4.5-5 8-10 12.5z"/></svg>'
   };
 
   const root = document.createElement('div');
@@ -957,9 +970,9 @@
         </div>
         <form id="gemini-promptbar">
           <div class="gem-conn-row" id="gemini-conn-row">
-            <button type="button" class="gem-conn" data-conn="catalog" title="Camaflix catalog grounding">\ud83d\uddc4 Catalog</button>
-            <button type="button" class="gem-conn" data-conn="tmdb" title="Live TMDB movie info">\ud83c\udfac TMDB</button>
-            <button type="button" class="gem-conn" data-conn="social" title="WhatsApp / YouTube channel links">\ud83d\udcf1 Social</button>
+            <button type="button" class="gem-conn" data-conn="catalog" title="Camaflix catalog grounding">${IC.catalog} Catalog</button>
+            <button type="button" class="gem-conn" data-conn="tmdb" title="Live TMDB movie info">${IC.film} TMDB</button>
+            <button type="button" class="gem-conn" data-conn="social" title="WhatsApp / YouTube channel links">${IC.chat} Social</button>
           </div>
           <div id="gemini-attach-preview"></div>
           <textarea id="gemini-textarea" rows="1" placeholder="Ask Camaflix AI" maxlength="4000"></textarea>
@@ -1259,7 +1272,8 @@
           ${pillOf(c)}
           <div class="gem-card-btns">
             <button type="button" class="gem-card-btn watch" data-nav="${watchPathOf(c)}">${IC.play} Watch</button>
-            ${c.trailer_url ? '<button type="button" class="gem-card-btn" data-trailer-card="' + escapeHtml(c.slug) + '">' + IC.film + '</button>' : ''}
+            ${c.trailer_url ? '<button type="button" class="gem-card-btn" data-trailer-card="' + escapeHtml(c.slug) + '" title="Trailer">' + IC.film + '</button>' : ''}
+            <button type="button" class="gem-card-btn" data-fav-card="${escapeHtml(c.title)}" title="+ My List">${IC.heart} My List</button>
           </div>
         </div>
       </div>`).join('');
@@ -1342,6 +1356,11 @@
     if (action.type === 'navigate') handleNavigate(action, container);
     else if (action.type === 'request_whatsapp') handleWhatsApp(action, container);
     else if (action.type === 'trailer') handleTrailerAction(action, container);
+    else if (action.type === 'favorite' && action.title && typeof toggleFav === 'function') {
+      const on = toggleFav(action.title);
+      container.insertAdjacentHTML('beforeend',
+        '<div class="gem-fav-note">' + IC.heart + ' ' + escapeHtml(action.title) + (on ? ' saved to My List' : ' removed from My List') + '</div>');
+    }
   }
 
   /* --- Sidebar rendering & session ops --- */
@@ -1354,12 +1373,12 @@
   function updateNbBadge() {
     const nb = activeNotebook();
     nbBadge.style.display = nb ? '' : 'none';
-    if (nb) nbBadge.textContent = '\ud83d\uddd2 ' + nb.name;
+    if (nb) nbBadge.innerHTML = IC.film + ' ' + escapeHtml(nb.name);
   }
   function renderNotebooks() {
     const list = loadNotebooks(); const act = activeNbId();
-    nbList.innerHTML = '<button type="button" class="gem-nb-row' + (!act ? ' active' : '') + '" data-nb="">\ud83d\udcc1 All threads</button>' +
-      list.map(n => '<button type="button" class="gem-nb-row' + (act === n.id ? ' active' : '') + '" data-nb="' + escapeHtml(n.id) + '" title="' + escapeHtml(n.ctx || '') + '">\ud83d\uddd2 ' + escapeHtml(n.name) + '<span class="gem-session-del" role="button" aria-label="Delete project">' + IC.trash + '</span></button>').join('');
+    nbList.innerHTML = '<button type="button" class="gem-nb-row' + (!act ? ' active' : '') + '" data-nb="">' + IC.catalog + ' All threads</button>' +
+      list.map(n => '<button type="button" class="gem-nb-row' + (act === n.id ? ' active' : '') + '" data-nb="' + escapeHtml(n.id) + '" title="' + escapeHtml(n.ctx || '') + '">' + IC.film + ' ' + escapeHtml(n.name) + '<span class="gem-session-del" role="button" aria-label="Delete project">' + IC.trash + '</span></button>').join('');
     nbList.querySelectorAll('.gem-nb-row').forEach(row => {
       row.addEventListener('click', (e) => {
         if (e.target.closest('.gem-session-del')) return;
@@ -1413,9 +1432,9 @@
     if (p.indexOf('/watch/') === 0) {
       const parts = p.split('/').filter(Boolean);
       const slug = (parts[1] === 'tv' ? parts[2] : parts[1]) || '';
-      label = '\ud83c\udfac ' + decodeURIComponent(slug).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      label = decodeURIComponent(slug).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     } else if (p.indexOf('/umusobanuzi/') === 0) {
-      label = '\ud83c\udf99 ' + decodeURIComponent(p.replace('/umusobanuzi/', '')).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      label = decodeURIComponent(p.replace('/umusobanuzi/', '')).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     }
     pageBadge.style.display = label ? '' : 'none';
     if (label) pageBadge.textContent = label;
@@ -1655,7 +1674,7 @@
     const badge = document.getElementById('gemini-model-badge');
     if (!badge) return;
     const v = String(lsGet(MODEL_KEY, '') || '');
-    const labels = { '': 'Auto', 'fast': 'Fast', 'balanced': 'Balanced', 'pro': 'Pro' };
+    const labels = { '': 'Auto', 'fast': 'Fast', 'balanced': 'Balanced', 'pro': 'Thinking', 'thinking': 'Thinking' };
     badge.textContent = (labels[v] != null ? labels[v] : modelShortName(v)) + ' \u25be';
   }
   let modelMenu = null;
@@ -1669,8 +1688,9 @@
     const cur = String(lsGet(MODEL_KEY, '') || '');
     const base = [
       { id: '', name: 'Auto', desc: 'Picks the best model for you' },
-      { id: 'fast', name: 'Fast', desc: 'Quickest replies' },
+      { id: 'fast', name: 'Fast', desc: 'gemini-2.5-flash \u2022 quickest replies + live tools' },
       { id: 'balanced', name: 'Balanced', desc: 'Smart and quick' },
+      { id: 'thinking', name: 'Thinking', desc: 'gemini-2.5-pro \u2022 deep reasoning, shows its thought process' },
       { id: 'pro', name: 'Pro', desc: 'Deepest answers (slower)' }
     ];
     const live = loadModelCache() || [];
@@ -1801,7 +1821,7 @@
      onDelta() the instant it is generated (the real Gemini feel), and the
      closing done event carries the parsed reply + markers. Falls back to the
      plain JSON shape for older cached responses. */
-  async function requestChat(text, image, loadingEl, onDelta) {
+  async function requestChat(text, image, loadingEl, onDelta, opts) {
     const past = loadHistory();
     const payload = {
       message: text || '',
@@ -1811,11 +1831,13 @@
       continueWatching: continueWatchingPayload(),
       myList: lsGet('camaflix_favorites_v1', []),
       model: lsGet(MODEL_KEY, ''),
+      web: webOn,
       gem: (function () { const g = (lsGet(GEMS_KEY, []) || []).find(g => g && g.id === lsGet(GEM_ACTIVE_KEY, null)); return g ? String(g.prompt || '').slice(0, 2000) : ''; })(),
       notebook: (function () { const nb = activeNotebook(); return nb && nb.ctx ? String(nb.ctx).slice(0, 2000) : ''; })(),
       connectors: loadConnectors(),
       tempChat: tempChat
     };
+    if (opts && opts.imageGen) payload.imageGen = true;
     if (Array.isArray(image) && image.length) payload.files = image;
     else if (image && image.data) payload.files = [image];
     activeAbort = new AbortController();
@@ -1830,6 +1852,23 @@
       buzz([30, 60, 30]);
       return null;
     };
+    /* Create Image mode: plain JSON round-trip to the Imagen 3 endpoint
+       instead of the streaming chat pipe. */
+    if (opts && opts.imageGen) {
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: signal,
+          body: JSON.stringify(payload)
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) return fail(j.error || 'Image generation failed. Please try again.', true);
+        return j;
+      } catch (eImg) {
+        return fail('Network error. Please check your connection.', true);
+      }
+    }
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
@@ -1911,6 +1950,21 @@
         if (card && card.trailer_url) mountTrailer(el.closest('.gem-msg') || scope, card.trailer_url, card);
       });
     });
+    scope.querySelectorAll('[data-fav-card]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (typeof toggleFav !== 'function') return;
+        const on = toggleFav(el.getAttribute('data-fav-card'), e);
+        el.innerHTML = IC.heart + ' ' + (on ? 'Saved' : 'My List');
+        buzz(10);
+      });
+    });
+    scope.querySelectorAll('.gem-follow').forEach(el => {
+      el.addEventListener('click', () => {
+        const q = el.getAttribute('data-q');
+        if (q) runPrompt(q, null, true);
+      });
+    });
   }
 
   function applyChatResponse(data, bubble) {
@@ -1919,26 +1973,44 @@
        showing the user's own selection. */
     if (String(lsGet(MODEL_KEY, '') || '')) updateModelBadge();
     else setModelBadge(data.modelUsed);
+    const aiBody = bubble.querySelector('.gem-ai-body');
+    if (data.thoughtSummary) {
+      aiBody.insertAdjacentHTML('afterbegin',
+        '<details class="gem-thought"><summary>' + IC.sparkles + ' Show Thinking</summary>' +
+        '<div class="gem-thought-body">' + escapeHtml(data.thoughtSummary) + '</div></details>');
+    }
     if (data.sources && data.sources.length) {
-      bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend',
-        '<div class="gem-sources"><div class="gem-sources-t">Sources</div>' +
-        data.sources.map(s => '<a href="' + escapeHtml(s.uri || '') + '" target="_blank" rel="noopener">' + escapeHtml(s.title || s.uri || '') + '</a>').join('') +
-        '</div>');
+      aiBody.insertAdjacentHTML('beforeend',
+        '<div class="gem-sources"><div class="gem-sources-t">Web Sources</div>' +
+        '<div class="gem-src-row">' +
+        data.sources.map(s => {
+          let host = '';
+          try { host = new URL(s.uri).hostname.replace(/^www\./, ''); } catch (eHost) {}
+          const fav = host ? '<img class="gem-src-fav" src="https://www.google.com/s2/favicons?sz=32&domain=' + encodeURIComponent(host) + '" alt="" width="14" height="14" loading="lazy">' : '';
+          return '<a class="gem-src-chip" href="' + escapeHtml(s.uri || '') + '" target="_blank" rel="noopener" title="' + escapeHtml(s.title || s.uri || '') + '">' + fav + '<span>' + escapeHtml(host || s.title || s.uri || 'source') + '</span></a>';
+        }).join('') +
+        '</div></div>');
     }
     if (data.tmdb && data.tmdb.found) {
       const t = data.tmdb;
       bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend',
         '<div class="gem-tmdb">' + (t.poster ? '<img src="' + escapeHtml(t.poster) + '" alt="" loading="lazy">' : '') +
         '<div class="gem-tmdb-body"><b>' + escapeHtml(t.title || '') + (t.year ? ' (' + escapeHtml(t.year) + ')' : '') + '</b>' +
-        (t.rating != null ? ' \u2b50 ' + t.rating : '') +
+        (t.rating != null ? ' ' + IC.star + ' ' + t.rating : '') +
         (t.overview ? '<p>' + escapeHtml(t.overview) + '</p>' : '') + '</div></div>');
     }
     if (data.image && data.image.url) {
       bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend',
         '<div class="gem-genimg"><img src="' + escapeHtml(data.image.url) + '" alt="' + escapeHtml(data.image.prompt || 'AI generated image') + '" loading="lazy">' +
-        '<div class="gem-genimg-bar"><span>\u2728 AI generated</span><a href="' + escapeHtml(data.image.url) + '" download="camaflix-ai-poster.jpg" target="_blank" rel="noopener">Save</a></div></div>');
+        '<div class="gem-genimg-bar"><span>' + IC.sparkles + ' AI generated</span><a href="' + escapeHtml(data.image.url) + '" download="camaflix-ai-poster.png" target="_blank" rel="noopener">Download</a></div></div>');
     }
     if (data.cards && data.cards.length) bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend', cardsRowHtml(data.cards));
+    if (Array.isArray(data.followUps) && data.followUps.length) {
+      bubble.querySelector('.gem-ai-body').insertAdjacentHTML('beforeend',
+        '<div class="gem-followups">' +
+        data.followUps.map(f => '<button type="button" class="gem-follow" data-q="' + escapeHtml(f) + '">' + escapeHtml(f) + '</button>').join('') +
+        '</div>');
+    }
     if (data.action) processAction(data.action, bubble.querySelector('.gem-ai-body'));
     attachCardHandlers(bubble, data);
     speak(data.reply);
@@ -2021,7 +2093,9 @@
       body.innerHTML = renderBotHtml(acc) + '<span class="gem-cursor"></span>';
       if (autoScrollEnabled) scrollToBottom();
     };
-    const data = await requestChat(text, attachList, loadingMsg, onDelta);
+    const data = await requestChat(text, attachList, loadingMsg, onDelta, { imageGen: imageMode && !attachList.length });
+    imageMode = false;
+    if (input) input.placeholder = 'Ask Camaflix AI';
 
     if (data && !data.stopped) {
       saveToHistory('bot', data.reply);
@@ -2068,8 +2142,46 @@
     await runPrompt(text, sentFiles, true);
   });
 
-  // Image upload: + button + clipboard paste
-  plusBtn.addEventListener('click', () => fileInput.click());
+  // + menu: Upload Image/File, Create Image, Web Search ON/OFF, Fast/Thinking.
+  let plusMenu = null;
+  function closePlusMenu() {
+    if (plusMenu) { plusMenu.remove(); plusMenu = null; }
+    document.removeEventListener('pointerdown', onPlusMenuDoc, true);
+  }
+  function onPlusMenuDoc(e) { if (plusMenu && !plusMenu.contains(e.target) && e.target !== plusBtn) closePlusMenu(); }
+  function renderPlusMenu() {
+    if (!plusMenu) return;
+    const cur = String(lsGet(MODEL_KEY, '') || '');
+    plusMenu.innerHTML =
+      '<button type="button" class="gem-plus-opt" data-pm="upload">' + IC.imageIc + ' Upload Image / File</button>' +
+      '<button type="button" class="gem-plus-opt' + (imageMode ? ' active' : '') + '" data-pm="create">' + IC.sparkles + ' Create Image</button>' +
+      '<button type="button" class="gem-plus-opt' + (webOn ? ' active' : '') + '" data-pm="web">' + IC.globe + ' Web Search: <b>' + (webOn ? 'ON' : 'OFF') + '</b></button>' +
+      '<div class="gem-model-div">Answer mode</div>' +
+      '<button type="button" class="gem-plus-opt' + (cur === 'fast' ? ' active' : '') + '" data-pm="fast">' + IC.bolt + ' Fast <span>gemini-2.5-flash \u2022 low latency + live tools</span></button>' +
+      '<button type="button" class="gem-plus-opt' + (cur === 'thinking' || cur === 'pro' ? ' active' : '') + '" data-pm="thinking">' + IC.brain + ' Thinking <span>gemini-2.5-pro \u2022 deep reasoning</span></button>';
+    plusMenu.querySelectorAll('.gem-plus-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const pm = opt.getAttribute('data-pm');
+        buzz(8);
+        if (pm === 'upload') { closePlusMenu(); fileInput.click(); return; }
+        if (pm === 'create') { imageMode = !imageMode; input.placeholder = imageMode ? 'Describe the image to create...' : 'Ask Camaflix AI'; }
+        else if (pm === 'web') { webOn = !webOn; lsSet(WEB_KEY, webOn); }
+        else if (pm === 'fast') { lsSet(MODEL_KEY, 'fast'); updateModelBadge(); }
+        else if (pm === 'thinking') { lsSet(MODEL_KEY, 'thinking'); updateModelBadge(); }
+        renderPlusMenu();
+      });
+    });
+  }
+  plusBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    buzz(8);
+    if (plusMenu) { closePlusMenu(); return; }
+    plusMenu = document.createElement('div');
+    plusMenu.className = 'gem-plus-menu';
+    promptbar.appendChild(plusMenu);
+    renderPlusMenu();
+    document.addEventListener('pointerdown', onPlusMenuDoc, true);
+  });
   fileInput.addEventListener('change', async () => {
     const picked = Array.from(fileInput.files || []).slice(0, MAX_ATTACH);
     fileInput.value = '';
@@ -2125,6 +2237,7 @@
   const FOCUS_OK = !(window.matchMedia && matchMedia('(pointer: coarse)').matches && matchMedia('(max-width: 768px)').matches);
   function setPanel(open) {
     panel.classList.toggle('open', !!open);
+    try { window.cfSetTitle && cfSetTitle(open ? ['Camaflix AI'] : null); } catch (eT) {}
     document.body.classList.toggle('gem-chat-open', !!open);
     if (open) { refreshWelcome(); if (FOCUS_OK) input.focus(); syncVv(); updatePageBadge(); }
     else { panel.style.removeProperty('--gem-kb'); panel.style.transform = ''; }

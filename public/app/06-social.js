@@ -172,6 +172,10 @@ let _searchDebounceT = null;
 function onSearchInput() {
   clearTimeout(_searchDebounceT);
   _searchDebounceT = setTimeout(globalFilter, 150);
+  try {
+    var qv = ((document.getElementById("globalSearch") || {}).value || "").trim();
+    if (window.cfSetTitle) cfSetTitle(qv ? ["Search: " + qv, "Movies"] : null);
+  } catch (eT) {}
 }
 
 let searchUrlSnapshot = null;

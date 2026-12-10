@@ -13,11 +13,11 @@ import { parseDoc } from "../../lib/doc-parse";
      original order, because scripts injected via innerHTML would never run.
 
    The visual design, markup and client JS are identical to the old pages. */
-export default function DocPage({ doc }) {
+export default function DocPage({ doc, stripTitle }) {
   const p = parseDoc(doc);
   return (
     <>
-      <title>{p.title}</title>
+      {p.title && !stripTitle ? <title>{p.title}</title> : null}
       {p.metas.map(function (m, i) {
         return <meta key={"m" + i} {...m} />;
       })}

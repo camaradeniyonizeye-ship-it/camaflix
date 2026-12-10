@@ -4,7 +4,8 @@ import { Readable } from "stream";
    deployments at 12 serverless functions, so the legacy api/*.js handlers
    live in lib/api/ and are dispatched from here by request path:
 
-     /api/admin, /api/chat, /api/clip, /api/download, /api/google-index,
+     /api/admin, /api/admin/passkeys, /api/chat, /api/clip, /api/download,
+     /api/google-index,
      /api/interpreter, /api/sitemap, /api/tmdb, /api/watch,
      /api/genre/<slug>, /api/movie/<slug>, /api/page/<section>,
      /api/catalog-batch, /api/catalog-stats, /api/trailers-fetch,
@@ -17,6 +18,7 @@ import { Readable } from "stream";
    and /genre/* reach this function through next.config.js rewrites. */
 
 const admin = require("../../../../lib/api/admin");
+const adminPasskeys = require("../../../../lib/api/admin-passkeys");
 const chat = require("../../../../lib/api/chat");
 const clip = require("../../../../lib/api/clip");
 const download = require("../../../../lib/api/download");
@@ -29,6 +31,7 @@ const genreHandler = require("../../../../lib/api/genre/[slug]");
 const movieHandler = require("../../../../lib/api/movie/[slug]");
 const pageHandler = require("../../../../lib/api/page/[section]");
 const catalogBatch = require("../../../../lib/api/catalog-batch");
+const catalogApi = require("../../../../lib/api/catalog");
 const catalogStats = require("../../../../lib/api/catalog-stats");
 const trailersFetch = require("../../../../lib/api/trailers-fetch");
 const paypack = require("../../../../lib/api/paypack");
@@ -45,6 +48,7 @@ function nodeReq(request, queryPatch, bodyText) {
   Object.assign(query, queryPatch || {});
 
   const req = bodyText ? Readable.from([Buffer.from(bodyText)]) : Readable.from([]);
+  req.rawBody = bodyText || "";
   req.method = request.method;
   req.url = url.pathname + url.search;
   req.headers = Object.fromEntries(request.headers.entries());
@@ -98,7 +102,10 @@ async function dispatch(request) {
 
   if (segs[0] === "api") {
     switch (segs[1]) {
-      case "admin": handler = admin; break;
+      case "admin":
+        if (segs[2] === "passkeys") { handler = adminPasskeys; }
+        else handler = admin;
+        break;
       case "refresh-posters": handler = admin; patch = { action: "refresh_posters" }; break;
       case "chat": handler = chat; break;
       case "clip": handler = clip; break;
@@ -112,6 +119,7 @@ async function dispatch(request) {
       case "movie": if (segs[2]) { handler = movieHandler; patch = { slug: segs[2] }; } break;
       case "page": if (segs[2]) { handler = pageHandler; patch = { section: segs[2] }; } break;
       case "catalog-batch": handler = catalogBatch; break;
+      case "catalog": handler = catalogApi; break;
       case "catalog-stats": handler = catalogStats; break;
       case "trailers-fetch": handler = trailersFetch; break;
       case "boot-catalog": handler = pageHandler; patch = { section: "home", format: "json" }; break;

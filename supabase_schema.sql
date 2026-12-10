@@ -535,3 +535,28 @@ CREATE POLICY "public update settings" ON settings FOR UPDATE USING (true);
 alter table public.vip_tokens add column if not exists device_id text null;
 alter table public.vip_tokens add column if not exists extra_devices text default '';
 alter table public.vip_tokens add column if not exists pending_device text null;
+
+-- ============================================================
+-- OWNER PORTAL PASSKEY SYNC (cross-device WebAuthn credentials)
+-- admin_settings : key/value flags, e.g. passkeys_enabled = true|false
+-- admin_passkeys : every registered WebAuthn credential
+--                  (credential_id, public_key, device_name)
+-- RLS: no anon policies on purpose — only the service role
+-- (SUPABASE_SERVICE_ROLE_KEY) reads/writes these via /api/admin/passkeys.
+-- Run in the Supabase SQL editor (idempotent).
+-- ============================================================
+CREATE TABLE IF NOT EXISTS admin_settings (
+  key text PRIMARY KEY,
+  value text,
+  updated_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS admin_passkeys (
+  credential_id text PRIMARY KEY,
+  public_key text,
+  device_name text,
+  created_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE admin_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE admin_passkeys ENABLE ROW LEVEL SECURITY;
