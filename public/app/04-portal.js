@@ -339,7 +339,7 @@ function playEpisode(index, el) {
     const epLabel = ep.title || `Episode ${index + 1}`;
     markDl(wdlBtn, dlSrc, `${currentMovie.title}-${epLabel}-Camaflix.mp4`);
     wdlBtn.style.display = (dlSrc && dlSrc !== "#") ? "" : "none";
-    wdlBtn.innerText = `Download ${epLabel} (Camaflix films)`;
+    wdlBtn.innerText = `Download ${epLabel}`;
   }
   if (src) { hideNoWatchPlaceholder(); if (activeServer === "vip" && String(src).indexOf("/api/watch?vip=1") !== -1) playVipSrc(src); else setPlayerSrc(src); }
   else { showNoWatchPlaceholder(`Episode ${ep.num || index + 1} watch link is not available right now — Download it below.`); }

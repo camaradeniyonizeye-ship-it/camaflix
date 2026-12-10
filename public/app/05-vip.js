@@ -298,7 +298,7 @@ function switchServer(serverNum) {
     const dlRaw = currentMovie.downloadOverride || selectedPart.downloadUrl || parseUniversalLink(selectedPart.dl || pw || "").downloadUrl || "";
     markDl(dlBtn, dlRaw || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
     dlBtn.style.display = dlRaw ? "" : "none";
-    dlBtn.innerText = `Download Part ${activePart} (Camaflix films)`;
+    dlBtn.innerText = `Download Part ${activePart}`;
     const s1 = document.getElementById("serverBtn1");
     const s2 = document.getElementById("serverBtn2");
     if (s1) s1.style.display = pw ? "" : "none";
@@ -318,7 +318,7 @@ function switchServer(serverNum) {
   const dlRaw2 = deadStreamUrl(rawDl2) ? "" : rawDl2;
   markDl(dlBtn, dlRaw2 || "#", `${currentMovie.title}-Camaflix.mp4`);
   dlBtn.style.display = dlRaw2 ? "" : "none";
-  dlBtn.innerText = "Download (Camaflix films)";
+  dlBtn.innerText = "Download";
 
   const s1b = document.getElementById("serverBtn1");
   const s2b = document.getElementById("serverBtn2");
