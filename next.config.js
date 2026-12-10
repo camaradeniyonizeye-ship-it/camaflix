@@ -1,14 +1,14 @@
 /** @type {import('next').NextConfig} */
 
-/* All dynamic endpoints (public pages + /api/*) are served by the single
-   catch-all dispatcher at src/app/[...slug]/route.js, which keeps the
-   deployment under the Vercel Hobby 12-serverless-function cap. */
+/* Public pages are true App Router page.js files (ISR + CDN edge caching);
+   every /api/* endpoint is served by the single catch-all dispatcher at
+   src/app/api/[...path]/route.js, which keeps the deployment under the
+   Vercel Hobby 12-serverless-function cap. The three legacy URLs without a
+   page of their own (/sitemap.xml, /boot-catalog, /genre/<slug>) fall
+   through to the low-priority src/app/[...legacy]/route.js dispatcher. */
 module.exports = {
   reactStrictMode: true,
-  serverExternalPackages: ["ffmpeg-static", "googleapis", "sharp"],
-  outputFileTracingIncludes: {
-    "/**": ["./node_modules/ffmpeg-static/ffmpeg"]
-  },
+  serverExternalPackages: ["googleapis", "sharp"],
   async redirects() {
     return [
       {
@@ -23,12 +23,9 @@ module.exports = {
       { source: "/interpreters.html", destination: "/abasobanuzi", permanent: true },
       { source: "/interpreter/:path*", destination: "/umusobanuzi/:path*", permanent: true },
       { source: "/dubber/:path*", destination: "/umusobanuzi/:path*", permanent: true },
-      { source: "/favorites", destination: "/favorites.html", permanent: false },
-      { source: "/vip", destination: "/vip.html", permanent: false },
       { source: "/studio", destination: "/studio.html", permanent: false },
       { source: "/Admin", destination: "/admin.html", permanent: false },
-      { source: "/admin", destination: "/admin.html", permanent: false },
-      { source: "/abasobanuzi", destination: "/abasobanuzi.html", permanent: false }
+      { source: "/admin", destination: "/admin.html", permanent: false }
     ];
   },
   async headers() {

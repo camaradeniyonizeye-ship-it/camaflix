@@ -962,3 +962,69 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
 .cf-stat-card span{font-size:13px;color:#9ca3af}
 .cf-pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 @media (max-width:640px){.cf-legal-wrap{padding:24px 14px 56px}.cf-legal-card,.cf-legal-hero,.cf-legal-cta{padding:18px 16px}.cf-legal-cta{flex-direction:column;align-items:flex-start}}
+
+/* ==== WATCH PAGE: OSHAKUR-STYLE 2-COLUMN LAYOUT (v2) =====================
+   Appended last so it wins at equal specificity: exact 2-column watch grid
+   (main column + 340px sidebar), forced 16:9 player geometry and the new
+   title pills, summary block and sidebar card grid. ====================== */
+.watch-split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.watch-main-col{min-width:0}
+.watch-side-col{display:block;min-width:0}
+.watch-side-col h3.side-heading{font-size:1.1rem;font-weight:700;margin:0 0 14px;color:#fff}
+@media(max-width:959px){
+  .watch-split{display:block}
+  .watch-side-col{display:block;margin-top:24px}
+}
+
+/* Forced player geometry: the outer wrapper is always a full-width 16:9
+   black stage; every video/iframe/poster inside is pinned edge-to-edge and
+   letterboxed with object-fit:contain. No parent can shrink the player. */
+.player-box,.player-stage,div.video-wrapper,#playerBox{
+  display:block;width:100%;aspect-ratio:16/9;background:#000;
+  border-radius:12px;overflow:hidden;position:relative
+}
+.player-box .player-frame-wrap,.player-stage .player-frame-wrap,#playerBox .player-frame-wrap{
+  position:absolute;inset:0;width:100%;height:100%;padding-top:0;background:#000
+}
+.player-box iframe,.player-box video,.player-stage iframe,.player-stage video,
+#playerBox iframe,#playerBox video,
+.player-box .soon-poster,#playerBox .soon-poster{
+  position:absolute;inset:0;width:100% !important;height:100% !important;
+  object-fit:contain;border:0;background:#000
+}
+.player-box .camaflix-watermark{position:absolute;z-index:5;pointer-events:none}
+
+/* Poster backdrop facade with centered red circular Play button. */
+.player-facade{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;cursor:pointer}
+.player-facade img{position:absolute;inset:0;width:100% !important;height:100% !important;object-fit:cover;opacity:.55;pointer-events:none;user-select:none}
+.player-facade::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.15) 0%,rgba(0,0,0,.55) 100%)}
+.facade-play-btn{position:relative;z-index:2;width:84px;height:84px;border-radius:50%;background:#ff2d2d;display:flex;align-items:center;justify-content:center;border:0;padding:0;box-shadow:0 10px 32px rgba(0,0,0,.7),0 0 0 8px rgba(255,45,45,.18);transition:transform .15s ease}
+.facade-play-btn svg{width:36px;height:36px;color:#fff;margin-left:4px}
+.player-facade:hover .facade-play-btn{transform:scale(1.07)}
+@media(max-width:640px){.facade-play-btn{width:64px;height:64px}.facade-play-btn svg{width:28px;height:28px}}
+
+/* Title row pills (genre + season/parts), outside #watchMetaSub so the SPA
+   meta-line rebuild never wipes them. */
+.watch-pills-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.watch-pills-row .pill{display:inline-flex;align-items:center;background:#181818;border:1px solid #2c2c34;color:#ddd;font-size:10px;font-weight:800;letter-spacing:1px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.watch-pills-row .pill-genre{background:rgba(255,45,45,.14);border-color:rgba(255,45,45,.5);color:#ff6b6b}
+.watch-pills-row .pill-count{color:#ffcc00;border-color:rgba(255,204,0,.4)}
+.watch-meta-sub .dubber-pill .ic{margin-right:2px;color:#ff6b6b}
+
+/* Action row: red Watch Now + dark Download. */
+.action-btn.watch-now{background:#ff2d2d;color:#fff;border-color:#ff2d2d;font-weight:800}
+.action-btn.watch-now:hover{background:#ff4d4d}
+.action-btn.download{background:#181818;color:#eee}
+.action-btn.download:hover{border-color:#555;color:#fff}
+.action-btn .ic{vertical-align:-2px}
+
+/* Summary block. */
+.watch-summary{background:#121216;border:1px solid #24242a;border-radius:12px;padding:16px;margin-bottom:20px}
+.watch-summary h3{font-size:15px;margin:0 0 10px;color:#fff}
+
+/* Sidebar: 2-column poster card grid + View More. */
+.watch-side-col .side-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.watch-side-col .side-view-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;background:#ff2d2d;color:#fff;font-weight:800;font-size:13px;padding:11px 0;border-radius:22px;text-decoration:none}
+.watch-side-col .side-view-more:hover{background:#ff4d4d}
+.watch-side-col .side-card .side-title{font-size:12.5px;margin-top:7px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.watch-side-col .side-card .side-sub{font-size:10.5px;color:#9a9aa3;display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

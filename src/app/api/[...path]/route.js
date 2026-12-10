@@ -1,32 +1,35 @@
 import { Readable } from "stream";
 
-/* Single serverless function for every dynamic endpoint. Vercel Hobby caps
-   deployments at 12 serverless functions, so the 12 legacy api/*.js handlers
-   now live in lib/api/ and are dispatched from here by request path:
+/* Single serverless function for every /api/* endpoint. Vercel Hobby caps
+   deployments at 12 serverless functions, so the legacy api/*.js handlers
+   live in lib/api/ and are dispatched from here by request path:
 
      /api/admin, /api/chat, /api/clip, /api/download, /api/google-index,
      /api/interpreter, /api/sitemap, /api/tmdb, /api/watch,
-     /api/genre/<slug>, /api/movie/<slug>, /api/page/<section>
-   plus the public URLs they used to serve through vercel.json rewrites:
-     /watch/*, /umusobanuzi/*, /genre/<slug>, /about, /privacy, /terms,
-     /boot-catalog, /sitemap.xml, /api/refresh-posters (cron). */
+     /api/genre/<slug>, /api/movie/<slug>, /api/page/<section>,
+     /api/catalog-batch, /api/catalog-stats, /api/trailers-fetch,
+     /api/boot-catalog, /api/refresh-posters (cron)
 
-const admin = require("../../../lib/api/admin");
-const chat = require("../../../lib/api/chat");
-const clip = require("../../../lib/api/clip");
-const download = require("../../../lib/api/download");
-const googleIndex = require("../../../lib/api/google-index");
-const interpreter = require("../../../lib/api/interpreter");
-const sitemap = require("../../../lib/api/sitemap");
-const tmdb = require("../../../lib/api/tmdb");
-const watch = require("../../../lib/api/watch");
-const genreHandler = require("../../../lib/api/genre/[slug]");
-const movieHandler = require("../../../lib/api/movie/[slug]");
-const pageHandler = require("../../../lib/api/page/[section]");
-const catalogBatch = require("../../../lib/api/catalog-batch");
-const catalogStats = require("../../../lib/api/catalog-stats");
-const trailersFetch = require("../../../lib/api/trailers-fetch");
-const { sendNotFound } = require("../../../lib/layout");
+   The public HTML URLs the old dispatcher also served (/watch/*, /genre/*,
+   /about, ...) are now true App Router pages; /sitemap.xml, /boot-catalog
+   and /genre/* reach this function through next.config.js rewrites. */
+
+const admin = require("../../../../lib/api/admin");
+const chat = require("../../../../lib/api/chat");
+const clip = require("../../../../lib/api/clip");
+const download = require("../../../../lib/api/download");
+const googleIndex = require("../../../../lib/api/google-index");
+const interpreter = require("../../../../lib/api/interpreter");
+const sitemap = require("../../../../lib/api/sitemap");
+const tmdb = require("../../../../lib/api/tmdb");
+const watch = require("../../../../lib/api/watch");
+const genreHandler = require("../../../../lib/api/genre/[slug]");
+const movieHandler = require("../../../../lib/api/movie/[slug]");
+const pageHandler = require("../../../../lib/api/page/[section]");
+const catalogBatch = require("../../../../lib/api/catalog-batch");
+const catalogStats = require("../../../../lib/api/catalog-stats");
+const trailersFetch = require("../../../../lib/api/trailers-fetch");
+const { sendNotFound } = require("../../../../lib/layout");
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -107,19 +110,7 @@ async function dispatch(request) {
       case "catalog-batch": handler = catalogBatch; break;
       case "catalog-stats": handler = catalogStats; break;
       case "trailers-fetch": handler = trailersFetch; break;
-    }
-  } else {
-    switch (segs[0]) {
-      case "watch": handler = watch; break;
-      case "umusobanuzi": handler = interpreter; break;
-      case "genre": if (segs[1]) { handler = genreHandler; patch = { slug: segs[1] }; } break;
-      case "abasobanuzi":
-      case "abasobanuzi.html": handler = pageHandler; patch = { section: "abasobanuzi" }; break;
-      case "about": handler = pageHandler; patch = { section: "about" }; break;
-      case "privacy": handler = pageHandler; patch = { section: "privacy" }; break;
-      case "terms": handler = pageHandler; patch = { section: "terms" }; break;
       case "boot-catalog": handler = pageHandler; patch = { section: "home", format: "json" }; break;
-      case "sitemap.xml": handler = sitemap; break;
     }
   }
 
