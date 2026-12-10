@@ -5067,41 +5067,58 @@ function _portalChip(n, label, color) {
 async function loadPortalMetrics() {
   ensurePortalLiveBar();
   const slim = "id,title,slug,type,interpreter,created_at,broken";
-  try {
-    const [rows, dubbers, vip, recent] = await Promise.all([
-      adminRead("movies", { select: slim, limit: 20000 }),
-      adminRead("dubbers", { select: "id,name,img", limit: 2000 }),
-      adminRead("vip_tokens", { select: "id,created_at,device_id", limit: 5000 }),
-      adminRead("movies", { select: "id,title,slug,type,interpreter,created_at", order: "created_at.desc", limit: 8 })
-    ]);
-    const all = Array.isArray(rows) ? rows : [];
-    const movies = all.filter(r => String((r && r.type) || "").toLowerCase() !== "series").length;
-    const series = all.length - movies;
-    const broken = all.filter(r => r && r.broken).length;
-    const countsEl = document.getElementById("portalLiveCounts");
-    if (countsEl) {
-      const latest = (Array.isArray(recent) ? recent : []).slice(0, 3).map(r => toTitleCase(r.title || "")).filter(Boolean).join(", ");
-      countsEl.innerHTML = _portalChip(movies, "Movies") + _portalChip(series, "Series") +
-        _portalChip((dubbers || []).length, "Abasobanuzi") + _portalChip((vip || []).length, "VIP passes") +
-        _portalChip(broken, "Broken links", broken ? "#ff6b6b" : "#25D366") +
-        (latest ? '<span style="font-size:11px;color:#8a8a93;align-self:center">Latest: ' + escAdminHtml(latest) + "</span>" : "");
-    }
-    const upd = document.getElementById("portalLiveUpdated");
-    if (upd) upd.textContent = "Updated " + new Date().toLocaleTimeString();
-    /* Honest badge: real rows must be in hand before "Live" shows. */
-    if (all.length === 0 && !(dubbers || []).length && !(vip || []).length) {
-      _portalDataVerified = false;
-      _portalSetLive("off", "DB returned 0 rows \u2014 check the Supabase movies / dubbers / vip_tokens tables");
-    } else {
-      _portalDataVerified = true;
-      const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-      _portalSetLive("live", "DB Live \u2022 " + fmt(movies) + " Movies \u2022 " + fmt(series) + " Series");
-    }
-  } catch (e) {
-    _portalDataVerified = false;
-    if (typeof _adminPin === "function" && _adminPin()) _portalSetLive("off", "DB error: " + ((e && e.message) || "query failed"));
-    else _portalSetLive("wait", "Unlock the portal for live counts");
+  /* Every query settles on its own, so a movies failure can be reported
+     exactly while the interpreters / VIP counts still render. */
+  const [moviesR, dubbersR, vipR, recentR] = await Promise.allSettled([
+    adminRead("movies", { select: slim, limit: 20000 }),
+    adminRead("dubbers", { select: "id,name,img", limit: 2000 }),
+    adminRead("vip_tokens", { select: "id,created_at,device_id", limit: 5000 }),
+    adminRead("movies", { select: "id,title,slug,type,interpreter,created_at", order: "created_at.desc", limit: 8 })
+  ]);
+  const failMsg = r => (r && r.reason && r.reason.message) ? r.reason.message : "query failed";
+  const rows = moviesR.status === "fulfilled" ? moviesR.value : null;
+  const dubbers = dubbersR.status === "fulfilled" ? dubbersR.value : null;
+  const vip = vipR.status === "fulfilled" ? vipR.value : null;
+  const recent = recentR.status === "fulfilled" ? recentR.value : null;
+  const moviesFailed = moviesR.status === "rejected";
+  const dubbersFailed = dubbersR.status === "rejected";
+  const all = Array.isArray(rows) ? rows : [];
+  const movies = all.filter(r => String((r && r.type) || "").toLowerCase() !== "series").length;
+  const series = all.length - movies;
+  const broken = all.filter(r => r && r.broken).length;
+  const countsEl = document.getElementById("portalLiveCounts");
+  if (countsEl) {
+    const latest = (Array.isArray(recent) ? recent : []).slice(0, 3).map(r => toTitleCase(r.title || "")).filter(Boolean).join(", ");
+    countsEl.innerHTML = (rows ? _portalChip(movies, "Movies") + _portalChip(series, "Series") : "") +
+      (dubbers ? _portalChip((dubbers || []).length, "Abasobanuzi") : "") +
+      (vip ? _portalChip((vip || []).length, "VIP passes") : "") +
+      (rows ? _portalChip(broken, "Broken links", broken ? "#ff6b6b" : "#25D366") : "") +
+      (latest ? '<span style="font-size:11px;color:#8a8a93;align-self:center">Latest: ' + escAdminHtml(latest) + "</span>" : "");
   }
+  const upd = document.getElementById("portalLiveUpdated");
+  if (upd) upd.textContent = "Updated " + new Date().toLocaleTimeString();
+  /* Honest badge: report each failed query by name with its exact error. */
+  if (typeof _adminPin !== "function" || !_adminPin()) {
+    _portalDataVerified = false;
+    _portalSetLive("wait", "Unlock the portal for live counts");
+    return;
+  }
+  const failures = [];
+  if (moviesFailed) failures.push("Movies failed to load: " + failMsg(moviesR));
+  if (dubbersFailed) failures.push("Interpreters failed to load: " + failMsg(dubbersR));
+  if (failures.length) {
+    _portalDataVerified = false;
+    _portalSetLive("off", failures.join(" \u2022 "));
+    return;
+  }
+  if (all.length === 0 && !(dubbers || []).length && !(vip || []).length) {
+    _portalDataVerified = false;
+    _portalSetLive("off", "DB returned 0 rows \u2014 check the Supabase movies / dubbers / vip_tokens tables");
+    return;
+  }
+  _portalDataVerified = true;
+  const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  _portalSetLive("live", "DB Live \u2022 " + fmt(movies) + " Movies \u2022 " + fmt(series) + " Series");
 }
 
 function schedulePortalMetricsRefresh() {

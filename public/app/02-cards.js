@@ -461,6 +461,12 @@ function countPill(m){
   }
   return `<span class="cf-count-pill">${filmIcon()}${label}</span>`;
 }
+/* Red genre pill over the poster's top-left corner — mirrors lib/cards.js. */
+function genreTag(m){
+  const g = String((m && m.genre) || "").split(",")[0].trim();
+  if (!g) return "";
+  return `<span class="genre-tag">${escapeHtml(g.toUpperCase())}</span>`;
+}
 function cardAgo(m){
   const t = Date.parse(m && (m.updated_at || m.created_at) || "");
   if (!t || isNaN(t)) return "";
@@ -516,7 +522,7 @@ function rowCard(m) {
     <span class="row-tag soon">${icon("clock", 12)} COMING SOON</span>
     <span class="rating-badge">${icon("star", 12)} ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">${icon("heart-o", 15)}</span>
-        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
+        <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h4>${escapeHtml(toTitleCase(m.title))}${isErotic ? adultTag() : ""}</h4>
     <p>${meta}</p>
     ${cardFoot(m)}
@@ -526,7 +532,7 @@ function rowCard(m) {
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}
     <span class="rating-badge">${icon("star", 12)} ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">${icon("heart-o", 15)}</span>
-        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
+        <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h4>${escapeHtml(toTitleCase(m.title))}${isErotic ? adultTag() : ""}</h4>
     <p>${meta}</p>
     ${cardFoot(m)}
@@ -543,7 +549,7 @@ function card(m) {
     <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">${icon("clock", 12)} COMING SOON</span>
     <span class="rating-badge">${icon("star", 12)} ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">${icon("heart-o", 15)}</span>
-        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
+        <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h3>${toTitleCase(m.title)}${isErotic ? adultTag() : ""}</h3>
     <p>${metaLine(m, '<span class="meta-red">Coming Soon</span>')}</p>
     ${cardFoot(m)}
@@ -553,7 +559,7 @@ function card(m) {
     ${fresh ? '<span class="row-tag new">NEW</span>' : ""}
     <span class="rating-badge">${icon("star", 12)} ${displayRating(m).avg}</span>
 <span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">${icon("heart-o", 15)}</span>
-        <span class="card-poster"><img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
+        <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${m.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h3>${toTitleCase(m.title)}${isErotic ? adultTag() : ""}</h3>
     <p>${metaLine(m)}</p>
     ${cardFoot(m)}
