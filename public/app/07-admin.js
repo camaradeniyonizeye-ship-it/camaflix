@@ -4858,3 +4858,142 @@ async function mergeDubbers() {
    boot calls that used to live at the top of 08-boot. */
 try { toggleEpisodeInputs(); } catch (eInit1) {}
 try { generateEpisodeInputs(); } catch (eInit2) {}
+
+/* ===== Supersonic Owner Portal: parallel live metrics + Realtime DB sync =====
+   Dashboard metrics load in one Promise.all with slim column selects, and a
+   live postgres_changes channel flips the green "Live DB Connected" badge and
+   refreshes counts + lists the instant any movie, series or VIP pass changes. */
+let _portalLiveChannel = null;
+let _portalMetricsTimer = null;
+let _portalPollTimer = null;
+let _portalLiveTries = 0;
+
+function _portalSbClient() {
+  try { if (typeof _supabase !== "undefined" && _supabase && typeof _supabase.channel === "function") return _supabase; } catch (e) {}
+  return null;
+}
+
+function ensurePortalLiveBar() {
+  const portal = document.getElementById("ownerPortal");
+  if (!portal || document.getElementById("portalLiveBar")) return;
+  const bar = document.createElement("div");
+  bar.id = "portalLiveBar";
+  bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;background:#101014;border:1px solid #232329;border-radius:12px;font-size:12.5px";
+  bar.innerHTML = '<span id="portalLiveDot" style="width:9px;height:9px;border-radius:50%;background:#8a8a93;flex-shrink:0"></span>' +
+    '<b id="portalLiveText" style="color:#9a9aa3;font-size:12.5px">Connecting to live DB\u2026</b>' +
+    '<span id="portalLiveCounts" style="display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;color:#c9c9d1"></span>' +
+    '<span id="portalLiveUpdated" style="color:#6f6f78;font-size:11px"></span>';
+  portal.insertBefore(bar, portal.firstChild);
+}
+
+function _portalSetLive(state, text) {
+  const dot = document.getElementById("portalLiveDot");
+  const label = document.getElementById("portalLiveText");
+  if (!dot || !label) return;
+  dot.style.background = state === "live" ? "#25D366" : (state === "off" ? "#ff6b6b" : "#e6b23a");
+  dot.style.boxShadow = state === "live" ? "0 0 8px rgba(37,211,102,.8)" : "none";
+  label.style.color = state === "live" ? "#25D366" : "#9a9aa3";
+  label.textContent = text;
+}
+
+function _portalChip(n, label, color) {
+  return '<span style="background:#17171c;border:1px solid #26262e;border-radius:999px;padding:3px 11px;font-size:11.5px;color:#c9c9d1"><b style="color:' + (color || "#fff") + '">' + n + "</b> " + escAdminHtml(label) + "</span>";
+}
+
+async function loadPortalMetrics() {
+  ensurePortalLiveBar();
+  const slim = "id,title,slug,type,interpreter,created_at,broken";
+  try {
+    const [rows, dubbers, vip, recent] = await Promise.all([
+      adminRead("movies", { select: slim, limit: 20000 }),
+      adminRead("dubbers", { select: "id,name,img", limit: 2000 }),
+      adminRead("vip_tokens", { select: "id,created_at,device_id", limit: 5000 }),
+      adminRead("movies", { select: "id,title,slug,type,interpreter,created_at", order: "created_at.desc", limit: 8 })
+    ]);
+    const all = Array.isArray(rows) ? rows : [];
+    const movies = all.filter(r => String((r && r.type) || "").toLowerCase() !== "series").length;
+    const series = all.length - movies;
+    const broken = all.filter(r => r && r.broken).length;
+    const countsEl = document.getElementById("portalLiveCounts");
+    if (countsEl) {
+      const latest = (Array.isArray(recent) ? recent : []).slice(0, 3).map(r => toTitleCase(r.title || "")).filter(Boolean).join(", ");
+      countsEl.innerHTML = _portalChip(movies, "Movies") + _portalChip(series, "Series") +
+        _portalChip((dubbers || []).length, "Abasobanuzi") + _portalChip((vip || []).length, "VIP passes") +
+        _portalChip(broken, "Broken links", broken ? "#ff6b6b" : "#25D366") +
+        (latest ? '<span style="font-size:11px;color:#8a8a93;align-self:center">Latest: ' + escAdminHtml(latest) + "</span>" : "");
+    }
+    const upd = document.getElementById("portalLiveUpdated");
+    if (upd) upd.textContent = "Updated " + new Date().toLocaleTimeString();
+    if (typeof _adminPin === "function" && _adminPin()) _portalSetLive("live", "Live DB Connected");
+  } catch (e) {
+    if (typeof _adminPin === "function" && _adminPin()) _portalSetLive("off", "Live metrics error \u2014 retrying on next change");
+    else _portalSetLive("wait", "Unlock the portal for live counts");
+  }
+}
+
+function schedulePortalMetricsRefresh() {
+  if (_portalMetricsTimer) clearTimeout(_portalMetricsTimer);
+  _portalMetricsTimer = setTimeout(async function () {
+    _portalMetricsTimer = null;
+    try { await loadPortalMetrics(); } catch (eM) {}
+    if (typeof isAdminUnlocked !== "undefined" && isAdminUnlocked) {
+      try { refreshAdminUI(); } catch (eR) {}
+    }
+  }, 1500);
+}
+
+function startPortalPolling() {
+  if (_portalPollTimer) return;
+  _portalPollTimer = setInterval(function () { try { loadPortalMetrics(); } catch (e) {} }, 30000);
+}
+
+function stopPortalPolling() {
+  if (_portalPollTimer) { clearInterval(_portalPollTimer); _portalPollTimer = null; }
+}
+
+function startPortalRealtime() {
+  if (_portalLiveChannel) return;
+  const client = _portalSbClient();
+  if (!client) {
+    _portalSetLive("wait", "Live sync unavailable \u2014 polling every 30s");
+    startPortalPolling();
+    return;
+  }
+  _portalSetLive("wait", "Connecting to live DB\u2026");
+  try {
+    _portalLiveChannel = client.channel("owner-portal-live")
+      .on("postgres_changes", { event: "*", schema: "public" }, function () { schedulePortalMetricsRefresh(); })
+      .subscribe(function (status) {
+        if (status === "SUBSCRIBED") { _portalSetLive("live", "Live DB Connected"); stopPortalPolling(); }
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          _portalSetLive("wait", "Live sync unavailable \u2014 polling every 30s");
+          startPortalPolling();
+        }
+      });
+  } catch (e) {
+    _portalSetLive("wait", "Live sync unavailable \u2014 polling every 30s");
+    startPortalPolling();
+  }
+}
+
+function startPortalLive() {
+  ensurePortalLiveBar();
+  try { loadPortalMetrics(); } catch (e) {}
+  try { startPortalRealtime(); } catch (e2) {}
+}
+
+/* Self-init: /admin.html boots us from its DOMContentLoaded handler (after
+   ensureOwnerPortal injects the markup); on the in-site portal page we retry
+   until the portal root exists. */
+if (typeof startPortalLive === "function") {}
+(function _portalLiveBoot() {
+  const go = function () {
+    if (!document.getElementById("ownerPortal")) {
+      if (_portalLiveTries++ < 25) setTimeout(go, 200);
+      return;
+    }
+    try { startPortalLive(); } catch (e) {}
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})();
