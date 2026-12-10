@@ -126,9 +126,9 @@ function paintGenreChips() {
   document.querySelectorAll(".gchipStrip").forEach(el => {
     el.innerHTML = allGenres().map(g => {
       const n = MOVIES.filter(m => movieGenreList(m).some(x => x.toLowerCase() === g.toLowerCase())).length;
-      const safe = String(g).replace(/'/g, "\'");
+      if (n < 1) return "";
       return `<a class="gchip${String(g).toLowerCase() === cur ? " active" : ""}" href="/movies?genre=${encodeURIComponent(g)}">${escapeHtml(g)}<span>${n}</span></a>`;
-    }).join("");
+    }).filter(Boolean).join("");
   });
 }
 function closeGenreMenu() {

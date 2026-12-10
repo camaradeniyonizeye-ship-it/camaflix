@@ -6,9 +6,6 @@
 module.exports = {
   reactStrictMode: true,
   serverExternalPackages: ["ffmpeg-static", "googleapis", "sharp"],
-  outputFileTracingIncludes: {
-    "/**": ["./node_modules/ffmpeg-static/ffmpeg"]
-  },
   async redirects() {
     return [
       {
@@ -25,6 +22,12 @@ module.exports = {
       { source: "/dubber/:path*", destination: "/umusobanuzi/:path*", permanent: true },
       { source: "/favorites", destination: "/favorites.html", permanent: false },
       { source: "/vip", destination: "/vip.html", permanent: false },
+      { source: "/vip.html", destination: "/vip", permanent: true },
+      { source: "/about.html", destination: "/about", permanent: true },
+      { source: "/privacy.html", destination: "/privacy", permanent: true },
+      { source: "/terms.html", destination: "/terms", permanent: true },
+      { source: "/favorites.html", destination: "/favorites", permanent: true },
+      { source: "/abasobanuzi.html", destination: "/abasobanuzi", permanent: true },
       { source: "/studio", destination: "/studio.html", permanent: false },
       { source: "/Admin", destination: "/admin.html", permanent: false },
       { source: "/admin", destination: "/admin.html", permanent: false },
