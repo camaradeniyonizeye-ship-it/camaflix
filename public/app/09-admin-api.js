@@ -34,3 +34,30 @@ async function verifyAdminPin(pin) {
     return res.ok;
   } catch (e) { return false; }
 }
+
+/* ===== Owner Portal passkey sync (/api/admin/passkeys) =====
+   Passkeys and the passkeys_enabled toggle live in Supabase (admin_passkeys /
+   admin_settings), so a PC and a phone share the same security state. Reads
+   need no PIN; mutations carry the Owner PIN in the x-admin-pin header. */
+
+async function adminPasskeysGet() {
+  try {
+    const res = await fetch("/api/admin/passkeys", { method: "GET" });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: json.error || "HTTP " + res.status };
+    return json;
+  } catch (e) { return { error: e && e.message }; }
+}
+
+async function adminPasskeysPost(payload) {
+  try {
+    const res = await fetch("/api/admin/passkeys", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-pin": _adminPin() },
+      body: JSON.stringify(payload || {})
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: json.error || "HTTP " + res.status };
+    return json;
+  } catch (e) { return { error: e && e.message }; }
+}

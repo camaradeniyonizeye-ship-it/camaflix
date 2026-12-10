@@ -11,6 +11,9 @@ const OWNER_PORTAL_HTML = `
     <h2>Owner Access</h2>
     <p style="color:#999;font-size:13px;margin-top:6px">Open with your fingerprint or your PIN — whichever is faster right now.</p>
     <p id="bioLockHint" style="display:none;color:#22c55e;font-size:13px;margin-top:8px;font-weight:700">${icon("shield", 13)} Fingerprint lock is ON — your passkey syncs across your devices via iCloud / Google.</p>
+    ${bioWidgetPairHtml()}
+    <p id="bioAuthMsg" style="display:none;color:#ef4444;font-size:12.5px;font-weight:700;margin:10px 0 0"></p>
+    <button class="watch" id="bioRegisterDeviceBtn" style="display:none;width:100%;justify-content:center;margin-top:8px" onclick="bioRegisterThisDevice()">Register this device's fingerprint</button>
     <button class="watch" id="bioUnlockBtn" style="display:none;width:100%;justify-content:center;margin-top:8px" onclick="unlockBio()">${icon("shield", 14)} Unlock with fingerprint</button>
     <div id="adminPinWrap" style="margin-top:8px">
       <input type="password" id="adminPinInput" placeholder="••••" onkeydown="if(event.key==='Enter')unlockAdmin()">
@@ -39,6 +42,7 @@ const OWNER_PORTAL_HTML = `
         <button class="ghost" id="bioLockBtn" onclick="toggleBioLock()">Enable biometric lock</button>
       </div>
     </div>
+    <div class="bio-widgets" id="bioWidgetsDash" style="margin:0 0 14px"></div>
 
     <div class="admin-tabs">
       <button class="admin-tab active" onclick="switchAdminTab('tabUpload',this)">${icon("plus", 13)} Publish to Cloud</button>
@@ -589,8 +593,129 @@ function bioSupported() {
   try { return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext); } catch (eBioSup) { return false; }
 }
 
+/* ===== Cross-device passkey sync + biometric status widget =====
+   The passkeys_enabled flag and every registered WebAuthn credential live in
+   Supabase (admin_passkeys / admin_settings) behind /api/admin/passkeys, so
+   enabling the lock on the PC is instantly visible on the phone. The rings
+   below are pure presentation: idle pulse, scan line, verified glow, and a
+   red shake on failure with haptic feedback. */
+const BIO_SERVER_CACHE = "camaflix_owner_bio_server";
+let _bioServerState = null;
+let _bioPlatformOk = false;
+let _bioWidgetBusy = false;
+
+function bioDeviceName() {
+  try {
+    const ua = navigator.userAgentData || null;
+    const p = (ua && ua.platform) || navigator.platform || "";
+    const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    const label = String(p || (isPhone ? "Phone" : "Desktop")).trim() || "Device";
+    return (isPhone ? label + " (mobile)" : label).slice(0, 120);
+  } catch (eBioDev) { return "Device"; }
+}
+
+async function bioSyncFromServer() {
+  if (typeof adminPasskeysGet !== "function") return null;
+  const st = await adminPasskeysGet();
+  if (st && !st.error) {
+    _bioServerState = { enabled: !!st.enabled, passkeys: Array.isArray(st.passkeys) ? st.passkeys : [] };
+    try { localStorage.setItem(BIO_SERVER_CACHE, JSON.stringify({ enabled: _bioServerState.enabled, passkeys: _bioServerState.passkeys, at: Date.now() })); } catch (eBioCache) {}
+  } else {
+    try {
+      const c = JSON.parse(localStorage.getItem(BIO_SERVER_CACHE) || "null");
+      if (c) _bioServerState = { enabled: !!c.enabled, passkeys: Array.isArray(c.passkeys) ? c.passkeys : [] };
+    } catch (eBioCache2) {}
+  }
+  /* The lock just turned ON remotely (e.g. enabled on the PC): drop any
+     session unlock this device still holds. */
+  if (bioLockEnabled() && typeof isAdminUnlocked !== "undefined" && isAdminUnlocked) {
+    isAdminUnlocked = false;
+    try { sessionStorage.removeItem("camaflix_admin_auth"); } catch (eBioRe) {}
+  }
+  refreshBioUI();
+  return _bioServerState;
+}
+
+function bioServerEnabled() { return !!(_bioServerState && _bioServerState.enabled); }
+
+async function bioDetectPlatform() {
+  try { _bioPlatformOk = !!(window.PublicKeyCredential && await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (eBioPlat) { _bioPlatformOk = false; }
+  if (!_bioWidgetBusy) bioWidgetsIdle();
+}
+
+function bioWidgetPairHtml() {
+  return '<div class="bio-widgets">' +
+    '<div class="bio-widget"><span class="bio-ring bio-idle" data-ring="finger">' + icon("fingerprint", 22) + '</span>' +
+    '<span class="bio-label"><b>Fingerprint</b><span data-bio-state="finger">Checking\u2026</span></span></div>' +
+    '<div class="bio-widget"><span class="bio-ring bio-face bio-idle" data-ring="face">' + icon("scanface", 22) + '</span>' +
+    '<span class="bio-label"><b>Face Lock</b><span data-bio-state="face">Checking\u2026</span></span></div>' +
+    "</div>";
+}
+
+function bioWidgetSet(which, state, text) {
+  const key = which === "Finger" ? "finger" : "face";
+  document.querySelectorAll('[data-ring="' + key + '"]').forEach(function (ring) {
+    ring.classList.remove("bio-idle", "bio-scan", "bio-ok", "bio-err");
+    ring.classList.add("bio-" + state);
+    const widget = ring.closest ? ring.closest(".bio-widget") : null;
+    if (widget) widget.classList.toggle("bio-err", state === "err");
+  });
+  if (text) document.querySelectorAll('[data-bio-state="' + key + '"]').forEach(function (el) { el.textContent = text; });
+}
+
+function bioWidgetsIdle() {
+  _bioWidgetBusy = false;
+  if (!bioSupported() || !_bioPlatformOk) {
+    bioWidgetSet("Finger", "off", "Not available");
+    bioWidgetSet("Face", "off", "Not available");
+    return;
+  }
+  bioWidgetSet("Finger", "idle", "Fingerprint Ready");
+  bioWidgetSet("Face", "idle", "Face Lock Ready");
+}
+
+function bioWidgetsScan() {
+  _bioWidgetBusy = true;
+  bioWidgetSet("Finger", "scan", "Scanning\u2026");
+  bioWidgetSet("Face", "scan", "Scanning\u2026");
+  const m = document.getElementById("bioAuthMsg");
+  if (m) m.style.display = "none";
+}
+
+function bioWidgetsSuccess() {
+  bioWidgetSet("Finger", "ok", "Verified");
+  bioWidgetSet("Face", "ok", "Verified");
+  try { if (navigator.vibrate) navigator.vibrate([40, 30, 80]); } catch (eBioVib) {}
+  setTimeout(bioWidgetsIdle, 2500);
+}
+
+function bioWidgetsError(msg) {
+  bioWidgetSet("Finger", "err", "Failed");
+  bioWidgetSet("Face", "err", "Failed");
+  const m = document.getElementById("bioAuthMsg");
+  if (m) { m.textContent = msg || "Authentication failed \u2014 try again"; m.style.display = "block"; }
+  try { if (navigator.vibrate) navigator.vibrate([120, 60, 120, 60, 180]); } catch (eBioVib2) {}
+  setTimeout(bioWidgetsIdle, 2600);
+}
+
+async function bioRegisterThisDevice() {
+  if (!bioSupported()) { alert("This device has no fingerprint / Face ID sensor or needs a secure (https) connection."); return; }
+  const pin = prompt("Type your Owner PIN to register this device's fingerprint:");
+  if (!pin) return;
+  if (!(await verifyAdminPin(pin))) {
+    bioWidgetsError("Authentication failed \u2014 try again");
+    alert("Wrong PIN.");
+    return;
+  }
+  try { sessionStorage.setItem("cama_admin_pin", pin); } catch (eBioPin) {}
+  await bioEnroll();
+}
+
 function bioLockEnabled() {
-  try { return bioSupported() && !!(JSON.parse(localStorage.getItem(BIO_KEY) || "null") || {}).credId; } catch (eBioEn) { return false; }
+  try {
+    if (bioSupported() && !!(JSON.parse(localStorage.getItem(BIO_KEY) || "null") || {}).credId) return true;
+    return bioSupported() && bioServerEnabled();
+  } catch (eBioEn) { return false; }
 }
 
 /* Multiple fingerprints are supported: every enrollment registers its own
@@ -649,11 +774,22 @@ async function bioEnroll() {
     const newId = bufToB64u(cred.rawId);
     if (!ids.includes(newId)) ids.push(newId);
     localStorage.setItem(BIO_KEY, JSON.stringify({ credId: newId, credIds: ids, enabled: true, date: new Date().toISOString() }));
+    /* Persist the credential to Supabase so every device sees it. */
+    let syncNote = "";
+    if (typeof adminPasskeysPost === "function") {
+      const r = await adminPasskeysPost({ action: "register", credential_id: newId, public_key: "", device_name: bioDeviceName() });
+      if (r && !r.error) {
+        _bioServerState = { enabled: r.enabled !== false, passkeys: Array.isArray(r.passkeys) ? r.passkeys : [] };
+      } else {
+        syncNote = " (Supabase sync failed: " + ((r && r.error) || "unknown") + " - this device still works via localStorage.)";
+        logActivity("Passkey sync to Supabase failed: " + ((r && r.error) || "unknown"));
+      }
+    }
     logActivity(ids.length > 1 ? ("Fingerprint passkey added (" + ids.length + " enrolled).") : "Biometric lock enabled for the Owner Portal.");
     refreshBioUI();
     alert(ids.length > 1
-      ? "Fingerprint passkey added (" + ids.length + " enrolled). Any of them opens the portal - they sync through the Google Password Manager / iCloud Keychain of camaradeniyonizeye@gmail.com."
-      : "Fingerprint lock ON. The passkey is saved as camaradeniyonizeye@gmail.com - keep it in the Google Password Manager / iCloud Keychain of that same account and it syncs to all your devices. Unlock with one touch, or the PIN if the sensor fails.");
+      ? "Fingerprint passkey added (" + ids.length + " enrolled). Any of them opens the portal - they sync through the Google Password Manager / iCloud Keychain of camaradeniyonizeye@gmail.com." + syncNote
+      : "Fingerprint lock ON. The passkey is saved as camaradeniyonizeye@gmail.com - keep it in the Google Password Manager / iCloud Keychain of that same account and it syncs to all your devices. Unlock with one touch, or the PIN if the sensor fails." + syncNote);
   } catch (eBioCreate) {
     alert("Biometric setup was cancelled or is not available on this device. The lock is unchanged.");
   }
@@ -663,6 +799,12 @@ async function toggleBioLock() {
   if (bioLockEnabled()) {
     if (!confirm("Turn OFF the biometric lock? ALL enrolled fingerprints (" + bioPassList().length + ") will be forgotten and the portal will unlock with the PIN only on this device.")) return;
     localStorage.removeItem(BIO_KEY);
+    try { localStorage.removeItem(BIO_SERVER_CACHE); } catch (eBioOff) {}
+    if (typeof adminPasskeysPost === "function") {
+      const r = await adminPasskeysPost({ action: "set_enabled", enabled: false });
+      if (r && !r.error) _bioServerState = { enabled: false, passkeys: Array.isArray(r.passkeys) ? r.passkeys : [] };
+      else logActivity("Passkey disable sync to Supabase failed: " + ((r && r.error) || "unknown"));
+    }
     logActivity("Biometric lock disabled.");
     refreshBioUI();
     return;
@@ -673,8 +815,13 @@ async function toggleBioLock() {
 async function disableBioWithPin() {
   const pin = prompt("Type your Owner PIN to disable the biometric lock on this device:");
   if (!pin) return;
-  if (!(await verifyAdminPin(pin))) { alert("Wrong PIN."); return; }
+  if (!(await verifyAdminPin(pin))) { bioWidgetsError("Authentication failed \u2014 try again"); alert("Wrong PIN."); return; }
   localStorage.removeItem(BIO_KEY);
+  try { localStorage.removeItem(BIO_SERVER_CACHE); } catch (eBioOff2) {}
+  if (typeof adminPasskeysPost === "function") {
+    const r = await adminPasskeysPost({ action: "set_enabled", enabled: false });
+    if (r && !r.error) _bioServerState = { enabled: false, passkeys: Array.isArray(r.passkeys) ? r.passkeys : [] };
+  }
   logActivity("Biometric lock disabled with Owner PIN.");
   refreshBioUI();
   refreshAdminUI();
@@ -683,7 +830,7 @@ async function disableBioWithPin() {
 
 function refreshBioUI() {
   const on = bioLockEnabled();
-  const n = bioPassList().length;
+  const n = Math.max(bioPassList().length, (_bioServerState && _bioServerState.passkeys || []).length);
   const badge = document.getElementById("bioLockStatus");
   if (badge) { badge.textContent = on ? ("ON \u00b7 " + n + (n === 1 ? " print" : " prints")) : "OFF"; badge.style.color = on ? "#22c55e" : "#777"; }
   const btn = document.getElementById("bioLockBtn");
@@ -694,6 +841,16 @@ function refreshBioUI() {
   if (hint) hint.style.display = on ? "block" : "none";
   const unlockBtn = document.getElementById("bioUnlockBtn");
   if (unlockBtn) unlockBtn.style.display = on ? "flex" : "none";
+  /* Register-this-device shortcut: the lock is ON in Supabase but this
+     browser has no credential of its own yet (e.g. first open on a phone). */
+  const regBtn = document.getElementById("bioRegisterDeviceBtn");
+  if (regBtn) {
+    const need = bioSupported() && _bioPlatformOk && bioServerEnabled() && !bioPassList().length;
+    regBtn.style.display = need ? "flex" : "none";
+  }
+  const dash = document.getElementById("bioWidgetsDash");
+  if (dash && !dash.childElementCount) dash.innerHTML = bioWidgetPairHtml();
+  if (!_bioWidgetBusy) bioWidgetsIdle();
 }
 
 let isAdminUnlocked = sessionStorage.getItem("camaflix_admin_auth") === "true" && !bioLockEnabled();
@@ -712,6 +869,7 @@ async function unlockAdmin() {
     logActivity("Admin portal unlocked.");
     refreshAdminUI();
   } else {
+    bioWidgetsError("Authentication failed \u2014 try again");
     document.getElementById("adminPinError").style.display = "block";
   }
 }
@@ -719,13 +877,16 @@ async function unlockAdmin() {
 /* Fingerprint-only unlock: one touch opens the portal, like a second screen
    lock. The PIN below stays as a silent backup for sensor failures. */
 async function unlockBio() {
+  bioWidgetsScan();
   const okBio = await bioAssert();
   if (!okBio) {
+    bioWidgetsError("Authentication failed \u2014 try again");
     const errEl = document.getElementById("adminPinError");
     errEl.textContent = "Fingerprint did not pass. Try again or use the PIN below.";
     errEl.style.display = "block";
     return;
   }
+  bioWidgetsSuccess();
   isAdminUnlocked = true;
   sessionStorage.setItem("camaflix_admin_auth", "true");
   try { localStorage.setItem("camaflix_owner_device", "1"); } catch (e) {}
@@ -4867,6 +5028,9 @@ let _portalLiveChannel = null;
 let _portalMetricsTimer = null;
 let _portalPollTimer = null;
 let _portalLiveTries = 0;
+/* Green badge honesty gate: only a Promise.all that actually returned real
+   rows flips the badge to "Live"; errors and 0-row results show red. */
+let _portalDataVerified = false;
 
 function _portalSbClient() {
   try { if (typeof _supabase !== "undefined" && _supabase && typeof _supabase.channel === "function") return _supabase; } catch (e) {}
@@ -4924,9 +5088,18 @@ async function loadPortalMetrics() {
     }
     const upd = document.getElementById("portalLiveUpdated");
     if (upd) upd.textContent = "Updated " + new Date().toLocaleTimeString();
-    if (typeof _adminPin === "function" && _adminPin()) _portalSetLive("live", "Live DB Connected");
+    /* Honest badge: real rows must be in hand before "Live" shows. */
+    if (all.length === 0 && !(dubbers || []).length && !(vip || []).length) {
+      _portalDataVerified = false;
+      _portalSetLive("off", "DB returned 0 rows \u2014 check the Supabase movies / dubbers / vip_tokens tables");
+    } else {
+      _portalDataVerified = true;
+      const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      _portalSetLive("live", "DB Live \u2022 " + fmt(movies) + " Movies \u2022 " + fmt(series) + " Series");
+    }
   } catch (e) {
-    if (typeof _adminPin === "function" && _adminPin()) _portalSetLive("off", "Live metrics error \u2014 retrying on next change");
+    _portalDataVerified = false;
+    if (typeof _adminPin === "function" && _adminPin()) _portalSetLive("off", "DB error: " + ((e && e.message) || "query failed"));
     else _portalSetLive("wait", "Unlock the portal for live counts");
   }
 }
@@ -4964,7 +5137,12 @@ function startPortalRealtime() {
     _portalLiveChannel = client.channel("owner-portal-live")
       .on("postgres_changes", { event: "*", schema: "public" }, function () { schedulePortalMetricsRefresh(); })
       .subscribe(function (status) {
-        if (status === "SUBSCRIBED") { _portalSetLive("live", "Live DB Connected"); stopPortalPolling(); }
+        if (status === "SUBSCRIBED") {
+          /* Channel up is not proof of data: the badge turns green only once
+             loadPortalMetrics has actually rendered real rows. */
+          if (_portalDataVerified) { _portalSetLive("live", "Live DB Connected"); stopPortalPolling(); }
+          else { _portalSetLive("wait", "Realtime channel up \u2014 waiting for first data\u2026"); startPortalPolling(); }
+        }
         else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
           _portalSetLive("wait", "Live sync unavailable \u2014 polling every 30s");
           startPortalPolling();
@@ -4985,6 +5163,11 @@ function startPortalLive() {
 /* Self-init: /admin.html boots us from its DOMContentLoaded handler (after
    ensureOwnerPortal injects the markup); on the in-site portal page we retry
    until the portal root exists. */
+/* Passkey cross-device sync: pull the Supabase state immediately on boot so a
+   phone opening /admin.html sees the lock enabled on the PC, then detect the
+   platform authenticator for the fingerprint / face lock widget. */
+try { bioDetectPlatform(); } catch (eBioBoot1) {}
+try { bioSyncFromServer(); } catch (eBioBoot2) {}
 if (typeof startPortalLive === "function") {}
 (function _portalLiveBoot() {
   const go = function () {

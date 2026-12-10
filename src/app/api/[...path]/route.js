@@ -4,7 +4,8 @@ import { Readable } from "stream";
    deployments at 12 serverless functions, so the legacy api/*.js handlers
    live in lib/api/ and are dispatched from here by request path:
 
-     /api/admin, /api/chat, /api/clip, /api/download, /api/google-index,
+     /api/admin, /api/admin/passkeys, /api/chat, /api/clip, /api/download,
+     /api/google-index,
      /api/interpreter, /api/sitemap, /api/tmdb, /api/watch,
      /api/genre/<slug>, /api/movie/<slug>, /api/page/<section>,
      /api/catalog-batch, /api/catalog-stats, /api/trailers-fetch,
@@ -17,6 +18,7 @@ import { Readable } from "stream";
    and /genre/* reach this function through next.config.js rewrites. */
 
 const admin = require("../../../../lib/api/admin");
+const adminPasskeys = require("../../../../lib/api/admin-passkeys");
 const chat = require("../../../../lib/api/chat");
 const clip = require("../../../../lib/api/clip");
 const download = require("../../../../lib/api/download");
@@ -98,7 +100,10 @@ async function dispatch(request) {
 
   if (segs[0] === "api") {
     switch (segs[1]) {
-      case "admin": handler = admin; break;
+      case "admin":
+        if (segs[2] === "passkeys") { handler = adminPasskeys; }
+        else handler = admin;
+        break;
       case "refresh-posters": handler = admin; patch = { action: "refresh_posters" }; break;
       case "chat": handler = chat; break;
       case "clip": handler = clip; break;
