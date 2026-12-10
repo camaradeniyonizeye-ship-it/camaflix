@@ -1,0 +1,27 @@
+/* Camaflix Films — Smart TV (10-foot) Mode.
+   Every rule is scoped strictly under html.tv-mode: desktop and mobile
+   layouts change nothing when the class is absent. */
+html.tv-mode { font-size: clamp(18px, 1.35vw, 24px); scroll-behavior: smooth; }
+html.tv-mode body { padding: 2.5vh 3.5vw 4vh; overflow-x: hidden; background: #0a0a0e; }
+html.tv-mode header, html.tv-mode .site-header { height: 74px; padding: 0 3.5vw; }
+
+html.tv-mode .ad-slot, html.tv-mode [data-ad], html.tv-mode ins.adsbygoogle, html.tv-mode .popup-ad, html.tv-mode .mobile-bottom-nav, html.tv-mode .whatsapp-float { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; }
+
+html.tv-mode button, html.tv-mode a.btn, html.tv-mode .watch-btn, html.tv-mode .trailer-btn, html.tv-mode .filter-pill, html.tv-mode .load-more-btn { min-height: 54px; padding: 14px 26px; font-size: 0.95rem; border-radius: 12px; }
+html.tv-mode input, html.tv-mode select { min-height: 54px; font-size: 1rem; padding: 12px 18px; border-radius: 12px; }
+html.tv-mode .catalog-grid, html.tv-mode .movies-grid, html.tv-mode .more-films-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)) !important; gap: 20px !important; }
+html.tv-mode .horizontal-row > * { min-width: 215px !important; }
+html.tv-mode .card-title { font-size: 1rem; line-height: 1.35; -webkit-line-clamp: 2; }
+html.tv-mode .card-meta { font-size: 0.85rem; }
+
+html.tv-mode [data-tv-focusable]:focus, html.tv-mode [data-tv-focusable].tv-focused {
+  outline: 3px solid #ffffff !important;
+  box-shadow: 0 0 0 6px #e50914, 0 12px 28px rgba(0, 0, 0, 0.85) !important;
+  transform: scale(1.045);
+  z-index: 25;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+html.tv-mode .player-stage, html.tv-mode .video-wrapper {
+  width: 100% !important; max-height: 82vh !important; aspect-ratio: 16 / 9 !important; border-radius: 14px;
+}

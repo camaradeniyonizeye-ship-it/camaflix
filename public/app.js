@@ -5,6 +5,10 @@
    page goes interactive instead of blocking it. */
 (function () {
   var V = "mpa68";
+  /* Smart TV / ad-free runtime guard: TV users never trigger ad scripts. */
+  window.__cfAdsAllowed = function () {
+    return !(window.__IS_SMART_TV__ || window.__CAMAFLIX_AD_FREE__);
+  };
   /* Modules below cover the public site only; private tooling lives on its
      own page and is never listed here. */
   var CORE = ["00-config", "01-data", "02-cards", "03-catalog", "04-portal", "05-vip", "06-social", "08-boot"];
