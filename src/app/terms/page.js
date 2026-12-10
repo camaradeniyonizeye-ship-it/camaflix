@@ -1,0 +1,12 @@
+import DocPage from "../doc-page";
+import { notFound } from "next/navigation";
+const { runHandler } = require("../../../lib/handler-adapter");
+const sectionHandler = require("../../../lib/api/page/[section]");
+
+export const revalidate = 300;
+
+export default async function Page() {
+  const out = await runHandler(sectionHandler, { url: "/terms", query: { section: "terms" } });
+  if (out.status === 404) notFound();
+  return <DocPage doc={out.text} />;
+}

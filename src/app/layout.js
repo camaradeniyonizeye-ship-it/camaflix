@@ -1,12 +1,11 @@
-export const metadata = {
-  title: "Camaflix Films",
-  description: "Watch and download movies and series interpreted in Kinyarwanda."
-};
-
+/* Root layout: a bare shell only. Every page renders its own full document
+   via src/app/doc-page.js (head tags are hoisted by React 19 into <head>),
+   so no metadata is exported here - that would inject duplicate <title>/
+   <meta> tags next to the page's own. */
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: "#0a0a0a" }}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }
