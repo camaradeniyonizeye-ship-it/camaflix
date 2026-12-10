@@ -24,7 +24,7 @@ export default async function Page({ searchParams }) {
       tagline: "Every movie interpreted in Kinyarwanda \u2014 watch and download",
       crossLink: "/series",
       crossLabel: "Browse Series \u2192",
-      title: "Watch Movies Agasobanuye in Kinyarwanda",
+      title: "Movies | Full Agasobanuye Catalog",
       desc: "Browse every movie interpreted in Kinyarwanda on Camaflix Films \u2014 filter by genre, year, country or interpreter, then watch and download free."
     }
   });

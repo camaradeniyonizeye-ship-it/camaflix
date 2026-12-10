@@ -2237,6 +2237,7 @@
   const FOCUS_OK = !(window.matchMedia && matchMedia('(pointer: coarse)').matches && matchMedia('(max-width: 768px)').matches);
   function setPanel(open) {
     panel.classList.toggle('open', !!open);
+    try { window.cfSetTitle && cfSetTitle(open ? ['Camaflix AI'] : null); } catch (eT) {}
     document.body.classList.toggle('gem-chat-open', !!open);
     if (open) { refreshWelcome(); if (FOCUS_OK) input.focus(); syncVv(); updatePageBadge(); }
     else { panel.style.removeProperty('--gem-kb'); panel.style.transform = ''; }

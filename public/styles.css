@@ -1304,3 +1304,21 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
   .hero-slideshow .hero-inner{padding:30px 18px 96px}
   .hero-dot{width:22px}
 }
+
+/* ===== 50/50 symmetry + zero horizontal overflow lock ===== */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100vw;overflow-x:hidden !important;margin:0;padding:0;background:#0a0a0e;color:#f4f4f6}
+:where(main,section,.container,.page-wrap,.catalog-wrap,.watch-wrap){width:100%;max-width:1280px;margin-left:auto;margin-right:auto;padding-left:20px;padding-right:20px}
+.grid > *,.row > *,.dub-strip > *,.gchip-strip > *,.search-results > *{min-width:0;max-width:100%}
+.row,.dub-strip,.gchip-strip{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+@media (max-width:767px){
+  :where(main,section,.container,.page-wrap,.catalog-wrap,.watch-wrap){max-width:100%;padding-left:12px;padding-right:12px}
+  body{padding-bottom:80px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px;width:100%}
+}
+
+/* ===== Mobile bottom navigation: exactly 5 symmetric columns ===== */
+@media (max-width:767px){
+  .mobile-bottom-nav{position:fixed;left:0;right:0;bottom:0;width:100%;height:62px;z-index:50;background:rgba(10,10,14,0.97);border-top:1px solid #26262e;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;text-align:center;padding:0 0 env(safe-area-inset-bottom)}
+  .mobile-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;max-width:100%}
+}
