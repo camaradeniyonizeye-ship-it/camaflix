@@ -938,3 +938,27 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
    registers (cards + hero download flow through markDl/data-dl). */
 @keyframes dlBlink{0%,100%{opacity:1}20%{opacity:.25}40%{opacity:1}60%{opacity:.35}80%{opacity:1}}
 .dl-blink{animation:dlBlink .8s ease}
+
+/* ===== Ultra-Pro legal / about cards (cf-legal) — /privacy, /terms, /about ===== */
+.cf-legal-wrap{max-width:960px;margin:0 auto;padding:40px 20px 72px;color:#e5e5e5}
+.cf-legal-hero{background:linear-gradient(135deg,#161618 0%,#101012 100%);border:1px solid #262629;border-radius:16px;padding:28px 24px;margin-bottom:24px}
+.cf-legal-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffcc00;background:rgba(255,204,0,.12);border:1px solid rgba(255,204,0,.3);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+.cf-legal-hero h1{font-size:clamp(24px,4vw,34px);font-weight:800;color:#fff;margin:0 0 8px}
+.cf-legal-meta{font-size:13px;color:#9ca3af;margin:0 0 12px}
+.cf-legal-hero p{font-size:15px;line-height:1.65;color:#d1d5db;margin:0}
+.cf-legal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:20px}
+.cf-legal-card{background:#141416;border:1px solid #242428;border-radius:14px;padding:22px}
+.cf-legal-card h2{font-size:17px;font-weight:700;color:#fff;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.cf-legal-card h2 span{color:#ffcc00;font-size:14px}
+.cf-legal-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:#d1d5db}
+.cf-legal-list strong{color:#fff}
+.cf-vip-highlight{border-color:rgba(255,204,0,.35);background:linear-gradient(180deg,rgba(255,204,0,.06) 0%,#141416 100%)}
+.cf-legal-cta{background:#141416;border:1px solid #242428;border-radius:14px;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.cf-legal-cta p{margin:0;font-size:14px;color:#d1d5db}
+.cf-btn-gold{display:inline-block;background:#ffcc00;color:#0b0b0c;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;text-decoration:none}
+.cf-btn-ghost{display:inline-block;background:#1f1f23;color:#fff;border:1px solid #323238;font-weight:600;font-size:13px;padding:10px 16px;border-radius:999px;text-decoration:none}
+.cf-stat-card{text-align:center}
+.cf-stat-card b{display:block;font-size:28px;font-weight:800;color:#ffcc00}
+.cf-stat-card span{font-size:13px;color:#9ca3af}
+.cf-pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media (max-width:640px){.cf-legal-wrap{padding:24px 14px 56px}.cf-legal-card,.cf-legal-hero,.cf-legal-cta{padding:18px 16px}.cf-legal-cta{flex-direction:column;align-items:flex-start}}
