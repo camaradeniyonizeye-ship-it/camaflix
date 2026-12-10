@@ -1,8 +1,9 @@
 import DocPage from "../doc-page";
-import STATIC_PAGES from "../../../lib/static-pages";
+import { vipDoc } from "../../../lib/vip-page";
 
 export const revalidate = 300;
 
-export default function Page() {
-  return <DocPage doc={STATIC_PAGES.vip} />;
+export default async function Page() {
+  const doc = await vipDoc();
+  return <DocPage doc={doc} />;
 }
