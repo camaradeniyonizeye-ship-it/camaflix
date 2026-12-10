@@ -67,17 +67,10 @@ function countPill(m) {
 function cardHtml(m) {
   const title = (m && m.title) || "";
   const safeTitle = String(title).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-  const fresh = !!Date.parse((m && (m.created_at || m.added_at)) || "") && Date.now() - Date.parse(m.created_at || m.added_at) < 7 * 86400000;
-  const rating = Math.round(((m && m.rating) || 8.9) * 10) / 10;
-  const star = '<svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-2px"><polygon points="12 2 15 9 22 9.3 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9.3 9 9" fill="currentColor" stroke="none"/></svg>';
-  const heart = '<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 21C7 16.5 2 13 2 8.5 2 5.4 4.4 3 7.5 3c1.8 0 3.4.9 4.5 2.3C13.1 3.9 14.7 3 16.5 3 19.6 3 22 5.4 22 8.5c0 4.5-5 8-10 12.5z"/></svg>';
   const meta = [m.year ? esc(String(m.year)) : "", esc(String((m && m.country) || "").trim()),
     (m && m.genre) ? '<span class="meta-genre">' + esc(String(m.genre).split(",")[0].trim()) + "</span>" : ""].filter(Boolean).join(" \u2022 ");
   const sub = [String((m && m.dubber) || "").trim(), timeAgo(m)].filter(Boolean).join(" \u2022 ");
-  return '<a class="card' + (fresh ? " fresh-card" : "") + '" href="' + esc(watchPath(m)) + '">\n' +
-    (fresh ? '<span class="row-tag new">NEW</span>\n    ' : "") +
-    '<span class="rating-badge">' + star + " " + rating + "</span>\n" +
-    '<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="' + esc(title).replace(/"/g, "&quot;") + '" onclick="event.preventDefault();event.stopPropagation();toggleFav(\'' + safeTitle + '\',event)">' + heart + "</span>\n" +
+  return '<a class="card" href="' + esc(watchPath(m)) + '">\n' +
     '<span class="card-poster">' + genreTag(m) + '<img src="' + esc((m && m.img) || "/icon-192.png") + '" alt="' + esc(title) + ' poster" width="500" height="750" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'/icon-192.png\'">' + countPill(m) + "</span>\n" +
     "<h3>" + esc(title) + "</h3>\n<p>" + meta + "</p>\n" +
     (sub ? '<p class="card-sub">' + esc(sub) + "</p>\n" : "") +

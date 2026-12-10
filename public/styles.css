@@ -1290,3 +1290,17 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
 .cf-lm-spin{animation:cfLmSpin .8s linear infinite}
 @keyframes cfLmSpin{to{transform:rotate(360deg)}}
 .cf-lm-next{color:#ff4d4d;font-weight:700;font-size:13px;text-decoration:none;padding:8px 14px}
+/* Blueprint hero lock: fan 176px, dot-pill switcher, vignette backdrop */
+.hero-slideshow .hero-bg{filter:blur(24px) brightness(.35);opacity:.9}
+.hero-fan{height:284px}
+.fan-center{width:176px}
+.fan-side{transform:scale(.86) rotate(-7deg);opacity:.5}
+.fan-side.fan-next{transform:scale(.86) rotate(7deg)}
+.hero-slideshow h1#heroTitle,.hero-slideshow .hero-slide-title{font-size:26px}
+.hero-thumbs{bottom:18px}
+.hero-dot{width:26px;height:6px;border-radius:999px;border:0;background:rgba(255,255,255,.28);cursor:pointer;padding:0}
+.hero-dot.is-active{background:#e50914}
+@media (max-width:960px){
+  .hero-slideshow .hero-inner{padding:30px 18px 96px}
+  .hero-dot{width:22px}
+}

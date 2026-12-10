@@ -48,6 +48,7 @@ function nodeReq(request, queryPatch, bodyText) {
   Object.assign(query, queryPatch || {});
 
   const req = bodyText ? Readable.from([Buffer.from(bodyText)]) : Readable.from([]);
+  req.rawBody = bodyText || "";
   req.method = request.method;
   req.url = url.pathname + url.search;
   req.headers = Object.fromEntries(request.headers.entries());
