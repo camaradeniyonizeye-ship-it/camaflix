@@ -1175,3 +1175,36 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
 .vipx-instant{margin-top:6px}
 .vipx-banner .vipx-btn.small{padding:9px 14px}
 .about2-upd{font-size:11.5px;color:#8a8a93;margin:10px 0 0;letter-spacing:.03em}
+
+/* ===== Interpreter (/abasobanuzi) 2:3 poster cards — appended, last-wins =====
+   Same responsive .grid and card shape as the movie/series poster cards. The
+   dubbers-table profile photo fills a 2:3 frame (object-position top center);
+   interpreters without a photo get a dark-gradient fallback with their
+   initials and a mic icon so every card keeps identical proportions. */
+.grid .dub-card{display:block;position:relative;padding:0;text-align:left;cursor:pointer;transition:transform .2s}
+.grid .dub-card:hover{transform:translateY(-4px)}
+.grid .dub-card h3{margin:10px 0 3px;font-size:15px;line-height:1.35;color:#fff;overflow-wrap:break-word;word-break:break-word}
+.dub-poster{display:block;width:100%;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#141418;position:relative}
+.dub-poster .dub-poster-fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#c9c9d1;background:linear-gradient(160deg,#232329 0%,#101014 100%);border:1px solid rgba(255,255,255,.08)}
+.dub-poster .dub-poster-fb svg{width:30px;height:30px;opacity:.75}
+.dub-poster .dub-poster-fb i{font-style:normal;font-weight:800;font-size:26px;letter-spacing:.06em;color:#fff}
+.dub-poster img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+
+/* ===== Owner Portal biometric widget (fingerprint / face lock rings) ===== */
+.bio-widgets{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.bio-widget{display:flex;align-items:center;gap:10px;background:#101014;border:1px solid #232329;border-radius:12px;padding:10px 14px;min-width:190px}
+.bio-ring{position:relative;width:46px;height:46px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#10b981;border:2px solid rgba(16,185,129,.55);animation:bioPulse 2.2s ease-in-out infinite}
+.bio-ring svg{width:22px;height:22px}
+.bio-ring.bio-face{color:#10b981}
+.bio-widget .bio-label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:#9a9aa3;font-weight:700}
+.bio-widget .bio-label b{color:#eaeaf0;font-size:12.5px}
+.bio-ring.bio-idle{color:#10b981;border-color:rgba(16,185,129,.55);animation:bioPulse 2.2s ease-in-out infinite}
+.bio-ring.bio-scan{color:#22c55e;border-color:#22c55e;animation:none;overflow:hidden}
+.bio-ring.bio-scan::after{content:"";position:absolute;left:6px;right:6px;height:2px;border-radius:2px;background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.9);animation:bioScan 1.15s linear infinite}
+.bio-ring.bio-ok{color:#22c55e;border-color:#22c55e;animation:none;box-shadow:0 0 12px rgba(34,197,94,.65)}
+.bio-ring.bio-err{color:#ef4444;border-color:#ef4444;animation:bioShake .45s cubic-bezier(.36,.07,.19,.97) both}
+.bio-widget.bio-err{border-color:#ef4444}
+.bio-widget.bio-off .bio-ring{color:#6f6f78;border-color:#2c2c34;animation:none}
+@keyframes bioPulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.35)}50%{box-shadow:0 0 0 7px rgba(16,185,129,0)}}
+@keyframes bioScan{0%{top:8px}50%{top:34px}100%{top:8px}}
+@keyframes bioShake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
