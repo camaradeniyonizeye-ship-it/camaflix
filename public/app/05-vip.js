@@ -298,7 +298,7 @@ function switchServer(serverNum) {
     const dlRaw = currentMovie.downloadOverride || selectedPart.downloadUrl || parseUniversalLink(selectedPart.dl || pw || "").downloadUrl || "";
     markDl(dlBtn, dlRaw || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
     dlBtn.style.display = dlRaw ? "" : "none";
-    dlBtn.innerText = `Download Part ${activePart} (Camaflix films)`;
+    dlBtn.innerText = `Download Part ${activePart}`;
     const s1 = document.getElementById("serverBtn1");
     const s2 = document.getElementById("serverBtn2");
     if (s1) s1.style.display = pw ? "" : "none";
@@ -318,7 +318,7 @@ function switchServer(serverNum) {
   const dlRaw2 = deadStreamUrl(rawDl2) ? "" : rawDl2;
   markDl(dlBtn, dlRaw2 || "#", `${currentMovie.title}-Camaflix.mp4`);
   dlBtn.style.display = dlRaw2 ? "" : "none";
-  dlBtn.innerText = "Download (Camaflix films)";
+  dlBtn.innerText = "Download";
 
   const s1b = document.getElementById("serverBtn1");
   const s2b = document.getElementById("serverBtn2");
@@ -479,22 +479,61 @@ function ensureVipModal() {
   el.innerHTML = `
   <div class="modal">
     <h3 id="modalPlanTitle"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> Weekly VIP Pass — 1,500 RWF</h3>
-    <p>Send payment via <b>MTN MoMo</b> to <b>Camarade (1599372)</b> [USSD: *182*8*1*1599372#], then confirm on WhatsApp for instant <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> VIP activation:</p>
-    <div class="momo-code">MoMo: 1599372 (Camarade) — dial *182*8*1*1599372#</div>
+    <p>Tap a button below to open your phone dialer with the exact <b>MTN MoMo</b> code and amount prefilled, then confirm on WhatsApp for instant <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> VIP activation:</p>
+    <div class="momo-code" id="modalMomoCode">MoMo: 1599372 (Camarade) — dial *182*8*1*1599372#</div>
+    <div id="modalUssdBox" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
+    <div id="modalUssdHelper" style="display:none;margin:10px 0;padding:12px;border-radius:10px;background:#141416;border:1px solid #ffcc00;color:#fff;font-size:13px;text-align:left"></div>
     <div style="display:flex;gap:10px;justify-content:center">
       <button class="watch" style="background:#25D366;color:#000" id="modalWaBtn"><img src="/whatsapp-icon.png" alt="WhatsApp" class="wa-icon"> Confirm on WhatsApp</button>
       <button class="ghost" onclick="closeVipModal()">Close</button>
     </div>
   </div>`;
 }
+/* ONE-TAP MOBILE MONEY helpers: parse the plan price ("Weekly Pass — 1,500 RWF"
+   -> "1500") and build a tel: USSD link where '#' is URL-encoded as %23 so
+   mobile browsers hand the FULL USSD string to the phone dialer instead of
+   stripping it as a fragment. */
+function vipPlanAmount(plan) {
+  const m = String(plan || "").replace(/,/g, "").match(/(\d{3,6})\s*RWF/i);
+  return m ? m[1] : "";
+}
+function vipUssdTel(ussd) { return "tel:" + ussd.replace(/#/g, "%23"); }
 function openVipModal(plan) {
   ensureVipModal();
   document.getElementById("modalPlanTitle").innerText = plan;
+  /* Prefilled USSD dialer: MTN MoMo Pay merchant 1599372 (Camarade) with the
+     plan amount baked in, plus a direct-transfer fallback to 0798373539 for
+     any MTN line. Desktop visitors (no dialer) get the exact code to dial on
+     their phone instead. */
+  const amount = vipPlanAmount(plan);
+  const ussdBox = document.getElementById("modalUssdBox");
+  const ussdHelper = document.getElementById("modalUssdHelper");
+  const momoCodeEl = document.getElementById("modalMomoCode");
+  if (momoCodeEl) momoCodeEl.innerText = amount
+    ? "MoMo: 1599372 (Camarade) — dial *182*8*1*1599372*" + amount + "#"
+    : "MoMo: 1599372 (Camarade) — dial *182*8*1*1599372#";
+  if (ussdBox && amount) {
+    const ussdMomo = "*182*8*1*1599372*" + amount + "#";
+    const ussdDirect = "*182*1*1*0798373539*" + amount + "#";
+    ussdBox.innerHTML =
+      '<a class="watch" style="background:#ffcc00;color:#000;text-decoration:none;display:block" data-ussd="' + ussdMomo + '" href="' + vipUssdTel(ussdMomo) + '">&#128222; Pay ' + amount + " RWF — Dial MTN MoMo (one tap)</a>" +
+      '<a class="ghost" style="text-decoration:none;display:block" data-ussd="' + ussdDirect + '" href="' + vipUssdTel(ussdDirect) + '">&#128222; Pay from any MTN line to 0798373539</a>';
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    if (!isMobile && ussdHelper) {
+      /* Desktop fallback: no dialer — show the exact USSD code to dial manually. */
+      ussdBox.querySelectorAll("a[data-ussd]").forEach(function (a) {
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          ussdHelper.style.display = "block";
+          ussdHelper.innerHTML = "<strong>" + amount + " RWF:</strong> Dial <code style=\"background:#262629;padding:2px 8px;border-radius:6px;color:#ffcc00;font-weight:700\">" + a.getAttribute("data-ussd") + "</code> on your phone, then enter your Mobile Money PIN to confirm.";
+        });
+      });
+    } else if (ussdHelper) { ussdHelper.style.display = "none"; }
+  }
   document.getElementById("modalWaBtn").onclick = () => {
     window.open("https://wa.me/250798373539?text=" + encodeURIComponent("Hi, I paid for VIP: " + plan + ". Here is my MoMo confirmation to 1599372 (Camarade):"), "_blank");
   };
   document.getElementById("vipModal").classList.add("open");
 }
-
 function closeVipModal() { document.getElementById("vipModal").classList.remove("open"); }
 

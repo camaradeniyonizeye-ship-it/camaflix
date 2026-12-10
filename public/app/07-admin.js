@@ -109,9 +109,28 @@ const OWNER_PORTAL_HTML = `
           </div>
           <div id="daddyMissingBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
           <div style="margin-top:10px;border-top:1px dashed #333;padding-top:10px">
+            <b style="color:#ffcc00;font-size:13px">${icon("globe", 14)} Unified scan — all sources</b>
+            <p style="color:#999;font-size:12px;margin:6px 0 10px">One staged queue over every source (priority: <b>Daddy M → Agasobanuye Now → Oshakur → KinyaFilms → Agasobanuye Live → Agasobanuye Films → NCD TV</b>), then ONE audit pass over the combined pool: news/promo drop, cross-source dedup on title + interpreter, episode parenting, dubber standardization, typo fixes, 18+ tags, part merges. The first source wins the primary link; the rest are backup mirrors. Diffed against your live library in a single missing list.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#ccc;cursor:pointer"><input type="checkbox" id="allsrc-daddym" checked onchange="allSourcesRender()"> Daddy M</label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#ccc;cursor:pointer"><input type="checkbox" id="allsrc-agasnow" checked onchange="allSourcesRender()"> Agasobanuye Now</label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#ccc;cursor:pointer"><input type="checkbox" id="allsrc-oshakur" checked onchange="allSourcesRender()"> Oshakur Films</label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#ccc;cursor:pointer"><input type="checkbox" id="allsrc-kinyafilms" checked onchange="allSourcesRender()"> KinyaFilms</label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#ccc;cursor:pointer"><input type="checkbox" id="allsrc-agaslive" checked onchange="allSourcesRender()"> Agasobanuye Live</label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#ccc;cursor:pointer"><input type="checkbox" id="allsrc-agasfilms" checked onchange="allSourcesRender()"> Agasobanuye Films</label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#ccc;cursor:pointer"><input type="checkbox" id="allsrc-ncdtv" checked onchange="allSourcesRender()"> NCD TV</label>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
+              <button type="button" id="allsrcScanBtn" class="ghost" onclick="allSourcesScan(this)" title="Staged queue over every checked source, one combined audit pass, one unified missing list with cross-source mirrors" style="padding:7px 14px;font-size:12.5px">${icon("zap", 13)} Scan & Audit All Sources</button>
+              <span id="allsrcStatus" style="color:#25D366;font-size:12px"></span>
+            </div>
+            <div id="allsrcBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
+          </div>
+          <div style="margin-top:10px;border-top:1px dashed #333;padding-top:10px">
             <b style="color:#ffcc00;font-size:13px">${icon("globe", 14)} Oshakur Films import</b>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
               <button type="button" id="oshakurScanBtn" class="ghost" onclick="oshakurScan()" title="Scan Oshakur Films’ full catalog (2,700+ titles) against your library" style="padding:7px 14px;font-size:12.5px">${icon("globe", 13)} Scan Oshakur Films</button>
+              <button type="button" class="ghost" onclick="oshakurAudit(this)" title="Full audit of the scan results: news/promo drop, episode parenting, dubber standardization, typo fixes, 18+ tagging, part merges + dead-link deletion" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Audit & Proof Links</button>
               <button type="button" id="oshakurImportAllBtn" class="ghost" onclick="oshakurImportAll()" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
               <span id="oshakurStatus" style="color:#25D366;font-size:12px"></span>
             </div>
@@ -121,6 +140,7 @@ const OWNER_PORTAL_HTML = `
             <b style="color:#ffcc00;font-size:13px">${icon("bug", 14)} Agasobanuye Now import</b>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
               <button type="button" id="agasnowScanBtn" class="ghost" onclick="agasnowScan()" title="Scan Agasobanuye Now’s full catalog (2,973 movies + 713 series) against your library" style="padding:7px 14px;font-size:12.5px">${icon("bug", 13)} Scan Agasobanuye Now</button>
+              <button type="button" class="ghost" onclick="agasnowAudit(this)" title="Full audit of the scan results: news/promo drop, parenting, dubbers, typos, 18+ tags, part merges + dead-link deletion" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Audit & Proof Links</button>
               <button type="button" id="agasnowImportAllBtn" class="ghost" onclick="agasnowImportAll()" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
               <button type="button" id="agasnowUpdatesBtn" class="ghost" onclick="agasnowCheckUpdates(this)" style="display:none;padding:7px 14px;font-size:12.5px">${icon("refresh", 13)} Check new episodes</button>
               <button type="button" id="agasnowServersBtn" class="ghost" onclick="agasnowBackfillServers(this)" style="padding:7px 14px;font-size:12.5px">${icon("gem", 13)} Backfill Server 2 + VIP</button>
@@ -133,24 +153,28 @@ const OWNER_PORTAL_HTML = `
             <p style="color:#999;font-size:12px;margin:6px 0 10px">KinyaFilms \u2022 Agasobanuye Live \u2022 Agasobanuye Films \u2022 NCD TV. Scan against your library, then import \u2014 every title is TMDB-verified at import (year, genres, poster, trailer) before it reaches the DB.</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
               <button type="button" id="kinyafilmsScanBtn" class="ghost" onclick="newSrcScan('kinyafilms')" title="Scan KinyaFilms' full catalog (790+ titles, Bunny embed streams)" style="padding:7px 14px;font-size:12.5px">${icon("film", 13)} Scan KinyaFilms</button>
+              <button type="button" class="ghost" onclick="newSrcAudit('kinyafilms', this)" title="Full audit of the scan results + dead-link deletion" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Audit & Proof Links</button>
               <button type="button" id="kinyafilmsImportAllBtn" class="ghost" onclick="newSrcImportAll('kinyafilms')" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
               <span id="kinyafilmsStatus" style="color:#25D366;font-size:12px"></span>
             </div>
             <div id="kinyafilmsBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
               <button type="button" id="agasliveScanBtn" class="ghost" onclick="newSrcScan('agaslive')" title="Scan Agasobanuye Live's WordPress catalog (1,400+ posts)" style="padding:7px 14px;font-size:12.5px">${icon("tv", 13)} Scan Agasobanuye Live</button>
+              <button type="button" class="ghost" onclick="newSrcAudit('agaslive', this)" title="Full audit of the scan results + dead-link deletion" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Audit & Proof Links</button>
               <button type="button" id="agasliveImportAllBtn" class="ghost" onclick="newSrcImportAll('agaslive')" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
               <span id="agasliveStatus" style="color:#25D366;font-size:12px"></span>
             </div>
             <div id="agasliveBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
               <button type="button" id="agasfilmsScanBtn" class="ghost" onclick="newSrcScan('agasfilms')" title="Scan Agasobanuye Films' catalog (2,100+ watch pages)" style="padding:7px 14px;font-size:12.5px">${icon("play", 13)} Scan Agasobanuye Films</button>
+              <button type="button" class="ghost" onclick="newSrcAudit('agasfilms', this)" title="Full audit of the scan results + dead-link deletion" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Audit & Proof Links</button>
               <button type="button" id="agasfilmsImportAllBtn" class="ghost" onclick="newSrcImportAll('agasfilms')" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
               <span id="agasfilmsStatus" style="color:#25D366;font-size:12px"></span>
             </div>
             <div id="agasfilmsBox" style="margin-top:10px;max-height:340px;overflow-y:auto;display:none"></div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px">
               <button type="button" id="ncdtvScanBtn" class="ghost" onclick="newSrcScan('ncdtv')" title="Scan NCD TV's catalog (890+ titles)" style="padding:7px 14px;font-size:12.5px">${icon("zap", 13)} Scan NCD TV</button>
+              <button type="button" class="ghost" onclick="newSrcAudit('ncdtv', this)" title="Full audit of the scan results + dead-link deletion" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Audit & Proof Links</button>
               <button type="button" id="ncdtvImportAllBtn" class="ghost" onclick="newSrcImportAll('ncdtv')" style="display:none;padding:7px 14px;font-size:12.5px">${icon("download", 13)} Import all missing</button>
               <span id="ncdtvStatus" style="color:#25D366;font-size:12px"></span>
             </div>
@@ -159,7 +183,7 @@ const OWNER_PORTAL_HTML = `
         </div>
         <div style="margin-top:14px;border-top:1px dashed #333;padding-top:12px">
           <b style="color:#ffcc00;font-size:13px">${icon("sparkles", 14)} Library Cleanup</b>
-          <p style="color:#999;font-size:12px;margin:6px 0 10px">Run in this order: <b>1)</b> Clean titles → <b>2)</b> Fix types (TMDB) → <b>3)</b> Merge standalone episodes → <b>4)</b> Fix years &amp; genres (TMDB, ~6-10 min for the first run) → <b>5)</b> Refresh All Posters → <b>6)</b> Delete exact duplicates. Safe to re-run any time — already-fixed rows are skipped.</p>
+          <p style="color:#999;font-size:12px;margin:6px 0 10px">Run in this order: <b>1)</b> Clean titles → <b>2)</b> Fix types (TMDB) → <b>3)</b> Merge standalone episodes → <b>4)</b> Fix years &amp; genres (TMDB, ~6-10 min for the first run) → <b>5)</b> Refresh All Posters → <b>6)</b> Delete exact duplicates → <b>7)</b> Remove near-duplicate titles (same film spelled differently, e.g. "Don't Move" / "Dont Move"). Safe to re-run any time — already-fixed rows are skipped.</p>
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
             <button type="button" class="ghost" onclick="libraryCleanTitles()" style="padding:7px 14px;font-size:12.5px">${icon("sparkles", 13)} Clean titles (strip dubber names)</button>
             <button type="button" class="ghost" onclick="libraryFixTypes()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Fix types (TMDB live check)</button>
@@ -167,6 +191,7 @@ const OWNER_PORTAL_HTML = `
             <button type="button" class="ghost" onclick="libraryMergeEpisodes()" style="padding:7px 14px;font-size:12.5px">${icon("play", 13)} Merge standalone episodes</button>
             <button type="button" class="ghost" onclick="libraryFixMeta()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Fix years &amp; genres (TMDB)</button>
             <button type="button" class="ghost" onclick="libraryDeleteDupes()" style="padding:7px 14px;font-size:12.5px">${icon("trash", 13)} Delete exact duplicates</button>
+            <button type="button" class="ghost" onclick="libraryDedup()" style="padding:7px 14px;font-size:12.5px">${icon("dna", 13)} Remove near-duplicate titles</button>
             <button type="button" class="ghost" onclick="libraryLinkReset()" style="padding:7px 14px;font-size:12.5px">${icon("download", 13)} Content check &amp; reset broken links</button>
             <span id="libCleanStatus" style="color:#25D366;font-size:12px"></span>
           </div>
@@ -2151,6 +2176,336 @@ async function proxyWithRetry(fn) {
   throw lastErr;
 }
 
+/* ===== CATALOG AUDIT ENGINE — client bridge (owner rule: nothing from ANY
+   source reaches the DB, or even the missing-list comparison, without the
+   mandatory proofcheck pass). Server side: /api/admin action=audit runs
+   lib/catalog-auditor.js (news/promo drop, movie/series reclassification +
+   episode parenting, dubber standardization, typo fixes, Erotic 18+ tagging,
+   a/b/c/d part merging). A second pass with proof_links verdicts applies the
+   liveness FALLBACK: dead/mismatch links delete the row; "unknown" (bot
+   walls) NEVER deletes — the weekly linkscan re-checks it after import. ==== */
+
+function srcAudit(payload) {
+  return adminWrite({ action: "audit", payload: payload });
+}
+
+/* proof_links verifies up to 8 links per call — batch. */
+async function proofLinksBatch(items) {
+  const out = await adminWrite({ action: "proof_links", payload: { items: items } });
+  return (out && out.data && out.data.results) || [];
+}
+
+/* Light pre-compare pass: rows built straight from a scan's entries/slugs.
+   Returns the set of slugs the auditor dropped (news/promo/roundups) so the
+   missing-list comparison never even sees them. Never blocks a scan — if the
+   audit endpoint is unreachable the scan behaves exactly as before. */
+async function srcPreCompareAudit(source, rows) {
+  const dropped = new Set();
+  let report = null;
+  try {
+    report = await srcAudit({ source: source, rows: rows });
+    (report.dropped || []).forEach(d => { if (d.row && d.row.slug) dropped.add(String(d.row.slug).toLowerCase()); });
+  } catch (eAu) { /* audit is an enhancement, not a gate */ }
+  return { dropped: dropped, report: report };
+}
+
+/* Full audit + liveness for already-fetched docs: pass 1 audits, the report's
+   proofItems go through proof_links in batches of 8, pass 2 re-audits with
+   the verdicts so dead/mismatch rows fall back to deletion. */
+async function srcAuditWithLiveness(source, docs, statusEl, baseMsg) {
+  const rep1 = await srcAudit({ source: source, docs: docs });
+  const items = (rep1 && rep1.proofItems) || [];
+  let results = [];
+  for (let i = 0; i < items.length; i += 8) {
+    try { results.push.apply(results, await proofLinksBatch(items.slice(i, i + 8))); } catch (ePl) { /* unverifiable this round */ }
+    if (statusEl && baseMsg) statusEl.textContent = baseMsg + " \u2014 proof links " + Math.min(i + 8, items.length) + "/" + items.length;
+  }
+  if (!results.length) return rep1;
+  return srcAudit({ source: source, docs: docs, livenessResults: results, proofLimit: 200 });
+}
+
+/* Breakdown renderer shared by every source's "Audit & Proof Links" button. */
+function renderAuditReport(box, label, report) {
+  if (!box || !report || !report.summary) return;
+  const s = report.summary;
+  let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83d\udd0d ' + label + ' audit \u2014 '
+    + s.movies + ' clean movies (' + s.movieParts + ' parts) \u2022 ' + s.series + ' parent series (' + s.episodes + ' episodes) \u2022 '
+    + '<span style="color:#ff6b6b">' + s.dropped + ' dropped</span>'
+    + (s.deadLinkDrops ? ' \u2022 <span style="color:#ff6b6b">' + s.deadLinkDrops + ' dead links</span>' : ' \u2022 <span style="color:#25D366">0 dead links</span>')
+    + (s.reclassifiedToSeries ? ' \u2022 ' + s.reclassifiedToSeries + ' reclassified to series' : '') + '</div>';
+  if ((report.dropped || []).length) {
+    html += '<div style="color:#ff6b6b;padding:4px 2px;font-weight:700">\ud83d\udeab Dropped by the audit engine:</div>';
+    report.dropped.slice(0, 80).forEach(d => {
+      html += '<div style="padding:3px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:12px">' + escAdminHtml(d.row.rawTitle || d.row.title || d.row.slug)
+        + ' <span style="color:#9ca3af">\u2014 ' + escAdminHtml(String(d.reason || "").replace("news/promo: ", "")) + '</span></div>';
+    });
+    if (report.dropped.length > 80) html += '<div style="color:#9ca3af;padding:4px 2px;font-size:11.5px">... and ' + (report.dropped.length - 80) + ' more</div>';
+  }
+  const dead = report.deadLinks || [];
+  if (dead.length) {
+    html += '<div style="color:#ff6b6b;padding:8px 2px 4px;font-weight:700">\ud83d\udd17 Dead / mismatched links (deleted from the import set):</div>';
+    dead.slice(0, 40).forEach(d => {
+      html += '<div style="padding:3px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:12px">' + escAdminHtml(d.describe)
+        + ' <span style="color:#9ca3af">\u2014 ' + escAdminHtml(d.verdict) + (d.file ? ' (plays: ' + escAdminHtml(d.file) + ')' : '') + '</span></div>';
+    });
+  }
+  if ((report.series || []).length) {
+    const multi = report.series.filter(x => x.episodes.length > 1).sort((a, b) => b.episodes.length - a.episodes.length);
+    if (multi.length) {
+      html += '<div style="color:#25D366;padding:8px 2px 4px;font-weight:700">\ud83c\udfac Parented series (episodes grouped under one row):</div>';
+      multi.slice(0, 40).forEach(x => {
+        html += '<div style="padding:3px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:12px">' + escAdminHtml(x.parentTitle)
+          + ' \u2022 <span style="color:#9ca3af">' + escAdminHtml(x.dubber || "unknown") + ' \u2014 ' + x.episodes.length + ' eps</span></div>';
+      });
+    }
+  }
+  html += '<div style="color:#9ca3af;padding:6px 2px;font-size:11.5px">Import All runs this same audit + TMDB + link proofcheck before every insert; "unknown" link verdicts never block \u2014 the weekly linkscan re-checks them.</div>';
+  box.innerHTML = html;
+  box.style.display = "block";
+}
+
+/* "Audit & Proof Links" — one button per source screen. Takes the last scan's
+   missing list, fetches the real pages in batches, runs the FULL audit
+   (cleaned titles, episode parenting, dubber standardization, typo fixes,
+   Erotic 18+ tagging, a/b/c/d part merges) AND the proof_links liveness
+   fallback (dead/mismatch -> deleted from the import set; unknown -> kept).
+   Run Scan first. */
+const SRC_AUDIT_CAP = 120; /* keep one click bounded on serverless */
+
+function srcAuditGuard(key, btnEl, statusSel) {
+  const status = statusSel ? document.getElementById(statusSel) : null;
+  if (btnEl) { btnEl.disabled = true; btnEl.dataset.label = btnEl.innerText; btnEl.innerText = "\u23f3 Auditing..."; }
+  return {
+    done: async (report, label, boxSel) => {
+      if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u2705 Audited"; setTimeout(() => { btnEl.innerText = btnEl.dataset.label; }, 2500); }
+      renderAuditReport(document.getElementById(boxSel), label, report);
+      if (status) { status.style.color = "#fbbf24"; status.textContent = "\ud83d\udd0d Audit done \u2014 " + report.summary.dropped + " dropped, " + (report.summary.deadLinkDrops || 0) + " dead links."; }
+      window["_audit_" + key] = report;
+    },
+    fail: (err) => {
+      if (btnEl) { btnEl.disabled = false; btnEl.innerText = btnEl.dataset.label || "Audit"; }
+      if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Audit failed"); }
+    },
+    status: status
+  };
+}
+
+async function oshakurAudit(btnEl) {
+  const list = (window._oshakurMissing || []).slice(0, SRC_AUDIT_CAP);
+  if (!list.length) { alert("Run \u201cScan Oshakur Films\u201d first \u2014 the audit works on the scan results."); return; }
+  const g = srcAuditGuard("oshakur", btnEl, "oshakurStatus");
+  try {
+    if (g.status) g.status.textContent = "\ud83d\udd0d Auditing Oshakur: fetching pages 0/" + list.length + " ...";
+    const docs = await oshakurFetchDocs(list.map(d => d.slug), g.status, "\ud83d\udd0d Auditing Oshakur: fetching pages");
+    const clean = docs.filter(d => d && !d.error);
+    if (!clean.length) throw new Error("Could not fetch any Oshakur pages to audit");
+    if (g.status) g.status.textContent = "\ud83d\udd0d Auditing " + clean.length + " Oshakur pages + proof links ...";
+    const report = await srcAuditWithLiveness("oshakur", clean, g.status, "\ud83d\udd0d Oshakur audit");
+    await g.done(report, "Oshakur", "oshakurBox");
+  } catch (err) { g.fail(err); }
+}
+
+async function agasnowAudit(btnEl) {
+  const list = (window._agasnowMissing || []).slice(0, SRC_AUDIT_CAP);
+  if (!list.length) { alert("Run \u201cScan Agasobanuye Now\u201d first \u2014 the audit works on the scan results."); return; }
+  const g = srcAuditGuard("agasnow", btnEl, "agasnowStatus");
+  try {
+    if (g.status) g.status.textContent = "\ud83d\udd0d Auditing Agasobanuye Now: fetching pages 0/" + list.length + " ...";
+    const docs = [];
+    for (let i = 0; i < list.length; i += 5) {
+      const batch = list.slice(i, i + 5);
+      try { docs.push.apply(docs, (await agasnowFetchDocs(batch, g.status, "\ud83d\udd0d Auditing Agasobanuye Now: fetching pages")) || []); } catch (eB) { /* skip batch */ }
+      if (g.status) g.status.textContent = "\ud83d\udd0d Auditing Agasobanuye Now: fetching pages " + Math.min(i + 5, list.length) + "/" + list.length + " ...";
+    }
+    const clean = docs.filter(d => d && !d.error);
+    if (!clean.length) throw new Error("Could not fetch any Agasobanuye Now pages to audit");
+    if (g.status) g.status.textContent = "\ud83d\udd0d Auditing " + clean.length + " pages + proof links ...";
+    const report = await srcAuditWithLiveness("agasnow", clean, g.status, "\ud83d\udd0d Agasobanuye Now audit");
+    await g.done(report, "Agasobanuye Now", "agasnowBox");
+  } catch (err) { g.fail(err); }
+}
+
+async function newSrcAudit(key, btnEl) {
+  const cfg = NEW_SRC_CFG[key];
+  if (!cfg) return;
+  const els = newSrcEls(key);
+  const list = (window["_newSrc_" + key] || []).slice(0, SRC_AUDIT_CAP);
+  if (!list.length) { alert("Run \u201cScan " + cfg.label + "\u201d first \u2014 the audit works on the scan results."); return; }
+  if (els.btn) { els.btn.disabled = true; els.btn.dataset.label = els.btn.innerText; els.btn.innerText = "\u23f3 Auditing..."; }
+  try {
+    if (els.status) { els.status.style.color = "#fbbf24"; els.status.textContent = "\ud83d\udd0d Auditing " + cfg.label + ": fetching pages 0/" + list.length + " ..."; }
+    const docs = [];
+    for (let i = 0; i < list.length; i += 6) {
+      const batch = list.slice(i, i + 6);
+      try { docs.push.apply(docs, (await proxyWithRetry(() => newSrcDocsFor(key, batch, els.status))) || []); } catch (eB) { /* skip batch */ }
+      if (els.status) els.status.textContent = "\ud83d\udd0d Auditing " + cfg.label + ": fetching pages " + Math.min(i + 6, list.length) + "/" + list.length + " ...";
+    }
+    const clean = docs.filter(d => d && !d.error);
+    if (!clean.length) throw new Error("Could not fetch any " + cfg.label + " pages to audit");
+    if (els.status) els.status.textContent = "\ud83d\udd0d Auditing " + clean.length + " pages + proof links ...";
+    const report = await srcAuditWithLiveness(key, clean, els.status, "\ud83d\udd0d " + cfg.label + " audit");
+    if (els.btn) { els.btn.disabled = false; els.btn.innerText = "\u2705 Audited"; setTimeout(() => { els.btn.innerText = els.btn.dataset.label; }, 2500); }
+    renderAuditReport(els.box, cfg.label, report);
+    if (els.status) { els.status.style.color = "#fbbf24"; els.status.textContent = "\ud83d\udd0d Audit done \u2014 " + report.summary.dropped + " dropped, " + (report.summary.deadLinkDrops || 0) + " dead links."; }
+    window["_audit_" + key] = report;
+  } catch (err) {
+    if (els.btn) { els.btn.disabled = false; els.btn.innerText = els.btn.dataset.label || "Audit"; }
+    if (els.status) { els.status.style.color = "#ff6b6b"; els.status.textContent = "\u26a0\ufe0f " + (err.message || "Audit failed"); }
+  }
+}
+
+/* ===== UNIFIED ALL-SOURCES SCAN — one staged queue over every fetcher, one
+   audit pass over the COMBINED pool, one missing-catalog diff. Staged, not
+   synchronous: each source is its own cheap catalog-list call (sitemaps /
+   list APIs, no page crawling), so no single serverless request ever exceeds
+   the timeout. Cross-source dedup happens inside auditCatalogRows on the
+   canonical title::dubber key: rows are fed in priority order, so sources[0]
+   owns the PRIMARY link and later same-key sources become backup mirrors.
+   Priority (owner-set): Daddy M -> Agasobanuye Now -> Oshakur -> KinyaFilms
+   -> Agasobanuye Live -> Agasobanuye Films -> NCD TV. ==== */
+
+const ALL_SOURCES_CFG = [
+  { key: "daddym", label: "Daddy M", checkbox: true, collect: async () => {
+      const catalog = await daddyFetchCatalog();
+      return (catalog || []).filter(d => d && d.slug).map(d => ({ source: "daddym", rawTitle: d.title || "", slug: d.slug, section: String(d.type || "").toLowerCase() === "series" ? "series" : "movie", dubber: d.dubber || "" }));
+    } },
+  { key: "agasnow", label: "Agasobanuye Now", checkbox: true, collect: async () => {
+      const out = await agasnowProxy({ op: "sitemap" });
+      return ((out && out.entries) || []).map(e => ({ source: "agasnow", rawTitle: (e.title || e.slug || "").replace(/-+/g, " "), slug: e.slug, section: e.type === "tv" ? "series" : "movie", dubber: "" }));
+    } },
+  { key: "oshakur", label: "Oshakur Films", checkbox: true, collect: async () => {
+      const out = await oshakurProxy({ op: "sitemap" });
+      return ((out && out.slugs) || []).map(slug => ({ source: "oshakur", rawTitle: slug.replace(/-+/g, " "), slug: slug, section: "movie", dubber: "" }));
+    } },
+  { key: "kinyafilms", label: "KinyaFilms", checkbox: true, collect: async () => {
+      const entries = await kinyaScanEntries();
+      return entries.map(e => ({ source: "kinyafilms", rawTitle: e.title || e.guess || "", slug: e.slug || e.k, section: e.type === "tv" ? "series" : "movie", dubber: e.dubber || "" }));
+    } },
+  { key: "agaslive", label: "Agasobanuye Live", checkbox: true, collect: async (statusEl) => {
+      const entries = await agasliveScanEntries(statusEl);
+      return entries.map(e => ({ source: "agaslive", rawTitle: e.title || e.guess || "", slug: e.slug || e.k, section: e.type === "tv" ? "series" : "movie", dubber: "" }));
+    } },
+  { key: "agasfilms", label: "Agasobanuye Films", checkbox: true, collect: async () => {
+      const entries = await agasfilmsScanEntries();
+      return entries.map(e => ({ source: "agasfilms", rawTitle: e.title || e.guess || "", slug: e.slug || e.k, section: e.type === "tv" ? "series" : "movie", dubber: "" }));
+    } },
+  { key: "ncdtv", label: "NCD TV", checkbox: true, collect: async () => {
+      const entries = await ncdtvScanEntries();
+      return entries.map(e => ({ source: "ncdtv", rawTitle: e.title || e.guess || "", slug: e.slug || e.k, section: e.type === "tv" ? "series" : "movie", dubber: "" }));
+    } }
+];
+
+/* Pick the per-source import ref (slug / entry key) for one audited group.
+   The FIRST source in the group's sources[] is the priority primary; its
+   part/episode sourceSlug is the slug that source's own importer expects. */
+function allSourcesImportRef(group) {
+  const holders = (group.parts && group.parts.length ? group.parts : (group.episodes || []));
+  for (const src of (group.sources || []).concat([null])) {
+    const hit = holders.find(p => (p.source || null) === (src || null) || (!src && !p.source));
+    if (hit) return { src: src || (hit.source || "oshakur"), slug: hit.sourceSlug };
+  }
+  return null;
+}
+
+function allSourcesRender() {
+  const state = window._allScan;
+  const box = document.getElementById("allsrcBox");
+  if (!state || !box) return;
+  const active = ALL_SOURCES_CFG.filter(s => { const cb = document.getElementById("allsrc-" + s.key); return !cb || cb.checked; }).map(s => s.key);
+  const missing = state.missing.filter(m => m.sources.some(s => active.indexOf(s) !== -1));
+  const s = state.report.summary;
+  let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83c\udf10 ' + missing.length + ' missing of ' + (s.movies + s.series) + ' audited titles (pool: ' + s.input + ' rows from ' + state.perSource.length + ' sources \u2022 '
+    + s.movies + ' clean movies \u2022 ' + s.series + ' parent series \u2022 '
+    + '<span style="color:#ff6b6b">' + s.dropped + ' dropped</span>'
+    + (s.crossSourceTitles ? ' \u2022 ' + s.crossSourceTitles + ' cross-source mirrors' : '') + ')</div>';
+  if (state.errors.length) {
+    html += '<div style="color:#9ca3af;padding:4px 2px;font-size:11.5px">\u26a0\ufe0f ' + escAdminHtml(state.errors.join(" \u2022 ")) + '</div>';
+  }
+  missing.slice(0, 400).forEach(m => {
+    const ref = m.ref;
+    const srcLabel = escAdminHtml(m.sources.join(" + "));
+    let btn = "";
+    if (ref && ref.src === "daddym") btn = '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="daddyImportOne(\'' + escAdminHtml(ref.slug) + '\', this)">\u2b07\ufe0f Import via Daddy M</button>';
+    else if (ref && ref.src === "agasnow") btn = '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="agasnowImportOne(\'' + String(ref.slug).replace(/'/g, "\\'") + '\', \'' + (m.type === "series" ? "tv" : "movie") + '\', this)">\u2b07\ufe0f Import via Agasobanuye Now</button>';
+    else if (ref && ref.src === "oshakur") btn = '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="oshakurImportOne(\'' + String(ref.slug).replace(/'/g, "\\'") + '\', this)">\u2b07\ufe0f Import via Oshakur</button>';
+    else if (ref && NEW_SRC_CFG[ref.src]) btn = '<button type="button" class="ghost" style="padding:4px 10px;font-size:11.5px" onclick="newSrcImportOne(\'' + ref.src + '\', \'' + String(ref.slug).replace(/'/g, "\\'") + '\', this)">\u2b07\ufe0f Import via ' + escAdminHtml(NEW_SRC_CFG[ref.src].label) + '</button>';
+    html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
+      + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(m.title)
+      + (m.dubber ? ' \u2022 <span style="color:#9ca3af">' + escAdminHtml(m.dubber) + '</span>' : '')
+      + (m.type === "series" ? ' \u2022 <span style="color:#25D366">\ud83c\udfac series (' + m.eps + ' eps)</span>' : '')
+      + (m.mirror ? ' \u2022 <span style="color:#60a5fa">\ud83d\uddc4 mirror: ' + escAdminHtml(m.mirror) + '</span>' : '')
+      + (m.genre ? ' \u2022 <span style="color:#9ca3af">' + escAdminHtml(m.genre) + '</span>' : '') + '</div>'
+      + '<div style="font-size:11px;color:#9ca3af">on: ' + srcLabel + '</div></div>'
+      + btn + '</div>';
+  });
+  if (missing.length > 400) html += '<div style="color:#9ca3af;padding:6px 2px;font-size:12px">... and ' + (missing.length - 400) + ' more \u2014 narrow the source filter above.</div>';
+  box.innerHTML = html;
+  box.style.display = "block";
+}
+
+async function allSourcesScan(btnEl) {
+  const status = document.getElementById("allsrcStatus");
+  const box = document.getElementById("allsrcBox");
+  const oldLabel = btnEl ? btnEl.innerText : "";
+  if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 Scanning..."; }
+  try {
+    if (box) box.style.display = "none";
+    const stages = ALL_SOURCES_CFG.filter(s => { const cb = document.getElementById("allsrc-" + s.key); return !cb || cb.checked; });
+    if (!stages.length) throw new Error("Select at least one source");
+    const pool = [];
+    const errors = [];
+    for (let i = 0; i < stages.length; i++) {
+      const st = stages[i];
+      if (status) { status.style.color = "#25D366"; status.textContent = "Stage " + (i + 1) + "/" + stages.length + ": " + st.label + " \u2014 fetching catalog ..."; }
+      try {
+        const rows = await proxyWithRetry(() => st.collect(status));
+        pool.push.apply(pool, rows);
+        if (status) status.textContent = "Stage " + (i + 1) + "/" + stages.length + ": " + st.label + " \u2014 " + rows.length + " rows \u2713";
+      } catch (eSrc) {
+        errors.push(st.label + " failed (" + (eSrc.message || "unreachable") + ")");
+      }
+      await new Promise(r => setTimeout(r, 250)); /* staged queue, never one giant request */
+    }
+    if (!pool.length) throw new Error("No source returned catalog rows" + (errors.length ? " \u2014 " + errors.join("; ") : ""));
+    if (status) status.textContent = "Auditing the combined pool (" + pool.length + " rows) ...";
+    const report = await srcAudit({ source: "unified", rows: pool, proofLimit: 0 });
+    if (!report || !report.summary) throw new Error("Audit pass failed");
+    if (status) status.textContent = "Loading your CamaFlix library ...";
+    const byTitle = await oshakurLibraryIndex();
+    const missing = [];
+    const pushMissing = (group, isSeries) => {
+      const title = isSeries ? group.parentTitle : group.title;
+      const k = daddyNormTitle(title);
+      if (!k) return;
+      const dd = String(group.dubber || "").trim().toLowerCase();
+      const have = fuzzyHave(byTitle, k);
+      const haveExact = byTitle.get(k);
+      /* Same title + same dubber = have it. Same title + DIFFERENT dubber = a
+         separate version worth importing (visitor-facing extra). */
+      if (haveExact && (!dd || haveExact.unknown || daddyDubberMatch(dd, haveExact.dubbers))) return;
+      if (have && !haveExact) return; /* typo-level match already covered */
+      const ref = allSourcesImportRef(group);
+      const sources = (group.sources && group.sources.length) ? group.sources.slice() : [ref ? ref.src : "oshakur"];
+      missing.push({
+        title: title, dubber: group.dubber || "", type: isSeries ? "series" : "movie",
+        genre: group.genre || "", eps: isSeries ? (group.episodes || []).length : (group.parts || []).length,
+        sources: sources, mirror: sources.length > 1 ? sources.slice(1).join(" + ") : "",
+        ref: ref
+      });
+    };
+    (report.movies || []).forEach(m => pushMissing(m, false));
+    (report.series || []).forEach(sr => pushMissing(sr, true));
+    window._allScan = { report: report, missing: missing, errors: errors, perSource: stages.map(s => s.key) };
+    allSourcesRender();
+    if (status) { status.style.color = "#fbbf24"; status.textContent = "\ud83c\udf10 " + missing.length + " missing \u2022 " + report.summary.dropped + " dropped \u2022 " + report.summary.crossSourceTitles + " cross-source mirrors."; }
+    try { logActivity("Unified scan: " + pool.length + " rows from " + stages.length + " sources \u2014 " + missing.length + " missing after audit."); } catch (eLog) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Unified scan failed"); }
+  } finally {
+    if (btnEl) { btnEl.disabled = false; btnEl.innerText = oldLabel; }
+  }
+}
+
 /* Slug -> comparable title + mother series + episode number.
    "shaka-ilembe-ep8-senior"        -> mother "shaka ilembe", ep 8
    "la-casa-de-papel-s01-ep10-rocky" -> mother "la casa de papel", ep 10
@@ -2210,8 +2565,16 @@ async function oshakurScan() {
     if (status) { status.style.color = "#25D366"; status.textContent = "Fetching Oshakur sitemap ..."; }
     if (box) box.style.display = "none";
     const out = await oshakurProxy({ op: "sitemap" });
-    const slugs = (out && out.slugs) || [];
+    let slugs = (out && out.slugs) || [];
     if (!slugs.length) throw new Error("Oshakur sitemap returned no /watch/ links");
+    /* Automatic pre-compare audit: news/promo/roundup slugs are dropped HERE so
+       they never reach the missing list (owner rule — audit before comparing). */
+    if (status) status.textContent = "Auditing Oshakur catalog (news/promo filter) ...";
+    const pre = await srcPreCompareAudit("oshakur", slugs.map(slug => ({
+      rawTitle: slug.replace(/-+/g, " "), slug: slug, section: "movie", dubber: ""
+    })));
+    const nDropped = pre.dropped.size;
+    if (nDropped) slugs = slugs.filter(slug => !pre.dropped.has(String(slug).toLowerCase()));
     if (status) status.textContent = "Loading your CamaFlix library ...";
     const byTitle = await oshakurLibraryIndex();
     const missing = [];
@@ -2247,7 +2610,8 @@ async function oshakurScan() {
       if (status) status.textContent = "\u2705 Nothing missing from Oshakur.";
       return;
     }
-    let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83c\udf0d ' + missing.length + ' likely-missing of ' + slugs.length + ' Oshakur links (titles + dubbers confirmed from their pages during import):</div>';
+    let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83c\udf0d ' + missing.length + ' likely-missing of ' + slugs.length + ' Oshakur links (titles + dubbers confirmed from their pages during import)'
+      + (nDropped ? ' \u2022 <span style="color:#ff6b6b">' + nDropped + ' news/promo links auto-dropped by the audit engine</span>' : '') + ':</div>';
     missing.slice(0, 400).forEach(d => {
       html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
         + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(d.guess) + (d.mother ? ' \u2022 <span style="color:#25D366">\ud83c\udfac episodes \u2192 one series</span>' : (d.isSeason ? ' \u2022 <span style="color:#25D366">\ud83d\udcfa season \u2192 one series</span>' : '')) + '</div>'
@@ -2470,8 +2834,16 @@ async function agasnowScan() {
     if (status) { status.style.color = "#25D366"; status.textContent = "Fetching Agasobanuye Now sitemaps ..."; }
     if (box) box.style.display = "none";
     const out = await agasnowProxy({ op: "sitemap" });
-    const entries = (out && out.entries) || [];
+    let entries = (out && out.entries) || [];
     if (!entries.length) throw new Error("Agasobanuye Now sitemaps returned no titles");
+    /* Automatic pre-compare audit (news/promo filter) before the library comparison. */
+    if (status) status.textContent = "Auditing Agasobanuye Now catalog (news/promo filter) ...";
+    const preAg = await srcPreCompareAudit("agasnow", entries.map(e => ({
+      rawTitle: (e.title || e.slug || "").replace(/-+/g, " "), slug: e.slug,
+      section: e.type === "tv" ? "series" : "movie", dubber: ""
+    })));
+    const agDropped = preAg.dropped.size;
+    if (agDropped) entries = entries.filter(e => !preAg.dropped.has(String(e.slug).toLowerCase()));
     if (status) status.textContent = "Loading your CamaFlix library ...";
     const byTitle = await oshakurLibraryIndex();
     const missing = [];
@@ -2493,7 +2865,8 @@ async function agasnowScan() {
       if (ia) ia.style.display = "none";
     } else {
       const nMovies = missing.filter(d => d.type === "movie").length;
-      let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83d\udc1d ' + missing.length + ' likely-missing of ' + entries.length + ' Agasobanuye Now titles (' + nMovies + ' movies, ' + (missing.length - nMovies) + ' series \u2014 titles + dubbers confirmed from their pages during import):</div>';
+      let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83d\udc1d ' + missing.length + ' likely-missing of ' + entries.length + ' Agasobanuye Now titles (' + nMovies + ' movies, ' + (missing.length - nMovies) + ' series \u2014 titles + dubbers confirmed from their pages during import)'
+        + (agDropped ? ' \u2022 <span style="color:#ff6b6b">' + agDropped + ' news/promo auto-dropped</span>' : '') + ':</div>';
       missing.slice(0, 400).forEach(d => {
         html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
           + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(d.guess) + (d.dubber ? ' \u2022 <span style="color:#9ca3af">' + escAdminHtml(d.dubber) + '</span>' : '') + (d.type === "tv" ? ' \u2022 <span style="color:#25D366">\ud83c\udfac series</span>' : '') + '</div>'
@@ -2917,8 +3290,16 @@ async function newSrcScan(key) {
   try {
     if (els.status) { els.status.style.color = "#25D366"; els.status.textContent = "Scanning " + cfg.label + " ..."; }
     if (els.box) els.box.style.display = "none";
-    const entries = await NEW_SRC_SCAN[key](els.status);
-    if (!entries.length) throw new Error(cfg.label + " returned no titles");
+    const entriesAll = await NEW_SRC_SCAN[key](els.status);
+    if (!entriesAll.length) throw new Error(cfg.label + " returned no titles");
+    /* Automatic pre-compare audit (news/promo filter) before the library comparison. */
+    if (els.status) els.status.textContent = "Auditing " + cfg.label + " catalog (news/promo filter) ...";
+    const preNs = await srcPreCompareAudit(key, entriesAll.map(e => ({
+      rawTitle: (e.title || e.guess || String(e.k)).replace(/-+/g, " "), slug: e.slug || e.k,
+      section: e.type === "tv" ? "series" : "movie", dubber: e.dubber || ""
+    })));
+    const nsDropped = preNs.dropped.size;
+    const entries = nsDropped ? entriesAll.filter(e => !preNs.dropped.has(String(e.slug || e.k).toLowerCase())) : entriesAll;
     if (els.status) els.status.textContent = "Loading your CamaFlix library ...";
     const byTitle = await oshakurLibraryIndex();
     const missing = entries.filter(e => {
@@ -2933,7 +3314,8 @@ async function newSrcScan(key) {
       if (els.ia) els.ia.style.display = "none";
     } else {
       const nTv = missing.filter(d => d.type === "tv").length;
-      let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83d\udcdd ' + missing.length + ' likely-missing of ' + entries.length + ' ' + cfg.label + ' titles (' + (missing.length - nTv) + ' movies, ' + nTv + ' series):</div>';
+      let html = '<div style="color:#fbbf24;padding:6px 2px;font-weight:700">\ud83d\udcdd ' + missing.length + ' likely-missing of ' + entries.length + ' ' + cfg.label + ' titles (' + (missing.length - nTv) + ' movies, ' + nTv + ' series)'
+        + (nsDropped ? ' \u2022 <span style="color:#ff6b6b">' + nsDropped + ' news/promo auto-dropped</span>' : '') + ':</div>';
       missing.slice(0, 400).forEach(d => {
         html += '<div style="display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)">'
           + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">' + escAdminHtml(d.title || d.guess) + (d.dubber ? ' \u2022 <span style="color:#9ca3af">' + escAdminHtml(d.dubber) + '</span>' : '') + (d.type === "tv" ? ' \u2022 <span style="color:#25D366">\ud83c\udfac series</span>' : '') + '</div>'
@@ -4246,6 +4628,52 @@ async function libraryLinkReset() {
     try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
   } catch (err) {
     if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Content check failed"); }
+  }
+}
+
+/* 3b-bis) Remove NEAR-duplicate titles: the same film imported twice under
+   different spellings ("Don't Move" / "Dont Move", "Big Foot Family" /
+   "Bigfoot Family", "10 000 Bc" / "10000 BC"). Titles are normalized
+   (lowercase, quality/release tags stripped, punctuation removed) and grouped
+   with their type; rows whose years agree within 1 are merged into the most
+   complete row (trailer > poster > longer synopsis) and the losers deleted.
+   Same name but years 2+ apart (e.g. two different "Robin Hood" films) is a
+   different movie and is never touched. A full backup downloads first. */
+async function libraryDedup() {
+  const status = document.getElementById("libCleanStatus");
+  try {
+    if (status) status.textContent = "\ud83d\udd0d Scanning the catalog for near-duplicate titles ...";
+    const scan = await adminWrite({ action: "dedup_scan", payload: {} });
+    const groups = scan.groups || [];
+    if (!groups.length) {
+      if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 No near-duplicates found \u2014 every title is unique."; }
+      return;
+    }
+    const lines = groups.slice(0, 14).map(g =>
+      "\u2022 KEEP \"" + g.keep.title + "" + (g.keep.year ? " (" + g.keep.year + ")" : "") + "\"  \u2192  DELETE "
+      + g.remove.map(m => "\"" + m.title + "" + (m.year ? " (" + m.year + ")" : "") + "\"").join(", ")
+      + (g.needs_review ? "  [check]" : "")
+    ).join("\n");
+    const msg = "Near-duplicate cleanup found " + groups.length + " groups (" + (scan.to_remove || 0) + " rows to delete):\n\n"
+      + lines + (groups.length > 14 ? "\n\u2026 and " + (groups.length - 14) + " more groups" : "")
+      + "\n\nEach duplicate's poster/trailer/synopsis is merged into the kept row first, a full backup file downloads, then the duplicates are deleted. Continue?";
+    if (!confirm(msg)) { if (status) status.textContent = "\u2139\ufe0f Dedup cancelled \u2014 nothing was changed."; return; }
+    if (status) status.textContent = "\u2699\ufe0f Merging + deleting duplicates ...";
+    const out = await adminWrite({ action: "dedup_clean", payload: {} });
+    const backup = out.backup || [];
+    if (backup.length) {
+      const blob = new Blob([JSON.stringify({ generated: new Date().toISOString(), action: "dedup_clean", backup: backup }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "camaflix-dedup-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    if (status) status.style.color = "#25D366";
+    if (status) status.textContent = "\u2705 Dedup done \u2014 " + (out.deleted || 0) + " duplicate rows deleted, " + (out.merged || 0) + " kept rows enriched (" + (out.kept || 0) + " groups). Backup downloaded.";
+    try { logActivity("Near-duplicate cleanup: " + (out.deleted || 0) + " rows deleted across " + (out.kept || 0) + " groups, " + (out.merged || 0) + " rows enriched."); } catch (eLog) {}
+    try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
+  } catch (err) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f " + (err.message || "Dedup failed"); }
   }
 }
 

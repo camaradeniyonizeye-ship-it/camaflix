@@ -645,6 +645,13 @@ function renderRelated() {
   const head = document.getElementById("relatedHead");
   const row = document.getElementById("relatedRow");
   if (!head || !row || !currentMovie) return;
+  /* The SSR watch page pre-renders "More Like This" from the full DB. While
+     the SPA catalog is still paginating in the background (MOVIES only holds
+     the inlined watch row), scoring would find nothing here and HIDE the
+     already-visible server-rendered sections \u2014 that was exactly why
+     "More Like This" kept disappearing on /watch pages. Keep the SSR cards
+     until the real catalog (or at least a meaningful slice of it) is loaded. */
+  if (MOVIES.length < 20) return;
   const cur = currentMovie;
   const genres = movieGenreList(cur).map(g => String(g).toLowerCase());
   const score = m => {
