@@ -1,10 +1,12 @@
 // --- SUPABASE CONFIGURATION WITH RESILIENT FALLBACK ---
-// Env-first: SSR pages inject window.__CF_SUPABASE__ from
-// NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (server
-// side, with SUPABASE_URL / SUPABASE_ANON_KEY fallbacks); these literals
-// stay as the last-resort fallback for standalone static pages.
-const SUPABASE_URL = (typeof window !== "undefined" && window.__CF_SUPABASE__ && window.__CF_SUPABASE__.url) || "https://tawnugozqkjukpchjehd.supabase.co";
-const SUPABASE_KEY = (typeof window !== "undefined" && window.__CF_SUPABASE__ && window.__CF_SUPABASE__.key) || "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
+// Precedence: window.__SUPABASE_URL__ / __SUPABASE_KEY__ (injected inline by
+// admin.html before the deferred modules, so the Owner Portal boots with zero
+// waterfall) → window.__CF_SUPABASE__ (SSR pages inject it from
+// NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, server
+// side, with SUPABASE_URL / SUPABASE_ANON_KEY fallbacks) → these literals as
+// the last-resort fallback for standalone static pages.
+const SUPABASE_URL = (typeof window !== "undefined" && (window.__SUPABASE_URL__ || (window.__CF_SUPABASE__ && window.__CF_SUPABASE__.url))) || "https://tawnugozqkjukpchjehd.supabase.co";
+const SUPABASE_KEY = (typeof window !== "undefined" && (window.__SUPABASE_KEY__ || (window.__CF_SUPABASE__ && window.__CF_SUPABASE__.key))) || "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 
 let _supabase = null;
 try {
