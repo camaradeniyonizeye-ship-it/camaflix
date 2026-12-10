@@ -8,7 +8,9 @@ import { Readable } from "stream";
      /api/interpreter, /api/sitemap, /api/tmdb, /api/watch,
      /api/genre/<slug>, /api/movie/<slug>, /api/page/<section>,
      /api/catalog-batch, /api/catalog-stats, /api/trailers-fetch,
-     /api/boot-catalog, /api/refresh-posters (cron)
+     /api/boot-catalog, /api/refresh-posters (cron),
+     /api/vip/paypack-init, /api/vip/paypack-webhook,
+     /api/tournament/credit (hardened Irushanwa rya Weekend referral credit)
 
    The public HTML URLs the old dispatcher also served (/watch/*, /genre/*,
    /about, ...) are now true App Router pages; /sitemap.xml, /boot-catalog
@@ -29,6 +31,8 @@ const pageHandler = require("../../../../lib/api/page/[section]");
 const catalogBatch = require("../../../../lib/api/catalog-batch");
 const catalogStats = require("../../../../lib/api/catalog-stats");
 const trailersFetch = require("../../../../lib/api/trailers-fetch");
+const paypack = require("../../../../lib/api/paypack");
+const tournament = require("../../../../lib/api/tournament");
 const { sendNotFound } = require("../../../../lib/layout");
 
 export const dynamic = "force-dynamic";
@@ -111,6 +115,13 @@ async function dispatch(request) {
       case "catalog-stats": handler = catalogStats; break;
       case "trailers-fetch": handler = trailersFetch; break;
       case "boot-catalog": handler = pageHandler; patch = { section: "home", format: "json" }; break;
+      case "vip":
+        if (segs[2] === "paypack-init") { handler = paypack; patch = { action: "init" }; }
+        else if (segs[2] === "paypack-webhook") { handler = paypack; patch = { action: "webhook" }; }
+        break;
+      case "tournament":
+        if (segs[2] === "credit") { handler = tournament; patch = { action: "credit" }; }
+        break;
     }
   }
 

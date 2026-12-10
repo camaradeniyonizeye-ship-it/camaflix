@@ -85,12 +85,37 @@ function handleRefParam() {
     if (r && r !== myRefCode()) localStorage.setItem("camaflix_ref_by", r);
   } catch (e) {}
 }
+/* Hardened referral credit (Irushanwa rya Weekend): the server credits at
+   most 1 hit per visitor hash (IP + UA + device) per 24h and requires proof
+   of at least 60s of real playback (watch heartbeat) before counting a
+   referral — incognito/VPN farming no longer scores. */
+let _vipxWatchSeconds = 0;
+let _vipxWatchBound = false;
+function bindWatchHeartbeat() {
+  if (_vipxWatchBound) return;
+  _vipxWatchBound = true;
+  document.addEventListener("timeupdate", function (e) {
+    try {
+      const v = e.target;
+      if (!v || v.tagName !== "VIDEO" || v.paused) return;
+      _vipxWatchSeconds += 0.25;
+      if (_vipxWatchSeconds >= 60) awardReferral();
+    } catch (eH) {}
+  }, true);
+}
+bindWatchHeartbeat();
 async function awardReferral() {
   try {
     const by = localStorage.getItem("camaflix_ref_by");
-    if (!by || localStorage.getItem("camaflix_ref_awarded") === "1" || !_supabase) return;
-    const { error } = await _supabase.from('tournament_hits').insert([{ ref: by, device: deviceId() }]);
-    if (!error) localStorage.setItem("camaflix_ref_awarded", "1");
+    if (!by || localStorage.getItem("camaflix_ref_awarded") === "1") return;
+    if (_vipxWatchSeconds < 60) { bindWatchHeartbeat(); return; }
+    const r = await fetch("/api/tournament/credit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ref: by, device_id: deviceId(), watch_seconds: Math.round(_vipxWatchSeconds) })
+    });
+    const j = await r.json().catch(() => null);
+    if (j && j.credited) localStorage.setItem("camaflix_ref_awarded", "1");
   } catch (e) {}
 }
 async function joinTournament() {
