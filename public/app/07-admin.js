@@ -1027,7 +1027,7 @@ async function runDbHygiene(mode) {
   if (wrap) wrap.style.display = "none";
   if (progress) { progress.style.color = "#ccc"; progress.textContent = "Starting " + (apply ? "repair" : "dry run") + " on " + ((tableSel && tableSel.value) || "movies") + "..."; }
 
-  const totals = { scanned: 0, repaired: 0, dead: 0 };
+  const totals = { scanned: 0, repaired: 0, dead: 0, saved: 0, dbErrors: 0 };
   let offset = 0;
   let total = null;
 
@@ -1044,8 +1044,12 @@ async function runDbHygiene(mode) {
       total = Number.isFinite(d.total) ? d.total : total;
       totals.scanned += d.scanned || 0;
       totals.repaired += d.repairedCount || 0;
-      totals.dead += d.deadLinksCount || 0;
-      if (progress) progress.textContent = "Scanned " + totals.scanned + " of " + (total == null ? "?" : total) + " \u2022 Repaired: " + totals.repaired + " \u2022 Dead Links: " + totals.dead;
+      totals.saved += d.savedCount || 0;
+      totals.dbErrors += d.dbErrors || 0;
+      if (progress) progress.textContent = "Scanned " + totals.scanned + " of " + (total == null ? "?" : total) +
+        " \u2022 Repaired: " + totals.repaired +
+        (apply ? " \u2022 Saved to DB: " + totals.saved + " \u2022 DB Errors: " + totals.dbErrors : "") +
+        " \u2022 Dead Links: " + totals.dead;
 
       if (tbody && Array.isArray(d.changes) && d.changes.length) {
         if (wrap) wrap.style.display = "block";
@@ -1069,10 +1073,15 @@ async function runDbHygiene(mode) {
     }
     if (progress) {
       progress.textContent = "Done \u2014 Scanned " + totals.scanned + " of " + (total == null ? totals.scanned : total) +
-        " \u2022 Repaired: " + totals.repaired + " \u2022 Dead Links: " + totals.dead + (apply ? "" : " (dry run, nothing written)");
-      progress.style.color = "#4ade80";
+        " \u2022 Repaired: " + totals.repaired +
+        (apply ? " \u2022 Saved to DB: " + totals.saved + " \u2022 DB Errors: " + totals.dbErrors : "") +
+        " \u2022 Dead Links: " + totals.dead + (apply ? "" : " (dry run, nothing written)");
+      progress.style.color = totals.dbErrors > 0 ? "#fbbf24" : "#4ade80";
     }
-    logActivity("DB hygiene " + (apply ? "apply" : "preview") + ": scanned " + totals.scanned + ", repaired " + totals.repaired + ", dead links " + totals.dead + ".");
+    logActivity("DB hygiene " + (apply ? "apply" : "preview") + ": scanned " + totals.scanned +
+      ", repaired " + totals.repaired +
+      (apply ? ", saved to DB " + totals.saved + ", db errors " + totals.dbErrors : "") +
+      ", dead links " + totals.dead + ".");
   } catch (err) {
     if (progress) { progress.textContent = "Error: " + err.message; progress.style.color = "#f87171"; }
   } finally {
