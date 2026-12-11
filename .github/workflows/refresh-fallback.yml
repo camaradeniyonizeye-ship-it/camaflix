@@ -1,0 +1,34 @@
+name: Refresh fallback catalog
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Crawl sources (listing pages only)
+        run: node scripts/build-rich-fallback.mjs
+
+      - name: Commit snapshot if changed
+        run: |
+          if git diff --quiet -- data/catalog-fallback.json; then
+            echo "Snapshot unchanged - nothing to commit"
+          else
+            git config user.name "camaradeniyonizeye-ship-it"
+            git config user.email "camaradeniyonizeye@gmail.com"
+            git add -- data/catalog-fallback.json
+            git commit -m "Weekly fallback catalog refresh"
+            git push
+          fi

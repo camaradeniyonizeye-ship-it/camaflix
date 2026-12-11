@@ -14,6 +14,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:clean": "node scripts/clean-catalog-db.mjs"
+    "db:clean": "node scripts/clean-catalog-db.mjs",
+    "build:fallback": "node scripts/build-rich-fallback.mjs"
   }
 }
