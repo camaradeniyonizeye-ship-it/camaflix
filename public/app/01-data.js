@@ -419,13 +419,14 @@ function cfDriveDirect(u) {
 function buildDownloadUrl(rawUrl, filename) {
   const url = (rawUrl || "").trim();
   if (!url || url === "#") return "#";
-  /* Download-proxy worker (set by the SSR watch page as window.CF_DL_WORKER
-     from NEXT_PUBLIC_DOWNLOAD_WORKER_URL): direct files and Drive links are
-     streamed through <worker>/?url=&title= with attachment headers, offloading
-     all bandwidth from Vercel. Host landing pages (Mega, MediaFire, YouTube)
-     never reach the worker - the raw link is returned so the visitor opens
-     the host's own download page. */
-  const wb = (typeof window !== "undefined" && window.CF_DL_WORKER) || "";
+  /* Download-proxy worker: locked in-code default so downloads work even when
+     NEXT_PUBLIC_DOWNLOAD_WORKER_URL was never set on the Vercel build (the SSR
+     watch page sets window.CF_DL_WORKER from the same env-or-default pair).
+     Direct files and Drive links stream through <worker>/?url=&title= with
+     attachment headers, offloading all bandwidth from Vercel. Host landing
+     pages (Mega, MediaFire, YouTube) never reach the worker - the raw link is
+     returned so the visitor opens the host's own download page. */
+  const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"https://mp4-proxy.camaradeniyonizeye.workers.dev";
   if (wb && !/(mega\.nz|mediafire\.com|youtube\.com|youtu\.be)/i.test(url)) {
     const direct = cfDriveDirect(url);
     if (isDirectFileUrl(direct)) {
