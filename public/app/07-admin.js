@@ -2225,8 +2225,12 @@ async function daddyInsertMovie(payload) {
   let attempt = { ...payload };
   for (;;) {
     try {
-      await adminWrite({ action: "insert", table: "movies", payload: attempt });
-      return;
+      const saved = await adminWrite({ action: "insert", table: "movies", payload: attempt });
+      /* Never report an import as done when Supabase actually stored nothing. */
+      if (!Array.isArray(saved) || !saved.length) {
+        throw new Error("Supabase accepted the insert but saved 0 rows — check SUPABASE_SERVICE_ROLE_KEY in Vercel and that the movies/series tables exist");
+      }
+      return saved;
     } catch (errIns) {
       if (/Could not find the|column .* does not exist|schema cache/i.test(errIns.message || "")) {
         const opt = OPTIONAL_COLUMNS.find(k => k in attempt);
@@ -2403,7 +2407,7 @@ async function daddyImportAll() {
   const status = document.getElementById("daddyMissingStatus");
   const box = document.getElementById("daddyMissingBox");
   if (btn) btn.disabled = true;
-  let ok = 0, failed = 0, noLinks = 0;
+  let ok = 0, failed = 0, noLinks = 0, lastErr = "";
   for (let i = 0; i < groups.length; i++) {
     const g = groups[i];
     if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing " + (i + 1) + "/" + groups.length + ": " + daddyCleanTitle(g[0].title) + (g.length > 1 ? " (" + g.length + " episode docs \u2192 one series)" : "") + " ..."; }
@@ -2424,17 +2428,23 @@ async function daddyImportAll() {
       await daddyInsertMovie(payload);
       ok++;
       try { logActivity("Imported from Daddy M: \"" + payload.title + "\"."); } catch (eLog) {}
-    } catch (eImp) { failed++; }
+    } catch (eImp) { failed++; lastErr = (eImp && eImp.message) || lastErr || "unknown error"; }
     await new Promise(res => setTimeout(res, 250));
   }
   if (btn) { btn.disabled = false; btn.style.display = "none"; }
   window._daddyMissing = [];
   if (box) {
-    box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 Bulk import finished \u2014 ' + ok + " imported"
-      + (noLinks ? ", " + noLinks + " skipped (no video links on Daddy M)" : "")
-      + (failed ? ", " + failed + " failed" : "") + ".</div>";
+    box.innerHTML = failed
+      ? '<div style="color:#ff6b6b;border:1px solid #7f1d1d;background:rgba(127,29,29,.25);padding:10px;border-radius:8px;margin-bottom:6px"><b>' + failed + " title" + (failed === 1 ? "" : "s") + " failed to save.</b> Last error: " + escAdminHtml(lastErr || "unknown") + (ok ? " \u2014 the other titles saved fine." : " Nothing was written to Supabase.") + "</div>"
+        + '<div style="color:#25D366;padding:8px">\u2705 Bulk import finished \u2014 Saved to Supabase: ' + ok
+        + (noLinks ? ", " + noLinks + " skipped (no video links on Daddy M)" : "") + ".</div>"
+      : '<div style="color:#25D366;padding:8px">\u2705 Bulk import finished \u2014 Saved to Supabase: ' + ok
+        + (noLinks ? ", " + noLinks + " skipped (no video links on Daddy M)" : "") + ".</div>";
   }
-  if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported " + ok + " titles into Supabase."; }
+  if (status) {
+    if (failed) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f Saved to Supabase: " + ok + " \u2022 Failed: " + failed + (lastErr ? " \u2014 " + lastErr : ""); }
+    else { status.style.color = "#25D366"; status.textContent = "\u2705 Saved to Supabase: " + ok + " title" + (ok === 1 ? "" : "s") + "."; }
+  }
   try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
 }
 
@@ -3672,7 +3682,7 @@ async function newSrcImportAll(key) {
   if (!confirm("Import all " + list.length + " likely-missing titles from " + cfg.label + " into Supabase?\n\n" + (list.length - nTv) + " movies + " + nTv + " series. Every title is verified against TMDB at import; titles CamaFlix already has are skipped. Keep this tab open and online.")) return;
   if (els.ia) els.ia.disabled = true;
   const byTitle = await oshakurLibraryIndex();
-  let ok = 0, skipped = 0, failed = 0, noLinks = 0;
+  let ok = 0, skipped = 0, failed = 0, noLinks = 0, lastErr = "";
   const BATCH = key === "kinyafilms" ? 6 : 4;
   for (let i = 0; i < list.length; i += BATCH) {
     const batch = list.slice(i, i + BATCH);
@@ -3680,7 +3690,7 @@ async function newSrcImportAll(key) {
     let docs = [];
     try {
       docs = await proxyWithRetry(() => newSrcDocsFor(key, batch, els.status));
-    } catch (eBatch) { failed += batch.length; continue; }
+    } catch (eBatch) { failed += batch.length; lastErr = (eBatch && eBatch.message) || lastErr || "source fetch failed"; continue; }
     for (const e of batch) {
       const doc = (docs || []).find(x => x && !x.error && String(x.slug) === String(e.k));
       if (!doc) { failed++; continue; }
@@ -3697,20 +3707,27 @@ async function newSrcImportAll(key) {
         ok++;
         try { logActivity("Imported from " + cfg.label + ": \"" + payload.title + "\"."); } catch (eLog) {}
         if (have) have.dubbers.add(dd || "unknown");
-      } catch (eImp) { failed++; }
+      } catch (eImp) { failed++; lastErr = (eImp && eImp.message) || lastErr || "unknown error"; }
       await new Promise(r => setTimeout(r, 200));
     }
   }
   if (els.ia) { els.ia.disabled = false; els.ia.style.display = "none"; }
   window["_newSrc_" + key] = [];
   if (els.box) {
-    els.box.innerHTML = '<div style="color:#25D366;padding:8px">\u2705 ' + cfg.label + " import finished \u2014 " + ok + " imported"
-      + (skipped ? ", " + skipped + " skipped (already have)" : "")
-      + (noLinks ? ", " + noLinks + " skipped (no video links)" : "")
-      + (failed ? ", " + failed + " failed" : "") + ".</div>";
+    els.box.innerHTML = failed
+      ? '<div style="color:#ff6b6b;border:1px solid #7f1d1d;background:rgba(127,29,29,.25);padding:10px;border-radius:8px;margin-bottom:6px"><b>' + failed + " title" + (failed === 1 ? "" : "s") + " failed to save.</b> Last error: " + escAdminHtml(lastErr || "unknown") + (ok ? " — the other titles saved fine." : " Nothing was written to Supabase.") + "</div>"
+        + '<div style="color:#25D366;padding:8px">' + cfg.label + " import finished \u2014 Saved to Supabase: " + ok
+        + (skipped ? ", " + skipped + " skipped (already have)" : "")
+        + (noLinks ? ", " + noLinks + " skipped (no video links)" : "") + ".</div>"
+      : '<div style="color:#25D366;padding:8px">\u2705 ' + cfg.label + " import finished \u2014 Saved to Supabase: " + ok
+        + (skipped ? ", " + skipped + " skipped (already have)" : "")
+        + (noLinks ? ", " + noLinks + " skipped (no video links)" : "") + ".</div>";
     els.box.style.display = "block";
   }
-  if (els.status) { els.status.style.color = "#25D366"; els.status.textContent = "\u2705 Imported " + ok + " titles from " + cfg.label + "."; }
+  if (els.status) {
+    if (failed) { els.status.style.color = "#ff6b6b"; els.status.textContent = "\u26a0\ufe0f Saved to Supabase: " + ok + " \u2022 Failed: " + failed + (lastErr ? " \u2014 " + lastErr : ""); }
+    else { els.status.style.color = "#25D366"; els.status.textContent = "\u2705 Saved to Supabase: " + ok + " title" + (ok === 1 ? "" : "s") + " from " + cfg.label + "."; }
+  }
   try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
 }
 
