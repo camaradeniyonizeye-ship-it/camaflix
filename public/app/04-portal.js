@@ -160,10 +160,18 @@ async function openMovie(title, autoPlay = false, opts = null) {
   if (!Array.isArray(m.episodes) && !m.__epTried && _supabase && m.id) {
     m.__epTried = true;
     try {
-      const hy = await Promise.race([
+      /* Split tables: series rows live in the dedicated `series` table after
+         the migration — try movies first, then series. */
+      let hy = await Promise.race([
         _supabase.from("movies").select("id,episodes").eq("id", m.id).single(),
         new Promise(r => setTimeout(() => r({ data: null }), 4000))
       ]);
+      if (!(hy && hy.data && Array.isArray(hy.data.episodes) && hy.data.episodes.length)) {
+        hy = await Promise.race([
+          _supabase.from("series").select("id,episodes").eq("id", m.id).single(),
+          new Promise(r => setTimeout(() => r({ data: null }), 4000))
+        ]);
+      }
       if (hy && hy.data && Array.isArray(hy.data.episodes) && hy.data.episodes.length) m.episodes = hy.data.episodes;
     } catch (eHy) {}
   }
