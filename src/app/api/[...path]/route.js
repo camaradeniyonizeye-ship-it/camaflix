@@ -1,4 +1,5 @@
 import { Readable } from "stream";
+import { revalidatePath } from "next/cache";
 
 /* Single serverless function for every /api/* endpoint. Vercel Hobby caps
    deployments at 12 serverless functions, so the legacy api/*.js handlers
@@ -99,6 +100,20 @@ async function dispatch(request) {
   const url = new URL(request.url);
   const segs = url.pathname.split("/").filter(Boolean);
 
+  /* Admin writes (db-hygiene apply, movie/series save, bulk repair) MUST run
+     with the service role key — the anon key is RLS-read-only, so without it
+     every write would silently fail. Fail loudly instead of falling back. */
+  if (
+    segs[0] === "api" && segs[1] === "admin" &&
+    request.method !== "GET" && request.method !== "HEAD" &&
+    !process.env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    const guard = makeRes();
+    guard.res.statusCode = 500;
+    guard.res.json({ ok: false, error: "Missing SUPABASE_SERVICE_ROLE_KEY on server — writes blocked by RLS" });
+    return new Response(Buffer.concat(guard.chunks), { status: guard.code(), headers: guard.headers });
+  }
+
   let handler = null;
   let patch = null;
 
@@ -159,6 +174,20 @@ async function dispatch(request) {
       out.res.setHeader("Content-Type", "text/plain; charset=utf-8");
       out.res.end("Server error");
     }
+  }
+  /* Admin mutations that touch movies/series (db-hygiene apply mode, portal
+     saves, bulk repair) bust the ISR cache so live pages show the new rows
+     immediately instead of up to the revalidate window later. */
+  if (
+    segs[0] === "api" && segs[1] === "admin" &&
+    request.method !== "GET" && request.method !== "HEAD" &&
+    out.code() < 400
+  ) {
+    try {
+      revalidatePath("/");
+      revalidatePath("/movies");
+      revalidatePath("/series");
+    } catch (e) { /* cache invalidation is best-effort */ }
   }
   if (!out.headers.has("content-type") && out.chunks.length) {
     out.headers.set("content-type", "text/html; charset=utf-8");
