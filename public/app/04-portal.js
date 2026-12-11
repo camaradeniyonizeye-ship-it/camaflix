@@ -324,6 +324,14 @@ function switchMoviePart(part) {
   document.getElementById("wTitle").innerText = `${toTitleCase(currentMovie.title)} (Part ${part})`;
   try { history.replaceState(null, "", watchPathFor(currentMovie, 0)); } catch (e) {}
   setWatchTitle(currentMovie, " (Part " + part + ")");
+  const dlBtn = document.getElementById("wDownloadBtn");
+  if (dlBtn && (dlBtn.getAttribute("href") || "").indexOf("/api/download") === 0) {
+    const pSlug = String(currentMovie.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const pHref = `/api/download?slug=${encodeURIComponent(pSlug)}&type=movie&part=${pIdx + 1}&f=${encodeURIComponent((currentMovie.title || "Camaflix") + "-Part-" + part + "-Camaflix.mp4")}`;
+    dlBtn.setAttribute("href", pHref);
+    dlBtn.setAttribute("data-url", pHref);
+    dlBtn.setAttribute("data-filename", (currentMovie.title || "Camaflix") + "-Part-" + part + "-Camaflix.mp4");
+  }
   switchServer(activeServer);
 }
 
