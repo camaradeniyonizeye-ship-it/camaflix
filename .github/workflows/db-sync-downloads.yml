@@ -1,0 +1,44 @@
+name: Sync download links to DB
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview changes without writing"
+        type: boolean
+        default: false
+  schedule:
+    # Daily 03:00 UTC — retries anything queued by a Supabase limit and
+    # fills empty download fields from the enriched catalog. Idempotent:
+    # existing DB values are never overwritten.
+    - cron: "0 3 * * *"
+
+concurrency:
+  group: db-sync-downloads
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Push download links via Owner Portal admin API
+        env:
+          ADMIN_PIN: ${{ secrets.ADMIN_PIN }}
+          SITE: ${{ vars.ADMIN_SITE || 'https://camaflixfilms.vercel.app' }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then ARGS="--dry"; fi
+          node scripts/push-downloads-to-db.mjs $ARGS
+      - name: Commit retry queue updates
+        if: always()
+        run: |
+          if [ -s data/db-push-backup.json ] && ! git diff --quiet data/db-push-backup.json; then
+            git config user.name "camaradeniyonizeye-ship-it"
+            git config user.email "camaradeniyonizeye@gmail.com"
+            git add data/db-push-backup.json
+            git commit -m "DB sync: update download-link retry queue"
+            git push
+          fi
