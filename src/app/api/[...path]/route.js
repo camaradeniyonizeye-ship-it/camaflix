@@ -18,6 +18,7 @@ import { Readable } from "stream";
    and /genre/* reach this function through next.config.js rewrites. */
 
 const admin = require("../../../../lib/api/admin");
+const adminDbHygiene = require("../../../../lib/api/db-hygiene");
 const adminPasskeys = require("../../../../lib/api/admin-passkeys");
 const chat = require("../../../../lib/api/chat");
 const clip = require("../../../../lib/api/clip");
@@ -104,6 +105,7 @@ async function dispatch(request) {
     switch (segs[1]) {
       case "admin":
         if (segs[2] === "passkeys") { handler = adminPasskeys; }
+        else if (segs[2] === "db-hygiene") { handler = adminDbHygiene; }
         else handler = admin;
         break;
       case "refresh-posters": handler = admin; patch = { action: "refresh_posters" }; break;
