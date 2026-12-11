@@ -84,16 +84,24 @@ function countsRefresh() {
   if (!_supabase || window.CATALOG_FINAL) { if (!_supabase) countsFromServer(); return; }
   countsFromServer();
   (async () => {
-    let total = 0, series = 0;
+    let total = 0, series = 0, moviesOnly = 0;
     try {
       const r1 = await _supabase.from("movies").select("id", { count: "exact", head: true });
       total = r1.count || 0;
-      const r2 = await _supabase.from("movies").select("id", { count: "exact", head: true }).eq("type", "series");
-      series = r2.count || 0;
+      moviesOnly = total;
+      /* Split tables: count series from the dedicated `series` table, falling
+         back to the movies type filter while the table does not exist yet. */
+      const r2 = await _supabase.from("series").select("id", { count: "exact", head: true });
+      if (!r2.error) series = r2.count || 0;
+      else {
+        const r3 = await _supabase.from("movies").select("id", { count: "exact", head: true }).eq("type", "series");
+        series = r3.count || 0;
+        moviesOnly = Math.max(0, total - series);
+      }
     } catch (eKC) { return; }
     if (!total) { countsFromServer(); return; }
     const k = window.KNOWN_COUNTS;
-    k.movies = Math.max(k.movies, total - series);
+    k.movies = Math.max(k.movies, moviesOnly);
     k.series = Math.max(k.series, series);
     k.total = Math.max(k.total, total);
     countsSave();
@@ -165,6 +173,22 @@ async function loadMoviesFromCloud() {
       all = all.concat(page);
       if (page.length < PAGE) break;
     }
+    /* Split tables: merge the rows living in the dedicated `series` table
+       (silently skipped while that table does not exist yet). */
+    try {
+      let seriesRows = [];
+      for (let off = 0; ; off += PAGE) {
+        const { data: page, error: pageErr } = await _supabase.from('series')
+          .select(CATALOG_FIELDS).order('id', { ascending: false }).range(off, off + PAGE - 1);
+        if (pageErr || !Array.isArray(page) || !page.length) break;
+        seriesRows = seriesRows.concat(page);
+        if (page.length < PAGE) break;
+      }
+      if (seriesRows.length) {
+        const ids = new Set(seriesRows.map(r => r.id));
+        all = all.filter(r => String(r.type || "").toLowerCase() !== "series" && !ids.has(r.id)).concat(seriesRows);
+      }
+    } catch (eSeries) {}
     if (all.length) {
       try {
         localStorage.setItem("camaflix_movies_cache_v3", JSON.stringify(all));
@@ -204,17 +228,22 @@ async function loadEpisodesInBackground() {
     try {
       const PAGE = 1000;
       let merged = false;
-      for (let off = 0; ; off += PAGE) {
-        const { data, error } = await _supabase.from("movies")
-          .select("id,episodes").not("episodes", "is", null)
-          .order("id", { ascending: false }).range(off, off + PAGE - 1);
-        if (error || !Array.isArray(data) || !data.length) break;
-        for (const row of data) {
-          const m = MOVIES.find(x => x.id === row.id);
-          if (m && !Array.isArray(m.episodes) && Array.isArray(row.episodes) && row.episodes.length) m.episodes = row.episodes;
+      /* Split tables: episode backfill walks movies AND the dedicated series
+         table (the series walk is skipped while the table does not exist). */
+      const tables = ["movies", "series"];
+      for (const tbl of tables) {
+        for (let off = 0; ; off += PAGE) {
+          const { data, error } = await _supabase.from(tbl)
+            .select("id,episodes").not("episodes", "is", null)
+            .order("id", { ascending: false }).range(off, off + PAGE - 1);
+          if (error || !Array.isArray(data) || !data.length) break;
+          for (const row of data) {
+            const m = MOVIES.find(x => x.id === row.id);
+            if (m && !Array.isArray(m.episodes) && Array.isArray(row.episodes) && row.episodes.length) m.episodes = row.episodes;
+          }
+          merged = true;
+          if (data.length < PAGE) break;
         }
-        merged = true;
-        if (data.length < PAGE) break;
       }
       /* Guarded repaint: renderAllCatalogs lives in 07-admin (owner tooling,
          not in the public CORE loader). Without the guard this silently
@@ -246,11 +275,17 @@ async function syncLocalMoviesToCloud(btn) {
   if (btn) { btn.disabled = true; btn.innerText = "Syncing..."; }
   try {
     const { data: cloudRows, error: selErr } = await _supabase.from('movies').select('id, title');
+    let cloudTitles = new Set((cloudRows || []).map(r => (r.title || "").trim().toLowerCase()));
+    /* Split tables: series rows live in the dedicated `series` table after the
+       migration — include their titles in the dedupe set. */
+    try {
+      const { data: seriesRows } = await _supabase.from('series').select('id, title');
+      (seriesRows || []).forEach(r => cloudTitles.add((r.title || "").trim().toLowerCase()));
+    } catch (eSeries) {}
     if (selErr) {
       alert("Supabase Save Error: " + selErr.message);
       return;
     }
-    const cloudTitles = new Set((cloudRows || []).map(r => (r.title || "").trim().toLowerCase()));
     const missing = localExtras.filter(m => !cloudTitles.has((m.title || "").trim().toLowerCase()));
     if (!missing.length) {
       localStorage.setItem("camaflix_local_movies_v1", "[]");
