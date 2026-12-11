@@ -2713,6 +2713,10 @@ function allSourcesRender() {
   if (state.errors.length) {
     html += '<div style="color:#9ca3af;padding:4px 2px;font-size:11.5px">\u26a0\ufe0f ' + escAdminHtml(state.errors.join(" \u2022 ")) + '</div>';
   }
+  const importable = missing.filter(m => m.ref && m.ref.slug).length;
+  if (importable) {
+    html += '<div style="padding:6px 2px"><button type="button" id="allsrcImportAllBtn" class="ghost" onclick="allSourcesImportAll(this)" title="Import every missing title from this unified audit \u2014 each one from its priority source" style="padding:7px 14px;font-size:12.5px">\u2b07\ufe0f Import all ' + importable + ' missing</button></div>';
+  }
   missing.slice(0, 400).forEach(m => {
     const ref = m.ref;
     const srcLabel = escAdminHtml(m.sources.join(" + "));
@@ -2733,6 +2737,45 @@ function allSourcesRender() {
   if (missing.length > 400) html += '<div style="color:#9ca3af;padding:6px 2px;font-size:12px">... and ' + (missing.length - 400) + ' more \u2014 narrow the source filter above.</div>';
   box.innerHTML = html;
   box.style.display = "block";
+}
+
+/* Import every missing title from the unified audit, one at a time, through
+   each entry's priority-source importer (same pipeline as the per-item
+   buttons: proofcheck + TMDB verify + insert). */
+async function allSourcesImportAll(btnEl) {
+  const state = window._allScan;
+  const status = document.getElementById("allsrcStatus");
+  if (!state || !Array.isArray(state.missing) || !state.missing.length) return;
+  const items = state.missing.filter(m => m.ref && m.ref.slug);
+  if (!items.length) {
+    if (status) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f No importable entries \u2014 the missing list has no source slugs"; }
+    return;
+  }
+  if (!confirm("Import all " + items.length + " missing titles from the unified audit into Supabase?\n\nEach title is fetched from its priority source, proofchecked and TMDB-verified, then inserted. This runs one by one and can take several minutes. Keep this tab open and online.")) return;
+  if (btnEl) btnEl.disabled = true;
+  let ok = 0, failed = 0, lastErr = "";
+  for (let i = 0; i < items.length; i++) {
+    const m = items[i];
+    if (status) { status.style.color = "#25D366"; status.textContent = "\u2b07\ufe0f Importing " + (i + 1) + "/" + items.length + ": " + (m.title || m.ref.slug) + " ..."; }
+    try {
+      if (m.ref.src === "daddym") await daddyImportOne(m.ref.slug, null);
+      else if (m.ref.src === "agasnow") await agasnowImportOne(m.ref.slug, m.type === "series" ? "tv" : "movie", null);
+      else if (m.ref.src === "oshakur") await oshakurImportOne(m.ref.slug, null);
+      else if (NEW_SRC_CFG[m.ref.src]) await newSrcImportOne(m.ref.src, m.ref.slug, null);
+      else throw new Error("No importer for source " + m.ref.src);
+      ok++;
+      state.missing = state.missing.filter(x => x !== m);
+    } catch (eImp) { failed++; lastErr = (eImp && eImp.message) || lastErr || "unknown error"; }
+    await new Promise(r => setTimeout(r, 250));
+  }
+  if (btnEl) btnEl.disabled = false;
+  allSourcesRender();
+  if (status) {
+    if (failed) { status.style.color = "#ff6b6b"; status.textContent = "\u26a0\ufe0f Saved to Supabase: " + ok + " \u2022 Failed: " + failed + (lastErr ? " \u2014 " + lastErr : ""); }
+    else { status.style.color = "#25D366"; status.textContent = "\u2705 Saved to Supabase: " + ok + " title" + (ok === 1 ? "" : "s") + " from the unified audit."; }
+  }
+  try { logActivity("Unified import: saved to Supabase " + ok + ", failed " + failed + "."); } catch (eLog) {}
+  try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eLoad) {}
 }
 
 async function allSourcesScan(btnEl) {
@@ -3653,7 +3696,22 @@ async function newSrcImportOne(key, k, btnEl) {
   if (btnEl) { btnEl.disabled = true; btnEl.innerText = "\u23f3 ..."; }
   try {
     const list = window["_newSrc_" + key] || [];
-    const entry = list.find(e => String(e.k) === String(k));
+    let entry = list.find(e => String(e.k) === String(k));
+    if (!entry) {
+      /* Unified-audit path: the per-source scan was never run, so there is no
+         scan-state entry. Import straight from the source slug/id so the
+         auditor's per-item import buttons always work. */
+      entry = { k: String(k), slug: String(k), title: "", guess: String(k), type: /(-s\d{1,2}(-|$)|season)/i.test(String(k)) ? "tv" : "movie" };
+      if (key === "kinyafilms") {
+        const id = parseInt(String(k).replace(/^kinyafilms-/, ""), 10);
+        if (!id) throw new Error("Entry not found \u2014 run the KinyaFilms scan first");
+        const out = await newSrcProxy("kinyafilms", { op: "rows", ids: [id] });
+        const doc = (out && out.docs && out.docs[0]) || null;
+        if (!doc || !doc.title) throw new Error("Entry not found \u2014 run the KinyaFilms scan first");
+        entry.doc = doc;
+        entry.type = doc.type === "Season" ? "tv" : "movie";
+      }
+    }
     if (!entry) throw new Error("Entry not found \u2014 scan again");
     const docs = await proxyWithRetry(() => newSrcDocsFor(key, [entry], els.status));
     const doc = (docs || []).find(d => d && !d.error && String(d.slug) === String(k));
@@ -5205,15 +5263,17 @@ function _portalChip(n, label, color) {
 async function loadPortalMetrics() {
   ensurePortalLiveBar();
   /* The live `movies` table has no slug column (slugs derive from titles), so
-     selecting slug here makes every dashboard query fail. */
-  const slim = "id,title,type,interpreter,created_at,broken";
+     selecting slug here makes every dashboard query fail. The interpreter/
+     dubber column is `dubber` — `interpreter` and `broken` do not exist and
+     would fail every dashboard query (verified live against PostgREST). */
+  const slim = "id,title,type,dubber,created_at";
   /* Every query settles on its own, so a movies failure can be reported
      exactly while the interpreters / VIP counts still render. */
   const [moviesR, dubbersR, vipR, recentR] = await Promise.allSettled([
     adminRead("movies", { select: slim, limit: 20000 }),
     adminRead("dubbers", { select: "id,name,img", limit: 2000 }),
     adminRead("vip_tokens", { select: "id,created_at,device_id", limit: 5000 }),
-    adminRead("movies", { select: "id,title,type,interpreter,created_at", order: "created_at.desc", limit: 8 })
+    adminRead("movies", { select: "id,title,type,dubber,created_at", order: "created_at.desc", limit: 8 })
   ]);
   const failMsg = r => (r && r.reason && r.reason.message) ? r.reason.message : "query failed";
   const rows = moviesR.status === "fulfilled" ? moviesR.value : null;
