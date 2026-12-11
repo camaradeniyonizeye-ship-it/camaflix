@@ -5178,14 +5178,16 @@ function _portalChip(n, label, color) {
 
 async function loadPortalMetrics() {
   ensurePortalLiveBar();
-  const slim = "id,title,slug,type,interpreter,created_at,broken";
+  /* The live `movies` table has no slug column (slugs derive from titles), so
+     selecting slug here makes every dashboard query fail. */
+  const slim = "id,title,type,interpreter,created_at,broken";
   /* Every query settles on its own, so a movies failure can be reported
      exactly while the interpreters / VIP counts still render. */
   const [moviesR, dubbersR, vipR, recentR] = await Promise.allSettled([
     adminRead("movies", { select: slim, limit: 20000 }),
     adminRead("dubbers", { select: "id,name,img", limit: 2000 }),
     adminRead("vip_tokens", { select: "id,created_at,device_id", limit: 5000 }),
-    adminRead("movies", { select: "id,title,slug,type,interpreter,created_at", order: "created_at.desc", limit: 8 })
+    adminRead("movies", { select: "id,title,type,interpreter,created_at", order: "created_at.desc", limit: 8 })
   ]);
   const failMsg = r => (r && r.reason && r.reason.message) ? r.reason.message : "query failed";
   const rows = moviesR.status === "fulfilled" ? moviesR.value : null;
