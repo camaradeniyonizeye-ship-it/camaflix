@@ -19,6 +19,7 @@ import { Readable } from "stream";
 
 const admin = require("../../../../lib/api/admin");
 const adminDbHygiene = require("../../../../lib/api/db-hygiene");
+const adminLookupImdb = require("../../../../lib/api/lookup-imdb");
 const adminPasskeys = require("../../../../lib/api/admin-passkeys");
 const chat = require("../../../../lib/api/chat");
 const clip = require("../../../../lib/api/clip");
@@ -106,6 +107,7 @@ async function dispatch(request) {
       case "admin":
         if (segs[2] === "passkeys") { handler = adminPasskeys; }
         else if (segs[2] === "db-hygiene") { handler = adminDbHygiene; }
+        else if (segs[2] === "lookup-imdb") { handler = adminLookupImdb; }
         else handler = admin;
         break;
       case "refresh-posters": handler = admin; patch = { action: "refresh_posters" }; break;
