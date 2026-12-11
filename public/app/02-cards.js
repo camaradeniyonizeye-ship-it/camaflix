@@ -371,6 +371,18 @@ function downloadAnchor(href,filename){
   document.body.appendChild(a);a.click();
   setTimeout(function(){try{a.remove();}catch(e){}},20000);
 }
+/* Hidden-iframe download: the browser's download manager picks the file up
+   from any response carrying a Content-Disposition attachment header, while
+   the page itself never navigates away. */
+function iframeDownload(href){
+  try{
+    const fr=document.createElement("iframe");
+    fr.style.display="none";
+    fr.src=href;
+    document.body.appendChild(fr);
+    setTimeout(function(){try{fr.remove();}catch(e){}},600000);
+  }catch(e){try{window.open(href,"_blank");}catch(e2){}}
+}
 function proxyDownload(u,fname){
   try{
     const fr=document.createElement("iframe");
@@ -383,6 +395,12 @@ function proxyDownload(u,fname){
 function downloadFile(url,fname){
   const u=absoluteUrl(String(url||"").trim());
   if(!u||u==="#")return;
+  /* Worker links already carry ?url=&title= and answer with attachment
+     headers - load them straight into the hidden iframe. Wrapping them in
+     /api/download?u= made our own server fetch the worker, whose domain lock
+     rejected the request and the download silently died. */
+  const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"";
+  if(wb&&u.indexOf(wb)===0){iframeDownload(u);return;}
   /* FILE-HOST FAMILY: vibuxer.com/f/<id> is the host's streaming page and
      never starts a download on its own - its real "Download File" page lives
      at /f/<id>_n (one recaptcha tap). Send the visitor straight there so the
@@ -390,11 +408,16 @@ function downloadFile(url,fname){
   const fam=u.match(/^(https?:\/\/(?:www\.)?vibuxer\.com\/f\/([a-zA-Z0-9]+))\/?(?:[?#].*)?$/i);
   const openUrl=(fam&&!/_n$/i.test(fam[2]))?fam[1]+"_n":u;
   if(fam){window.open(openUrl,"_blank");return;}
-  /* Embed/landing links (hgcloud, mega, mediafire, drive shares...) never
-     start a download on their own. Route them through /api/download, which
-     converts Drive shares to direct files and otherwise 302s — inside a
-     hidden iframe so the visitor's tab is never stolen or left blank. */
-  if(!isDirectFileUrl(openUrl)){proxyDownload(openUrl,fname||"Camaflix-Download.mp4");return;}
+  if(!isDirectFileUrl(openUrl)){
+    /* Drive share links still become direct drive.usercontent downloads, so
+       keep proxying those (attachment in a hidden iframe). Every other
+       landing page (mega, mediafire, stream embeds) cannot download inside
+       an iframe at all - the server's 302 there was invisible behind
+       X-Frame-Options, so open the host page in a real tab instead. */
+    const dd=cfDriveDirect(openUrl);
+    if(dd&&isDirectFileUrl(dd)){proxyDownload(dd,fname||"Camaflix-Download.mp4");return;}
+    window.open(openUrl,"_blank");return;
+  }
   let so=false;
   try{so=new URL(u,window.location.href).origin===window.location.origin;}catch(e){}
   if(so)downloadAnchor(u,fname||"Camaflix-Download.mp4");
@@ -403,17 +426,33 @@ function downloadFile(url,fname){
 function downloadEpisode(idx){
   const ep=currentMovie&&Array.isArray(currentMovie.episodes)?currentMovie.episodes[idx]:null;
   if(!currentMovie||!ep)return;
-  downloadFile(epDownloadUrl(idx),currentMovie.title+"-Ep"+(ep.num||idx+1)+"-Camaflix.mp4");
+  const raw=epDownloadUrl(idx);
+  if(!raw||raw==="#")return;
+  const epNo=parseInt(ep.episode,10)||parseInt(ep.num,10)||idx+1;
+  const sNum=parseInt(ep.season,10)||parseInt(currentMovie.season,10)||1;
+  const fname="Camaflix-"+currentMovie.title+" S"+sNum+"-Ep"+String(epNo).padStart(2,"0")+".mp4";
+  /* Worker mode (now the locked default): the raw link is already a
+     <worker>/?url=&title= link for direct files - iframe it directly. */
+  const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"";
+  if(wb&&raw.indexOf(wb)===0){iframeDownload(raw);return;}
+  const direct=(function(){if(isDirectFileUrl(raw))return raw;const d=cfDriveDirect(raw);return d&&isDirectFileUrl(d)?d:"";})();
+  if(!direct){window.open(raw,"_blank");return;}
+  /* No worker configured: route through the slug proxy so the server
+     re-resolves THIS episode by its episode number (part param) and applies
+     the hotlink Referer escalation a raw cross-origin link cannot survive. */
+  const slug=String(currentMovie.title||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+  iframeDownload("/api/download?slug="+encodeURIComponent(slug)+"&type=series&part="+epNo+"&f="+encodeURIComponent(fname));
 }
 document.addEventListener("click",function(e){
   const el=e.target&&e.target.closest?e.target.closest("[data-dl]"):null;
   if(!el)return;
   const ownHref=el.getAttribute("href")||"";
   if(ownHref.indexOf("/api/download")===0){
-    /* Server proxy link: force the attachment download through a hidden
-       iframe so the page stays put and the download manager takes over. */
+    /* Server proxy link (slug or ?u= form): load it AS-IS in a hidden iframe.
+       Re-wrapping it as ?u= stripped the slug param, the server answered 400
+       inside the invisible iframe, and the button only blinked. */
     e.preventDefault();e.stopImmediatePropagation();
-    proxyDownload(ownHref,el.getAttribute("data-filename")||"");
+    iframeDownload(ownHref);
     return;
   }
   e.preventDefault();e.stopImmediatePropagation();

@@ -2,7 +2,9 @@
 
 import React from "react";
 
-const DEFAULT_WORKER_URL = "https://workers.dev";
+/* Locked in-code default so downloads never depend on a Vercel env var being
+   active during the build; NEXT_PUBLIC_DOWNLOAD_WORKER_URL still overrides. */
+const DEFAULT_WORKER_URL = "https://mp4-proxy.camaradeniyonizeye.workers.dev";
 
 export default function DownloadButton({
   videoUrl,
