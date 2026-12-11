@@ -1,0 +1,88 @@
+name: Watermark movie
+
+on:
+  workflow_dispatch:
+    inputs:
+      movie_id:
+        description: "Supabase row id (movies or series)"
+        required: true
+        type: string
+      table:
+        description: "Supabase table the row lives in"
+        required: true
+        type: choice
+        default: movies
+        options:
+          - movies
+          - series
+      movie_url:
+        description: "Direct video URL to re-encode"
+        required: true
+        type: string
+      output_name:
+        description: "Filename without Camaflix- prefix or .mp4"
+        required: true
+        type: string
+      delogo_coords:
+        description: "FFmpeg delogo filter coords for the upstream corner watermark"
+        required: false
+        default: "x=20:y=20:w=190:h=55"
+        type: string
+
+concurrency:
+  group: watermark-${{ github.event.inputs.movie_id }}
+  cancel-in-progress: false
+
+jobs:
+  watermark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+      WATERMARK_WEBHOOK_SECRET: ${{ secrets.WATERMARK_WEBHOOK_SECRET }}
+      WATERMARK_CALLBACK_URL: ${{ secrets.WATERMARK_CALLBACK_URL }}
+      MOVIE_ID: ${{ github.event.inputs.movie_id }}
+      TABLE: ${{ github.event.inputs.table }}
+      MOVIE_URL: ${{ github.event.inputs.movie_url }}
+      OUTPUT_NAME: ${{ github.event.inputs.output_name }}
+      DELOGO_COORDS: ${{ github.event.inputs.delogo_coords }}
+    steps:
+      - name: Install ffmpeg
+        run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Download source video
+        run: |
+          curl -fL --retry 3 --max-time 3600 \
+            -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36" \
+            -e "https://agasobanuyenow.com" \
+            "$MOVIE_URL" -o input.mp4
+          ls -lh input.mp4
+
+      - name: Burn Camaflix films watermark
+        run: |
+          ffmpeg -y -i input.mp4 \
+            -vf "delogo=${DELOGO_COORDS},drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='Camaflix films':x=w-tw-28:y=h-th-28:fontsize=26:fontcolor=white@0.78:shadowcolor=black@0.65:shadowx=2:shadowy=2" \
+            -c:v libx264 -preset veryfast -crf 23 -c:a copy \
+            "Camaflix-${OUTPUT_NAME}.mp4"
+          ls -lh "Camaflix-${OUTPUT_NAME}.mp4"
+
+      - name: Upload to Cloudflare R2
+        run: |
+          aws s3 cp "Camaflix-${OUTPUT_NAME}.mp4" \
+            "s3://${R2_BUCKET}/movies/Camaflix-${OUTPUT_NAME}.mp4" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --content-type "video/mp4"
+
+      - name: Callback to Vercel (update downloadUrl in Supabase)
+        run: |
+          CALLBACK="${WATERMARK_CALLBACK_URL:-https://camaflixfilms.vercel.app/api/admin/watermark-callback}"
+          NEW_URL="${R2_PUBLIC_URL%/}/movies/Camaflix-${OUTPUT_NAME}.mp4"
+          curl -fL --retry 3 --max-time 30 \
+            -X POST "$CALLBACK" \
+            -H "Content-Type: application/json" \
+            -d "{\"movie_id\": \"${MOVIE_ID}\", \"table\": \"${TABLE}\", \"new_download_url\": \"${NEW_URL}\", \"secret\": \"${WATERMARK_WEBHOOK_SECRET}\"}"
