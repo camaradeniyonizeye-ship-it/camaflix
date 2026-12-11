@@ -66,6 +66,62 @@ function nodeReq(request, queryPatch, bodyText) {
   return req;
 }
 
+/* Watermark pipeline completion callback: the GitHub Actions watermark.yml
+   workflow POSTs here after re-encoding a movie and uploading it to Cloudflare
+   R2. Verifies the shared webhook secret, then updates the row's downloadUrl
+   (movies or series) via PostgREST with the service key so the branded R2
+   file becomes the live download. */
+async function handleWatermarkCallback(request) {
+  const reply = function (obj, status) {
+    return new Response(JSON.stringify(obj), {
+      status: status || 200,
+      headers: { "Content-Type": "application/json; charset=utf-8" }
+    });
+  };
+  const expected = String(process.env.WATERMARK_WEBHOOK_SECRET || "");
+  let body = {};
+  try { body = await request.json(); } catch (e) { body = {}; }
+  if (!expected || String(body && body.secret || "") !== expected) {
+    return reply({ ok: false, error: "Invalid watermark webhook secret" }, 403);
+  }
+  const table = body && body.table === "series" ? "series" : "movies";
+  const movieId = parseInt(body && body.movie_id, 10);
+  const newUrl = String((body && body.new_download_url) || "");
+  if (!Number.isInteger(movieId) || movieId <= 0 || !/^https:\/\//i.test(newUrl)) {
+    return reply({ ok: false, error: "Invalid movie_id or new_download_url" }, 400);
+  }
+  const supaUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  if (!supaUrl || !serviceKey) {
+    return reply({ ok: false, error: "Missing SUPABASE_SERVICE_ROLE_KEY on server — callback write blocked" }, 500);
+  }
+  try {
+    const r = await fetch(supaUrl.replace(/\/+$/, "") + "/rest/v1/" + table + "?id=eq." + movieId, {
+      method: "PATCH",
+      headers: {
+        apikey: serviceKey,
+        Authorization: "Bearer " + serviceKey,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({ downloadUrl: newUrl }),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!r.ok) {
+      const text = await r.text().catch(function () { return ""; });
+      return reply({ ok: false, error: "Supabase update failed (" + r.status + "): " + text.slice(0, 200) }, 502);
+    }
+  } catch (e) {
+    return reply({ ok: false, error: "Supabase update failed: " + (e && e.message) }, 502);
+  }
+  try {
+    revalidatePath("/");
+    revalidatePath("/movies");
+    revalidatePath("/series");
+  } catch (e) { /* cache invalidation is best-effort */ }
+  return reply({ ok: true, movie_id: movieId, table: table, downloadUrl: newUrl });
+}
+
 function makeRes() {
   const headers = new Headers();
   const chunks = [];
@@ -120,6 +176,9 @@ async function dispatch(request) {
   if (segs[0] === "api") {
     switch (segs[1]) {
       case "admin":
+        if (segs[2] === "watermark-callback") {
+          return handleWatermarkCallback(request);
+        }
         if (segs[2] === "passkeys") { handler = adminPasskeys; }
         else if (segs[2] === "db-hygiene") { handler = adminDbHygiene; }
         else if (segs[2] === "lookup-imdb") { handler = adminLookupImdb; }
