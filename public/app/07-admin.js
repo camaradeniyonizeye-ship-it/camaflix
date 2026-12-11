@@ -76,6 +76,37 @@ const OWNER_PORTAL_HTML = `
       <div id="avif-sweep-status" style="font-size:12px;margin-top:6px;color:#888"></div>
     </div>
 
+    <!-- DATABASE HYGIENE & AUTO-REPAIR (batched 7-point audit via /api/admin/db-hygiene) -->
+    <div style="background:#141418;border:1px solid #26262e;border-radius:14px;padding:14px 16px;margin:14px 0 4px">
+      <b style="display:block;margin-bottom:8px">${icon("bug", 14)} Database Hygiene &amp; Auto-Repair</b>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <select id="hygiene-table" style="padding:10px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:#fff">
+          <option value="movies">Movies</option>
+          <option value="series">Series</option>
+        </select>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#ccc;cursor:pointer">
+          <input type="checkbox" id="hygiene-check-links"> Verify Poster, Trailer &amp; Stream Liveness
+        </label>
+        <button type="button" id="btn-hygiene-preview" class="ghost" style="width:auto;min-height:42px" onclick="runDbHygiene('preview')">${icon("search", 13)} Preview Fixes (Dry Run)</button>
+        <button type="button" id="btn-hygiene-apply" class="watch" style="width:auto;min-height:42px" onclick="runDbHygiene('apply')">${icon("zap", 13)} Auto-Clean &amp; Repair All</button>
+      </div>
+      <div id="hygiene-progress-wrap" style="font-size:12px;margin-top:8px;color:#888">Scanned 0 of 0 \u2022 Repaired: 0 \u2022 Dead Links: 0</div>
+      <div style="max-height:340px;overflow-y:auto;margin-top:8px;display:none;border:1px solid #26262e;border-radius:8px" id="hygiene-results-wrap">
+        <table id="hygiene-results-table" style="width:100%;border-collapse:collapse;font-size:12px;color:#ddd">
+          <thead>
+            <tr style="position:sticky;top:0;background:#141418;text-align:left">
+              <th style="padding:6px 8px;border-bottom:1px solid #26262e">Title</th>
+              <th style="padding:6px 8px;border-bottom:1px solid #26262e">Field</th>
+              <th style="padding:6px 8px;border-bottom:1px solid #26262e">Before</th>
+              <th style="padding:6px 8px;border-bottom:1px solid #26262e">After</th>
+              <th style="padding:6px 8px;border-bottom:1px solid #26262e">Link Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- TAB 8: BULK DIRECT-LINK IMPORT & SOURCE AUDIT -->
     <div id="tabLinks" class="admin-panel">
       <form class="quick-form" onsubmit="importDirectLinks(event)">
@@ -968,6 +999,87 @@ async function runManualIndex() {
     rememberIndexState(url, msg, "#f87171");
   }
   if (btn) btn.disabled = false;
+}
+
+/* ===== Database Hygiene & Auto-Repair (batched /api/admin/db-hygiene loop) =====
+   Walks the whole table in small batches so no Vercel function times out,
+   updating the progress line and appending every diff row live. mode
+   "preview" only reports; "apply" writes the repairs back to Supabase. */
+let _hygieneBusy = false;
+
+async function runDbHygiene(mode) {
+  if (_hygieneBusy) return;
+  const tableSel = document.getElementById("hygiene-table");
+  const checkLinks = !!(document.getElementById("hygiene-check-links") || {}).checked;
+  const progress = document.getElementById("hygiene-progress-wrap");
+  const wrap = document.getElementById("hygiene-results-wrap");
+  const tbody = document.querySelector("#hygiene-results-table tbody");
+  const btnPreview = document.getElementById("btn-hygiene-preview");
+  const btnApply = document.getElementById("btn-hygiene-apply");
+  const apply = mode === "apply";
+
+  if (apply && !confirm("Auto-Clean & Repair will write fixed titles, slugs, years, genres, countries, dubbers, posters and trailers back to Supabase. Continue?")) return;
+
+  _hygieneBusy = true;
+  if (btnPreview) btnPreview.disabled = true;
+  if (btnApply) btnApply.disabled = true;
+  if (tbody) tbody.innerHTML = "";
+  if (wrap) wrap.style.display = "none";
+  if (progress) { progress.style.color = "#ccc"; progress.textContent = "Starting " + (apply ? "repair" : "dry run") + " on " + ((tableSel && tableSel.value) || "movies") + "..."; }
+
+  const totals = { scanned: 0, repaired: 0, dead: 0 };
+  let offset = 0;
+  let total = null;
+
+  try {
+    for (;;) {
+      const res = await fetch("/api/admin/db-hygiene", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-pin": _adminPin() },
+        body: JSON.stringify({ table: (tableSel && tableSel.value) || "movies", mode: mode, checkLinks: checkLinks, offset: offset, limit: 40 })
+      });
+      const d = await res.json().catch(function () { return {}; });
+      if (!res.ok || d.error) throw new Error(d.error || ("HTTP " + res.status));
+
+      total = Number.isFinite(d.total) ? d.total : total;
+      totals.scanned += d.scanned || 0;
+      totals.repaired += d.repairedCount || 0;
+      totals.dead += d.deadLinksCount || 0;
+      if (progress) progress.textContent = "Scanned " + totals.scanned + " of " + (total == null ? "?" : total) + " \u2022 Repaired: " + totals.repaired + " \u2022 Dead Links: " + totals.dead;
+
+      if (tbody && Array.isArray(d.changes) && d.changes.length) {
+        if (wrap) wrap.style.display = "block";
+        d.changes.forEach(function (c) {
+          const tr = document.createElement("tr");
+          const linkCell = c.field === "error"
+            ? "<span style=\"color:#f87171\">write failed</span>"
+            : (checkLinks ? "<span style=\"color:#9ca3af\">see row</span>" : "-");
+          tr.innerHTML =
+            "<td style=\"padding:5px 8px;border-bottom:1px solid #1f1f26\">" + escAdminHtml(c.title) + "</td>" +
+            "<td style=\"padding:5px 8px;border-bottom:1px solid #1f1f26\">" + escAdminHtml(c.field) + "</td>" +
+            "<td style=\"padding:5px 8px;border-bottom:1px solid #1f1f26;color:#f87171;max-width:180px;word-break:break-all\">" + escAdminHtml(c.before) + "</td>" +
+            "<td style=\"padding:5px 8px;border-bottom:1px solid #1f1f26;color:#4ade80;max-width:180px;word-break:break-all\">" + escAdminHtml(c.after) + "</td>" +
+            "<td style=\"padding:5px 8px;border-bottom:1px solid #1f1f26\">" + linkCell + "</td>";
+          tbody.appendChild(tr);
+        });
+      }
+
+      if (d.done || !d.scanned) break;
+      offset = d.nextOffset;
+    }
+    if (progress) {
+      progress.textContent = "Done \u2014 Scanned " + totals.scanned + " of " + (total == null ? totals.scanned : total) +
+        " \u2022 Repaired: " + totals.repaired + " \u2022 Dead Links: " + totals.dead + (apply ? "" : " (dry run, nothing written)");
+      progress.style.color = "#4ade80";
+    }
+    logActivity("DB hygiene " + (apply ? "apply" : "preview") + ": scanned " + totals.scanned + ", repaired " + totals.repaired + ", dead links " + totals.dead + ".");
+  } catch (err) {
+    if (progress) { progress.textContent = "Error: " + err.message; progress.style.color = "#f87171"; }
+  } finally {
+    _hygieneBusy = false;
+    if (btnPreview) btnPreview.disabled = false;
+    if (btnApply) btnApply.disabled = false;
+  }
 }
 
 async function runAvifSweep() {
