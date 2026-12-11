@@ -392,6 +392,39 @@ function proxyDownload(u,fname){
     setTimeout(function(){try{fr.remove();}catch(e){}},600000);
   }catch(e){try{window.open(u,"_blank");}catch(e2){}}
 }
+function dlToast(msg){
+  try{
+    let t=document.getElementById("cfDlToast");
+    if(!t){
+      t=document.createElement("div");
+      t.id="cfDlToast";
+      t.style.cssText="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#141418;color:#f4f4f6;border:1px solid #26262e;border-radius:9px;padding:9px 14px;font-size:12.5px;font-weight:600;z-index:9999;box-shadow:0 10px 26px rgba(0,0,0,0.6)";
+      document.body.appendChild(t);
+    }
+    t.textContent=msg;
+    t.style.display="block";
+    clearTimeout(t._h);
+    t._h=setTimeout(function(){t.style.display="none";},2600);
+  }catch(e){}
+}
+function dlHostPageFamily(u){
+  try{return /(^|\.)anonsharing\.com$|(^|\.)burstcloud\.co$/i.test(new URL(u,window.location.href).hostname);}catch(e){return false;}
+}
+/* Smart download: ask the server first (tiny JSON probe, no streaming).
+   file -> hidden-iframe the proxy; page -> open the host page in a tab;
+   none -> tell the visitor instead of blinking silently. */
+function proxySmartDownload(href){
+  try{
+    fetch(href+(href.indexOf("?")===-1?"?":"&")+"probe=1",{headers:{accept:"application/json"}})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(j&&j.mode==="file"){iframeDownload(href);return;}
+        if(j&&j.mode==="page"&&j.url){window.open(j.url,"_blank");return;}
+        dlToast("No downloadable file for this title yet");
+      })
+      .catch(function(){iframeDownload(href);});
+  }catch(e){iframeDownload(href);}
+}
 function downloadFile(url,fname){
   const u=absoluteUrl(String(url||"").trim());
   if(!u||u==="#")return;
@@ -408,15 +441,12 @@ function downloadFile(url,fname){
   const fam=u.match(/^(https?:\/\/(?:www\.)?vibuxer\.com\/f\/([a-zA-Z0-9]+))\/?(?:[?#].*)?$/i);
   const openUrl=(fam&&!/_n$/i.test(fam[2]))?fam[1]+"_n":u;
   if(fam){window.open(openUrl,"_blank");return;}
-  if(!isDirectFileUrl(openUrl)){
-    /* Drive share links still become direct drive.usercontent downloads, so
-       keep proxying those (attachment in a hidden iframe). Every other
-       landing page (mega, mediafire, stream embeds) cannot download inside
-       an iframe at all - the server's 302 there was invisible behind
-       X-Frame-Options, so open the host page in a real tab instead. */
-    const dd=cfDriveDirect(openUrl);
-    if(dd&&isDirectFileUrl(dd)){proxyDownload(dd,fname||"Camaflix-Download.mp4");return;}
-    window.open(openUrl,"_blank");return;
+  if(!isDirectFileUrl(openUrl)||dlHostPageFamily(openUrl)){
+    /* Embeds, playlists, Drive shares and page-family hosts: the server
+       resolves and verifies the real file (Bunny embeds/playlists convert to
+       direct MP4 renditions), or reports a host page to open in a tab. */
+    proxySmartDownload("/api/download?u="+encodeURIComponent(openUrl)+"&f="+encodeURIComponent(fname||"Camaflix-Download.mp4"));
+    return;
   }
   let so=false;
   try{so=new URL(u,window.location.href).origin===window.location.origin;}catch(e){}
@@ -437,22 +467,22 @@ function downloadEpisode(idx){
   if(wb&&raw.indexOf(wb)===0){iframeDownload(raw);return;}
   const direct=(function(){if(isDirectFileUrl(raw))return raw;const d=cfDriveDirect(raw);return d&&isDirectFileUrl(d)?d:"";})();
   if(!direct){window.open(raw,"_blank");return;}
-  /* No worker configured: route through the slug proxy so the server
-     re-resolves THIS episode by its episode number (part param) and applies
-     the hotlink Referer escalation a raw cross-origin link cannot survive. */
+  /* No worker configured: the slug probe re-resolves THIS episode by its
+     episode number, verifies the real file (Bunny conversion included) and
+     applies the hotlink Referer escalation a raw link cannot survive. */
   const slug=String(currentMovie.title||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-  iframeDownload("/api/download?slug="+encodeURIComponent(slug)+"&type=series&part="+epNo+"&f="+encodeURIComponent(fname));
+  proxySmartDownload("/api/download?slug="+encodeURIComponent(slug)+"&type=series&part="+epNo+"&f="+encodeURIComponent(fname));
 }
 document.addEventListener("click",function(e){
   const el=e.target&&e.target.closest?e.target.closest("[data-dl]"):null;
   if(!el)return;
   const ownHref=el.getAttribute("href")||"";
   if(ownHref.indexOf("/api/download")===0){
-    /* Server proxy link (slug or ?u= form): load it AS-IS in a hidden iframe.
-       Re-wrapping it as ?u= stripped the slug param, the server answered 400
-       inside the invisible iframe, and the button only blinked. */
+    /* Server proxy link (slug or ?u= form): probe it first so a verified
+       file downloads in a hidden iframe while a host page opens in a tab —
+       loading it blind made page links 302 invisibly (button only blinked). */
     e.preventDefault();e.stopImmediatePropagation();
-    iframeDownload(ownHref);
+    proxySmartDownload(ownHref);
     return;
   }
   e.preventDefault();e.stopImmediatePropagation();

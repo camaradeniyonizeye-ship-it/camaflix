@@ -427,7 +427,7 @@ function buildDownloadUrl(rawUrl, filename) {
      pages (Mega, MediaFire, YouTube) never reach the worker - the raw link is
      returned so the visitor opens the host's own download page. */
   const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"https://mp4-proxy.camaradeniyonizeye.workers.dev";
-  if (wb && !/(mega\.nz|mediafire\.com|youtube\.com|youtu\.be)/i.test(url)) {
+  if (wb && !/(mega\.nz|mediafire\.com|youtube\.com|youtu\.be|anonsharing\.com|burstcloud\.co|b-cdn\.net|mediadelivery\.net)/i.test(url)) {
     const direct = cfDriveDirect(url);
     if (isDirectFileUrl(direct)) {
       const t = String(filename || "Camaflix-Download.mp4").replace(/\.mp4$/i, "").replace(/[^a-zA-Z0-9 ._-]/g, "").trim() || "Camaflix-Download";
