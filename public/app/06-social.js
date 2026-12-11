@@ -140,8 +140,10 @@ function globalFilter() {
     return n.includes(nq) || (nq.length >= 4 && lev1(nq, n));
   }).slice(0, 4);
   if (!matches.length && !dubHits.length) { box.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No content found for "<b>${escapeHtml(q)}</b>".</div>`; return; }
-  box.innerHTML = (matches.length
-    ? matches.map(m => {
+  const MAX_HITS = 40;
+  const shown = matches.slice(0, MAX_HITS);
+  box.innerHTML = (shown.length
+    ? shown.map(m => {
         const safe = escapeHtml(m.title).replace(/'/g, "\\'");
         const uploadedAgo = timeAgo(m.created_at || m.added_at || null) || "";
         return `<a class="search-hit" href="${watchPathFor(m, 1)}" onclick="event.stopPropagation();rememberSearch();closeSearchBar()">
@@ -156,7 +158,7 @@ function globalFilter() {
           <small>${m.dubber ? `<b style="color:#ffcc00">${m.dubber}</b>` : ""}${m.dubber && uploadedAgo ? " • " : ""}${uploadedAgo}</small>
         </span>
       </a>`;
-      }).join("") : "")
+      }).join("") + (matches.length > MAX_HITS ? `<div class="search-more">Showing ${MAX_HITS} of ${matches.length} matches — keep typing to narrow down</div>` : "") : "")
     + (dubHits.length ? `<div class="search-group-h">${icon("mic", 14)} Interpreters</div>` + dubHits.map(d => {
         const safeD = escapeHtml(d.name).replace(/'/g, "\\'");
         return `<a class="search-hit" href="#" onclick="event.preventDefault();event.stopPropagation();rememberSearch();closeSearchBar();openDubber('${safeD}')">
@@ -169,9 +171,11 @@ function globalFilter() {
 /* Debounced live search: typing fast on mobile keyboards must not re-render
    the whole catalog on every keystroke */
 let _searchDebounceT = null;
+/* 280ms debounce + capped rendering in globalFilter: typing stays at 60fps
+   because onChange only arms a timer and touches the title. */
 function onSearchInput() {
   clearTimeout(_searchDebounceT);
-  _searchDebounceT = setTimeout(globalFilter, 150);
+  _searchDebounceT = setTimeout(globalFilter, 280);
   try {
     var qv = ((document.getElementById("globalSearch") || {}).value || "").trim();
     if (window.cfSetTitle) cfSetTitle(qv ? ["Search: " + qv, "Movies"] : null);

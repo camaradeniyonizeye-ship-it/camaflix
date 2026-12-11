@@ -380,3 +380,32 @@ v.addEventListener("dblclick", function(e){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+/* Desktop horizontal-row scroll arrows: every homepage .row-wrap gets
+   left/right buttons (>=768px) that glide the strip by one viewport-width. */
+(function () {
+  function initRowScrollButtons() {
+    if (window.innerWidth < 768) return;
+    document.querySelectorAll(".row-wrap").forEach(function (wrap) {
+      if (wrap.querySelector(".row-scroll-btn")) return;
+      const track = wrap.querySelector(".row") || wrap.querySelector(".dub-strip");
+      if (!track) return;
+      [["prev", -1, "left"], ["next", 1, "right"]].forEach(function (spec) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "row-scroll-btn row-scroll-" + spec[0];
+        btn.setAttribute("aria-label", spec[0] === "prev" ? "Scroll row left" : "Scroll row right");
+        btn.innerHTML = spec[0] === "prev"
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+        btn.addEventListener("click", function () {
+          track.scrollBy({ left: 640 * spec[1], behavior: "smooth" });
+        });
+        wrap.appendChild(btn);
+      });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initRowScrollButtons);
+  else initRowScrollButtons();
+  window.addEventListener("load", initRowScrollButtons);
+})();
