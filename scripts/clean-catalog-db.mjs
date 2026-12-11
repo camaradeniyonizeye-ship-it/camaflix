@@ -5,7 +5,8 @@
      npm run db:clean -- --apply            (write repairs back to Supabase)
      npm run db:clean -- --table=movies --check-links
    Env: SUPABASE_URL (or NEXT_PUBLIC_SUPABASE_URL), SUPABASE_SERVICE_ROLE_KEY,
-   TMDB_API_KEY (optional — enables TMDB year/poster/trailer backfill).
+   TMDB_API_KEY (optional — enables TMDB year/poster/trailer backfill),
+   OMDB_API_KEY (optional — enables the OMDb anchor + TMDB dual-source check).
    Reads .env.local then .env when present (no extra packages). */
 
 import { readFileSync } from "node:fs";
@@ -29,6 +30,7 @@ loadEnvFile(".env");
 const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "";
 const TMDB_API_KEY = process.env.TMDB_API_KEY || process.env.TMDB_KEY || "";
+const OMDB_API_KEY = process.env.OMDB_API_KEY || "";
 
 const args = process.argv.slice(2);
 const APPLY = args.includes("--apply");
@@ -60,7 +62,7 @@ async function fetchDubbers() {
   return r.json().catch(function () { return []; });
 }
 
-const SUMMARY = { scanned: 0, titlesSlugs: 0, years: 0, genresCountries: 0, dubbers: 0, posters: 0, trailers: 0, deadLinks: 0 };
+const SUMMARY = { scanned: 0, titlesSlugs: 0, years: 0, genresCountries: 0, dubbers: 0, posters: 0, trailers: 0, deadLinks: 0, verified: 0, quarantined: 0 };
 
 function bump(field) {
   if (field === "title" || field === "slug") SUMMARY.titlesSlugs++;
@@ -120,10 +122,16 @@ async function runPass(label, target) {
       SUMMARY.scanned++;
       const out = await auditAndRepairRow(row, target.type === "series" ? "series" : "movie", canonicalDubbers, {
         tmdbApiKey: TMDB_API_KEY,
+        omdbApiKey: OMDB_API_KEY,
         checkRemote: CHECK_REMOTE,
         checkLinks: CHECK_LINKS,
         usedSlugs: usedSlugs
       });
+      if (out.verified && out.verified.status === "verified") SUMMARY.verified++;
+      if (out.verified && out.verified.status === "needs_review") SUMMARY.quarantined++;
+      if (out.verified && out.verified.status === "needs_review") {
+        console.log("  quarantine match_status=needs_review (OMDb vs TMDB mismatch blocked)");
+      }
       if (out.changed || CHECK_LINKS) printDiff(row, out.changes, CHECK_LINKS ? out.links : null);
       out.changes.forEach(function (c) { if (c.field !== "title" && c.field !== "slug") bump(c.field); });
       if (out.deadLinks) SUMMARY.deadLinks += out.deadLinks;
@@ -133,6 +141,7 @@ async function runPass(label, target) {
         ["title", "slug", "year", "genre", "country", "dubber", "img", "trailer"].forEach(function (k) {
           if (out.changes.some(function (c) { return c.field === k; })) patch[k] = row[k];
         });
+        if (out.hasMatchStatusColumn && out.matchStatus) patch.match_status = out.matchStatus;
         if (Object.keys(patch).length) {
           const w = await plog("PATCH", table, "id=eq." + encodeURIComponent(row.id), patch, "return=minimal");
           if (!w.ok) console.error("  PATCH failed for id " + row.id + " (" + w.status + ")");
@@ -150,7 +159,8 @@ async function runPass(label, target) {
 const dubberRows = await fetchDubbers();
 const canonicalDubbers = buildCanonicalDubbers(dubberRows);
 console.log("Camaflix DB hygiene — " + (APPLY ? "APPLY MODE (writes repairs)" : "DRY RUN (no writes)") +
-  " | TMDB " + (TMDB_API_KEY ? "on" : "off") + " | link liveness " + (CHECK_LINKS ? "on" : "off"));
+  " | TMDB " + (TMDB_API_KEY ? "on" : "off") + " | OMDb " + (OMDB_API_KEY ? "on" : "off") +
+  " | link liveness " + (CHECK_LINKS ? "on" : "off"));
 
 if (tableArg === "movies" || tableArg === "all") await runPass("Movies", { table: "movies", type: "movie" });
 if (tableArg === "series" || tableArg === "all") await runPass("Series", { table: "series", type: "series" });
@@ -164,3 +174,5 @@ console.log("Dubbers Fixed:            " + SUMMARY.dubbers);
 console.log("Posters Repaired:         " + SUMMARY.posters);
 console.log("Trailers Filled:          " + SUMMARY.trailers);
 console.log("Dead Links Found:         " + SUMMARY.deadLinks);
+console.log("Verified (OMDb+TMDB):     " + SUMMARY.verified);
+console.log("Quarantined needs_review: " + SUMMARY.quarantined);
