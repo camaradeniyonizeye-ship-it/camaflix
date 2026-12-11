@@ -15,6 +15,7 @@
     "build": "next build",
     "start": "next start",
     "db:clean": "node scripts/clean-catalog-db.mjs",
-    "build:fallback": "node scripts/build-rich-fallback.mjs"
+    "build:fallback": "node scripts/build-rich-fallback.mjs",
+    "enrich:downloads": "node scripts/enrich-downloads.mjs"
   }
 }
