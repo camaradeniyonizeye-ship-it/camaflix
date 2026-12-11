@@ -84,7 +84,7 @@ function printDiff(row, changes, links) {
   }
 }
 
-async function runPass(label, typeFilter) {
+async function runPass(label, target) {
   const BATCH = 250;
   let offset = 0;
   let total = null;
@@ -95,8 +95,16 @@ async function runPass(label, typeFilter) {
     q.set("order", "id.asc");
     q.set("limit", String(BATCH));
     q.set("offset", String(offset));
-    if (typeFilter) q.set("type", "eq." + typeFilter);
-    const r = await plog("GET", "movies", q.toString(), null, "count=exact");
+    q.set("type", "eq." + target.type);
+    /* Split tables: series rows live in the dedicated `series` table after the
+       migration; pre-migration that read fails and we fall back to the movies
+       table filtered by type. */
+    let table = target.table;
+    let r = await plog("GET", table, q.toString(), null, "count=exact");
+    if (!r.ok && target.table === "series") {
+      table = "movies";
+      r = await plog("GET", table, q.toString(), null, "count=exact");
+    }
     if (!r.ok) {
       console.error("Supabase read failed (" + r.status + "): " + (await r.text().catch(function () { return ""; })).slice(0, 300));
       process.exit(1);
@@ -110,7 +118,7 @@ async function runPass(label, typeFilter) {
     const usedSlugs = new Set();
     for (const row of rows) {
       SUMMARY.scanned++;
-      const out = await auditAndRepairRow(row, typeFilter === "series" ? "series" : "movie", canonicalDubbers, {
+      const out = await auditAndRepairRow(row, target.type === "series" ? "series" : "movie", canonicalDubbers, {
         tmdbApiKey: TMDB_API_KEY,
         checkRemote: CHECK_REMOTE,
         checkLinks: CHECK_LINKS,
@@ -126,7 +134,7 @@ async function runPass(label, typeFilter) {
           if (out.changes.some(function (c) { return c.field === k; })) patch[k] = row[k];
         });
         if (Object.keys(patch).length) {
-          const w = await plog("PATCH", "movies", "id=eq." + encodeURIComponent(row.id), patch, "return=minimal");
+          const w = await plog("PATCH", table, "id=eq." + encodeURIComponent(row.id), patch, "return=minimal");
           if (!w.ok) console.error("  PATCH failed for id " + row.id + " (" + w.status + ")");
         }
       }
@@ -144,8 +152,8 @@ const canonicalDubbers = buildCanonicalDubbers(dubberRows);
 console.log("Camaflix DB hygiene — " + (APPLY ? "APPLY MODE (writes repairs)" : "DRY RUN (no writes)") +
   " | TMDB " + (TMDB_API_KEY ? "on" : "off") + " | link liveness " + (CHECK_LINKS ? "on" : "off"));
 
-if (tableArg === "movies" || tableArg === "all") await runPass("Movies", "movie");
-if (tableArg === "series" || tableArg === "all") await runPass("Series", "series");
+if (tableArg === "movies" || tableArg === "all") await runPass("Movies", { table: "movies", type: "movie" });
+if (tableArg === "series" || tableArg === "all") await runPass("Series", { table: "series", type: "series" });
 
 console.log("\n===== SUMMARY =====");
 console.log("Total Scanned:            " + SUMMARY.scanned);
