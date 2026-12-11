@@ -326,6 +326,17 @@ function markDl(btn,rawUrl,fname){
   if(!btn)return;
   const u=buildDownloadUrl(absoluteUrl(rawUrl||""),fname);
   btn.setAttribute("href",u||"#");
+  /* Worker-proxied link (window.CF_DL_WORKER): navigate natively - the worker
+     answers with attachment headers. NO data-dl, or the click interceptor
+     would re-route the worker URL back through /api/download. */
+  if(u && u.indexOf("#")!==0 && typeof window!=="undefined" && window.CF_DL_WORKER && u.indexOf(window.CF_DL_WORKER)===0){
+    btn.removeAttribute("data-dl");
+    btn.setAttribute("data-url",u);
+    btn.setAttribute("data-filename",String(fname||"Camaflix-Download.mp4").replace(/\.[a-z0-9]+$/i,"")+".mp4");
+    btn.setAttribute("download",String(fname||"Camaflix-Download.mp4").replace(/\.[a-z0-9]+$/i,"")+".mp4");
+    btn.setAttribute("rel","noopener noreferrer");
+    return;
+  }
   btn.setAttribute("data-dl","1");
   btn.setAttribute("data-url",u||"#");
   btn.setAttribute("data-filename",fname||"Camaflix-Download.mp4");

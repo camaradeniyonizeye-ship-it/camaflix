@@ -405,9 +405,35 @@ function fallbackPoster(title) {
 // Drive / Mega / Telegram / MediaFire is returned untouched.
 const WATERMARK_WORKER_URL = "";
 
+/* Google Drive share links never serve bytes directly; the watch SSR page
+   (lib/api/watch.js) and /api/download both normalize them to the
+   drive.usercontent.google.com direct-download form. The client mirrors that
+   exact conversion here so worker links carry a URL the worker can stream. */
+function cfDriveDirect(u) {
+  const drive = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i)
+    || u.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i)
+    || u.match(/drive\.usercontent\.google\.com\/download\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i);
+  return drive ? "https://drive.usercontent.google.com/download?id=" + drive[1] + "&export=download&confirm=t" : u;
+}
+
 function buildDownloadUrl(rawUrl, filename) {
   const url = (rawUrl || "").trim();
   if (!url || url === "#") return "#";
+  /* Download-proxy worker (set by the SSR watch page as window.CF_DL_WORKER
+     from NEXT_PUBLIC_DOWNLOAD_WORKER_URL): direct files and Drive links are
+     streamed through <worker>/?url=&title= with attachment headers, offloading
+     all bandwidth from Vercel. Host landing pages (Mega, MediaFire, YouTube)
+     never reach the worker - the raw link is returned so the visitor opens
+     the host's own download page. */
+  const wb = (typeof window !== "undefined" && window.CF_DL_WORKER) || "";
+  if (wb && !/(mega\.nz|mediafire\.com|youtube\.com|youtu\.be)/i.test(url)) {
+    const direct = cfDriveDirect(url);
+    if (isDirectFileUrl(direct)) {
+      const t = String(filename || "Camaflix-Download.mp4").replace(/\.mp4$/i, "").replace(/[^a-zA-Z0-9 ._-]/g, "").trim() || "Camaflix-Download";
+      const sep = wb.includes("?") ? "&" : "?";
+      return `${wb}${sep}url=${encodeURIComponent(direct)}&title=${encodeURIComponent(t)}`;
+    }
+  }
   if (!WATERMARK_WORKER_URL) return url;
   const sep = WATERMARK_WORKER_URL.includes("?") ? "&" : "?";
   return `${WATERMARK_WORKER_URL}${sep}url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename || "Camaflix-Film.mp4")}`;
