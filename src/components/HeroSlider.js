@@ -13,8 +13,6 @@ const IC = {
   crown: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg>',
   play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
   film: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg>',
-  chevL: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 5 8 12 14.5 19"/></svg>',
-  chevR: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9.5 5 16 12 9.5 19"/></svg>',
   mic: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>',
   close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
@@ -31,7 +29,10 @@ export default function HeroSlider({ slides }) {
   const [trailer, setTrailer] = useState(null);
   const hoverRef = useRef(false);
   const trailerRef = useRef(false);
-  const touchX = useRef(null);
+  const touchStartX = useRef(0);
+  const touchStartY = useRef(0);
+  const touchEndX = useRef(0);
+  const [cycle, setCycle] = useState(0);
 
   const advance = useCallback(function (d) {
     setIdx(function (i) { return (i + d + n) % n; });
@@ -45,7 +46,7 @@ export default function HeroSlider({ slides }) {
       }
     }, 6000);
     return function () { clearInterval(t); };
-  }, [n]);
+  }, [n, cycle]);
 
   useEffect(function () {
     trailerRef.current = !!trailer;
@@ -66,12 +67,20 @@ export default function HeroSlider({ slides }) {
       aria-label="Featured titles"
       onMouseEnter={function () { hoverRef.current = true; }}
       onMouseLeave={function () { hoverRef.current = false; }}
-      onTouchStart={function (e) { touchX.current = e.touches[0].clientX; }}
-      onTouchEnd={function (e) {
-        if (touchX.current == null) return;
-        const dx = e.changedTouches[0].clientX - touchX.current;
-        if (Math.abs(dx) > 40) advance(dx < 0 ? 1 : -1);
-        touchX.current = null;
+      onTouchStart={function (e) {
+        touchStartX.current = e.touches[0].clientX;
+        touchStartY.current = e.touches[0].clientY;
+        touchEndX.current = e.touches[0].clientX;
+      }}
+      onTouchMove={function (e) {
+        touchEndX.current = e.touches[0].clientX;
+      }}
+      onTouchEnd={function () {
+        const dx = touchStartX.current - touchEndX.current;
+        if (Math.abs(dx) > 40) {
+          advance(dx > 0 ? 1 : -1);
+          setCycle(function (c) { return c + 1; });
+        }
       }}
     >
       <div className="hero-posters">
@@ -84,8 +93,12 @@ export default function HeroSlider({ slides }) {
         <button type="button" className="hero-poster-next" onClick={function () { advance(1); }} aria-label="Next slide">
           <img src={list[(idx + 1) % n].poster} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
         </button>
-        <button type="button" className="hero-arrow hero-arrow-prev" onClick={function () { advance(-1); }} aria-label="Previous slide">{IC.chevL}</button>
-        <button type="button" className="hero-arrow hero-arrow-next" onClick={function () { advance(1); }} aria-label="Next slide">{IC.chevR}</button>
+        <button type="button" className="hero-arrow hero-arrow-prev" onClick={function () { advance(-1); }} aria-label="Previous slide">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+        <button type="button" className="hero-arrow hero-arrow-next" onClick={function () { advance(1); }} aria-label="Next slide">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+        </button>
       </div>
 
       <div className="hero-meta-stack">

@@ -9,7 +9,7 @@
    resetting scroll position. A <noscript> Next Page link keeps crawlers able
    to follow paginated URLs. */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 function esc(s) {
@@ -77,7 +77,12 @@ function cardHtml(m) {
     "</a>";
 }
 
-const SPINNER = '<svg class="cf-lm-spin" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" /></svg>';
+const SPINNER_SVG = (
+  <svg className="cf-lm-spin" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+);
+const ARROW_SVG = (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
+);
 
 export default function CatalogGridLoadMore({
   mountId = "catalogLoadMore",
@@ -92,6 +97,7 @@ export default function CatalogGridLoadMore({
   const [total, setTotal] = useState(0);
   const [shown, setShown] = useState(0);
   const [loading, setLoading] = useState(false);
+  const prefetchRef = useRef({ offset: -1, promise: null, items: null });
 
   useEffect(function () {
     const el = document.getElementById(mountId);
@@ -103,28 +109,72 @@ export default function CatalogGridLoadMore({
     setShown(i);
   }, [mountId, totalCount, initialCount]);
 
+  function catalogUrl(offset) {
+    const el = mount || document.getElementById(mountId);
+    const interp = filters.interpreter || (el && el.getAttribute("data-interpreter")) || "";
+    const qs = new URLSearchParams({ type: type, offset: String(offset), limit: String(pageSize) });
+    if (filters.genre) qs.set("genre", filters.genre);
+    if (interp) qs.set("interpreter", interp);
+    if (filters.year) qs.set("year", filters.year);
+    if (filters.q) qs.set("q", filters.q);
+    if (filters.sort && filters.sort !== "recent") qs.set("sort", filters.sort);
+    return "/api/catalog?" + qs.toString();
+  }
+
+  function fetchPage(offset) {
+    return fetch(catalogUrl(offset), { headers: { accept: "application/json" } })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        return {
+          items: Array.isArray(j.items) ? j.items : [],
+          total: Number.isFinite(j.total) ? j.total : null,
+        };
+      });
+  }
+
+  /* Background prefetch: the next batch is fetched silently as soon as the
+     page (or a fresh append) renders, so the visitor's first Load More tap
+     appends instantly with zero waiting. */
+  useEffect(function () {
+    if (!total || shown === 0 || shown >= total) return;
+    const pf = prefetchRef.current;
+    if (pf.offset === shown) return;
+    const offset = shown;
+    const p = fetchPage(offset)
+      .then(function (res) {
+        if (prefetchRef.current.offset === offset) prefetchRef.current.items = res.items;
+        return res;
+      })
+      .catch(function () {
+        if (prefetchRef.current.offset === offset) prefetchRef.current.items = [];
+        return { items: [], total: null };
+      });
+    prefetchRef.current = { offset: offset, promise: p, items: null };
+  }, [mount, total, shown]);
+
   async function loadMore() {
     if (loading || !total || shown >= total) return;
     setLoading(true);
     try {
-      const el = mount || document.getElementById(mountId);
-      const interp = filters.interpreter || (el && el.getAttribute("data-interpreter")) || "";
-      const qs = new URLSearchParams({ type: type, offset: String(shown), limit: String(pageSize) });
-      if (filters.genre) qs.set("genre", filters.genre);
-      if (interp) qs.set("interpreter", interp);
-      if (filters.year) qs.set("year", filters.year);
-      if (filters.q) qs.set("q", filters.q);
-      if (filters.sort && filters.sort !== "recent") qs.set("sort", filters.sort);
-      const r = await fetch("/api/catalog?" + qs.toString(), { headers: { accept: "application/json" } });
-      const j = await r.json().catch(function () { return {}; });
-      const items = Array.isArray(j.items) ? j.items : [];
+      const pf = prefetchRef.current;
+      let res = null;
+      if (pf.offset === shown && pf.items) {
+        res = { items: pf.items, total: null };
+      } else if (pf.offset === shown && pf.promise) {
+        res = await pf.promise;
+      } else {
+        res = await fetchPage(shown);
+      }
+      prefetchRef.current = { offset: -1, promise: null, items: null };
+      const items = Array.isArray(res.items) ? res.items : [];
       if (items.length) {
+        const el = mount || document.getElementById(mountId);
         const grid = document.getElementById("catalogGrid") ||
           (el && el.previousElementSibling && el.previousElementSibling.classList.contains("grid") ? el.previousElementSibling : null);
         if (grid) grid.insertAdjacentHTML("beforeend", items.map(cardHtml).join(""));
       }
       setShown(function (s) { return s + items.length; });
-      if (Number.isFinite(j.total) && j.total > 0) setTotal(j.total);
+      if (res.total != null && res.total > 0) setTotal(res.total);
     } catch (e) {
       /* keep the button so the visitor can retry */
     } finally {
@@ -140,15 +190,13 @@ export default function CatalogGridLoadMore({
       {!done ? (
         <button
           type="button"
-          className="cf-lm-btn"
+          className="cf-lm-btn catalog-load-more-btn"
           onClick={loadMore}
           disabled={loading}
-          dangerouslySetInnerHTML={{
-            __html: loading
-              ? SPINNER + " Loading more..."
-              : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v14m0 0l-6-6m6 6l6-6"/></svg> Load More',
-          }}
-        />
+        >
+          {loading ? SPINNER_SVG : ARROW_SVG}
+          <span>{loading ? "Loading more..." : "Load More"}</span>
+        </button>
       ) : null}
       {nextPageHref ? (
         <noscript>
