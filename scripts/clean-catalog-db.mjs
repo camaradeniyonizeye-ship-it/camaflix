@@ -62,7 +62,7 @@ async function fetchDubbers() {
   return r.json().catch(function () { return []; });
 }
 
-const SUMMARY = { scanned: 0, titlesSlugs: 0, years: 0, genresCountries: 0, dubbers: 0, posters: 0, trailers: 0, deadLinks: 0, verified: 0, quarantined: 0 };
+const SUMMARY = { scanned: 0, titlesSlugs: 0, years: 0, genresCountries: 0, dubbers: 0, posters: 0, trailers: 0, descriptions: 0, ratings: 0, deadLinks: 0, verified: 0, quarantined: 0 };
 
 function bump(field) {
   if (field === "title" || field === "slug") SUMMARY.titlesSlugs++;
@@ -71,6 +71,8 @@ function bump(field) {
   else if (field === "dubber") SUMMARY.dubbers++;
   else if (field === "img") SUMMARY.posters++;
   else if (field === "trailer") SUMMARY.trailers++;
+  else if (field === "description") SUMMARY.descriptions++;
+  else if (field === "rating") SUMMARY.ratings++;
 }
 
 function printDiff(row, changes, links) {
@@ -138,7 +140,7 @@ async function runPass(label, target) {
 
       if (APPLY && out.changed) {
         const patch = {};
-        ["title", "slug", "year", "genre", "country", "dubber", "img", "trailer"].forEach(function (k) {
+        ["title", "slug", "year", "genre", "country", "dubber", "img", "trailer", "description", "rating"].forEach(function (k) {
           if (out.changes.some(function (c) { return c.field === k; })) patch[k] = row[k];
         });
         if (out.hasMatchStatusColumn && out.matchStatus) patch.match_status = out.matchStatus;
@@ -173,6 +175,8 @@ console.log("Genres/Countries Normal.: " + SUMMARY.genresCountries);
 console.log("Dubbers Fixed:            " + SUMMARY.dubbers);
 console.log("Posters Repaired:         " + SUMMARY.posters);
 console.log("Trailers Filled:          " + SUMMARY.trailers);
+console.log("Descriptions Repaired:    " + SUMMARY.descriptions);
+console.log("Ratings Repaired:         " + SUMMARY.ratings);
 console.log("Dead Links Found:         " + SUMMARY.deadLinks);
 console.log("Verified (OMDb+TMDB):     " + SUMMARY.verified);
 console.log("Quarantined needs_review: " + SUMMARY.quarantined);
