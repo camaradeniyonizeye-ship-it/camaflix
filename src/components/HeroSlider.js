@@ -56,6 +56,17 @@ export default function HeroSlider({ slides }) {
     return function () { document.removeEventListener("keydown", onKey); };
   }, [trailer]);
 
+  /* Share the active hero poster with the global ambient backdrop
+     (src/components/GlobalAmbientBackdrop.js) so every route glows with the
+     same blurred artwork. */
+  useEffect(function () {
+    const cur = list[Math.min(idx, n - 1)];
+    const p = cur && cur.poster ? String(cur.poster) : "";
+    if (!p) return;
+    try { window.localStorage.setItem("cf_active_hero_poster", p); } catch (e) { /* storage unavailable */ }
+    try { window.dispatchEvent(new CustomEvent("cf-hero-poster-change", { detail: p })); } catch (e) { /* no-op */ }
+  }, [idx, n, list]);
+
   if (!n) return null;
   trailerRef.current = !!trailer;
   const s = list[Math.min(idx, n - 1)];
