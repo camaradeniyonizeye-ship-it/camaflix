@@ -378,7 +378,12 @@ function downloadFile(url,fname){
      download button actually leads to a download instead of a video page. */
   const fam=u.match(/^(https?:\/\/(?:www\.)?vibuxer\.com\/f\/([a-zA-Z0-9]+))\/?(?:[?#].*)?$/i);
   const openUrl=(fam&&!/_n$/i.test(fam[2]))?fam[1]+"_n":u;
-  if(!isDirectFileUrl(openUrl)){window.open(openUrl,"_blank");return;}
+  if(fam){window.open(openUrl,"_blank");return;}
+  /* Embed/landing links (hgcloud, mega, mediafire, drive shares...) never
+     start a download on their own. Route them through /api/download, which
+     converts Drive shares to direct files and otherwise 302s — inside a
+     hidden iframe so the visitor's tab is never stolen or left blank. */
+  if(!isDirectFileUrl(openUrl)){proxyDownload(openUrl,fname||"Camaflix-Download.mp4");return;}
   let so=false;
   try{so=new URL(u,window.location.href).origin===window.location.origin;}catch(e){}
   if(so)downloadAnchor(u,fname||"Camaflix-Download.mp4");
@@ -392,8 +397,16 @@ function downloadEpisode(idx){
 document.addEventListener("click",function(e){
   const el=e.target&&e.target.closest?e.target.closest("[data-dl]"):null;
   if(!el)return;
+  const ownHref=el.getAttribute("href")||"";
+  if(ownHref.indexOf("/api/download")===0){
+    /* Server proxy link: force the attachment download through a hidden
+       iframe so the page stays put and the download manager takes over. */
+    e.preventDefault();e.stopImmediatePropagation();
+    proxyDownload(ownHref,el.getAttribute("data-filename")||"");
+    return;
+  }
   e.preventDefault();e.stopImmediatePropagation();
-  downloadFile(el.getAttribute("data-url")||el.getAttribute("href")||"",el.getAttribute("data-filename")||"");
+  downloadFile(el.getAttribute("data-url")||ownHref,el.getAttribute("data-filename")||"");
 },true);
 
 /* ---------------- MY LIST (FAVORITES) ---------------- */

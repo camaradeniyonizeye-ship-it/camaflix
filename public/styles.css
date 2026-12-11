@@ -1460,61 +1460,96 @@ html,body{width:100%;max-width:100vw;overflow-x:hidden !important;margin:0;paddi
 /* ===== Search results cap note ===== */
 .search-more{grid-column:1/-1;text-align:center;font-size:12px;color:#9ca3af;padding:8px 0}
 
-/* ===== Watch page compact 2-column action grids (locked, wins over all
-   generic mobile button rules because this block ships last) ===== */
-.cf-watch-grid-primary,
-.cf-watch-grid-secondary {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  width: 100% !important;
-  max-width: 100% !important;
+/* ===== Watch action bar: PC = one horizontal row, mobile = compact
+   2-column grids (never tall stacked rows) ===== */
+
+/* DESKTOP PC (>= 768px): ALL 6 BUTTONS IN ONE SINGLE HORIZONTAL ROW */
+@media (min-width: 768px) {
+  .cf-watch-actions-bar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    margin: 14px 0 18px !important;
+  }
+  .cf-watch-group-primary,
+  .cf-watch-group-secondary {
+    display: contents !important;
+  }
+  .cf-watch-actions-bar a,
+  .cf-watch-actions-bar button {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 16px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    border-radius: 9px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+  }
 }
-.cf-watch-grid-primary > a,
-.cf-watch-grid-primary > button {
-  width: 100% !important;
-  min-width: 0 !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  padding: 0 10px !important;
-  margin: 0 !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  line-height: 1 !important;
-  border-radius: 9px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  white-space: nowrap !important;
-}
-.cf-watch-grid-secondary > a,
-.cf-watch-grid-secondary > button {
-  width: 100% !important;
-  min-width: 0 !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
-  padding: 0 8px !important;
-  margin: 0 !important;
-  font-size: 12.5px !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  border-radius: 8px !important;
-  background: #141418 !important;
-  border: 1px solid #26262e !important;
-  color: #f4f4f6 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 5px !important;
-  white-space: nowrap !important;
-}
-@media (max-width: 768px) {
-  .cf-watch-grid-primary,
-  .cf-watch-grid-secondary {
+
+/* MOBILE (< 768px): COMPACT 2-COLUMN GRIDS (NEVER TALL STACKED ROWS) */
+@media (max-width: 767px) {
+  .cf-watch-actions-bar {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 10px 0 14px !important;
+  }
+  .cf-watch-group-primary,
+  .cf-watch-group-secondary {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  .cf-watch-group-primary > a,
+  .cf-watch-group-primary > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border-radius: 9px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+  }
+  .cf-watch-group-secondary > a,
+  .cf-watch-group-secondary > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 8px !important;
+    margin: 0 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    background: #141418 !important;
+    border: 1px solid #26262e !important;
+    color: #f4f4f6 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    white-space: nowrap !important;
   }
 }
