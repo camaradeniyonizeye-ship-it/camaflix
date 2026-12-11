@@ -13,7 +13,7 @@ import { parseDoc } from "../../lib/doc-parse";
      original order, because scripts injected via innerHTML would never run.
 
    The visual design, markup and client JS are identical to the old pages. */
-export default function DocPage({ doc, stripTitle, hero }) {
+export default function DocPage({ doc, stripTitle, hero, children }) {
   const p = parseDoc(doc);
   /* Home page: lib/home-page.js leaves a <!--CF_HERO_SLOT--> marker in the
      body where the sticky header ends; the hero renders there as a React
@@ -62,6 +62,7 @@ export default function DocPage({ doc, stripTitle, hero }) {
         }
         return <script key={"t" + i} dangerouslySetInnerHTML={{ __html: s.inline }} />;
       })}
+      {children}
     </>
   );
 }

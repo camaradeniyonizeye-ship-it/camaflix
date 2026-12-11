@@ -83,6 +83,12 @@ export default function HeroSlider({ slides }) {
         }
       }}
     >
+      <div
+        className="hero-backdrop"
+        style={{ backgroundImage: s.poster ? 'url("' + s.poster + '")' : "none" }}
+        aria-hidden="true"
+      />
+      <div className="hero-backdrop-fade" aria-hidden="true" />
       <div className="hero-posters">
         <button type="button" className="hero-poster-prev" onClick={function () { advance(-1); }} aria-label="Previous slide">
           <img src={list[(idx - 1 + n) % n].poster} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
