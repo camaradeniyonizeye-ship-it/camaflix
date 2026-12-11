@@ -328,11 +328,12 @@ function switchMoviePart(part) {
   if (dlBtn) {
     if (window.CF_DL_WORKER) {
       /* Worker mode: rebuild the download link from the selected part's own
-         source URL (same builder as episode clicks) so Part A/B downloads
-         stream the exact part through the Cloudflare worker. */
+         source URL (same builder as episode clicks). Filename "Title A.mp4"
+         -> worker outputs "Camaflix-Title A.mp4". */
+      const partLetter = String(part || "A").trim().toUpperCase() || "A";
       const partObj = (parts.list || [])[pIdx] || {};
       const raw = epDlRaw(partObj);
-      markDl(dlBtn, raw, (currentMovie.title || "Camaflix") + " Part " + part + ".mp4");
+      markDl(dlBtn, raw, (currentMovie.title || "Camaflix") + " " + partLetter + ".mp4");
       dlBtn.style.display = raw ? "" : "none";
     } else if ((dlBtn.getAttribute("href") || "").indexOf("/api/download") === 0) {
       const pSlug = String(currentMovie.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
