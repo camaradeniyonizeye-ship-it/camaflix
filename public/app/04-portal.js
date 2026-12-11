@@ -332,7 +332,7 @@ function switchMoviePart(part) {
          stream the exact part through the Cloudflare worker. */
       const partObj = (parts.list || [])[pIdx] || {};
       const raw = epDlRaw(partObj);
-      markDl(dlBtn, raw, (currentMovie.title || "Camaflix") + "-Part-" + part + "-Camaflix.mp4");
+      markDl(dlBtn, raw, (currentMovie.title || "Camaflix") + " Part " + part + ".mp4");
       dlBtn.style.display = raw ? "" : "none";
     } else if ((dlBtn.getAttribute("href") || "").indexOf("/api/download") === 0) {
       const pSlug = String(currentMovie.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -364,10 +364,14 @@ function playEpisode(index, el) {
   const wdlBtn = document.getElementById("wDownloadBtn");
   if (wdlBtn) {
     const dlSrc = epDlRaw(ep);
-    const epLabel = ep.title || `Episode ${index + 1}`;
-    markDl(wdlBtn, dlSrc, `${currentMovie.title}-${epLabel}-Camaflix.mp4`);
+    /* Worker filename convention: "Camaflix-<Title> S1-Ep01.mp4". No trailing
+       "-Camaflix" - the worker prepends the single "Camaflix-" prefix. */
+    const sNum = ep.season || currentMovie.season || 1;
+    const eNum = ep.episode || ep.num || (index + 1);
+    const paddedEp = String(eNum).padStart(2, "0");
+    markDl(wdlBtn, dlSrc, `${currentMovie.title} S${sNum}-Ep${paddedEp}.mp4`);
     wdlBtn.style.display = (dlSrc && dlSrc !== "#") ? "" : "none";
-    wdlBtn.innerText = `Download ${epLabel}`;
+    wdlBtn.innerHTML = `${icon("download", 14)} Download S${sNum}-Ep${paddedEp}`;
   }
   if (src) { hideNoWatchPlaceholder(); if (activeServer === "vip" && String(src).indexOf("/api/watch?vip=1") !== -1) playVipSrc(src); else setPlayerSrc(src); }
   else { showNoWatchPlaceholder(`Episode ${ep.num || index + 1} watch link is not available right now — Download it below.`); }
