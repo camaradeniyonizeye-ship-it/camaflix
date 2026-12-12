@@ -1163,7 +1163,7 @@ async function importDirectLinks(ev) {
     }
     if (_supabase) {
       try {
-        await adminWrite({ action: "update", table: "movies", payload: { watchUrl: item.url }, match: { id: m.id } });
+        await adminWrite({ action: "update", table: "movies", payload: { watchUrl: item.url }, match: { id: refIdOf(m) } });
       } catch (errW) {
         failed++;
         rows += '<div style="color:#f87171">\u2716 Cloud error for <b>' + escAdminHtml(item.title) + '</b>: ' + escAdminHtml(errW.message || "unknown") + '</div>';
@@ -1287,7 +1287,7 @@ async function addEpisodeToSeries() {
 
   if (_supabase) {
     try {
-      await adminWrite({ action: "update", table: "movies", payload: { episodes: eps }, match: { id: currentMovie.id } });
+      await adminWrite({ action: "update", table: "movies", payload: { episodes: eps }, match: { id: refIdOf(currentMovie) } });
       logActivity(`Added Episode ${nextNum} to "${currentMovie.title}" in the cloud.`);
     } catch (errE) {
       if (/Could not find the|column .* does not exist|schema cache/i.test(errE.message || "")) {
@@ -1412,7 +1412,8 @@ async function adminAddDubber(e) {
     if (_supabase) {
       try {
         for (const id of renamedIds) {
-          await adminWrite({ action: "update", table: "movies", payload: { dubber: name }, match: { id: id } });
+          const mrow = MOVIES.find(x => String(x.id) === String(id));
+          await adminWrite({ action: "update", table: "movies", payload: { dubber: name }, match: { id: mrow ? refIdOf(mrow) : "M" + id } });
         }
         const cloudRows = await adminRead('dubbers', { select: "id,name,img,bio,base_name" });
         const rows = (cloudRows || []).filter(r => dubKey(r.name) === key || dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === key || dubKey(r.base_name || "") === dubKey(name));
@@ -1486,7 +1487,7 @@ function editMovie(id) {
   // Switch to upload tab
   switchAdminTab('tabUpload', document.querySelectorAll('.admin-tab')[0]);
   
-  document.getElementById("editMovieId").value = m.id;
+  document.getElementById("editMovieId").value = refIdOf(m);
   document.getElementById("qTitle").value = m.dubber && m.dubber !== "CamaFlix" ? `${m.title} - ${m.dubber}` : m.title;
   document.getElementById("qType").value = m.type || "movie";
   document.getElementById("qComingSoon").checked = !!(m.comingSoon || m.coming_soon);
@@ -2353,7 +2354,7 @@ async function daddyAppendEpisodes(doc) {
     appended++;
   });
   if (!appended) return "Already up to date \u2014 no new episodes on Daddy M.";
-  await adminWrite({ action: "update", table: "movies", match: { id: row.id }, payload: { episodes: eps } });
+  await adminWrite({ action: "update", table: "movies", match: { id: refIdOf(row) }, payload: { episodes: eps } });
   try { logActivity("Daddy M episodes: added " + appended + " new episode(s) to \"" + daddyCleanTitle(doc.title) + "\"."); } catch (eLog) {}
   try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eR) {}
   return "Added " + appended + " new episode(s) \u2014 total " + eps.length + ".";
@@ -3449,7 +3450,7 @@ async function agasnowBackfillServers(btnEl) {
           const patch = {};
           if (s2) patch.telegramUrl = s2;
           if (vip) patch.vip_url = vip;
-          await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch });
+          await adminWrite({ action: "update", table: "movies", match: { id: refIdOf(r) }, payload: patch });
           ok++;
         } catch (eUp) { failed++; }
         await new Promise(rs => setTimeout(rs, 150));
@@ -3470,7 +3471,7 @@ async function agasnowBackfillServers(btnEl) {
       const refs = r.episodes.map(e => byNum[parseInt(e.num, 10) || 0] ? ("/api/watch?vip=1&ref=" + byNum[parseInt(e.num, 10) || 0]) : "");
       if (!refs.length || !refs.every(Boolean)) { sNoVip++; continue; }
       try {
-        await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: { vip_url: refs.join("|") } });
+        await adminWrite({ action: "update", table: "movies", match: { id: refIdOf(r) }, payload: { vip_url: refs.join("|") } });
         sOk++;
       } catch (eUp2) { failed++; }
       await new Promise(rs => setTimeout(rs, 200));
@@ -3907,7 +3908,7 @@ async function adminQuickPublish(e) {
   
   if (type === "series") {
     const count = parseInt(document.getElementById("qEpCount").value) || 1;
-    const prevMovie = editId ? MOVIES.find(x => String(x.id) === String(editId)) : null;
+    const prevMovie = editId ? MOVIES.find(x => refIdOf(x) === String(editId)) : null;
     const prevEps = (prevMovie && Array.isArray(prevMovie.episodes)) ? prevMovie.episodes : [];
     for (let i = 1; i <= count; i++) {
       const linkVal = document.getElementById(`qEpLink_${i}`) ? document.getElementById(`qEpLink_${i}`).value.trim() : "";
@@ -3987,7 +3988,8 @@ async function adminQuickPublish(e) {
     vip_url: vipUrl
   };
 
-  const targetId = editId ? parseInt(editId) : Date.now();
+  const editRef = parseRefId(editId);
+  const targetId = editRef ? editRef.id : Date.now();
   const fullLocalMovie = {
     id: targetId,
     ...dbMoviePayload,
@@ -4000,7 +4002,7 @@ async function adminQuickPublish(e) {
     let saveError = null;
     for (;;) {
       try {
-        await adminWrite({ action: editId ? "update" : "insert", table: "movies", payload: attempt, match: editId ? { id: targetId } : undefined });
+        await adminWrite({ action: editId ? "update" : "insert", table: "movies", payload: attempt, match: editId ? { id: editId } : undefined });
         break;
       } catch (errPub) {
         if (/Could not find the|column .* does not exist|schema cache/i.test(errPub.message || "")) {
@@ -4069,7 +4071,10 @@ async function adminDeleteMovie(movieId) {
   localStorage.setItem("camaflix_local_movies_v1", JSON.stringify(localExtras));
 
   if (_supabase) {
-    try { await adminWrite({ action: "delete", table: "movies", match: { id: movieId } }); }
+    try {
+      const drow = MOVIES.find(x => String(x.id) === String(movieId));
+      await adminWrite({ action: "delete", table: "movies", match: { id: drow ? refIdOf(drow) : "M" + movieId } });
+    }
     catch (errDel) { alert("Supabase Delete Error: " + errDel.message); }
   }
   logActivity(`Deleted movie ID ${movieId}.`);
@@ -4760,7 +4765,7 @@ async function libraryCleanTitles() {
       if (!looksLikeDubber) continue; /* real subtitle-style " - " titles are kept */
       const patch = { title: base };
       if (!String(r.dubber || "").trim() || /^camaflix$/i.test(String(r.dubber))) patch.dubber = toTitleCase(suffix);
-      await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch });
+      await adminWrite({ action: "update", table: "movies", match: { id: refIdOf(r) }, payload: patch });
       fixed++;
       if (status) status.textContent = "\ud83e\uddfd Cleaning titles ... " + fixed;
       await new Promise(res => setTimeout(res, 120));
@@ -4808,7 +4813,7 @@ async function libraryFixMeta() {
       if (!String(r.trailer || "").trim() && meta.trailer_url) patch.trailer = meta.trailer_url;
       if (Object.keys(patch).length) {
         try {
-          await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch });
+          await adminWrite({ action: "update", table: "movies", match: { id: refIdOf(r) }, payload: patch });
           ok++;
         } catch (eUp) { fail++; }
       } else ok++; /* looked up, nothing needed changing */
@@ -5084,7 +5089,7 @@ async function libraryFixTypes() {
         } else { kept++; await new Promise(res => setTimeout(res, 350)); continue; }
       }
       try {
-        await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch });
+        await adminWrite({ action: "update", table: "movies", match: { id: refIdOf(r) }, payload: patch });
         ok++;
       } catch (eUp) { fail++; }
       await new Promise(res => setTimeout(res, 350));
@@ -5148,7 +5153,7 @@ async function libraryAiCheck() {
         else if (vt === "series") patch.type = "series";
       }
       if (Object.keys(patch).length) {
-        try { await adminWrite({ action: "update", table: "movies", match: { id: r.id }, payload: patch }); ok++; }
+        try { await adminWrite({ action: "update", table: "movies", match: { id: refIdOf(r) }, payload: patch }); ok++; }
         catch (eUp) { fail++; }
       } else skipped++;
       await new Promise(res => setTimeout(res, 500));

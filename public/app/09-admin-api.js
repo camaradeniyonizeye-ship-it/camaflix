@@ -2,12 +2,35 @@
    All owner/admin writes go through /api/admin with the PIN held only in
    sessionStorage. No admin PIN or service key ever ships in the page source. */
 
+/* ===== ID CONVENTION (M# / S#) =====
+   Movies and series live in separate tables with OVERLAPPING id numbers, so
+   a bare id is ambiguous and a movies-table PATCH with a series id can hit
+   the wrong row. Every catalog reference is therefore prefixed:
+     M12 = movies table, id 12      S12 = series table, id 12
+   adminWrite resolves a prefixed match.id to the correct table automatically;
+   bare numeric ids keep the explicit table as before. */
+function isSeriesRow(r) {
+  return !!r && String(r.type || "").toLowerCase() === "series";
+}
+function refIdOf(row) {
+  return (isSeriesRow(row) ? "S" : "M") + String((row && row.id) != null ? row.id : "");
+}
+function parseRefId(ref) {
+  const m = /^([SM])(\d+)$/i.exec(String(ref == null ? "" : ref).trim());
+  return m ? { table: m[1].toUpperCase() === "S" ? "series" : "movies", id: Number(m[2]) } : null;
+}
+
 function _adminPin() {
   try { return sessionStorage.getItem("cama_admin_pin") || ""; } catch (e) { return ""; }
 }
 
 async function adminWrite(opts) {
   const o = opts || {};
+  const ref = o.match && o.match.id != null ? parseRefId(o.match.id) : null;
+  if (ref) {
+    o.table = ref.table;
+    o.match = Object.assign({}, o.match, { id: ref.id });
+  }
   const res = await fetch("/api/admin", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-admin-pin": _adminPin() },

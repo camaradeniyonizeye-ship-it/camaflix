@@ -162,6 +162,19 @@ async function loadMoviesFromCloud() {
     loadEngagementFromCloud();
     return;
   }
+  /* EGRESS GUARD: Supabase free tier allows only 5 GB/month of egress and a
+     full catalog read (plus the episodes backfill) costs ~5 MB per session.
+     When this browser already holds a fresh catalog snapshot (under 6 hours
+     old) paint it as final and skip the cloud pagination entirely; the next
+     refresh happens on a later visit, exactly like a native app. */
+  try {
+    const cachedAt = Number(localStorage.getItem("camaflix_movies_cache_v3_ts")) || 0;
+    const cachedRows = JSON.parse(localStorage.getItem("camaflix_movies_cache_v3")) || [];
+    if (cachedRows.length > 100 && Date.now() - cachedAt < 6 * 60 * 60 * 1000) {
+      paint(cachedRows, true);
+      return;
+    }
+  } catch (eFresh) {}
   let fellBack = false;
   try {
     const PAGE = 1000;
@@ -192,6 +205,7 @@ async function loadMoviesFromCloud() {
     if (all.length) {
       try {
         localStorage.setItem("camaflix_movies_cache_v3", JSON.stringify(all));
+        localStorage.setItem("camaflix_movies_cache_v3_ts", String(Date.now()));
         localStorage.removeItem("camaflix_movies_cache_v2");
         localStorage.removeItem("camaflix_movies_cache_v1");
       } catch (eQuota) {}
@@ -244,6 +258,20 @@ async function loadEpisodesInBackground() {
           merged = true;
           if (data.length < PAGE) break;
         }
+      }
+      /* EGRESS GUARD: persist the episodes-merged catalog back into the
+         snapshot so cache-fresh sessions (which skip the cloud pagination)
+         still get episode pills, part tabs and card labels offline. Only the
+         cloud rows are stored — the localExtras rows are prepended at paint
+         time and must never land in the snapshot twice. */
+      if (merged) {
+        try {
+          const extras = (JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [])
+            .map(m => String(m.title || "").trim().toLowerCase()).filter(Boolean);
+          const core = MOVIES.filter(m => m && extras.indexOf(String(m.title || "").trim().toLowerCase()) === -1);
+          localStorage.setItem("camaflix_movies_cache_v3", JSON.stringify(core));
+          localStorage.setItem("camaflix_movies_cache_v3_ts", String(Date.now()));
+        } catch (eQ2) {}
       }
       /* Guarded repaint: renderAllCatalogs lives in 07-admin (owner tooling,
          not in the public CORE loader). Without the guard this silently
@@ -427,9 +455,16 @@ function buildDownloadUrl(rawUrl, filename) {
      pages (Mega, MediaFire, YouTube) never reach the worker - the raw link is
      returned so the visitor opens the host's own download page. */
   const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"https://mp4-proxy.camaradeniyonizeye.workers.dev";
-  if (wb && !/(mega\.nz|mediafire\.com|youtube\.com|youtu\.be)/i.test(url)) {
+  /* Host landing pages (MediaFire in every shape, Mega, YouTube) and
+     isatafilez/flowmycash (signed HTML gate, no direct file) never reach the
+     worker - the raw link is returned so the visitor opens the host's own
+     download page and taps download there. */
+  if (wb && !/(mega\.nz|youtube\.com|youtu\.be|anonsharing\.com|burstcloud\.co|b-cdn\.net|mediadelivery\.net|mediafire\.com|isatafilez\.my|flowmycash\.com)/i.test(url)) {
     const direct = cfDriveDirect(url);
     if (isDirectFileUrl(direct)) {
+      /* Google Drive: the usercontent URL downloads straight from Google in
+         a new tab - the worker's .mp4 filter rejects these links. */
+      if (/drive\.usercontent\.google\.com\/download/i.test(direct)) return direct;
       const t = String(filename || "Camaflix-Download.mp4").replace(/\.mp4$/i, "").replace(/[^a-zA-Z0-9 ._-]/g, "").trim() || "Camaflix-Download";
       const sep = wb.includes("?") ? "&" : "?";
       return `${wb}${sep}url=${encodeURIComponent(direct)}&title=${encodeURIComponent(t)}`;
