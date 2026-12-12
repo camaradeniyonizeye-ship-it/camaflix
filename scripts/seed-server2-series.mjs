@@ -20,9 +20,39 @@ if (!URL2 || !KEY2) {
   process.exit(1);
 }
 
+/* Migration source: Server 1's live series table first (always the freshest
+   truth), merged with the committed fallback JSON so titles that were never
+   yet written to Server 1 (mujyosi batch) migrate too. DB rows win. */
+const S1_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://tawnugozqkjukpchjehd.supabase.co';
+const S1_ANON = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD';
+
+async function readServer1Series() {
+  const all = [];
+  for (let off = 0; off < 60000; off += 1000) {
+    try {
+      const r = await fetch(S1_URL + '/rest/v1/series?select=*&order=id.asc&limit=1000&offset=' + off, {
+        headers: { apikey: S1_ANON, Authorization: 'Bearer ' + S1_ANON },
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!r.ok) break;
+      const rows = await r.json();
+      all.push(...rows);
+      if (rows.length < 1000) break;
+    } catch (e) { break; }
+  }
+  return all;
+}
+
+console.log('reading Server 1 series...');
+const dbRows = await readServer1Series();
 const payload = JSON.parse(readFileSync('data/catalog-fallback.json', 'utf8'));
-const rows = (payload.series || []).map(r => ({ ...r }));
-console.log('source series rows:', rows.length);
+
+const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const byKey = new Map();
+for (const r of payload.series || []) byKey.set(norm(r.title) + '|' + norm(r.dubber), { ...r, source: 'fallback' });
+for (const r of dbRows) byKey.set(norm(r.title) + '|' + norm(r.dubber), r);
+const rows = [...byKey.values()];
+console.log('migration set:', rows.length, '(from Server 1:', dbRows.length, '| fallback-only:', rows.length - dbRows.length, ')');
 
 function clean(row) {
   const out = {};
