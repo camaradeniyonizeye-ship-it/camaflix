@@ -802,8 +802,10 @@
     footer{padding:24px 16px 80px}
     .f-grid{grid-template-columns:1fr 1fr;gap:20px}
 
-    /* MOBILE TOP BAR: logo + hamburger only — everything else lives inside the hamburger menu */
-    .top-right .bell-btn,.top-right .search-btn,.top-right a.vip,.top-right #installBtn{display:none!important}
+    /* MOBILE TOP BAR: logo + search + hamburger — bell/VIP/install live in the hamburger menu */
+    .top-right .bell-btn,.top-right a.vip,.top-right #installBtn{display:none!important}
+    .top-right .search-btn{display:inline-flex!important;width:36px;height:36px;min-height:36px}
+    .top-right{gap:6px}
     .gm-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid #2a2a30}
     .gm-links a,.gm-links button{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 12px;background:#1d1d22;border:1px solid #2e2e36;border-radius:12px;color:#eee;font-size:13px;font-weight:600;text-align:left;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
     .gm-links a:active,.gm-links button:active{border-color:#ff2d2d;color:#ffcc00;background:#241010}
