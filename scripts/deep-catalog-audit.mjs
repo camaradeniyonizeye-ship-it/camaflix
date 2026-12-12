@@ -37,6 +37,8 @@ function splitSuffix(title) {
 
 function decode(s) {
   return String(s == null ? '' : s)
+    .replace(/&#(\d{2,5});/g, (_, n) => { try { return String.fromCodePoint(parseInt(n, 10)); } catch (e) { return ' '; } })
+    .replace(/&#x([0-9a-fA-F]{2,5});/g, (_, n) => { try { return String.fromCodePoint(parseInt(n, 16)); } catch (e) { return ' '; } })
     .replace(/&#0?38;|&amp;/g, '&').replace(/&#0?39;|&#8217;|&rsquo;|&#x27;|'/g, "'")
     .replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').trim();
 }
