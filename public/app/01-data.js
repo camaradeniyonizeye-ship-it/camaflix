@@ -455,9 +455,16 @@ function buildDownloadUrl(rawUrl, filename) {
      pages (Mega, MediaFire, YouTube) never reach the worker - the raw link is
      returned so the visitor opens the host's own download page. */
   const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"https://mp4-proxy.camaradeniyonizeye.workers.dev";
-  if (wb && !/(mega\.nz|youtube\.com|youtu\.be|anonsharing\.com|burstcloud\.co|b-cdn\.net|mediadelivery\.net|www\.mediafire\.com\/file\/)/i.test(url)) {
+  /* Host landing pages (MediaFire in every shape, Mega, YouTube) and
+     isatafilez/flowmycash (signed HTML gate, no direct file) never reach the
+     worker - the raw link is returned so the visitor opens the host's own
+     download page and taps download there. */
+  if (wb && !/(mega\.nz|youtube\.com|youtu\.be|anonsharing\.com|burstcloud\.co|b-cdn\.net|mediadelivery\.net|mediafire\.com|isatafilez\.my|flowmycash\.com)/i.test(url)) {
     const direct = cfDriveDirect(url);
     if (isDirectFileUrl(direct)) {
+      /* Google Drive: the usercontent URL downloads straight from Google in
+         a new tab - the worker's .mp4 filter rejects these links. */
+      if (/drive\.usercontent\.google\.com\/download/i.test(direct)) return direct;
       const t = String(filename || "Camaflix-Download.mp4").replace(/\.mp4$/i, "").replace(/[^a-zA-Z0-9 ._-]/g, "").trim() || "Camaflix-Download";
       const sep = wb.includes("?") ? "&" : "?";
       return `${wb}${sep}url=${encodeURIComponent(direct)}&title=${encodeURIComponent(t)}`;
