@@ -1,0 +1,590 @@
+/* CamaFlix catalog cleaner + auditor (v2 - canonical dubber resolution).
+   Dry-run: node scripts/camaflix-audit.mjs
+   Probe:   node scripts/camaflix-audit.mjs --probe
+   Apply:   node scripts/camaflix-audit.mjs --probe --apply
+            (requires SUPABASE_SERVICE_ROLE_KEY / SUPABASE_2_SERVICE_ROLE_KEY
+             env vars - anon keys are refused; DB pushes need explicit go)
+
+   Zero npm packages, 0 Vercel functions, Kinyarwanda words untouched.
+   Interpreter resolution: EXACT alias/canonical matches (owner-approved
+   CANONICAL_DUBBERS list) resolve to one name; fuzzy typo suggestions are
+   REPORT-ONLY and never rewrite data automatically. Writes
+   data/catalog-cleaned.json + reports/catalog-clean-audit.json. */
+
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { buildWorkerUrl } from "../lib/worker-client.js";
+
+const APPLY = process.argv.includes("--apply");
+const PROBE = process.argv.includes("--probe");
+function argValue(flag, fallback) {
+  const i = process.argv.indexOf(flag);
+  return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+}
+const PROBE_MAX = Math.max(0, parseInt(argValue("--probe-max", "48"), 10) || 48);
+const REFERER = process.env.AUDIT_REFERER || "https://camaflixfilms.vercel.app/";
+const DATA_DIR = path.resolve("data");
+const FALLBACK_FILE = path.join(DATA_DIR, "catalog-fallback.json");
+const CLEAN_OUT = path.join(DATA_DIR, "catalog-cleaned.json");
+const REPORT_OUT = path.resolve("reports/catalog-clean-audit.json");
+const HASH_FILE = path.resolve("reports/.upload-hashes.json");
+
+/* Owner-approved canonical interpreter spellings. Rows whose dubber matches an
+   alias key exactly are resolved to the canonical name (counted in the report
+   as status "alias"). Anything else is left untouched. */
+const CANONICAL_DUBBERS = [
+  "ANDRE", "B the Great", "B.man", "Bigwi", "Bingo", "Buringanire", "Caleb",
+  "CamaFlix", "Chapa", "Cyber", "Da Prince", "Didier", "Dr David",
+  "Dylan Kabaka", "Estimator", "Fasterman", "Fey", "Fred", "Gaheza",
+  "Genius", "Govener", "Habibu", "Hakim", "JASCOV", "Jackson", "Jonathan",
+  "Jovi", "Junior Giti", "K.david", "Kappo", "Kim", "Lee Creator", "Master P",
+  "Moses", "Mr Fire", "Mr Jingo", "Mr Nice", "Mr. Jeromy", "Mungeli",
+  "Mutibano", "Nkuba", "Nyabami", "Oliver", "PK", "Perfect", "Professor",
+  "Remmy Debande", "Robert", "Rocky Kimomo", "Rumuri", "Rwakilala", "Ryan",
+  "Saga", "Saiger", "Sankara", "Savimbi", "Scratch", "Senior Kwifarashi",
+  "Sikov", "Silver", "Simon", "Siniya", "Six", "Stephen", "The Future",
+  "Tristar", "Vj Diva", "Vj Eric", "Vj Ice", "Vj Kabosi", "Vj King",
+  "Vj Steppin", "Vj Tcr", "Yakuza", "Yaman", "Yanga", "Yeah Man", "Yusufu",
+  "Zacky",
+];
+
+function normKey(text) {
+  return String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+const DUBBER_ALIASES = new Map([
+  ["doctor", "Dr David"],
+  ["dr david", "Dr David"],
+  ["dylan", "Dylan Kabaka"],
+  ["dylan kabaka", "Dylan Kabaka"],
+  ["eric da cheif", "Vj Eric"],
+  ["vj eric", "Vj Eric"],
+  ["kaboss", "Vj Kabosi"],
+  ["vj kabosi", "Vj Kabosi"],
+  ["remy", "Remmy Debande"],
+  ["remmy debande", "Remmy Debande"],
+  ["rocky", "Rocky Kimomo"],
+  ["rk", "Rocky Kimomo"],
+  ["rocky kimomo", "Rocky Kimomo"],
+  ["junior", "Junior Giti"],
+  ["jr giti", "Junior Giti"],
+  ["pk", "PK"],
+]);
+for (const name of CANONICAL_DUBBERS) {
+  DUBBER_ALIASES.set(normKey(name), name);
+}
+
+const GENRE_ALIASES = new Map([
+  ["intambara", "War"],
+  ["urukundo", "Romance"],
+  ["ibitwenge", "Comedy"],
+  ["ubwoba", "Horror"],
+  ["ibikorwa", "Action"],
+  ["ikinamico", "Drama"],
+  ["siyansi", "Science Fiction"],
+  ["sci-fi", "Science Fiction"],
+  ["inkuru mpamo", "Documentary"],
+  ["animasiyo", "Animation"],
+]);
+
+const INFIX_PART_RE =
+  /^(.*?)(?:\s*[-:–—]\s*|\s+)(?:season\s*0*(\d{1,2})|s0*(\d{1,2}))(?:\s*[-:–—]\s*|\s+)\[?(?:pt\.?|part)\s*0*(\d{1,2})\]?\s*$/i;
+const TRAILING_PART_RE =
+  /^(.*?)(?:\s*[-:–—]\s*|\s+)\[?(?:pt\.?|part)\s*0*(\d{1,2})\]?\s*$/i;
+const TRAILING_LETTER_RE = /^(.*?\d)\s*([A-D])\s*$/i;
+const SEASON_RE = /(?:^|\s|[-:–—])(?:season\s*0*(\d{1,2})|s0*(\d{1,2}))(?=\s|[-:–—]|$)/i;
+const BAD_POSTER_RE = /^(?:data:image|\/_next\/image)/i;
+const DIRECT_RE = /\.(mp4|mkv|webm|mov|m4v)(\?|$)/i;
+const STOP_WORDS = new Set([
+  "the", "and", "for", "with", "part", "pt", "season", "movie", "film",
+  "full", "hd", "fhd", "mp4", "mkv", "agasobanuye", "kinyarwanda",
+]);
+
+function cleanText(raw) {
+  return String(raw || "")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .normalize("NFC")
+    .replace(/\[(?:hd|fhd|4k|cam|ts|rip)\]/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function titleTokens(text) {
+  return normKey(text).split(/\s+/).filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+}
+
+/* Used ONLY for report suggestions - never rewrites data. */
+function editDistance(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j += 1) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i += 1) {
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function resolveDubber(raw) {
+  const cleaned = cleanText(raw);
+  const key = normKey(cleaned);
+  if (!key) return { status: "missing", raw: cleaned, canonical: "", suggestion: "" };
+  if (DUBBER_ALIASES.has(key)) {
+    const canonical = DUBBER_ALIASES.get(key);
+    return { status: canonical === cleaned ? "ok" : "alias", raw: cleaned, canonical, suggestion: canonical };
+  }
+  let best = "";
+  let bestDist = Infinity;
+  for (const [aliasKey, canonical] of DUBBER_ALIASES.entries()) {
+    const dist = editDistance(key, aliasKey);
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = canonical;
+    }
+  }
+  const suggestion = bestDist <= 2 && Math.abs(key.length - normKey(best).length) <= 2 ? best : "";
+  /* Typo suggestions are report-only: the raw spelling is kept. */
+  return { status: suggestion ? "typo" : "unknown", raw: cleaned, canonical: cleaned, suggestion };
+}
+
+function splitPart(rawTitle) {
+  const title = cleanText(rawTitle);
+  const infix = title.match(INFIX_PART_RE);
+  if (infix) {
+    return { base: infix[1].trim(), season: Number(infix[2] ?? infix[3]), part: Number(infix[4]), matched: true };
+  }
+  const part = title.match(TRAILING_PART_RE);
+  if (part) {
+    return { base: part[1].trim(), season: null, part: Number(part[2]), matched: true };
+  }
+  const letter = title.match(TRAILING_LETTER_RE);
+  if (letter) {
+    return { base: letter[1].trim(), season: null, part: letter[2].toUpperCase().charCodeAt(0) - 64, matched: true };
+  }
+  return { base: title, season: null, part: null, matched: false };
+}
+
+function normalizeGenres(raw) {
+  const list = Array.isArray(raw)
+    ? raw
+    : String(raw || "").split(/[,/|]/).map((s) => s.trim());
+  const mapped = list
+    .map((g) => cleanText(g))
+    .filter(Boolean)
+    .map((g) => GENRE_ALIASES.get(g.toLowerCase()) || g);
+  return [...new Set(mapped)].sort((a, b) => a.localeCompare(b));
+}
+
+function extractYear(row, rawTitle) {
+  const direct = Number(row.year ?? row.releaseYear);
+  if (direct >= 1900 && direct <= 2035) return direct;
+  const match = String(rawTitle || "").match(/\b(19\d{2}|20[0-3]\d)\b/);
+  return match ? Number(match[1]) : null;
+}
+
+function parseSeason(row, title) {
+  const direct = Number(row.season);
+  if (direct > 0) return direct;
+  const match = String(title || "").match(SEASON_RE);
+  return match ? Number(match[1] ?? match[2]) : null;
+}
+
+function firstLink(obj) {
+  if (!obj) return "";
+  for (const key of ["dl", "downloadOverride", "downloadUrl", "downloadLink", "watchUrl", "streamingLink", "videoUrl", "url", "telegramUrl"]) {
+    const val = obj[key];
+    if (typeof val === "string" && /^https?:\/\//i.test(val.trim())) return val.trim();
+  }
+  return "";
+}
+
+/* Episodes carry part letters ("A"/"B") in real data - never Number() blindly. */
+function toPartNumber(ep, parsed, idx) {
+  const raw = ep.part ?? ep.episode ?? ep.num;
+  const n = Number(raw);
+  if (Number.isFinite(n) && n > 0) return n;
+  if (typeof raw === "string" && /^[a-d]$/i.test(String(raw).trim())) return String(raw).toUpperCase().charCodeAt(0) - 64;
+  if (parsed && parsed.matched && Number.isFinite(parsed.part)) return parsed.part;
+  return idx + 1;
+}
+
+function normalizeEpisode(ep, idx) {
+  const source = ep || {};
+  const parsed = splitPart(source.title || "");
+  const partNum = toPartNumber(source, parsed, idx);
+  const watchUrl =
+    ["watchUrl", "streamingLink", "videoUrl", "url"]
+      .map((k) => source[k])
+      .find((v) => typeof v === "string" && /^https?:\/\//i.test(String(v).trim())) || "";
+  const dl =
+    ["dl", "downloadUrl", "downloadLink", "downloadOverride"]
+      .map((k) => source[k])
+      .find((v) => typeof v === "string" && /^https?:\/\//i.test(String(v).trim())) || watchUrl;
+  return {
+    part: partNum,
+    num: Number(source.num ?? partNum) || partNum,
+    season: source.season != null ? Number(source.season) : parsed.season,
+    title: cleanText(source.title || "Part " + partNum),
+    url: watchUrl,
+    dl,
+  };
+}
+
+function normalizeRow(raw) {
+  const rawTitle = cleanText(raw.title || raw.name || "");
+  const year = extractYear(raw, rawTitle);
+  const title = rawTitle.replace(/\s*\((?:19\d{2}|20[0-3]\d)\)\s*$/, "").trim();
+  const episodes = Array.isArray(raw.episodes) ? raw.episodes.map(normalizeEpisode) : [];
+  const season = parseSeason(raw, title);
+  /* Keep the row's own type when present - multi-part MOVIES carry episodes
+     too; only infer a type when the row has none. */
+  const type = raw.type === "series" || raw.type === "movie"
+    ? raw.type
+    : season != null || episodes.length > 1
+      ? "series"
+      : "movie";
+  const dubberInfo = resolveDubber(raw.dubber || raw.interpreter || raw.umusobanuzi);
+  /* Real poster field is img (poster/image are legacy fallbacks). */
+  const poster = String(raw.img || raw.poster || raw.image || "").trim();
+  return Object.assign({}, raw, {
+    type,
+    title,
+    year,
+    season,
+    dubber: dubberInfo.canonical,
+    dubberCheck: dubberInfo,
+    genres: normalizeGenres(raw.genres ?? raw.genre ?? raw.category),
+    img: !poster || BAD_POSTER_RE.test(poster) ? "" : poster,
+    episodes,
+  });
+}
+
+function recordKey(row) {
+  const base = splitPart(row.title).base.toLowerCase();
+  const season = row.season ? "s" + String(row.season).padStart(2, "0") : "s00";
+  return row.type + "::" + base + "::" + season + "::" + String(row.dubber || "").toLowerCase();
+}
+
+function scoreTitleMatch(title, remoteLabel) {
+  const tTokens = titleTokens(splitPart(title).base);
+  const rTokens = titleTokens(remoteLabel);
+  if (tTokens.length === 0 || rTokens.length === 0) return { ok: true, overlap: 1 };
+  const hits = tTokens.filter((t) => rTokens.some((r) => r === t || r.includes(t) || t.includes(r)));
+  const overlap = hits.length / tTokens.length;
+  return { ok: overlap >= 0.5, overlap: Number(overlap.toFixed(2)) };
+}
+
+function dispositionFilename(header) {
+  const utf8 = String(header || "").match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+  if (utf8) return decodeURIComponent(utf8[1]).trim();
+  const plain = String(header || "").match(/filename\s*=\s*"?([^";]+)"?/i);
+  return plain ? plain[1].trim() : "";
+}
+
+function extractItems(json) {
+  if (Array.isArray(json)) return json;
+  if (json && Array.isArray(json.items)) return json.items;
+  if (json && Array.isArray(json.catalog)) return json.catalog;
+  if (json && (Array.isArray(json.movies) || Array.isArray(json.series))) {
+    return [...(json.movies || []), ...(json.series || [])];
+  }
+  return [];
+}
+
+function loadLiveRows() {
+  if (!fs.existsSync(DATA_DIR)) return [];
+  const files = fs
+    .readdirSync(DATA_DIR)
+    .filter((f) => f.endsWith(".json") && f !== "catalog-cleaned.json")
+    .sort();
+  const out = [];
+  for (const file of files) {
+    try {
+      out.push(...extractItems(JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), "utf8"))));
+    } catch (e) {
+      /* Skip non-catalog JSON files */
+    }
+  }
+  return out;
+}
+
+function loadGitRescuedRows(maxCommits) {
+  if (!fs.existsSync(FALLBACK_FILE)) return [];
+  let commits = [];
+  try {
+    commits = execFileSync("git", ["log", "-n", String(maxCommits || 40), "--pretty=format:%H", "--", FALLBACK_FILE], { encoding: "utf8" })
+      .split(/\r?\n/)
+      .filter(Boolean);
+  } catch (e) {
+    return [];
+  }
+  const out = [];
+  for (const hash of commits.slice(1)) {
+    try {
+      const blob = execFileSync("git", ["show", hash + ":" + FALLBACK_FILE], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+      out.push(...extractItems(JSON.parse(blob)));
+    } catch (e) {
+      /* Ignore unreadable historical revisions */
+    }
+  }
+  return out;
+}
+
+async function probeContent(url, title) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    const isDirect = DIRECT_RE.test(url);
+    const target = isDirect ? buildWorkerUrl(url, title) : url;
+    const res = await fetch(target, {
+      method: "GET",
+      headers: { Referer: REFERER, Range: isDirect ? "bytes=0-1" : "bytes=0-4095" },
+      redirect: "follow",
+      signal: controller.signal,
+    });
+    const cd = dispositionFilename(res.headers.get("content-disposition") || "");
+    const ctype = (res.headers.get("content-type") || "").toLowerCase();
+    let remoteLabel = cd || (() => { try { return decodeURIComponent(new URL(res.url || url).pathname); } catch (e) { return ""; } })();
+    if (ctype.includes("text/html")) {
+      const html = (await res.text()).slice(0, 4096);
+      const htmlTitle = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+      if (htmlTitle) remoteLabel = htmlTitle[1].trim();
+    } else if (res.body && res.body.cancel) {
+      await res.body.cancel();
+    }
+    return {
+      ok: res.status === 200 || res.status === 206,
+      status: res.status,
+      authorized: res.status !== 403,
+      remoteLabel,
+    };
+  } catch (err) {
+    return { ok: false, status: 0, remoteLabel: String((err && err.name) || "Error") };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function pushTableBatch(baseUrl, apiKey, table, rows) {
+  if (!baseUrl || !apiKey || rows.length === 0) return 0;
+  const endpoint = new URL(baseUrl.replace(/\/$/, "") + "/rest/v1/" + table);
+  const withId = rows.filter((r) => r.id != null);
+  const withoutId = rows.filter((r) => r.id == null);
+  let pushed = 0;
+  for (const [group, useConflict] of [[withId, true], [withoutId, false]]) {
+    for (let i = 0; i < group.length; i += 100) {
+      const batch = group.slice(i, i + 100);
+      if (useConflict) endpoint.searchParams.set("on_conflict", "id");
+      else endpoint.searchParams.delete("on_conflict");
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          apikey: apiKey,
+          Authorization: "Bearer " + apiKey,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal",
+        },
+        body: JSON.stringify(batch),
+      });
+      if (!res.ok) throw new Error(table + " batch " + i + " failed with HTTP " + res.status + ": " + (await res.text()).slice(0, 200));
+      pushed += batch.length;
+    }
+  }
+  return pushed;
+}
+
+async function main() {
+  const byKey = new Map();
+  let rescuedFromGit = 0;
+
+  for (const raw of loadLiveRows()) {
+    const row = normalizeRow(raw);
+    const key = recordKey(row);
+    if (!byKey.has(key)) byKey.set(key, row);
+  }
+
+  for (const raw of loadGitRescuedRows()) {
+    const row = normalizeRow(raw);
+    const key = recordKey(row);
+    const existing = byKey.get(key);
+    if (!existing) {
+      byKey.set(key, row);
+      rescuedFromGit += 1;
+    } else if (!firstLink(existing) && firstLink(row)) {
+      byKey.set(key, Object.assign({}, existing, {
+        watchUrl: row.watchUrl || existing.watchUrl,
+        dl: row.dl || existing.dl,
+      }));
+    }
+  }
+
+  const allRows = [...byKey.values()];
+  const parentsByBase = new Map();
+  for (const row of allRows) {
+    if (!splitPart(row.title).matched) {
+      const base = row.title.toLowerCase();
+      if (!parentsByBase.has(base)) parentsByBase.set(base, []);
+      parentsByBase.get(base).push(row);
+    }
+  }
+
+  const removedKeys = new Set();
+  let groupedParts = 0;
+  for (const row of allRows) {
+    const parsed = splitPart(row.title);
+    if (!parsed.matched) continue;
+    const candidates = parentsByBase.get(parsed.base.toLowerCase()) || [];
+    const parent = candidates.find(
+      (p) => p.dubber === row.dubber && normKey(p.title) === normKey(parsed.base)
+    );
+    if (!parent) continue;
+    const link = firstLink(row);
+    parent.episodes.push({
+      part: parsed.part,
+      num: parsed.part,
+      season: parsed.season != null ? parsed.season : parent.season,
+      title: "Part " + parsed.part,
+      url: row.watchUrl || link,
+      dl: row.dl || link,
+    });
+    parent.episodes.sort((a, b) => a.part - b.part);
+    removedKeys.add(recordKey(row));
+    groupedParts += 1;
+  }
+
+  const cleaned = allRows.filter((r) => !removedKeys.has(recordKey(r)));
+  const dubberIssues = [];
+  const crossDubberCollisions = [];
+  const linkMismatches = [];
+  const deadLinks = [];
+  const missingPosters = [];
+  const missingLinks = [];
+  const seenSlot = new Map();
+
+  for (const row of cleaned) {
+    if (row.dubberCheck.status !== "ok") {
+      dubberIssues.push(Object.assign({ title: row.title }, row.dubberCheck));
+    }
+    if (!row.img) missingPosters.push(row.title);
+    const link = firstLink(row) || firstLink(row.episodes && row.episodes[0]);
+    if (!link) {
+      missingLinks.push(row.title);
+      continue;
+    }
+    const slot = normKey(splitPart(row.title).base) + "::s" + (row.season || 0);
+    const prev = seenSlot.get(slot);
+    if (prev && prev.link === link && prev.dubber !== row.dubber) {
+      crossDubberCollisions.push({ title: row.title, link: link.slice(0, 140), dubbers: [prev.dubber, row.dubber] });
+    }
+    seenSlot.set(slot, { link, dubber: row.dubber });
+    const staticMatch = scoreTitleMatch(row.title, (() => { try { return decodeURIComponent(link); } catch (e) { return link; } })());
+    if (!staticMatch.ok) {
+      linkMismatches.push({ title: row.title, link: link.slice(0, 140), overlap: staticMatch.overlap, source: "url" });
+    }
+  }
+
+  if (PROBE) {
+    const targets = cleaned
+      .map((r) => ({ title: r.title, url: firstLink(r) || firstLink(r.episodes && r.episodes[0]) }))
+      .filter((t) => t.url)
+      .slice(0, PROBE_MAX);
+    for (let i = 0; i < targets.length; i += 8) {
+      const chunk = targets.slice(i, i + 8);
+      const results = await Promise.all(chunk.map((t) => probeContent(t.url, t.title)));
+      results.forEach((info, idx) => {
+        if (!info.ok) {
+          deadLinks.push(Object.assign({}, chunk[idx], { url: chunk[idx].url.slice(0, 140) }, info));
+          return;
+        }
+        const match = scoreTitleMatch(chunk[idx].title, info.remoteLabel);
+        if (!match.ok) {
+          linkMismatches.push({
+            title: chunk[idx].title,
+            link: chunk[idx].url.slice(0, 140),
+            remoteLabel: String(info.remoteLabel || "").slice(0, 120),
+            overlap: match.overlap,
+            source: "live-header-or-html",
+          });
+        }
+      });
+    }
+  }
+
+  /* Exported rows carry no dubberCheck field (kept internally for the report). */
+  const exportRows = cleaned.map((row) => {
+    const out = Object.assign({}, row);
+    delete out.dubberCheck;
+    return out;
+  });
+  fs.mkdirSync(path.dirname(REPORT_OUT), { recursive: true });
+  fs.writeFileSync(CLEAN_OUT, JSON.stringify(exportRows, null, 2));
+
+  const prevHashes = fs.existsSync(HASH_FILE) ? JSON.parse(fs.readFileSync(HASH_FILE, "utf8")) : {};
+  const nextHashes = {};
+  const changedMovies = [];
+  const changedSeries = [];
+  for (const row of exportRows) {
+    const key = recordKey(row);
+    const hash = createHash("sha1").update(JSON.stringify(row)).digest("hex");
+    nextHashes[key] = hash;
+    if (prevHashes[key] !== hash) {
+      if (row.type === "series") changedSeries.push(row);
+      else changedMovies.push(row);
+    }
+  }
+
+  let pushedMovies = 0;
+  let pushedSeries = 0;
+  let applyError = "";
+  if (APPLY) {
+    try {
+      const s1Key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      const s2Key = process.env.SUPABASE_2_SERVICE_ROLE_KEY;
+      if (!process.env.SUPABASE_URL || !s1Key) throw new Error("--apply refused: SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY required (anon keys never write)");
+      if (!process.env.SUPABASE_2_URL || !s2Key) throw new Error("--apply refused: SUPABASE_2_URL + SUPABASE_2_SERVICE_ROLE_KEY required");
+      pushedMovies = await pushTableBatch(process.env.SUPABASE_URL, s1Key, "movies", changedMovies);
+      pushedSeries = await pushTableBatch(process.env.SUPABASE_2_URL, s2Key, "series", changedSeries);
+      fs.writeFileSync(HASH_FILE, JSON.stringify(nextHashes, null, 2));
+    } catch (e) {
+      applyError = String((e && e.message) || e);
+    }
+  }
+
+  const report = {
+    generatedAt: new Date().toISOString(),
+    mode: APPLY ? "apply" : PROBE ? "probe" : "dry-run",
+    totalClean: exportRows.length,
+    rescuedFromGit,
+    groupedParts,
+    missingPosters: missingPosters.length,
+    missingLinks: missingLinks.length,
+    dubberIssuesCount: dubberIssues.length,
+    dubberAliasAppliedCount: dubberIssues.filter((d) => d.status === "alias").length,
+    crossDubberCollisionsCount: crossDubberCollisions.length,
+    linkMismatchesCount: linkMismatches.length,
+    deadLinksCount: deadLinks.length,
+    pendingMovies: changedMovies.length,
+    pendingSeries: changedSeries.length,
+    pushedMovies,
+    pushedSeries,
+    applyError,
+    dubberIssues: dubberIssues.slice(0, 60),
+    crossDubberCollisions: crossDubberCollisions.slice(0, 25),
+    linkMismatches: linkMismatches.slice(0, 50),
+    deadLinks: deadLinks.slice(0, 50),
+  };
+  fs.writeFileSync(REPORT_OUT, JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report, null, 2));
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
