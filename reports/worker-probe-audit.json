@@ -1,0 +1,203 @@
+{
+  "generatedAt": "2026-12-13T11:30:00.248Z",
+  "worker": "https://mp4-proxy.camaradeniyonizeye.workers.dev",
+  "siteReferer": "https://camaflixfilms.vercel.app/",
+  "vercelFunctionsAdded": 0,
+  "dbWrites": false,
+  "lock": {
+    "noReferer": {
+      "status": 403,
+      "ok": false,
+      "authorized": false,
+      "supportsRange": false,
+      "contentLength": "35",
+      "contentRange": null,
+      "disposition": null
+    },
+    "siteReferer": {
+      "status": 206,
+      "ok": true,
+      "authorized": true,
+      "supportsRange": true,
+      "contentLength": "2",
+      "contentRange": "bytes 0-1/991017",
+      "disposition": "attachment; filename=\"Camaflix-LockTest.mp4\""
+    },
+    "foreignVercelReferer": {
+      "status": 206,
+      "ok": true,
+      "authorized": true,
+      "supportsRange": true,
+      "contentLength": "2",
+      "contentRange": "bytes 0-1/991017",
+      "disposition": "attachment; filename=\"Camaflix-LockTest.mp4\""
+    },
+    "foreignVercelRefererPasses": true,
+    "note": "Live Worker admits foreign *.vercel.app Referers - any Vercel-hosted site can proxy through it. Audited replacement source: workers/mp4-proxy.js (exact-host lock)."
+  },
+  "links": {
+    "sampled": 12,
+    "ok": 6,
+    "dead": 6,
+    "noRange": 0,
+    "results": [
+      {
+        "id": 1487,
+        "title": "Black Tiger",
+        "source": "fallback-movies",
+        "url": "https://media.agasobanuyenow.com/Black%20Tiger.mp4",
+        "status": 206,
+        "ok": true,
+        "authorized": true,
+        "supportsRange": true,
+        "contentLength": "2",
+        "contentRange": "bytes 0-1/596223000",
+        "disposition": "attachment; filename=\"Camaflix-Black Tiger.mp4\""
+      },
+      {
+        "id": 2658,
+        "title": "Subedaar",
+        "source": "fallback-movies",
+        "url": "https://isatafilez.my/files/Newthi%2FIndia%2FSubedaar_A_2026_Perfect_India.mp4",
+        "status": 200,
+        "ok": true,
+        "authorized": true,
+        "supportsRange": true,
+        "contentLength": null,
+        "contentRange": null,
+        "disposition": "attachment; filename=\"Camaflix-Subedaar.mp4\""
+      },
+      {
+        "id": null,
+        "title": "Colony (ep)",
+        "source": "fallback-movies",
+        "url": "https://download947.mediafire.com/owyx23q8gegg6TuK6t6aCDZevocRrtpMLA3z2GVqR82HnBUa7bqJTDk19bv0AF2DBKWhE5eR0jIB75PAFEY06Hq6Rm8bRo4KDkwsAMYYJl",
+        "status": 200,
+        "ok": true,
+        "authorized": true,
+        "supportsRange": true,
+        "contentLength": null,
+        "contentRange": null,
+        "disposition": "attachment; filename=\"Camaflix-Colony ep.mp4\""
+      },
+      {
+        "id": 2722,
+        "title": "Heart of the Beast",
+        "source": "fallback-movies",
+        "url": "https://rumble.com/g.mp4",
+        "status": 404,
+        "ok": false,
+        "authorized": true,
+        "supportsRange": false,
+        "contentLength": "43",
+        "contentRange": null,
+        "disposition": null
+      },
+      {
+        "id": 2441,
+        "title": "Send Help",
+        "source": "fallback-movies",
+        "url": "https://download1478.mediafire.com/3sdbu9l1p15gyFrrwBJd1Az7pA618Ab27FuFheFI-QI1ZwU69dPw-ZIoBmH8I66iE6uwEOujOicQC5dBiROw6T7EcMQQGzVu6d8joKiIG",
+        "status": 200,
+        "ok": true,
+        "authorized": true,
+        "supportsRange": true,
+        "contentLength": null,
+        "contentRange": null,
+        "disposition": "attachment; filename=\"Camaflix-Send Help.mp4\""
+      },
+      {
+        "id": 2052,
+        "title": "SLAXX",
+        "source": "fallback-movies",
+        "url": "https://anonsharing.com/file/ef83d6636093e5be/Slaxx.mp4",
+        "status": 522,
+        "ok": false,
+        "authorized": true,
+        "supportsRange": false,
+        "contentLength": "43",
+        "contentRange": null,
+        "disposition": null
+      },
+      {
+        "id": 2278,
+        "title": "Jaat (ep)",
+        "source": "fallback-movies",
+        "url": "https://vz-9500e621-42b.b-cdn.net/bcdn_token=xAMyGpr-Zwz5uY2oHDw-mhW4CXooZaW7-vbU_I2QDwA&expires=1769939931&token_path=%2Fbdeb2481-70b8-4153",
+        "status": 404,
+        "ok": false,
+        "authorized": true,
+        "supportsRange": false,
+        "contentLength": "43",
+        "contentRange": null,
+        "disposition": null
+      },
+      {
+        "id": 1824,
+        "title": "Nadaaniyan",
+        "source": "fallback-movies",
+        "url": "http://LIVE.MP4",
+        "status": 400,
+        "ok": false,
+        "authorized": true,
+        "supportsRange": false,
+        "contentLength": "49",
+        "contentRange": null,
+        "disposition": null
+      },
+      {
+        "id": 277,
+        "title": "Rambo",
+        "source": "fallback-movies",
+        "url": "https://od.lk/s/NzhfNzg5NDY4NjNf/RAMBO%20%282025%29%20-%20IndianV%20-%20AgasobanuyeBox.com.mp4",
+        "status": 206,
+        "ok": true,
+        "authorized": true,
+        "supportsRange": true,
+        "contentLength": "2",
+        "contentRange": "bytes 0-1/864815027",
+        "disposition": "attachment; filename=\"Camaflix-Rambo.mp4\""
+      },
+      {
+        "id": 1393,
+        "title": "Ziam",
+        "source": "fallback-movies",
+        "url": "https://agasobanuyenow.com/download/Ziam.mp4",
+        "status": 404,
+        "ok": false,
+        "authorized": true,
+        "supportsRange": false,
+        "contentLength": "43",
+        "contentRange": null,
+        "disposition": null
+      },
+      {
+        "id": null,
+        "title": "Maze Runner 2: The Scorch Trials",
+        "source": "fallback-movies",
+        "url": "https://www.burstcloud.co/share/64b36e47faa4fdde6a012f60013987567db777e61d1d7f46817995e79b7cf0b0/The%20Maze%20Runner%202.mp4",
+        "status": 206,
+        "ok": true,
+        "authorized": true,
+        "supportsRange": true,
+        "contentLength": "2",
+        "contentRange": "bytes 0-1/9389",
+        "disposition": "attachment; filename=\"Camaflix-Maze Runner 2 The Scorch Trials.mp4\""
+      },
+      {
+        "id": 381,
+        "title": "Paris Has Fallen",
+        "source": "fallback-series",
+        "url": "https://g9hb6ahmf6ejy.cdn-centaurus.com/vp/01/05500/tcvuo7cn6rnw_n/Paris_Has_Fallen_E1_Rocky.mp4?t=Von0X_o5Sb4hNDoUIoQeV22zbDtl9Z91YY4R6kP4R",
+        "status": 403,
+        "ok": false,
+        "authorized": false,
+        "supportsRange": false,
+        "contentLength": "43",
+        "contentRange": null,
+        "disposition": null
+      }
+    ],
+    "error": "Server 1 400: {\"code\":\"42703\",\"details\":null,\"hint\":null,\"message\":\"column movies.url does not exist\"}"
+  }
+}
