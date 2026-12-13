@@ -25,6 +25,21 @@ function splitPartSuffix(title) {
   if (m) return { base: m[1].trim(), part: m[2] };
   m = t.match(/^(.*?)\s+([b-d])$/i);
   if (m) return { base: m[1].trim(), part: m[2].toUpperCase() };
+  /* "... Pt.3" / "... [Pt 3]" (part 2+ only: Pt.1 stays the base row).
+     A trailing season marker on the base ("X - S01 Pt.2") is stripped too so
+     the base matches the bare parent title. */
+  m = t.match(/^(.*?)\s*\[?\bpt\.?\s*(\d{1,2})\]?\s*$/i);
+  if (m && parseInt(m[2], 10) >= 2) {
+    let base = m[1].replace(/[\s\-–—:]+$/, '').trim();
+    const sm = base.match(/[\s\-–—:]*\b(?:season|saison|s)\s*0*\d{1,2}$/i);
+    if (sm) base = base.slice(0, sm.index).replace(/[\s\-–—:]+$/, '').trim();
+    return { base: base, part: m[2] };
+  }
+  /* Season-infixed parts: "Our Blooming Youth - S01 Pt.4", "X Season 1 Part 2".
+     Strips BOTH markers so the base matches the bare parent title; here part 1
+     is a real part (the season was the leading marker, not the base). */
+  m = t.match(/^(.*?)[\s\-–—:]*\b(?:season|saison)\s*0*(\d{1,2})[\s\-–—:]*\[?\b(?:pt\.?\s*(\d{1,2})|part\s*(\d{1,2}))\]?\s*$/i);
+  if (m) return { base: m[1].replace(/[\s\-–—:]+$/, '').trim(), part: m[3] || m[4] };
   return { base: t, part: null };
 }
 
@@ -49,10 +64,14 @@ async function readTables() {
   let ok = 0, none = 0;
   for (const t of targets) {
     const baseTokens = norm(t.base).split(' ').filter(Boolean);
+    const baseNorm = norm(t.base);
     let best = null, bestScore = 0;
     for (const c of all) {
       if (c.row.id === t.row.id && c.table === t.table) continue;
       const cTokens = norm(c.row.title).split(' ').filter(Boolean);
+      /* Single-token titles never fuzzy-merge ("FALYA" must not attach to
+         "FALYA Ngendowirirwa") - only an exact base match is allowed. */
+      if ((baseTokens.length === 1 || cTokens.length === 1) && baseNorm !== norm(c.row.title)) continue;
       let overlap = 0;
       for (const w of baseTokens) if (cTokens.includes(w)) overlap++;
       const score = overlap / baseTokens.length;
