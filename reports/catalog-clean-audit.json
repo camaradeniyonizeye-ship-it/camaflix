@@ -1,0 +1,247 @@
+{
+  "generatedAt": "2026-12-13T11:35:37.717Z",
+  "mode": "probe",
+  "totalClean": 4687,
+  "rescuedFromGit": 0,
+  "groupedParts": 4,
+  "missingPosters": 117,
+  "missingLinks": 2,
+  "linkMismatches": 1014,
+  "deadLinks": 3,
+  "dubberAliasCandidates": 490,
+  "pendingMovies": 3631,
+  "pendingSeries": 1056,
+  "pushedMovies": 0,
+  "pushedSeries": 0,
+  "applyError": "",
+  "sampleMismatches": [
+    {
+      "title": "Pretty Lethal",
+      "link": "https://iframe.mediadelivery.net/embed/539190/c577d71c-93d3-457d-83dd-e4166eb8d997"
+    },
+    {
+      "title": "Furious Attack",
+      "link": "https://audinifer.com/f/vsq6so0gzhrg"
+    },
+    {
+      "title": "Lucky Strike",
+      "link": "https://iframe.mediadelivery.net/embed/747755/9aca4d97-9056-4463-bdfa-0fa559b5d8d4"
+    },
+    {
+      "title": "Moana",
+      "link": "https://iframe.mediadelivery.net/embed/747755/c955a388-f708-4519-98cb-dbedb227ba84"
+    },
+    {
+      "title": "Mutiny",
+      "link": "https://iframe.mediadelivery.net/embed/747755/c214a44f-462f-4f3d-ab51-bb8d0af84f40"
+    },
+    {
+      "title": "Man of War",
+      "link": "https://iframe.mediadelivery.net/embed/747755/1533270f-0f74-43a3-b693-34c9040686be"
+    },
+    {
+      "title": "Blast",
+      "link": "https://iframe.mediadelivery.net/embed/747755/b12fdada-522a-45f4-8887-e8593c54caf4"
+    },
+    {
+      "title": "Prisoner",
+      "link": "https://drive.usercontent.google.com/download?id=16nZEfwsIqE7tfg2th1masFw6hn-HNPZr&export=download&confirm=t"
+    },
+    {
+      "title": "Way of the Warrior Kid",
+      "link": "https://iframe.mediadelivery.net/embed/747755/1d9e9e61-d20b-4019-be02-089879b5b06f"
+    },
+    {
+      "title": "The Mosquito Bowl",
+      "link": "https://iframe.mediadelivery.net/embed/747755/a87ccba1-d0e4-4461-85b1-31487cca9ea9"
+    },
+    {
+      "title": "The Dog Stars A",
+      "link": "https://vz-9500e621-42b.b-cdn.net/9bf220ee-26e1-4c9f-b3d0-60af55d12980/playlist.m3u8"
+    },
+    {
+      "title": "Apocalypse Z: New World",
+      "link": "https://vz-9500e621-42b.b-cdn.net/ca1c4801-c769-46a9-94ab-24b514abe02b/playlist.m3u8"
+    },
+    {
+      "title": "Heart of the Beast",
+      "link": "https://rumble.com/g.mp4"
+    },
+    {
+      "title": "The Odyssey A",
+      "link": "https://iframe.mediadelivery.net/embed/747755/6a42c7e8-39fd-4629-a900-c288d1052535"
+    },
+    {
+      "title": "The Odyssey B",
+      "link": "https://iframe.mediadelivery.net/embed/747755/709926bb-1a9f-4e14-b2f3-3d3624c4c493"
+    },
+    {
+      "title": "The Beast A",
+      "link": "https://iframe.mediadelivery.net/embed/747755/c993b231-8b52-48d2-ba5b-68738380542c"
+    },
+    {
+      "title": "The Beast B",
+      "link": "https://iframe.mediadelivery.net/embed/747755/7cc2b35f-8551-4785-a491-5dd3fafff8fb"
+    },
+    {
+      "title": "Sakamoto Days",
+      "link": "https://iframe.mediadelivery.net/embed/747755/e1d65e6c-4f70-4ef1-b071-02749ed6061d"
+    },
+    {
+      "title": "Jailer 2 A",
+      "link": "https://iframe.mediadelivery.net/embed/747755/ae071f53-769b-4d23-bb85-480eacb3cbbd"
+    },
+    {
+      "title": "Murder Game",
+      "link": "https://hanerix.com/f/5zuxotx650hn"
+    },
+    {
+      "title": "Street Fighter B",
+      "link": "https://iframe.mediadelivery.net/embed/747755/9e7b2183-34f8-48c1-b9fe-4a8039501bfa"
+    },
+    {
+      "title": "Street Fighter A",
+      "link": "https://iframe.mediadelivery.net/embed/747755/eb87ec1b-8f09-467f-8eb2-e2214988eeae"
+    },
+    {
+      "title": "Drishyam 3 A",
+      "link": "https://iframe.mediadelivery.net/embed/747755/b02c6a97-1255-4423-ae0f-b4cf348eac2e"
+    },
+    {
+      "title": "Matchbox the Movie A",
+      "link": "https://iframe.mediadelivery.net/embed/747755/c1b4c176-8fc4-48c9-ac5d-fa2f0faa0adf"
+    },
+    {
+      "title": "Reminders of Him",
+      "link": "https://iframe.mediadelivery.net/embed/747755/6e598e45-6cc3-4f90-9c26-d15b25f074d3"
+    }
+  ],
+  "sampleDeadLinks": [
+    {
+      "title": "Heart of the Beast",
+      "url": "https://rumble.com/g.mp4",
+      "ok": false,
+      "status": 404,
+      "authorized": true,
+      "supportsRange": false,
+      "contentLength": "43",
+      "contentRange": null
+    },
+    {
+      "title": "SLAXX",
+      "url": "https://anonsharing.com/file/ef83d6636093e5be/Slaxx.mp4",
+      "ok": false,
+      "status": 0,
+      "error": "AbortError"
+    },
+    {
+      "title": "The System",
+      "url": "https://anonsharing.com/file/4e3d8c2562bb253a/The_System.mp4",
+      "ok": false,
+      "status": 0,
+      "error": "AbortError"
+    }
+  ],
+  "sampleAliasCandidates": [
+    {
+      "title": "Furious Attack",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "Mutiny",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "Prisoner",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "Murder Game",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "Evil Dead Burn",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "One Last Shot",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "Hope",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "The Furious",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "They Will Kill You",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "The Girl Who Believes In Miracles",
+      "dubber": "Savimbi"
+    },
+    {
+      "title": "The Prosecutor",
+      "dubber": "Savimbi"
+    },
+    {
+      "title": "American Muscle",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "RAGING PHOENIX",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "Hostage: Missing Celebrity",
+      "dubber": "Savimbi"
+    },
+    {
+      "title": "DON'T BREATHE 2",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "The Black Book",
+      "dubber": "Savimbi"
+    },
+    {
+      "title": "Insidious: Out Of The Further",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "Eliminators",
+      "dubber": "PK"
+    },
+    {
+      "title": "71 INTO THE FIRE",
+      "dubber": "Savimbi"
+    },
+    {
+      "title": "Namaste Wahala",
+      "dubber": "Savimbi"
+    },
+    {
+      "title": "Tremors 1",
+      "dubber": "Savimbi"
+    },
+    {
+      "title": "The Matrix 1",
+      "dubber": "Savimbi"
+    },
+    {
+      "title": "Ultimate Code",
+      "dubber": "Sankara"
+    },
+    {
+      "title": "Season of the Witch",
+      "dubber": "Savimbi"
+    },
+    {
+      "title": "The Boy Who Harnessed The Wind",
+      "dubber": "Savimbi"
+    }
+  ]
+}
