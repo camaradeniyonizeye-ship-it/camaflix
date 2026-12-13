@@ -1,0 +1,1820 @@
+{
+  "generatedAt": "2026-12-13T12:03:27.839Z",
+  "reason": "dubber canonicalization per owner-approved CANONICAL_DUBBERS list",
+  "changes": 34,
+  "rows": [
+    {
+      "table": "movies",
+      "id": 2756,
+      "title": "The Gray Man",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba The Gray Man (2022) yasobanuwe na Rocky Kimomo mu Kinyarwanda. When the CIA's top asset -- his identity known to no… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/the-gray-man-e3685f34-9955-489f-b093-f382cbb9a839-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-gray-man-by-rocky",
+      "downloadUrl": "https://media.agasobanuyenow.com/The%20Gray%20Man.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:47.210334+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/The%20Gray%20Man.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=OryyR6ad2rQ"
+    },
+    {
+      "table": "movies",
+      "id": 2772,
+      "title": "Vishwanath and Sons A",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Drama",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Vishwanath and Sons A (2026) yasobanuwe na Rocky Kimomo mu Kinyarwanda. A celebrated Olympian shooter travels to… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/vishwanath-and-sons-a-c544e963-1caa-4296-bba2-4a58e76e699d-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/vishwanath-and-sons-a-by-rocky",
+      "downloadUrl": "https://media.agasobanuyenow.com/Vishwanath%20and%20Sons%20A%20-%20Rocky.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:47.210334+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Vishwanath%20and%20Sons%20A%20-%20Rocky.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 2992,
+      "title": "Sully",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Documentary",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Sully (2016) yasobanuwe na B The Great mu Kinyarwanda. When pilot Chesley \"Sully\" Sullenberger lands his damaged plane… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/sully-2b9e68b8-f67c-452c-b66b-2d387786fa83-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/sully-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/Sully%20.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:11.111704+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Sully%20.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 2820,
+      "title": "The Warriors Gate",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba The Warriors Gate (2016) yasobanuwe na Rocky Kimomo mu Kinyarwanda. After a mysterious chest opens a gateway through… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/the-warriors-gate-7b22455e-4ac8-4117-bbad-9410763cd69a-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-warriors-gate-by-rocky",
+      "downloadUrl": "https://media.agasobanuyenow.com/The%20Warriors%20Gate%20-%20Rocky.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:50.6616+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/The%20Warriors%20Gate%20-%20Rocky.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=DTixFRwNKq4"
+    },
+    {
+      "table": "movies",
+      "id": 2870,
+      "title": "Rapid Fire",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Rapid Fire (1992) yasobanuwe na B The Great mu Kinyarwanda. Jake is caught between two rival drug lords after he… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/rapid-fire-49c5d1a2-94f8-4c83-afab-308c7146a478-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/rapid-fire-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/Rapid%20Fire%20-%20B%20The%20Great.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:52.3135+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Rapid%20Fire%20-%20B%20The%20Great.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=gbWPKSvj4cE"
+    },
+    {
+      "table": "movies",
+      "id": 2874,
+      "title": "Death at a Funeral",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Comedy",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Dylan",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Death at a Funeral (2007) yasobanuwe na Dylan mu Kinyarwanda. A funeral ceremony turns into a debacle of exposed… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/death-at-a-funeral-480aa288-2032-4e41-8507-838e239ec001-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/death-at-a-funeral-by-dylan",
+      "downloadUrl": "https://media.agasobanuyenow.com/Death%20at%20a%20Funeral%20.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:52.3135+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Death%20at%20a%20Funeral%20.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 2889,
+      "title": "Cheetah on Fire",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Crime",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Cheetah on Fire (1991) yasobanuwe na B The Great mu Kinyarwanda. A CIA agent and two criminal organizations pursue a… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/cheetah-on-fire-4556d68a-e044-4acf-9486-e444ece1d3b5-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/cheetah-on-fire-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/Cheetah%20on%20Fire.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:52.3135+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Cheetah%20on%20Fire.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 2903,
+      "title": "Paiyaa",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Paiyaa (2010) yasobanuwe na B The Great mu Kinyarwanda. Shiva, an engineering graduate, is not serious about his job… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/paiyaa-41ed4e67-fa4d-492d-ab70-97068b72741a-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/paiyaa-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/Paiyaa.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:53.895435+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Paiyaa.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=8IKbDAzVTpA"
+    },
+    {
+      "table": "movies",
+      "id": 2925,
+      "title": "The Commando",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba The Commando (2022) yasobanuwe na Rocky Kimomo mu Kinyarwanda. James Baker is an elite DEA agent who returns home… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/the-commando-3cfd2182-076e-4341-ae6f-4f634c657f60-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-commando-by-rocky",
+      "downloadUrl": "https://media.agasobanuyenow.com/The%20Commando.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:53.895435+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/The%20Commando.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=gO4ZIgHOR50"
+    },
+    {
+      "table": "movies",
+      "id": 2928,
+      "title": "New Kung Fu Cult Master 1",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba New Kung Fu Cult Master 1 (2022) yasobanuwe na B The Great mu Kinyarwanda. On the Shangri-La Ice and Fire island… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/new-kung-fu-cult-master-1-3cb4e95f-c3ea-411f-ad2c-fb2d94934f92-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/new-kung-fu-cult-master-1-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/New%20Kung%20Fu%20Cult%20Master%201.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:53.895435+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/New%20Kung%20Fu%20Cult%20Master%201.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=n_zE45ilByM"
+    },
+    {
+      "table": "movies",
+      "id": 2955,
+      "title": "Heartfall Arises",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Crime",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Heartfall Arises (2016) yasobanuwe na B The Great mu Kinyarwanda. A detective, John Ma, is after the serial killer who… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/heartfall-arises-35dcd8a2-9a01-42e4-a179-2d927323d505-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/heartfall-arises-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/Heartfall%20Arises.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:55.549292+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Heartfall%20Arises.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=eMBe1dlhqWQ"
+    },
+    {
+      "table": "movies",
+      "id": 2962,
+      "title": "The Swordsman",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Dylan",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba The Swordsman yasobanuwe na Dylan mu Kinyarwanda. A swordsman who is going blind is forced to raise his sword again to… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/the-swordsman-32658f55-4bc1-4bf7-a68f-fbb131875173-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-swordsman-by-dylan",
+      "downloadUrl": "https://media.agasobanuyenow.com/The%20Swordsman.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:55.549292+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/The%20Swordsman.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=QO-d_0E8_rQ"
+    },
+    {
+      "table": "movies",
+      "id": 2984,
+      "title": "Memory",
+      "type": "movie",
+      "year": 2026,
+      "genre": "",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Remy",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Memory (2022) yasobanuwe na Remy mu Kinyarwanda. When Alex, an expert assassin, refuses to complete a job for a… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/memory-2cda4654-1081-45cf-91b9-cd07aa62084e-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/memory-by-remy",
+      "downloadUrl": "https://media.agasobanuyenow.com/Memory.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:04.938021+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Memory.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 3137,
+      "title": "Ghulam",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Crime",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Ghulam (2021) yasobanuwe na B The Great mu Kinyarwanda. Having idolized his freedom fighter father as a child… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/ghulam-0b512b81-8d6d-4035-a2f1-8e1ebb93fac9-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/ghulam-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/Ghulam.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:29.629605+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Ghulam.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 3000,
+      "title": "Bachchan Pandey",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Comedy",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Bachchan Pandey (2022) yasobanuwe na Rocky Kimomo mu Kinyarwanda. To succeed in the film industry, Myra chooses… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/bachchan-pandey-2a4041d7-bd79-422b-bdf0-f66171b96f5c-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/bachchan-pandey-by-rocky",
+      "downloadUrl": "https://media.agasobanuyenow.com/Bachchan%20Pandey.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:17.04335+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Bachchan%20Pandey.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 3009,
+      "title": "Sakra",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Documentary",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Sakra (2023) yasobanuwe na B The Great mu Kinyarwanda. Accused of murder, a martial artist goes on the run in search… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/sakra-28578e31-b3a7-4186-976d-594a42fe2c30-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/sakra-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/Sakra.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:22.242206+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Sakra.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=Ro7FinHJ8RQ"
+    },
+    {
+      "table": "movies",
+      "id": 3048,
+      "title": "The Takeover",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Comedy",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Dylan",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba The Takeover (2022) yasobanuwe na Dylan mu Kinyarwanda. Framed for murder after uncovering a privacy scandal, an… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/the-takeover-1f3c87bf-4e11-47be-86f3-4b221420b4d1-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-takeover-by-dylan",
+      "downloadUrl": "https://media.agasobanuyenow.com/The%20Takeover.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:26.170883+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/The%20Takeover.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=vB2YNPhW4a4"
+    },
+    {
+      "table": "movies",
+      "id": 3052,
+      "title": "Mersal",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Thriller",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Mersal (2017) yasobanuwe na B The Great mu Kinyarwanda. A police officer arrests a doctor for crimes targeting medical… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/mersal-1dbd5fe6-1768-4eb9-89ac-1be775b65b28-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/mersal-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/Mersal%20-%20B%20The%20Great.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:26.170883+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Mersal%20-%20B%20The%20Great.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=gQDo5QuZTaw"
+    },
+    {
+      "table": "movies",
+      "id": 3115,
+      "title": "Villain",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Drama",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Villain (1971) yasobanuwe na B The Great mu Kinyarwanda. \"Villain\"narrates the story of Raja, the protagonist, whose… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/villain-0fd001da-a180-4ba9-af4a-9a4eb6ba144a-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/villain-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/Villain.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:28.733328+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Villain.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 3116,
+      "title": "White Ghost",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba White Ghost (1988) yasobanuwe na B The Great mu Kinyarwanda. An M.I.A. US soldier nicknamed White Ghost lives in… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/white-ghost-0fb7eba2-00ca-4a6e-aeaf-cb993b51d96d-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/white-ghost-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/White%20Ghost%20.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:28.733328+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/White%20Ghost%20.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 3166,
+      "title": "Central inteligence",
+      "type": "movie",
+      "year": 2026,
+      "genre": "",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Central inteligence (2016) yasobanuwe na Rocky Kimomo mu Kinyarwanda. Central Intelligence is a 2016 American buddy… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/central-inteligence-031b2caf-d689-43a7-99b9-9854cfc14673-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/central-inteligence-by-rocky",
+      "downloadUrl": "https://media.agasobanuyenow.com/Central%20inteligence.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:29.629605+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Central%20inteligence.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 3173,
+      "title": "The Sanctuary",
+      "type": "movie",
+      "year": 2026,
+      "genre": "",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba The Sanctuary (2009) yasobanuwe na B The Great mu Kinyarwanda. In the wake of inheriting his father's hotel chain, Hal… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/the-sanctuary-01ab0149-d708-4772-b8b3-480f84309fd4-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-sanctuary-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/The%20Sanctuary.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:57:29.629605+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/The%20Sanctuary.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 2880,
+      "title": "Buddha Palm Technique",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Science Fiction",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Buddha Palm Technique (2020) yasobanuwe na B The Great mu Kinyarwanda. Long Jianbei wants money to save his sick… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/buddha-palm-technique-46aa2538-df99-468b-8f29-f38ccebaf372-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/buddha-palm-technique-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/Buddha%20Palm%20Technique.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:52.3135+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Buddha%20Palm%20Technique.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=rPjfNCpjb0c"
+    },
+    {
+      "table": "movies",
+      "id": 2890,
+      "title": "The Bourne Ultimatum 3",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba The Bourne Ultimatum 3 (2007) yasobanuwe na B The Great mu Kinyarwanda. Jason Bourne sets off on a quest to uncover… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/the-bourne-ultimatum-3-44f6daeb-e69c-4258-952e-2d033fa6865d-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-bourne-ultimatum-3-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/The%20Bourne%20Ultimatum%203%20-%20B%20The%20Great.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:52.3135+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/The%20Bourne%20Ultimatum%203%20-%20B%20The%20Great.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=ohkW_xbPl9A"
+    },
+    {
+      "table": "movies",
+      "id": 2960,
+      "title": "The Queen of Kung Fu 3",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Drama",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba The Queen of Kung Fu 3 (2022) yasobanuwe na B The Great mu Kinyarwanda. The gorgeous big boss of The Bund, Ying… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/the-queen-of-kung-fu-3-34b69e8f-217d-420b-a792-e1c8a527b894-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/the-queen-of-kung-fu-3-by-b-the-great",
+      "downloadUrl": "https://media.agasobanuyenow.com/The%20Queen%20of%20Kung%20Fu%203.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T19:56:55.549292+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/The%20Queen%20of%20Kung%20Fu%203.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 285,
+      "title": "Gangster: A Love Story",
+      "type": "movie",
+      "year": 2025,
+      "genre": "Crime",
+      "genres": [
+        "Crime",
+        "Kinyarwanda"
+      ],
+      "dubber": "Camaflix",
+      "rating": 9,
+      "views": 0,
+      "desc": "Reba Gangster: A Love Story (2006) yasobanuwe na Rocky Kimomo mu Kinyarwanda. Simran, who relocates to Seoul, is distraught… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/gangster-a-love-story-ec0e1e3b-14ba-4e2e-98a2-2a6a295b44dd-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/movie-gangster-a-love-story",
+      "downloadUrl": "https://media.agasobanuyenow.com/download/Gangster%20A%20Love%20Story.mp4",
+      "telegramUrl": "https://abyssplayer.com/h7ITcb9_f",
+      "episodes": [],
+      "created_at": "2026-12-09T20:32:00.563723+00:00",
+      "country": "USA",
+      "downloadOverride": "",
+      "countries": [
+        "USA"
+      ],
+      "coming_soon": false,
+      "vip_url": "/api/watch?vip=1&ref=9g-__Jfup3NO4sK1bXQYzIOo3VFze-j3Ys6VqLg0p8ImA6vWbQ14jaefck9zSeHsCb8ezuEMFtiDYk5x3pp_yA",
+      "trailer": "https://www.youtube.com/watch?v=USaVhe8xBbk"
+    },
+    {
+      "table": "movies",
+      "id": 302,
+      "title": "Dou Shi - Fighter",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Action",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Camaflix",
+      "rating": 8.9,
+      "views": 1,
+      "desc": "Reba Dou Shi - Fighter (2022) yasobanuwe na B The Great mu Kinyarwanda. The film tells the inspirational story of brother… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/dou-shi-fighter-fe0772e0-c5b5-420b-a9d8-8402bb7d0721-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/movie-dou-shi-fighter",
+      "downloadUrl": "https://media.agasobanuyenow.com/download/Dou%20Shi%20-%20Fighter.mp4",
+      "telegramUrl": "https://abyssplayer.com/NjpO_44jL",
+      "episodes": [],
+      "created_at": "2026-12-09T20:27:30.091001+00:00",
+      "country": "",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "/api/watch?vip=1&ref=DjOA_KFVg3yDAsMYIWnISc7HLOAzNuzdGUZ7Li8OZVFR--TlpHJDowotihQs7Lkvji1ppuKAuWuorKxlHuwbfQ",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 2047,
+      "title": "The War With Grandpa",
+      "type": "movie",
+      "year": 2026,
+      "genre": "Comedy",
+      "genres": [
+        "Others",
+        "Kinyarwanda",
+        "Comedy"
+      ],
+      "dubber": "Doctor",
+      "rating": 8.9,
+      "views": 0,
+      "desc": "The War with Grandpa ni filime y’urwenya yasohotse mu 2020, ivuga ku mwana w’imyaka 10 utangira intambara y’amayeri n’ubucakura kugira ngo yirukane sekuru waje…",
+      "img": "https://image.tmdb.org/t/p/original/ltyARDw2EFXZ2H2ERnlEctXPioP.jpg",
+      "watchUrl": "https://drive.google.com/file/d/1HF2VKqc6-_hqilLcxrAPkctkuopV-Hh8/preview",
+      "downloadUrl": "https://drive.usercontent.google.com/download?id=1HF2VKqc6-_hqilLcxrAPkctkuopV-Hh8&export=download&confirm=t",
+      "telegramUrl": "",
+      "episodes": null,
+      "created_at": "2026-12-05T09:24:36.665424+00:00",
+      "country": "",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": "https://www.youtube.com/watch?v=U18vQk1n4tg"
+    },
+    {
+      "table": "movies",
+      "id": 860,
+      "title": "The Legend of Heroes",
+      "type": "series",
+      "year": 2026,
+      "genre": "Animation",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba The Legend of Heroes agasobanuye by B The Great. Series yasobanuwe mu Kinyarwanda. A gathering of great warriors brings forth a joyful martial art world. A",
+      "img": "https://img.agasobanuyenow.com/assets/images/tv-shows/covers/the-legend-of-heroes-994-cover.jpg",
+      "watchUrl": "",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": [
+        {
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/1",
+          "title": "Episode 1",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP01%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/2",
+          "title": "Episode 2",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP02%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/3",
+          "title": "Episode 3",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP03%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/4",
+          "title": "Episode 4",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP04%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/5",
+          "title": "Episode 5",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP05%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/6",
+          "title": "Episode 6",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP06%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/7",
+          "title": "Episode 7",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP07%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/9",
+          "title": "Episode 9",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP09%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/10",
+          "title": "Episode 10",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP10%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 11,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/11",
+          "title": "Episode 11",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP11%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 12,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/12",
+          "title": "Episode 12",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP12%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 21,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/21",
+          "title": "Episode 21",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP21%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 22,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/22",
+          "title": "Episode 22",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP22%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 23,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/23",
+          "title": "Episode 23",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP23%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 24,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/24",
+          "title": "Episode 24",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP24%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 25,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/25",
+          "title": "Episode 25",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP25%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 26,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/26",
+          "title": "Episode 26",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP26%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 27,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/27",
+          "title": "Episode 27",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP27%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 28,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/28",
+          "title": "Episode 28",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP28%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 29,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/29",
+          "title": "Episode 29",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP29%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 30,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/30",
+          "title": "Episode 30",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP30%20-%20Final%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/1",
+          "title": "Episode 1",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP01%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/2",
+          "title": "Episode 2",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP02%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/3",
+          "title": "Episode 3",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP03%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/4",
+          "title": "Episode 4",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP04%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/5",
+          "title": "Episode 5",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP05%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/6",
+          "title": "Episode 6",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP06%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/7",
+          "title": "Episode 7",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP07%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 8,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/8",
+          "title": "Episode 8",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP08%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/9",
+          "title": "Episode 9",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP09%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/10",
+          "title": "Episode 10",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP10%20-%20The%20Legend%20of%20Heroes.mp4"
+        }
+      ],
+      "created_at": "2026-12-11T20:53:23.238569+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 726,
+      "title": "Fake Profile",
+      "type": "series",
+      "year": 2026,
+      "genre": "",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Fake Profile agasobanuye by Rocky. Series yasobanuwe mu Kinyarwanda. Camila meets her Prince Charming through a dating app; after an idyllic romance, she m",
+      "img": "https://img.agasobanuyenow.com/assets/images/tv-shows/covers/fake-profile-650-cover.jpg",
+      "watchUrl": "",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": [
+        {
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/1",
+          "title": "Episode 1",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP01%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/2",
+          "title": "Episode 2",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP02%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/3",
+          "title": "Episode 3",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP03%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/4",
+          "title": "Episode 4",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP04%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/5",
+          "title": "Episode 5",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP05%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/6",
+          "title": "Episode 6",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP06%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/7",
+          "title": "Episode 7",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP07%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 8,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/8",
+          "title": "Episode 8",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP08%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/9",
+          "title": "Episode 9",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP09%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/10",
+          "title": "Episode 10",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP10%20-%20Final%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/1",
+          "title": "Episode 1",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP01%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/2",
+          "title": "Episode 2",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP02%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/3",
+          "title": "Episode 3",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP03%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/4",
+          "title": "Episode 4",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP04%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/5",
+          "title": "Episode 5",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP05%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/6",
+          "title": "Episode 6",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP06%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/7",
+          "title": "Episode 7",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP07%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 8,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/8",
+          "title": "Episode 8",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP08%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/9",
+          "title": "Episode 9",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP09%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/10",
+          "title": "Episode 10",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP10%20-%20Final%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/1",
+          "title": "Episode 1",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP01%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/2",
+          "title": "Episode 2",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP02%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/3",
+          "title": "Episode 3",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP03%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/4",
+          "title": "Episode 4",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP04%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/5",
+          "title": "Episode 5",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP05%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/6",
+          "title": "Episode 6",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP06%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/7",
+          "title": "Episode 7",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP07%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 8,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/8",
+          "title": "Episode 8",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP08%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/9",
+          "title": "Episode 9",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP09%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/10",
+          "title": "Episode 10",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP10%20-%20Final%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        }
+      ],
+      "created_at": "2026-12-11T19:57:53.462713+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "movies",
+      "id": 2963,
+      "title": "Brazen",
+      "type": "series",
+      "year": 2026,
+      "genre": "Erotic",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Brazen (2022) yasobanuwe na Rocky Kimomo mu Kinyarwanda. Mystery writer Grace Miller is famous for her instinct for… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/brazen-32c0923f-1106-4bb1-8939-79ada50dca2d-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/brazen-by-rocky",
+      "downloadUrl": "https://media.agasobanuyenow.com/Brazen%20.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T21:38:15.892279+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Brazen%20.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "series",
+      "id": 860,
+      "title": "The Legend of Heroes",
+      "type": "series",
+      "year": 2026,
+      "genre": "Animation",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "B The Great",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba The Legend of Heroes agasobanuye by B The Great. Series yasobanuwe mu Kinyarwanda. A gathering of great warriors brings forth a joyful martial art world. A",
+      "img": "https://img.agasobanuyenow.com/assets/images/tv-shows/covers/the-legend-of-heroes-994-cover.jpg",
+      "watchUrl": "",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": [
+        {
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/1",
+          "title": "Episode 1",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP01%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/2",
+          "title": "Episode 2",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP02%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/3",
+          "title": "Episode 3",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP03%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/4",
+          "title": "Episode 4",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP04%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/5",
+          "title": "Episode 5",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP05%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/6",
+          "title": "Episode 6",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP06%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/7",
+          "title": "Episode 7",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP07%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/9",
+          "title": "Episode 9",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP09%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/10",
+          "title": "Episode 10",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP10%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 11,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/11",
+          "title": "Episode 11",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP11%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 12,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/12",
+          "title": "Episode 12",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP12%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 21,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/21",
+          "title": "Episode 21",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP21%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 22,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/22",
+          "title": "Episode 22",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP22%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 23,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/23",
+          "title": "Episode 23",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP23%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 24,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/24",
+          "title": "Episode 24",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP24%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 25,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/25",
+          "title": "Episode 25",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP25%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 26,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/26",
+          "title": "Episode 26",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP26%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 27,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/27",
+          "title": "Episode 27",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP27%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 28,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/28",
+          "title": "Episode 28",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP28%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 29,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/29",
+          "title": "Episode 29",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP29%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 30,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/1/30",
+          "title": "Episode 30",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP30%20-%20Final%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/1",
+          "title": "Episode 1",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP01%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/2",
+          "title": "Episode 2",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP02%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/3",
+          "title": "Episode 3",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP03%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/4",
+          "title": "Episode 4",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP04%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/5",
+          "title": "Episode 5",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP05%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/6",
+          "title": "Episode 6",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP06%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/7",
+          "title": "Episode 7",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP07%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 8,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/8",
+          "title": "Episode 8",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP08%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/9",
+          "title": "Episode 9",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP09%20-%20The%20Legend%20of%20Heroes.mp4"
+        },
+        {
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/the-legend-of-heroes-by-b-the-great/2/10",
+          "title": "Episode 10",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP10%20-%20The%20Legend%20of%20Heroes.mp4"
+        }
+      ],
+      "created_at": "2026-12-11T20:53:23.238569+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "series",
+      "id": 726,
+      "title": "Fake Profile",
+      "type": "series",
+      "year": 2026,
+      "genre": "",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Fake Profile agasobanuye by Rocky. Series yasobanuwe mu Kinyarwanda. Camila meets her Prince Charming through a dating app; after an idyllic romance, she m",
+      "img": "https://img.agasobanuyenow.com/assets/images/tv-shows/covers/fake-profile-650-cover.jpg",
+      "watchUrl": "",
+      "downloadUrl": "",
+      "telegramUrl": null,
+      "episodes": [
+        {
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/1",
+          "title": "Episode 1",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP01%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/2",
+          "title": "Episode 2",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP02%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/3",
+          "title": "Episode 3",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP03%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/4",
+          "title": "Episode 4",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP04%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/5",
+          "title": "Episode 5",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP05%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/6",
+          "title": "Episode 6",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP06%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/7",
+          "title": "Episode 7",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP07%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 8,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/8",
+          "title": "Episode 8",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP08%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/9",
+          "title": "Episode 9",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP09%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/1/10",
+          "title": "Episode 10",
+          "season": 1,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S01%20-%20EP10%20-%20Final%20-%20Fake%20Profile.mp4"
+        },
+        {
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/1",
+          "title": "Episode 1",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP01%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/2",
+          "title": "Episode 2",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP02%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/3",
+          "title": "Episode 3",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP03%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/4",
+          "title": "Episode 4",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP04%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/5",
+          "title": "Episode 5",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP05%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/6",
+          "title": "Episode 6",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP06%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/7",
+          "title": "Episode 7",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP07%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 8,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/8",
+          "title": "Episode 8",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP08%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/9",
+          "title": "Episode 9",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP09%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/2/10",
+          "title": "Episode 10",
+          "season": 2,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S02%20-%20EP10%20-%20Final%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 1,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/1",
+          "title": "Episode 1",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP01%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 2,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/2",
+          "title": "Episode 2",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP02%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 3,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/3",
+          "title": "Episode 3",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP03%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 4,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/4",
+          "title": "Episode 4",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP04%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 5,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/5",
+          "title": "Episode 5",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP05%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 6,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/6",
+          "title": "Episode 6",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP06%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 7,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/7",
+          "title": "Episode 7",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP07%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 8,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/8",
+          "title": "Episode 8",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP08%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 9,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/9",
+          "title": "Episode 9",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP09%20-%20Buringanire%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        },
+        {
+          "num": 10,
+          "url": "https://agasobanuyenow.com/embed/tv/fake-profile-by-rocky/3/10",
+          "title": "Episode 10",
+          "season": 3,
+          "downloadUrl": "https://media.agasobanuyenow.com/download/S03%20-%20EP10%20-%20Final%20-%20Fake%20Profile%20-%20Rocky.mp4"
+        }
+      ],
+      "created_at": "2026-12-11T19:57:53.462713+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    },
+    {
+      "table": "series",
+      "id": 2963,
+      "title": "Brazen",
+      "type": "series",
+      "year": 2026,
+      "genre": "Erotic",
+      "genres": [
+        "Action",
+        "Kinyarwanda"
+      ],
+      "dubber": "Rocky",
+      "rating": 8.9,
+      "views": 1000,
+      "desc": "Reba Brazen (2022) yasobanuwe na Rocky Kimomo mu Kinyarwanda. Mystery writer Grace Miller is famous for her instinct for… Reba online cyangwa download.",
+      "img": "https://img.agasobanuyenow.com/assets/images/movies/covers/brazen-32c0923f-1106-4bb1-8939-79ada50dca2d-cover.jpg",
+      "watchUrl": "https://agasobanuyenow.com/embed/movie/brazen-by-rocky",
+      "downloadUrl": "https://media.agasobanuyenow.com/Brazen%20.mp4",
+      "telegramUrl": null,
+      "episodes": [],
+      "created_at": "2026-12-11T21:38:15.892279+00:00",
+      "country": "Rwanda",
+      "downloadOverride": "https://media.agasobanuyenow.com/download/Brazen%20.mp4",
+      "countries": [],
+      "coming_soon": false,
+      "vip_url": "",
+      "trailer": ""
+    }
+  ]
+}
