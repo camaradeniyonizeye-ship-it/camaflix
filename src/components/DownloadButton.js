@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
+import { buildWorkerUrl } from "../../lib/worker-client.js";
 
 /* Locked in-code default so downloads never depend on a Vercel env var being
-   active during the build; NEXT_PUBLIC_DOWNLOAD_WORKER_URL still overrides. */
+   active during the build; NEXT_PUBLIC_DOWNLOAD_WORKER_URL still overrides
+   (lib/worker-client.js reads the same env var). */
 const DEFAULT_WORKER_URL = "https://mp4-proxy.camaradeniyonizeye.workers.dev";
 
 export default function DownloadButton({
@@ -22,9 +24,7 @@ export default function DownloadButton({
       .replace(/[^a-zA-Z0-9 _.-]/g, "")
       .trim() || "video";
 
-  const downloadHref = `${workerBase}/?url=${encodeURIComponent(
-    videoUrl
-  )}&title=${encodeURIComponent(safeTitle)}`;
+  const downloadHref = buildWorkerUrl(videoUrl, safeTitle, workerBase);
 
   return (
     <a
