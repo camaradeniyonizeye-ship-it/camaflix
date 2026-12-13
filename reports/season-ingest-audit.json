@@ -1,0 +1,1145 @@
+{
+  "generatedAt": "2026-12-13T09:52:11.579Z",
+  "missingPaths": [
+    "scripts/importers/series.mjs",
+    "scripts/importers/seasons.mjs",
+    "lib/supabase-series.js"
+  ],
+  "sources": {},
+  "fallback": {
+    "file": "data/catalog-fallback.json",
+    "seriesTotal": 1257,
+    "bySource": {
+      "supabase": 786,
+      "kinyafilms": 79,
+      "mujyosi": 95,
+      "agasobanuyelive": 119,
+      "agasobanuyenow": 54,
+      "ncdtv": 124
+    },
+    "episodesTotal": 18585,
+    "episodesWithoutPlayableLink": 0,
+    "seriesWithoutEpisodes": {
+      "count": 173,
+      "sample": [
+        {
+          "id": 3585,
+          "title": "I Will Find You",
+          "source": "supabase"
+        },
+        {
+          "id": 3587,
+          "title": "Agent Kim Reactivated",
+          "source": "supabase"
+        },
+        {
+          "id": 3323,
+          "title": "Furies",
+          "source": "supabase"
+        },
+        {
+          "id": 923,
+          "title": "Moving",
+          "source": "supabase"
+        },
+        {
+          "id": 3588,
+          "title": "Sold Out on You",
+          "source": "supabase"
+        },
+        {
+          "id": 3579,
+          "title": "Spider Noir",
+          "source": "supabase"
+        },
+        {
+          "id": 3577,
+          "title": "Off Campus",
+          "source": "supabase"
+        },
+        {
+          "id": 3576,
+          "title": "My Royal Nemesis",
+          "source": "supabase"
+        },
+        {
+          "id": 940,
+          "title": "Roja",
+          "source": "supabase"
+        },
+        {
+          "id": 899,
+          "title": "Loki",
+          "source": "supabase"
+        },
+        {
+          "id": 859,
+          "title": "Sintonia",
+          "source": "supabase"
+        },
+        {
+          "id": 943,
+          "title": "Love a Lifetime",
+          "source": "supabase"
+        },
+        {
+          "id": 941,
+          "title": "Bad Money",
+          "source": "supabase"
+        },
+        {
+          "id": 927,
+          "title": "What's Wrong with Secretary Kim",
+          "source": "supabase"
+        },
+        {
+          "id": 930,
+          "title": "Marry My Husband",
+          "source": "supabase"
+        },
+        {
+          "id": 914,
+          "title": "Your Honor",
+          "source": "supabase"
+        },
+        {
+          "id": 900,
+          "title": "Incognito",
+          "source": "supabase"
+        },
+        {
+          "id": 942,
+          "title": "House of the Dragon",
+          "source": "supabase"
+        },
+        {
+          "id": 928,
+          "title": "Hard to Find",
+          "source": "supabase"
+        },
+        {
+          "id": 861,
+          "title": "The Last of Us",
+          "source": "supabase"
+        },
+        {
+          "id": 915,
+          "title": "The World of the Married",
+          "source": "supabase"
+        },
+        {
+          "id": 862,
+          "title": "Wildflower",
+          "source": "supabase"
+        },
+        {
+          "id": 864,
+          "title": "Black Summer",
+          "source": "supabase"
+        },
+        {
+          "id": 901,
+          "title": "Love and Sword",
+          "source": "supabase"
+        },
+        {
+          "id": 945,
+          "title": "Dexter",
+          "source": "supabase"
+        }
+      ]
+    },
+    "seriesWithoutPlayableLink": {
+      "count": 0,
+      "sample": []
+    },
+    "duplicates": {
+      "byTitleAndDubber": {
+        "count": 108,
+        "sample": [
+          {
+            "key": "i will find you|rocky kimomo",
+            "rows": [
+              3585,
+              null
+            ]
+          },
+          {
+            "key": "agent kim reactivated|rocky kimomo",
+            "rows": [
+              3587,
+              null
+            ]
+          },
+          {
+            "key": "teach you a lesson|rocky kimomo",
+            "rows": [
+              591,
+              null
+            ]
+          },
+          {
+            "key": "unfamiliar|sikov",
+            "rows": [
+              890,
+              null
+            ]
+          },
+          {
+            "key": "roja|siniya",
+            "rows": [
+              940,
+              940
+            ]
+          },
+          {
+            "key": "special ops|(none)",
+            "rows": [
+              2774,
+              2774,
+              2774
+            ]
+          },
+          {
+            "key": "jackpot|lee creator",
+            "rows": [
+              3091,
+              3091,
+              3091
+            ]
+          },
+          {
+            "key": "bad girls|yusufu",
+            "rows": [
+              2930,
+              2930,
+              2930
+            ]
+          },
+          {
+            "key": "primeval|master p",
+            "rows": [
+              2862,
+              2862,
+              2862
+            ]
+          },
+          {
+            "key": "sisters|kim",
+            "rows": [
+              2856,
+              2856,
+              2856
+            ]
+          },
+          {
+            "key": "the cage|savimbi",
+            "rows": [
+              784,
+              784,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "key": "tomb raider|pk",
+            "rows": [
+              1656,
+              1656,
+              1656
+            ]
+          },
+          {
+            "key": "supergirl|perfect",
+            "rows": [
+              2434,
+              null
+            ]
+          },
+          {
+            "key": "jeet ki zid|fey",
+            "rows": [
+              2498,
+              2498,
+              2498
+            ]
+          },
+          {
+            "key": "the big 4|(none)",
+            "rows": [
+              2763,
+              2763,
+              2763
+            ]
+          },
+          {
+            "key": "killer women|yusufu",
+            "rows": [
+              3010,
+              3010,
+              3010
+            ]
+          },
+          {
+            "key": "big love|vj ice",
+            "rows": [
+              3059,
+              3059,
+              3059
+            ]
+          },
+          {
+            "key": "dhaakad|scratch",
+            "rows": [
+              3128,
+              3128,
+              3128
+            ]
+          },
+          {
+            "key": "a star is born|vj eric",
+            "rows": [
+              3144,
+              3144,
+              3144
+            ]
+          },
+          {
+            "key": "blood sisters|savimbi",
+            "rows": [
+              3304,
+              3304,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "key": "the nowhere man|sikov",
+            "rows": [
+              888,
+              null
+            ]
+          },
+          {
+            "key": "bad influencer|rocky kimomo",
+            "rows": [
+              3546,
+              null
+            ]
+          },
+          {
+            "key": "hostage|dylan kabaka",
+            "rows": [
+              775,
+              null
+            ]
+          },
+          {
+            "key": "the journey of legend|b the greater",
+            "rows": [
+              788,
+              null
+            ]
+          },
+          {
+            "key": "shadow love|b the greater",
+            "rows": [
+              799,
+              null
+            ]
+          }
+        ]
+      },
+      "byTitleOnly": 123
+    },
+    "seasonSplits": {
+      "seriesTitlesWithSeasonSuffix": {
+        "count": 149,
+        "sample": [
+          {
+            "id": null,
+            "title": "Lupin S4",
+            "season": 4,
+            "label": " S4"
+          },
+          {
+            "id": null,
+            "title": "Outer Banks S5",
+            "season": 5,
+            "label": " S5"
+          },
+          {
+            "id": null,
+            "title": "Beauty in Black S3",
+            "season": 3,
+            "label": " S3"
+          },
+          {
+            "id": null,
+            "title": "Love and Sword S01",
+            "season": 1,
+            "label": " S01"
+          },
+          {
+            "id": null,
+            "title": "Fatal Seduction S2",
+            "season": 2,
+            "label": " S2"
+          },
+          {
+            "id": null,
+            "title": "House of David S1",
+            "season": 1,
+            "label": " S1"
+          },
+          {
+            "id": null,
+            "title": "House of David S2",
+            "season": 2,
+            "label": " S2"
+          },
+          {
+            "id": null,
+            "title": "Shannara Chronicles S2",
+            "season": 2,
+            "label": " S2"
+          },
+          {
+            "id": null,
+            "title": "From s3",
+            "season": 3,
+            "label": " s3"
+          },
+          {
+            "id": null,
+            "title": "House of David - Season 2",
+            "season": 2,
+            "label": "Season 2"
+          },
+          {
+            "id": 586,
+            "title": "Ang Mutya Ng Section E S2",
+            "season": 2,
+            "label": " S2"
+          },
+          {
+            "id": null,
+            "title": "Outer Banks S4",
+            "season": 4,
+            "label": " S4"
+          },
+          {
+            "id": null,
+            "title": "Beauty in Black S1",
+            "season": 1,
+            "label": " S1"
+          },
+          {
+            "id": null,
+            "title": "Beauty in Black S2",
+            "season": 2,
+            "label": " S2"
+          },
+          {
+            "id": null,
+            "title": "The Legend of Heroes - Season 2",
+            "season": 2,
+            "label": "Season 2"
+          },
+          {
+            "id": null,
+            "title": "Lupin S3",
+            "season": 3,
+            "label": " S3"
+          },
+          {
+            "id": null,
+            "title": "ONE PIECE S2",
+            "season": 2,
+            "label": " S2"
+          },
+          {
+            "id": null,
+            "title": "Lioness S2",
+            "season": 2,
+            "label": " S2"
+          },
+          {
+            "id": null,
+            "title": "Shaka iLembe - Season 2",
+            "season": 2,
+            "label": "Season 2"
+          },
+          {
+            "id": null,
+            "title": "Lioness - S3",
+            "season": 3,
+            "label": " S3"
+          },
+          {
+            "id": 635,
+            "title": "Lioness Season 3",
+            "season": 3,
+            "label": "Season 3"
+          },
+          {
+            "id": 638,
+            "title": "Lioness Season 2",
+            "season": 2,
+            "label": "Season 2"
+          },
+          {
+            "id": null,
+            "title": "The Cleaning Lady - S4",
+            "season": 4,
+            "label": " S4"
+          },
+          {
+            "id": null,
+            "title": "FROM -S4",
+            "season": 4,
+            "label": "S4"
+          },
+          {
+            "id": null,
+            "title": "La casa de papel S5",
+            "season": 5,
+            "label": " S5"
+          }
+        ]
+      },
+      "splitFamiliesSameBase": {
+        "count": 31,
+        "sample": [
+          {
+            "key": "lupin|rocky kimomo",
+            "rows": [
+              {
+                "id": null,
+                "title": "Lupin S4",
+                "season": 4
+              },
+              {
+                "id": null,
+                "title": "Lupin S3",
+                "season": 3
+              },
+              {
+                "id": null,
+                "title": "Lupin S2",
+                "season": 2
+              },
+              {
+                "id": null,
+                "title": "Lupin",
+                "season": null
+              },
+              {
+                "id": 639,
+                "title": "Lupin Season 4",
+                "season": 4
+              },
+              {
+                "id": 640,
+                "title": "Lupin Season 3",
+                "season": 3
+              },
+              {
+                "id": 641,
+                "title": "Lupin Season 2",
+                "season": 2
+              },
+              {
+                "id": null,
+                "title": "Lupin",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "outer banks|rocky kimomo",
+            "rows": [
+              {
+                "id": null,
+                "title": "Outer Banks S5",
+                "season": 5
+              },
+              {
+                "id": null,
+                "title": "Outer Banks S4",
+                "season": 4
+              },
+              {
+                "id": null,
+                "title": "Outer Banks S2",
+                "season": 2
+              },
+              {
+                "id": null,
+                "title": "Outer Banks S1",
+                "season": 1
+              },
+              {
+                "id": 346,
+                "title": "Outer Banks Season 5",
+                "season": 5
+              },
+              {
+                "id": 463,
+                "title": "Outer Banks Season 3",
+                "season": 3
+              },
+              {
+                "id": 469,
+                "title": "Outer Banks Season 4",
+                "season": 4
+              },
+              {
+                "id": 474,
+                "title": "Outer Banks Season 2",
+                "season": 2
+              },
+              {
+                "id": null,
+                "title": "Outer Banks",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "beauty in black|rocky kimomo",
+            "rows": [
+              {
+                "id": null,
+                "title": "Beauty in Black S3",
+                "season": 3
+              },
+              {
+                "id": null,
+                "title": "Beauty in Black S1",
+                "season": 1
+              },
+              {
+                "id": null,
+                "title": "Beauty in Black S2",
+                "season": 2
+              },
+              {
+                "id": null,
+                "title": "Beauty In Black",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "love a lifetime|(none)",
+            "rows": [
+              {
+                "id": 943,
+                "title": "Love a Lifetime",
+                "season": null
+              },
+              {
+                "id": null,
+                "title": "Love a Lifetime Season 01",
+                "season": 1
+              }
+            ]
+          },
+          {
+            "key": "love and sword|(none)",
+            "rows": [
+              {
+                "id": 901,
+                "title": "Love and Sword",
+                "season": null
+              },
+              {
+                "id": null,
+                "title": "Love and Sword S01",
+                "season": 1
+              }
+            ]
+          },
+          {
+            "key": "fatal seduction|rocky kimomo",
+            "rows": [
+              {
+                "id": null,
+                "title": "Fatal Seduction S2",
+                "season": 2
+              },
+              {
+                "id": null,
+                "title": "Fatal Seduction",
+                "season": null
+              },
+              {
+                "id": null,
+                "title": "Fatal Seduction",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "from|sankara",
+            "rows": [
+              {
+                "id": null,
+                "title": "From s3",
+                "season": 3
+              },
+              {
+                "id": null,
+                "title": "From",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "ang mutya ng section e|sikov",
+            "rows": [
+              {
+                "id": 3570,
+                "title": "Ang Mutya ng Section E",
+                "season": null
+              },
+              {
+                "id": 586,
+                "title": "Ang Mutya Ng Section E S2",
+                "season": 2
+              }
+            ]
+          },
+          {
+            "key": "one piece|gaheza simba",
+            "rows": [
+              {
+                "id": null,
+                "title": "ONE PIECE",
+                "season": null
+              },
+              {
+                "id": null,
+                "title": "ONE PIECE S2",
+                "season": 2
+              },
+              {
+                "id": null,
+                "title": "One Piece",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "shaka ilembe|senior kwifarashi",
+            "rows": [
+              {
+                "id": null,
+                "title": "Shaka iLembe - Season 2",
+                "season": 2
+              },
+              {
+                "id": 3302,
+                "title": "SHAKA ILEMBE",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "the cleaning lady|sankara",
+            "rows": [
+              {
+                "id": null,
+                "title": "The Cleaning Lady - S4",
+                "season": 4
+              },
+              {
+                "id": 3297,
+                "title": "THE CLEANING LADY",
+                "season": null
+              },
+              {
+                "id": null,
+                "title": "The Cleaning Lady",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "la casa de papel|rocky kimomo",
+            "rows": [
+              {
+                "id": null,
+                "title": "La casa de papel S5",
+                "season": 5
+              },
+              {
+                "id": null,
+                "title": "La casa de papel S3",
+                "season": 3
+              },
+              {
+                "id": null,
+                "title": "LA CASA DE PAPEL S2",
+                "season": 2
+              },
+              {
+                "id": null,
+                "title": "La casa de papel S4",
+                "season": 4
+              },
+              {
+                "id": 3301,
+                "title": "LA CASA De Papel",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "blood and water|nyabami",
+            "rows": [
+              {
+                "id": null,
+                "title": "Blood and Water S2",
+                "season": 2
+              },
+              {
+                "id": 315,
+                "title": "Blood and Water",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "squid game|rocky kimomo",
+            "rows": [
+              {
+                "id": null,
+                "title": "Squid Game - S3",
+                "season": 3
+              },
+              {
+                "id": 845,
+                "title": "Squid Game",
+                "season": null
+              },
+              {
+                "id": null,
+                "title": "Squid Game S3",
+                "season": 3
+              },
+              {
+                "id": null,
+                "title": "Squid Game",
+                "season": null
+              }
+            ]
+          },
+          {
+            "key": "the oval|rocky kimomo",
+            "rows": [
+              {
+                "id": 359,
+                "title": "The Oval",
+                "season": null
+              },
+              {
+                "id": null,
+                "title": "The Oval S2",
+                "season": 2
+              },
+              {
+                "id": 349,
+                "title": "The Oval Season 2",
+                "season": 2
+              },
+              {
+                "id": null,
+                "title": "The Oval",
+                "season": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "orphanSeasons": {
+      "count": 17,
+      "sample": [
+        {
+          "id": 726,
+          "title": "Fake Profile",
+          "seasons": [
+            3
+          ]
+        },
+        {
+          "id": null,
+          "title": "One Piece",
+          "seasons": [
+            2
+          ]
+        },
+        {
+          "id": null,
+          "title": "Beauty In Black",
+          "seasons": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": null,
+          "title": "Outer Banks",
+          "seasons": [
+            5
+          ]
+        },
+        {
+          "id": null,
+          "title": "The Cleaning Lady",
+          "seasons": [
+            3,
+            4
+          ]
+        },
+        {
+          "id": null,
+          "title": "Bel Air",
+          "seasons": [
+            3,
+            4
+          ]
+        },
+        {
+          "id": null,
+          "title": "From",
+          "seasons": [
+            4
+          ]
+        },
+        {
+          "id": null,
+          "title": "Cobra Kai",
+          "seasons": [
+            5,
+            6
+          ]
+        },
+        {
+          "id": null,
+          "title": "Prison Break",
+          "seasons": [
+            4,
+            5
+          ]
+        },
+        {
+          "id": null,
+          "title": "The 100",
+          "seasons": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": null,
+          "title": "Stranger Things",
+          "seasons": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": null,
+          "title": "Homeland",
+          "seasons": [
+            8
+          ]
+        },
+        {
+          "id": null,
+          "title": "Into The Badlands",
+          "seasons": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": null,
+          "title": "The Last Ship",
+          "seasons": [
+            3,
+            5
+          ]
+        },
+        {
+          "id": null,
+          "title": "Shaka Ilembe",
+          "seasons": [
+            2
+          ]
+        },
+        {
+          "id": null,
+          "title": "The Ex Wife",
+          "seasons": [
+            2
+          ]
+        },
+        {
+          "id": null,
+          "title": "Lupin",
+          "seasons": [
+            4
+          ]
+        }
+      ]
+    },
+    "episodeLabelVariants": {}
+  },
+  "server1": {
+    "url": "https://tawnugozqkjukpchjehd.supabase.co",
+    "seriesTotal": 706,
+    "readErrors": [],
+    "keyOverlapsFallback": 729,
+    "idCollisionsWithFallback": {
+      "count": 743,
+      "sample": [
+        {
+          "id": 606,
+          "title": "Within the Grip",
+          "fallbackTitle": "Within the Grip"
+        },
+        {
+          "id": 589,
+          "title": "Ride Or Die",
+          "fallbackTitle": "Ride Or Die"
+        },
+        {
+          "id": 597,
+          "title": "Umthetho",
+          "fallbackTitle": "Umthetho"
+        },
+        {
+          "id": 601,
+          "title": "Young Swordsman",
+          "fallbackTitle": "Young Swordsman"
+        },
+        {
+          "id": 602,
+          "title": "Oasis",
+          "fallbackTitle": "Oasis"
+        },
+        {
+          "id": 608,
+          "title": "Coven Academy",
+          "fallbackTitle": "Coven Academy"
+        },
+        {
+          "id": 378,
+          "title": "M.I.A",
+          "fallbackTitle": "M.I.A"
+        },
+        {
+          "id": 3585,
+          "title": "I Will Find You",
+          "fallbackTitle": "I Will Find You"
+        },
+        {
+          "id": 3587,
+          "title": "Agent Kim Reactivated",
+          "fallbackTitle": "Agent Kim Reactivated"
+        },
+        {
+          "id": 591,
+          "title": "Teach You a Lesson",
+          "fallbackTitle": "Teach You a Lesson"
+        },
+        {
+          "id": 595,
+          "title": "Operation Safed Sagar",
+          "fallbackTitle": "Operation Safed Sagar"
+        },
+        {
+          "id": 1022,
+          "title": "Memory of a Killer",
+          "fallbackTitle": "Memory of a Killer"
+        },
+        {
+          "id": 890,
+          "title": "Unfamiliar",
+          "fallbackTitle": "Unfamiliar"
+        },
+        {
+          "id": 393,
+          "title": "Steal",
+          "fallbackTitle": "Steal"
+        },
+        {
+          "id": 3323,
+          "title": "Furies",
+          "fallbackTitle": "Furies"
+        },
+        {
+          "id": 923,
+          "title": "Moving",
+          "fallbackTitle": "Moving"
+        },
+        {
+          "id": 706,
+          "title": "Dramaworld",
+          "fallbackTitle": "Dramaworld"
+        },
+        {
+          "id": 341,
+          "title": "Blossom in Darkness",
+          "fallbackTitle": "Blossom in Darkness"
+        },
+        {
+          "id": 328,
+          "title": "Generation to Generation",
+          "fallbackTitle": "Generation to Generation"
+        },
+        {
+          "id": 325,
+          "title": "If Wishes Could Kill",
+          "fallbackTitle": "If Wishes Could Kill"
+        }
+      ]
+    }
+  },
+  "server2": {
+    "skipped": "SUPABASE_2_URL / SUPABASE_2_SERVICE_ROLE_KEY not set — Server 2 not queried."
+  },
+  "findings": {
+    "summary": [
+      "fallback series: 1257 across 6 sources",
+      "series with no episodes: 173",
+      "episodes without any playable link: 0",
+      "duplicate title|dubber keys inside fallback: 108",
+      "series titles carrying a season suffix (split risk): 149",
+      "split families (bare title + \"Season N\" twin): 31",
+      "orphan seasons (starts at S>1): 17"
+    ],
+    "knownRisks": [
+      "merge-agasnow.mjs dedupes by norm(title) ONLY — two shows with the same title but different dubbers are silently merged (its \"skipped\" counter is never incremented).",
+      "seed-server2-series.mjs keys on norm(title)|norm(dubber): a dubber mismatch between fallback and Server 1 yields TWO Server 2 rows (duplicate series).",
+      "seed-server2-series.mjs comment says \"Server 1 is the authority\" for id collisions, but map insertion order keeps the FALLBACK copy first — the DB copy is dropped instead.",
+      "No importer strips S01 / \"Season 1\" labels from series titles; such titles become separate Server 2 rows rather than season 2 of the base row.",
+      "parent-parts-fuzzy.mjs attaches Part rows to the best >0.99 token-overlap parent and DELETES the child — single-token titles can attach to the wrong parent."
+    ]
+  },
+  "realPipelineFiles": [
+    "scripts/crawl-agasnow.mjs",
+    "scripts/crawl-mujyosi.mjs",
+    "scripts/build-rich-fallback.mjs",
+    "scripts/merge-agasnow.mjs",
+    "scripts/seed-server2-series.mjs",
+    "scripts/parent-parts-fuzzy.mjs",
+    "lib/db-hygiene.js"
+  ]
+}
