@@ -223,11 +223,33 @@ function fixFutureYear(row, year) {
    embeds, hgcloud.to, abyssplayer.com, ...) are never flagged. */
 const FILENAME_URL_RE = /\.(mp4|mkv|avi|m4v|ts)(?:\?|$)/i;
 
+/* Opaque stream-ID hosts: their path/ID carries no filename, so even a
+   .mp4-looking path there is not a title-matchable filename. */
+const OPAQUE_HOST_RE = /(?:^|\.)(mediadelivery\.net|b-cdn\.net|drive\.google\.com|hgcloud\.to|abyssplayer\.com|vibuxer\.com|audinifer\.com|hanerix\.com)$/i;
+
+function isOpaqueUrl(url) {
+  try {
+    return OPAQUE_HOST_RE.test(new URL(url).hostname);
+  } catch (e) {
+    return false;
+  }
+}
+
+/* Extract the real video filename from a URL - pathname (including
+   URL-encoded paths like The%20General%27s%20Daughter.mp4) and query-string
+   paths (?file=Name.mp4, ?url=..., &title=...). */
 function urlFilename(url) {
   try {
-    const p = decodeURIComponent(new URL(url).pathname);
+    const u = new URL(url);
+    const p = decodeURIComponent(u.pathname);
     const m = p.match(/([^/]+)\.(?:mp4|mkv|avi|m4v|ts)$/i);
-    return m ? m[1] : "";
+    if (m) return m[1];
+    for (const val of u.searchParams.values()) {
+      const d = decodeURIComponent(String(val || ""));
+      const qm = d.match(/([^/]+)\.(?:mp4|mkv|avi|m4v|ts)(?:$|[?&])/i);
+      if (qm) return qm[1];
+    }
+    return "";
   } catch (e) {
     return "";
   }
@@ -1168,6 +1190,7 @@ async function main() {
   const missingPosters = [];
   const missingLinks = [];
   const seenSlot = new Map();
+  const seenMismatchUrl = new Set();
 
   for (const row of cleaned) {
     if (row.dubberCheck.status !== "ok") {
@@ -1189,26 +1212,43 @@ async function main() {
        Opaque stream IDs are never mismatches. */
     const override = typeof row.downloadOverride === "string" ? row.downloadOverride.trim() : "";
     const dlUrl = typeof row.downloadUrl === "string" ? row.downloadUrl.trim() : "";
-    if (override && FILENAME_URL_RE.test(override)) {
+    if (override && FILENAME_URL_RE.test(override) && !isOpaqueUrl(override)) {
       const ovName = urlFilename(override);
       const ovMatch = scoreTitleMatch(row.title, ovName || override);
       const dlName = dlUrl && FILENAME_URL_RE.test(dlUrl) ? urlFilename(dlUrl) : "";
       const dlMatch = dlName ? scoreTitleMatch(ovName || override, dlName) : { ok: true, overlap: 1 };
       if (!ovMatch.ok || !dlMatch.ok) {
         cleanStats.overrideMismatches += 1;
-        linkMismatches.push({
-          title: row.title,
-          link: override.slice(0, 140),
-          downloadUrl: dlUrl ? dlUrl.slice(0, 140) : undefined,
-          overlap: Number(Math.min(ovMatch.overlap, dlMatch.overlap).toFixed(2)),
-          source: "override-vs-title-or-url",
-        });
+        if (!seenMismatchUrl.has(override)) {
+          seenMismatchUrl.add(override);
+          linkMismatches.push({
+            title: row.title,
+            innerFile: ovName || "",
+            link: override.slice(0, 140),
+            downloadUrl: dlUrl ? dlUrl.slice(0, 140) : undefined,
+            overlap: Number(Math.min(ovMatch.overlap, dlMatch.overlap).toFixed(2)),
+            source: "override-vs-title-or-url",
+          });
+        }
       }
-    } else if (FILENAME_URL_RE.test(link)) {
+    } else if (FILENAME_URL_RE.test(link) && !isOpaqueUrl(link)) {
       const fname = urlFilename(link) || link;
       const staticMatch = scoreTitleMatch(row.title, fname);
-      if (!staticMatch.ok) {
-        linkMismatches.push({ title: row.title, link: link.slice(0, 140), overlap: staticMatch.overlap, source: "url-filename" });
+      if (!staticMatch.ok && !seenMismatchUrl.has(link)) {
+        seenMismatchUrl.add(link);
+        linkMismatches.push({ title: row.title, innerFile: urlFilename(link), link: link.slice(0, 140), overlap: staticMatch.overlap, source: "url-filename" });
+      }
+    }
+    /* Cornerstone: episodes[].url inner filenames must match the row title
+       too. Mismatched episode links are FLAGGED only - never modified. */
+    for (const ep of Array.isArray(row.episodes) ? row.episodes : []) {
+      const epUrl = typeof (ep && ep.url) === "string" ? ep.url.trim() : "";
+      if (!epUrl || seenMismatchUrl.has(epUrl)) continue;
+      if (!FILENAME_URL_RE.test(epUrl) || isOpaqueUrl(epUrl)) continue;
+      const inner = urlFilename(epUrl);
+      if (inner && !scoreTitleMatch(row.title, inner).ok) {
+        seenMismatchUrl.add(epUrl);
+        linkMismatches.push({ title: row.title, innerFile: inner, link: epUrl.slice(0, 140), source: "episode-url" });
       }
     }
   }
@@ -1228,9 +1268,10 @@ async function main() {
         }
         const match = scoreTitleMatch(chunk[idx].title, info.remoteLabel);
         /* Rule 4 gate: opaque stream IDs are never mismatches. */
-        if (!match.ok && FILENAME_URL_RE.test(chunk[idx].url)) {
+        if (!match.ok && FILENAME_URL_RE.test(chunk[idx].url) && !isOpaqueUrl(chunk[idx].url)) {
           linkMismatches.push({
             title: chunk[idx].title,
+            innerFile: urlFilename(chunk[idx].url) || "",
             link: chunk[idx].url.slice(0, 140),
             remoteLabel: String(info.remoteLabel || "").slice(0, 120),
             overlap: match.overlap,
@@ -1339,9 +1380,13 @@ async function main() {
               typeCache[clean] = Object.assign({ at: new Date().toISOString() }, found);
               cacheDirty = true;
             } else {
-              /* Cache the miss so re-runs don't spend budget on the same title. */
-              typeCache[clean] = { miss: true, hintYear: hint, at: new Date().toISOString() };
-              cacheDirty = true;
+              /* Cache the miss so re-runs don't spend budget on the same title.
+                 Only when OMDb itself was tried - a TMDB-only pass must not
+                 record misses for titles OMDb may still resolve. */
+              if (process.env.OMDB_API_KEY) {
+                typeCache[clean] = { miss: true, hintYear: hint, at: new Date().toISOString() };
+                cacheDirty = true;
+              }
             }
           }
           return { row, meta };
@@ -1511,8 +1556,8 @@ async function main() {
     applyError,
     dubberIssues: dubberIssues.slice(0, 60),
     crossDubberCollisions: crossDubberCollisions.slice(0, 25),
-    linkMismatches: linkMismatches.slice(0, 50),
-    deadLinks: deadLinks.slice(0, 50),
+    linkMismatches: linkMismatches.slice(0, 500),
+    deadLinks: deadLinks.slice(0, 500),
   };
   fs.writeFileSync(REPORT_OUT, JSON.stringify(report, null, 2));
   /* Console output: ONLY the requested counters (full detail in the file). */

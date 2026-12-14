@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-14T14:27:08.839Z",
-  "mode": "dry-run",
+  "generatedAt": "2026-12-14T14:53:50.570Z",
+  "mode": "probe",
   "systemLocked": true,
   "totalClean": 4416,
   "rescuedFromGit": 0,
@@ -20,8 +20,8 @@
   "dubberIssuesCount": 1426,
   "dubberAliasAppliedCount": 268,
   "crossDubberCollisionsCount": 3,
-  "linkMismatchesCount": 27,
-  "deadLinksCount": 0,
+  "linkMismatchesCount": 44,
+  "deadLinksCount": 9,
   "pendingMovies": 3357,
   "pendingSeries": 1059,
   "existingServerMovies": 3205,
@@ -718,48 +718,56 @@
   "linkMismatches": [
     {
       "title": "The Predator",
+      "innerFile": "The_Protector",
       "link": "https://anonsharing.com/file/4d099e070cf5fa85/The_Protector.mp4",
       "overlap": 0,
       "source": "url-filename"
     },
     {
       "title": "Triad Wars",
+      "innerFile": "Fatal_Move",
       "link": "https://anonsharing.com/file/f404d267cf1df110/Fatal_Move.mp4",
       "overlap": 0,
       "source": "url-filename"
     },
     {
       "title": "Faceless After Dark",
+      "innerFile": "After",
       "link": "https://anonsharing.com/file/1d682f92eee8b031/After.mp4",
       "overlap": 0.33,
       "source": "url-filename"
     },
     {
       "title": "Bigil",
+      "innerFile": "Abigail_",
       "link": "https://anonsharing.com/file/e0c90eb742f47a2d/Abigail_.mp4",
       "overlap": 0,
       "source": "url-filename"
     },
     {
       "title": "Special Female Force",
+      "innerFile": "Special_26",
       "link": "https://anonsharing.com/file/cb7d566a8508aeaf/Special_26.mp4",
       "overlap": 0.33,
       "source": "url-filename"
     },
     {
       "title": "Paws of Fury: The Legend of Hank",
+      "innerFile": "Fury",
       "link": "https://anonsharing.com/file/3e1d7ef5f389ede3/Fury.mp4",
       "overlap": 0.25,
       "source": "url-filename"
     },
     {
       "title": "Exit the Dragon, Enter the Tiger",
+      "innerFile": "Tiger_3",
       "link": "https://anonsharing.com/file/994c478f05acf006/Tiger_3.mp4",
       "overlap": 0.25,
       "source": "url-filename"
     },
     {
       "title": "The Elixir",
+      "innerFile": "The Elixir",
       "link": "https://media.agasobanuyenow.com/download/The%20Elixir.mp4",
       "downloadUrl": "https://isatafilez.my/files/series%2F2025%2Fmrfire%2FThe_Elixer_A_by_Mr_Fire_11.m4v",
       "overlap": 0,
@@ -767,120 +775,318 @@
     },
     {
       "title": "Sniper: G.R.I.T. - Global Response & Intelligence Team",
+      "innerFile": "SNIPER_GRIT_A",
       "link": "https://isatafilez.my/files/series%2F2026%2Find%2FSNIPER_GRIT_A.mp4",
       "overlap": 0.2,
       "source": "url-filename"
     },
     {
       "title": "Paws of Fury: The Legend of Hank (Nyarubwana)",
+      "innerFile": "LEGEND_OF_HANK_A",
       "link": "https://isatafilez.my/files/Newthi%2FSteppin%2FLEGEND_OF_HANK_A.mp4",
       "overlap": 0.4,
       "source": "url-filename"
     },
     {
       "title": "Confidential Assignment",
+      "innerFile": "Confidential Assignment",
       "link": "https://media.agasobanuyenow.com/download/Confidential%20Assignment.mp4",
       "downloadUrl": "https://anonsharing.com/file/9b1ece7f2b92b2dc/Home_Sweet_Home.mp4",
       "overlap": 0,
       "source": "override-vs-title-or-url"
     },
     {
+      "title": "Confidential Assignment",
+      "innerFile": "Home_Sweet_Home",
+      "link": "https://anonsharing.com/file/9b1ece7f2b92b2dc/Home_Sweet_Home.mp4",
+      "source": "episode-url"
+    },
+    {
       "title": "My Father's Will",
+      "innerFile": "My_Secret_Billionaire",
       "link": "https://isatafilez.my/files/series%2FHD%2FMy_Secret_Billionaire.mp4",
       "overlap": 0,
       "source": "url-filename"
     },
     {
       "title": "Gifted Hands: The Ben Carson Story",
+      "innerFile": "Gifted_hand",
       "link": "https://isatafilez.my/files/series/2026/america/sav/cho/Gifted_hand.mp4",
       "overlap": 0.4,
       "source": "url-filename"
     },
     {
       "title": "Clan of the White Lotus",
+      "innerFile": "Bodyguard_-_Indian",
       "link": "https://anonsharing.com/file/65b3be99c20fff1e/Bodyguard_-_Indian.mp4",
       "overlap": 0,
       "source": "url-filename"
     },
     {
       "title": "Saw VII 3D: The Final Chapter",
+      "innerFile": "Saw_3d",
       "link": "https://anonsharing.com/file/a8653b47c6ec4d5a/Saw_3d.mp4",
       "overlap": 0.25,
       "source": "url-filename"
     },
     {
       "title": "Humraaz",
+      "innerFile": "Humraaz",
       "link": "https://media.agasobanuyenow.com/download/Humraaz.mp4",
       "downloadUrl": "https://anonsharing.com/file/c1f9b73239a3d5b3/Hamraaz.mp4",
       "overlap": 0,
       "source": "override-vs-title-or-url"
     },
     {
+      "title": "Humraaz",
+      "innerFile": "Hamraaz",
+      "link": "https://anonsharing.com/file/c1f9b73239a3d5b3/Hamraaz.mp4",
+      "source": "episode-url"
+    },
+    {
       "title": "Underworld 3: Rise of the Lycans",
+      "innerFile": "Underworld_3",
       "link": "https://anonsharing.com/file/5a7c50f5cc1f7633/Underworld_3.mp4",
       "overlap": 0.33,
       "source": "url-filename"
     },
     {
       "title": "American Ninja 4: The Annihilation",
+      "innerFile": "Ninja",
       "link": "https://anonsharing.com/file/3de938f07f1e26c0/Ninja.mp4",
       "overlap": 0.33,
       "source": "url-filename"
     },
     {
       "title": "The Beast Below - Leio",
+      "innerFile": "Beast",
       "link": "https://anonsharing.com/file/46d9b2e40a28ba07/Beast.mp4",
       "overlap": 0.33,
       "source": "url-filename"
     },
     {
       "title": "Lanterns",
+      "innerFile": "Lanturns_2_Perfect",
       "link": "https://isatafilez.my/files/series%2F2026%2Famerica%2Fperf%2Fnew%2FOas%2FLanturns_2_Perfect.mp4",
       "overlap": 0,
       "source": "url-filename"
     },
     {
+      "title": "La Reina del Sur",
+      "innerFile": "La_Reina_S03e46",
+      "link": "https://anonsharing.com/file/234c5c1b53890fe9/La_Reina_S03e46.mp4",
+      "source": "episode-url"
+    },
+    {
+      "title": "Love and Sword S01",
+      "innerFile": "Beauty_In_Black_S01e03",
+      "link": "https://anonsharing.com/file/e5fb31f5f0cff3d8/Beauty_In_Black_S01e03.mp4",
+      "source": "episode-url"
+    },
+    {
       "title": "The Chosen - S2",
+      "innerFile": "THE_CHOOSEN_S02E03",
       "link": "https://isatafilez.my/files/series%2F2026%2Famerica%2Fsav%2FTHE_CHOOSEN_S02E03.mp4",
       "overlap": 0,
       "source": "url-filename"
     },
     {
       "title": "Money Heist - S4",
+      "innerFile": "La_Casa_de_Papel_S4E7",
       "link": "https://isatafilez.my/files/series%2F2026%2Famerica%2Frocky%2Fwillfind%2FLa_Casa_de_Papel_S4E7.mp4",
       "overlap": 0,
       "source": "url-filename"
     },
     {
       "title": "Money Heist - S1",
+      "innerFile": "LA_CASA_S01_EP_13_FINAL",
       "link": "https://isatafilez.my/files/series%2F2025%2Frocky%2FLA_CASA_S01_EP_13_FINAL.avi",
       "overlap": 0,
       "source": "url-filename"
     },
     {
+      "title": "Money Heist - S1",
+      "innerFile": "LA_CASA_S01_EP_13_FINAL",
+      "link": "https://isatafilez.my/e/series%2F2025%2Frocky%2FLA_CASA_S01_EP_13_FINAL.avi",
+      "source": "episode-url"
+    },
+    {
       "title": "Money Heist - S5",
+      "innerFile": "La_Casa_de_Papel_S5E10_final",
       "link": "https://isatafilez.my/files/series%2F2025%2Frocky%2FLa_Casa_de_Papel_S5E10_final.mp4",
       "overlap": 0,
       "source": "url-filename"
     },
     {
       "title": "Locked Up - S2",
+      "innerFile": "VIS_A_VIS_S02_E014_FINAL",
       "link": "https://isatafilez.my/files/series%2F2026%2Famerica%2Frocky%2Fvis%2FVIS_A_VIS_S02_E014_FINAL.mp4",
       "overlap": 0,
       "source": "url-filename"
     },
     {
+      "title": "Bel-Air Season 03",
+      "innerFile": "68a49c0b0681dd",
+      "link": "https://anonsharing.com/file/68a49c0b0681dd.mp4",
+      "source": "episode-url"
+    },
+    {
+      "title": "Bel-Air Season 03",
+      "innerFile": "a440282184783",
+      "link": "https://anonsharing.com/file/a440282184783.mp4",
+      "source": "episode-url"
+    },
+    {
       "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e01",
       "link": "https://download1474.mediafire.com/aucbz0pia5mgETcA-GbR1DDHHXJLQJbzdcgFi00niMuXdK6OnL3_Rqu1Bt83G-saWQRWP3hawMeazUoC6ILKM-b22cvqx1cTGcbcZuouv",
       "overlap": 0.33,
       "source": "url-filename"
     },
     {
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e02",
+      "link": "https://download1323.mediafire.com/mppcbkqohjpgahaRqn0ArrMEXfKItSDjl7oYgWAy8KS4Ftlz4CplN2-MDHynnH2c539a5KlrqMqpnsBeFLxESF4GFUFKufVps0rLaLT7r",
+      "source": "episode-url"
+    },
+    {
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e03",
+      "link": "https://download1587.mediafire.com/ttf04fytoyng4xYetzPBLAlRAyAGAPDWUj29lBdwj4m9EoWx0McRNIhZ0_3iItqGl2SfsnTTGiHffRYb1YE86kL0xxYajKXSEV7sZhJKZ",
+      "source": "episode-url"
+    },
+    {
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e04",
+      "link": "https://download1351.mediafire.com/kkgefz5csn1g3p3UprvSykUttt-yFIEcQVmhuTXXLS8IsF5mb_cNx8qB4TAiakRja6ZDs8kEUj1sphQP6dWpSzEzf0WXC2U6GiGyKANvL",
+      "source": "episode-url"
+    },
+    {
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e05",
+      "link": "https://download1530.mediafire.com/oiqcugv98yygF7Au7lVZ8jogcmgrFiYO4BBC3b7c86tA47PizejLfFNGXx6R4hDY-RP4aQME0Ze_dl5zHiwz0PdHX191fO5GvgzcAAPJK",
+      "source": "episode-url"
+    },
+    {
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e06",
+      "link": "https://download848.mediafire.com/ir5kya9x8o7g-LnudU9V2u_MwPG2m96xIcP6HeE5o5c7MU0-xuZjlhbmXVT_4VDy8MjylVyW4fUUIX5ftnqaOGR8Er4EZCSQf2cFf5ijpF",
+      "source": "episode-url"
+    },
+    {
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e07",
+      "link": "https://download1077.mediafire.com/p5xxug2ia07glPgMc86rz5CC4wOVSaNV5muS1N0GUQYCe1MnyWIWRaM8DkT9hbqFkV58dSa2jfs2utvCWXAC7gmFP4_a7liPv40s8LsNt",
+      "source": "episode-url"
+    },
+    {
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e08",
+      "link": "https://download1638.mediafire.com/dc1xlu6ykwcgMUn5BXOYvD9mGlmc4n-cNRBCgI7IUhpF4UB3Q-4nbk88vV0j-e_bQN7qOH6cLRVLqKeuYLO201bPZDovPRRaLLH6mzkyH",
+      "source": "episode-url"
+    },
+    {
       "title": "Fast & Furious Presents: Hobbs & Shaw",
+      "innerFile": "Hobs_And_Show_A",
       "link": "https://anonsharing.com/file/3cee0fa92b745f16/Hobs_And_Show_A.mp4",
       "overlap": 0,
       "source": "url-filename"
+    },
+    {
+      "title": "Fast & Furious Presents: Hobbs & Shaw",
+      "innerFile": "Hobs_And_Show_B",
+      "link": "https://anonsharing.com/file/be784aa9a24925c6/Hobs_And_Show_B.mp4",
+      "source": "episode-url"
+    },
+    {
+      "title": "Ip Man Kung Fu Legend",
+      "innerFile": "IP_MAN_KUNG_FU_LEGEND_2026_perfect",
+      "link": "https://isatafilez.my/files/series%2F2026%2Famerica%2Fperf%2Fnew%2FIP_MAN_KUNG_FU_LEGEND_2026_perfect.mp4",
+      "remoteLabel": "ISATA Filez",
+      "overlap": 0,
+      "source": "live-header-or-html"
+    },
+    {
+      "title": "Kd The Devil",
+      "innerFile": "Kd_The_Devil_A_2026_Perfect",
+      "link": "https://isatafilez.my/files/series%2F2026%2Find%2Fperf%2FKd_The_Devil_A_2026_Perfect.mp4",
+      "remoteLabel": "ISATA Filez",
+      "overlap": 0,
+      "source": "live-header-or-html"
     }
   ],
-  "deadLinks": []
+  "deadLinks": [
+    {
+      "title": "The End of Oak Street",
+      "url": "https://www.mediafire.com/file/an9kagqqh01yto8/End+Of+The+Oak+Street.mp4/file?action=check",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "Just a moment..."
+    },
+    {
+      "title": "Ready or Not 2: Here I Come",
+      "url": "https://www.mediafire.com/file/bh1udp098bfeuod/READY_OR_NOT_2_.mp4/file?action=check",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "Just a moment..."
+    },
+    {
+      "title": "The Dog Stars A",
+      "url": "https://vz-9500e621-42b.b-cdn.net/9bf220ee-26e1-4c9f-b3d0-60af55d12980/playlist.m3u8",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "403 Forbidden"
+    },
+    {
+      "title": "Apocalypse Z: New World",
+      "url": "https://vz-9500e621-42b.b-cdn.net/ca1c4801-c769-46a9-94ab-24b514abe02b/playlist.m3u8",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "403 Forbidden"
+    },
+    {
+      "title": "Heart of the Beast",
+      "url": "https://rumble.com/g.mp4",
+      "ok": false,
+      "status": 404,
+      "authorized": true,
+      "remoteLabel": "/"
+    },
+    {
+      "title": "Never Surrender",
+      "url": "https://www.mediafire.com/file/08lb7qe63641ajw/Never+Surrender+2026+Perfect.mp4/file?action=check",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "Just a moment..."
+    },
+    {
+      "title": "Masterplan",
+      "url": "https://www.mediafire.com/file/8y0b70mjcaljwr9/MASTER_PLAN+ROCKY.mp4/file",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "Just a moment..."
+    },
+    {
+      "title": "One Last Shot",
+      "url": "https://www.mediafire.com/file/lh4xvlvk0zvp0bz/One_last_shot_by_sankara.mp4/file",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "Just a moment..."
+    },
+    {
+      "title": "Kung Fu Soccer",
+      "url": "https://www.mediafire.com/file/lzyh20e8fsq8dsm/Kung_Fu_Soccer.mp4/file",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "Just a moment..."
+    }
+  ]
 }

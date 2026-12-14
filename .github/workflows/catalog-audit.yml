@@ -1,0 +1,77 @@
+name: Catalog clean audit (dry-run)
+
+on:
+  workflow_dispatch:
+    inputs:
+      omdb_max:
+        description: "Remote lookup fetch budget (cache hits are always free)"
+        type: string
+        default: "150"
+      probe_max:
+        description: "How many links to live-probe through the Worker"
+        type: string
+        default: "300"
+
+concurrency:
+  group: catalog-audit
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Dry-run only: SYSTEM_LOCKED = true in the script makes --apply exit(1),
+      # so no DB write is possible from CI regardless of which secrets exist.
+      - name: Dry-run audit (SYSTEM_LOCKED, no DB writes)
+        env:
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_2_URL: ${{ secrets.SUPABASE_2_URL }}
+          SUPABASE_2_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_2_SERVICE_ROLE_KEY }}
+          CAMAFLIX_ADMIN_PIN: ${{ secrets.CAMAFLIX_ADMIN_PIN }}
+        run: |
+          node scripts/camaflix-audit.mjs --probe \
+            --omdb-max "${{ github.event.inputs.omdb_max || '150' }}" \
+            --probe-max "${{ github.event.inputs.probe_max || '300' }}"
+
+      - name: Print summary counters + full linkMismatches / deadLinks
+        run: |
+          node -e "
+          const r = require('./reports/catalog-clean-audit.json');
+          const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => k in obj).map((k) => [k, obj[k]]));
+          console.log('=== SUMMARY COUNTERS ===');
+          console.log(JSON.stringify(pick(r, [
+            'totalClean','groupedParts','strippedWrongLinks','dubberExtracted','dubberSetUnknown',
+            'genreRowsCleaned','typeReclassifiedToSeries','yearFixed','titleSuffixStripped','dubberFromTitle',
+            'overrideMismatches','overrideStripped','missingPosters','missingLinks','linkMismatchesCount',
+            'deadLinksCount','unmarkedPartAPaired','splitMoviesDemoted','episodesRenumbered',
+            'omdbVerifiedSeries','omdbVerifiedMovies','existingServerMovies','existingServerSeries',
+            'moviesToUpdate','moviesToInsert','serverMovieDuplicatesToDelete',
+            'seriesToUpdate','seriesToInsert','serverSeriesDuplicatesToDelete',
+            'pendingMovies','pendingSeries','pushedMovies','pushedSeries','systemLocked','dedupeError'
+          ]), null, 2));
+          console.log('=== TRUTH CHECK ===');
+          console.log(JSON.stringify(r.truthCheck || {}, null, 2));
+          console.log('=== ALL linkMismatches (title / innerFile / link) ===');
+          for (const m of r.linkMismatches || []) {
+            console.log(JSON.stringify({ title: m.title, innerFile: m.innerFile, link: m.link }));
+          }
+          console.log('=== ALL deadLinks ===');
+          for (const d of r.deadLinks || []) {
+            console.log(JSON.stringify({ title: d.title, link: d.url || d.link, status: d.status }));
+          }
+          "
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog-clean-audit
+          path: reports/catalog-clean-audit.json
+          retention-days: 14
