@@ -154,6 +154,8 @@ const cleanStats = {
   dubberFromTitle: 0,
   overrideMismatches: 0,
   overrideStripped: 0,
+  splitMoviesKeptMovie: 0,
+  episodesRenumbered: 0,
 };
 
 /* Rule 2: trailing dubber tags embedded in titles ("Apex - Gaheza",
@@ -184,6 +186,8 @@ function stripTitleDubberSuffix(title, allowBareWord) {
       const cand = m[1].trim();
       const key = normKey(cand);
       if (!key || !DUBBER_ALIASES.has(key)) continue;
+      /* Never trim hyphen/minus titles: "Godzilla Minus One" must survive. */
+      if (/\bminus\b/i.test(cand) || /\bminus\b/i.test(out.slice(m.index))) continue;
       const remainder = out.slice(0, m.index).replace(/[\s\-.\u2013\u2014]+$/, "").trim();
       if (!remainder || normKey(remainder).length < 2) continue;
       out = remainder;
@@ -457,6 +461,21 @@ function normalizeRow(raw) {
   const year = fixedYear.year;
   const title = (suffix.title || rawTitle).replace(/\s*\((?:19\d{2}|20[0-3]\d)\)\s*$/, "").trim();
   const episodes = Array.isArray(raw.episodes) ? raw.episodes.map(normalizeEpisode) : [];
+  /* Raw data repeats part letters (A,B,B,... or six episodes all "B"):
+     renumber duplicates sequentially so every episode keeps a distinct part. */
+  const seenParts = new Set();
+  for (const ep of episodes) {
+    const p = Number(ep.part) || 0;
+    if (seenParts.has(p)) {
+      const maxPart = episodes.reduce((m, e) => Math.max(m, Number(e.part) || 0), 0);
+      const next = maxPart + 1;
+      if (Number(ep.num) === p || !Number.isFinite(Number(ep.num))) ep.num = next;
+      ep.part = next;
+      cleanStats.episodesRenumbered += 1;
+    } else {
+      seenParts.add(p);
+    }
+  }
   const season = parseSeason(raw, title);
 
   /* (a) Wrong-file / placeholder link stripping (title-matched files kept). */
@@ -475,7 +494,18 @@ function normalizeRow(raw) {
       ? "series"
       : "movie";
   const epNums = new Set(episodes.map((e) => e.part + "/" + e.num));
-  const markerHit = SERIES_TITLE_RES.some((re) => re.test(title)) || epNums.size >= 2;
+  /* 2-part split movies (A/B, Part 1/Part 2) are NEVER series - their episode
+     entries are part splits, not episodes. */
+  const splitMovieEpisodes =
+    episodes.length >= 2 &&
+    episodes.length <= 4 &&
+    episodes.every((e) => {
+      const t = normKey(e.title);
+      return /^part \d+$/.test(t) || /^[a-d]$/.test(t) || /^part [a-d]$/.test(t);
+    });
+  if (splitMovieEpisodes) cleanStats.splitMoviesKeptMovie += 1;
+  const markerHit =
+    SERIES_TITLE_RES.some((re) => re.test(title)) || (epNums.size >= 2 && !splitMovieEpisodes);
   if (markerHit && type !== "series") {
     type = "series";
     cleanStats.typeReclassified += 1;
@@ -761,6 +791,75 @@ function groupServerRows(rows) {
   return groups;
 }
 
+/* ---- Truth check step 2: remote type verification (movie vs series) ----
+   OMDb (?t=<clean_title>) first, TMDB search/multi fallback. Results are
+   cached in reports/omdb-type-cache.json so keys are spent once per title.
+   Keys come from env (OMDB_API_KEY / TMDB_API_KEY - GitHub/Vercel secrets);
+   without a key the check is skipped gracefully. */
+const OMDB_TYPE_CACHE = path.resolve("reports/omdb-type-cache.json");
+
+function loadTypeCache() {
+  try {
+    return JSON.parse(fs.readFileSync(OMDB_TYPE_CACHE, "utf8"));
+  } catch (e) {
+    return {};
+  }
+}
+
+async function lookupRemoteType(title) {
+  const omdbKey = process.env.OMDB_API_KEY;
+  if (omdbKey) {
+    try {
+      const res = await fetch(
+        "https://www.omdbapi.com/?apikey=" + encodeURIComponent(omdbKey) + "&t=" + encodeURIComponent(title),
+        { signal: AbortSignal.timeout(6000) }
+      );
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.Response === "True" && json.Type) {
+          return { type: String(json.Type).toLowerCase(), source: "omdb" };
+        }
+      }
+    } catch (e) {
+      /* fall through to TMDB */
+    }
+  }
+  const tmdbKey = process.env.TMDB_API_KEY;
+  if (tmdbKey) {
+    try {
+      const res = await fetch(
+        "https://api.themoviedb.org/3/search/multi?api_key=" + encodeURIComponent(tmdbKey) + "&query=" + encodeURIComponent(title),
+        { signal: AbortSignal.timeout(6000) }
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const hit = json && Array.isArray(json.results) ? json.results[0] : null;
+        if (hit && (hit.media_type === "movie" || hit.media_type === "tv")) {
+          return { type: hit.media_type === "tv" ? "series" : "movie", source: "tmdb" };
+        }
+      }
+    } catch (e) {
+      /* fall through */
+    }
+  }
+  return null;
+}
+
+/* Ambiguous titles: episode markers (S01E01 / Ep 01 / Season N) OR rows whose
+   placement disagrees with where they already live on the servers. */
+function collectAmbiguousRows(rows, s1Groups, s2Groups) {
+  const out = [];
+  for (const row of rows) {
+    const marker = SERIES_TITLE_RES.some((re) => re.test(row.title));
+    const key = serverMatchKey(row.title, row.dubber);
+    const onWrongServer =
+      (row.type === "series" && (s1Groups.get(key) || []).length > 0) ||
+      (row.type === "movie" && (s2Groups.get(key) || []).length > 0);
+    if (marker || onWrongServer) out.push({ row, marker, onWrongServer });
+  }
+  return out;
+}
+
 function planDedupe(cleanedRows, s1Groups, s2Groups) {
   const stats = {
     moviesToUpdate: 0,
@@ -861,6 +960,24 @@ async function pushTableBatch(baseUrl, apiKey, table, rows) {
   return pushed;
 }
 
+/* Merge an episode into a parent without creating duplicate part numbers;
+   an existing slot without links is upgraded by the incoming one. */
+function mergePartEpisode(parent, ep) {
+  if (!Array.isArray(parent.episodes)) parent.episodes = [];
+  const existing = parent.episodes.find((e) => Number(e.part) === Number(ep.part));
+  if (!existing) {
+    parent.episodes.push(ep);
+    parent.episodes.sort((a, b) => a.part - b.part);
+    return true;
+  }
+  const hasLink = (e) => Boolean(e.url || e.dl);
+  if (!hasLink(existing) && hasLink(ep)) {
+    existing.url = ep.url || existing.url;
+    existing.dl = ep.dl || existing.dl;
+  }
+  return false;
+}
+
 async function main() {
   const byKey = new Map();
   let rescuedFromGit = 0;
@@ -907,7 +1024,7 @@ async function main() {
     );
     if (!parent) continue;
     const link = firstLink(row);
-    parent.episodes.push({
+    mergePartEpisode(parent, {
       part: parsed.part,
       num: parsed.part,
       season: parsed.season != null ? parsed.season : parent.season,
@@ -915,12 +1032,78 @@ async function main() {
       url: row.watchUrl || link,
       dl: row.dl || link,
     });
-    parent.episodes.sort((a, b) => a.part - b.part);
     removedKeys.add(recordKey(row));
     groupedParts += 1;
   }
 
+  /* Unmarked Part A rows pair with marked Part B/C/D siblings: when no
+     unmarked parent exists, the A row becomes the parent and B/C/D rows
+     merge into it as sequential episodes. Never across dubbers. */
+  let unmarkedPartAPaired = 0;
+  for (const row of allRows) {
+    if (removedKeys.has(recordKey(row))) continue;
+    const parsed = splitPart(row.title);
+    if (!parsed.matched || parsed.part !== 1) continue;
+    const baseNorm = normKey(parsed.base);
+    const dubberNorm = String(row.dubber || "").toLowerCase();
+    const siblings = allRows.filter((o) => {
+      if (o === row || removedKeys.has(recordKey(o))) return false;
+      const p2 = splitPart(o.title);
+      return (
+        p2.matched &&
+        p2.part >= 2 &&
+        normKey(p2.base) === baseNorm &&
+        String(o.dubber || "").toLowerCase() === dubberNorm
+      );
+    });
+    if (siblings.length === 0) continue;
+    const linkA = firstLink(row);
+    if (row.episodes.length === 0 && linkA) {
+      row.episodes.push({
+        part: 1,
+        num: 1,
+        season: parsed.season != null ? parsed.season : row.season,
+        title: "Part 1",
+        url: row.watchUrl || linkA,
+        dl: row.dl || linkA,
+      });
+    }
+    for (const sib of siblings) {
+      const p2 = splitPart(sib.title);
+      const link = firstLink(sib);
+      mergePartEpisode(row, {
+        part: p2.part,
+        num: p2.part,
+        season: p2.season != null ? p2.season : row.season,
+        title: "Part " + p2.part,
+        url: sib.watchUrl || link,
+        dl: sib.dl || link,
+      });
+      removedKeys.add(recordKey(sib));
+      unmarkedPartAPaired += 1;
+    }
+    row.episodes.sort((a, b) => a.part - b.part);
+  }
+
   const cleaned = allRows.filter((r) => !removedKeys.has(recordKey(r)));
+
+  /* 2-part split movies stored as type "series" (e.g. "The Odyssey - Gaheza"
+     with Part A / Part B episodes) are demoted back to movies. Runs AFTER the
+     removal filter so the type change cannot collide removed/kept recordKeys. */
+  let splitMoviesDemoted = 0;
+  for (const row of cleaned) {
+    if (row.type !== "series") continue;
+    if (!Array.isArray(row.episodes) || row.episodes.length < 2 || row.episodes.length > 4) continue;
+    if (SERIES_TITLE_RES.some((re) => re.test(row.title))) continue;
+    const allParts = row.episodes.every((e) => {
+      const t = normKey(e.title);
+      return /^part \d+$/.test(t) || /^part [a-d]$/.test(t) || /^[a-d]$/.test(t);
+    });
+    if (allParts) {
+      row.type = "movie";
+      splitMoviesDemoted += 1;
+    }
+  }
   const dubberIssues = [];
   const crossDubberCollisions = [];
   const linkMismatches = [];
@@ -1021,7 +1204,68 @@ async function main() {
     dedupe.existingServerSeries = s2Rows.length;
     const s1Groups = groupServerRows(s1Rows);
     const s2Groups = groupServerRows(s2Rows);
-    const plan = planDedupe(exportRows, s1Groups, s2Groups);
+
+    /* Truth check step 2: verify ambiguous titles remotely (cached) and probe
+       their playable links through the live Worker (2-byte Range reads). */
+    const typeCache = loadTypeCache();
+    let cacheDirty = false;
+    const ambiguous = collectAmbiguousRows(exportRows, s1Groups, s2Groups);
+    const omdb = {
+      ambiguousTitles: ambiguous.length,
+      keyPresent: Boolean(process.env.OMDB_API_KEY || process.env.TMDB_API_KEY),
+      verified: 0,
+      verifiedSeries: 0,
+      verifiedMovies: 0,
+      probed: 0,
+      probedAlive: 0,
+      reclassifiedByTruth: 0,
+    };
+    const overrides = new Map();
+    const MAX_VERIFY = 40;
+    for (const { row } of ambiguous.slice(0, MAX_VERIFY)) {
+      const clean = splitPart(row.title).base;
+      let verdict = typeCache[clean] ? typeCache[clean].type : null;
+      if (!verdict) {
+        const found = await lookupRemoteType(clean);
+        if (found) {
+          verdict = found.type;
+          typeCache[clean] = { type: verdict, source: found.source, at: new Date().toISOString() };
+          cacheDirty = true;
+        }
+      }
+      if (verdict === "series" || verdict === "movie") {
+        omdb.verified += 1;
+        if (verdict === "series") omdb.verifiedSeries += 1;
+        else omdb.verifiedMovies += 1;
+        if (verdict !== row.type) {
+          overrides.set(recordKey(row), verdict);
+          omdb.reclassifiedByTruth += 1;
+        }
+      }
+    }
+    /* Parallel playable-link probes (chunks of 8, 2500ms, 2 bytes, cancelled). */
+    const probeTargets = ambiguous.slice(0, MAX_VERIFY)
+      .map(({ row }) => ({ row, url: firstLink(row) || firstLink(row.episodes && row.episodes[0]) }))
+      .filter((t) => t.url);
+    for (let i = 0; i < probeTargets.length; i += 8) {
+      const chunk = probeTargets.slice(i, i + 8);
+      const results = await Promise.all(chunk.map((t) => probeContent(t.url, t.row.title)));
+      results.forEach((info) => {
+        omdb.probed += 1;
+        if (info.ok) omdb.probedAlive += 1;
+      });
+    }
+    if (cacheDirty) fs.writeFileSync(OMDB_TYPE_CACHE, JSON.stringify(typeCache, null, 2));
+    dedupe.omdb = omdb;
+
+    /* Planning uses truth-checked types so rows land on the right server. */
+    const planningRows = overrides.size
+      ? exportRows.map((r) => {
+          const ov = overrides.get(recordKey(r));
+          return ov ? Object.assign({}, r, { type: ov }) : r;
+        })
+      : exportRows;
+    const plan = planDedupe(planningRows, s1Groups, s2Groups);
     Object.assign(dedupe, plan.stats);
     dedupe.sampleCrossServer = plan.crossServerSamples;
     dedupe.sampleMovieInserts = plan.movieInserts.slice(0, 20);
@@ -1100,6 +1344,13 @@ async function main() {
     serverSeriesDuplicatesToDelete: dedupe.serverSeriesDuplicatesToDelete || 0,
     crossServerMoviesOnSeries: dedupe.crossServerMoviesOnSeries || 0,
     crossServerSeriesOnMovies: dedupe.crossServerSeriesOnMovies || 0,
+    unmarkedPartAPaired: unmarkedPartAPaired,
+    splitMoviesKeptMovie: cleanStats.splitMoviesKeptMovie,
+    splitMoviesDemoted: splitMoviesDemoted,
+    episodesRenumbered: cleanStats.episodesRenumbered,
+    omdbVerifiedSeries: (dedupe.omdb && dedupe.omdb.verifiedSeries) || 0,
+    omdbVerifiedMovies: (dedupe.omdb && dedupe.omdb.verifiedMovies) || 0,
+    truthCheck: dedupe.omdb || { ambiguousTitles: 0, keyPresent: false, note: "dedupe fetch failed - truth check skipped" },
     dedupeError: dedupe.error,
     dedupeSampleCrossServer: dedupe.sampleCrossServer || [],
     dedupeSampleMovieInserts: dedupe.sampleMovieInserts || [],
@@ -1113,11 +1364,13 @@ async function main() {
     deadLinks: deadLinks.slice(0, 50),
   };
   fs.writeFileSync(REPORT_OUT, JSON.stringify(report, null, 2));
-  /* Console output: ONLY the dedupe plan counts (full detail stays in the
-     report file). */
+  /* Console output: ONLY the requested counters (full detail in the file). */
   console.log(
     JSON.stringify(
       {
+        unmarkedPartAPaired: report.unmarkedPartAPaired,
+        omdbVerifiedSeries: report.omdbVerifiedSeries,
+        omdbVerifiedMovies: report.omdbVerifiedMovies,
         existingServerMovies: report.existingServerMovies,
         existingServerSeries: report.existingServerSeries,
         moviesToUpdate: report.moviesToUpdate,
