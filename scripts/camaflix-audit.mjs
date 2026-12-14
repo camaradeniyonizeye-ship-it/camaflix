@@ -82,23 +82,28 @@ for (const name of CANONICAL_DUBBERS) {
   DUBBER_ALIASES.set(normKey(name), name);
 }
 
-/* Owner-issued alias corrections (user instruction, 2026-12-14). Applied AFTER
-   the canonical list so these win. NOTE: these intentionally override the
-   earlier canonical spellings (Vj Kabosi→Vj Kaboss, B the Great→B the Greater,
-   Senior Kwifarashi→Siniya, Cyber→Bigwi) - dry-run only, reversible. */
+/* Owner-issued alias corrections (user instruction, 2026-12-14 rev 2). Applied
+   AFTER the canonical list so these win:
+   - Kaboss / Vj Kabosi / Kabosi / Doctor Kaboss  -> Vj Kaboss
+   - B the Greater / B The Great / b the great    -> B the Great
+   - Senior Kwifarashi / Siniya Kwifarashi        -> Siniya
+   - Cyber and Bigwi stay STRICTLY SEPARATE (cyber bigwi -> Cyber) */
 const DUBBER_OVERRIDES = new Map([
   ["sankra", "Sankara"],
   ["sankara da premier", "Sankara"],
   ["sankara da premiere", "Sankara"],
   ["sankra de premier", "Sankara"],
+  ["kaboss", "Vj Kaboss"],
+  ["kabosi", "Vj Kaboss"],
   ["vj kabosi", "Vj Kaboss"],
   ["vj kaboss", "Vj Kaboss"],
-  ["kaboss", "Vj Kaboss"],
-  ["b the great", "B the Greater"],
-  ["b the greater", "B the Greater"],
+  ["doctor kaboss", "Vj Kaboss"],
+  ["b the great", "B the Great"],
+  ["b the greater", "B the Great"],
   ["senior kwifarashi", "Siniya"],
-  ["cyber", "Bigwi"],
-  ["cyber bigwi", "Bigwi"],
+  ["siniya kwifarashi", "Siniya"],
+  ["cyber", "Cyber"],
+  ["cyber bigwi", "Cyber"],
   ["skov", "Sikov"],
 ]);
 for (const [k, v] of DUBBER_OVERRIDES) DUBBER_ALIASES.set(k, v);
@@ -148,6 +153,7 @@ const cleanStats = {
   titleSuffixStripped: 0,
   dubberFromTitle: 0,
   overrideMismatches: 0,
+  overrideStripped: 0,
 };
 
 /* Rule 2: trailing dubber tags embedded in titles ("Apex - Gaheza",
@@ -218,6 +224,27 @@ function urlFilename(url) {
   } catch (e) {
     return "";
   }
+}
+
+/* downloadOverride whose real video filename contradicts the row title is
+   nulled automatically - UNLESS episodes[0].url carries the same filename
+   (override confirmed by the actual episode file). episodes[].url is NEVER
+   touched by this rule. */
+function stripConflictingOverride(row, title) {
+  const override = typeof row.downloadOverride === "string" ? row.downloadOverride.trim() : "";
+  if (!override || !FILENAME_URL_RE.test(override)) return false;
+  const ovName = urlFilename(override);
+  if (scoreTitleMatch(title, ovName || override).ok) return false;
+  const ep0 = Array.isArray(row.episodes) ? row.episodes[0] : null;
+  const ep0Url = ep0 ? String(ep0.dl || ep0.url || "") : "";
+  if (ep0Url && FILENAME_URL_RE.test(ep0Url)) {
+    const epName = urlFilename(ep0Url);
+    const ovKey = normKey(splitPart(ovName || override).base);
+    if (epName && normKey(splitPart(epName).base) === ovKey) return false;
+  }
+  row.downloadOverride = "";
+  cleanStats.overrideStripped += 1;
+  return true;
 }
 
 function cleanText(raw) {
@@ -435,6 +462,10 @@ function normalizeRow(raw) {
   /* (a) Wrong-file / placeholder link stripping (title-matched files kept). */
   const work = Object.assign({}, raw, { episodes });
   stripBadLinks(work, title);
+  /* Conflicting downloadOverride filenames (R.I.P.D_2.mp4, The_Protector.mp4,
+     Abigail_.mp4, Special_26.mp4, Tiger_3.mp4, ...) are nulled. episodes[].url
+     is kept intact. */
+  stripConflictingOverride(work, title);
 
   /* (d) Series reclassification: episode-marker titles or 2+ distinct
      episodes are series even when stored as type "movie". */
@@ -835,6 +866,7 @@ async function main() {
     titleSuffixStripped: cleanStats.titleSuffixStripped,
     dubberFromTitle: cleanStats.dubberFromTitle,
     overrideMismatches: cleanStats.overrideMismatches,
+    overrideStripped: cleanStats.overrideStripped,
     missingPosters: missingPosters.length,
     missingLinks: missingLinks.length,
     dubberIssuesCount: dubberIssues.length,
