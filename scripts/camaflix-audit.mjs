@@ -1221,7 +1221,9 @@ async function main() {
       reclassifiedByTruth: 0,
     };
     const overrides = new Map();
-    const MAX_VERIFY = 40;
+    /* --omdb-max caps remote lookups per run (cache makes re-runs free).
+       Default covers the full ambiguous set within OMDb's 1,000/day free tier. */
+    const MAX_VERIFY = Math.max(0, parseInt(argValue("--omdb-max", "254"), 10) || 254);
     for (const { row } of ambiguous.slice(0, MAX_VERIFY)) {
       const clean = splitPart(row.title).base;
       let verdict = typeCache[clean] ? typeCache[clean].type : null;
