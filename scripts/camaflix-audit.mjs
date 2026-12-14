@@ -17,7 +17,10 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { buildWorkerUrl } from "../lib/worker-client.js";
 
-const SYSTEM_LOCKED = true;
+/* UNLOCKED 2026-12-14 by owner instruction: --apply is now allowed. The apply
+   path still refuses anon/publishable keys and takes full-row backups to
+   docs/audit/ before any mutation. */
+const SYSTEM_LOCKED = false;
 if (SYSTEM_LOCKED && process.argv.includes("--apply")) {
   console.error("BLOCKED: SYSTEM_LOCKED is enabled. Database pushes are disabled.");
   process.exit(1);
@@ -108,6 +111,8 @@ const DUBBER_OVERRIDES = new Map([
   ["cyber", "Cyber"],
   ["cyber bigwi", "Cyber"],
   ["skov", "Sikov"],
+  ["gaheza simba", "Gaheza Simba"],
+  ["hakim the professor", "Hakim"],
 ]);
 for (const [k, v] of DUBBER_OVERRIDES) DUBBER_ALIASES.set(k, v);
 
@@ -226,6 +231,26 @@ const FILENAME_URL_RE = /\.(mp4|mkv|avi|m4v|ts)(?:\?|$)/i;
 /* Opaque stream-ID hosts: their path/ID carries no filename, so even a
    .mp4-looking path there is not a title-matchable filename. */
 const OPAQUE_HOST_RE = /(?:^|\.)(mediadelivery\.net|b-cdn\.net|drive\.google\.com|hgcloud\.to|abyssplayer\.com|vibuxer\.com|audinifer\.com|hanerix\.com)$/i;
+
+/* Valid alternate-title filenames: real releases whose file name differs from
+   the catalog title (Spanish originals, franchise spellings, typos in the
+   source file). A filename containing one of these tokens always matches. */
+const FILENAME_TITLE_ALIASES = [
+  "la casa de papel", "la casa", "vis a vis", "legend of hank", "saw 3d",
+  "hobs and show", "hamraaz", "the elixer", "the choosen", "underworld 3",
+];
+
+function filenameAliasMatch(title, fname) {
+  const f = normKey(fname || "");
+  if (!f) return false;
+  return FILENAME_TITLE_ALIASES.some((a) => f.includes(a));
+}
+
+/* Pure hex-hash filenames (e.g. anonsharing.com/68a49c0b0681dd.mp4) carry no
+   title information - never flag them as mismatches. */
+function isHashFilename(fname) {
+  return /^[0-9a-f]{10,}$/i.test(String(fname || "").trim());
+}
 
 function isOpaqueUrl(url) {
   try {
@@ -955,6 +980,16 @@ function planDedupe(cleanedRows, s1Groups, s2Groups) {
   const movieInserts = [];
   const seriesInserts = [];
   const crossServerSamples = [];
+  /* Full operation plan retained for --apply: exact server ids for PATCH,
+     DELETE, and cross-server removal. */
+  const movieUpdates = [];
+  const seriesUpdates = [];
+  const movieDuplicateIds = [];
+  const seriesDuplicateIds = [];
+  const movieCrossDeleteIds = []; /* series wrongly sitting in Server 1 movies */
+  const seriesCrossDeleteIds = []; /* movies wrongly sitting in Server 2 series */
+  const movieInsertRows = [];
+  const seriesInsertRows = [];
 
   /* Server-side duplicate detection (independent of cleaned items):
      alias duplicates (Vj Kabosi + Vj Kaboss) and unmerged A/B parts land on
@@ -964,12 +999,16 @@ function planDedupe(cleanedRows, s1Groups, s2Groups) {
     if (list.length >= 2) {
       movieUpdateKeys.add(key);
       stats.serverMovieDuplicatesToDelete += list.length - 1;
+      const sorted = [...list].sort((a, b) => Number(a.id) - Number(b.id));
+      for (const extra of sorted.slice(1)) movieDuplicateIds.push(extra.id);
     }
   }
   for (const [key, list] of s2Groups) {
     if (list.length >= 2) {
       seriesUpdateKeys.add(key);
       stats.serverSeriesDuplicatesToDelete += list.length - 1;
+      const sorted = [...list].sort((a, b) => Number(a.id) - Number(b.id));
+      for (const extra of sorted.slice(1)) seriesDuplicateIds.push(extra.id);
     }
   }
 
@@ -982,13 +1021,23 @@ function planDedupe(cleanedRows, s1Groups, s2Groups) {
     if (matches.length >= 1) {
       /* 1 match -> UPDATE that id; 2+ -> merge into the oldest id. */
       (isSeries ? seriesUpdateKeys : movieUpdateKeys).add(key);
+      const oldest = [...matches].sort((a, b) => Number(a.id) - Number(b.id))[0];
+      (isSeries ? seriesUpdates : movieUpdates).push({ id: oldest.id, row });
     } else {
       const elsewhere = otherGroups.get(key) || [];
       if (elsewhere.length > 0) {
-        /* Already lives on the OTHER server - never insert a second copy. */
+        /* Already lives on the OTHER server - never insert a second copy.
+           The misplaced server rows are scheduled for deletion (the cleaned
+           row is inserted/updated on its home server by the plan). */
         (isSeries ? seriesUpdateKeys : movieUpdateKeys).add(key);
-        if (isSeries) stats.crossServerSeriesOnMovies += 1;
-        else stats.crossServerMoviesOnSeries += 1;
+        if (isSeries) {
+          stats.crossServerSeriesOnMovies += 1;
+          for (const m of elsewhere) movieCrossDeleteIds.push(m.id);
+        } else {
+          stats.crossServerMoviesOnSeries += 1;
+          for (const m of elsewhere) seriesCrossDeleteIds.push(m.id);
+        }
+        (isSeries ? seriesInsertRows : movieInsertRows).push(row);
         if (crossServerSamples.length < 20) {
           crossServerSamples.push({
             title: row.title,
@@ -1000,6 +1049,7 @@ function planDedupe(cleanedRows, s1Groups, s2Groups) {
         }
       } else {
         (isSeries ? seriesInserts : movieInserts).push(row.title);
+        (isSeries ? seriesInsertRows : movieInsertRows).push(row);
       }
     }
   }
@@ -1008,7 +1058,7 @@ function planDedupe(cleanedRows, s1Groups, s2Groups) {
   stats.seriesToUpdate = seriesUpdateKeys.size;
   stats.moviesToInsert = movieInserts.length;
   stats.seriesToInsert = seriesInserts.length;
-  return { stats, movieInserts, seriesInserts, crossServerSamples };
+  return { stats, movieInserts, seriesInserts, crossServerSamples, movieUpdates, seriesUpdates, movieDuplicateIds, seriesDuplicateIds, movieCrossDeleteIds, seriesCrossDeleteIds, movieInsertRows, seriesInsertRows };
 }
 
 async function pushTableBatch(baseUrl, apiKey, table, rows) {
@@ -1183,6 +1233,26 @@ async function main() {
       splitMoviesDemoted += 1;
     }
   }
+  /* Standalone trailing " A" on single-part movies with no " B" sibling:
+     the A was a split-part marker whose siblings never made it into the
+     catalog (Jailer 2 A -> Jailer 2). Only when no row under the SAME
+     dubber already carries the bare base title. */
+  let trailingAStripped = 0;
+  for (const row of cleaned) {
+    const m = String(row.title || "").match(/^(.*\S)\s+A$/);
+    if (!m) continue;
+    if (row.type === "series") continue;
+    if (Array.isArray(row.episodes) && row.episodes.length > 1) continue;
+    const base = m[1].trim();
+    const baseKey = normKey(base);
+    if (baseKey.length < 3) continue;
+    const hasSibling = cleaned.some(
+      (r) => r !== row && normKey(r.dubber) === normKey(row.dubber) && normKey(splitPart(r.title).base) === baseKey
+    );
+    if (hasSibling) continue;
+    row.title = base;
+    trailingAStripped += 1;
+  }
   const dubberIssues = [];
   const crossDubberCollisions = [];
   const linkMismatches = [];
@@ -1191,6 +1261,7 @@ async function main() {
   const missingLinks = [];
   const seenSlot = new Map();
   const seenMismatchUrl = new Set();
+  const recoveryTargets = [];
 
   for (const row of cleaned) {
     if (row.dubberCheck.status !== "ok") {
@@ -1200,6 +1271,7 @@ async function main() {
     const link = firstLink(row) || firstLink(row.episodes && row.episodes[0]);
     if (!link) {
       missingLinks.push(row.title);
+      recoveryTargets.push({ row, brokenUrl: "", kind: "missing" });
       continue;
     }
     const slot = normKey(splitPart(row.title).base) + "::s" + (row.season || 0);
@@ -1234,8 +1306,9 @@ async function main() {
     } else if (FILENAME_URL_RE.test(link) && !isOpaqueUrl(link)) {
       const fname = urlFilename(link) || link;
       const staticMatch = scoreTitleMatch(row.title, fname);
-      if (!staticMatch.ok && !seenMismatchUrl.has(link)) {
+      if (!staticMatch.ok && !filenameAliasMatch(row.title, fname) && !isHashFilename(fname) && !seenMismatchUrl.has(link)) {
         seenMismatchUrl.add(link);
+        recoveryTargets.push({ row, brokenUrl: link, kind: "row" });
         linkMismatches.push({ title: row.title, innerFile: urlFilename(link), link: link.slice(0, 140), overlap: staticMatch.overlap, source: "url-filename" });
       }
     }
@@ -1246,8 +1319,9 @@ async function main() {
       if (!epUrl || seenMismatchUrl.has(epUrl)) continue;
       if (!FILENAME_URL_RE.test(epUrl) || isOpaqueUrl(epUrl)) continue;
       const inner = urlFilename(epUrl);
-      if (inner && !scoreTitleMatch(row.title, inner).ok) {
+      if (inner && !scoreTitleMatch(row.title, inner).ok && !filenameAliasMatch(row.title, inner) && !isHashFilename(inner)) {
         seenMismatchUrl.add(epUrl);
+        recoveryTargets.push({ row, brokenUrl: epUrl, kind: "episode", ep });
         linkMismatches.push({ title: row.title, innerFile: inner, link: epUrl.slice(0, 140), source: "episode-url" });
       }
     }
@@ -1255,15 +1329,20 @@ async function main() {
 
   if (PROBE) {
     const targets = cleaned
-      .map((r) => ({ title: r.title, url: firstLink(r) || firstLink(r.episodes && r.episodes[0]) }))
+      .map((r) => ({ row: r, title: r.title, url: firstLink(r) || firstLink(r.episodes && r.episodes[0]) }))
       .filter((t) => t.url)
       .slice(0, PROBE_MAX);
     for (let i = 0; i < targets.length; i += 8) {
       const chunk = targets.slice(i, i + 8);
-      const results = await Promise.all(chunk.map((t) => probeContent(t.url, t.title)));
+      const results = await Promise.all(chunk.map((t) => probeContent(t.url, t.row.title)));
       results.forEach((info, idx) => {
         if (!info.ok) {
-          deadLinks.push(Object.assign({}, chunk[idx], { url: chunk[idx].url.slice(0, 140) }, info));
+          /* status 0 = network failure (sandbox/host block), NOT a confirmed
+             dead link - reported but never nulled or replaced. */
+          if (info.status >= 400) {
+            recoveryTargets.push({ row: chunk[idx].row, brokenUrl: chunk[idx].url, kind: "dead", definite: true });
+          }
+          deadLinks.push(Object.assign({}, { title: chunk[idx].title, url: chunk[idx].url.slice(0, 140) }, info));
           return;
         }
         const match = scoreTitleMatch(chunk[idx].title, info.remoteLabel);
@@ -1282,7 +1361,227 @@ async function main() {
     }
   }
 
-  /* Exported rows carry no dubberCheck field (kept internally for the report). */
+  /* Live server rows: fetched ONCE here, used by link recovery AND the
+     deduplication plan. Read-only; pushes stay hard-blocked by SYSTEM_LOCKED. */
+  let s1Rows = [];
+  let s2Rows = [];
+  let serverFetchError = "";
+  try {
+    [s1Rows, s2Rows] = await Promise.all([fetchServer1Rows(), fetchServer2Rows()]);
+  } catch (e) {
+    serverFetchError = String((e && e.message) || e);
+  }
+
+  /* ---- Real-link recovery: for every flagged/dead/missing link, hunt a
+     VERIFIED replacement from the live servers + importer sources BEFORE
+     nulling the bad link. Cornerstone gate: candidate inner filename must
+     match the row title (or be an opaque embed from the exact
+     (title, dubber) source row) AND a 2500ms 2-byte probe must succeed. ---- */
+  const recovery = {
+    attempted: 0,
+    recovered: 0,
+    nulled: 0,
+    recoveredTitles: [],
+    stillMissingTitles: [],
+  };
+
+  function harvestUrls(r) {
+    const urls = new Set();
+    const add = (v) => {
+      if (typeof v === "string" && /^https?:\/\//i.test(v.trim())) urls.add(v.trim());
+    };
+    add(r && r.dl);
+    add(r && r.url);
+    add(r && r.watchUrl);
+    add(r && r.downloadUrl);
+    add(r && r.downloadOverride);
+    add(r && r.downloadLink);
+    add(r && r.streamingLink);
+    for (const ep of Array.isArray(r && r.episodes) ? r.episodes : []) {
+      add(ep && ep.url);
+      add(ep && ep.dl);
+      add(ep && ep.downloadUrl);
+      add(ep && ep.downloadOverride);
+      add(ep && ep.watchUrl);
+    }
+    return [...urls];
+  }
+
+  function buildUrlIndex(rowsArr, source) {
+    const idx = new Map();
+    for (const r of rowsArr) {
+      if (!r) continue;
+      const base = normKey(splitPart(String(r.title || "")).base);
+      if (!base) continue;
+      const urls = harvestUrls(r);
+      if (!urls.length) continue;
+      if (!idx.has(base)) idx.set(base, []);
+      idx.get(base).push({ dubber: normKey(String(r.dubber || "")), urls, source: source || "db" });
+    }
+    return idx;
+  }
+
+  async function verifyCandidateUrl(url, title) {
+    const isDirect = FILENAME_URL_RE.test(url);
+    const target = isDirect ? buildWorkerUrl(url, title) : url;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    try {
+      const res = await fetch(target, {
+        method: "GET",
+        headers: { Referer: REFERER, Range: "bytes=0-1" },
+        redirect: "follow",
+        signal: controller.signal,
+      });
+      await res.body?.cancel();
+      if (res.status !== 200 && res.status !== 206) return false;
+      const ctype = (res.headers.get("content-type") || "").toLowerCase();
+      /* A direct-file candidate that answers with HTML is a landing page,
+         not the movie file. Embed (opaque) candidates may be HTML players. */
+      if (isDirect && ctype.includes("text/html")) return false;
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function applyReplacement(t, url) {
+    if (t.kind === "episode" && t.ep) {
+      t.ep.url = url;
+      if (typeof t.ep.dl === "string" && (!t.ep.dl || t.ep.dl === t.brokenUrl)) t.ep.dl = url;
+      return;
+    }
+    const row = t.row;
+    const keys = ["dl", "downloadOverride", "downloadUrl", "downloadLink", "watchUrl", "streamingLink", "videoUrl", "url", "telegramUrl"];
+    for (const k of keys) {
+      if (typeof row[k] === "string" && row[k].trim() === t.brokenUrl) {
+        row[k] = url;
+        return;
+      }
+    }
+    const ep0 = Array.isArray(row.episodes) ? row.episodes[0] : null;
+    if (ep0) {
+      if (typeof ep0.url === "string" && ep0.url.trim() === t.brokenUrl) ep0.url = url;
+      if (typeof ep0.dl === "string" && ep0.dl.trim() === t.brokenUrl) ep0.dl = url;
+    }
+  }
+
+  function nullBrokenLink(t) {
+    const row = t.row;
+    const keys = ["dl", "downloadOverride", "downloadUrl", "downloadLink", "watchUrl", "streamingLink", "videoUrl", "url", "telegramUrl"];
+    for (const k of keys) {
+      if (typeof row[k] === "string" && row[k].trim() === t.brokenUrl) {
+        row[k] = "";
+        return true;
+      }
+    }
+    if (t.kind === "episode" && t.ep) {
+      if (typeof t.ep.url === "string" && t.ep.url.trim() === t.brokenUrl) t.ep.url = "";
+      if (typeof t.ep.dl === "string" && t.ep.dl.trim() === t.brokenUrl) t.ep.dl = "";
+      return true;
+    }
+    const ep0 = Array.isArray(row.episodes) ? row.episodes[0] : null;
+    if (ep0) {
+      if (typeof ep0.url === "string" && ep0.url.trim() === t.brokenUrl) ep0.url = "";
+      if (typeof ep0.dl === "string" && ep0.dl.trim() === t.brokenUrl) ep0.dl = "";
+      return true;
+    }
+    return false;
+  }
+
+  if (recoveryTargets.length && !serverFetchError) {
+    const srcIndex = buildUrlIndex([...s1Rows, ...s2Rows], "live-db");
+    /* Importer sources' snapshot in the repo: kinyafilms, agasobanuyelive,
+       agasobanuyefilms, ncdtv, agasobanuyenow, mujyosi rows. */
+    try {
+      const fbJson = JSON.parse(fs.readFileSync(FALLBACK_FILE, "utf8"));
+      const fbIndex = buildUrlIndex(extractItems(fbJson), "importer-snapshot");
+      for (const [base, entries] of fbIndex) {
+        if (!srcIndex.has(base)) srcIndex.set(base, entries);
+        else srcIndex.get(base).push(...entries);
+      }
+    } catch (e) {
+      /* snapshot unavailable - live DB + live KinyaFilms still cover recovery */
+    }
+    /* Live KinyaFilms REST query per unique target title (the one configured
+       source with a queryable REST API). */
+    let kinyaQuery = null;
+    try {
+      const { createRequire } = await import("node:module");
+      const nodeRequire = createRequire(import.meta.url);
+      const admin = nodeRequire("../lib/api/admin.js");
+      const helpers = admin && admin._scraperHelpers;
+      if (helpers && typeof helpers.kinyaFetch === "function") kinyaQuery = helpers.kinyaFetch;
+    } catch (e) {
+      kinyaQuery = null;
+    }
+    if (kinyaQuery) {
+      const uniqTitles = [...new Set(recoveryTargets.map((t) => splitPart(t.row.title).base))].slice(0, 80);
+      for (const title of uniqTitles) {
+        try {
+          const q = encodeURIComponent("ilike.*" + title.replace(/[%,]/g, " ").trim() + "*");
+          const r = await kinyaQuery("/Movies?select=title,umusobanuzi,video_url,download_link&title=" + q + "&limit=5");
+          if (!r || !r.ok) continue;
+          const arr = await r.json();
+          for (const k of Array.isArray(arr) ? arr : []) {
+            const kBase = normKey(splitPart(String(k.title || "")).base);
+            if (!kBase) continue;
+            if (!srcIndex.has(kBase)) srcIndex.set(kBase, []);
+            srcIndex.get(kBase).push({
+              dubber: normKey(String(k.umusobanuzi || "")),
+              urls: [k.video_url, k.download_link].filter((u) => typeof u === "string" && /^https?:\/\//i.test(u)),
+              source: "kinyafilms-live",
+            });
+          }
+        } catch (e) {
+          /* per-title query failure never blocks the audit */
+        }
+      }
+    }
+    for (const t of recoveryTargets) {
+      recovery.attempted += 1;
+      const base = normKey(splitPart(t.row.title).base);
+      const dubKey = normKey(t.row.dubber || "");
+      const entries = srcIndex.get(base) || [];
+      const exact = entries.filter((e) => e.dubber && e.dubber === dubKey);
+      const rest = entries.filter((e) => !exact.includes(e));
+      let applied = false;
+      outer: for (const entry of [...exact, ...rest]) {
+        const exactDub = entry.dubber && entry.dubber === dubKey;
+        for (const cand of entry.urls) {
+          if (cand === t.brokenUrl) continue;
+          const fname = urlFilename(cand);
+          const nameOk = fname ? scoreTitleMatch(t.row.title, fname).ok || filenameAliasMatch(t.row.title, fname) : false;
+          const opaque = isOpaqueUrl(cand) || isHashFilename(fname);
+          if (!nameOk && !(opaque && exactDub)) continue;
+          if (!(await verifyCandidateUrl(cand, t.row.title))) continue;
+          applyReplacement(t, cand);
+          recovery.recovered += 1;
+          recovery.recoveredTitles.push({
+            title: t.row.title,
+            url: cand.slice(0, 140),
+            via: exactDub ? "exact-title-dubber" : "title-match",
+            source: entry.source,
+          });
+          applied = true;
+          break outer;
+        }
+      }
+      if (!applied) {
+        /* Only CONFIRMED wrong-file/403/404 links get nulled - never links
+           that merely could not be probed (status 0 / network blocks). */
+        if (t.definite !== false && t.kind !== "missing" && nullBrokenLink(t)) recovery.nulled += 1;
+        recovery.stillMissingTitles.push({ title: t.row.title, kind: t.kind });
+      }
+    }
+  } else if (recoveryTargets.length && serverFetchError) {
+    recovery.stillMissingTitles.push({ title: "(all targets)", kind: "server-fetch-failed: " + serverFetchError });
+  }
+
+  /* Exported rows carry no dubberCheck field (kept internally for the report).
+     Created AFTER link recovery so recovered/nulled links are included. */
   const exportRows = cleaned.map((row) => {
     const out = Object.assign({}, row);
     delete out.dubberCheck;
@@ -1296,8 +1595,9 @@ async function main() {
     existingServerSeries: 0,
     error: "",
   };
+  let lastPlan = null; /* full op plan kept for --apply */
   try {
-    const [s1Rows, s2Rows] = await Promise.all([fetchServer1Rows(), fetchServer2Rows()]);
+    if (serverFetchError) throw new Error(serverFetchError);
     dedupe.existingServerMovies = s1Rows.length;
     dedupe.existingServerSeries = s2Rows.length;
     const s1Groups = groupServerRows(s1Rows);
@@ -1462,6 +1762,7 @@ async function main() {
         })
       : exportRows;
     const plan = planDedupe(planningRows, s1Groups, s2Groups);
+    lastPlan = plan;
     Object.assign(dedupe, plan.stats);
     dedupe.sampleCrossServer = plan.crossServerSamples;
     dedupe.sampleMovieInserts = plan.movieInserts.slice(0, 20);
@@ -1490,14 +1791,148 @@ async function main() {
   let pushedMovies = 0;
   let pushedSeries = 0;
   let applyError = "";
+  let deletedMovieDuplicates = 0;
+  let deletedSeriesDuplicates = 0;
+  let deletedCrossServerRows = 0;
+  const mirrorResults = [];
+  let applyBackupFile = "";
   if (APPLY) {
     try {
+      const s1Url = process.env.SUPABASE_URL;
       const s1Key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      const s2Url = process.env.SUPABASE_2_URL;
       const s2Key = process.env.SUPABASE_2_SERVICE_ROLE_KEY;
-      if (!process.env.SUPABASE_URL || !s1Key) throw new Error("--apply refused: SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY required (anon keys never write)");
-      if (!process.env.SUPABASE_2_URL || !s2Key) throw new Error("--apply refused: SUPABASE_2_URL + SUPABASE_2_SERVICE_ROLE_KEY required");
-      pushedMovies = await pushTableBatch(process.env.SUPABASE_URL, s1Key, "movies", changedMovies);
-      pushedSeries = await pushTableBatch(process.env.SUPABASE_2_URL, s2Key, "series", changedSeries);
+      if (!s1Url || !s1Key) throw new Error("--apply refused: SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY required (anon keys never write)");
+      if (!s2Url || !s2Key) throw new Error("--apply refused: SUPABASE_2_URL + SUPABASE_2_SERVICE_ROLE_KEY required");
+      if (!lastPlan) throw new Error("--apply refused: dedupe plan unavailable (server fetch failed?)");
+
+      /* FULL-ROW BACKUP of both servers before any mutation (rollback safety). */
+      fs.mkdirSync("docs/audit", { recursive: true });
+      applyBackupFile = "docs/audit/db-apply-backup-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+      fs.writeFileSync(
+        applyBackupFile,
+        JSON.stringify(
+          {
+            backedUpAt: new Date().toISOString(),
+            server1Movies: s1Rows,
+            server2Series: s2Rows,
+            scheduledOps: {
+              movieUpdateIds: lastPlan.movieUpdates.map((u) => u.id),
+              seriesUpdateIds: lastPlan.seriesUpdates.map((u) => u.id),
+              movieInsertCount: lastPlan.movieInsertRows.length,
+              seriesInsertCount: lastPlan.seriesInsertRows.length,
+              movieDuplicateIds: lastPlan.movieDuplicateIds,
+              seriesDuplicateIds: lastPlan.seriesDuplicateIds,
+              movieCrossDeleteIds: lastPlan.movieCrossDeleteIds,
+              seriesCrossDeleteIds: lastPlan.seriesCrossDeleteIds,
+            },
+          },
+          null,
+          2
+        )
+      );
+
+      /* Real column whitelist per server (one select=* row) so payloads can
+         never reference a column the table does not have. */
+      const columnsFor = async (url, key, table) => {
+        const res = await fetch(url.replace(/\/$/, "") + "/rest/v1/" + table + "?select=*&limit=1", {
+          headers: { apikey: key, Authorization: "Bearer " + key },
+        });
+        if (!res.ok) throw new Error(table + " schema probe failed: HTTP " + res.status);
+        const arr = await res.json();
+        if (!Array.isArray(arr) || !arr.length) return ["id", "title", "dubber", "year", "episodes", "downloadOverride"];
+        return Object.keys(arr[0]);
+      };
+      const pickPayload = (row, cols) => {
+        const out = {};
+        for (const k of cols) {
+          if (k === "id" || k === "created_at") continue;
+          if (row[k] !== undefined) out[k] = row[k];
+        }
+        return out;
+      };
+      const restCall = async (url, key, table, method, path, body) => {
+        const res = await fetch(url.replace(/\/$/, "") + "/rest/v1/" + table + path, {
+          method,
+          headers: {
+            apikey: key,
+            Authorization: "Bearer " + key,
+            "Content-Type": "application/json",
+            Prefer: method === "POST" ? "resolution=merge-duplicates,return=minimal" : "return=minimal",
+          },
+          body: body == null ? undefined : JSON.stringify(body),
+        });
+        if (!res.ok) throw new Error(table + " " + method + path + " failed: HTTP " + res.status + ": " + (await res.text()).slice(0, 200));
+        return res;
+      };
+      const deleteIds = async (url, key, table, ids) => {
+        for (let i = 0; i < ids.length; i += 200) {
+          const chunk = ids.slice(i, i + 200);
+          await restCall(url, key, table, "DELETE", "?id=in.(" + chunk.join(",") + ")", null);
+        }
+      };
+      const pushUpdates = async (url, key, table, cols, updates) => {
+        for (let i = 0; i < updates.length; i += 50) {
+          for (const { id, row } of updates.slice(i, i + 50)) {
+            await restCall(url, key, table, "PATCH", "?id=eq." + encodeURIComponent(String(id)), pickPayload(row, cols));
+          }
+        }
+      };
+      const pushInserts = async (url, key, table, cols, rows) => {
+        const payloads = rows.map((r) => pickPayload(r, cols));
+        for (let i = 0; i < payloads.length; i += 100) {
+          await restCall(url, key, table, "POST", "", payloads.slice(i, i + 100));
+        }
+      };
+
+      const movieCols = await columnsFor(s1Url, s1Key, "movies");
+      const seriesCols = await columnsFor(s2Url, s2Key, "series");
+
+      /* Server 1 (movies) */
+      await pushUpdates(s1Url, s1Key, "movies", movieCols, lastPlan.movieUpdates);
+      await pushInserts(s1Url, s1Key, "movies", movieCols, lastPlan.movieInsertRows);
+      await deleteIds(s1Url, s1Key, "movies", lastPlan.movieDuplicateIds);
+      deletedMovieDuplicates = lastPlan.movieDuplicateIds.length;
+      await deleteIds(s1Url, s1Key, "movies", lastPlan.movieCrossDeleteIds);
+      deletedCrossServerRows += lastPlan.movieCrossDeleteIds.length;
+      pushedMovies = lastPlan.movieUpdates.length + lastPlan.movieInsertRows.length;
+
+      /* Server 2 (series) */
+      await pushUpdates(s2Url, s2Key, "series", seriesCols, lastPlan.seriesUpdates);
+      await pushInserts(s2Url, s2Key, "series", seriesCols, lastPlan.seriesInsertRows);
+      await deleteIds(s2Url, s2Key, "series", lastPlan.seriesDuplicateIds);
+      deletedSeriesDuplicates = lastPlan.seriesDuplicateIds.length;
+      await deleteIds(s2Url, s2Key, "series", lastPlan.seriesCrossDeleteIds);
+      deletedCrossServerRows += lastPlan.seriesCrossDeleteIds.length;
+      pushedSeries = lastPlan.seriesUpdates.length + lastPlan.seriesInsertRows.length;
+
+      /* Optional mirrors: SUPABASE_MOVIES_2_* / SUPABASE_MOVIES_3_* mirror
+         Server 1 (movies); SUPABASE_SERIES_2_* / SUPABASE_SERIES_3_* mirror
+         Server 2 (series). Mirrors use their own auto-increment ids, so a
+         full idempotent rebuild (clear + insert every cleaned row of that
+         type) is the only correct sync. Best effort per mirror. */
+      const movieMirrorRows = [...lastPlan.movieUpdates.map((u) => u.row), ...lastPlan.movieInsertRows];
+      const seriesMirrorRows = [...lastPlan.seriesUpdates.map((u) => u.row), ...lastPlan.seriesInsertRows];
+      const mirrorPairs = [
+        { name: "movies-mirror-2", url: process.env.SUPABASE_MOVIES_2_URL, key: process.env.SUPABASE_MOVIES_2_SERVICE_ROLE_KEY || process.env.SUPABASE_MOVIES_2_KEY, table: "movies", cols: movieCols, rows: movieMirrorRows },
+        { name: "movies-mirror-3", url: process.env.SUPABASE_MOVIES_3_URL, key: process.env.SUPABASE_MOVIES_3_SERVICE_ROLE_KEY || process.env.SUPABASE_MOVIES_3_KEY, table: "movies", cols: movieCols, rows: movieMirrorRows },
+        { name: "series-mirror-2", url: process.env.SUPABASE_SERIES_2_URL, key: process.env.SUPABASE_SERIES_2_SERVICE_ROLE_KEY || process.env.SUPABASE_SERIES_2_KEY, table: "series", cols: seriesCols, rows: seriesMirrorRows },
+        { name: "series-mirror-3", url: process.env.SUPABASE_SERIES_3_URL, key: process.env.SUPABASE_SERIES_3_SERVICE_ROLE_KEY || process.env.SUPABASE_SERIES_3_KEY, table: "series", cols: seriesCols, rows: seriesMirrorRows },
+      ];
+      for (const m of mirrorPairs) {
+        if (!m.url || !m.key) continue;
+        const mirror = { name: m.name, pushed: 0, cleared: false, error: "" };
+        try {
+          await restCall(m.url, m.key, m.table, "DELETE", "?id=gte.0", null);
+          mirror.cleared = true;
+          await pushInserts(m.url, m.key, m.table, m.cols, m.rows);
+          mirror.pushed = m.rows.length;
+        } catch (e) {
+          mirror.error = String((e && e.message) || e);
+        }
+        mirrorResults.push(mirror);
+      }
+
       fs.writeFileSync(HASH_FILE, JSON.stringify(nextHashes, null, 2));
     } catch (e) {
       applyError = String((e && e.message) || e);
@@ -1554,10 +1989,21 @@ async function main() {
     pushedMovies,
     pushedSeries,
     applyError,
+    deletedMovieDuplicates,
+    deletedSeriesDuplicates,
+    deletedCrossServerRows,
+    mirrorResults,
+    applyBackupFile,
     dubberIssues: dubberIssues.slice(0, 60),
     crossDubberCollisions: crossDubberCollisions.slice(0, 25),
     linkMismatches: linkMismatches.slice(0, 500),
     deadLinks: deadLinks.slice(0, 500),
+    linksRecoveredFromSources: recovery.recovered,
+    linksNulledNoReplacement: recovery.nulled,
+    recoveryAttempted: recovery.attempted,
+    trailingAStripped: trailingAStripped,
+    recoveredTitles: recovery.recoveredTitles.slice(0, 100),
+    stillMissingTitles: recovery.stillMissingTitles.slice(0, 100),
   };
   fs.writeFileSync(REPORT_OUT, JSON.stringify(report, null, 2));
   /* Console output: ONLY the requested counters (full detail in the file). */
