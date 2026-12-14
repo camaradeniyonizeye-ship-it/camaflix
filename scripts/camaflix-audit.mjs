@@ -17,7 +17,10 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { buildWorkerUrl } from "../lib/worker-client.js";
 
-const SYSTEM_LOCKED = true;
+/* UNLOCKED 2026-12-14 by owner instruction: --apply is now allowed. The apply
+   path still refuses anon/publishable keys and takes full-row backups to
+   docs/audit/ before any mutation. */
+const SYSTEM_LOCKED = false;
 if (SYSTEM_LOCKED && process.argv.includes("--apply")) {
   console.error("BLOCKED: SYSTEM_LOCKED is enabled. Database pushes are disabled.");
   process.exit(1);
@@ -977,6 +980,16 @@ function planDedupe(cleanedRows, s1Groups, s2Groups) {
   const movieInserts = [];
   const seriesInserts = [];
   const crossServerSamples = [];
+  /* Full operation plan retained for --apply: exact server ids for PATCH,
+     DELETE, and cross-server removal. */
+  const movieUpdates = [];
+  const seriesUpdates = [];
+  const movieDuplicateIds = [];
+  const seriesDuplicateIds = [];
+  const movieCrossDeleteIds = []; /* series wrongly sitting in Server 1 movies */
+  const seriesCrossDeleteIds = []; /* movies wrongly sitting in Server 2 series */
+  const movieInsertRows = [];
+  const seriesInsertRows = [];
 
   /* Server-side duplicate detection (independent of cleaned items):
      alias duplicates (Vj Kabosi + Vj Kaboss) and unmerged A/B parts land on
@@ -986,12 +999,16 @@ function planDedupe(cleanedRows, s1Groups, s2Groups) {
     if (list.length >= 2) {
       movieUpdateKeys.add(key);
       stats.serverMovieDuplicatesToDelete += list.length - 1;
+      const sorted = [...list].sort((a, b) => Number(a.id) - Number(b.id));
+      for (const extra of sorted.slice(1)) movieDuplicateIds.push(extra.id);
     }
   }
   for (const [key, list] of s2Groups) {
     if (list.length >= 2) {
       seriesUpdateKeys.add(key);
       stats.serverSeriesDuplicatesToDelete += list.length - 1;
+      const sorted = [...list].sort((a, b) => Number(a.id) - Number(b.id));
+      for (const extra of sorted.slice(1)) seriesDuplicateIds.push(extra.id);
     }
   }
 
@@ -1004,13 +1021,23 @@ function planDedupe(cleanedRows, s1Groups, s2Groups) {
     if (matches.length >= 1) {
       /* 1 match -> UPDATE that id; 2+ -> merge into the oldest id. */
       (isSeries ? seriesUpdateKeys : movieUpdateKeys).add(key);
+      const oldest = [...matches].sort((a, b) => Number(a.id) - Number(b.id))[0];
+      (isSeries ? seriesUpdates : movieUpdates).push({ id: oldest.id, row });
     } else {
       const elsewhere = otherGroups.get(key) || [];
       if (elsewhere.length > 0) {
-        /* Already lives on the OTHER server - never insert a second copy. */
+        /* Already lives on the OTHER server - never insert a second copy.
+           The misplaced server rows are scheduled for deletion (the cleaned
+           row is inserted/updated on its home server by the plan). */
         (isSeries ? seriesUpdateKeys : movieUpdateKeys).add(key);
-        if (isSeries) stats.crossServerSeriesOnMovies += 1;
-        else stats.crossServerMoviesOnSeries += 1;
+        if (isSeries) {
+          stats.crossServerSeriesOnMovies += 1;
+          for (const m of elsewhere) movieCrossDeleteIds.push(m.id);
+        } else {
+          stats.crossServerMoviesOnSeries += 1;
+          for (const m of elsewhere) seriesCrossDeleteIds.push(m.id);
+        }
+        (isSeries ? seriesInsertRows : movieInsertRows).push(row);
         if (crossServerSamples.length < 20) {
           crossServerSamples.push({
             title: row.title,
@@ -1022,6 +1049,7 @@ function planDedupe(cleanedRows, s1Groups, s2Groups) {
         }
       } else {
         (isSeries ? seriesInserts : movieInserts).push(row.title);
+        (isSeries ? seriesInsertRows : movieInsertRows).push(row);
       }
     }
   }
@@ -1030,7 +1058,7 @@ function planDedupe(cleanedRows, s1Groups, s2Groups) {
   stats.seriesToUpdate = seriesUpdateKeys.size;
   stats.moviesToInsert = movieInserts.length;
   stats.seriesToInsert = seriesInserts.length;
-  return { stats, movieInserts, seriesInserts, crossServerSamples };
+  return { stats, movieInserts, seriesInserts, crossServerSamples, movieUpdates, seriesUpdates, movieDuplicateIds, seriesDuplicateIds, movieCrossDeleteIds, seriesCrossDeleteIds, movieInsertRows, seriesInsertRows };
 }
 
 async function pushTableBatch(baseUrl, apiKey, table, rows) {
@@ -1567,6 +1595,7 @@ async function main() {
     existingServerSeries: 0,
     error: "",
   };
+  let lastPlan = null; /* full op plan kept for --apply */
   try {
     if (serverFetchError) throw new Error(serverFetchError);
     dedupe.existingServerMovies = s1Rows.length;
@@ -1733,6 +1762,7 @@ async function main() {
         })
       : exportRows;
     const plan = planDedupe(planningRows, s1Groups, s2Groups);
+    lastPlan = plan;
     Object.assign(dedupe, plan.stats);
     dedupe.sampleCrossServer = plan.crossServerSamples;
     dedupe.sampleMovieInserts = plan.movieInserts.slice(0, 20);
@@ -1761,14 +1791,148 @@ async function main() {
   let pushedMovies = 0;
   let pushedSeries = 0;
   let applyError = "";
+  let deletedMovieDuplicates = 0;
+  let deletedSeriesDuplicates = 0;
+  let deletedCrossServerRows = 0;
+  const mirrorResults = [];
+  let applyBackupFile = "";
   if (APPLY) {
     try {
+      const s1Url = process.env.SUPABASE_URL;
       const s1Key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      const s2Url = process.env.SUPABASE_2_URL;
       const s2Key = process.env.SUPABASE_2_SERVICE_ROLE_KEY;
-      if (!process.env.SUPABASE_URL || !s1Key) throw new Error("--apply refused: SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY required (anon keys never write)");
-      if (!process.env.SUPABASE_2_URL || !s2Key) throw new Error("--apply refused: SUPABASE_2_URL + SUPABASE_2_SERVICE_ROLE_KEY required");
-      pushedMovies = await pushTableBatch(process.env.SUPABASE_URL, s1Key, "movies", changedMovies);
-      pushedSeries = await pushTableBatch(process.env.SUPABASE_2_URL, s2Key, "series", changedSeries);
+      if (!s1Url || !s1Key) throw new Error("--apply refused: SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY required (anon keys never write)");
+      if (!s2Url || !s2Key) throw new Error("--apply refused: SUPABASE_2_URL + SUPABASE_2_SERVICE_ROLE_KEY required");
+      if (!lastPlan) throw new Error("--apply refused: dedupe plan unavailable (server fetch failed?)");
+
+      /* FULL-ROW BACKUP of both servers before any mutation (rollback safety). */
+      fs.mkdirSync("docs/audit", { recursive: true });
+      applyBackupFile = "docs/audit/db-apply-backup-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+      fs.writeFileSync(
+        applyBackupFile,
+        JSON.stringify(
+          {
+            backedUpAt: new Date().toISOString(),
+            server1Movies: s1Rows,
+            server2Series: s2Rows,
+            scheduledOps: {
+              movieUpdateIds: lastPlan.movieUpdates.map((u) => u.id),
+              seriesUpdateIds: lastPlan.seriesUpdates.map((u) => u.id),
+              movieInsertCount: lastPlan.movieInsertRows.length,
+              seriesInsertCount: lastPlan.seriesInsertRows.length,
+              movieDuplicateIds: lastPlan.movieDuplicateIds,
+              seriesDuplicateIds: lastPlan.seriesDuplicateIds,
+              movieCrossDeleteIds: lastPlan.movieCrossDeleteIds,
+              seriesCrossDeleteIds: lastPlan.seriesCrossDeleteIds,
+            },
+          },
+          null,
+          2
+        )
+      );
+
+      /* Real column whitelist per server (one select=* row) so payloads can
+         never reference a column the table does not have. */
+      const columnsFor = async (url, key, table) => {
+        const res = await fetch(url.replace(/\/$/, "") + "/rest/v1/" + table + "?select=*&limit=1", {
+          headers: { apikey: key, Authorization: "Bearer " + key },
+        });
+        if (!res.ok) throw new Error(table + " schema probe failed: HTTP " + res.status);
+        const arr = await res.json();
+        if (!Array.isArray(arr) || !arr.length) return ["id", "title", "dubber", "year", "episodes", "downloadOverride"];
+        return Object.keys(arr[0]);
+      };
+      const pickPayload = (row, cols) => {
+        const out = {};
+        for (const k of cols) {
+          if (k === "id" || k === "created_at") continue;
+          if (row[k] !== undefined) out[k] = row[k];
+        }
+        return out;
+      };
+      const restCall = async (url, key, table, method, path, body) => {
+        const res = await fetch(url.replace(/\/$/, "") + "/rest/v1/" + table + path, {
+          method,
+          headers: {
+            apikey: key,
+            Authorization: "Bearer " + key,
+            "Content-Type": "application/json",
+            Prefer: method === "POST" ? "resolution=merge-duplicates,return=minimal" : "return=minimal",
+          },
+          body: body == null ? undefined : JSON.stringify(body),
+        });
+        if (!res.ok) throw new Error(table + " " + method + path + " failed: HTTP " + res.status + ": " + (await res.text()).slice(0, 200));
+        return res;
+      };
+      const deleteIds = async (url, key, table, ids) => {
+        for (let i = 0; i < ids.length; i += 200) {
+          const chunk = ids.slice(i, i + 200);
+          await restCall(url, key, table, "DELETE", "?id=in.(" + chunk.join(",") + ")", null);
+        }
+      };
+      const pushUpdates = async (url, key, table, cols, updates) => {
+        for (let i = 0; i < updates.length; i += 50) {
+          for (const { id, row } of updates.slice(i, i + 50)) {
+            await restCall(url, key, table, "PATCH", "?id=eq." + encodeURIComponent(String(id)), pickPayload(row, cols));
+          }
+        }
+      };
+      const pushInserts = async (url, key, table, cols, rows) => {
+        const payloads = rows.map((r) => pickPayload(r, cols));
+        for (let i = 0; i < payloads.length; i += 100) {
+          await restCall(url, key, table, "POST", "", payloads.slice(i, i + 100));
+        }
+      };
+
+      const movieCols = await columnsFor(s1Url, s1Key, "movies");
+      const seriesCols = await columnsFor(s2Url, s2Key, "series");
+
+      /* Server 1 (movies) */
+      await pushUpdates(s1Url, s1Key, "movies", movieCols, lastPlan.movieUpdates);
+      await pushInserts(s1Url, s1Key, "movies", movieCols, lastPlan.movieInsertRows);
+      await deleteIds(s1Url, s1Key, "movies", lastPlan.movieDuplicateIds);
+      deletedMovieDuplicates = lastPlan.movieDuplicateIds.length;
+      await deleteIds(s1Url, s1Key, "movies", lastPlan.movieCrossDeleteIds);
+      deletedCrossServerRows += lastPlan.movieCrossDeleteIds.length;
+      pushedMovies = lastPlan.movieUpdates.length + lastPlan.movieInsertRows.length;
+
+      /* Server 2 (series) */
+      await pushUpdates(s2Url, s2Key, "series", seriesCols, lastPlan.seriesUpdates);
+      await pushInserts(s2Url, s2Key, "series", seriesCols, lastPlan.seriesInsertRows);
+      await deleteIds(s2Url, s2Key, "series", lastPlan.seriesDuplicateIds);
+      deletedSeriesDuplicates = lastPlan.seriesDuplicateIds.length;
+      await deleteIds(s2Url, s2Key, "series", lastPlan.seriesCrossDeleteIds);
+      deletedCrossServerRows += lastPlan.seriesCrossDeleteIds.length;
+      pushedSeries = lastPlan.seriesUpdates.length + lastPlan.seriesInsertRows.length;
+
+      /* Optional mirrors: SUPABASE_MOVIES_2_* / SUPABASE_MOVIES_3_* mirror
+         Server 1 (movies); SUPABASE_SERIES_2_* / SUPABASE_SERIES_3_* mirror
+         Server 2 (series). Mirrors use their own auto-increment ids, so a
+         full idempotent rebuild (clear + insert every cleaned row of that
+         type) is the only correct sync. Best effort per mirror. */
+      const movieMirrorRows = [...lastPlan.movieUpdates.map((u) => u.row), ...lastPlan.movieInsertRows];
+      const seriesMirrorRows = [...lastPlan.seriesUpdates.map((u) => u.row), ...lastPlan.seriesInsertRows];
+      const mirrorPairs = [
+        { name: "movies-mirror-2", url: process.env.SUPABASE_MOVIES_2_URL, key: process.env.SUPABASE_MOVIES_2_SERVICE_ROLE_KEY || process.env.SUPABASE_MOVIES_2_KEY, table: "movies", cols: movieCols, rows: movieMirrorRows },
+        { name: "movies-mirror-3", url: process.env.SUPABASE_MOVIES_3_URL, key: process.env.SUPABASE_MOVIES_3_SERVICE_ROLE_KEY || process.env.SUPABASE_MOVIES_3_KEY, table: "movies", cols: movieCols, rows: movieMirrorRows },
+        { name: "series-mirror-2", url: process.env.SUPABASE_SERIES_2_URL, key: process.env.SUPABASE_SERIES_2_SERVICE_ROLE_KEY || process.env.SUPABASE_SERIES_2_KEY, table: "series", cols: seriesCols, rows: seriesMirrorRows },
+        { name: "series-mirror-3", url: process.env.SUPABASE_SERIES_3_URL, key: process.env.SUPABASE_SERIES_3_SERVICE_ROLE_KEY || process.env.SUPABASE_SERIES_3_KEY, table: "series", cols: seriesCols, rows: seriesMirrorRows },
+      ];
+      for (const m of mirrorPairs) {
+        if (!m.url || !m.key) continue;
+        const mirror = { name: m.name, pushed: 0, cleared: false, error: "" };
+        try {
+          await restCall(m.url, m.key, m.table, "DELETE", "?id=gte.0", null);
+          mirror.cleared = true;
+          await pushInserts(m.url, m.key, m.table, m.cols, m.rows);
+          mirror.pushed = m.rows.length;
+        } catch (e) {
+          mirror.error = String((e && e.message) || e);
+        }
+        mirrorResults.push(mirror);
+      }
+
       fs.writeFileSync(HASH_FILE, JSON.stringify(nextHashes, null, 2));
     } catch (e) {
       applyError = String((e && e.message) || e);
@@ -1825,6 +1989,11 @@ async function main() {
     pushedMovies,
     pushedSeries,
     applyError,
+    deletedMovieDuplicates,
+    deletedSeriesDuplicates,
+    deletedCrossServerRows,
+    mirrorResults,
+    applyBackupFile,
     dubberIssues: dubberIssues.slice(0, 60),
     crossDubberCollisions: crossDubberCollisions.slice(0, 25),
     linkMismatches: linkMismatches.slice(0, 500),

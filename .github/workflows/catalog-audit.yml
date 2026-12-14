@@ -1,8 +1,12 @@
-name: Catalog clean audit (dry-run)
+name: Catalog clean audit (dry-run or apply)
 
 on:
   workflow_dispatch:
     inputs:
+      apply:
+        description: "APPLY to databases (leave FALSE for dry-run)"
+        type: boolean
+        default: false
       omdb_max:
         description: "Remote lookup fetch budget (cache hits are always free)"
         type: string
@@ -25,9 +29,7 @@ jobs:
         with:
           node-version: 22
 
-      # Dry-run only: SYSTEM_LOCKED = true in the script makes --apply exit(1),
-      # so no DB write is possible from CI regardless of which secrets exist.
-      - name: Dry-run audit (SYSTEM_LOCKED, no DB writes)
+      - name: Audit (apply only when the input is checked; service keys required for writes)
         env:
           OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
@@ -36,42 +38,46 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_2_URL: ${{ secrets.SUPABASE_2_URL }}
           SUPABASE_2_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_2_SERVICE_ROLE_KEY }}
+          SUPABASE_MOVIES_2_URL: ${{ secrets.SUPABASE_MOVIES_2_URL }}
+          SUPABASE_MOVIES_2_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_MOVIES_2_SERVICE_ROLE_KEY }}
+          SUPABASE_MOVIES_3_URL: ${{ secrets.SUPABASE_MOVIES_3_URL }}
+          SUPABASE_MOVIES_3_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_MOVIES_3_SERVICE_ROLE_KEY }}
+          SUPABASE_SERIES_2_URL: ${{ secrets.SUPABASE_SERIES_2_URL }}
+          SUPABASE_SERIES_2_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERIES_2_SERVICE_ROLE_KEY }}
+          SUPABASE_SERIES_3_URL: ${{ secrets.SUPABASE_SERIES_3_URL }}
+          SUPABASE_SERIES_3_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERIES_3_SERVICE_ROLE_KEY }}
           CAMAFLIX_ADMIN_PIN: ${{ secrets.CAMAFLIX_ADMIN_PIN }}
         run: |
-          node scripts/camaflix-audit.mjs --probe \
-            --omdb-max "${{ github.event.inputs.omdb_max || '150' }}" \
-            --probe-max "${{ github.event.inputs.probe_max || '300' }}"
+          ARGS="--probe --omdb-max \"${{ github.event.inputs.omdb_max || '150' }}\" --probe-max \"${{ github.event.inputs.probe_max || '300' }}\""
+          if [ "${{ github.event.inputs.apply }}" = "true" ]; then ARGS="$ARGS --apply"; fi
+          eval "node scripts/camaflix-audit.mjs $ARGS"
 
-      - name: Print summary counters + full linkMismatches / deadLinks
+      - name: Print summary counters + apply result
+        if: always()
         run: |
           node -e "
           const r = require('./reports/catalog-clean-audit.json');
           const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => k in obj).map((k) => [k, obj[k]]));
-          console.log('=== SUMMARY COUNTERS ===');
+          console.log('=== FINAL COUNTERS ===');
           console.log(JSON.stringify(pick(r, [
-            'totalClean','groupedParts','strippedWrongLinks','dubberExtracted','dubberSetUnknown',
-            'genreRowsCleaned','typeReclassifiedToSeries','yearFixed','titleSuffixStripped','dubberFromTitle',
-            'overrideMismatches','overrideStripped','missingPosters','missingLinks','linkMismatchesCount',
-            'deadLinksCount','unmarkedPartAPaired','splitMoviesDemoted','episodesRenumbered',
-            'omdbVerifiedSeries','omdbVerifiedMovies','existingServerMovies','existingServerSeries',
+            'totalClean','linkMismatchesCount','deadLinksCount','missingLinks',
+            'linksRecoveredFromSources','linksNulledNoReplacement',
+            'existingServerMovies','existingServerSeries',
             'moviesToUpdate','moviesToInsert','serverMovieDuplicatesToDelete',
             'seriesToUpdate','seriesToInsert','serverSeriesDuplicatesToDelete',
-            'pendingMovies','pendingSeries','pushedMovies','pushedSeries','systemLocked','dedupeError'
+            'crossServerMoviesOnSeries','crossServerSeriesOnMovies',
+            'pushedMovies','pushedSeries','deletedMovieDuplicates','deletedSeriesDuplicates',
+            'deletedCrossServerRows','mirrorResults','applyBackupFile','applyError',
+            'systemLocked','dedupeError'
           ]), null, 2));
-          console.log('=== TRUTH CHECK ===');
-          console.log(JSON.stringify(r.truthCheck || {}, null, 2));
-          console.log('=== ALL linkMismatches (title / innerFile / link) ===');
-          for (const m of r.linkMismatches || []) {
-            console.log(JSON.stringify({ title: m.title, innerFile: m.innerFile, link: m.link }));
-          }
-          console.log('=== ALL deadLinks ===');
-          for (const d of r.deadLinks || []) {
-            console.log(JSON.stringify({ title: d.title, link: d.url || d.link, status: d.status }));
-          }
           "
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload full-row backup + report
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: catalog-clean-audit
-          path: reports/catalog-clean-audit.json
-          retention-days: 14
+          name: catalog-audit-backup-and-report
+          path: |
+            reports/catalog-clean-audit.json
+            docs/audit/
+          retention-days: 30
