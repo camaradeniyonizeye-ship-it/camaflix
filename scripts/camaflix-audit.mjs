@@ -847,33 +847,42 @@ async function lookupRemoteMeta(title, yearHint) {
       }
     }
   }
-  const tmdbKey = process.env.TMDB_API_KEY;
+  /* TMDB_API_KEY (v3 key or v4 JWT) or TMDB_READ_ACCESS_TOKEN (v4 JWT). */
+  const tmdbKey = process.env.TMDB_API_KEY || process.env.TMDB_READ_ACCESS_TOKEN;
   if (tmdbKey) {
-    try {
-      /* v3 api_key (short) goes in the query string; v4 bearer tokens (long JWT)
-         go in the Authorization header. */
-      const isBearer = tmdbKey.length > 60 && tmdbKey.startsWith("eyJ");
+    const isBearer = tmdbKey.length > 60 && tmdbKey.startsWith("eyJ");
+    const tmdbFetch = async (extraQuery) => {
       const res = await fetch(
-        "https://api.themoviedb.org/3/search/multi?" + (isBearer ? "" : "api_key=" + encodeURIComponent(tmdbKey) + "&") + "query=" + encodeURIComponent(title),
+        "https://api.themoviedb.org/3/search/multi?" + (isBearer ? "" : "api_key=" + encodeURIComponent(tmdbKey) + "&") + "query=" + encodeURIComponent(title) + (extraQuery || ""),
         Object.assign(
           { signal: AbortSignal.timeout(6000) },
           isBearer ? { headers: { Authorization: "Bearer " + tmdbKey, Accept: "application/json" } } : {}
         )
       );
-      if (res.ok) {
-        const json = await res.json();
-        const hit = json && Array.isArray(json.results) ? json.results[0] : null;
-        if (hit && (hit.media_type === "movie" || hit.media_type === "tv")) {
-          return {
-            type: hit.media_type === "tv" ? "series" : "movie",
-            genre: "",
-            year: String(hit.release_date || hit.first_air_date || "").slice(0, 4),
-            poster: hit.poster_path ? "https://image.tmdb.org/t/p/w500" + hit.poster_path : "",
-            plot: String(hit.overview || ""),
-            source: "tmdb",
-          };
-        }
+      if (!res.ok) return null;
+      const json = await res.json();
+      const hit = json && Array.isArray(json.results) ? json.results[0] : null;
+      if (hit && (hit.media_type === "movie" || hit.media_type === "tv")) {
+        return {
+          type: hit.media_type === "tv" ? "series" : "movie",
+          genre: "",
+          year: String(hit.release_date || hit.first_air_date || "").slice(0, 4),
+          poster: hit.poster_path ? "https://image.tmdb.org/t/p/w500" + hit.poster_path : "",
+          plot: String(hit.overview || ""),
+          hintYear: Number.isFinite(yearHint) ? yearHint : null,
+          source: "tmdb",
+        };
       }
+      return null;
+    };
+    try {
+      /* Year hint first (same wrong-film protection as OMDb), title-only fallback. */
+      if (Number.isFinite(yearHint) && yearHint >= 1900 && yearHint <= 2035) {
+        const hinted = await tmdbFetch("&year=" + encodeURIComponent(yearHint));
+        if (hinted) return hinted;
+      }
+      const plain = await tmdbFetch("");
+      if (plain) return plain;
     } catch (e) {
       /* fall through */
     }

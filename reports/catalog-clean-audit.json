@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T14:18:20.160Z",
+  "generatedAt": "2026-12-14T14:27:08.839Z",
   "mode": "dry-run",
   "systemLocked": true,
   "totalClean": 4416,
@@ -26,33 +26,33 @@
   "pendingSeries": 1059,
   "existingServerMovies": 3205,
   "existingServerSeries": 706,
-  "moviesToUpdate": 2511,
-  "moviesToInsert": 894,
+  "moviesToUpdate": 2514,
+  "moviesToInsert": 893,
   "serverMovieDuplicatesToDelete": 309,
   "seriesToUpdate": 660,
-  "seriesToInsert": 352,
+  "seriesToInsert": 353,
   "serverSeriesDuplicatesToDelete": 7,
-  "crossServerMoviesOnSeries": 25,
-  "crossServerSeriesOnMovies": 41,
+  "crossServerMoviesOnSeries": 28,
+  "crossServerSeriesOnMovies": 44,
   "unmarkedPartAPaired": 0,
   "splitMoviesKeptMovie": 56,
   "splitMoviesDemoted": 46,
   "episodesRenumbered": 101,
-  "omdbVerifiedSeries": 44,
-  "omdbVerifiedMovies": 212,
+  "omdbVerifiedSeries": 127,
+  "omdbVerifiedMovies": 258,
   "truthCheck": {
     "ambiguousTitles": 242,
     "enrichTargets": 688,
     "keyPresent": true,
-    "verified": 256,
-    "verifiedSeries": 44,
-    "verifiedMovies": 212,
-    "reclassifiedByTruth": 95,
-    "genresFixed": 15,
-    "yearsFixed": 27,
-    "postersFilled": 28,
-    "descsFilled": 17,
-    "lookupMisses": 432,
+    "verified": 385,
+    "verifiedSeries": 127,
+    "verifiedMovies": 258,
+    "reclassifiedByTruth": 108,
+    "genresFixed": 9,
+    "yearsFixed": 56,
+    "postersFilled": 42,
+    "descsFilled": 22,
+    "lookupMisses": 303,
     "probed": 241,
     "probedAlive": 152
   },
@@ -94,13 +94,6 @@
       "serverId": 2174
     },
     {
-      "title": "From The World Of John Wick: Ballerina",
-      "dubber": "Rocky Kimomo",
-      "cleanedType": "series",
-      "foundOn": "server1-movies",
-      "serverId": 1715
-    },
-    {
       "title": "Genie, Make a Wish",
       "dubber": "Perfect",
       "cleanedType": "series",
@@ -113,13 +106,6 @@
       "cleanedType": "series",
       "foundOn": "server1-movies",
       "serverId": 3543
-    },
-    {
-      "title": "Fast And Furious 10 Fast X",
-      "dubber": "Rocky Kimomo",
-      "cleanedType": "series",
-      "foundOn": "server1-movies",
-      "serverId": 1745
     },
     {
       "title": "Fake Profile Season 2 (18+)",
@@ -197,6 +183,20 @@
       "cleanedType": "movie",
       "foundOn": "server2-series",
       "serverId": 1656
+    },
+    {
+      "title": "The Brink",
+      "dubber": "Sankara",
+      "cleanedType": "movie",
+      "foundOn": "server2-series",
+      "serverId": 1731
+    },
+    {
+      "title": "Drishyam",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "movie",
+      "foundOn": "server2-series",
+      "serverId": 855
     }
   ],
   "dedupeSampleMovieInserts": [

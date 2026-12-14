@@ -1,12 +1,13 @@
 {
   "1992": {
-    "at": "2026-12-14T13:16:23.519Z",
-    "type": "movie",
-    "genre": "Action, Drama, Thriller",
-    "year": "2024",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMmM0MTBiMTYtNjQ4ZS00OWQ0LTlkYWMtN2I0ZjFiMjQ4NjMyXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
-    "plot": "A factory worker must protect his son during the 1992 L.A. uprising after the Rodney King verdict.",
-    "source": "omdb"
+    "at": "2026-12-14T14:26:23.015Z",
+    "type": "series",
+    "genre": "",
+    "year": "2015",
+    "poster": "https://image.tmdb.org/t/p/w500/414wd7iLed81v1m4aq34I8gK8G5.jpg",
+    "plot": "As a major criminal investigation tries to stem the flow of corruption, Italy is poised on the brink of collapse.",
+    "hintYear": 1992,
+    "source": "tmdb"
   },
   "Robotica": {
     "at": "2026-12-14T14:01:48.668Z",
@@ -879,121 +880,124 @@
     "source": "omdb"
   },
   "Yu Yu Hakusho": {
-    "at": "2026-12-14T13:16:21.901Z",
+    "at": "2026-12-14T14:26:18.272Z",
     "type": "series",
-    "genre": "Action, Adventure, Comedy",
-    "year": "2023–2027",
-    "poster": "https://m.media-amazon.com/images/M/MV5BZGRiMWNhYWMtNjIzNC00MDE1LTg0NzktZTI1OWQyYjc0YjFhXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
-    "plot": "A teenager dies while saving a young kid and is given a chance to be resurrected, provided he works for the Spirit World as an investigator of supernatural crimes with his newly-given powers.",
-    "source": "omdb"
+    "genre": "",
+    "year": "1992",
+    "poster": "https://image.tmdb.org/t/p/w500/5OnjguJwkujo3R23w95EEX8eAEN.jpg",
+    "plot": "After dying to save a boy, delinquent tough guy Yusuke Urameshi is granted another chance at life by redeeming himself as a \"Spirit Detective.\"",
+    "hintYear": 1992,
+    "source": "tmdb"
   },
   "The Experts": {
-    "at": "2026-12-14T13:16:21.896Z",
+    "at": "2026-12-14T14:26:18.273Z",
     "type": "movie",
-    "genre": "Comedy",
+    "genre": "",
     "year": "1989",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMWQ0YmUzY2QtMGU1Mi00OThkLWEzYWItODRhMDlhYTg2MGQ1XkEyXkFqcGc@._V1_QL75_UX380_CR0,28,380,562_.jpg",
-    "plot": "Two NYC guys get jobs starting a nightclub in Smalltown, USA. They don't know it's a spy training model town in USSR.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/9fqmi4s3PNdenZ1s2cYvVNCJl0w.jpg",
+    "plot": "Travis and Wendell are two down-on-their-luck New Yorkers who think they're relocating to a small town in Nebraska to open a nightclub. What they don't know is they've actually been abducted by a KGB operative and flown to the Soviet Union, where they'll unwittingly serve as \"experts\" on all things cool in America. The town, created expressly for KGB spies-in-training, is meant to serve as a training ground for Soviet agents. What can these two hapless Americans possibly teach the Soviet spies, and will they ever learn they are not actually in Nebraska?",
+    "hintYear": 1989,
+    "source": "tmdb"
   },
   "Squid Game - Season 02": {
-    "at": "2026-12-14T13:16:22.630Z",
-    "type": "movie",
-    "genre": "Short, Comedy",
-    "year": "2022",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMzdmNjUzYTktM2EyMS00NDBlLTkzMDAtY2I4N2QyNjhiY2IzXkEyXkFqcGc@._V1_SX300.jpg",
-    "plot": "N/A",
-    "source": "omdb"
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:20.499Z"
   },
   "The Following Season 02": {
-    "at": "2026-12-14T13:16:22.765Z",
-    "type": "movie",
-    "genre": "Documentary, Short",
-    "year": "2014",
-    "poster": "N/A",
-    "plot": "N/A",
-    "source": "omdb"
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:20.759Z"
   },
   "Death's Game": {
-    "at": "2026-12-14T13:16:23.054Z",
+    "at": "2026-12-14T14:26:22.128Z",
     "type": "series",
-    "genre": "Drama, Fantasy, Horror",
-    "year": "2023–2024",
-    "poster": "https://m.media-amazon.com/images/M/MV5BNzU1OTc1YzQtMjAxOS00NjhhLTk2ZmQtM2M2YTU4NTZlYjM4XkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
-    "plot": "Facing hardships and contemplating suicide after a series of setbacks, a man is confronted by Death and tasked with experiencing death over and over again through 13 other lives to earn the chance to live.",
-    "source": "omdb"
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/ecM5MY9g2mF6x5SrB2QWOYkcH98.jpg",
+    "plot": "At the brink of going to hell, Yee-jae must cycle through twelve separate lives and twelve separate deaths in this reincarnation drama.",
+    "hintYear": 2023,
+    "source": "tmdb"
   },
   "Lucky": {
-    "at": "2026-12-14T13:16:23.076Z",
-    "type": "movie",
-    "genre": "Comedy, Drama, Western",
-    "year": "2017",
-    "poster": "https://m.media-amazon.com/images/M/MV5BZTE3MzE5N2EtZDU3Mi00M2MyLTg0NTAtZTdjY2YyNWI5NDliXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
-    "plot": "Lucky follows the spiritual journey of a 90-year-old atheist and the quirky characters that inhabit his off the map desert town.",
-    "source": "omdb"
+    "at": "2026-12-14T14:26:08.598Z",
+    "type": "series",
+    "genre": "",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/xsrkiXg8EuNNtbPtbmvCxg95gK7.jpg",
+    "plot": "When a multi-million-dollar heist goes sideways, con artist Lucky is forced to go on the run. Pursued by both the FBI and a ruthless crime boss, Lucky must fight for her life—and a way out.",
+    "hintYear": 2017,
+    "source": "tmdb"
   },
   "The Wonderfools": {
-    "at": "2026-12-14T14:17:25.430Z",
+    "at": "2026-12-14T14:25:51.827Z",
     "type": "series",
     "genre": "",
     "year": "2026",
     "poster": "https://image.tmdb.org/t/p/w500/jj7AYkz2OLRDL1wfJmjTXyWQ5I4.jpg",
     "plot": "A goofy group of townies stumbles into superpowers and fights rising evil as doomsday panic grows in this wild, turn-of-the-century action comedy.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Destan": {
-    "at": "2026-12-14T13:16:23.064Z",
+    "at": "2026-12-14T14:26:07.817Z",
     "type": "series",
-    "genre": "Action, History, War",
-    "year": "2021–2022",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMTI4OTgyZjAtYjg2Ni00Njk4LTljZmMtMDJmYzk0ZGVhZDRiXkEyXkFqcGc@._V1_SX300.jpg",
-    "plot": "The epic love story of Akkiz, a warrior mountain girl, and disabled Prince Batuga, who were both orphaned by Gök Han in the 8th century in the harsh steppes of Central Asia.",
-    "source": "omdb"
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/ptrQFvg6sB0ouJXllVUczvm0RXw.jpg",
+    "plot": "The epic love between Akkiz, the legendary warrior mountain girl orphaned by Gök Khan Korkut Khan in the harsh steppes of Central Asia, and Gök Tegini Batuga, who was orphaned by Korkut Khan in the Gök Palace during Gokturk Khaganate.",
+    "hintYear": 2021,
+    "source": "tmdb"
   },
   "IRIS": {
-    "at": "2026-12-14T13:16:23.070Z",
-    "type": "movie",
-    "genre": "Biography, Drama, Romance",
-    "year": "2001",
-    "poster": "https://m.media-amazon.com/images/M/MV5BY2M5ZWFiYWYtZGE5NC00MGMzLTkwMTQtOTE4MjIwMjEwZTNjXkEyXkFqcGc@._V1_SX300.jpg",
-    "plot": "True story of the lifelong romance between novelist Iris Murdoch and her husband John Bayley, from their student days through her battle with Alzheimer's disease.",
-    "source": "omdb"
+    "at": "2026-12-14T14:26:22.118Z",
+    "type": "series",
+    "genre": "",
+    "year": "2009",
+    "poster": "https://image.tmdb.org/t/p/w500/qYogQkaGz7ejphzCf8EeylUuAKP.jpg",
+    "plot": "Two friends, members of the South Korean military, are recruited by a secret black ops agency.",
+    "hintYear": 2001,
+    "source": "tmdb"
   },
   "Mariam": {
-    "at": "2026-12-14T13:16:23.212Z",
+    "at": "2026-12-14T14:26:07.817Z",
     "type": "movie",
-    "genre": "Drama",
+    "genre": "",
     "year": "2019",
-    "poster": "https://m.media-amazon.com/images/M/MV5BNGRjYjljZWYtYTIyMC00Y2RjLTgyZTctNWU3M2YwMDU1NjI2XkEyXkFqcGdeQXVyMjY0MjI0OTQ@._V1_SX300.jpg",
-    "plot": "In Zhanash, a far-away village nestled on the Kazakh Steppe, 400 kilometers away from Almaty - and another three kilometers by foot on a dirt path off the main road - Mariam (Meruert Sabbusinova) lives with her husband and four yo...",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/t9xZu75NbVQTMKxc4FlvUhsCnN5.jpg",
+    "plot": "In a remote village on the Kazakh steppe,  Mariam lives with her husband and four young children in a home without light or water. One winter day, her husband disappears. Without a body, he cannot be declared dead and Mariam is unable to receive state financial support. A very reserved person who buries her emotions, she must face survival of her family on her own in the harsh, rural winter. Inspired by actual events in Mariam's life, who portrays herself in a film that blurs documentary and drama as it paints her life's mundane details.",
+    "hintYear": 2019,
+    "source": "tmdb"
   },
   "High School Return of a Gangster": {
-    "at": "2026-12-14T14:17:28.166Z",
+    "at": "2026-12-14T14:25:53.020Z",
     "type": "series",
     "genre": "",
     "year": "2024",
     "poster": "https://image.tmdb.org/t/p/w500/bK5kGsWq9vGALbDgPmNiLFNFVI1.jpg",
     "plot": "A spirit of a middle school dropout gangster who accidentally possesses an 18-year-old boy’s body who killed himself, goes back to high school to take a revenge against the bullies with his gangster skills and encounters unexpected relationship.",
+    "hintYear": 2024,
     "source": "tmdb"
   },
   "Cypher": {
-    "at": "2026-12-14T13:16:23.217Z",
-    "type": "movie",
-    "genre": "Mystery, Sci-Fi, Thriller",
-    "year": "2002",
-    "poster": "https://m.media-amazon.com/images/M/MV5BNDBkYzkyZjAtMzJhZS00MTU3LThkYTUtZjA0NDgwOTY0M2M3XkEyXkFqcGc@._V1_SX300.jpg",
-    "plot": "An unsuspecting, disenchanted man finds himself working as a spy in the dangerous, high-stakes world of corporate espionage. Quickly getting way over-his-head, he teams up with a mysterious femme fatale.",
-    "source": "omdb"
+    "at": "2026-12-14T14:26:22.118Z",
+    "type": "series",
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/dVe5Z0CIfQcBvAv8se4NekAYtCg.jpg",
+    "plot": "Will Scott, one of the FBI's leading crypto-analysts is hired to crack a heavily coded document. He soon discovers it's a hit list, putting him in the cross-hairs of the bad guys who want it back. Will must navigate the murky waters of loyalty and betrayal amongst an underground ring of hackers, hit men, and FBI agents - all as the clock ticks in pursuit of the latest targets.",
+    "hintYear": 2002,
+    "source": "tmdb"
   },
   "Come Back to Me": {
-    "at": "2026-12-14T13:16:23.213Z",
+    "at": "2026-12-14T14:26:09.705Z",
     "type": "movie",
-    "genre": "Fantasy, Horror, Mystery",
+    "genre": "",
     "year": "2014",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMjIwMjc4OTk2OF5BMl5BanBnXkFtZTgwNTk1MzEyMjE@._V1_SX300.jpg",
-    "plot": "Sarah and Josh are married suburbanites. After a car accident, Sarah suffers blackouts. As her life spirals she hides a camera in her home and unlocks a horrific secret with far-reaching consequences.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/28OBRBfGBgORAgQiXHVI3NMZySZ.jpg",
+    "plot": "Sarah and Josh are married suburbanites. After a car accident, Sarah suffers blackouts and ends up pregnant though Josh is sterile. As her life spirals she hides a camera in her home and unlocks a horrific secret with far-reaching consequences.",
+    "hintYear": 2014,
+    "source": "tmdb"
   },
   "Hunting Season": {
     "at": "2026-12-14T13:16:23.206Z",
@@ -1005,121 +1009,134 @@
     "source": "omdb"
   },
   "O' Romeo": {
-    "at": "2026-12-14T13:16:23.211Z",
+    "at": "2026-12-14T14:26:22.372Z",
     "type": "movie",
-    "genre": "Action, Crime, Drama",
+    "genre": "",
     "year": "2026",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMmJlMGIzODEtNTY4MC00MjQxLTg1Y2QtNDQ5ZDVlYjE5NDEwXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
-    "plot": "In post-independence Mumbai, the underworld rises amidst a changing city. This gritty tale explores the criminal landscape of a bygone era, weaving through the streets and shadows of India's bustling metropolis.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/aTnIGrfVv03FIDsNDuabNsp9yFM.jpg",
+    "plot": "What fate awaits a stonehearted gangster and bloodthirsty womaniser when true love claims him, helpless and unguarded? A gang war that shakes the entire underworld and crime syndicate to their very roots. A forbidden love; the tale of an unrequited passion.",
+    "hintYear": 2026,
+    "source": "tmdb"
   },
   "Desert Warrior": {
-    "at": "2026-12-14T13:16:23.217Z",
+    "at": "2026-12-14T14:26:22.369Z",
     "type": "movie",
-    "genre": "Action, Sci-Fi",
-    "year": "1988",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMTIyNGVmMTUtMzA5ZS00MzIwLTgxY2EtMTViODI5MWFhNGQ4XkEyXkFqcGdeQXVyNDUxNjc5NjY@._V1_SX300.jpg",
-    "plot": "In the post-nuclear wastes of Earth two civilizations fight for survival. The Tyrogs, in the City of Doom, and the Drones, who live underground, free from radiation. The nuclear war is over but the fight for survival has just begun.",
-    "source": "omdb"
+    "genre": "",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/nqpBWqXqK5y0RczF5efEp1BNQ2H.jpg",
+    "plot": "In 7th-century Arabia, Princess Hind becomes a warrior to defy the ruthless Emperor Kisra. Forged into a warrior and aided by legendary bandit Hanzala, Hind unites warring tribes for a last stand—the historic Battle of Dhi Qar—that will change history.",
+    "hintYear": 2025,
+    "source": "tmdb"
   },
   "Nazar": {
-    "at": "2026-12-14T13:16:23.206Z",
+    "at": "2026-12-14T14:26:22.390Z",
     "type": "series",
-    "genre": "Horror, Thriller",
-    "year": "2018–",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMmU2MTQzMjAtMzAxNS00ODQ5LWIyZGItYTRhNWNjNzg5NTkwXkEyXkFqcGc@._V1_SX300.jpg",
-    "plot": "An evil Daayan, who worship the mother goddesses Kali and Durga. But as a devil, she was cursed by gods and captured into the human world.",
-    "source": "omdb"
+    "genre": "",
+    "year": "2018",
+    "poster": "https://image.tmdb.org/t/p/w500/wPdryS0QZ38SeXvjrRmbBbkxlYE.jpg",
+    "plot": "The Rathods may look like a normal family, but they have been reeling under the evil sight, 'nazar' of a supernatural entity, a Daayan. And once fallen, it never leaves…",
+    "hintYear": 2026,
+    "source": "tmdb"
   },
   "Stolen Girl": {
-    "at": "2026-12-14T13:16:23.377Z",
-    "type": "movie",
-    "genre": "Action, Adventure, Drama",
+    "at": "2026-12-14T14:26:22.368Z",
+    "type": "series",
+    "genre": "",
     "year": "2025",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMzdmOWE0ZDgtMjVhOS00ZTk5LThjZDYtN2U5OTU4OTFkNTA2XkEyXkFqcGc@._V1_QL75_UY562_CR1,0,380,562_.jpg",
-    "plot": "An American woman spends more than ten years tracking down her daughter who was abducted and taken to the Middle East by the child's father.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/jfEEnO3zHWrJNVMQuv3TCNLrIzZ.jpg",
+    "plot": "Mother of two, Elisa, allows her daughter, Lucia, to go on an impromptu sleepover with her new best friend Josephine after meeting Josephine's mother, Rebecca, at her beautiful home. But when Elisa arrives to collect Lucia the next day, the house turns out to be an empty luxury rental and Lucia has been abducted.",
+    "hintYear": 2025,
+    "source": "tmdb"
   },
   "Speed Fight": {
-    "at": "2026-12-14T13:16:23.350Z",
+    "at": "2026-12-14T14:26:22.385Z",
     "type": "movie",
-    "genre": "Action",
+    "genre": "",
     "year": "2024",
-    "poster": "https://m.media-amazon.com/images/M/MV5BZTZhYzljYzItY2ZjYy00MTI5LWE4NjQtM2FkMDEzYmJiOGNiXkEyXkFqcGc@._V1_SX300.jpg",
-    "plot": "'Lin Nian', who had been living while hiding her superpowers, accidentally saves a woman who was almost kidnapped, and learns about the 'Superpower Project' from another superpowered person, 'Seon Wi', and his friend, 'Song Lan'. ...",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/scTlqmig3VJzuwlPhBLmtIdtRes.jpg",
+    "plot": "Lin Nian and his mother depend on each other and live a low-key life. Lin Nian was accidentally discovered by Professor Cui, who carried out genetic modification that year, and Professor Cui ordered his subordinates to lead people to hunt down Lin Nian. On the way to escape, Shen Yu appeared to save him, and after a series of incidents, Lin Nian, Shen Yu, Song Ran, and the three joined forces to find out the truth.",
+    "hintYear": 2024,
+    "source": "tmdb"
   },
   "Commando": {
-    "at": "2026-12-14T13:16:23.350Z",
+    "at": "2026-12-14T14:26:22.884Z",
     "type": "movie",
-    "genre": "Action, Adventure, Thriller",
+    "genre": "",
     "year": "1985",
-    "poster": "https://m.media-amazon.com/images/M/MV5BZjAyNTRiMTEtNzNlZS00YTZhLThmNzQtZjBkOWQ4N2Y4YjQzXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
-    "plot": "A retired Special Forces colonel tries to save his daughter, who was abducted by his former subordinate.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/ollPAAAgZ7euU8VisfqU3cuXhZ6.jpg",
+    "plot": "John Matrix, the former leader of a special commando strike force that always got the toughest jobs done, is forced back into action when his young daughter is kidnapped. To find her, Matrix has to fight his way through an array of punks, killers, one of his former commandos, and a fully equipped private army. With the help of a feisty stewardess and an old friend, Matrix has only a few hours to overcome his greatest challenge: finding his daughter before she's killed.",
+    "hintYear": 2023,
+    "source": "tmdb"
   },
   "Messiah": {
-    "at": "2026-12-14T13:16:23.350Z",
+    "at": "2026-12-14T14:26:23.397Z",
     "type": "series",
-    "genre": "Drama, Mystery, Thriller",
+    "genre": "",
     "year": "2020",
-    "poster": "https://m.media-amazon.com/images/M/MV5BOTA2Y2M2ZWItY2Q3NS00ODY2LTg5MmUtY2Y1YzBjMGNmYzQ3XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
-    "plot": "When a C.I.A. officer investigates a man and his followers who attract international attention through acts of public disruption, she embarks on a global high-stakes mission to uncover whether he is a divine entity or a con artist.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/qXWSlaizMJ1czYUiVxhgUixVdgJ.jpg",
+    "plot": "A wary CIA officer investigates a charismatic man who sparks a spiritual movement and stirs political unrest. Who exactly is he? And what does he want?",
+    "hintYear": 2020,
+    "source": "tmdb"
   },
   "The Foggy Mountain": {
-    "at": "2026-12-14T13:16:23.355Z",
+    "at": "2026-12-14T14:26:23.555Z",
     "type": "movie",
-    "genre": "Action",
+    "genre": "",
     "year": "2020",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMWI2OGJiOTQtNTExYi00NTdjLWI4YjMtZjkwNDRhOGIzYTMxXkEyXkFqcGc@._V1_SX300.jpg",
-    "plot": "The film revolves around the story of Phi - a retired martial artist, longing for a peaceful life with a beautiful wife named Lanh.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/cGwbCidIEZUOy4eiED1AJvzIiFf.jpg",
+    "plot": "Phi - a free fighter - decides to hunt down the evil after the unexpected death of his wife. In Mu Suong village, he not only faces Ba Rau - his wife's rival - but also discovers a series of terrifying secrets here. Ba Rau is also the long-term fear of the people here. Fate once again gives Phil in the middle of a choice: vengeance on Ba Rau or protect the people of Mu Suong village?",
+    "hintYear": 2020,
+    "source": "tmdb"
   },
   "Countdown": {
-    "at": "2026-12-14T13:16:23.355Z",
-    "type": "movie",
-    "genre": "Horror, Thriller",
-    "year": "2019",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMzJjODI5ZTQtMTIxNy00MjY0LTlhNDgtNzk0YjZjM2Q1ZDIyXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
-    "plot": "When a nurse downloads an app that claims to predict the moment a person will die, it tells her she only has three days to live. With the clock ticking and a figure haunting her, she must find a way to save her life before time ru...",
-    "source": "omdb"
+    "at": "2026-12-14T14:26:23.823Z",
+    "type": "series",
+    "genre": "",
+    "year": "2004",
+    "poster": "https://image.tmdb.org/t/p/w500/hORGaqUt13CTLlVUx5KUdiwaGl0.jpg",
+    "plot": "M Countdown, the World No.1 K-POP Chart Show, is broadcast in 13 countries worldwide, including Mnet USA and Japan. Featuring a dazzling lineup of K-Pop stars delivering charismatic performances, spectacular stages, and even online voting for active fan engagement! M Countdown announces the top 10 songs of the week as \"MCD's Top 10\" by combining weekly album and song sales, online music fan votes, and votes from a panel of music experts. Viewers can directly vote for the winner during the live broadcast, providing a glimpse of the latest K-Pop trends. Since its debut in 2004, M COUNTDOWN has aired over 800 episodes as of 2023. Experience the WORLD NO.1 K-POP Premium Chart Show leading the global K-Pop craze and music trends.",
+    "hintYear": 2019,
+    "source": "tmdb"
   },
   "The Last Wish": {
-    "at": "2026-12-14T13:16:23.352Z",
+    "at": "2026-12-14T14:26:23.015Z",
     "type": "movie",
-    "genre": "Short, Drama, Sci-Fi",
-    "year": "2011",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMjE2NTg2ODYwM15BMl5BanBnXkFtZTcwOTAwMzY2Ng@@._V1_SX300.jpg",
-    "plot": "After suffering a recent loss, a desperate father considers undergoing a highly experimental procedure to relive a memory from his past.",
-    "source": "omdb"
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/kuf6dutpsT0vSVehic3EZIqkOBt.jpg",
+    "plot": "Puss in Boots discovers that his passion for adventure has taken its toll: He has burned through eight of his nine lives, leaving him with only one life left. Puss sets out on an epic journey to find the mythical Last Wish and restore his nine lives.",
+    "hintYear": 2019,
+    "source": "tmdb"
   },
   "Billa": {
-    "at": "2026-12-14T13:16:23.503Z",
+    "at": "2026-12-14T14:26:23.637Z",
     "type": "movie",
-    "genre": "Action, Crime, Thriller",
+    "genre": "",
     "year": "2007",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMTczZDQwMmEtODJlMC00MTY2LTkzMjQtYmNlNWMzN2I3YjE5XkEyXkFqcGc@._V1_SX300.jpg",
-    "plot": "A cop chases international gangster Billa and happens to be the only one to see him die. He places Velu, Billa's lookalike, inside the gang to get information. But Velu is framed for killing the cop.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/g9skD62F7y6VJR5nPZOgpz1ckso.jpg",
+    "plot": "The intertwined stories of an international Don in Malaysia, David Billa, chased by the cops, an Indian police officer, a woman who wants to avenge the death of her brother, and a lowly thief, Velu who shares with Billa, an unusual connection.",
+    "hintYear": 2007,
+    "source": "tmdb"
   },
   "Dhadkan": {
-    "at": "2026-12-14T13:16:23.511Z",
+    "at": "2026-12-14T14:26:24.022Z",
     "type": "movie",
-    "genre": "Drama, Romance",
+    "genre": "",
     "year": "2000",
-    "poster": "https://m.media-amazon.com/images/M/MV5BYTQ0NGNiZTItMGYzMi00ODFiLWJkMzUtZTZjOTBjODk1ZDU0XkEyXkFqcGc@._V1_SX300.jpg",
-    "plot": "Anjali and Dev are in love and plan to marry, but her family gets her married to Ram. Years later, Dev shows up to reunite with Anjali, who has managed to fall in love with her husband.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/icWt3AGrkXToqWyBviHEfG7auQV.jpg",
+    "plot": "Anjali and Dev are in love with each other and plan to marry, but her family gets her married to Ram. Years later, Dev shows up to reunite with Anjali, however, she has fallen in love with Ram.",
+    "hintYear": 2000,
+    "source": "tmdb"
   },
   "The Sword of Justice": {
-    "at": "2026-12-14T13:16:23.505Z",
+    "at": "2026-12-14T14:26:23.923Z",
     "type": "movie",
-    "genre": "Adventure, Romance",
-    "year": "1980",
-    "poster": "https://m.media-amazon.com/images/M/MV5BNjFiZDVkOWEtYTM3Zi00NGZlLWE0NjktMjVlMjZmYWI2ZTUwXkEyXkFqcGdeQXVyMjUyNDk2ODc@._V1_SX300.jpg",
-    "plot": "N/A",
-    "source": "omdb"
+    "genre": "",
+    "year": "1972",
+    "poster": "https://image.tmdb.org/t/p/w500/5D8HTMkSJE3ul87D6pAeyXPqqxA.jpg",
+    "plot": "Fearless Edo-period police inspector Hanzo Itami, nicknamed The Razor, has developed his own unique way of extracting information for his inquiries. His first adventure sees him investigating his superior officer's mistress, whom he suspects of having ties with a reputed criminal on the loose.",
+    "hintYear": 1980,
+    "source": "tmdb"
   },
   "Dilig": {
     "at": "2026-12-14T14:17:20.572Z",
@@ -1142,12 +1159,13 @@
     "source": "omdb"
   },
   "Tee Yai: Born to Be Bad": {
-    "at": "2026-12-14T14:17:21.097Z",
+    "at": "2026-12-14T14:25:50.597Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/ig00LBM2rv4fmCJOPATyRWOJnlL.jpg",
     "plot": "In 1980s Bangkok, a wily thief stages a series of daring heists, baffling the authorities and the public — until one cop sets out to take him down.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Prisoner Of War": {
@@ -1211,408 +1229,453 @@
     "source": "omdb"
   },
   "Wrong Turn 2": {
-    "at": "2026-12-14T14:17:21.485Z",
+    "at": "2026-12-14T14:25:50.740Z",
     "type": "movie",
     "genre": "",
     "year": "2007",
     "poster": "https://image.tmdb.org/t/p/w500/iQ37ygxcpJNZp1XdHMantumylmw.jpg",
     "plot": "Retired military commander Colonel Dale Murphy hosts the simulated post-apocalyptic reality show where participants are challenged to survive a remote West Virginia wasteland. But the show turns into a nightmarish showdown when each realizes they are being hunted by an inbred family of cannibals determined to make them all dinner!",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "SNOW WHITE AND THE HUNTSMAN": {
-    "at": "2026-12-14T14:17:21.071Z",
+    "at": "2026-12-14T14:25:50.609Z",
     "type": "movie",
     "genre": "",
     "year": "2012",
     "poster": "https://image.tmdb.org/t/p/w500/8HUa5kRubYbnAD5UVpnhTGGgMTW.jpg",
     "plot": "After the Evil Queen marries the King, she performs a violent coup in which the King is murdered and his daughter, Snow White, is taken captive. Almost a decade later, a grown Snow White is still in the clutches of the Queen. In order to obtain immortality, The Evil Queen needs the heart of Snow White. After Snow escapes the castle, the Queen sends the Huntsman to find her in the Dark Forest.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Witch Hunt": {
-    "at": "2026-12-14T14:17:21.518Z",
+    "at": "2026-12-14T14:25:50.744Z",
     "type": "series",
     "genre": "",
     "year": "2013",
     "poster": "https://image.tmdb.org/t/p/w500/2G1XXJNXiOZaRwuUQrkunmNlOsL.jpg",
     "plot": "\"Witch Hunt\" is a South Korean talk show that discusses viewers' concerns about sex and dating with the week's celebrity guests.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Sometimes in April": {
-    "at": "2026-12-14T14:17:21.092Z",
+    "at": "2026-12-14T14:25:50.608Z",
     "type": "movie",
     "genre": "",
     "year": "2005",
     "poster": "https://image.tmdb.org/t/p/w500/jDr1iXVPKSdzPMb1QeGwacEL9Vq.jpg",
     "plot": "Two brothers are divided by marriage and fate during the 100 horrifying days of the 1994 Rwandan genocide.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "The Villainess": {
-    "at": "2026-12-14T14:17:21.483Z",
+    "at": "2026-12-14T14:25:50.757Z",
     "type": "movie",
     "genre": "",
     "year": "2017",
     "poster": "https://image.tmdb.org/t/p/w500/tJlOV2SU6qTxR540H9VtoCAOVm.jpg",
     "plot": "Honed from childhood into a merciless killing machine by a criminal organization, assassin Sook-hee is recruited with the promise of freedom after ten years of service. However, secrets from her past destroy everything she’s worked for and now she embarks on a roaring rampage of revenge.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "The Fantastic Four: First Steps": {
-    "at": "2026-12-14T14:17:21.502Z",
+    "at": "2026-12-14T14:25:50.749Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/nf5qaSEvyYSNeFH0YhSs5EsBLX9.jpg",
     "plot": "Against the vibrant backdrop of a 1960s-inspired, retro-futuristic world, Marvel's First Family is forced to balance their roles as heroes with the strength of their family bond, while defending Earth from a ravenous space god called Galactus and his enigmatic Herald, Silver Surfer.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Saiyaara": {
-    "at": "2026-12-14T14:17:21.931Z",
+    "at": "2026-12-14T14:25:50.897Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/hQBIsi3ZfBYEayMc3GhcEmJVkss.jpg",
     "plot": "Two artistic souls find harmony through music despite their contrasting worlds. As feelings deepen, age and circumstances challenge their undeniable bond.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Revenge Girl": {
-    "at": "2026-12-14T14:17:21.462Z",
+    "at": "2026-12-14T14:25:50.766Z",
     "type": "movie",
     "genre": "",
     "year": "2017",
     "poster": "https://image.tmdb.org/t/p/w500/id6cc0rA5FxT2h1EYzOxuydTJsq.jpg",
     "plot": "Miki Takaraishi is a smart and beautiful 24-year-old woman, but her personality is not as good. She falls in love with Yuga Saito who is handsome and comes from a politician family. They see each other romantically, but Yugo Saito dumps Miki Takaraishi. To get revenge on Yuga Saito, she decides to run for prime minister. For her election campaign, she hires Toshiya Kadowaki as her campaign strategist.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Juice": {
-    "at": "2026-12-14T14:17:21.536Z",
+    "at": "2026-12-14T14:25:50.747Z",
     "type": "series",
     "genre": "",
     "year": "2008",
     "poster": "https://image.tmdb.org/t/p/w500/5wnYgf4qu8gXmPP9KherAbt2iTD.jpg",
     "plot": "The outrageous comedy panel show hosted by the irrepressible Keith Lemon. Each episode sees top celebrities going head to head in a series of hilarious rounds unlike any other panel show.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "The Internship": {
-    "at": "2026-12-14T14:17:21.941Z",
+    "at": "2026-12-14T14:25:51.446Z",
     "type": "movie",
     "genre": "",
     "year": "2026",
     "poster": "https://image.tmdb.org/t/p/w500/fYqSOkix4rbDiZW0ACNnvZCpT6X.jpg",
     "plot": "A CIA-trained assassin recruits other graduates from her secret childhood program, The Internship, to violently destroy the organization. The CIA fights back with deadly force.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Fuze": {
-    "at": "2026-12-14T14:17:21.998Z",
+    "at": "2026-12-14T14:25:50.917Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/oMFdQE5hMJ9JjhNORegwTo0GKmh.jpg",
     "plot": "An unexploded WWII bomb is discovered on a busy construction site in the centre of London. Chaos ensues as the military and police begin a mass evacuation against a ticking clock.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Moana": {
-    "at": "2026-12-14T14:17:22.458Z",
+    "at": "2026-12-14T14:25:51.560Z",
     "type": "movie",
     "genre": "",
     "year": "2026",
     "poster": "https://image.tmdb.org/t/p/w500/gaet1xQ2nxrG0V1Ep9T20ZMNEIC.jpg",
     "plot": "Teenage Moana answers the Ocean's call and, for the first time, voyages beyond the reef of her island of Motunui with infamous demigod Maui on an unforgettable journey to restore prosperity to her people.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Blades of the Guardians": {
-    "at": "2026-12-14T14:17:22.372Z",
+    "at": "2026-12-14T14:25:51.560Z",
     "type": "movie",
     "genre": "",
     "year": "2026",
     "poster": "https://image.tmdb.org/t/p/w500/AbunjMKX4P1sDNlKfhYrWkIoRD9.jpg",
     "plot": "Dao Ma, the \"second most wanted fugitive,\" is entrusted by his benefactor, the chief of Mo family clan, to take on a mysterious escort mission-escorting the \"most wanted fugitive\" to Chang'an.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Ready or Not: Here I Come": {
-    "at": "2026-12-14T14:17:21.934Z",
+    "at": "2026-12-14T14:25:50.894Z",
     "type": "movie",
     "genre": "",
     "year": "2026",
     "poster": "https://image.tmdb.org/t/p/w500/13ZcJzSGEqVgDSqsS9U5EkQwPkV.jpg",
     "plot": "Moments after surviving an all-out attack from the Le Domas family, Grace discovers she’s reached the next level of the nightmarish game — and this time with her estranged sister Faith at her side. Grace has one chance to survive, keep her sister alive, and claim the High Seat of the Council that controls the world. Four rival families are hunting her for the throne, and whoever wins rules it all.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Deep Water": {
-    "at": "2026-12-14T14:17:23.572Z",
+    "at": "2026-12-14T14:25:51.581Z",
     "type": "movie",
     "genre": "",
     "year": "2022",
     "poster": "https://image.tmdb.org/t/p/w500/6yRMyWwjuhKg6IU66uiZIGhaSc8.jpg",
     "plot": "A well-to-do husband who allows his wife to have affairs in order to avoid a divorce becomes a prime suspect in the disappearance of her lovers.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "I, Nobody": {
-    "at": "2026-12-14T14:17:22.395Z",
+    "at": "2026-12-14T14:25:51.581Z",
     "type": "series",
     "genre": "",
     "year": "2023",
     "poster": "https://image.tmdb.org/t/p/w500/aZT7iZwR4LE2kk7sXWslgpOP7oT.jpg",
     "plot": "When a student unearths the truth behind his grandfather’s life, he must unveil his secret superpowers to an underworld eager for his emergence.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Infinite": {
-    "at": "2026-12-14T14:17:25.035Z",
+    "at": "2026-12-14T14:25:51.716Z",
     "type": "series",
     "genre": "",
     "year": "2005",
     "poster": "https://image.tmdb.org/t/p/w500/3ZIPTvMnzI5ThmdGeEYQFxJV5Sg.jpg",
     "plot": "Infinite Challenge has been reported as the first \"Real-Variety\" show in Korean television history. The program is largely unscripted, and follows a similar format of challenge-based Reality Television programs, familiar to the audiences in the West, but the challenges are often silly, absurd, or impossible to achieve, so the program takes on the aspect of a satirical comedy variety show, rather than a more standard reality or contest program. In order to achieve its comedic purposes its 6 hosts and staff continuously proclaim, the elements of this show are the 3-Ds, Dirty, Dangerous, and Difficult.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Death Note": {
-    "at": "2026-12-14T14:17:24.991Z",
+    "at": "2026-12-14T14:25:51.714Z",
     "type": "series",
     "genre": "",
     "year": "2006",
     "poster": "https://image.tmdb.org/t/p/w500/tCZFfYTIwrR7n94J6G14Y4hAFU6.jpg",
     "plot": "Light Yagami is an ace student with great prospects—and he’s bored out of his mind. But all that changes when he finds the Death Note, a notebook dropped by a rogue Shinigami death god. Any human whose name is written in the notebook dies, and Light has vowed to use the power of the Death Note to rid the world of evil. But will Light succeed in his noble goal, or will the Death Note turn him into the very thing he fights against?",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Extraction 2": {
-    "at": "2026-12-14T14:17:25.539Z",
+    "at": "2026-12-14T14:25:51.840Z",
     "type": "movie",
     "genre": "",
     "year": "2023",
     "poster": "https://image.tmdb.org/t/p/w500/7gKI9hpEMcZUQpNgKrkDzJpbnNS.jpg",
     "plot": "Back from the brink of death, highly skilled commando Tyler Rake takes on another dangerous mission: saving the imprisoned family of a ruthless gangster.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Beast Of War": {
-    "at": "2026-12-14T14:17:25.948Z",
+    "at": "2026-12-14T14:25:51.980Z",
     "type": "movie",
     "genre": "",
     "year": "1988",
     "poster": "https://image.tmdb.org/t/p/w500/fMymKHTtCikQEx1HVQeahc2wiNU.jpg",
     "plot": "During the war in Afghanistan a Soviet tank crew commanded by a tyrannical officer find themselves lost and in a struggle against a band of Mujahadeen guerrillas in the mountains.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "Dhurandhar": {
-    "at": "2026-12-14T14:17:25.923Z",
+    "at": "2026-12-14T14:25:51.964Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/8FHOtUpNIk5ZPEay2N2EY5lrxkv.jpg",
     "plot": "In the early 2000s, an undercover operative infiltrates Karachi's underworld, breaking into its inner circle to dismantle a violent nexus from within.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "One Battle After Another": {
-    "at": "2026-12-14T14:17:25.471Z",
+    "at": "2026-12-14T14:25:51.827Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/lbBWwxBht4JFP5PsuJ5onpMqugW.jpg",
     "plot": "Washed-up revolutionary Bob exists in a state of stoned paranoia, surviving off-grid with his spirited, self-reliant daughter, Willa. When his evil nemesis resurfaces after 16 years and she goes missing, the former radical scrambles to find her, father and daughter both battling the consequences of his past.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "The Boy Next Door": {
-    "at": "2026-12-14T14:17:25.440Z",
+    "at": "2026-12-14T14:25:51.846Z",
     "type": "movie",
     "genre": "",
     "year": "2015",
     "poster": "https://image.tmdb.org/t/p/w500/gicmSeLG6Uh7BF1r1mxZHUQ8r26.jpg",
     "plot": "A recently cheated on married woman falls for a younger man who has moved in next door, but their torrid affair soon takes a dangerous turn.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Bring Her Back": {
-    "at": "2026-12-14T14:17:26.446Z",
+    "at": "2026-12-14T14:25:51.963Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/1Q3GlCXGYWELifxANYZ5OVMRVZl.jpg",
     "plot": "Following the death of their father, a brother and sister are sent to live with a foster mother, only to learn that she is hiding a terrifying secret.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "Control Freak": {
-    "at": "2026-12-14T14:17:25.918Z",
+    "at": "2026-12-14T14:25:51.981Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/qcOksMzsmPPA41c3DkCD47sElDU.jpg",
     "plot": "A motivational speaker, plagued by an uncontrollable itch on her head, becomes infected with a parasitic demon from her homeland.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "Troll 2": {
-    "at": "2026-12-14T14:17:25.913Z",
+    "at": "2026-12-14T14:25:51.958Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/p6xAExLNFbHcLfvSuvLPoM8aqZU.jpg",
     "plot": "When a dangerous new troll unleashes devastation across their homeland, Nora, Andreas and Major Kris embark on their most perilous mission yet.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "Mikaela": {
-    "at": "2026-12-14T14:17:26.848Z",
+    "at": "2026-12-14T14:25:52.626Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/jm6lNbpmKcxX6M0pieaKhP6hs3w.jpg",
     "plot": "During the eve of the 6th of January, a record-breaking snowstorm sweeps across Spain. In the midst of its chaos, a group of robbers seizes the opportunity to hijack an armoured van. A few meters away is Leo, a finished policeman who has nothing to lose. With the unexpected aid of a young woman, he will try to stop the band from running away with their loot.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "Akaal: The Unconquered": {
-    "at": "2026-12-14T14:17:26.841Z",
+    "at": "2026-12-14T14:25:52.615Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/pzf5rPLoE5DdYkcZlvYbrH554rE.jpg",
     "plot": "Set in 1840s Punjab, Sardar Akaal Singh and his village as they face a vengeful assault by Jangi Jahan and his forces after the death of Maharaja Ranjeet Singh. Amid broken truces and escalating tensions, the fearless Sardars must rise against overwhelming odds to protect their land. Will they prevail against this formidable foe?",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "Sankranthiki Vasthunam": {
-    "at": "2026-12-14T14:17:25.919Z",
+    "at": "2026-12-14T14:25:52.493Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/gFa07KuR3tWFI6YFTeGz930zeMo.jpg",
     "plot": "When a renowned tech entrepreneur is kidnapped upon returning to India, a police officer recruits her ex-boyfriend, a former cop now living a quiet family life, to assist in the rescue mission.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "Avatar: Fire and Ash": {
-    "at": "2026-12-14T14:17:26.827Z",
+    "at": "2026-12-14T14:25:52.605Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/bRBeSHfGHwkEpImlhxPmOcUsaeg.jpg",
     "plot": "In the wake of the devastating war against the RDA and the loss of their eldest son, Jake Sully and Neytiri face a new threat on Pandora: the Ash People, a violent and power-hungry Na'vi tribe led by the ruthless Varang. Jake's family must fight for their survival and the future of Pandora in a conflict that pushes them to their emotional and physical limits.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "Predator: Badlands": {
-    "at": "2026-12-14T14:17:25.923Z",
+    "at": "2026-12-14T14:25:51.964Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/pHpq9yNUIo6aDoCXEBzjSolywgz.jpg",
     "plot": "Cast out from his clan, a young Predator finds an unlikely ally in a damaged android and embarks on a treacherous journey in search of the ultimate adversary.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "Assassination": {
-    "at": "2026-12-14T14:17:26.853Z",
+    "at": "2026-12-14T14:25:52.625Z",
     "type": "series",
     "genre": "",
     "year": "2015",
     "poster": "https://image.tmdb.org/t/p/w500/qf0l0nQ2t06Es3cSXflqx6l6vsJ.jpg",
     "plot": "The students of Class 3-E have a mission: kill their teacher before graduation. He has already destroyed the moon, and has promised to destroy the Earth if he can not be killed within a year. But how can this class of misfits kill a tentacled monster, capable of reaching Mach 20 speed, who may be the best teacher any of them have ever had?",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "Twilight of the Warriors: Walled In": {
-    "at": "2026-12-14T14:17:27.690Z",
+    "at": "2026-12-14T14:25:52.894Z",
     "type": "movie",
     "genre": "",
     "year": "2024",
     "poster": "https://image.tmdb.org/t/p/w500/h0tunBO4tMjvKVVG7fXqHgwOr5C.jpg",
     "plot": "In 1980s Hong Kong, troubled youth Chan Lok-kwun, a mainland refugee, struggles to survive in the Kowloon Walled City by joining underground fights. Betrayed by crime boss Mr. Big while trying to buy a fake ID, he steals drugs from him and seeks refuge in the Walled City, where he encounters Cyclone, a compassionate yet authoritative crime lord.",
+    "hintYear": 2024,
     "source": "tmdb"
   },
   "Aho Vikramaarka!": {
-    "at": "2026-12-14T14:17:27.669Z",
+    "at": "2026-12-14T14:25:52.884Z",
     "type": "movie",
     "genre": "",
     "year": "2024",
     "poster": "https://image.tmdb.org/t/p/w500/8BO1QGOsRGdYJ2ASzKbpXyUd2ua.jpg",
     "plot": "",
+    "hintYear": 2024,
     "source": "tmdb"
   },
   "Maxxxine": {
-    "at": "2026-12-14T14:17:27.237Z",
+    "at": "2026-12-14T14:25:52.741Z",
     "type": "movie",
     "genre": "",
     "year": "2024",
     "poster": "https://image.tmdb.org/t/p/w500/ArvoFK6nlouZRxYmtIOUzKIrg90.jpg",
     "plot": "In 1980s Hollywood, adult film star and aspiring actress Maxine Minx finally gets her big break. But as a mysterious killer stalks the starlets of Hollywood, a trail of blood threatens to reveal her sinister past.",
+    "hintYear": 2024,
     "source": "tmdb"
   },
   "The Strangers: Chapter 1": {
-    "at": "2026-12-14T14:17:27.220Z",
+    "at": "2026-12-14T14:25:52.749Z",
     "type": "movie",
     "genre": "",
     "year": "2024",
     "poster": "https://image.tmdb.org/t/p/w500/oYsCNpW4k7Pd7ac3uQfBhr2ihtW.jpg",
     "plot": "After their car breaks down in an eerie small town, a young couple are forced to spend the night in a remote cabin. Panic ensues as they are terrorized by three masked strangers who strike with no mercy and seemingly no motives.",
+    "hintYear": 2024,
     "source": "tmdb"
   },
   "Classified": {
-    "at": "2026-12-14T14:17:27.223Z",
+    "at": "2026-12-14T14:25:52.758Z",
     "type": "series",
     "genre": "",
     "year": "2022",
     "poster": "https://image.tmdb.org/t/p/w500/vE27WdvnhRFMe6hWxq6VLkOdA3i.jpg",
     "plot": "Rachel Miller and Émile Darcy, married Canadian Security Intelligence Service agents, live a peaceful life with their two daughters. However, everything crumbles for them when a shooting takes place near the American embassy.",
+    "hintYear": 2024,
     "source": "tmdb"
   },
   "Skanda: The Attacker": {
-    "at": "2026-12-14T14:17:28.632Z",
+    "at": "2026-12-14T14:25:53.172Z",
     "type": "movie",
     "genre": "",
     "year": "2023",
     "poster": "https://image.tmdb.org/t/p/w500/r4yMwc4c3pVEtsWbxPWG2QgZwr7.jpg",
     "plot": "The prodigal son of a respected leader takes on two political rivals and forms bonds with their daughters.",
+    "hintYear": 2023,
     "source": "tmdb"
   },
   "Creation of the Gods I: Kingdom of Storms": {
-    "at": "2026-12-14T14:17:28.165Z",
+    "at": "2026-12-14T14:25:53.020Z",
     "type": "movie",
     "genre": "",
     "year": "2023",
     "poster": "https://image.tmdb.org/t/p/w500/6VOV2wU3WEyN0H1QtrbAS6whXPc.jpg",
     "plot": "Based on the most well-known classical fantasy novel of China, Fengshenyanyi, the trilogy is a magnificent eastern high fantasy epic that recreates the prolonged mythical wars between humans, immortals and monsters, which happened more than three thousand years ago.",
+    "hintYear": 2023,
     "source": "tmdb"
   },
   "Sniper: G.R.I.T. - Global Response & Intelligence Team": {
-    "at": "2026-12-14T14:17:28.602Z",
+    "at": "2026-12-14T14:25:53.161Z",
     "type": "movie",
     "genre": "",
     "year": "2023",
     "poster": "https://image.tmdb.org/t/p/w500/xpdM0RDM6lWgtLsYVb1XpYmNxzd.jpg",
     "plot": "When an international terrorist cult threatens global political stability and kidnaps a fellow agent, Ace Sniper Brandon Beckett and the newly-formed Global Response & Intelligence Team – or G.R.I.T. – led by Colonel Stone must travel across the world to Malta, infiltrate the cult, and take out its leader to free Lady Death and stop the global threat.",
+    "hintYear": 2023,
     "source": "tmdb"
   },
   "Thanksgiving": {
-    "at": "2026-12-14T14:17:28.179Z",
+    "at": "2026-12-14T14:25:53.036Z",
     "type": "movie",
     "genre": "",
     "year": "2023",
     "poster": "https://image.tmdb.org/t/p/w500/f5f3TEVst1nHHyqgn7Z3tlwnBIH.jpg",
     "plot": "After a Black Friday riot ends in tragedy, a mysterious Thanksgiving-inspired killer terrorizes Plymouth, Massachusetts - the birthplace of the holiday. Picking off residents one by one, what begins as random revenge killings are soon revealed to be part of a larger, sinister holiday plan.",
+    "hintYear": 2023,
     "source": "tmdb"
   },
   "Carter": {
-    "at": "2026-12-14T14:17:29.841Z",
+    "at": "2026-12-14T14:25:53.283Z",
     "type": "series",
     "genre": "",
     "year": "2018",
     "poster": "https://image.tmdb.org/t/p/w500/ugPqPRSfa6RmraIej6lp7yoeEUK.jpg",
     "plot": "A Canadian actor on an American police procedural TV series returns home after a public meltdown. Partnering with his police detective friend, he tries to use his acting experience to solve real crimes.",
+    "hintYear": 2022,
     "source": "tmdb"
   },
   "365 Days: This Day": {
-    "at": "2026-12-14T14:17:29.016Z",
+    "at": "2026-12-14T14:25:53.295Z",
     "type": "movie",
     "genre": "",
     "year": "2022",
     "poster": "https://image.tmdb.org/t/p/w500/7qU0SOVcQ8BTJLodcAlulUAG16C.jpg",
     "plot": "Laura and Massimo are back and hotter than ever. But the reunited couple's new beginning is complicated by Massimo’s family ties and a mysterious man who enters Laura’s life to win her heart and trust, at any cost.",
+    "hintYear": 2022,
     "source": "tmdb"
   },
   "Sisu": {
-    "at": "2026-12-14T14:17:28.991Z",
+    "at": "2026-12-14T14:25:53.308Z",
     "type": "movie",
     "genre": "",
     "year": "2022",
     "poster": "https://image.tmdb.org/t/p/w500/xgb30M1wL4nibyFvlHh3w4XlDYq.jpg",
     "plot": "When an ex-soldier who discovers gold in the Lapland wilderness tries to take the loot into the city, German soldiers led by a brutal SS officer battle him.",
+    "hintYear": 2022,
     "source": "tmdb"
   },
   "Bigli": {
-    "at": "2026-12-14T14:17:30.587Z",
+    "at": "2026-12-14T14:25:53.458Z",
     "type": "movie",
     "genre": "",
     "year": "2021",
     "poster": "https://image.tmdb.org/t/p/w500/inCc1M9HoTso1tHEoJg0oJc4WmM.jpg",
     "plot": "",
+    "hintYear": 2021,
     "source": "tmdb"
   },
   "Pelé": {
@@ -1621,84 +1684,93 @@
     "at": "2026-12-14T14:17:29.505Z"
   },
   "Hitman: Agent Jun": {
-    "at": "2026-12-14T14:17:30.507Z",
+    "at": "2026-12-14T14:25:53.434Z",
     "type": "movie",
     "genre": "",
     "year": "2020",
     "poster": "https://image.tmdb.org/t/p/w500/dAt3nolyXLEEuXiIXZwv1iikbcA.jpg",
     "plot": "A failing webtoon artist finds he's drawn a target on his own back after publishing a story containing real secrets from his former life as a superspy.",
+    "hintYear": 2020,
     "source": "tmdb"
   },
   "Step Up Revolution": {
-    "at": "2026-12-14T14:17:30.518Z",
+    "at": "2026-12-14T14:25:53.441Z",
     "type": "movie",
     "genre": "",
     "year": "2012",
     "poster": "https://image.tmdb.org/t/p/w500/jMpwxmk3r7Aq36GcqMbCuP9DJYQ.jpg",
     "plot": "Emily arrives in Miami with aspirations to become a professional dancer. She sparks with Sean, the leader of a dance crew whose neighborhood is threatened by Emily's father's development plans.",
+    "hintYear": 2020,
     "source": "tmdb"
   },
   "Age of the Legend": {
-    "at": "2026-12-14T14:17:30.550Z",
+    "at": "2026-12-14T14:25:53.451Z",
     "type": "movie",
     "genre": "",
     "year": "2021",
     "poster": "https://image.tmdb.org/t/p/w500/9H6b8j21TP0OB76cpoOWy2no06S.jpg",
     "plot": "",
+    "hintYear": 2021,
     "source": "tmdb"
   },
   "Escape Plan": {
-    "at": "2026-12-14T14:17:30.962Z",
+    "at": "2026-12-14T14:25:53.594Z",
     "type": "movie",
     "genre": "",
     "year": "2013",
     "poster": "https://image.tmdb.org/t/p/w500/qOZPLflxDqKogu9v9hYw3lolxGs.jpg",
     "plot": "Ray Breslin is the world's foremost authority on structural security. After analyzing every high security prison and learning a vast array of survival skills so he can design escape-proof prisons, his skills are put to the test. He's framed and incarcerated in a master prison he designed himself. He needs to escape and find the person who put him behind bars.",
+    "hintYear": 2019,
     "source": "tmdb"
   },
   "Escape and Evasion": {
-    "at": "2026-12-14T14:17:30.988Z",
+    "at": "2026-12-14T14:25:53.583Z",
     "type": "movie",
     "genre": "",
     "year": "2019",
     "poster": "https://image.tmdb.org/t/p/w500/zeWShi7yEBs42lhn3Xf49HD9gnC.jpg",
     "plot": "After his men are killed in Burma, a lone soldier returns home in search of solace. Hiding a dark secret and confronted by an unrelenting journalist, he's forced to face the ghosts of his past one last time.",
+    "hintYear": 2019,
     "source": "tmdb"
   },
   "Cult of Chucky": {
-    "at": "2026-12-14T14:17:31.397Z",
+    "at": "2026-12-14T14:25:53.716Z",
     "type": "movie",
     "genre": "",
     "year": "2017",
     "poster": "https://image.tmdb.org/t/p/w500/r5JUiMYfatwYeDkxkLWYUx5GIjY.jpg",
     "plot": "Confined to an asylum for the criminally insane for the past four years, Nica is wrongly convinced that she, not Chucky, murdered her entire family... until a string of grisly deaths occur after her psychiatrist introduces a new group therapy tool -- a \"Good Guy\" doll.",
+    "hintYear": 2017,
     "source": "tmdb"
   },
   "Maze Runner: The Scorch Trials": {
-    "at": "2026-12-14T14:17:31.391Z",
+    "at": "2026-12-14T14:25:53.735Z",
     "type": "movie",
     "genre": "",
     "year": "2015",
     "poster": "https://image.tmdb.org/t/p/w500/mYw7ZyejqSCPFlrT2jHZOESZDU3.jpg",
     "plot": "Thomas and his fellow Gladers face their greatest challenge yet: searching for clues about the mysterious and powerful organization known as WCKD. Their journey takes them to the Scorch, a desolate landscape filled with unimaginable obstacles. Teaming up with resistance fighters, the Gladers take on WCKD’s vastly superior forces and uncover its shocking plans for them all.",
+    "hintYear": 2015,
     "source": "tmdb"
   },
   "Rana Vikrama": {
-    "at": "2026-12-14T14:17:31.396Z",
+    "at": "2026-12-14T14:25:53.719Z",
     "type": "movie",
     "genre": "",
     "year": "2015",
     "poster": "https://image.tmdb.org/t/p/w500/A09Fg5tYXlA0biE2JkAf5JHbaLV.jpg",
     "plot": "",
+    "hintYear": 2015,
     "source": "tmdb"
   },
   "Hotel Transylvania": {
-    "at": "2026-12-14T14:17:31.806Z",
+    "at": "2026-12-14T14:25:54.182Z",
     "type": "movie",
     "genre": "",
     "year": "2012",
     "poster": "https://image.tmdb.org/t/p/w500/eJGvzGrsfe2sqTUPv5IwLWXjVuR.jpg",
     "plot": "Welcome to Hotel Transylvania, Dracula's lavish five-stake resort, where monsters and their families can live it up and no humans are allowed. One special weekend, Dracula has invited all his best friends to celebrate his beloved daughter Mavis's 118th birthday. For Dracula catering to all of these legendary monsters is no problem but the party really starts when one ordinary guy stumbles into the hotel and changes everything!",
+    "hintYear": 2012,
     "source": "tmdb"
   },
   "Bounty Killer": {
@@ -1707,129 +1779,143 @@
     "at": "2026-12-14T14:17:31.832Z"
   },
   "Step Up All In": {
-    "at": "2026-12-14T14:17:31.812Z",
+    "at": "2026-12-14T14:25:53.870Z",
     "type": "movie",
     "genre": "",
     "year": "2014",
     "poster": "https://image.tmdb.org/t/p/w500/hgAjyJyEvj5S9CeztXs39iEUJKS.jpg",
     "plot": "All-stars from previous installments convene in glittering Las Vegas, battling for a victory that could define their dreams and their careers.",
+    "hintYear": 2014,
     "source": "tmdb"
   },
   "The Hobbit: The Desolation of Smaug": {
-    "at": "2026-12-14T14:17:31.872Z",
+    "at": "2026-12-14T14:25:53.859Z",
     "type": "movie",
     "genre": "",
     "year": "2013",
     "poster": "https://image.tmdb.org/t/p/w500/xQYiXsheRCDBA39DOrmaw1aSpbk.jpg",
     "plot": "The Dwarves, Bilbo and Gandalf have successfully escaped the Misty Mountains, and Bilbo has gained the One Ring. They all continue their journey to get their gold back from the Dragon, Smaug.",
+    "hintYear": 2013,
     "source": "tmdb"
   },
   "The Detective 2": {
-    "at": "2026-12-14T14:17:32.241Z",
+    "at": "2026-12-14T14:25:54.323Z",
     "type": "movie",
     "genre": "",
     "year": "2011",
     "poster": "https://image.tmdb.org/t/p/w500/qLlU7jrp2Y5GxdzVZWlnwu8yQDE.jpg",
     "plot": "Bumbling private detective Chan Tam is enlisted by police pal Fung Chak to help in the investigation of a serial murder case. The victims a middle-aged man killed at home, a dead woman found in the trash dump, and a teenage girl slain in the park were all killed in grisly manners, but they didn't seem related to one another. With no clue to follow up on, Tam is decidedly at his wits' end.",
+    "hintYear": 2011,
     "source": "tmdb"
   },
   "The Hobbit: An Unexpected Journey": {
-    "at": "2026-12-14T14:17:31.804Z",
+    "at": "2026-12-14T14:25:53.863Z",
     "type": "movie",
     "genre": "",
     "year": "2012",
     "poster": "https://image.tmdb.org/t/p/w500/yHA9Fc37VmpUA5UncTxxo3rTGVA.jpg",
     "plot": "Bilbo Baggins, a hobbit enjoying his quiet life, is swept into an epic quest by Gandalf the Grey and thirteen dwarves who seek to reclaim their mountain home from Smaug, the dragon.",
+    "hintYear": 2012,
     "source": "tmdb"
   },
   "Fast Five": {
-    "at": "2026-12-14T14:17:32.254Z",
+    "at": "2026-12-14T14:25:54.309Z",
     "type": "movie",
     "genre": "",
     "year": "2011",
     "poster": "https://image.tmdb.org/t/p/w500/gEfQjjQwY7fh5bI4GlG0RrBu7Pz.jpg",
     "plot": "Former cop Brian O'Conner partners with ex-con Dom Toretto on the opposite side of the law. Since Brian and Mia Toretto broke Dom out of custody, they've blown across many borders to elude authorities. Now backed into a corner in Rio de Janeiro, they must pull one last job in order to gain their freedom.",
+    "hintYear": 2011,
     "source": "tmdb"
   },
   "Seeker": {
-    "at": "2026-12-14T14:17:32.861Z",
+    "at": "2026-12-14T14:25:54.460Z",
     "type": "series",
     "genre": "",
     "year": "2008",
     "poster": "https://image.tmdb.org/t/p/w500/ibclBUwEjsvfi8hpdO2i9jdOMUI.jpg",
     "plot": "The adventures of woodsman Richard Cypher, who discovers that he was born to fulfill a prophecy of becoming a guardian hero to oppressed people. With the help of a mysterious woman named Kahlan and a wise old wizard named Zedd, he must stop a ruthless and bloodthirsty tyrant from unleashing an ancient evil and enslaving the world.",
+    "hintYear": 2008,
     "source": "tmdb"
   },
   "Flash Point": {
-    "at": "2026-12-14T14:17:32.710Z",
+    "at": "2026-12-14T14:25:54.446Z",
     "type": "movie",
     "genre": "",
     "year": "2007",
     "poster": "https://image.tmdb.org/t/p/w500/kGhdfgVzFH9kO5UpVM4TzS0IdtB.jpg",
     "plot": "Detective Sergeant Ma Jun, known for dispensing his own brand of justice during arrests, teams up with an undercover cop, Wilson, to try and bring down three merciless Vietnamese brothers running a smuggling ring in the months before mainland China's takeover of Hong Kong. Jun pursues the gang tirelessly, sometimes ignoring police protocols. A showdown is inevitable!",
+    "hintYear": 2007,
     "source": "tmdb"
   },
   "The Fast and the Furious: Tokyo Drift": {
-    "at": "2026-12-14T14:17:32.650Z",
+    "at": "2026-12-14T14:25:54.440Z",
     "type": "movie",
     "genre": "",
     "year": "2006",
     "poster": "https://image.tmdb.org/t/p/w500/46xqGOwHbh2TH2avWSw3SMXph4E.jpg",
     "plot": "In order to avoid a jail sentence, Sean Boswell heads to Tokyo to live with his military father. In a low-rent section of the city, Sean gets caught up in the underground world of drift racing",
+    "hintYear": 2006,
     "source": "tmdb"
   },
   "Gifted Hands: The Ben Carson Story": {
-    "at": "2026-12-14T14:17:32.240Z",
+    "at": "2026-12-14T14:25:54.309Z",
     "type": "movie",
     "genre": "",
     "year": "2009",
     "poster": "https://image.tmdb.org/t/p/w500/4NxxtiqezjUmUxoDTOjO5FeJvFt.jpg",
     "plot": "Gifted Hands: The Ben Carson Story is a movie based on the life story of world-renowned neurosurgeon Ben Carson from 1961 to 1987.",
+    "hintYear": 2009,
     "source": "tmdb"
   },
   "Goal!": {
-    "at": "2026-12-14T14:17:32.696Z",
+    "at": "2026-12-14T14:25:54.455Z",
     "type": "series",
     "genre": "",
     "year": "1990",
     "poster": "https://image.tmdb.org/t/p/w500/hNgJnanC4sapQ3GCCrR8g2FYdao.jpg",
     "plot": "",
+    "hintYear": 2005,
     "source": "tmdb"
   },
   "Counter Strike": {
-    "at": "2026-12-14T14:17:32.754Z",
+    "at": "2026-12-14T14:25:54.446Z",
     "type": "movie",
     "genre": "",
     "year": "",
     "poster": "",
     "plot": "Michael Jai White plays an elite Delta Force operator. When a routine prison transfer erupts into a full-scale ambush, he gets trapped in a brutal kill zone controlled by a fanatical army. Cut off and outnumbered, he must fight through waves of enemies before an incoming airstrike decimates everything.",
+    "hintYear": 2002,
     "source": "tmdb"
   },
   "Blue Streak": {
-    "at": "2026-12-14T14:17:33.243Z",
+    "at": "2026-12-14T14:25:54.569Z",
     "type": "movie",
     "genre": "",
     "year": "1999",
     "poster": "https://image.tmdb.org/t/p/w500/jek2osBtFhzU6Hjj7yp1egOtbqO.jpg",
     "plot": "Miles Logan is a jewel thief who just hit the big time by stealing a huge diamond. However, after two years in jail, he comes to find out that he hid the diamond in a police building that was being built at the time of the robbery. In an attempt to regain his diamond, he poses as an LAPD detective.",
+    "hintYear": 1999,
     "source": "tmdb"
   },
   "Apocalypse Now": {
-    "at": "2026-12-14T14:17:33.231Z",
+    "at": "2026-12-14T14:25:54.582Z",
     "type": "movie",
     "genre": "",
     "year": "1979",
     "poster": "https://image.tmdb.org/t/p/w500/gQB8Y5RCMkv2zwzFHbUJX3kAhvA.jpg",
     "plot": "At the height of the Vietnam war, Captain Benjamin Willard is sent on a dangerous mission that, officially, \"does not exist, nor will it ever exist.\" His goal is to locate - and eliminate - a mysterious Green Beret Colonel named Walter Kurtz, who has been leading his personal army on illegal guerrilla missions into enemy territory.",
+    "hintYear": 1979,
     "source": "tmdb"
   },
   "The Fast and the Furious": {
-    "at": "2026-12-14T14:17:33.280Z",
+    "at": "2026-12-14T14:25:54.976Z",
     "type": "movie",
     "genre": "",
     "year": "2006",
     "poster": "https://image.tmdb.org/t/p/w500/46xqGOwHbh2TH2avWSw3SMXph4E.jpg",
     "plot": "In order to avoid a jail sentence, Sean Boswell heads to Tokyo to live with his military father. In a low-rent section of the city, Sean gets caught up in the underground world of drift racing",
+    "hintYear": 2001,
     "source": "tmdb"
   },
   "65 Million Years": {
@@ -1838,93 +1924,103 @@
     "at": "2026-12-14T14:17:32.649Z"
   },
   "1898 Our Last Men In The Philippines": {
-    "at": "2026-12-14T14:17:33.662Z",
+    "at": "2026-12-14T14:25:55.311Z",
     "type": "movie",
     "genre": "",
     "year": "2016",
     "poster": "https://image.tmdb.org/t/p/w500/q2CbFRigH5qz8v68Q5GbadSMcOz.jpg",
     "plot": "The Philippines, 1898. Fifty Spanish soldiers arrive in the small village of Baler to rebuild an outpost. Although the war against the Filipinos and their American allies is almost lost, as is the Spanish Empire, the garrison will endure a cruel siege for eleven months. They will be the last to surrender.",
+    "hintYear": 2017,
     "source": "tmdb"
   },
   "The Bayou": {
-    "at": "2026-12-14T14:17:33.232Z",
+    "at": "2026-12-14T14:25:55.189Z",
     "type": "movie",
     "genre": "",
     "year": "2025",
     "poster": "https://image.tmdb.org/t/p/w500/sf6j1SbgDf7VTjL1MRq5MAQSOyE.jpg",
     "plot": "Vacation turns disaster when Houston grad Kyle and her friends survive a plane crash in the desolate Louisiana everglades, only to discover there's something way more dangerous lurking in the shallows.",
+    "hintYear": 2025,
     "source": "tmdb"
   },
   "State of Siege": {
-    "at": "2026-12-14T14:17:33.232Z",
+    "at": "2026-12-14T14:25:54.584Z",
     "type": "series",
     "genre": "",
     "year": "2020",
     "poster": "https://image.tmdb.org/t/p/w500/pkjl01eKq0pWbCBQutkgPE8Bptx.jpg",
     "plot": "When Mumbai was under siege in 2008, it was the NSG commandos that came to its rescue. Witness the untold stories of the brave heroes and the lesser-known facts of the horrid Mumbai attacks that shook the whole world.",
+    "hintYear": 1972,
     "source": "tmdb"
   },
   "Ninja Shadow Of A Tear": {
-    "at": "2026-12-14T14:17:33.674Z",
+    "at": "2026-12-14T14:25:55.299Z",
     "type": "movie",
     "genre": "",
     "year": "2013",
     "poster": "https://image.tmdb.org/t/p/w500/f4i1wzuyFXv6NHREAy4fPPGSH7E.jpg",
     "plot": "Fight everyone and trust no one: it's the code of survival practiced by martial-arts master Casey Bowman after his life of domestic bliss is shattered by a savage act of violence. Vowing revenge, the fearless American stealthily tracks the killer from Osaka to Bangkok to Rangoon with the help of a wise and crafty sensei. His only clues: a series of victims whose necks bear the distinctive mark of strangulation by barbed wire. Fighting to avenge as well as to survive, Casey must sharpen his razor-like responses and take his battle skills to the next level, even using deep meditation to fake his own death. His target: the sinister drug lord Goro, who is flooding the streets with deadly meth cooked at his remote jungle factory. To prepare for his ultimate confrontation, Casey must finally become an invisible warrior worthy of the name Ninja. But just when his prey is cornered, an unexpected twist shows Casey that his battle is only beginning: he truly can trust no one.",
+    "hintYear": 2013,
     "source": "tmdb"
   },
   "Snow White and the Seven Samurai": {
-    "at": "2026-12-14T14:17:34.121Z",
+    "at": "2026-12-14T14:25:55.447Z",
     "type": "movie",
     "genre": "",
     "year": "2024",
     "poster": "https://image.tmdb.org/t/p/w500/s9Ztg1Z2c2r8YsRH10H8oM3LUIK.jpg",
     "plot": "Left for dead by her rich and powerful stepmother, Snow White is taken in by a team of assassins who train her in their ways of fighting. As her stepmother becomes more and more powerful, Snow White and the samurai take up arms to topple her once and for all.",
+    "hintYear": 2024,
     "source": "tmdb"
   },
   "Pirates of the Caribbean 5": {
-    "at": "2026-12-14T14:17:34.143Z",
+    "at": "2026-12-14T14:25:55.449Z",
     "type": "movie",
     "genre": "",
     "year": "2017",
     "poster": "https://image.tmdb.org/t/p/w500/6lAPOAFYFWIO3SQRemEY2wInQMC.jpg",
     "plot": "Thrust into an all-new adventure, a down-on-his-luck Capt. Jack Sparrow feels the winds of ill-fortune blowing even more strongly when deadly ghost sailors led by his old nemesis, the evil Capt. Salazar, escape from the Devil's Triangle. Jack's only hope of survival lies in seeking out the legendary Trident of Poseidon, but to find it, he must forge an uneasy alliance with a brilliant and beautiful astronomer and a headstrong young man in the British navy.",
+    "hintYear": 2017,
     "source": "tmdb"
   },
   "Triad Underworld": {
-    "at": "2026-12-14T14:17:34.580Z",
+    "at": "2026-12-14T14:25:55.579Z",
     "type": "movie",
     "genre": "",
     "year": "1995",
     "poster": "https://image.tmdb.org/t/p/w500/9C80qHKjbwgxDko88z6rxZ33Jjw.jpg",
     "plot": "Tatsuhito, a cop, pursues Chinese warlord Wang through the underworld of Shinjuku and over to Taiwan.",
+    "hintYear": 2004,
     "source": "tmdb"
   },
   "Taare Zameen Par": {
-    "at": "2026-12-14T14:17:35.104Z",
+    "at": "2026-12-14T14:25:56.108Z",
     "type": "movie",
     "genre": "",
     "year": "2007",
     "poster": "https://image.tmdb.org/t/p/w500/puHRt6Raovm5ujGCdwLWvRv4NHU.jpg",
     "plot": "Ishaan Awasthi is an eight-year-old whose world is filled with wonders that no one else seems to appreciate. Colours, fish, dogs, and kites don't seem important to the adults, who are much more interested in things like homework, marks, and neatness. Ishaan cannot seem to get anything right in class; he is then sent to boarding school, where his life changes forever.",
+    "hintYear": 2020,
     "source": "tmdb"
   },
   "Rama Banam": {
-    "at": "2026-12-14T14:17:35.098Z",
+    "at": "2026-12-14T14:25:56.101Z",
     "type": "movie",
     "genre": "",
     "year": "2023",
     "poster": "https://image.tmdb.org/t/p/w500/gYpJc2TdwJugZF3cG7o7HWwixQy.jpg",
     "plot": "Years after running away from his pacifist brother Rajaram, Vicky lives as a gangster in Kolkata. When Vicky returns home, Rajaram's organic food business empire is in the doldrums because his rival GK is conspiring against it. Can Vicky save his brother's business in time and teach GK a lesson?",
+    "hintYear": 2023,
     "source": "tmdb"
   },
   "Hope 1": {
-    "at": "2026-12-14T14:17:35.096Z",
+    "at": "2026-12-14T14:25:56.112Z",
     "type": "movie",
     "genre": "",
     "year": "2020",
     "poster": "https://image.tmdb.org/t/p/w500/y0SSQMTCqEW4PGcax4ccMISCBIN.jpg",
     "plot": "It is the 30th millennium. Humanity is caught in the midst of a fratricidal war between those of the meta-human Space Marines who are loyal to the Emperor, and those who no longer are.\r The once noble warriors of the XII and XVII legions are cutting a bloody path throughout the realm of Ultramar, committing boundless atrocities out of sheer spite and hatred for their cousins belonging to the XIII legion.\r In this episode we gain a glimpse of the aftermath of the battle on planet Sathus, and the living nightmare taking place on a starship manned by traitorous legionaries, as they bide their time on the approach to planet Calth.",
+    "hintYear": 2006,
     "source": "tmdb"
   },
   "Southern Shaolin": {
@@ -1937,21 +2033,23 @@
     "source": "omdb"
   },
   "Khatarnak Khiladi": {
-    "at": "2026-12-14T14:17:35.926Z",
+    "at": "2026-12-14T14:25:56.365Z",
     "type": "movie",
     "genre": "",
     "year": "2014",
     "poster": "https://image.tmdb.org/t/p/w500/b3PM4bEQ1txDR30D2K79gGwvRIJ.jpg",
     "plot": "A man travels to Mumbai in search of his estranged brother, a feared figure in the criminal underworld. As he follows the trail through gang rivalries and shifting alliances, he uncovers a complex web of loyalty, deception, and violence that blurs the line between justice and revenge.",
+    "hintYear": 2004,
     "source": "tmdb"
   },
   "Russkiy Reyd": {
-    "at": "2026-12-14T14:17:35.984Z",
+    "at": "2026-12-14T14:25:56.360Z",
     "type": "movie",
     "genre": "",
     "year": "2020",
     "poster": "https://image.tmdb.org/t/p/w500/58j2eRQ1W9NnKuETQBXg22O0jIL.jpg",
     "plot": "Nikita, a former Russian Spetsnaz operative, is hired to neutralize the large private security force at a local factory so that his shady employer can extort the business from the factory owner. But Nikita and his group of highly trained fighters get more than they bargained for when it turns out the factory is actually owned by a dangerous warlord connected to the Russian military. By the time the 'hostile takeover' is complete, Nikita reveals that he has orchestrated his own secret mission to take personal revenge on the most dangerous man in Russia.",
+    "hintYear": 2020,
     "source": "tmdb"
   },
   "Sankrathiki Vasthunam": {
@@ -1965,58 +2063,64 @@
     "at": "2026-12-14T14:17:36.376Z"
   },
   "Bao biao": {
-    "at": "2026-12-14T14:17:35.952Z",
+    "at": "2026-12-14T14:25:56.371Z",
     "type": "movie",
     "genre": "",
     "year": "",
     "poster": "https://image.tmdb.org/t/p/w500/5loU9JZTeq5Dze3bhvrZQNf1Iv9.jpg",
     "plot": "This film tells the story of the hero song Yanzu from an ignorant old man to a determined, steady and responsible man. In the film, song Yanzu, the man in the house, meets the resurrected doll, the beautiful girl MIA. MIA thinks that a Zhai is her lord, and she listens to him and has a secret affection for him. However, a Zhai always adores her company colleague Bing Bing. In Bing Bing Bing's dilemma, she repeatedly pays attention and finally gets her heart. At this time, Bingbing finds out Mia's existence and is very angry, and thinks that a Zhai has cheated her feelings by stepping on two boats. In front of the two girls, a Zhai satirizes Mia and lets her leave her life.",
+    "hintYear": 1976,
     "source": "tmdb"
   },
   "Kla Fun": {
-    "at": "2026-12-14T14:17:36.764Z",
+    "at": "2026-12-14T14:25:56.628Z",
     "type": "movie",
     "genre": "",
     "year": "2023",
     "poster": "https://image.tmdb.org/t/p/w500/r6vVnsWyESNpiamrfBvnxXYcWlZ.jpg",
     "plot": "A fast-paced action drama about siblings desperately needing money for their mother's treatment. Then the brother, who is the stunt performer, inevitably needs to be involved with.",
+    "hintYear": 2023,
     "source": "tmdb"
   },
   "Fierce Buddha Warriors": {
-    "at": "2026-12-14T14:17:37.191Z",
+    "at": "2026-12-14T14:25:57.229Z",
     "type": "movie",
     "genre": "",
     "year": "2021",
     "poster": "https://image.tmdb.org/t/p/w500/spEiyKBrvqDk0uF4HSe3qtXWSm3.jpg",
     "plot": "During the Republic of China pirate leader Cai Yan was framed. Later, under the guise of amnesia, he was taken in by the abbot of the South Shaolin Temple, Huiyuan. In the face of pirates chasing and killing the Southern Shaolin disciples, they used flesh and blood to protect the villagers, and also influenced Cai Yan, who did not believe in the world, and helped him grow into a \"The Angry Eye\" who protects the soil and water.",
+    "hintYear": 2021,
     "source": "tmdb"
   },
   "Beyhadh": {
-    "at": "2026-12-14T14:17:37.170Z",
+    "at": "2026-12-14T14:25:57.230Z",
     "type": "series",
     "genre": "",
     "year": "2016",
     "poster": "https://image.tmdb.org/t/p/w500/hajn95EurLgBeSWrQQj8XUQOpcz.jpg",
     "plot": "Maya Mehrotra, a glamorous yet troubled businesswoman, falls into a consuming obsession with Arjun, an easygoing photographer. As Arjun gets drawn into her intoxicating world, Maya's desperate need for control spirals into dangerous manipulation and paranoia, trapping everyone around them in a deadly web of limitless love.",
+    "hintYear": 2016,
     "source": "tmdb"
   },
   "Lightning Fists of Shaolin": {
-    "at": "2026-12-14T13:16:28.323Z",
+    "at": "2026-12-14T14:25:57.358Z",
     "type": "movie",
-    "genre": "Action, Drama",
+    "genre": "",
     "year": "1984",
-    "poster": "https://m.media-amazon.com/images/M/MV5BNmU1MzM5OTAtMzM1Yi00Y2RkLWFiNzUtMDY5Y2ExMjZmY2EwXkEyXkFqcGc@._V1_SX300.jpg",
-    "plot": "A Kung Fu master finds out that an opium den is destroying the lives of the town he lives in, and vows to put an end to the den, but first he must try to defeat the strongest enemy he has ever faced: his addiction to the drug itself.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/ykvO8i2qE98lsWXkOlIZnrEufJt.jpg",
+    "plot": "A small town is protected by one of the famous Ten Tigers of Kwangtung. The town is very safe as Ti Lung and his Kung Fu students patrol for criminals. Enter the rival Kung Fu school whom Ti Lung's students have beaten in a lion dance competition and then humiliated in a brawl. The rival school is joined by an opium dealing Kung Fu master who plans to turn the town into a community of addicts!",
+    "hintYear": 1984,
+    "source": "tmdb"
   },
   "The New Legend Of Shaolin": {
-    "at": "2026-12-14T13:16:28.462Z",
+    "at": "2026-12-14T14:25:57.382Z",
     "type": "movie",
-    "genre": "Action, Adventure, Comedy",
+    "genre": "",
     "year": "1994",
-    "poster": "https://m.media-amazon.com/images/M/MV5BMTQ2Mzc2MTE2MV5BMl5BanBnXkFtZTgwODE2NTkwMzE@._V1_QL75_UY562_CR21,0,380,562_.jpg",
-    "plot": "It takes a father and son team to battle the forces of evil throughout China, fighting with honor to defend the weak through fast-motion kung fu.",
-    "source": "omdb"
+    "poster": "https://image.tmdb.org/t/p/w500/57kngzlMiKkn6yg5lDfcxNmcYF4.jpg",
+    "plot": "A young father and his infant son are beset by forces of evil and corruption. They wander China, upholding their sense of honor and protecting the weak. When they are forced into combat, spectacular and hilarious fast-motion kung fu sequences follow. In the end, they must call on all of their abilities in a battle royale, to attempt to vanquish a supernatural man-monster or die trying.",
+    "hintYear": 1994,
+    "source": "tmdb"
   },
   "The Last Sunrise": {
     "type": "movie",
@@ -2030,12 +2134,13 @@
     "note": "year-hint corrected after wrong-film match (2005 short war film)"
   },
   "Central inteligence": {
-    "at": "2026-12-14T14:17:20.667Z",
+    "at": "2026-12-14T14:25:50.465Z",
     "type": "movie",
     "genre": "",
     "year": "2016",
     "poster": "https://image.tmdb.org/t/p/w500/hXQVMbRNpf7c93e8clMY4W5DRm6.jpg",
     "plot": "Calvin Joyner, a mild-mannered accountant whose high school glory days are long behind him, reconnects with an awkward pal from high school through Facebook. After meeting up, Calvin’s mundane life takes an unexpectedly thrilling turn when he's thrust into the world of international espionage.",
+    "hintYear": 2016,
     "source": "tmdb"
   },
   "Weapons - B Gaheza": {
@@ -2049,12 +2154,13 @@
     "at": "2026-12-14T14:17:21.075Z"
   },
   "Beware Boiúna": {
-    "at": "2026-12-14T14:17:21.080Z",
+    "at": "2026-12-14T14:25:50.595Z",
     "type": "movie",
     "genre": "",
     "year": "2026",
     "poster": "https://image.tmdb.org/t/p/w500/tENVMxKvOkslv8kagVNdIEQ13RT.jpg",
     "plot": "A medical mission deep in the Amazon becomes a desperate fight for survival when a colossal ancient predator awakens, turning the jungle into a deadly battleground where nature decides who lives and dies.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Final Destination Bloodlines - Sankara m": {
@@ -2063,48 +2169,53 @@
     "at": "2026-12-14T14:17:21.524Z"
   },
   "Bāhubali 2: The Conclusion": {
-    "at": "2026-12-14T14:17:21.544Z",
+    "at": "2026-12-14T14:25:50.740Z",
     "type": "movie",
     "genre": "",
     "year": "2017",
     "poster": "https://image.tmdb.org/t/p/w500/21sC2assImQIYCEDA84Qh9d1RsK.jpg",
     "plot": "When Mahendra, the son of Bāhubali, learns about his heritage, he begins to look for answers. His story is juxtaposed with past events that unfolded in the Mahishmati Kingdom.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "The Rajasaab": {
-    "at": "2026-12-14T14:17:21.927Z",
+    "at": "2026-12-14T14:25:50.917Z",
     "type": "movie",
     "genre": "",
     "year": "2026",
     "poster": "https://image.tmdb.org/t/p/w500/nvK6gYa4diCnQkDVN42uoYXPrdT.jpg",
     "plot": "Seeking his lost grandfather, a young man enters a haunted mansion and awakens a family curse powerful enough to upend both his life and reality.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Vengeance - Fire": {
-    "at": "2026-12-14T14:17:21.940Z",
+    "at": "2026-12-14T14:25:51.283Z",
     "type": "movie",
     "genre": "",
     "year": "1982",
     "poster": "https://image.tmdb.org/t/p/w500/9bQkUFjNHmk7sAdngchOdZJSPON.jpg",
     "plot": "A gang of assassins murder Wendy’s husband, Johan, during their honeymoon. Handoko, the gang leader orders his girlfriend, Hany, who is actually Windy’s friend, to capture her. Later, we see Windy becoming a disciple of Harun the cleric, who is also her father’s teacher. After the tutelage, Windy returns to find her husband’s murderer. She disguises as a taxi driver and helps the police arrest many criminals. Hany, who is actually a police undercover in Handoko’s gang, shows up once again. Both infiltrate Handoko’s headquarters but are captured. When they finally escape, they release Handoko’s prisoners.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "From the Ashes: The Pit": {
-    "at": "2026-12-14T14:17:21.968Z",
+    "at": "2026-12-14T14:25:50.897Z",
     "type": "movie",
     "genre": "",
     "year": "2026",
     "poster": "https://image.tmdb.org/t/p/w500/9jpq7YSNIwY4Wua15QM0lmGp3zn.jpg",
     "plot": "Trapped in an underground pit during a storm, three students from an all-girls school must confront their personal conflicts as they fight to survive.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Agent Zeta": {
-    "at": "2026-12-14T14:17:21.971Z",
+    "at": "2026-12-14T14:25:50.894Z",
     "type": "movie",
     "genre": "",
     "year": "2026",
     "poster": "https://image.tmdb.org/t/p/w500/1cKLG9KMoCjsgFB8Nw1EuglteVi.jpg",
     "plot": "Four Spanish ex-intelligence officers are assassinated simultaneously worldwide. The CNI discovers all participated in the covert \"Operation Ciénaga\" decades ago in Colombia. Zeta, the CNI's best operative, must hunt and protect the sole survivor, facing his deadliest global mission yet. Top Colombian agent Alfa will join Zeta, seemingly knowing more about \"Ciénaga\"'s secrets than him.",
+    "hintYear": 2026,
     "source": "tmdb"
   },
   "Burn (18+)": {
@@ -2303,12 +2414,13 @@
     "at": "2026-12-14T14:17:27.285Z"
   },
   "The Cursed: Dead Man's Prey": {
-    "at": "2026-12-14T14:17:27.658Z",
+    "at": "2026-12-14T14:25:52.884Z",
     "type": "movie",
     "genre": "",
     "year": "2021",
     "poster": "https://image.tmdb.org/t/p/w500/7Bvbaztl8M2kn3vjfveaMQhcWk0.jpg",
     "plot": "Following a brutal murder case, the police are baffled to find out that the assailant, whose body was found on the scene with the victim, had already been dead for three months. Meanwhile, journalist Jin-hee sets up a live interview with an anonymous caller claiming he is the true killer behind the mysterious murder. When the man announces three more murders will occur in the hands of the undead, Jin-hee must face the sinister forces beyond understanding.",
+    "hintYear": 2024,
     "source": "tmdb"
   },
   "Wanted Girlfriend (18+)": {
@@ -2367,12 +2479,13 @@
     "at": "2026-12-14T14:17:28.574Z"
   },
   "Lady Voye": {
-    "at": "2026-12-14T14:17:28.578Z",
+    "at": "2026-12-14T14:25:53.159Z",
     "type": "series",
     "genre": "",
     "year": "2023",
     "poster": "https://image.tmdb.org/t/p/w500/5BqzppbUELOLDUSuS8d9mWz97iH.jpg",
     "plot": "A talented, voyeuristic hacker finds herself thrust into a dangerous investigation after her sex worker neighbor leaves for a weekend trip.",
+    "hintYear": 2023,
     "source": "tmdb"
   },
   "Fair Play (18+)": {
@@ -2411,12 +2524,13 @@
     "at": "2026-12-14T14:17:29.723Z"
   },
   "Ask Me What You Want (Pídeme lo que quieras) (18+)": {
-    "at": "2026-12-14T14:17:30.141Z",
+    "at": "2026-12-14T14:25:53.297Z",
     "type": "movie",
     "genre": "",
     "year": "2024",
     "poster": "https://image.tmdb.org/t/p/w500/yZXYCiZQPB7Ui6D5206W1zDKv8P.jpg",
     "plot": "After his father's death, Eric Zimmerman travels to Spain to oversee his company's branches. In Madrid, he falls for Judith and engage in an intense, erotic relationship full of exploration. However, Eric fears his secret may end their affair.",
+    "hintYear": 2023,
     "source": "tmdb"
   },
   "Kiss and Kill (18+)": {
@@ -2430,12 +2544,13 @@
     "at": "2026-12-14T14:17:30.535Z"
   },
   "Dragon Quest: Faqiu Heavenly Coffin": {
-    "at": "2026-12-14T14:17:30.545Z",
+    "at": "2026-12-14T14:25:53.435Z",
     "type": "movie",
     "genre": "",
     "year": "2021",
     "poster": "https://image.tmdb.org/t/p/w500/tjEENgM9uPlwRGfOePj4G3FW0wG.jpg",
     "plot": "",
+    "hintYear": 2021,
     "source": "tmdb"
   },
   "Bad Sister (18+)": {
@@ -2459,12 +2574,13 @@
     "at": "2026-12-14T14:17:30.977Z"
   },
   "Immortal & Demons": {
-    "at": "2026-12-14T14:17:30.996Z",
+    "at": "2026-12-14T14:25:53.582Z",
     "type": "movie",
     "genre": "",
     "year": "2018",
     "poster": "https://image.tmdb.org/t/p/w500/44iWFMREqmIOWMegI7CGSWaAJW4.jpg",
     "plot": "",
+    "hintYear": 2018,
     "source": "tmdb"
   },
   "Addicted (18+)": {
@@ -2518,21 +2634,23 @@
     "at": "2026-12-14T14:17:31.829Z"
   },
   "Fast & Furious 4": {
-    "at": "2026-12-14T14:17:32.230Z",
+    "at": "2026-12-14T14:25:54.306Z",
     "type": "movie",
     "genre": "",
     "year": "2009",
     "poster": "https://image.tmdb.org/t/p/w500/lUtVoRukW7WNtUySwd8hWlByBds.jpg",
     "plot": "When a crime brings them back to L.A., fugitive ex-con Dom Toretto reignites his feud with agent Brian O'Conner. But as they are forced to confront a shared enemy, Dom and Brian must give in to an uncertain new trust if they hope to outmaneuver him. And the two men will find the best way to get revenge: push the limits of what's possible behind the wheel.",
+    "hintYear": 2009,
     "source": "tmdb"
   },
   "My Father's Will": {
-    "at": "2026-12-14T14:17:32.249Z",
+    "at": "2026-12-14T14:25:54.312Z",
     "type": "movie",
     "genre": "",
     "year": "2009",
     "poster": "https://image.tmdb.org/t/p/w500/a468kzjBqeMcui1NXqTVAoRr7Li.jpg",
     "plot": "Ferro Olivetti, a billionaire playboy and businessman, promises to fulfill his dying father's final request: to live one month without his wealth.",
+    "hintYear": 2009,
     "source": "tmdb"
   },
   "Jism 2 (18+)": {
@@ -2586,39 +2704,43 @@
     "at": "2026-12-14T14:17:33.535Z"
   },
   "Bichagadu 2": {
-    "at": "2026-12-14T14:17:33.650Z",
+    "at": "2026-12-14T14:25:55.318Z",
     "type": "movie",
     "genre": "",
     "year": "2023",
     "poster": "https://image.tmdb.org/t/p/w500/sZ6b5VYTZRFI1Q66tsOQXKokre7.jpg",
     "plot": "A poor man with a painful past becomes a victim of illegal brain replacement surgery, leaving him to struggle in the shoes of a rich billionaire.",
+    "hintYear": 2023,
     "source": "tmdb"
   },
   "Triad Wars [Fatal Move]": {
-    "at": "2026-12-14T14:17:33.651Z",
+    "at": "2026-12-14T14:25:55.313Z",
     "type": "movie",
     "genre": "",
     "year": "2008",
     "poster": "https://image.tmdb.org/t/p/w500/hkR9GwWsvPuo80Tip9Y6YudS2I8.jpg",
     "plot": "In the midst of a violent gang war, a series of misfortunes threaten the fate of a gang boss and his mob.",
+    "hintYear": 2008,
     "source": "tmdb"
   },
   "Saw VII 3D: The Final Chapter": {
-    "at": "2026-12-14T14:17:33.669Z",
+    "at": "2026-12-14T14:25:55.313Z",
     "type": "movie",
     "genre": "",
     "year": "2010",
     "poster": "https://image.tmdb.org/t/p/w500/qHCZ6LjtmqWDfXXN28TlIC9OppK.jpg",
     "plot": "As a deadly battle rages over Jigsaw's brutal legacy, a group of Jigsaw survivors gathers to seek the support of self-help guru and fellow survivor Bobby Dagen, a man whose own dark secrets unleash a new wave of terror.",
+    "hintYear": 2010,
     "source": "tmdb"
   },
   "Step Up 4: Step Up Revolution": {
-    "at": "2026-12-14T14:17:33.740Z",
+    "at": "2026-12-14T14:25:55.319Z",
     "type": "movie",
     "genre": "",
     "year": "2012",
     "poster": "https://image.tmdb.org/t/p/w500/jMpwxmk3r7Aq36GcqMbCuP9DJYQ.jpg",
     "plot": "Emily arrives in Miami with aspirations to become a professional dancer. She sparks with Sean, the leader of a dance crew whose neighborhood is threatened by Emily's father's development plans.",
+    "hintYear": 2012,
     "source": "tmdb"
   },
   "Dhoom 1": {
@@ -2627,48 +2749,53 @@
     "at": "2026-12-14T14:17:33.992Z"
   },
   "Pirates of the Caribbean 4": {
-    "at": "2026-12-14T14:17:34.112Z",
+    "at": "2026-12-14T14:25:55.449Z",
     "type": "movie",
     "genre": "",
     "year": "2011",
     "poster": "https://image.tmdb.org/t/p/w500/keGfSvCmYj7CvdRx36OdVrAEibE.jpg",
     "plot": "When Jack crosses paths with a woman from his past, he's not sure if it's love...or if she's a ruthless con artist using him to find the fabled Fountain of Youth.",
+    "hintYear": 2011,
     "source": "tmdb"
   },
   "Kung Fu Panda 1": {
-    "at": "2026-12-14T14:17:34.118Z",
+    "at": "2026-12-14T14:25:55.446Z",
     "type": "movie",
     "genre": "",
     "year": "2013",
     "poster": "https://image.tmdb.org/t/p/w500/7ghEy5r7JhQLFUtA8AG7C2KEbrD.jpg",
     "plot": "",
+    "hintYear": 2013,
     "source": "tmdb"
   },
   "Pirates of the Caribbean 2": {
-    "at": "2026-12-14T14:17:34.120Z",
+    "at": "2026-12-14T14:25:55.443Z",
     "type": "movie",
     "genre": "",
     "year": "2006",
     "poster": "https://image.tmdb.org/t/p/w500/uXEqmloGyP7UXAiphJUu2v2pcuE.jpg",
     "plot": "Captain Jack Sparrow’s got a blood debt to pay: he owes his soul to the legendary Davy Jones, ghastly Ruler of the Ocean Depths. To escape eternal servitude aboard the Flying Dutchman, ever-crafty Jack must track down the still-beating heart of Jones. But he won’t do it alone: Will Turner and Elizabeth Swann are drawn back into another one of his perilous quests—assuming they can evade execution for aiding a pirate.",
+    "hintYear": 2006,
     "source": "tmdb"
   },
   "Pirates of the Caribbean 1": {
-    "at": "2026-12-14T14:17:34.127Z",
+    "at": "2026-12-14T14:25:55.444Z",
     "type": "movie",
     "genre": "",
     "year": "2003",
     "poster": "https://image.tmdb.org/t/p/w500/poHwCZeWzJCShH7tOjg8RIoyjcw.jpg",
     "plot": "Captain Jack Sparrow's idyllic pirate life capsizes after the cursed Captain Barbossa steals his ship, the Black Pearl, and attacks the town of Port Royal. Blacksmith Will Turner reluctantly teams with pirate Jack to rescue the governor's daughter Elizabeth Swann, only to uncover a terrifying curse that turns Barbossa’s crew into the undead.",
+    "hintYear": 2003,
     "source": "tmdb"
   },
   "Pirates of the Caribbean 3": {
-    "at": "2026-12-14T14:17:34.145Z",
+    "at": "2026-12-14T14:25:55.447Z",
     "type": "movie",
     "genre": "",
     "year": "2011",
     "poster": "https://image.tmdb.org/t/p/w500/keGfSvCmYj7CvdRx36OdVrAEibE.jpg",
     "plot": "When Jack crosses paths with a woman from his past, he's not sure if it's love...or if she's a ruthless con artist using him to find the fabled Fountain of Youth.",
+    "hintYear": 2011,
     "source": "tmdb"
   },
   "Ninja [PK]": {
@@ -2682,48 +2809,53 @@
     "at": "2026-12-14T14:17:34.417Z"
   },
   "The Expendables 1": {
-    "at": "2026-12-14T14:17:34.520Z",
+    "at": "2026-12-14T14:25:55.574Z",
     "type": "movie",
     "genre": "",
     "year": "2010",
     "poster": "https://image.tmdb.org/t/p/w500/j09ZkH6R4JWVylBcDai1laCmGw7.jpg",
     "plot": "Barney Ross leads a band of highly skilled mercenaries including knife enthusiast Lee Christmas, a martial arts expert Yin Yang, heavy weapons specialist Hale Caesar, demolitionist Toll Road, and a loose-cannon sniper Gunner Jensen. When the group is commissioned by the mysterious Mr. Church to assassinate the dictator of a small South American island, Barney and Lee visit the remote locale to scout out their opposition and discover the true nature of the conflict engulfing the city.",
+    "hintYear": 2010,
     "source": "tmdb"
   },
   "Underworld 3: Rise of the Lycans": {
-    "at": "2026-12-14T14:17:34.523Z",
+    "at": "2026-12-14T14:25:55.573Z",
     "type": "movie",
     "genre": "",
     "year": "2009",
     "poster": "https://image.tmdb.org/t/p/w500/yW9gF7rGn8EoV8B8rxOx1xjxVZf.jpg",
     "plot": "A prequel to the first two Underworld films, this fantasy explains the origins of the feud between the Vampires and the Lycans. Aided by his secret love, Sonja, courageous Lucian leads the Lycans in battle against brutal Vampire king Viktor. Determined to break the king's enslavement of his people, Lucian faces off against the Death Dealer army in a bid for Lycan independence.",
+    "hintYear": 2009,
     "source": "tmdb"
   },
   "Underworld 4: Awakening": {
-    "at": "2026-12-14T14:17:34.534Z",
+    "at": "2026-12-14T14:25:55.574Z",
     "type": "movie",
     "genre": "",
     "year": "2012",
     "poster": "https://image.tmdb.org/t/p/w500/jN0uuc8U6M3sTg9zEaliJV60Stf.jpg",
     "plot": "Having escaped years of imprisonment, vampire warrioress Selene finds herself in a changed world where humans have discovered the existence of both Vampire and Lycan clans and are conducting an all-out war to eradicate both immortal species. Now Selene must battle the humans and a frightening new breed of super Lycans to ensure the death dealers' survival.",
+    "hintYear": 2012,
     "source": "tmdb"
   },
   "Now You See Me 1": {
-    "at": "2026-12-14T14:17:34.564Z",
+    "at": "2026-12-14T14:25:55.571Z",
     "type": "movie",
     "genre": "",
     "year": "2013",
     "poster": "https://image.tmdb.org/t/p/w500/tWsNYbrqy1p1w6K9zRk0mSchztT.jpg",
     "plot": "An FBI agent and an Interpol detective track a team of illusionists who pull off bank heists during their performances and reward their audiences with the money.",
+    "hintYear": 2013,
     "source": "tmdb"
   },
   "Ong-Bak 1: The Thai Warrior": {
-    "at": "2026-12-14T14:17:34.716Z",
+    "at": "2026-12-14T14:25:55.980Z",
     "type": "movie",
     "genre": "",
     "year": "2003",
     "poster": "https://image.tmdb.org/t/p/w500/oagqAwp48dMPoCT94yDJUDOCVPi.jpg",
     "plot": "When the head of a statue sacred to a village is stolen, a young martial artist goes to the big city and finds himself taking on the underworld to retrieve it.",
+    "hintYear": 2003,
     "source": "tmdb"
   },
   "The Old Guard 1": {
@@ -2737,30 +2869,33 @@
     "at": "2026-12-14T14:17:34.993Z"
   },
   "Maze Runner 2: The Scorch Trials": {
-    "at": "2026-12-14T14:17:35.101Z",
+    "at": "2026-12-14T14:25:56.100Z",
     "type": "movie",
     "genre": "",
     "year": "2015",
     "poster": "https://image.tmdb.org/t/p/w500/mYw7ZyejqSCPFlrT2jHZOESZDU3.jpg",
     "plot": "Thomas and his fellow Gladers face their greatest challenge yet: searching for clues about the mysterious and powerful organization known as WCKD. Their journey takes them to the Scorch, a desolate landscape filled with unimaginable obstacles. Teaming up with resistance fighters, the Gladers take on WCKD’s vastly superior forces and uncover its shocking plans for them all.",
+    "hintYear": 2015,
     "source": "tmdb"
   },
   "Underworld 1": {
-    "at": "2026-12-14T14:17:35.102Z",
+    "at": "2026-12-14T14:25:56.104Z",
     "type": "movie",
     "genre": "",
     "year": "2019",
     "poster": "https://image.tmdb.org/t/p/w500/q2QAULFHhjfowHbb5FdQ9j3A0zL.jpg",
     "plot": "all movies from the Drift Series released in 2019",
+    "hintYear": 2019,
     "source": "tmdb"
   },
   "Underworld 2: Evolution": {
-    "at": "2026-12-14T14:17:35.103Z",
+    "at": "2026-12-14T14:25:56.102Z",
     "type": "movie",
     "genre": "",
     "year": "2006",
     "poster": "https://image.tmdb.org/t/p/w500/4yoynvNuQtK3g5RfCuaQMvujSoL.jpg",
     "plot": "As the war between the vampires and the Lycans rages on, Selene, a former member of the Death Dealers (an elite vampire special forces unit that hunts werewolves), and Michael, the werewolf hybrid, work together in an effort to unlock the secrets of their respective bloodlines.",
+    "hintYear": 2006,
     "source": "tmdb"
   },
   "Don't Breathe 1": {
@@ -2779,39 +2914,43 @@
     "at": "2026-12-14T14:17:35.372Z"
   },
   "Pushpa 1": {
-    "at": "2026-12-14T14:17:35.464Z",
+    "at": "2026-12-14T14:25:56.234Z",
     "type": "movie",
     "genre": "",
     "year": "2021",
     "poster": "https://image.tmdb.org/t/p/w500/4DpNRjV7ITZ1GzCvrvCk86th0w.jpg",
     "plot": "As Pushpa, a labourer, rises in the world of red sandalwood smuggling, he ends up making many enemies. However, violence ensues when the police try to topple his illegal business.",
+    "hintYear": 2021,
     "source": "tmdb"
   },
   "Taqdeer: Hello": {
-    "at": "2026-12-14T14:17:35.495Z",
+    "at": "2026-12-14T14:25:56.234Z",
     "type": "movie",
     "genre": "",
     "year": "2017",
     "poster": "https://image.tmdb.org/t/p/w500/8oVa20YGZMi3INlVFkCl453Cs21.jpg",
     "plot": "Avinash/Seenu is a street urchin brought up by his loving adoptive parents Saru and Prakash. The love of his life is the girl he meets during childhood Junnu/Priya, whom fate had snatched away from him. Fourteen long years and they still wait for the day they will meet again. Will destiny help them?",
+    "hintYear": 2017,
     "source": "tmdb"
   },
   "Fast and Furious 2 - 2 Fast 2 Furious": {
-    "at": "2026-12-14T14:17:35.495Z",
+    "at": "2026-12-14T14:25:56.238Z",
     "type": "movie",
     "genre": "",
     "year": "2000",
     "poster": "https://image.tmdb.org/t/p/w500/lBVOg6aOTO0AjJ9VdfdsHYhBVj6.jpg",
     "plot": "Featuring Quentin Willson, Jeremy Clarkson, Vicki Butler-Henderson and Tiff Needell Fast and Furious 2 revisits the most extreme footage recorded from Series 39 through Series 42 of Old Top Gear.",
+    "hintYear": 2000,
     "source": "tmdb"
   },
   "Command0": {
-    "at": "2026-12-14T14:17:35.557Z",
+    "at": "2026-12-14T14:25:56.234Z",
     "type": "movie",
     "genre": "",
     "year": "2003",
     "poster": "https://image.tmdb.org/t/p/w500/ml2qpgt8WB75mxqmWVCloaVE0R2.jpg",
     "plot": "Mitsuo Hii's, aka P-Man, girlfriend, Kyoko, is missing. She's been altered and turned into a robot by the evil pervert Otaki-Kyō chinman. He's recruited by F Gang to fight a duel with P-Man, whose transformation circuit is destroyed and he's captured. P-Man is in mortal danger! What will happen now?",
+    "hintYear": 2003,
     "source": "tmdb"
   },
   "The Greatest of All Time Chapter 2": {
@@ -2825,21 +2964,23 @@
     "at": "2026-12-14T14:17:35.819Z"
   },
   "The Beast Below - Leio": {
-    "at": "2026-12-14T14:17:35.951Z",
+    "at": "2026-12-14T14:25:56.358Z",
     "type": "movie",
     "genre": "",
     "year": "2022",
     "poster": "https://image.tmdb.org/t/p/w500/51qe9kCB0e0TYVKxZ6f9QSXrWNH.jpg",
     "plot": "An adventure comedy that follows a once-famous singer who returns to his hometown and takes part in a water field drilling contest, hoping to win a large cash prize. But what they do not realise is that a mysterious beast lurks underground.",
+    "hintYear": 2022,
     "source": "tmdb"
   },
   "Invasie": {
-    "at": "2026-12-14T14:17:35.957Z",
+    "at": "2026-12-14T14:25:56.362Z",
     "type": "movie",
     "genre": "",
     "year": "2024",
     "poster": "https://image.tmdb.org/t/p/w500/wgg7V0xYmkKZjLQtYkToz4jDg1F.jpg",
     "plot": "When neighboring country Veragua suddenly attacks Curaçao and Aruba, the Dutch government is taken completely by surprise. The conflict escalates rapidly. Three young Navy recruits must figure out what is the right thing to do.",
+    "hintYear": 2023,
     "source": "tmdb"
   },
   "Dharma Bodhi - 7aum Arivu": {
@@ -2863,30 +3004,33 @@
     "at": "2026-12-14T14:17:36.241Z"
   },
   "Holiday: A Soldier Is Never Off Duty": {
-    "at": "2026-12-14T14:17:36.346Z",
+    "at": "2026-12-14T14:25:56.495Z",
     "type": "movie",
     "genre": "",
     "year": "2014",
     "poster": "https://image.tmdb.org/t/p/w500/8aPPza9BHumJYl0KAABmOdFbUjm.jpg",
     "plot": "Virat Bakshi, an Indian army soldier on vacation stumbles upon a terror plot to rip Mumbai apart with a series of bomb blasts and must hunt down the sleeper cell of the terror organisation before it's too late.",
+    "hintYear": 2014,
     "source": "tmdb"
   },
   "Furies - Thanh Soi": {
-    "at": "2026-12-14T14:17:36.354Z",
+    "at": "2026-12-14T14:25:56.495Z",
     "type": "movie",
     "genre": "",
     "year": "2022",
     "poster": "https://image.tmdb.org/t/p/w500/h0yjBGTUToMqsQDY1SgkWRZjrgd.jpg",
     "plot": "Bi, a Vietnamese country girl, survives a brutal childhood and escapes to Saigon. There, she is recruited by the mysterious Mrs. Lin, who trains Bi and her new friends Thanh and Hong in killing and sensuality to take down Hai, a Saigon crime lord.",
+    "hintYear": 2022,
     "source": "tmdb"
   },
   "Legend of the Black Scorpion - The Banquet": {
-    "at": "2026-12-14T14:17:36.390Z",
+    "at": "2026-12-14T14:25:56.501Z",
     "type": "movie",
     "genre": "",
     "year": "2006",
     "poster": "https://image.tmdb.org/t/p/w500/yXy5AUyBu74wWfY5zrIo3zJvjnd.jpg",
     "plot": "Crown Prince Wu Luan is in love with Little Wan but left heartbroken when she marries his father, the emperor. The emperor's brother, Li, kills him and Wu Luan tries to avenge his father's death.",
+    "hintYear": 2006,
     "source": "tmdb"
   },
   "Johnny English 1": {
@@ -2905,39 +3049,43 @@
     "at": "2026-12-14T14:17:36.668Z"
   },
   "X Men 1": {
-    "at": "2026-12-14T14:17:36.773Z",
+    "at": "2026-12-14T14:25:56.983Z",
     "type": "series",
     "genre": "",
     "year": "2024",
     "poster": "https://image.tmdb.org/t/p/w500/yBbaD4w3bEmYvYSwlYfCfFfb5Si.jpg",
     "plot": "In a captivating tale of sacrifice and rebirth, a brilliant hacker named Chen Ning dies to save humanity from a rogue AI, only to be reincarnated as the leader of a powerful sect in a realm of immortal cultivation. Chen Ning must maintain a low profile while handling new responsibilities and guarding against spies within his sect and the encroaching AI threat. Hidden beneath his cold exterior is a deep care for others, as he navigates a world of martial arts, mystical powers, and political intrigue. With the mysterious system agent Jiang Que at his side, Chen Ning unleashes his true potential and commands both allies and foes. As hidden truths of this mystical world reveal themselves, Chen Ning races against time, merging his hacking prowess with newfound mystical abilities, to thwart an impending apocalypse and save another world from destruction.",
+    "hintYear": 2009,
     "source": "tmdb"
   },
   "Fan Ji - Counter Attack": {
-    "at": "2026-12-14T14:17:36.777Z",
+    "at": "2026-12-14T14:25:57.104Z",
     "type": "movie",
     "genre": "",
     "year": "2021",
     "poster": "https://image.tmdb.org/t/p/w500/ayoqy3twWdKvUvbolbfoJToxUfl.jpg",
     "plot": "Security expert Lu Zi Ming is hired to work at an oil and gas plant project bidding event. He is framed by several of the parties involved. In order to prove his innocence he must now devise the ultimate counter-attack.",
+    "hintYear": 2021,
     "source": "tmdb"
   },
   "Billionaire 1": {
-    "at": "2026-12-14T14:17:36.785Z",
+    "at": "2026-12-14T14:25:56.625Z",
     "type": "series",
     "genre": "",
     "year": "",
     "poster": "https://image.tmdb.org/t/p/w500/pF9AW7ksHU1TRevPp1ftF4eHB76.jpg",
     "plot": "Six years ago, after a night at the Monarch with a drunken billionaire, Kyle Whitmore, Annie left alone—then raised their triplets on her own for six years. Her cousin Cassie, using the watch Kyle left behind, stole Annie's identity and lived on the Whitmore estate in luxury. When Kyle returns to Texas, the triplets lead him to Annie; he exposes Cassie's fraud, and after a kidnapping, a manhunt and a paternity test, he finally wins Annie and their children back.",
+    "hintYear": 1993,
     "source": "tmdb"
   },
   "Blood Letter: Sword of the Assassin": {
-    "at": "2026-12-14T14:17:36.792Z",
+    "at": "2026-12-14T14:25:56.625Z",
     "type": "movie",
     "genre": "",
     "year": "2012",
     "poster": "https://image.tmdb.org/t/p/w500/8WtBKbyiludfXUQsZeJVEN1rvdO.jpg",
     "plot": "Nguyen Vu is the sole survivor of his family who was executed by the empress of Vietnam. Upon discovering that his family may have been framed for crimes they did not commit, he sets out to bring justice and clear his family name.",
+    "hintYear": 2012,
     "source": "tmdb"
   },
   "Air Bud 1": {
@@ -2954,5 +3102,2265 @@
     "miss": true,
     "hintYear": null,
     "at": "2026-12-14T14:17:37.471Z"
+  },
+  "Tiger 1 - Ek Tha Tiger": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:57.227Z"
+  },
+  "A Quiet Place 2": {
+    "at": "2026-12-14T14:25:57.227Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/4q2hz2m8hubgvijz8Ez0T2Os2Yv.jpg",
+    "plot": "Following the events at home, the Abbott family now face the terrors of the outside world. Forced to venture into the unknown, they realize that the creatures that hunt by sound are not the only threats that lurk beyond the sand path.",
+    "hintYear": 2021,
+    "source": "tmdb"
+  },
+  "Jiang Hu - Triad Underworld": {
+    "at": "2026-12-14T14:25:57.233Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2004",
+    "poster": "https://image.tmdb.org/t/p/w500/wcS8IVN8lTpDzSL3xl2YUcYsmVn.jpg",
+    "plot": "When Triad leader Hung considers leaving the world of the gangsters, a brutal war begins in the world of jiang-hu. Meanwhile, an internal conflict begins between Hung and his best man, Left-Hand.",
+    "hintYear": 2004,
+    "source": "tmdb"
+  },
+  "Fangs And Fury": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:57.351Z"
+  },
+  "365 Days 1": {
+    "at": "2026-12-14T14:25:57.356Z",
+    "type": "series",
+    "genre": "",
+    "year": "2019",
+    "poster": "https://image.tmdb.org/t/p/w500/z4J52xSyXlBaICliFFEKyArrLKJ.jpg",
+    "plot": "Two families attempt a trial run of living under the same roof for one year before their single mom and widower dad can get married.",
+    "hintYear": null,
+    "source": "tmdb"
+  },
+  "The Price of Money: A Largo Winch Advent Pure": {
+    "at": "2026-12-14T14:25:57.358Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2024",
+    "poster": "https://image.tmdb.org/t/p/w500/myS41ZUmFvslkT8LeD2irAKxyrf.jpg",
+    "plot": "Largo Winch, devastated by the kidnapping of his son, realizes that if he finds those responsible for his bankruptcy, maybe he'll see his son again.",
+    "hintYear": 2024,
+    "source": "tmdb"
+  },
+  "The Witch 1": {
+    "at": "2026-12-14T14:25:57.362Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2018",
+    "poster": "https://image.tmdb.org/t/p/w500/4i2wo2ja5g2PmUxWa1a2eYIboZf.jpg",
+    "plot": "Ja-yoon is a high school student who struggles with memory loss after she endured some unknown trauma during her childhood. While trying to uncover the truth, she is unwittingly dragged into a world of crime and finds herself on a journey that will awaken many secrets hidden deep within.",
+    "hintYear": 2018,
+    "source": "tmdb"
+  },
+  "The Age of Legends": {
+    "at": "2026-12-14T14:25:57.370Z",
+    "type": "movie",
+    "genre": "",
+    "year": "",
+    "poster": "",
+    "plot": "Some of the greatest jazz legends of all time shine in this collection of vintage performance footage culled from the vaults of major Hollywood studios and presented for your enjoyment. Highlights include Cab Calloway's \"Smokey Joe,\" Duke Ellington's \"Stormy Weather,\" Louis Armstrong's \"That's Why They Call Me Shine,\" the Mills Brothers' \"I Ain't Got Nobody\" and the Dorsey Brothers' \"John Silver.\"",
+    "hintYear": null,
+    "source": "tmdb"
+  },
+  "Jawan S": {
+    "at": "2026-12-14T14:25:57.482Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/jFt1gS4BGHlK8xt76Y81Alp4dbt.jpg",
+    "plot": "An emotional journey of a prison warden, driven by a personal vendetta while keeping up to a promise made years ago, recruits inmates to commit outrageous crimes that shed light on corruption and injustice, in an attempt to get even with his past,  and that leads him to an unexpected reunion.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "X MEN 6 The Wolverine": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:57.599Z"
+  },
+  "The Mechanic 1": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:57.599Z"
+  },
+  "Venom 1": {
+    "at": "2026-12-14T14:25:57.606Z",
+    "type": "movie",
+    "genre": "",
+    "year": "1984",
+    "poster": "https://image.tmdb.org/t/p/w500/sHV7Ldz8D3DZmevu9uIg4oD84o5.jpg",
+    "plot": "3 boys are told they are Japanese orphans and raised by I-Ho Ninja Society. They learn they are Chinese and the Society tries to kill them. This movie has been condensed from a three part series.",
+    "hintYear": 2011,
+    "source": "tmdb"
+  },
+  "Combutions": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:57.608Z"
+  },
+  "The Darkest Four": {
+    "at": "2026-12-14T14:25:57.608Z",
+    "type": "movie",
+    "genre": "",
+    "year": "1991",
+    "poster": "https://image.tmdb.org/t/p/w500/sbFVPFuikx4RFOOrMn7qr0gea0q.jpg",
+    "plot": "What begins as a grand tournament soon turns sinister when fighters start disappearing without a trace. Drawn into the mystery, Deathstalker uncovers a wicked queen’s plot and her army of unstoppable stone warriors. Now, with his fellow champions in danger and a new love to protect, Deathstalker must fight his greatest battle yet—or become just another casualty in her twisted game.",
+    "hintYear": 1991,
+    "source": "tmdb"
+  },
+  "Raw Beast": {
+    "at": "2026-12-14T14:25:57.610Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/yE8bsjy9hvuSY5JdtFlJGXyaTeH.jpg",
+    "plot": "A former RAW officer, who is among the hostages in a mall taken over by terrorists, has to foil their plans and prevent the government from releasing a dreaded terrorist, who he had helped put in prison at great personal cost.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "Ong-Ba 1k: Muay Thai Warrior": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:57.869Z"
+  },
+  "Steel Rose": {
+    "miss": true,
+    "hintYear": 2015,
+    "at": "2026-12-14T14:25:58.151Z"
+  },
+  "Puneeth Kannada": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:58.268Z"
+  },
+  "Escape room 1": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:58.273Z"
+  },
+  "Raja Bheema": {
+    "at": "2026-12-14T14:25:58.274Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/9h4BNMzX1RJ0e7gjVQHGpNpLdwP.jpg",
+    "plot": "A Young boy who has a close bond with an elephant since his childhood. Later, as he grows up, a powerful politician who is envious of him creates problems.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "Daddys Head": {
+    "at": "2026-12-14T14:25:58.277Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2024",
+    "poster": "https://image.tmdb.org/t/p/w500/nEWbEBs8BalwasA4Un8rll3kauT.jpg",
+    "plot": "A boy and his stepmother fear for their safety after an eerie creature resembling the boy's recently deceased father visits them.",
+    "hintYear": 2024,
+    "source": "tmdb"
+  },
+  "Fast and Furious 8 - The Fate of the Furious": {
+    "at": "2026-12-14T14:25:58.279Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/dImWM7GJqryWJO9LHa3XQ8DD5NH.jpg",
+    "plot": "When a mysterious woman seduces Dom into the world of crime and a betrayal of those closest to him, the crew face trials that will test them as never before.",
+    "hintYear": 2017,
+    "source": "tmdb"
+  },
+  "Om - The Battle Within": {
+    "at": "2026-12-14T14:25:58.288Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/kBZEDW004FLzPTdBpko6Qf4lACJ.jpg",
+    "plot": "Om, a special forces para commando officer, loses his memory while fighting enemies. After recovering from amnesia, Om is on a mission to save the nation from terrorists. As he fights the challenges the mission presents, he learns a shocking truth about his life.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "HIGOP": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:25:58.389Z"
+  },
+  "Aquaman 1": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:58.500Z"
+  },
+  "Fountain of Youth (Download)": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:58.505Z"
+  },
+  "Missing in Action 1": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:58.511Z"
+  },
+  "The last man down": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:58.511Z"
+  },
+  "Shiva The Superhero": {
+    "at": "2026-12-14T14:25:58.511Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2012",
+    "poster": "https://image.tmdb.org/t/p/w500/nhCcMBnKHkGHBd85PYcVkrGhP0X.jpg",
+    "plot": "The film revolves around an atheist named Mallikarjuna who falls in love with an ardent devotee of Lord Shiva; when an evil power threatens the world and his beloved, he decides to stand up against it and fight to save the world.",
+    "hintYear": 2012,
+    "source": "tmdb"
+  },
+  "Super Power - Qi men yi ren": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:25:58.512Z"
+  },
+  "The Cure 1": {
+    "at": "2026-12-14T14:25:58.512Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2009",
+    "poster": "https://image.tmdb.org/t/p/w500/d8qMD7S7JJ8bboY7epCTccj4BTI.jpg",
+    "plot": "Love, Miki and Inori are on their way to a dance contest, but get lost on their way to Minato Mirai. Still looking for their way, they are attacked by a monster. When the three Fresh Precure girls start to fight it, other Precures show up to support them. They all have to combine their powers to win against this mighty enemy.",
+    "hintYear": 2009,
+    "source": "tmdb"
+  },
+  "Spartans": {
+    "at": "2026-12-14T14:25:58.831Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2008",
+    "poster": "https://image.tmdb.org/t/p/w500/DWQOjAPvM8Kk1Qp3Xq0zae0Z6w.jpg",
+    "plot": "The heroic Leonidas, armed with nothing but leather underwear and a cape, leads a ragtag group of thirteen Spartans to defend their homeland against the invading Persians (whose ranks include Ghost Rider, Rocky Balboa, the Transformers, and a hunchbacked Paris Hilton). No one is safe when the Spartans take on the biggest icons in pop culture!",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Elegant Empire": {
+    "at": "2026-12-14T14:25:58.954Z",
+    "type": "series",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/w4HHWY2sZrwPvvA9qy4dpYPSVPp.jpg",
+    "plot": "A man and a woman take revenge desperately yet elegantly after being trampled on by enormous power.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Wanda Vision": {
+    "at": "2026-12-14T14:25:58.955Z",
+    "type": "series",
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/glKDfE6btIRcVB5zrjspRIs4r52.jpg",
+    "plot": "Wanda Maximoff and Vision—two super-powered beings living idealized suburban lives—begin to suspect that everything is not as it seems.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "The First Frost": {
+    "at": "2026-12-14T14:25:58.958Z",
+    "type": "series",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/ywkwBd65CMvC33DDVFOQqr4mrVQ.jpg",
+    "plot": "Wen Yifan, by chance, ends up living with her high school classmate Sang Yan, whom she once rejected. They keep their distance until Wen Yifan learns from Sang Yan that she sleepwalks, intertwining their lives once more.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Golden Kamuy": {
+    "at": "2026-12-14T14:25:58.962Z",
+    "type": "series",
+    "genre": "",
+    "year": "2018",
+    "poster": "https://image.tmdb.org/t/p/w500/Ab1QIcwCAQUgs8Z8pTJnVPkKS0m.jpg",
+    "plot": "A Russo-Japanese War veteran partners with an Ainu girl to find a treasure stolen from her people, but they’re not the only ones pursuing the gold.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "HARRY MET SEJAL": {
+    "at": "2026-12-14T14:25:58.963Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/rWX9ZPcKH6qId169zm8GdFlRTdy.jpg",
+    "plot": "A middle-aged tour guide develops profound affection for a bubbly traveller while helping her search for a lost engagement ring across various picturesque European destinations.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Police Story": {
+    "at": "2026-12-14T14:25:58.968Z",
+    "type": "series",
+    "genre": "",
+    "year": "1973",
+    "poster": "https://image.tmdb.org/t/p/w500/wfhiGakYfjk8XeDKRpya9P4tNu9.jpg",
+    "plot": "Detective Cheng is commissioned by Interpol to destroy the Empire of Chaiba, a worldwide criminal organization based in Southeast Asia. He initiates an undercover operation to infiltrate the organization.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "OUTPOST": {
+    "at": "2026-12-14T14:25:58.968Z",
+    "type": "series",
+    "genre": "",
+    "year": "2018",
+    "poster": "https://image.tmdb.org/t/p/w500/pqHFkhlO4xRRNOzWEEl3yV9KXiu.jpg",
+    "plot": "Talon, the lone survivor of a race called the Blackbloods, sets off to the edge of civilisation to track her family's killers. On her journey she discovers she has supernatural powers which she must learn to harness in order to achieve her goals.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "FOREVER PURGE": {
+    "at": "2026-12-14T14:25:59.672Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/lB068qa6bQ0QKYKyC2xnYGvYjl7.jpg",
+    "plot": "All the rules are broken as a sect of lawless marauders decides that the annual Purge does not stop at daybreak and instead should never end as they chase a group of immigrants who they want to punish because of their harsh historical past.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Nocturne": {
+    "at": "2026-12-14T14:25:59.782Z",
+    "type": "series",
+    "genre": "",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/nyvXVcPnHEwVmqCdzjjCsu1jqhm.jpg",
+    "plot": "When a victim of notorious serial killer Jurek Walter unexpectedly turns up alive, detective Jonah Lynn races against time to find the one person still missing, while his protégé Saga Bauer goes undercover to get answers from the killer himself.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "The Polygamist": {
+    "at": "2026-12-14T14:25:59.794Z",
+    "type": "series",
+    "genre": "",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/vamznpYBCI9n7VhrI3mxuzff7XP.jpg",
+    "plot": "Social media darling, Joyce, is the picture of marital perfection — until her cheating husband's conquests ignite a scandalous emotional meltdown.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Sword": {
+    "at": "2026-12-14T14:25:59.807Z",
+    "type": "series",
+    "genre": "",
+    "year": "2012",
+    "poster": "https://image.tmdb.org/t/p/w500/9m8bFIXPg26taNrFSXGwEORVACD.jpg",
+    "plot": "In the near future, a Virtual Reality Massive Multiplayer Online Role-Playing Game (VRMMORPG) called Sword Art Online has been released where players control their avatars with their bodies using a piece of technology called Nerve Gear. One day, players discover they cannot log out, as the game creator is holding them captive unless they reach the 100th floor of the game's tower and defeat the final boss. However, if they die in the game, they die in real life. Their struggle for survival starts now...",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Dating Alys Perez": {
+    "at": "2026-12-14T14:25:59.808Z",
+    "type": "series",
+    "genre": "",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/uf627Xh1ZC5YYFcnKXTHOmBTwyJ.jpg",
+    "plot": "A young woman in a happy relationship returns to her hometown – but her ex is also back, and he still makes her heart race.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Friends Sex and Games (18+)": {
+    "miss": true,
+    "hintYear": 2026,
+    "at": "2026-12-14T14:25:59.907Z"
+  },
+  "The Enternal Fragrance": {
+    "miss": true,
+    "hintYear": 2026,
+    "at": "2026-12-14T14:25:59.909Z"
+  },
+  "Between Father and Son (18+)": {
+    "miss": true,
+    "hintYear": 2026,
+    "at": "2026-12-14T14:25:59.910Z"
+  },
+  "SWITCH (Korean)": {
+    "miss": true,
+    "hintYear": 2026,
+    "at": "2026-12-14T14:25:59.926Z"
+  },
+  "Unspeakable Sin": {
+    "at": "2026-12-14T14:26:00.047Z",
+    "type": "series",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/30eSqR2XPGz53eGElt6YAvH7cPX.jpg",
+    "plot": "A woman starts an affair with a male escort to get revenge on her controlling husband, but the plan spirals into a dangerous fight for survival when it leads to a crime scene with her husband missing and her lover on the run.",
+    "hintYear": 2025,
+    "source": "tmdb"
+  },
+  "The Ba***ds of Bollywood": {
+    "at": "2026-12-14T14:26:00.049Z",
+    "type": "series",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/6QFnXFx5XJAp0SxMd9g23cbti4m.jpg",
+    "plot": "An ambitious outsider and his friends navigate the chaotic, larger-than-life, yet uncertain world of Bollywood.",
+    "hintYear": 2025,
+    "source": "tmdb"
+  },
+  "From s3": {
+    "at": "2026-12-14T14:26:00.059Z",
+    "type": "series",
+    "genre": "",
+    "year": "2016",
+    "poster": "https://image.tmdb.org/t/p/w500/oHqYrPAsIiTD5m4DuxumV4er8BU.jpg",
+    "plot": "Natsuki Subaru, an ordinary high school  student, is on his way home from the convenience store when he finds  himself transported to another world. As he's lost and confused in a new  world where he doesn't even know left from right, the only person to  reach out to him was a beautiful girl with silver hair. Determined to  repay her somehow for saving him from his own despair, Subaru agrees to  help the girl find something she's looking for.",
+    "hintYear": 2025,
+    "source": "tmdb"
+  },
+  "Shannara Chronicles S2": {
+    "miss": true,
+    "hintYear": 2025,
+    "at": "2026-12-14T14:26:00.160Z"
+  },
+  "Love and Sword S01": {
+    "miss": true,
+    "hintYear": 2025,
+    "at": "2026-12-14T14:26:00.162Z"
+  },
+  "Study Group - Saigar": {
+    "miss": true,
+    "hintYear": 2025,
+    "at": "2026-12-14T14:26:00.163Z"
+  },
+  "Legend of the Female General - Great": {
+    "miss": true,
+    "hintYear": 2025,
+    "at": "2026-12-14T14:26:00.167Z"
+  },
+  "The Legend of Heroes - Season 2": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:00.211Z"
+  },
+  "Criminal Code": {
+    "at": "2026-12-14T14:26:00.324Z",
+    "type": "series",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/fDu0T5WE0QAoX2yAqZ1RtlWBn6I.jpg",
+    "plot": "To crack the code of an investigation into a larger-than-life robbery, federal agents need to get creative.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "Queen of Tears": {
+    "at": "2026-12-14T14:26:00.333Z",
+    "type": "series",
+    "genre": "",
+    "year": "2024",
+    "poster": "https://image.tmdb.org/t/p/w500/7ZXLZ3KYL3IVvsSHBZaHjcNQzNU.jpg",
+    "plot": "The queen of department stores and the prince of supermarkets weather a marital crisis—until love miraculously begins to bloom again.",
+    "hintYear": 2024,
+    "source": "tmdb"
+  },
+  "MASTER OF THE AIR": {
+    "at": "2026-12-14T14:26:00.335Z",
+    "type": "movie",
+    "genre": "",
+    "year": "1993",
+    "poster": "https://image.tmdb.org/t/p/w500/n4diDPsEzHDojys2gLgyRVZAMKc.jpg",
+    "plot": "A wild and rollicking martial arts fantasy extravaganza that features prized swords and swordsmen, a crazy monk attached to a rolling boulder, serious clan and cult rivalries, and lots of magic and flying.",
+    "hintYear": 2024,
+    "source": "tmdb"
+  },
+  "ONE PIECE - S2": {
+    "at": "2026-12-14T14:26:00.337Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2014",
+    "poster": "https://image.tmdb.org/t/p/w500/caUI7YlhVXykFWQ7Ul7RQ2wQRpv.jpg",
+    "plot": "The special takes place during the two year before the Straw Hats reunite on Sabody.  Luffy is currently in Rusukaina training to get stronger to take on the New World. However the training  is interrupted when Hancock's sisters, Marigold and Sandersonia, are kidnapped by the Byrnndi World,  a pirate who was locked away on Level 6 of Impel Down but escaped during Luffy's invasion to save Ace,  in order to lure Hancock to him and use her as a hostage against the World Government due to her  Shichibukai status. Thus Luffy and Hancock head off to confront him and save Hancock's sisters.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "A Journey To Love": {
+    "at": "2026-12-14T14:26:00.337Z",
+    "type": "series",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/7DKpFBcZNZWsmApAtYhuQWo1LJD.jpg",
+    "plot": "Two top assassins from rival agencies and their six-member team who with diverse backgrounds, and unique skills embark on a journey filled with challenges and crises.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "The Ingenious One": {
+    "at": "2026-12-14T14:26:00.340Z",
+    "type": "series",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/mD62qC4llXlYwPoX2yAVkfjE3FL.jpg",
+    "plot": "Yun Xiang, a disciple of Yuntai, entered the arena after ten years of hard practice. In the process of traversing the rivers and lakes, Yun Xiang met several friends and gradually realized the warmth of friendship. Shu Yanan, a weird elf, intelligent and alert woman, made Yun Xiang even more dimly affectionate. The energetic Yunxiang and his friends spent a period of happiness and enmity together. But the good times didn't last long. With the in-depth investigation of the past genocide tragedies, Yun Xiang unearthed more appalling secrets, and the situation began to take a turn for the worse. He has experienced deception, betrayal, and separation of life and death, and realized that Yuntai, which once took the blessing of life, has long fallen. Yun Xiang decided to stand up and defend the justice in his heart, even at the expense of himself.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "Supersex (18+)": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:00.447Z"
+  },
+  "Shaka iLembe - Season 2": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:00.452Z"
+  },
+  "Triada": {
+    "at": "2026-12-14T14:26:00.582Z",
+    "type": "series",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/cuV5GizaYLjGB3yikqJ5EH2rLus.jpg",
+    "plot": "After learning she was separated at birth from her two identical sisters, Rebecca embarks on a perilous journey to uncover the truth about her origins.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "Fatal Seduction (18+)": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:00.692Z"
+  },
+  "The Continental 2": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:00.693Z"
+  },
+  "Lioness - S3": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:01.110Z"
+  },
+  "The Continental 3": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:01.263Z"
+  },
+  "Triada 3": {
+    "at": "2026-12-14T14:26:01.623Z",
+    "type": "series",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/cuV5GizaYLjGB3yikqJ5EH2rLus.jpg",
+    "plot": "After learning she was separated at birth from her two identical sisters, Rebecca embarks on a perilous journey to uncover the truth about her origins.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "Obsession (18+)": {
+    "at": "2026-12-14T14:26:01.674Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2018",
+    "poster": "https://image.tmdb.org/t/p/w500/3WvyhPnDLHBP74i1NwFcOMf68mI.jpg",
+    "plot": "Lift your butt, sculpt your core, and get an incredible total body transformation with 80 unique “real-time” workouts and a Timed-Nutrition Eating Plan.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "The Continental 3 Final": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:02.100Z"
+  },
+  "MAN VS BEE": {
+    "at": "2026-12-14T14:26:02.209Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/c80mxgOPvSWJBcgWoI5bf3et5Ws.jpg",
+    "plot": "Bumbling dad Trevor tries to get the best of a cunning bee while house-sitting a posh mansion — but only unleashes more chaos in this comedy series.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "Welcome to Eden": {
+    "at": "2026-12-14T14:26:02.225Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/kZO0mtTHAgg9QVscLVtwCcQ7Hgx.jpg",
+    "plot": "Are you happy? With this question, Zoa and four other attractive young people, very active on social networks, are invited to the most exclusive party in history on a secret island, organized by the brand of a new drink. What begins as an exciting journey will soon become the journey of a lifetime. But paradise is not really what it seems - Welcome to Eden.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "FROM -S4": {
+    "at": "2026-12-14T14:26:02.228Z",
+    "type": "series",
+    "genre": "",
+    "year": "2016",
+    "poster": "https://image.tmdb.org/t/p/w500/oHqYrPAsIiTD5m4DuxumV4er8BU.jpg",
+    "plot": "Natsuki Subaru, an ordinary high school  student, is on his way home from the convenience store when he finds  himself transported to another world. As he's lost and confused in a new  world where he doesn't even know left from right, the only person to  reach out to him was a beautiful girl with silver hair. Determined to  repay her somehow for saving him from his own despair, Subaru agrees to  help the girl find something she's looking for.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "GRID": {
+    "at": "2026-12-14T14:26:02.238Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/rlC29GLbjwkwezeNGqyLrnuQUpb.jpg",
+    "plot": "In 1997, a mysterious ghost saved humankind and then disappeared. The mysterious ghost appears again 24 years later and helps a serial killer escape. Kim Sae-ha, Jung Sae-byeok  and Song Eo-jin pursue the ghost for different reasons.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "MOHAN": {
+    "at": "2026-12-14T14:26:02.239Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/cGUF4aT3GCmCy3f84KKIpWS3kty.jpg",
+    "plot": "In modern-day Vrindavan, Mohan, a charming flute player, loses his spark post a tragedy. Radha, who admires him since her childhood days, decides to remind him of his true love, Lord Krishna.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "Ms. Marvel": {
+    "at": "2026-12-14T14:26:02.242Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/3HWWh92kZbD7odwJX7nKmXNZsYo.jpg",
+    "plot": "A great student, avid gamer, and voracious fan-fic scribe, Kamala Khan has a special affinity for superheroes, particularly Captain Marvel. However, she struggles to fit in at home and at school — that is, until she gets superpowers like the heroes she’s always looked up to. Life is easier with superpowers, right?",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "The Cleaning Lady - S4": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:02.338Z"
+  },
+  "Vampire Academy": {
+    "at": "2026-12-14T14:26:02.464Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/fVwWkJBbOtxM7VKg7PS1IkjYpQc.jpg",
+    "plot": "In a world of privilege and glamour, two young women’s friendship transcends their strikingly different classes as they prepare to complete their education and enter royal vampire society. Based on the young adult novels by Richelle Mead.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "The Old Man": {
+    "at": "2026-12-14T14:26:02.466Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/8Ec9zCZl2Go8WhDN1JWjjgQRlEi.jpg",
+    "plot": "Dan Chase absconded from the CIA decades ago and now lives off the grid. When an assassin arrives and tries to take Chase out, the old operative learns that to ensure his future he now must reconcile his past.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "Triada 4": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:02.573Z"
+  },
+  "Triada 7": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:02.578Z"
+  },
+  "Triada 6": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:02.581Z"
+  },
+  "Triada 5": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:02.582Z"
+  },
+  "Triada 8": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:02.582Z"
+  },
+  "High School on Sex (18+)": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:02.585Z"
+  },
+  "The Rebel Princes": {
+    "at": "2026-12-14T14:26:02.708Z",
+    "type": "series",
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/w0ntYMLssxTV4gyzinfOtcgKFf0.jpg",
+    "plot": "A princess trapped by prophecy and political intrigue finds love with her reluctant husband as they battle rebels and fight to protect their realm.",
+    "hintYear": 2021,
+    "source": "tmdb"
+  },
+  "Vikings: Valhalla": {
+    "at": "2026-12-14T14:26:03.006Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/uCr7Ov7Rpzx0c0EPqbPcoEruTYl.jpg",
+    "plot": "In this sequel to \"Vikings,\" a hundred years have passed and a new generation of legendary heroes arises to forge its own destiny — and make history.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "King's Affection": {
+    "at": "2026-12-14T14:26:03.146Z",
+    "type": "series",
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/2Qim2grFzfNJ4h3QSTzxi8CsKdG.jpg",
+    "plot": "When the crown prince is killed, his twin sister assumes the throne while trying to keep her identity and affection for her first love a royal secret.",
+    "hintYear": 2021,
+    "source": "tmdb"
+  },
+  "Squid Game - S3": {
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:03.296Z"
+  },
+  "Fate: The Winx Saga": {
+    "at": "2026-12-14T14:26:03.480Z",
+    "type": "series",
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/oHj6guMrLfQcBzo3uxwBJc8Y736.jpg",
+    "plot": "The coming-of-age journey of five fairies attending Alfea, a magical boarding school in the Otherworld where they must learn to master their powers while navigating love, rivalries, and the monsters that threaten their very existence.",
+    "hintYear": 2021,
+    "source": "tmdb"
+  },
+  "The Wheel of Time - S2": {
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:03.508Z"
+  },
+  "Alex Rider - S2": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:03.591Z"
+  },
+  "Sex/life (18+)": {
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:03.703Z"
+  },
+  "Joy Of Life": {
+    "at": "2026-12-14T14:26:03.817Z",
+    "type": "series",
+    "genre": "",
+    "year": "2019",
+    "poster": "https://image.tmdb.org/t/p/w500/vlHJfLsduZiILN8eYdN57kHZTcQ.jpg",
+    "plot": "Zhang Qing, a present-day college student in culture and history major wants to study in professor Ye's postgraduate class, so he decides to write a historical fiction to elaborate his perspective of analyzing ancient literature history with modern concept. In the fiction, Zhang himself acts as a young man Fan Xian with mysterious life who lives in a remote seaside town of Kingdom Qing in his childhood, under the help of a mysterious mentor and a blindfolded watchman. Fan goes to the capital when he grows up, where he experiences plenty of ordeal and temper. Fan persists in adhering the rule of justice and goodness and lives his own glorious life.",
+    "hintYear": 2019,
+    "source": "tmdb"
+  },
+  "The Stranded": {
+    "at": "2026-12-14T14:26:03.817Z",
+    "type": "series",
+    "genre": "",
+    "year": "2019",
+    "poster": "https://image.tmdb.org/t/p/w500/2FSIccV9zK9mVeNmOdxGVNoSsRP.jpg",
+    "plot": "Trapped on an island destroyed by a tsunami, the students of an elite school try to hold on to hope. But mysterious forces seem to work against them.",
+    "hintYear": 2019,
+    "source": "tmdb"
+  },
+  "I Have Three Boyfriends": {
+    "at": "2026-12-14T14:26:03.829Z",
+    "type": "series",
+    "genre": "",
+    "year": "2019",
+    "poster": "https://image.tmdb.org/t/p/w500/ipP1WMNOvDWq8NXSMFA3DD6lRRx.jpg",
+    "plot": "The amnesia that came with the accident, and the three boyfriends that appeared in front of you. A triple romance story with three men. When I opened my eyes, I saw three boyfriends",
+    "hintYear": 2019,
+    "source": "tmdb"
+  },
+  "Marvel's Iron Fist": {
+    "at": "2026-12-14T14:26:03.830Z",
+    "type": "series",
+    "genre": "",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/4l6KD9HhtD6nCDEfg10Lp6C6zah.jpg",
+    "plot": "Danny Rand resurfaces 15 years after being presumed dead. Now, with the power of the Iron Fist, he seeks to reclaim his past and fulfill his destiny.",
+    "hintYear": 2017,
+    "source": "tmdb"
+  },
+  "The Chosen - S2": {
+    "at": "2026-12-14T14:26:03.830Z",
+    "type": "movie",
+    "genre": "",
+    "year": "1972",
+    "poster": "https://image.tmdb.org/t/p/w500/kmCR0XLFRyAFWgqRdmlLnAKhxQh.jpg",
+    "plot": "When two Girl Bosses fight each other over territory, their enmity is difficult to solve - they are equals in looks, strength, determination, and power of their respective girl gangs. So, the way is open to a mischievous Yakuza Boss who invites them for a peaceful way to decide their feud: a sexual challenge for him to decide who is the better Girl Boss. Trapped, both are subject to the man's lust and sadistic assaults. They escape by joining forces against the yakuza gang, though it costs one of the young women her life - when she was friends already with her former enemy.",
+    "hintYear": 2019,
+    "source": "tmdb"
+  },
+  "When They See Us": {
+    "at": "2026-12-14T14:26:03.831Z",
+    "type": "series",
+    "genre": "",
+    "year": "2019",
+    "poster": "https://image.tmdb.org/t/p/w500/oPv3nNtkuc6EPEql5lgdOuQNHuG.jpg",
+    "plot": "Five teens from Harlem become trapped in a nightmare when they're falsely accused of a brutal attack in Central Park.",
+    "hintYear": 2019,
+    "source": "tmdb"
+  },
+  "Raising Dion -S2 Perfect": {
+    "miss": true,
+    "hintYear": 2019,
+    "at": "2026-12-14T14:26:03.943Z"
+  },
+  "Money Heist - S4": {
+    "miss": true,
+    "hintYear": 2017,
+    "at": "2026-12-14T14:26:03.943Z"
+  },
+  "LA CASA De Papel": {
+    "at": "2026-12-14T14:26:04.076Z",
+    "type": "series",
+    "genre": "",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg",
+    "plot": "To carry out the biggest heist in history, a mysterious man called The Professor recruits a band of eight robbers who have a single characteristic: none of them has anything to lose. Five months of seclusion - memorizing every step, every detail, every probability - culminate in eleven days locked up in the National Coinage and Stamp Factory of Spain, surrounded by police forces and with dozens of hostages in their power, to find out whether their suicide wager will lead to everything or nothing.",
+    "hintYear": 2017,
+    "source": "tmdb"
+  },
+  "TULSA": {
+    "at": "2026-12-14T14:26:04.078Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/y13WOeZ2rz2Ezpws0RJ0I8sQpG4.jpg",
+    "plot": "New York mafia capo Dwight \"The General\" Manfredi is released from prison after 25 years and exiled by his boss to set up shop in Tulsa, Oklahoma. Realizing that his mob family may not have his best interests in mind, Dwight slowly builds a crew.",
+    "hintYear": 2017,
+    "source": "tmdb"
+  },
+  "Money Heist - S1": {
+    "miss": true,
+    "hintYear": 2017,
+    "at": "2026-12-14T14:26:04.182Z"
+  },
+  "Stranger Things - s3": {
+    "miss": true,
+    "hintYear": 2016,
+    "at": "2026-12-14T14:26:04.182Z"
+  },
+  "Locked Up - S2": {
+    "miss": true,
+    "hintYear": 2016,
+    "at": "2026-12-14T14:26:04.186Z"
+  },
+  "Into the Badlands - s3": {
+    "miss": true,
+    "hintYear": 2015,
+    "at": "2026-12-14T14:26:04.186Z"
+  },
+  "Shooter - Season 2": {
+    "miss": true,
+    "hintYear": 2016,
+    "at": "2026-12-14T14:26:04.187Z"
+  },
+  "Money Heist - S5": {
+    "miss": true,
+    "hintYear": 2017,
+    "at": "2026-12-14T14:26:04.192Z"
+  },
+  "Locked Up (Vis A vis)": {
+    "at": "2026-12-14T14:26:04.312Z",
+    "type": "series",
+    "genre": "",
+    "year": "2015",
+    "poster": "https://image.tmdb.org/t/p/w500/1kH9u5DkoDUuIlhFFWjz9VSlKhC.jpg",
+    "plot": "Set up to take the blame for corporate fraud, young Macarena Ferreiro is locked up in a high-security women's prison surrounded by tough, ruthless criminals in this tense, provocative Spanish thriller.",
+    "hintYear": 2015,
+    "source": "tmdb"
+  },
+  "Ash vs Evil Dead": {
+    "at": "2026-12-14T14:26:04.315Z",
+    "type": "series",
+    "genre": "",
+    "year": "2015",
+    "poster": "https://image.tmdb.org/t/p/w500/9tNtSk46s3f1ePr59p0JG6uacc8.jpg",
+    "plot": "Ash, the stock boy, aging lothario and chainsaw-handed monster hunter, has spent the last 30 years avoiding responsibility, maturity and the terrors of the Evil Dead. When a Deadite plague threatens to destroy all of mankind, Ash is finally forced to face his demons –personal and literal. Destiny, it turns out, has no plans to release the unlikely hero from its \"Evil\" grip.",
+    "hintYear": 2015,
+    "source": "tmdb"
+  },
+  "The Great Doctor - Faith": {
+    "at": "2026-12-14T14:26:04.318Z",
+    "type": "series",
+    "genre": "",
+    "year": "2012",
+    "poster": "https://image.tmdb.org/t/p/w500/cWOojmwBxVWALMts7G46Pasw23j.jpg",
+    "plot": "A modern-day doctor is wrenched away from her life and sent back in time. But will she find love – 700 years in the past – with an abrasive general?",
+    "hintYear": 2012,
+    "source": "tmdb"
+  },
+  "Jeon Woo Chi": {
+    "at": "2026-12-14T14:26:04.328Z",
+    "type": "series",
+    "genre": "",
+    "year": "2012",
+    "poster": "https://image.tmdb.org/t/p/w500/3cKav1boyStaXggwnvcugeWs9qi.jpg",
+    "plot": "Jeon Woo Chi is student of Hong Gil Dong, fights against Ma Sook and Kang Rim to protect Hong Gil Dong′s country Yuldo. Jeon Woo Chi acts like a lazy nobody in everyday life, but whenever he has to fight he transforms into the magician Jeon Woo Chi. He even puts his life on the line when Hong Moo Yeon, granddaughter of Hong Gil Dong and his fiance, falls under a spell and starts to attack him. Jeon Woo Chi who dreams of revenge after having lost his trusted best friend and lover is not interested in becoming a hero but becomes one as he gets rid of the bad guys.",
+    "hintYear": 2012,
+    "source": "tmdb"
+  },
+  "Da Vinci's Demons - S2": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:04.431Z"
+  },
+  "Da Vinci's Demons - S3": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:04.432Z"
+  },
+  "Banshee - s2": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:04.434Z"
+  },
+  "the 100 - S2": {
+    "miss": true,
+    "hintYear": 2014,
+    "at": "2026-12-14T14:26:04.434Z"
+  },
+  "NIKITA": {
+    "at": "2026-12-14T14:26:04.545Z",
+    "type": "series",
+    "genre": "",
+    "year": "2010",
+    "poster": "https://image.tmdb.org/t/p/w500/762vNuJRCKv4Dw27cSza77YTvJz.jpg",
+    "plot": "Nikita will stop at nothing to expose and destroy Division, the secret U.S. agency who trained her as a spy and assassin.",
+    "hintYear": 2010,
+    "source": "tmdb"
+  },
+  "Heroes": {
+    "at": "2026-12-14T14:26:04.547Z",
+    "type": "series",
+    "genre": "",
+    "year": "2006",
+    "poster": "https://image.tmdb.org/t/p/w500/lf0TcOkheYUZKpeh7c8lqJHNk5O.jpg",
+    "plot": "Common people discover that they have super powers. Their lives intertwine as a devastating event must be prevented.",
+    "hintYear": 2006,
+    "source": "tmdb"
+  },
+  "High School": {
+    "at": "2026-12-14T14:26:04.574Z",
+    "type": "series",
+    "genre": "",
+    "year": "2012",
+    "poster": "https://image.tmdb.org/t/p/w500/5a9vaaLDAZTYjgfWIw7ZYhL1m1A.jpg",
+    "plot": "Issei Hyodo is your average perverted high school student whose one wish in life is to have his own harem, but he's got to be one of the unluckiest guys around. He goes on his first date with a girl only to get brutally attacked and killed when it turns out the girl is really a vicious fallen angel. To top it all off, he's later reincarnated as a devil by his gorgeous senpai who tells him that she is also a devil and now his master! One thing's for sure, his peaceful days are over. In a battle between devils and angels, who will win?",
+    "hintYear": 2012,
+    "source": "tmdb"
+  },
+  "Emperor of the Sea": {
+    "at": "2026-12-14T14:26:04.882Z",
+    "type": "series",
+    "genre": "",
+    "year": "2004",
+    "poster": "https://image.tmdb.org/t/p/w500/bqXcK9bbR8jcY25eehi1cG0WnDi.jpg",
+    "plot": "Emperor of the Sea is a South Korean television drama series directed by Kang Il-soo and Kang Byung-taek and starring Choi Soo-jong, Chae Shi-ra, Song Il-gook and Soo Ae. It aired on KBS2 from November 24, 2004 to May 25, 2005 on Wednesdays and Thursdays at 21:50 for 51 episodes. The historical drama is based on Choi In-ho's novel of the same title, which depicts the life of Jang Bogo, who rises from a lowly slave to a powerful maritime figure who dominated the East Asia seas and international trade during the Unified Silla Dynasty.\n\nThe drama was received extremely well, holding the number one spot in the ratings for majority of the weeks it aired. It was also exported to eight countries earning approximately US$1.8 million in profits.\n\nThe filming set in Wando County, South Jeolla Province also became a tourist attraction.",
+    "hintYear": 2004,
+    "source": "tmdb"
+  },
+  "Top Boy": {
+    "at": "2026-12-14T14:26:05.028Z",
+    "type": "series",
+    "genre": "",
+    "year": "2019",
+    "poster": "https://image.tmdb.org/t/p/w500/mGZpOEaLZTRzWeQMq5SZM5BbDZg.jpg",
+    "plot": "Two seasoned drug dealers return to the gritty street of London, but their pursuit of money and power is threatened by a young and ruthless hustler.",
+    "hintYear": 2011,
+    "source": "tmdb"
+  },
+  "SECRET CIRCLE": {
+    "at": "2026-12-14T14:26:05.206Z",
+    "type": "series",
+    "genre": "",
+    "year": "2011",
+    "poster": "https://image.tmdb.org/t/p/w500/3MwvNMhD9xpf1exlSfWgVm4sOF5.jpg",
+    "plot": "After her mother dies in a fire, Cassie Blake moves in with her grandmother in the small town of Chance Harbor, Washington. As she gets to know her high school classmates, strange and frightening things begin to happen. They are all descended from powerful witches, and they've been waiting for Cassie to join them and complete a new generation of the Secret Circle. What they don't yet know is that darker powers are at play and that Cassie's mother's death might not have been an accident.",
+    "hintYear": 2011,
+    "source": "tmdb"
+  },
+  "King of Baking": {
+    "at": "2026-12-14T14:26:05.315Z",
+    "type": "series",
+    "genre": "",
+    "year": "2010",
+    "poster": "https://image.tmdb.org/t/p/w500/rfCVIauTvMp5hYhB1iYzqpr8AK7.jpg",
+    "plot": "Kim Tak Goo is the eldest son of Goo In Jong, the president of Geosung Enterprise, a legend in the baking industry. Although he is an extremely talented baker and seemed destined to succeed his father as president, Goo In Jong's family plotted to rob him of his inheritance because he was born to In Jong's mistress. Tak Goo's determination to become number one in the baking industry drives him to rebuild his career from scratch despite the many trials he faces.",
+    "hintYear": 2010,
+    "source": "tmdb"
+  },
+  "Our Blooming Youth": {
+    "at": "2026-12-14T14:26:05.672Z",
+    "type": "series",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/6atgJWBWm7Ip0Qis8JagoeKU1aD.jpg",
+    "plot": "Prince Lee Hwan receives a cursed letter from a supernatural entity detailing several dark predictions for his future and is horrified to realize that the curses are indeed coming true one by one. Min Jae-yi, on the other hand, finds herself wanted by the local authorities after being unjustly accused of murdering her family members and unilaterally calling off her arranged marriage.",
+    "hintYear": null,
+    "source": "tmdb"
+  },
+  "Hear Me Season 01[Pt-one]": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:05.790Z"
+  },
+  "Hear Me Season 01[Pt-three]": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:05.792Z"
+  },
+  "Jumong Season 01 (Pt.4)": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:05.795Z"
+  },
+  "Hear Me Season 01[Pt-two]": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:05.797Z"
+  },
+  "Commando S01": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:05.909Z"
+  },
+  "3 Percent Season 01": {
+    "miss": true,
+    "hintYear": 2012,
+    "at": "2026-12-14T14:26:05.912Z"
+  },
+  "The Book of Negroes S01": {
+    "miss": true,
+    "hintYear": 2015,
+    "at": "2026-12-14T14:26:05.912Z"
+  },
+  "Moon in the Day S01": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:05.924Z"
+  },
+  "The Two Sisters Season 01 (Pt.5)": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:06.041Z"
+  },
+  "The Two Sisters Season 01 (Pt.2)": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:06.043Z"
+  },
+  "Jumong Season 01 (Pt.3)": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:06.044Z"
+  },
+  "The Two Sisters Season 01 (Pt.1)": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:06.044Z"
+  },
+  "The Two Sisters Season 01 (Pt.4)": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:06.046Z"
+  },
+  "Jumong Season 01 (Pt.1)": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:06.048Z"
+  },
+  "The Two Sisters Season 01 (Pt.3)": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:06.049Z"
+  },
+  "Jumong Season 01 (Pt.2)": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:06.055Z"
+  },
+  "Masters of the Air S01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:06.291Z"
+  },
+  "Titans - Season 01": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:06.292Z"
+  },
+  "Indian Police Force S01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:06.293Z"
+  },
+  "The Shannara Chronicles - S01": {
+    "miss": true,
+    "hintYear": 2016,
+    "at": "2026-12-14T14:26:06.295Z"
+  },
+  "Pálpito - The Marked Heart [S01]": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:06.295Z"
+  },
+  "True Story Season 01": {
+    "miss": true,
+    "hintYear": 2015,
+    "at": "2026-12-14T14:26:06.296Z"
+  },
+  "Hierarchy S01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:06.302Z"
+  },
+  "The Shannara Chronicles S02": {
+    "miss": true,
+    "hintYear": 2016,
+    "at": "2026-12-14T14:26:06.302Z"
+  },
+  "Guardians of the Dafeng": {
+    "at": "2026-12-14T14:26:06.412Z",
+    "type": "series",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/zhIvZOCzwjJdn1Xu2KWikC7Luiq.jpg",
+    "plot": "Xu Qi’an, a recent police academy graduate, awakens in a strange world filled with Confucians, Taoists, Buddhists, demons, and warlocks. Facing imminent exile to a remote frontier town, he seizes the chance to change his fate by joining a powerful organization of guardians.",
+    "hintYear": null,
+    "source": "tmdb"
+  },
+  "Cinderella Game": {
+    "at": "2026-12-14T14:26:06.412Z",
+    "type": "series",
+    "genre": "",
+    "year": "2024",
+    "poster": "https://image.tmdb.org/t/p/w500/z0aH1MsinhU6CIjvsHCdNhHlr2s.jpg",
+    "plot": "A woman who was used as a false daughter by her real family's enemy becomes the embodiment of revenge, but grows and heals as she realizes the true meaning of what she thought she wanted the most.",
+    "hintYear": null,
+    "source": "tmdb"
+  },
+  "Red Shoes": {
+    "at": "2026-12-14T14:26:06.415Z",
+    "type": "series",
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/4ikWisAoUMfNNIwsv6aM3b6Jvic.jpg",
+    "plot": "The series revolves around Kim Jem Ma, a daughter who has strong desire to take revenge from her heartless mother, who left her father and sick brother in search of love and desire for her success.",
+    "hintYear": null,
+    "source": "tmdb"
+  },
+  "Runaway or Kacis Season 01": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:06.420Z"
+  },
+  "Children Of Sister": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:06.858Z"
+  },
+  "The Lord of the Rings: The Rings of Power S01": {
+    "at": "2026-12-14T14:26:06.953Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/bMXWXKM9ydUmMTNvDnYo9QtCBRt.jpg",
+    "plot": "Beginning in a time of relative peace, we follow an ensemble cast of characters as they confront the re-emergence of evil to Middle-earth. From the darkest depths of the Misty Mountains, to the majestic forests of Lindon, to the breathtaking island kingdom of Númenor, to the furthest reaches of the map, these kingdoms and characters will carve out legacies that live on long after they are gone.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "Song of the Bandits S01": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:07.137Z"
+  },
+  "Diary of a Gigolo S01": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:07.432Z"
+  },
+  "The Eternal Fragrance": {
+    "at": "2026-12-14T14:26:07.547Z",
+    "type": "series",
+    "genre": "",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/hW9WvgtXk9Bf58bB4TZ1Dy0WquB.jpg",
+    "plot": "When the Sea Calamity strikes and the Divine Tree appears, whoever claims its fruit gains power over all creation, sparking a bloody war among the immortals, demons, and monsters. A century later, Lei Xiuyuan seeks out Qingqiu orphan Xiaobangchui to save his brother. Fate brings them to Chufeng Academy, where loyal friends give her warmth and love begins to bloom. As their bond deepens from friendship to something more, the truth of her origins slowly unravels, threatening everything they've built.",
+    "hintYear": null,
+    "source": "tmdb"
+  },
+  "Invincible Lee Pyung Kang": {
+    "at": "2026-12-14T14:26:07.559Z",
+    "type": "series",
+    "genre": "",
+    "year": "2009",
+    "poster": "https://image.tmdb.org/t/p/w500/asOWPn11QZglsGEVdN69gcyvQFQ.jpg",
+    "plot": "Invincible Lee Pyung Kang is a 2009 South Korean television series starring Nam Sang-mi and Ji Hyun-woo. In a modern retelling of the classic Korean folktale \"Princess Pyeonggang and the Fool Ondal\" in which a princess helps her timid husband transform into an outstanding general during the Three Kingdoms era, Lee Pyung-kang is a golf course planner who \"tames\" Woo On-dal, the prodigal son of a rich man. It aired on KBS2 from November 9 to December 29, 2009 on Mondays and Tuesdays at 21:55 for 16 episodes.",
+    "hintYear": 2009,
+    "source": "tmdb"
+  },
+  "Friends Sex and Games S01": {
+    "miss": true,
+    "hintYear": 2026,
+    "at": "2026-12-14T14:26:07.663Z"
+  },
+  "Griselda S01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:07.665Z"
+  },
+  "Wag Mong S01": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:07.670Z"
+  },
+  "Shaque: Trust No One S01": {
+    "miss": true,
+    "hintYear": 2026,
+    "at": "2026-12-14T14:26:07.672Z"
+  },
+  "Beauty In Black S03": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:07.672Z"
+  },
+  "Death's Game S01": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:07.677Z"
+  },
+  "The Bad Ass of Bollywood": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:07.797Z"
+  },
+  "Zindagi Ki Mehak": {
+    "miss": true,
+    "hintYear": 2016,
+    "at": "2026-12-14T14:26:08.379Z"
+  },
+  "KUIFI - Kulfi Kumar Bajewala": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:08.612Z"
+  },
+  "Ben Leman": {
+    "at": "2026-12-14T14:26:08.874Z",
+    "type": "series",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/ukWbhegqoxEXwwFImv6qshszNgd.jpg",
+    "plot": "The series, which tells the story of the beautiful coastal town of Güzelkoy, stars Leman (Burçin Terzioğlu) as a teacher, Şahika (Duygu Sarışın) as the mayor, Mine (Selin Şekerci) as a boutique owner, and Suzi (Gökçe Eyüboğlu) as a radio presenter. Everything begins when Leman returns to the town after years away and completely overturns the balance of power. \"Ben Leman\" tells the stories of four women, each with a mysterious and exciting tale that also encompasses their childhoods.",
+    "hintYear": 2025,
+    "source": "tmdb"
+  },
+  "Akhara": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:09.306Z"
+  },
+  "Bay Yanlis": {
+    "at": "2026-12-14T14:26:09.418Z",
+    "type": "series",
+    "genre": "",
+    "year": "2020",
+    "poster": "https://image.tmdb.org/t/p/w500/gLIgB9hWc14ffEnH7MLV9V2E1OP.jpg",
+    "plot": "Özgür is a very wealthy restaurant owner and living a sloppy but happy go lucky life, and does not believe in love. Ezgi is now tired of wrong relationships and is determined to have a proper relationship and get married. Seeing that Ezgi is not successful in the relationship matters, Özgür begins to mentor her about relationships and gives her tactics to get the man she likes. Özgür and Ezgi also turn out to be neighbors.",
+    "hintYear": 2020,
+    "source": "tmdb"
+  },
+  "Istanbullu Gelin": {
+    "at": "2026-12-14T14:26:09.426Z",
+    "type": "series",
+    "genre": "",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/alVrRNxDGOlULYdXgnOpPrVP7KL.jpg",
+    "plot": "Faruk is the owner of a bus company and the leader of a powerful family in Bursa which is a metropol in Turkey. Faruk meets a violonist girl and falls in love with her. But the dominant mother of Faruk isn't happy with her son's relationship.",
+    "hintYear": 2017,
+    "source": "tmdb"
+  },
+  "Qing Chuan Ru Meng": {
+    "at": "2026-12-14T14:26:09.426Z",
+    "type": "series",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/5ragJhUlquwHguxuw5ZZqOGbMlv.jpg",
+    "plot": "In the tenth year of the Zhanghe era, rebellious crown prince Xia Qiguang is sent to study under the scholar Mo Wang, unaware that his teacher is the legendary general Mo Qingchuan in disguise. As they bond through trust and sacrifice, they fight to restore honor to fallen heroes and protect their kingdom.",
+    "hintYear": 2025,
+    "source": "tmdb"
+  },
+  "Black Mafia Family": {
+    "at": "2026-12-14T14:26:09.428Z",
+    "type": "series",
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/5gUlUufL3fom30qxKawwlWuD7kC.jpg",
+    "plot": "The drug trafficking drama is inspired by the true story of two brothers who rose from the decaying streets of southwest Detroit in the late 1980s and gave birth to one of the most influential crime families in the country. It revolves around brothers Demetrius \"Big Meech\" Flenory and Terry \"Southwest T\" Flenory, who together took their vision beyond the drug trade and into the world of hip-hop. The drama, per Starz, will tell a story about love, family and capitalism in the pursuit of the American dream.",
+    "hintYear": 2021,
+    "source": "tmdb"
+  },
+  "The Rebel Hong Gil Dong": {
+    "at": "2026-12-14T14:26:09.429Z",
+    "type": "series",
+    "genre": "",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/u3MBT2qiB9RFBlc42KPSz9pho.jpg",
+    "plot": "The son of a Joseon Dynasty slave reluctantly becomes a leader who protects the common people from an evil king.",
+    "hintYear": 2017,
+    "source": "tmdb"
+  },
+  "Lotus Tower - Mysterious Lotus Casebook": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:09.433Z"
+  },
+  "La reine blanche": {
+    "at": "2026-12-14T14:26:09.439Z",
+    "type": "movie",
+    "genre": "",
+    "year": "1991",
+    "poster": "https://image.tmdb.org/t/p/w500/mPURXkk1W80loTgh6Uheku26GB4.jpg",
+    "plot": "In 1960, in a coastal town near to Nantes, Jean Ripoche lives with his wife Liliane, their four children and Liliane’s father Lucien.  Jean divides his time between running his plumbing business and making a float for the Nantes carnival.  The Ripoche’s ordered lives are thrown into turmoil when Jean’s former friend, Yvon Legualoudec, returns to the town – with his black wife Annabelle and their three children.  Before he disappeared twenty years ago, without saying a word, Yvon was Jean’s rival for Liliane’s affections.  As bitter memories resurface, the relationship between Jean, Yvon and Liliane become strained.",
+    "hintYear": 1991,
+    "source": "tmdb"
+  },
+  "Squid Game S3": {
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:09.548Z"
+  },
+  "Lacasa de papel": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:09.667Z"
+  },
+  "IwÃ¡jÃº": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:09.667Z"
+  },
+  "Strong woman": {
+    "at": "2026-12-14T14:26:09.674Z",
+    "type": "series",
+    "genre": "",
+    "year": "2019",
+    "poster": "https://image.tmdb.org/t/p/w500/zDLD96tBW0V9t5K7MBAt56k1Plu.jpg",
+    "plot": "The story begins in the spring of 1989, in the provincial town of Kasimov. Nina Golubeva graduates from school with a medal and dreams of becoming a fashion designer. The first serious love turns into a difficult ordeal – the guy leaves the girl pregnant. At the beginning of the \"dashing 90s\" Nina moves to inhospitable Moscow and learns to rely only on herself. She will have both recognition and success ahead of her, but happiness and true love will have to go a difficult way.",
+    "hintYear": 2014,
+    "source": "tmdb"
+  },
+  "Palpito": {
+    "at": "2026-12-14T14:26:09.675Z",
+    "type": "series",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/M1q0HuyRnqxP8Si54srsPREFIH.jpg",
+    "plot": "A man hell-bent on exacting revenge on the organ trafficking organization that murdered his wife becomes involved with the woman who received her heart.",
+    "hintYear": 2022,
+    "source": "tmdb"
+  },
+  "Blood Effects": {
+    "at": "2026-12-14T14:26:09.675Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2013",
+    "poster": "https://image.tmdb.org/t/p/w500/lAuRuLMsmRpH6wYgZ8F2Yuf1mcX.jpg",
+    "plot": "\"Blood Effects\" a mockumentary by film maker Kris Black, is a cross between \"Paranormal Activity\" and Christopher Guest's \"Best in Show\". Presented as a \"movie-within-a-movie\", veteran Bruce Reisman produced Black's scathing satire of Hollywood horror movies, where reality ties itself up with fantasy, and the results are both humorous and horrifying.",
+    "hintYear": 2011,
+    "source": "tmdb"
+  },
+  "Slay": {
+    "at": "2026-12-14T14:26:09.681Z",
+    "type": "series",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/9nxiQvvnIZcwEuFczU01pRcx4dD.jpg",
+    "plot": "Four women, each with their own motive and meticulously planned method to kill fitness influencer Zach, find themselves entangled in a deadly web of secrets when Zach dies mysteriously in a gym fire.",
+    "hintYear": 2024,
+    "source": "tmdb"
+  },
+  "Makki": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:09.826Z"
+  },
+  "Slum King": {
+    "at": "2026-12-14T14:26:09.938Z",
+    "type": "movie",
+    "genre": "",
+    "year": "1986",
+    "poster": "https://image.tmdb.org/t/p/w500/1slzVuYeKUieOHf3i4wPA9mQgAk.jpg",
+    "plot": "Lovers separated during the apocalypse are swept up in a vicious grudge match between the Slum King, ruler of the wasteland, and the immortal warrior Violence Jack.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "Amour Eternel - Bittersoet": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:09.945Z"
+  },
+  "Pacto de silencio - Pact of Silence": {
+    "at": "2026-12-14T14:26:09.952Z",
+    "type": "series",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/tWpBtCx7p9M8RqEn0KVXnwUvYLB.jpg",
+    "plot": "A big-time social media influencer plunges headfirst into the lives of four women fueled by a thirst for the truth about her birth — and revenge.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "Inganno": {
+    "at": "2026-12-14T14:26:09.961Z",
+    "type": "series",
+    "genre": "",
+    "year": "2024",
+    "poster": "https://image.tmdb.org/t/p/w500/dHFBXB57Zuq0XDUQYEi5qQnUjh8.jpg",
+    "plot": "After turning 60, a wealthy woman suddenly falls in love with an attractive and much younger man, but her family raises doubts about his intentions.",
+    "hintYear": 1952,
+    "source": "tmdb"
+  },
+  "Island Tale": {
+    "at": "2026-12-14T14:26:09.961Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2009",
+    "poster": "https://image.tmdb.org/t/p/w500/gPbMVi60QLJd0VssGmhbkRSm2r7.jpg",
+    "plot": "The Story Behind the Story! Findings that startled the cryptozoology community about the Honey Island Swamp monster, as told by those that discovered it.",
+    "hintYear": 2024,
+    "source": "tmdb"
+  },
+  "Jaani Dushman: Ek Anokhi Kahani": {
+    "at": "2026-12-14T14:26:10.467Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2002",
+    "poster": "https://image.tmdb.org/t/p/w500/e9Aps5rxiu3lzPgtccEERfReJ6R.jpg",
+    "plot": "A shape-shifting snake exacts revenge on the men he believes are responsible for the death of Divya, his lover in her previous life.",
+    "hintYear": 2002,
+    "source": "tmdb"
+  },
+  "The Test": {
+    "at": "2026-12-14T14:26:10.680Z",
+    "type": "series",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/iAjcpCceLixP5k9lRw1y4fhsLwV.jpg",
+    "plot": "When an analyst discovers his eyes and ears have been hacked, he's drawn into a controlled world designed by his agency to draw out their enemies.",
+    "hintYear": 2012,
+    "source": "tmdb"
+  },
+  "APB Chicago Cop": {
+    "miss": true,
+    "hintYear": null,
+    "at": "2026-12-14T14:26:10.988Z"
+  },
+  "Matchbox the Movie": {
+    "at": "2026-12-14T14:26:11.099Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/aHhHRz6nOpwkqJs5ASeRGAdK2dt.jpg",
+    "plot": "When a group of former childhood friends reconnect, their reunion takes a wild turn as they stumble upon a dangerous international plot—and must save the world.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Art of Eight Limbs": {
+    "at": "2026-12-14T14:26:11.112Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2024",
+    "poster": "https://image.tmdb.org/t/p/w500/tZRypLd2SU3Eeqg5tD5cwkk5CdL.jpg",
+    "plot": "Four canisters of deadly VX nerve gas have fallen into the hands of an international arms dealer in Myanmar. A CIA recruit delivers a high-tech detection device to an agent already on the ground.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Paws of Fury": {
+    "at": "2026-12-14T14:26:11.114Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/wMDUDwAArpfGdtTTZ25SfwngGwt.jpg",
+    "plot": "A hard-on-his-luck hound finds himself in a town full of cats in need of a hero to defend them from a ruthless villain's wicked plot to wipe their village off the map. With help from a reluctant mentor, our underdog must assume the role of town samurai and team up with the villagers to save the day.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Silmido": {
+    "at": "2026-12-14T14:26:11.114Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2003",
+    "poster": "https://image.tmdb.org/t/p/w500/jwE6cVIoJ4JP397yMGfBBpHMJmF.jpg",
+    "plot": "On 31 January 1968, 31 North Korean commandos infiltrated South Korea in a failed mission to assassinate President Park Chung-hee. In revenge, the South Korean military assembled a team of 31 criminals on the island of Silmido to kill Kim Il-sung for a suicide mission to redeem their honor, but was cancelled, leaving them frustrated. It is loosely based on a military uprising in the 1970s.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Snow White and the 7 Samurai": {
+    "at": "2026-12-14T14:26:11.115Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2024",
+    "poster": "https://image.tmdb.org/t/p/w500/s9Ztg1Z2c2r8YsRH10H8oM3LUIK.jpg",
+    "plot": "Left for dead by her rich and powerful stepmother, Snow White is taken in by a team of assassins who train her in their ways of fighting. As her stepmother becomes more and more powerful, Snow White and the samurai take up arms to topple her once and for all.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Shukriya": {
+    "at": "2026-12-14T14:26:11.120Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/flarZ4UUtxbHYP2jDtNut0W8eaE.jpg",
+    "plot": "Driven by the excitement of a neophile, Dijo proposes a route back home from their usual hang-out. It is unanimously shot down by the gang and perhaps that was a sign for him. But Dijo has been seeking novelty for so long without success that traditional warning signs fly past him without sticking a tad. Watch to find out how an ordinary day turns into something that changes Dijo's perception of life and death.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Ip Man Legacy": {
+    "at": "2026-12-14T14:26:11.124Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2018",
+    "poster": "https://image.tmdb.org/t/p/w500/6VxEvOF7QDovsG6ro9OVyjH07LF.jpg",
+    "plot": "Following his defeat by Master Ip, Cheung Tin Chi tries to make a life with his young son in Hong Kong, waiting tables at a bar that caters to expats. But it's not long before the mix of foreigners, money, and triad leaders draw him once again to the fight.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Dynamite Warrior": {
+    "at": "2026-12-14T14:26:11.127Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2006",
+    "poster": "https://image.tmdb.org/t/p/w500/7yRZYBeYJgM49MGWEX1LQNgzqza.jpg",
+    "plot": "The story is set in 1890s Siam. Siang is a young Muay Thai warrior and rocketry expert who steals back water buffalo taken from poor Isan farmers by unscrupulous cattle raiders. He is searching for a man with a tattoo who killed his parents.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "The Beast": {
+    "at": "2026-12-14T14:26:11.239Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/6sYemVUn79UPKz1ZsSG6kPU4RVy.jpg",
+    "plot": "After a harrowing plane crash, Special Forces officer James Belmont and his combat dog, Odin, find themselves stranded deep in the Alaskan wilderness. Together, they are forced into a brutal fight for survival against the elements.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "BELL KEEPER": {
+    "at": "2026-12-14T14:26:11.249Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/m37w2WJrmEWnFSjyQylIYfYAzMj.jpg",
+    "plot": "A group of friends travel to a secluded campsite to film a documentary. What they find is something much more sinister than they could have ever imagined.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "BRICK MANSION": {
+    "at": "2026-12-14T14:26:11.249Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2014",
+    "poster": "https://image.tmdb.org/t/p/w500/6OopiNRk7lWP0hPsY0eYqq2kQTi.jpg",
+    "plot": "In a dystopian Detroit, grand houses that once housed the wealthy are now homes of the city's most-dangerous criminals. Surrounding the area is a giant wall to keep the rest of Detroit safe. For undercover cop Damien Collier, every day is a battle against corruption as he struggles to bring his father's killer, Tremaine, to justice. Meanwhile, Damien and an ex-con named Lino work together to save the city from a plot to destroy it.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Fantastic Beasts": {
+    "at": "2026-12-14T14:26:11.253Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/3c5GNLB4yRSLBby0trHoA1DSQxQ.jpg",
+    "plot": "Professor Albus Dumbledore knows the powerful, dark wizard Gellert Grindelwald is moving to seize control of the wizarding world. Unable to stop him alone, he entrusts magizoologist Newt Scamander to lead an intrepid team of wizards and witches. They soon encounter an array of old and new beasts as they clash with Grindelwald's growing legion of followers.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Kung Fu Yoga": {
+    "at": "2026-12-14T14:26:11.253Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/rL6XM4fsr1cM5mN2flEhQ8jQter.jpg",
+    "plot": "Two professors team up to locate a lost treasure and embark on an adventure that takes them from a Tibetan ice cave to Dubai, and to a mountain temple in India.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Havoc": {
+    "at": "2026-12-14T14:26:11.260Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/r46leE6PSzLR3pnVzaxx5Q30yUF.jpg",
+    "plot": "When a drug heist swerves lethally out of control, a jaded cop fights his way through a corrupt city's criminal underworld to save a politician's son.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Godzilla": {
+    "at": "2026-12-14T14:26:11.260Z",
+    "type": "series",
+    "genre": "",
+    "year": "1978",
+    "poster": "https://image.tmdb.org/t/p/w500/mnd1AQqxFwhnVYbw0toQ2D8PCH1.jpg",
+    "plot": "Follow the adventures of the Calico, an ocean going research vessel under the command of Captain Carl Majors and his crew, scientist Dr. Quinn Darien, her teenage nephew Pete, first mate Brock, and the protector of the ship, Godzilla.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "The Fable": {
+    "at": "2026-12-14T14:26:11.261Z",
+    "type": "series",
+    "genre": "",
+    "year": "1968",
+    "poster": "https://image.tmdb.org/t/p/w500/h2HFhwgU7xcIEpgDuuPHfh5NOVZ.jpg",
+    "plot": "Fabeltjeskrant [ 'faːbəɫcəskrɑnt] is a Dutch children's television series featuring puppetry and stop motion. Created in 1968 by Leen Valkenier and produced by Thijs Chanowski and Loek de Levita, it ended in 1989 and was broadcast on the Dutch channels NOS, RTL 4 and RTL 8 and on Belgian channel VRT. From 1973 to 1975 it was broadcast also in the United Kingdom, on ITV, with the title The Daily Fable.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "The Odyssey": {
+    "at": "2026-12-14T14:26:11.370Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg",
+    "plot": "Odysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyage, he is forced to confront the whims of gods, mythological monsters, and trials that stretch both his cunning and his humanity to the breaking point.",
+    "hintYear": 2026,
+    "source": "tmdb"
+  },
+  "Fast X": {
+    "at": "2026-12-14T14:26:11.372Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/fiVW06jE7z9YnO4trhaMEdclSiC.jpg",
+    "plot": "Over many missions and against impossible odds, Dom Toretto and his family have outsmarted, out-nerved and outdriven every foe in their path. Now, they confront the most lethal opponent they've ever faced: A terrifying threat emerging from the shadows of the past who's fueled by blood revenge, and who is determined to shatter this family and destroy everything—and everyone—that Dom loves, forever.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "Little Tigers": {
+    "at": "2026-12-14T14:26:11.383Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2013",
+    "poster": "https://image.tmdb.org/t/p/w500/imZMShYl47A78WQUo8xKPT0RzYl.jpg",
+    "plot": "",
+    "hintYear": 2013,
+    "source": "tmdb"
+  },
+  "13 Reasons Why": {
+    "at": "2026-12-14T14:26:11.388Z",
+    "type": "series",
+    "genre": "",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/nel144y4dIOdFFid6twN5mAX9Yd.jpg",
+    "plot": "High school student Clay Jensen lands in the center of a series of heartbreaking mysteries set in motion by a friend's tragic suicide.",
+    "hintYear": 2017,
+    "source": "tmdb"
+  },
+  "The Hard Way": {
+    "at": "2026-12-14T14:26:11.393Z",
+    "type": "movie",
+    "genre": "",
+    "year": "1991",
+    "poster": "https://image.tmdb.org/t/p/w500/k7RhWe8ebHGPp40DDTfFTEoL6CO.jpg",
+    "plot": "Seeking to raise his credibility as an actor and to land a role as a tough cop on a new show, Hollywood action star Nick Lang works a deal with New York City Police Capt. Brix, who by chance is one of his fans. Nick will be paired with detective Lt. John Moss and learn how to act like a real cop. But when Nick drives John crazy with questions and imitating him, he gets in the way of John's pursuit of a serial killer.",
+    "hintYear": 1991,
+    "source": "tmdb"
+  },
+  "365 Days": {
+    "at": "2026-12-14T14:26:11.636Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/7qU0SOVcQ8BTJLodcAlulUAG16C.jpg",
+    "plot": "Laura and Massimo are back and hotter than ever. But the reunited couple's new beginning is complicated by Massimo’s family ties and a mysterious man who enters Laura’s life to win her heart and trust, at any cost.",
+    "hintYear": 2020,
+    "source": "tmdb"
+  },
+  "The Greatest of All Time": {
+    "at": "2026-12-14T14:26:12.015Z",
+    "type": "series",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/pnn9mu4QI4Wb1o6Nke0D1CXIeCD.jpg",
+    "plot": "Iruma Takumi finds himself caught up in a hero summoning, even though he’s not a hero. Summoned by mistake to Mildgard, a fantasy world of swords and magic, Takumi is given a chance to start over. Though he dreams of a peaceful life, the goddess Nolyn grants him “alchemy,” an ultra-powerful skill that allows him to create anything from holy swords to flying ships. His reluctant adventure begins!",
+    "hintYear": 2015,
+    "source": "tmdb"
+  },
+  "Fast & Furious Presents: Hobbs & Shaw": {
+    "at": "2026-12-14T14:26:12.142Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2019",
+    "poster": "https://image.tmdb.org/t/p/w500/qRyy2UmjC5ur9bDi3kpNNRCc5nc.jpg",
+    "plot": "Ever since US Diplomatic Security Service Agent Hobbs and lawless outcast Shaw first faced off, they just have traded smack talk and body blows. But when cyber-genetically enhanced anarchist Brixton's ruthless actions threaten the future of humanity, they join forces to defeat him.",
+    "hintYear": 2019,
+    "source": "tmdb"
+  },
+  "Mission Impossible 6: Fallout": {
+    "at": "2026-12-14T14:26:12.268Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2018",
+    "poster": "https://image.tmdb.org/t/p/w500/AkJQpZp9WoNdj7pLYSj1L0RcMMN.jpg",
+    "plot": "When an IMF mission ends badly, the world is faced with dire consequences. As Ethan Hunt takes it upon himself to fulfill his original briefing, the CIA begin to question his loyalty and his motives. The IMF team find themselves in a race against time, hunted by assassins while trying to prevent a global catastrophe.",
+    "hintYear": 2018,
+    "source": "tmdb"
+  },
+  "From The World Of John Wick: Ballerina": {
+    "at": "2026-12-14T14:26:12.269Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2025",
+    "poster": "https://image.tmdb.org/t/p/w500/2VUmvqsHb6cEtdfscEA6fqqVzLg.jpg",
+    "plot": "Taking place during the events of John Wick: Chapter 3 – Parabellum, Eve Macarro begins her training in the assassin traditions of the Ruska Roma.",
+    "hintYear": 2025,
+    "source": "tmdb"
+  },
+  "Fast And Furious 10 Fast X": {
+    "at": "2026-12-14T14:26:12.400Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2023",
+    "poster": "https://image.tmdb.org/t/p/w500/fiVW06jE7z9YnO4trhaMEdclSiC.jpg",
+    "plot": "Over many missions and against impossible odds, Dom Toretto and his family have outsmarted, out-nerved and outdriven every foe in their path. Now, they confront the most lethal opponent they've ever faced: A terrifying threat emerging from the shadows of the past who's fueled by blood revenge, and who is determined to shatter this family and destroy everything—and everyone—that Dom loves, forever.",
+    "hintYear": 2023,
+    "source": "tmdb"
+  },
+  "Fake Profile Season 2 (18+)": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:12.517Z"
+  },
+  "Fake Profile Season 1 (18+)": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:12.519Z"
+  },
+  "Fatal Seduction Season 2 (18+)": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:12.530Z"
+  },
+  "Vikings Valhalla Season 3": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:12.763Z"
+  },
+  "Berlin Season 2 (18+)": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:12.767Z"
+  },
+  "Vikings Valhalla Season 1": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:12.767Z"
+  },
+  "Vikings Valhalla Season 2": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:12.782Z"
+  },
+  "Outer Banks Season 1": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:13.013Z"
+  },
+  "Lupin: Season 1": {
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:13.025Z"
+  },
+  "The Oval Season 1": {
+    "miss": true,
+    "hintYear": 2019,
+    "at": "2026-12-14T14:26:13.328Z"
+  },
+  "Vikings Season 1": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:13.574Z"
+  },
+  "Game Of Thrones Season 8 (18+)": {
+    "miss": true,
+    "hintYear": 2011,
+    "at": "2026-12-14T14:26:13.811Z"
+  },
+  "Game Of Thrones Season 7 (18+)": {
+    "miss": true,
+    "hintYear": 2011,
+    "at": "2026-12-14T14:26:13.812Z"
+  },
+  "Game Of Thrones Season 6 (18+)": {
+    "miss": true,
+    "hintYear": 2011,
+    "at": "2026-12-14T14:26:13.813Z"
+  },
+  "Game Of Thrones Season 1 (18+)": {
+    "miss": true,
+    "hintYear": 2011,
+    "at": "2026-12-14T14:26:13.814Z"
+  },
+  "Game Of Thrones Season 2 (18+)": {
+    "miss": true,
+    "hintYear": 2011,
+    "at": "2026-12-14T14:26:13.820Z"
+  },
+  "Game Of Thrones Season 3 (18+)": {
+    "miss": true,
+    "hintYear": 2011,
+    "at": "2026-12-14T14:26:14.060Z"
+  },
+  "One Piece Season 2": {
+    "at": "2026-12-14T14:26:14.188Z",
+    "type": "series",
+    "genre": "",
+    "year": "",
+    "poster": "",
+    "plot": "",
+    "hintYear": 1999,
+    "source": "tmdb"
+  },
+  "One Piece Season 1": {
+    "at": "2026-12-14T14:26:14.188Z",
+    "type": "series",
+    "genre": "",
+    "year": "",
+    "poster": "",
+    "plot": "",
+    "hintYear": 1999,
+    "source": "tmdb"
+  },
+  "Batman 1": {
+    "at": "2026-12-14T14:26:14.319Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2026",
+    "poster": "https://image.tmdb.org/t/p/w500/360qdtu2hLnqMu8SVHMywn420w1.jpg",
+    "plot": "Arkham Asylum has been destroyed, and all its inmates have been unleashed upon Gotham City. As Batman races to round up some of his greatest enemies, he is pushed to his physical and mental limits and into a final confrontation with a new threat: the man called Bane!",
+    "hintYear": 2012,
+    "source": "tmdb"
+  },
+  "Beauty in Black Season 3 (18+)": {
+    "miss": true,
+    "hintYear": 2026,
+    "at": "2026-12-14T14:26:14.557Z"
+  },
+  "Beauty In Black Season 2 (18+)": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:14.796Z"
+  },
+  "House of David - Season 2": {
+    "miss": true,
+    "hintYear": 2025,
+    "at": "2026-12-14T14:26:14.800Z"
+  },
+  "Beauty In Black Season 1 (18+)": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:14.811Z"
+  },
+  "Lupin Season 3": {
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:15.038Z"
+  },
+  "Lioness Season 2": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:15.041Z"
+  },
+  "Lioness Season 3": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:15.044Z"
+  },
+  "Lupin Season 4": {
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:15.047Z"
+  },
+  "Outer Banks Season 5": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:15.279Z"
+  },
+  "Outer Banks Season 2": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:15.286Z"
+  },
+  "Outer Banks Season 3": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:15.292Z"
+  },
+  "Lupin Season 2": {
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:15.299Z"
+  },
+  "Outer Banks Season 4": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:15.313Z"
+  },
+  "Hong gil dong : The rebel": {
+    "at": "2026-12-14T14:26:15.435Z",
+    "type": "series",
+    "genre": "",
+    "year": "2017",
+    "poster": "https://image.tmdb.org/t/p/w500/u3MBT2qiB9RFBlc42KPSz9pho.jpg",
+    "plot": "The son of a Joseon Dynasty slave reluctantly becomes a leader who protects the common people from an evil king.",
+    "hintYear": 2017,
+    "source": "tmdb"
+  },
+  "The Chosen Season 1": {
+    "at": "2026-12-14T14:26:15.439Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/IkYLC9YfQHHl1sC34pyuAl07LS.jpg",
+    "plot": "After Jesus delivers His pivotal Sermon on the Mount, word continues to spread about His ministry, gaining more attention from His followers and provoking the watchful eye of Roman authorities, who aren’t quite united in their approach. Jesus’ disciples and closest friends open their arms to His newest follower, Judas, while learning to live and work with and do two-by-two ministry with one another. Thomas and Ramah’s relationship continues to grow while Simon and Eden discuss how their future family life can coincide with his ministry commitments.",
+    "hintYear": 2019,
+    "source": "tmdb"
+  },
+  "The Chosen Season 2": {
+    "at": "2026-12-14T14:26:15.444Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2022",
+    "poster": "https://image.tmdb.org/t/p/w500/IkYLC9YfQHHl1sC34pyuAl07LS.jpg",
+    "plot": "After Jesus delivers His pivotal Sermon on the Mount, word continues to spread about His ministry, gaining more attention from His followers and provoking the watchful eye of Roman authorities, who aren’t quite united in their approach. Jesus’ disciples and closest friends open their arms to His newest follower, Judas, while learning to live and work with and do two-by-two ministry with one another. Thomas and Ramah’s relationship continues to grow while Simon and Eden discuss how their future family life can coincide with his ministry commitments.",
+    "hintYear": 2019,
+    "source": "tmdb"
+  },
+  "The Oval Season 2": {
+    "miss": true,
+    "hintYear": 2019,
+    "at": "2026-12-14T14:26:15.551Z"
+  },
+  "Vis A Vis Season 4": {
+    "miss": true,
+    "hintYear": 2015,
+    "at": "2026-12-14T14:26:15.561Z"
+  },
+  "Taken Season 1": {
+    "miss": true,
+    "hintYear": 2017,
+    "at": "2026-12-14T14:26:15.562Z"
+  },
+  "See Season 1": {
+    "miss": true,
+    "hintYear": 2019,
+    "at": "2026-12-14T14:26:15.562Z"
+  },
+  "Vis A Vis Season 2": {
+    "miss": true,
+    "hintYear": 2015,
+    "at": "2026-12-14T14:26:15.799Z"
+  },
+  "Vis A Vis Season 3": {
+    "miss": true,
+    "hintYear": 2015,
+    "at": "2026-12-14T14:26:16.229Z"
+  },
+  "Vikings Season 2": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:16.406Z"
+  },
+  "Vikings Season 4": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:16.560Z"
+  },
+  "The 100 - Season 3": {
+    "miss": true,
+    "hintYear": 2014,
+    "at": "2026-12-14T14:26:16.663Z"
+  },
+  "Vis A Vis Season 1": {
+    "miss": true,
+    "hintYear": 2015,
+    "at": "2026-12-14T14:26:17.131Z"
+  },
+  "Prison Break Season 4": {
+    "miss": true,
+    "hintYear": 2005,
+    "at": "2026-12-14T14:26:17.363Z"
+  },
+  "Vikings Season 5": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:17.363Z"
+  },
+  "Game Of Thrones Season 4 (18+)": {
+    "miss": true,
+    "hintYear": 2011,
+    "at": "2026-12-14T14:26:17.368Z"
+  },
+  "Devious Maids Season 2": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:17.383Z"
+  },
+  "Game Of Thrones Season 5 (18+)": {
+    "miss": true,
+    "hintYear": 2011,
+    "at": "2026-12-14T14:26:17.389Z"
+  },
+  "SIX Season 1": {
+    "at": "2026-12-14T14:26:17.524Z",
+    "type": "series",
+    "genre": "",
+    "year": "",
+    "poster": "",
+    "plot": "",
+    "hintYear": 2001,
+    "source": "tmdb"
+  },
+  "Prison Break Season 1": {
+    "miss": true,
+    "hintYear": 2005,
+    "at": "2026-12-14T14:26:17.629Z"
+  },
+  "Prison Break Season 5": {
+    "miss": true,
+    "hintYear": 2005,
+    "at": "2026-12-14T14:26:17.630Z"
+  },
+  "Smallville Season 1": {
+    "miss": true,
+    "hintYear": 2001,
+    "at": "2026-12-14T14:26:17.630Z"
+  },
+  "Smallville Season 2": {
+    "miss": true,
+    "hintYear": 2001,
+    "at": "2026-12-14T14:26:17.640Z"
+  },
+  "Prison Break Season 2": {
+    "miss": true,
+    "hintYear": 2005,
+    "at": "2026-12-14T14:26:18.142Z"
+  },
+  "Sky High - Season 01": {
+    "miss": true,
+    "hintYear": 2005,
+    "at": "2026-12-14T14:26:18.381Z"
+  },
+  "Deputy Season 01": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:18.381Z"
+  },
+  "The Enemy Within Season 01": {
+    "miss": true,
+    "hintYear": 2019,
+    "at": "2026-12-14T14:26:18.384Z"
+  },
+  "Fool Me Once Season 01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:18.391Z"
+  },
+  "Freakish Season 01": {
+    "miss": true,
+    "hintYear": 2016,
+    "at": "2026-12-14T14:26:18.397Z"
+  },
+  "The Night Agent Season 01": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:18.401Z"
+  },
+  "Merlin Season 02": {
+    "miss": true,
+    "hintYear": 2008,
+    "at": "2026-12-14T14:26:18.634Z"
+  },
+  "Lady Voyeur - Season 01": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:18.637Z"
+  },
+  "Into the Night Season 01": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:18.644Z"
+  },
+  "The Brothers Sun - Season 01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:18.930Z"
+  },
+  "The Tyrant - Season 01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:19.303Z"
+  },
+  "Merlin Season 01": {
+    "miss": true,
+    "hintYear": 2008,
+    "at": "2026-12-14T14:26:19.397Z"
+  },
+  "Into the Night Season 02": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:19.639Z"
+  },
+  "The Worst of Evil Season 01": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:20.259Z"
+  },
+  "Bel-Air Season 02": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:20.495Z"
+  },
+  "Treason - Season 01": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:20.495Z"
+  },
+  "Bel-Air Season 03": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:20.498Z"
+  },
+  "Squid Game - Season 01": {
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:20.498Z"
+  },
+  "The Widow Season 01": {
+    "miss": true,
+    "hintYear": 2019,
+    "at": "2026-12-14T14:26:20.503Z"
+  },
+  "Deceitful Love Season 01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:20.507Z"
+  },
+  "Bel-Air Season 01": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:20.521Z"
+  },
+  "Sisters' Feud - Season 01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:20.759Z"
+  },
+  "The Penguin Season 01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:20.786Z"
+  },
+  "Bank Under Siege - Season 01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:21.215Z"
+  },
+  "The Cage Season 01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:21.309Z"
+  },
+  "Silo Season 01": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:21.430Z"
+  },
+  "The Following Season 03": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:21.517Z"
+  },
+  "The Following Season 01": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:21.733Z"
+  },
+  "Queen Woo Season 01": {
+    "miss": true,
+    "hintYear": 2024,
+    "at": "2026-12-14T14:26:21.978Z"
+  },
+  "Tehran Season 02": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:21.978Z"
+  },
+  "Insecure Season 01": {
+    "miss": true,
+    "hintYear": 2016,
+    "at": "2026-12-14T14:26:21.978Z"
+  },
+  "Love a Lifetime Season 01": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:21.979Z"
+  },
+  "Blood Sisters Season 01": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:21.980Z"
+  },
+  "The Ex-Wife Season 01": {
+    "miss": true,
+    "hintYear": 2021,
+    "at": "2026-12-14T14:26:21.982Z"
+  },
+  "Wolf Pack Season 01": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:21.982Z"
+  },
+  "Tehran Season 01": {
+    "miss": true,
+    "hintYear": 2020,
+    "at": "2026-12-14T14:26:21.986Z"
+  },
+  "Bet Season 01": {
+    "miss": true,
+    "hintYear": 2025,
+    "at": "2026-12-14T14:26:22.226Z"
+  },
+  "From Season 03": {
+    "miss": true,
+    "hintYear": 2022,
+    "at": "2026-12-14T14:26:22.231Z"
+  },
+  "The Originals Season 02": {
+    "miss": true,
+    "hintYear": 2013,
+    "at": "2026-12-14T14:26:22.232Z"
+  },
+  "The Night Agent Season 02": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:22.236Z"
+  },
+  "My Demon Season 01": {
+    "miss": true,
+    "hintYear": 2023,
+    "at": "2026-12-14T14:26:22.245Z"
+  },
+  "Iron Lady Sniper": {
+    "at": "2026-12-14T14:26:22.367Z",
+    "type": "movie",
+    "genre": "",
+    "year": "2024",
+    "poster": "https://image.tmdb.org/t/p/w500/nwbYFSEspDLYxNgoipEx12ri875.jpg",
+    "plot": "",
+    "hintYear": 2024,
+    "source": "tmdb"
   }
 }
