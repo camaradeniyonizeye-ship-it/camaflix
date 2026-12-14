@@ -642,6 +642,197 @@ async function probeContent(url, title) {
   }
 }
 
+/* ---- Live server deduplication plan (read-only; pushes stay SYSTEM_LOCKED) ----
+   Fetches every existing row from Server 1 (movies) and Server 2 (series),
+   normalizes them with the SAME title + dubber alias rules as the cleaned
+   catalog, then plans UPDATE vs INSERT vs duplicate-merge/delete by
+   (normalized_title, normalized_dubber). Also detects rows living on the
+   WRONG server so nothing is duplicated across servers.
+   NOTE vs spec: Server 1 has no `slug` column and the override column is
+   `downloadOverride` (camelCase) - verified live via HTTP 400/200 probes. */
+const S1_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "https://tawnugozqkjukpchjehd.supabase.co";
+const S1_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
+const ADMIN_API = process.env.CAMAFLIX_ADMIN_URL || "https://camaflixfilms.vercel.app/api/admin";
+const ADMIN_PIN = process.env.CAMAFLIX_ADMIN_PIN || "camarade";
+const SERVER_FIELDS = "id,title,dubber,year,episodes,downloadOverride";
+
+async function fetchServer1Rows() {
+  const rows = [];
+  const PAGE = 1000;
+  for (let start = 0; ; start += PAGE) {
+    const res = await fetch(S1_URL + "/rest/v1/movies?select=" + encodeURIComponent(SERVER_FIELDS), {
+      headers: {
+        apikey: S1_KEY,
+        Authorization: "Bearer " + S1_KEY,
+        Range: start + "-" + (start + PAGE - 1),
+        Prefer: "count=exact",
+      },
+    });
+    if (res.status === 416) break; /* range past end of table */
+    if (!res.ok) throw new Error("Server 1 movies fetch failed: HTTP " + res.status);
+    const batch = await res.json();
+    rows.push(...batch);
+    const cr = res.headers.get("content-range") || "";
+    const total = Number(cr.split("/")[1] || 0);
+    if (batch.length < PAGE || (total > 0 && rows.length >= total)) break;
+  }
+  return rows;
+}
+
+async function adminSelect(table) {
+  const res = await fetch(ADMIN_API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-admin-pin": ADMIN_PIN },
+    body: JSON.stringify({ action: "select", table, match: {}, select: SERVER_FIELDS }),
+  });
+  if (!res.ok) throw new Error("Admin API " + table + " select failed: HTTP " + res.status);
+  const json = await res.json();
+  return Array.isArray(json.data) ? json.data : [];
+}
+
+async function fetchServer2Rows() {
+  const url2 = process.env.SUPABASE_2_URL;
+  const key2 = process.env.SUPABASE_2_SERVICE_ROLE_KEY || process.env.SUPABASE_2_ANON_KEY;
+  if (url2 && key2) {
+    const rows = [];
+    const PAGE = 1000;
+    for (let start = 0; ; start += PAGE) {
+      const res = await fetch(url2.replace(/\/$/, "") + "/rest/v1/series?select=" + encodeURIComponent(SERVER_FIELDS), {
+        headers: {
+          apikey: key2,
+          Authorization: "Bearer " + key2,
+          Range: start + "-" + (start + PAGE - 1),
+          Prefer: "count=exact",
+        },
+      });
+      if (res.status === 416) break;
+      if (!res.ok) throw new Error("Server 2 series fetch failed: HTTP " + res.status);
+      const batch = await res.json();
+      rows.push(...batch);
+      const cr = res.headers.get("content-range") || "";
+      const total = Number(cr.split("/")[1] || 0);
+      if (batch.length < PAGE || (total > 0 && rows.length >= total)) break;
+    }
+    return rows;
+  }
+  /* No Server 2 service key in this environment: read through the site's
+     admin API (it routes series to Server 2 automatically). */
+  return adminSelect("series");
+}
+
+function serverMatchKey(title, dubber) {
+  return normKey(splitPart(title).base) + "::" + normKey(dubber || "Unknown");
+}
+
+/* Server rows go through the SAME normalization as cleaned rows: title
+   cleaning, embedded-dubber suffix stripping, and the alias map (Vj Kaboss,
+   B the Great, Siniya; Cyber and Bigwi kept separate). */
+function normalizeServerRow(row) {
+  const rawTitle = cleanText(row.title || "");
+  const rawDubber = String(row.dubber || "").trim();
+  const needsDubber =
+    !rawDubber ||
+    PLACEHOLDER_DUBBERS.has(normKey(rawDubber)) ||
+    normKey(rawDubber) === "unknown";
+  const suffix = stripTitleDubberSuffix(rawTitle, needsDubber);
+  const title = suffix.title || rawTitle;
+  let dubber;
+  if (suffix.dubber && needsDubber) dubber = resolveDubber(suffix.dubber).canonical || "Unknown";
+  else dubber = resolveDubber(rawDubber).canonical || "Unknown";
+  return {
+    id: row.id,
+    title,
+    dubber,
+    year: row.year == null ? null : Number(row.year),
+    episodes: Array.isArray(row.episodes) ? row.episodes : [],
+  };
+}
+
+function groupServerRows(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const n = normalizeServerRow(row);
+    const key = serverMatchKey(n.title, n.dubber);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(n);
+  }
+  /* Oldest (lowest id) row is the primary/merge target. */
+  for (const list of groups.values()) list.sort((a, b) => Number(a.id) - Number(b.id));
+  return groups;
+}
+
+function planDedupe(cleanedRows, s1Groups, s2Groups) {
+  const stats = {
+    moviesToUpdate: 0,
+    moviesToInsert: 0,
+    serverMovieDuplicatesToDelete: 0,
+    seriesToUpdate: 0,
+    seriesToInsert: 0,
+    serverSeriesDuplicatesToDelete: 0,
+    crossServerMoviesOnSeries: 0,
+    crossServerSeriesOnMovies: 0,
+  };
+  const movieUpdateKeys = new Set();
+  const seriesUpdateKeys = new Set();
+  const movieInserts = [];
+  const seriesInserts = [];
+  const crossServerSamples = [];
+
+  /* Server-side duplicate detection (independent of cleaned items):
+     alias duplicates (Vj Kabosi + Vj Kaboss) and unmerged A/B parts land on
+     the same (normalized_title, normalized_dubber) key. Extras are scheduled
+     for deletion; the oldest id is the merge/update target. */
+  for (const [key, list] of s1Groups) {
+    if (list.length >= 2) {
+      movieUpdateKeys.add(key);
+      stats.serverMovieDuplicatesToDelete += list.length - 1;
+    }
+  }
+  for (const [key, list] of s2Groups) {
+    if (list.length >= 2) {
+      seriesUpdateKeys.add(key);
+      stats.serverSeriesDuplicatesToDelete += list.length - 1;
+    }
+  }
+
+  for (const row of cleanedRows) {
+    const key = serverMatchKey(row.title, row.dubber);
+    const isSeries = row.type === "series";
+    const homeGroups = isSeries ? s2Groups : s1Groups;
+    const otherGroups = isSeries ? s1Groups : s2Groups;
+    const matches = homeGroups.get(key) || [];
+    if (matches.length >= 1) {
+      /* 1 match -> UPDATE that id; 2+ -> merge into the oldest id. */
+      (isSeries ? seriesUpdateKeys : movieUpdateKeys).add(key);
+    } else {
+      const elsewhere = otherGroups.get(key) || [];
+      if (elsewhere.length > 0) {
+        /* Already lives on the OTHER server - never insert a second copy. */
+        (isSeries ? seriesUpdateKeys : movieUpdateKeys).add(key);
+        if (isSeries) stats.crossServerSeriesOnMovies += 1;
+        else stats.crossServerMoviesOnSeries += 1;
+        if (crossServerSamples.length < 20) {
+          crossServerSamples.push({
+            title: row.title,
+            dubber: row.dubber,
+            cleanedType: row.type,
+            foundOn: isSeries ? "server1-movies" : "server2-series",
+            serverId: elsewhere[0].id,
+          });
+        }
+      } else {
+        (isSeries ? seriesInserts : movieInserts).push(row.title);
+      }
+    }
+  }
+
+  stats.moviesToUpdate = movieUpdateKeys.size;
+  stats.seriesToUpdate = seriesUpdateKeys.size;
+  stats.moviesToInsert = movieInserts.length;
+  stats.seriesToInsert = seriesInserts.length;
+  return { stats, movieInserts, seriesInserts, crossServerSamples };
+}
+
 async function pushTableBatch(baseUrl, apiKey, table, rows) {
   if (!baseUrl || !apiKey || rows.length === 0) return 0;
   const endpoint = new URL(baseUrl.replace(/\/$/, "") + "/rest/v1/" + table);
@@ -816,6 +1007,29 @@ async function main() {
     delete out.dubberCheck;
     return out;
   });
+
+  /* Live server deduplication plan (read-only). Runs BEFORE any pushing;
+     pushes remain hard-blocked by SYSTEM_LOCKED. */
+  const dedupe = {
+    existingServerMovies: 0,
+    existingServerSeries: 0,
+    error: "",
+  };
+  try {
+    const [s1Rows, s2Rows] = await Promise.all([fetchServer1Rows(), fetchServer2Rows()]);
+    dedupe.existingServerMovies = s1Rows.length;
+    dedupe.existingServerSeries = s2Rows.length;
+    const s1Groups = groupServerRows(s1Rows);
+    const s2Groups = groupServerRows(s2Rows);
+    const plan = planDedupe(exportRows, s1Groups, s2Groups);
+    Object.assign(dedupe, plan.stats);
+    dedupe.sampleCrossServer = plan.crossServerSamples;
+    dedupe.sampleMovieInserts = plan.movieInserts.slice(0, 20);
+    dedupe.sampleSeriesInserts = plan.seriesInserts.slice(0, 20);
+  } catch (e) {
+    dedupe.error = String((e && e.message) || e);
+  }
+
   fs.mkdirSync(path.dirname(REPORT_OUT), { recursive: true });
   fs.writeFileSync(CLEAN_OUT, JSON.stringify(exportRows, null, 2));
 
@@ -876,6 +1090,20 @@ async function main() {
     deadLinksCount: deadLinks.length,
     pendingMovies: changedMovies.length,
     pendingSeries: changedSeries.length,
+    existingServerMovies: dedupe.existingServerMovies,
+    existingServerSeries: dedupe.existingServerSeries,
+    moviesToUpdate: dedupe.moviesToUpdate || 0,
+    moviesToInsert: dedupe.moviesToInsert || 0,
+    serverMovieDuplicatesToDelete: dedupe.serverMovieDuplicatesToDelete || 0,
+    seriesToUpdate: dedupe.seriesToUpdate || 0,
+    seriesToInsert: dedupe.seriesToInsert || 0,
+    serverSeriesDuplicatesToDelete: dedupe.serverSeriesDuplicatesToDelete || 0,
+    crossServerMoviesOnSeries: dedupe.crossServerMoviesOnSeries || 0,
+    crossServerSeriesOnMovies: dedupe.crossServerSeriesOnMovies || 0,
+    dedupeError: dedupe.error,
+    dedupeSampleCrossServer: dedupe.sampleCrossServer || [],
+    dedupeSampleMovieInserts: dedupe.sampleMovieInserts || [],
+    dedupeSampleSeriesInserts: dedupe.sampleSeriesInserts || [],
     pushedMovies,
     pushedSeries,
     applyError,
@@ -885,12 +1113,26 @@ async function main() {
     deadLinks: deadLinks.slice(0, 50),
   };
   fs.writeFileSync(REPORT_OUT, JSON.stringify(report, null, 2));
-  /* Console output: counters only (full report incl. samples is in the file). */
-  const counters = {};
-  for (const [k, v] of Object.entries(report)) {
-    if (!Array.isArray(v)) counters[k] = v;
-  }
-  console.log(JSON.stringify(counters, null, 2));
+  /* Console output: ONLY the dedupe plan counts (full detail stays in the
+     report file). */
+  console.log(
+    JSON.stringify(
+      {
+        existingServerMovies: report.existingServerMovies,
+        existingServerSeries: report.existingServerSeries,
+        moviesToUpdate: report.moviesToUpdate,
+        moviesToInsert: report.moviesToInsert,
+        serverMovieDuplicatesToDelete: report.serverMovieDuplicatesToDelete,
+        seriesToUpdate: report.seriesToUpdate,
+        seriesToInsert: report.seriesToInsert,
+        serverSeriesDuplicatesToDelete: report.serverSeriesDuplicatesToDelete,
+        pushedMovies: report.pushedMovies,
+        pushedSeries: report.pushedSeries,
+      },
+      null,
+      2
+    )
+  );
 }
 
 main().catch((err) => {
