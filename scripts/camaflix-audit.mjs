@@ -29,6 +29,9 @@ function argValue(flag, fallback) {
   const i = process.argv.indexOf(flag);
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 }
+function argIncludes(flag) {
+  return process.argv.includes(flag);
+}
 const PROBE_MAX = Math.max(0, parseInt(argValue("--probe-max", "48"), 10) || 48);
 const REFERER = process.env.AUDIT_REFERER || "https://camaflixfilms.vercel.app/";
 const DATA_DIR = path.resolve("data");
@@ -154,6 +157,8 @@ const cleanStats = {
   dubberFromTitle: 0,
   overrideMismatches: 0,
   overrideStripped: 0,
+  splitMoviesKeptMovie: 0,
+  episodesRenumbered: 0,
 };
 
 /* Rule 2: trailing dubber tags embedded in titles ("Apex - Gaheza",
@@ -184,6 +189,8 @@ function stripTitleDubberSuffix(title, allowBareWord) {
       const cand = m[1].trim();
       const key = normKey(cand);
       if (!key || !DUBBER_ALIASES.has(key)) continue;
+      /* Never trim hyphen/minus titles: "Godzilla Minus One" must survive. */
+      if (/\bminus\b/i.test(cand) || /\bminus\b/i.test(out.slice(m.index))) continue;
       const remainder = out.slice(0, m.index).replace(/[\s\-.\u2013\u2014]+$/, "").trim();
       if (!remainder || normKey(remainder).length < 2) continue;
       out = remainder;
@@ -216,11 +223,33 @@ function fixFutureYear(row, year) {
    embeds, hgcloud.to, abyssplayer.com, ...) are never flagged. */
 const FILENAME_URL_RE = /\.(mp4|mkv|avi|m4v|ts)(?:\?|$)/i;
 
+/* Opaque stream-ID hosts: their path/ID carries no filename, so even a
+   .mp4-looking path there is not a title-matchable filename. */
+const OPAQUE_HOST_RE = /(?:^|\.)(mediadelivery\.net|b-cdn\.net|drive\.google\.com|hgcloud\.to|abyssplayer\.com|vibuxer\.com|audinifer\.com|hanerix\.com)$/i;
+
+function isOpaqueUrl(url) {
+  try {
+    return OPAQUE_HOST_RE.test(new URL(url).hostname);
+  } catch (e) {
+    return false;
+  }
+}
+
+/* Extract the real video filename from a URL - pathname (including
+   URL-encoded paths like The%20General%27s%20Daughter.mp4) and query-string
+   paths (?file=Name.mp4, ?url=..., &title=...). */
 function urlFilename(url) {
   try {
-    const p = decodeURIComponent(new URL(url).pathname);
+    const u = new URL(url);
+    const p = decodeURIComponent(u.pathname);
     const m = p.match(/([^/]+)\.(?:mp4|mkv|avi|m4v|ts)$/i);
-    return m ? m[1] : "";
+    if (m) return m[1];
+    for (const val of u.searchParams.values()) {
+      const d = decodeURIComponent(String(val || ""));
+      const qm = d.match(/([^/]+)\.(?:mp4|mkv|avi|m4v|ts)(?:$|[?&])/i);
+      if (qm) return qm[1];
+    }
+    return "";
   } catch (e) {
     return "";
   }
@@ -457,6 +486,21 @@ function normalizeRow(raw) {
   const year = fixedYear.year;
   const title = (suffix.title || rawTitle).replace(/\s*\((?:19\d{2}|20[0-3]\d)\)\s*$/, "").trim();
   const episodes = Array.isArray(raw.episodes) ? raw.episodes.map(normalizeEpisode) : [];
+  /* Raw data repeats part letters (A,B,B,... or six episodes all "B"):
+     renumber duplicates sequentially so every episode keeps a distinct part. */
+  const seenParts = new Set();
+  for (const ep of episodes) {
+    const p = Number(ep.part) || 0;
+    if (seenParts.has(p)) {
+      const maxPart = episodes.reduce((m, e) => Math.max(m, Number(e.part) || 0), 0);
+      const next = maxPart + 1;
+      if (Number(ep.num) === p || !Number.isFinite(Number(ep.num))) ep.num = next;
+      ep.part = next;
+      cleanStats.episodesRenumbered += 1;
+    } else {
+      seenParts.add(p);
+    }
+  }
   const season = parseSeason(raw, title);
 
   /* (a) Wrong-file / placeholder link stripping (title-matched files kept). */
@@ -475,7 +519,18 @@ function normalizeRow(raw) {
       ? "series"
       : "movie";
   const epNums = new Set(episodes.map((e) => e.part + "/" + e.num));
-  const markerHit = SERIES_TITLE_RES.some((re) => re.test(title)) || epNums.size >= 2;
+  /* 2-part split movies (A/B, Part 1/Part 2) are NEVER series - their episode
+     entries are part splits, not episodes. */
+  const splitMovieEpisodes =
+    episodes.length >= 2 &&
+    episodes.length <= 4 &&
+    episodes.every((e) => {
+      const t = normKey(e.title);
+      return /^part \d+$/.test(t) || /^[a-d]$/.test(t) || /^part [a-d]$/.test(t);
+    });
+  if (splitMovieEpisodes) cleanStats.splitMoviesKeptMovie += 1;
+  const markerHit =
+    SERIES_TITLE_RES.some((re) => re.test(title)) || (epNums.size >= 2 && !splitMovieEpisodes);
   if (markerHit && type !== "series") {
     type = "series";
     cleanStats.typeReclassified += 1;
@@ -642,6 +697,320 @@ async function probeContent(url, title) {
   }
 }
 
+/* ---- Live server deduplication plan (read-only; pushes stay SYSTEM_LOCKED) ----
+   Fetches every existing row from Server 1 (movies) and Server 2 (series),
+   normalizes them with the SAME title + dubber alias rules as the cleaned
+   catalog, then plans UPDATE vs INSERT vs duplicate-merge/delete by
+   (normalized_title, normalized_dubber). Also detects rows living on the
+   WRONG server so nothing is duplicated across servers.
+   NOTE vs spec: Server 1 has no `slug` column and the override column is
+   `downloadOverride` (camelCase) - verified live via HTTP 400/200 probes. */
+const S1_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "https://tawnugozqkjukpchjehd.supabase.co";
+const S1_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
+const ADMIN_API = process.env.CAMAFLIX_ADMIN_URL || "https://camaflixfilms.vercel.app/api/admin";
+const ADMIN_PIN = process.env.CAMAFLIX_ADMIN_PIN || "camarade";
+const SERVER_FIELDS = "id,title,dubber,year,episodes,downloadOverride";
+
+async function fetchServer1Rows() {
+  const rows = [];
+  const PAGE = 1000;
+  for (let start = 0; ; start += PAGE) {
+    const res = await fetch(S1_URL + "/rest/v1/movies?select=" + encodeURIComponent(SERVER_FIELDS), {
+      headers: {
+        apikey: S1_KEY,
+        Authorization: "Bearer " + S1_KEY,
+        Range: start + "-" + (start + PAGE - 1),
+        Prefer: "count=exact",
+      },
+    });
+    if (res.status === 416) break; /* range past end of table */
+    if (!res.ok) throw new Error("Server 1 movies fetch failed: HTTP " + res.status);
+    const batch = await res.json();
+    rows.push(...batch);
+    const cr = res.headers.get("content-range") || "";
+    const total = Number(cr.split("/")[1] || 0);
+    if (batch.length < PAGE || (total > 0 && rows.length >= total)) break;
+  }
+  return rows;
+}
+
+async function adminSelect(table) {
+  const res = await fetch(ADMIN_API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-admin-pin": ADMIN_PIN },
+    body: JSON.stringify({ action: "select", table, match: {}, select: SERVER_FIELDS }),
+  });
+  if (!res.ok) throw new Error("Admin API " + table + " select failed: HTTP " + res.status);
+  const json = await res.json();
+  return Array.isArray(json.data) ? json.data : [];
+}
+
+async function fetchServer2Rows() {
+  const url2 = process.env.SUPABASE_2_URL;
+  const key2 = process.env.SUPABASE_2_SERVICE_ROLE_KEY || process.env.SUPABASE_2_ANON_KEY;
+  if (url2 && key2) {
+    const rows = [];
+    const PAGE = 1000;
+    for (let start = 0; ; start += PAGE) {
+      const res = await fetch(url2.replace(/\/$/, "") + "/rest/v1/series?select=" + encodeURIComponent(SERVER_FIELDS), {
+        headers: {
+          apikey: key2,
+          Authorization: "Bearer " + key2,
+          Range: start + "-" + (start + PAGE - 1),
+          Prefer: "count=exact",
+        },
+      });
+      if (res.status === 416) break;
+      if (!res.ok) throw new Error("Server 2 series fetch failed: HTTP " + res.status);
+      const batch = await res.json();
+      rows.push(...batch);
+      const cr = res.headers.get("content-range") || "";
+      const total = Number(cr.split("/")[1] || 0);
+      if (batch.length < PAGE || (total > 0 && rows.length >= total)) break;
+    }
+    return rows;
+  }
+  /* No Server 2 service key in this environment: read through the site's
+     admin API (it routes series to Server 2 automatically). */
+  return adminSelect("series");
+}
+
+function serverMatchKey(title, dubber) {
+  return normKey(splitPart(title).base) + "::" + normKey(dubber || "Unknown");
+}
+
+/* Server rows go through the SAME normalization as cleaned rows: title
+   cleaning, embedded-dubber suffix stripping, and the alias map (Vj Kaboss,
+   B the Great, Siniya; Cyber and Bigwi kept separate). */
+function normalizeServerRow(row) {
+  const rawTitle = cleanText(row.title || "");
+  const rawDubber = String(row.dubber || "").trim();
+  const needsDubber =
+    !rawDubber ||
+    PLACEHOLDER_DUBBERS.has(normKey(rawDubber)) ||
+    normKey(rawDubber) === "unknown";
+  const suffix = stripTitleDubberSuffix(rawTitle, needsDubber);
+  const title = suffix.title || rawTitle;
+  let dubber;
+  if (suffix.dubber && needsDubber) dubber = resolveDubber(suffix.dubber).canonical || "Unknown";
+  else dubber = resolveDubber(rawDubber).canonical || "Unknown";
+  return {
+    id: row.id,
+    title,
+    dubber,
+    year: row.year == null ? null : Number(row.year),
+    episodes: Array.isArray(row.episodes) ? row.episodes : [],
+  };
+}
+
+function groupServerRows(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const n = normalizeServerRow(row);
+    const key = serverMatchKey(n.title, n.dubber);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(n);
+  }
+  /* Oldest (lowest id) row is the primary/merge target. */
+  for (const list of groups.values()) list.sort((a, b) => Number(a.id) - Number(b.id));
+  return groups;
+}
+
+/* ---- Truth check step 2: remote verification + metadata enrichment ----
+   One OMDb call (?t=<clean_title>) returns Type, Genre, Year, Poster and Plot,
+   so the SAME lookup cleans genres, years, posters and descriptions.
+   Results are cached in reports/omdb-type-cache.json (keys spent once per
+   title; entries without metadata are refreshed once). Keys come from env
+   (OMDB_API_KEY / TMDB_API_KEY); without a key everything is skipped
+   gracefully. */
+const OMDB_TYPE_CACHE = path.resolve("reports/omdb-type-cache.json");
+
+function loadTypeCache() {
+  try {
+    return JSON.parse(fs.readFileSync(OMDB_TYPE_CACHE, "utf8"));
+  } catch (e) {
+    return {};
+  }
+}
+
+/* Title-only lookups can match the WRONG film when several share a name
+   (e.g. "The Last Sunrise" 2005 short war film vs the 2026 romantic drama).
+   A year hint from the row disambiguates; title-only is the fallback. */
+async function lookupRemoteMeta(title, yearHint) {
+  const omdbKey = process.env.OMDB_API_KEY;
+  if (omdbKey) {
+    const attempts = [];
+    if (Number.isFinite(yearHint) && yearHint >= 1900 && yearHint <= 2035) {
+      attempts.push("&y=" + encodeURIComponent(yearHint));
+    }
+    attempts.push("");
+    for (const suffix of attempts) {
+      try {
+        const res = await fetch(
+          "https://www.omdbapi.com/?apikey=" + encodeURIComponent(omdbKey) + "&t=" + encodeURIComponent(title) + suffix,
+          { signal: AbortSignal.timeout(6000) }
+        );
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.Response === "True" && json.Type) {
+            return {
+              type: String(json.Type).toLowerCase(),
+              genre: String(json.Genre || ""),
+              year: String(json.Year || ""),
+              poster: String(json.Poster || ""),
+              plot: String(json.Plot || ""),
+              hintYear: Number.isFinite(yearHint) ? yearHint : null,
+              source: "omdb",
+            };
+          }
+        }
+      } catch (e) {
+        /* try next attempt */
+      }
+    }
+  }
+  /* TMDB_API_KEY (v3 key or v4 JWT) or TMDB_READ_ACCESS_TOKEN (v4 JWT). */
+  const tmdbKey = process.env.TMDB_API_KEY || process.env.TMDB_READ_ACCESS_TOKEN;
+  if (tmdbKey) {
+    const isBearer = tmdbKey.length > 60 && tmdbKey.startsWith("eyJ");
+    const tmdbFetch = async (extraQuery) => {
+      const res = await fetch(
+        "https://api.themoviedb.org/3/search/multi?" + (isBearer ? "" : "api_key=" + encodeURIComponent(tmdbKey) + "&") + "query=" + encodeURIComponent(title) + (extraQuery || ""),
+        Object.assign(
+          { signal: AbortSignal.timeout(6000) },
+          isBearer ? { headers: { Authorization: "Bearer " + tmdbKey, Accept: "application/json" } } : {}
+        )
+      );
+      if (!res.ok) return null;
+      const json = await res.json();
+      const hit = json && Array.isArray(json.results) ? json.results[0] : null;
+      if (hit && (hit.media_type === "movie" || hit.media_type === "tv")) {
+        return {
+          type: hit.media_type === "tv" ? "series" : "movie",
+          genre: "",
+          year: String(hit.release_date || hit.first_air_date || "").slice(0, 4),
+          poster: hit.poster_path ? "https://image.tmdb.org/t/p/w500" + hit.poster_path : "",
+          plot: String(hit.overview || ""),
+          hintYear: Number.isFinite(yearHint) ? yearHint : null,
+          source: "tmdb",
+        };
+      }
+      return null;
+    };
+    try {
+      /* Year hint first (same wrong-film protection as OMDb), title-only fallback. */
+      if (Number.isFinite(yearHint) && yearHint >= 1900 && yearHint <= 2035) {
+        const hinted = await tmdbFetch("&year=" + encodeURIComponent(yearHint));
+        if (hinted) return hinted;
+      }
+      const plain = await tmdbFetch("");
+      if (plain) return plain;
+    } catch (e) {
+      /* fall through */
+    }
+  }
+  return null;
+}
+
+/* A row's own genres are considered junk (replaceable by OMDb's) when empty,
+   still carrying "Watch Trailer Download Links" remnants, carrying the
+   misplaced "Rwanda" country token, or carrying the false "Erotic" tag. */
+function rowGenresAreJunk(row) {
+  const g = (Array.isArray(row.genres) ? row.genres.join(", ") : String(row.genre || "")).trim();
+  if (!g) return true;
+  GENRE_JUNK_RE.lastIndex = 0;
+  const junk = GENRE_JUNK_RE.test(g);
+  GENRE_JUNK_RE.lastIndex = 0;
+  return junk || /\brwanda\b/i.test(g) || /\berotic\b/i.test(g);
+}
+
+/* Ambiguous titles: episode markers (S01E01 / Ep 01 / Season N) OR rows whose
+   placement disagrees with where they already live on the servers. */
+function collectAmbiguousRows(rows, s1Groups, s2Groups) {
+  const out = [];
+  for (const row of rows) {
+    const marker = SERIES_TITLE_RES.some((re) => re.test(row.title));
+    const key = serverMatchKey(row.title, row.dubber);
+    const onWrongServer =
+      (row.type === "series" && (s1Groups.get(key) || []).length > 0) ||
+      (row.type === "movie" && (s2Groups.get(key) || []).length > 0);
+    if (marker || onWrongServer) out.push({ row, marker, onWrongServer });
+  }
+  return out;
+}
+
+function planDedupe(cleanedRows, s1Groups, s2Groups) {
+  const stats = {
+    moviesToUpdate: 0,
+    moviesToInsert: 0,
+    serverMovieDuplicatesToDelete: 0,
+    seriesToUpdate: 0,
+    seriesToInsert: 0,
+    serverSeriesDuplicatesToDelete: 0,
+    crossServerMoviesOnSeries: 0,
+    crossServerSeriesOnMovies: 0,
+  };
+  const movieUpdateKeys = new Set();
+  const seriesUpdateKeys = new Set();
+  const movieInserts = [];
+  const seriesInserts = [];
+  const crossServerSamples = [];
+
+  /* Server-side duplicate detection (independent of cleaned items):
+     alias duplicates (Vj Kabosi + Vj Kaboss) and unmerged A/B parts land on
+     the same (normalized_title, normalized_dubber) key. Extras are scheduled
+     for deletion; the oldest id is the merge/update target. */
+  for (const [key, list] of s1Groups) {
+    if (list.length >= 2) {
+      movieUpdateKeys.add(key);
+      stats.serverMovieDuplicatesToDelete += list.length - 1;
+    }
+  }
+  for (const [key, list] of s2Groups) {
+    if (list.length >= 2) {
+      seriesUpdateKeys.add(key);
+      stats.serverSeriesDuplicatesToDelete += list.length - 1;
+    }
+  }
+
+  for (const row of cleanedRows) {
+    const key = serverMatchKey(row.title, row.dubber);
+    const isSeries = row.type === "series";
+    const homeGroups = isSeries ? s2Groups : s1Groups;
+    const otherGroups = isSeries ? s1Groups : s2Groups;
+    const matches = homeGroups.get(key) || [];
+    if (matches.length >= 1) {
+      /* 1 match -> UPDATE that id; 2+ -> merge into the oldest id. */
+      (isSeries ? seriesUpdateKeys : movieUpdateKeys).add(key);
+    } else {
+      const elsewhere = otherGroups.get(key) || [];
+      if (elsewhere.length > 0) {
+        /* Already lives on the OTHER server - never insert a second copy. */
+        (isSeries ? seriesUpdateKeys : movieUpdateKeys).add(key);
+        if (isSeries) stats.crossServerSeriesOnMovies += 1;
+        else stats.crossServerMoviesOnSeries += 1;
+        if (crossServerSamples.length < 20) {
+          crossServerSamples.push({
+            title: row.title,
+            dubber: row.dubber,
+            cleanedType: row.type,
+            foundOn: isSeries ? "server1-movies" : "server2-series",
+            serverId: elsewhere[0].id,
+          });
+        }
+      } else {
+        (isSeries ? seriesInserts : movieInserts).push(row.title);
+      }
+    }
+  }
+
+  stats.moviesToUpdate = movieUpdateKeys.size;
+  stats.seriesToUpdate = seriesUpdateKeys.size;
+  stats.moviesToInsert = movieInserts.length;
+  stats.seriesToInsert = seriesInserts.length;
+  return { stats, movieInserts, seriesInserts, crossServerSamples };
+}
+
 async function pushTableBatch(baseUrl, apiKey, table, rows) {
   if (!baseUrl || !apiKey || rows.length === 0) return 0;
   const endpoint = new URL(baseUrl.replace(/\/$/, "") + "/rest/v1/" + table);
@@ -668,6 +1037,24 @@ async function pushTableBatch(baseUrl, apiKey, table, rows) {
     }
   }
   return pushed;
+}
+
+/* Merge an episode into a parent without creating duplicate part numbers;
+   an existing slot without links is upgraded by the incoming one. */
+function mergePartEpisode(parent, ep) {
+  if (!Array.isArray(parent.episodes)) parent.episodes = [];
+  const existing = parent.episodes.find((e) => Number(e.part) === Number(ep.part));
+  if (!existing) {
+    parent.episodes.push(ep);
+    parent.episodes.sort((a, b) => a.part - b.part);
+    return true;
+  }
+  const hasLink = (e) => Boolean(e.url || e.dl);
+  if (!hasLink(existing) && hasLink(ep)) {
+    existing.url = ep.url || existing.url;
+    existing.dl = ep.dl || existing.dl;
+  }
+  return false;
 }
 
 async function main() {
@@ -716,7 +1103,7 @@ async function main() {
     );
     if (!parent) continue;
     const link = firstLink(row);
-    parent.episodes.push({
+    mergePartEpisode(parent, {
       part: parsed.part,
       num: parsed.part,
       season: parsed.season != null ? parsed.season : parent.season,
@@ -724,12 +1111,78 @@ async function main() {
       url: row.watchUrl || link,
       dl: row.dl || link,
     });
-    parent.episodes.sort((a, b) => a.part - b.part);
     removedKeys.add(recordKey(row));
     groupedParts += 1;
   }
 
+  /* Unmarked Part A rows pair with marked Part B/C/D siblings: when no
+     unmarked parent exists, the A row becomes the parent and B/C/D rows
+     merge into it as sequential episodes. Never across dubbers. */
+  let unmarkedPartAPaired = 0;
+  for (const row of allRows) {
+    if (removedKeys.has(recordKey(row))) continue;
+    const parsed = splitPart(row.title);
+    if (!parsed.matched || parsed.part !== 1) continue;
+    const baseNorm = normKey(parsed.base);
+    const dubberNorm = String(row.dubber || "").toLowerCase();
+    const siblings = allRows.filter((o) => {
+      if (o === row || removedKeys.has(recordKey(o))) return false;
+      const p2 = splitPart(o.title);
+      return (
+        p2.matched &&
+        p2.part >= 2 &&
+        normKey(p2.base) === baseNorm &&
+        String(o.dubber || "").toLowerCase() === dubberNorm
+      );
+    });
+    if (siblings.length === 0) continue;
+    const linkA = firstLink(row);
+    if (row.episodes.length === 0 && linkA) {
+      row.episodes.push({
+        part: 1,
+        num: 1,
+        season: parsed.season != null ? parsed.season : row.season,
+        title: "Part 1",
+        url: row.watchUrl || linkA,
+        dl: row.dl || linkA,
+      });
+    }
+    for (const sib of siblings) {
+      const p2 = splitPart(sib.title);
+      const link = firstLink(sib);
+      mergePartEpisode(row, {
+        part: p2.part,
+        num: p2.part,
+        season: p2.season != null ? p2.season : row.season,
+        title: "Part " + p2.part,
+        url: sib.watchUrl || link,
+        dl: sib.dl || link,
+      });
+      removedKeys.add(recordKey(sib));
+      unmarkedPartAPaired += 1;
+    }
+    row.episodes.sort((a, b) => a.part - b.part);
+  }
+
   const cleaned = allRows.filter((r) => !removedKeys.has(recordKey(r)));
+
+  /* 2-part split movies stored as type "series" (e.g. "The Odyssey - Gaheza"
+     with Part A / Part B episodes) are demoted back to movies. Runs AFTER the
+     removal filter so the type change cannot collide removed/kept recordKeys. */
+  let splitMoviesDemoted = 0;
+  for (const row of cleaned) {
+    if (row.type !== "series") continue;
+    if (!Array.isArray(row.episodes) || row.episodes.length < 2 || row.episodes.length > 4) continue;
+    if (SERIES_TITLE_RES.some((re) => re.test(row.title))) continue;
+    const allParts = row.episodes.every((e) => {
+      const t = normKey(e.title);
+      return /^part \d+$/.test(t) || /^part [a-d]$/.test(t) || /^[a-d]$/.test(t);
+    });
+    if (allParts) {
+      row.type = "movie";
+      splitMoviesDemoted += 1;
+    }
+  }
   const dubberIssues = [];
   const crossDubberCollisions = [];
   const linkMismatches = [];
@@ -737,6 +1190,7 @@ async function main() {
   const missingPosters = [];
   const missingLinks = [];
   const seenSlot = new Map();
+  const seenMismatchUrl = new Set();
 
   for (const row of cleaned) {
     if (row.dubberCheck.status !== "ok") {
@@ -758,26 +1212,43 @@ async function main() {
        Opaque stream IDs are never mismatches. */
     const override = typeof row.downloadOverride === "string" ? row.downloadOverride.trim() : "";
     const dlUrl = typeof row.downloadUrl === "string" ? row.downloadUrl.trim() : "";
-    if (override && FILENAME_URL_RE.test(override)) {
+    if (override && FILENAME_URL_RE.test(override) && !isOpaqueUrl(override)) {
       const ovName = urlFilename(override);
       const ovMatch = scoreTitleMatch(row.title, ovName || override);
       const dlName = dlUrl && FILENAME_URL_RE.test(dlUrl) ? urlFilename(dlUrl) : "";
       const dlMatch = dlName ? scoreTitleMatch(ovName || override, dlName) : { ok: true, overlap: 1 };
       if (!ovMatch.ok || !dlMatch.ok) {
         cleanStats.overrideMismatches += 1;
-        linkMismatches.push({
-          title: row.title,
-          link: override.slice(0, 140),
-          downloadUrl: dlUrl ? dlUrl.slice(0, 140) : undefined,
-          overlap: Number(Math.min(ovMatch.overlap, dlMatch.overlap).toFixed(2)),
-          source: "override-vs-title-or-url",
-        });
+        if (!seenMismatchUrl.has(override)) {
+          seenMismatchUrl.add(override);
+          linkMismatches.push({
+            title: row.title,
+            innerFile: ovName || "",
+            link: override.slice(0, 140),
+            downloadUrl: dlUrl ? dlUrl.slice(0, 140) : undefined,
+            overlap: Number(Math.min(ovMatch.overlap, dlMatch.overlap).toFixed(2)),
+            source: "override-vs-title-or-url",
+          });
+        }
       }
-    } else if (FILENAME_URL_RE.test(link)) {
+    } else if (FILENAME_URL_RE.test(link) && !isOpaqueUrl(link)) {
       const fname = urlFilename(link) || link;
       const staticMatch = scoreTitleMatch(row.title, fname);
-      if (!staticMatch.ok) {
-        linkMismatches.push({ title: row.title, link: link.slice(0, 140), overlap: staticMatch.overlap, source: "url-filename" });
+      if (!staticMatch.ok && !seenMismatchUrl.has(link)) {
+        seenMismatchUrl.add(link);
+        linkMismatches.push({ title: row.title, innerFile: urlFilename(link), link: link.slice(0, 140), overlap: staticMatch.overlap, source: "url-filename" });
+      }
+    }
+    /* Cornerstone: episodes[].url inner filenames must match the row title
+       too. Mismatched episode links are FLAGGED only - never modified. */
+    for (const ep of Array.isArray(row.episodes) ? row.episodes : []) {
+      const epUrl = typeof (ep && ep.url) === "string" ? ep.url.trim() : "";
+      if (!epUrl || seenMismatchUrl.has(epUrl)) continue;
+      if (!FILENAME_URL_RE.test(epUrl) || isOpaqueUrl(epUrl)) continue;
+      const inner = urlFilename(epUrl);
+      if (inner && !scoreTitleMatch(row.title, inner).ok) {
+        seenMismatchUrl.add(epUrl);
+        linkMismatches.push({ title: row.title, innerFile: inner, link: epUrl.slice(0, 140), source: "episode-url" });
       }
     }
   }
@@ -797,9 +1268,10 @@ async function main() {
         }
         const match = scoreTitleMatch(chunk[idx].title, info.remoteLabel);
         /* Rule 4 gate: opaque stream IDs are never mismatches. */
-        if (!match.ok && FILENAME_URL_RE.test(chunk[idx].url)) {
+        if (!match.ok && FILENAME_URL_RE.test(chunk[idx].url) && !isOpaqueUrl(chunk[idx].url)) {
           linkMismatches.push({
             title: chunk[idx].title,
+            innerFile: urlFilename(chunk[idx].url) || "",
             link: chunk[idx].url.slice(0, 140),
             remoteLabel: String(info.remoteLabel || "").slice(0, 120),
             overlap: match.overlap,
@@ -816,6 +1288,188 @@ async function main() {
     delete out.dubberCheck;
     return out;
   });
+
+  /* Live server deduplication plan (read-only). Runs BEFORE any pushing;
+     pushes remain hard-blocked by SYSTEM_LOCKED. */
+  const dedupe = {
+    existingServerMovies: 0,
+    existingServerSeries: 0,
+    error: "",
+  };
+  try {
+    const [s1Rows, s2Rows] = await Promise.all([fetchServer1Rows(), fetchServer2Rows()]);
+    dedupe.existingServerMovies = s1Rows.length;
+    dedupe.existingServerSeries = s2Rows.length;
+    const s1Groups = groupServerRows(s1Rows);
+    const s2Groups = groupServerRows(s2Rows);
+
+    /* Truth check step 2: remote verification AND metadata enrichment
+       (genres / years / posters / descriptions) from the same OMDb call. */
+    const typeCache = loadTypeCache();
+    let cacheDirty = false;
+    const ambiguous = collectAmbiguousRows(exportRows, s1Groups, s2Groups);
+    /* Enrichment targets: ambiguous rows, plus rows missing a poster or
+       description, or carrying junk genres. */
+    const targets = [];
+    const seenTargets = new Set();
+    /* Junk-metadata rows first (genres/years/posters/descs), then rows that
+       are ONLY type-ambiguous. Cache hits inside either group are free. */
+    const ambiguousTitles = new Set();
+    for (const item of ambiguous) {
+      const t = splitPart(item.row.title).base;
+      if (!seenTargets.has(t)) ambiguousTitles.add(t);
+    }
+    for (const row of exportRows) {
+      const t = splitPart(row.title).base;
+      if (seenTargets.has(t)) continue;
+      if (!row.img || rowGenresAreJunk(row) || !String(row.desc || row.description || row.plot || "").trim()) {
+        seenTargets.add(t);
+        targets.push(row);
+      }
+    }
+    for (const item of ambiguous) {
+      const t = splitPart(item.row.title).base;
+      if (!seenTargets.has(t)) {
+        seenTargets.add(t);
+        targets.push(item.row);
+      }
+    }
+    const omdb = {
+      ambiguousTitles: ambiguous.length,
+      enrichTargets: targets.length,
+      keyPresent: Boolean(process.env.OMDB_API_KEY || process.env.TMDB_API_KEY),
+      verified: 0,
+      verifiedSeries: 0,
+      verifiedMovies: 0,
+      reclassifiedByTruth: 0,
+      genresFixed: 0,
+      yearsFixed: 0,
+      postersFilled: 0,
+      descsFilled: 0,
+      lookupMisses: 0,
+      probed: 0,
+      probedAlive: 0,
+    };
+    const overrides = new Map();
+    /* --omdb-max is a FETCH budget: cache hits are always processed (free),
+       only uncached rows spend budget. Default covers the full target set
+       within OMDb's 1,000/day free tier. */
+    const LOOKUP_BUDGET = Math.max(0, parseInt(argValue("--omdb-max", "600"), 10) || 600);
+    let fetches = 0;
+    const verifyList = targets.slice(0, 900);
+    /* Parallel lookups, chunks of 8. */
+    for (let i = 0; i < verifyList.length; i += 8) {
+      const chunk = verifyList.slice(i, i + 8);
+      const results = await Promise.all(
+        chunk.map(async (row) => {
+          const clean = splitPart(row.title).base;
+          const rowYear = Number(row.year);
+          const hint = Number.isFinite(rowYear) && rowYear >= 1900 && rowYear <= 2035 ? rowYear : null;
+          const cached = typeCache[clean];
+          let meta = cached && cached.type && cached.genre && (cached.hintYear ?? null) === hint ? cached : null;
+          if (!meta && cached && cached.type && (cached.hintYear ?? null) === hint) {
+            meta = cached; /* type-only cache entry still gives the type */
+          }
+          if (!meta) {
+            if (cached && cached.miss && !argIncludes("--omdb-refresh")) return { row, meta: null };
+            if (fetches >= LOOKUP_BUDGET) return { row, meta: cached || null };
+            fetches += 1;
+            const found = await lookupRemoteMeta(clean, hint);
+            if (found) {
+              meta = found;
+              typeCache[clean] = Object.assign({ at: new Date().toISOString() }, found);
+              cacheDirty = true;
+            } else {
+              /* Cache the miss so re-runs don't spend budget on the same title.
+                 Only when OMDb itself was tried - a TMDB-only pass must not
+                 record misses for titles OMDb may still resolve. */
+              if (process.env.OMDB_API_KEY) {
+                typeCache[clean] = { miss: true, hintYear: hint, at: new Date().toISOString() };
+                cacheDirty = true;
+              }
+            }
+          }
+          return { row, meta };
+        })
+      );
+      for (const { row, meta } of results) {
+        if (!meta) {
+          omdb.lookupMisses += 1;
+          continue;
+        }
+        if (meta.type === "series" || meta.type === "movie") {
+          omdb.verified += 1;
+          if (meta.type === "series") omdb.verifiedSeries += 1;
+          else omdb.verifiedMovies += 1;
+          if (meta.type !== row.type) {
+            overrides.set(recordKey(row), meta.type);
+            omdb.reclassifiedByTruth += 1;
+          }
+        }
+        /* Genre cleaning: replace only when the row's own genres are junk. */
+        if (meta.genre && meta.genre !== "N/A" && rowGenresAreJunk(row)) {
+          const omdbList = normalizeGenres(meta.genre.split(",").map((s) => s.trim()));
+          if (omdbList.length) {
+            const before = Array.isArray(row.genres) ? row.genres.join("|") : String(row.genre || "");
+            if (omdbList.join("|") !== normalizeGenres(Array.isArray(row.genres) ? row.genres : String(row.genre || "").split(/[,/|]/)).join("|")) {
+              row.genres = omdbList;
+              row.genre = omdbList.join(", ");
+              omdb.genresFixed += 1;
+            }
+          }
+        }
+        /* Year: fill missing or impossible years only (legit differences kept). */
+        const rowYear = Number(row.year);
+        const badYear = !Number.isFinite(rowYear) || rowYear < 1950 || rowYear > 2025;
+        const ym = String(meta.year || "").match(/(\d{4})/);
+        const oy = ym ? Number(ym[1]) : 0;
+        if (oy >= 1950 && oy <= 2025 && badYear && rowYear !== oy) {
+          row.year = oy;
+          omdb.yearsFixed += 1;
+        }
+        /* Poster: fill only rows that have none. */
+        if (!row.img && meta.poster && meta.poster !== "N/A" && /^https?:\/\//i.test(meta.poster)) {
+          row.img = meta.poster;
+          omdb.postersFilled += 1;
+        }
+        /* Description: fill only rows that have none. */
+        if (!String(row.desc || row.description || row.plot || "").trim() && meta.plot && meta.plot !== "N/A") {
+          row.desc = meta.plot;
+          omdb.descsFilled += 1;
+        }
+      }
+    }
+    /* Parallel playable-link probes (chunks of 8, 2500ms, 2 bytes, cancelled). */
+    const probeTargets = ambiguous.slice(0, 300)
+      .map(({ row }) => ({ row, url: firstLink(row) || firstLink(row.episodes && row.episodes[0]) }))
+      .filter((t) => t.url);
+    for (let i = 0; i < probeTargets.length; i += 8) {
+      const chunk = probeTargets.slice(i, i + 8);
+      const results = await Promise.all(chunk.map((t) => probeContent(t.url, t.row.title)));
+      results.forEach((info) => {
+        omdb.probed += 1;
+        if (info.ok) omdb.probedAlive += 1;
+      });
+    }
+    if (cacheDirty) fs.writeFileSync(OMDB_TYPE_CACHE, JSON.stringify(typeCache, null, 2));
+    dedupe.omdb = omdb;
+
+    /* Planning uses truth-checked types so rows land on the right server. */
+    const planningRows = overrides.size
+      ? exportRows.map((r) => {
+          const ov = overrides.get(recordKey(r));
+          return ov ? Object.assign({}, r, { type: ov }) : r;
+        })
+      : exportRows;
+    const plan = planDedupe(planningRows, s1Groups, s2Groups);
+    Object.assign(dedupe, plan.stats);
+    dedupe.sampleCrossServer = plan.crossServerSamples;
+    dedupe.sampleMovieInserts = plan.movieInserts.slice(0, 20);
+    dedupe.sampleSeriesInserts = plan.seriesInserts.slice(0, 20);
+  } catch (e) {
+    dedupe.error = String((e && e.message) || e);
+  }
+
   fs.mkdirSync(path.dirname(REPORT_OUT), { recursive: true });
   fs.writeFileSync(CLEAN_OUT, JSON.stringify(exportRows, null, 2));
 
@@ -876,21 +1530,58 @@ async function main() {
     deadLinksCount: deadLinks.length,
     pendingMovies: changedMovies.length,
     pendingSeries: changedSeries.length,
+    existingServerMovies: dedupe.existingServerMovies,
+    existingServerSeries: dedupe.existingServerSeries,
+    moviesToUpdate: dedupe.moviesToUpdate || 0,
+    moviesToInsert: dedupe.moviesToInsert || 0,
+    serverMovieDuplicatesToDelete: dedupe.serverMovieDuplicatesToDelete || 0,
+    seriesToUpdate: dedupe.seriesToUpdate || 0,
+    seriesToInsert: dedupe.seriesToInsert || 0,
+    serverSeriesDuplicatesToDelete: dedupe.serverSeriesDuplicatesToDelete || 0,
+    crossServerMoviesOnSeries: dedupe.crossServerMoviesOnSeries || 0,
+    crossServerSeriesOnMovies: dedupe.crossServerSeriesOnMovies || 0,
+    unmarkedPartAPaired: unmarkedPartAPaired,
+    splitMoviesKeptMovie: cleanStats.splitMoviesKeptMovie,
+    splitMoviesDemoted: splitMoviesDemoted,
+    episodesRenumbered: cleanStats.episodesRenumbered,
+    omdbVerifiedSeries: (dedupe.omdb && dedupe.omdb.verifiedSeries) || 0,
+    omdbVerifiedMovies: (dedupe.omdb && dedupe.omdb.verifiedMovies) || 0,
+    truthCheck: dedupe.omdb || { ambiguousTitles: 0, keyPresent: false, note: "dedupe fetch failed - truth check skipped" },
+    dedupeError: dedupe.error,
+    dedupeSampleCrossServer: dedupe.sampleCrossServer || [],
+    dedupeSampleMovieInserts: dedupe.sampleMovieInserts || [],
+    dedupeSampleSeriesInserts: dedupe.sampleSeriesInserts || [],
     pushedMovies,
     pushedSeries,
     applyError,
     dubberIssues: dubberIssues.slice(0, 60),
     crossDubberCollisions: crossDubberCollisions.slice(0, 25),
-    linkMismatches: linkMismatches.slice(0, 50),
-    deadLinks: deadLinks.slice(0, 50),
+    linkMismatches: linkMismatches.slice(0, 500),
+    deadLinks: deadLinks.slice(0, 500),
   };
   fs.writeFileSync(REPORT_OUT, JSON.stringify(report, null, 2));
-  /* Console output: counters only (full report incl. samples is in the file). */
-  const counters = {};
-  for (const [k, v] of Object.entries(report)) {
-    if (!Array.isArray(v)) counters[k] = v;
-  }
-  console.log(JSON.stringify(counters, null, 2));
+  /* Console output: ONLY the requested counters (full detail in the file). */
+  console.log(
+    JSON.stringify(
+      {
+        unmarkedPartAPaired: report.unmarkedPartAPaired,
+        omdbVerifiedSeries: report.omdbVerifiedSeries,
+        omdbVerifiedMovies: report.omdbVerifiedMovies,
+        existingServerMovies: report.existingServerMovies,
+        existingServerSeries: report.existingServerSeries,
+        moviesToUpdate: report.moviesToUpdate,
+        moviesToInsert: report.moviesToInsert,
+        serverMovieDuplicatesToDelete: report.serverMovieDuplicatesToDelete,
+        seriesToUpdate: report.seriesToUpdate,
+        seriesToInsert: report.seriesToInsert,
+        serverSeriesDuplicatesToDelete: report.serverSeriesDuplicatesToDelete,
+        pushedMovies: report.pushedMovies,
+        pushedSeries: report.pushedSeries,
+      },
+      null,
+      2
+    )
+  );
 }
 
 main().catch((err) => {

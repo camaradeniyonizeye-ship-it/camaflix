@@ -1,18 +1,248 @@
 {
-  "generatedAt": "2026-12-13T11:57:38.555Z",
+  "generatedAt": "2026-12-14T14:53:50.570Z",
   "mode": "probe",
-  "totalClean": 4687,
+  "systemLocked": true,
+  "totalClean": 4416,
   "rescuedFromGit": 0,
-  "groupedParts": 4,
+  "groupedParts": 26,
+  "strippedWrongLinks": 29,
+  "dubberExtracted": 181,
+  "dubberSetUnknown": 644,
+  "genreRowsCleaned": 40,
+  "typeReclassifiedToSeries": 52,
+  "yearFixed": 439,
+  "titleSuffixStripped": 64,
+  "dubberFromTitle": 7,
+  "overrideMismatches": 3,
+  "overrideStripped": 12,
   "missingPosters": 117,
-  "missingLinks": 2,
-  "dubberIssuesCount": 1436,
-  "dubberAliasAppliedCount": 48,
-  "crossDubberCollisionsCount": 5,
-  "linkMismatchesCount": 1082,
-  "deadLinksCount": 6,
-  "pendingMovies": 3631,
-  "pendingSeries": 1056,
+  "missingLinks": 6,
+  "dubberIssuesCount": 1426,
+  "dubberAliasAppliedCount": 268,
+  "crossDubberCollisionsCount": 3,
+  "linkMismatchesCount": 44,
+  "deadLinksCount": 9,
+  "pendingMovies": 3357,
+  "pendingSeries": 1059,
+  "existingServerMovies": 3205,
+  "existingServerSeries": 706,
+  "moviesToUpdate": 2514,
+  "moviesToInsert": 893,
+  "serverMovieDuplicatesToDelete": 309,
+  "seriesToUpdate": 660,
+  "seriesToInsert": 353,
+  "serverSeriesDuplicatesToDelete": 7,
+  "crossServerMoviesOnSeries": 28,
+  "crossServerSeriesOnMovies": 44,
+  "unmarkedPartAPaired": 0,
+  "splitMoviesKeptMovie": 56,
+  "splitMoviesDemoted": 46,
+  "episodesRenumbered": 101,
+  "omdbVerifiedSeries": 127,
+  "omdbVerifiedMovies": 258,
+  "truthCheck": {
+    "ambiguousTitles": 242,
+    "enrichTargets": 688,
+    "keyPresent": true,
+    "verified": 385,
+    "verifiedSeries": 127,
+    "verifiedMovies": 258,
+    "reclassifiedByTruth": 108,
+    "genresFixed": 9,
+    "yearsFixed": 56,
+    "postersFilled": 42,
+    "descsFilled": 22,
+    "lookupMisses": 303,
+    "probed": 241,
+    "probedAlive": 152
+  },
+  "dedupeError": "",
+  "dedupeSampleCrossServer": [
+    {
+      "title": "Infinite",
+      "dubber": "Sankara",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 2166
+    },
+    {
+      "title": "Death Note",
+      "dubber": "Sankara",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 2165
+    },
+    {
+      "title": "The Wonderfools",
+      "dubber": "Perfect",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3575
+    },
+    {
+      "title": "Be Happy",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "movie",
+      "foundOn": "server2-series",
+      "serverId": 2185
+    },
+    {
+      "title": "Ad Vitam",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "movie",
+      "foundOn": "server2-series",
+      "serverId": 2174
+    },
+    {
+      "title": "Genie, Make a Wish",
+      "dubber": "Perfect",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3567
+    },
+    {
+      "title": "High School Return of a Gangster",
+      "dubber": "Savimbi",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3543
+    },
+    {
+      "title": "Fake Profile Season 2 (18+)",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3531
+    },
+    {
+      "title": "Fatal Seduction Season 2 (18+)",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3541
+    },
+    {
+      "title": "Fake Profile Season 1 (18+)",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3542
+    },
+    {
+      "title": "Berlin Season 2 (18+)",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3596
+    },
+    {
+      "title": "Carter",
+      "dubber": "Junior Giti",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 1452
+    },
+    {
+      "title": "Vikings Valhalla Season 1",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3519
+    },
+    {
+      "title": "Lupin: Season 1",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3598
+    },
+    {
+      "title": "Brotherhood",
+      "dubber": "Savimbi",
+      "cleanedType": "movie",
+      "foundOn": "server2-series",
+      "serverId": 828
+    },
+    {
+      "title": "Outer Banks Season 1",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3521
+    },
+    {
+      "title": "The Oval Season 1",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "series",
+      "foundOn": "server1-movies",
+      "serverId": 3506
+    },
+    {
+      "title": "Tomb Raider",
+      "dubber": "PK",
+      "cleanedType": "movie",
+      "foundOn": "server2-series",
+      "serverId": 1656
+    },
+    {
+      "title": "The Brink",
+      "dubber": "Sankara",
+      "cleanedType": "movie",
+      "foundOn": "server2-series",
+      "serverId": 1731
+    },
+    {
+      "title": "Drishyam",
+      "dubber": "Rocky Kimomo",
+      "cleanedType": "movie",
+      "foundOn": "server2-series",
+      "serverId": 855
+    }
+  ],
+  "dedupeSampleMovieInserts": [
+    "Subedaar",
+    "Vishwanath And Sons",
+    "The End of Oak Street",
+    "Ready or Not 2: Here I Come",
+    "Ip Man Kung Fu Legend",
+    "Kd The Devil",
+    "Office Romance",
+    "Colony",
+    "Apocalypse Z: New World",
+    "Heart of the Beast",
+    "Sakamoto Days",
+    "Jailer 2 A",
+    "One Night Only",
+    "Perfect Liars",
+    "Model Citizen",
+    "Drishyam 3 A",
+    "Rise of the Footsoldier A",
+    "Tarung: Unforgiven",
+    "The Mongoose",
+    "The Secret Woman"
+  ],
+  "dedupeSampleSeriesInserts": [
+    "Unthinkable",
+    "Witch Hunt",
+    "Juice",
+    "I, Nobody",
+    "Cashero",
+    "Assassination",
+    "Classified",
+    "Knights of the Zodiac",
+    "Lady Voye",
+    "Vikings Valhalla Season 3",
+    "Vikings Valhalla Season 2",
+    "World War Z",
+    "Seeker",
+    "Goal!",
+    "One Piece Season 1",
+    "One Piece Season 2",
+    "State of Siege",
+    "X Men 1",
+    "Billionaire 1",
+    "Beyhadh"
+  ],
   "pushedMovies": 0,
   "pushedSeries": 0,
   "applyError": "",
@@ -40,34 +270,20 @@
     },
     {
       "title": "Ip Man Kung Fu Legend",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
+      "status": "unknown",
+      "raw": "(missing)",
+      "canonical": "Unknown",
       "suggestion": ""
     },
     {
       "title": "Kd The Devil",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
+      "status": "unknown",
+      "raw": "(missing)",
+      "canonical": "Unknown",
       "suggestion": ""
     },
     {
       "title": "Heart of the Beast",
-      "status": "unknown",
-      "raw": "GAHEZA SIMBA",
-      "canonical": "GAHEZA SIMBA",
-      "suggestion": ""
-    },
-    {
-      "title": "The Odyssey A",
-      "status": "unknown",
-      "raw": "GAHEZA SIMBA",
-      "canonical": "GAHEZA SIMBA",
-      "suggestion": ""
-    },
-    {
-      "title": "The Odyssey B",
       "status": "unknown",
       "raw": "GAHEZA SIMBA",
       "canonical": "GAHEZA SIMBA",
@@ -105,8 +321,8 @@
       "title": "Barurot 2",
       "status": "alias",
       "raw": "Kaboss",
-      "canonical": "Vj Kabosi",
-      "suggestion": "Vj Kabosi"
+      "canonical": "Vj Kaboss",
+      "suggestion": "Vj Kaboss"
     },
     {
       "title": "Seven Snipers",
@@ -137,14 +353,14 @@
       "suggestion": ""
     },
     {
-      "title": "Pretty Lethal (Gaheza)",
+      "title": "Pretty Lethal",
       "status": "unknown",
       "raw": "GAHEZA SIMBA",
       "canonical": "GAHEZA SIMBA",
       "suggestion": ""
     },
     {
-      "title": "Protector (Gaheza)",
+      "title": "Protector",
       "status": "unknown",
       "raw": "GAHEZA SIMBA",
       "canonical": "GAHEZA SIMBA",
@@ -152,13 +368,6 @@
     },
     {
       "title": "Thrash B",
-      "status": "unknown",
-      "raw": "GAHEZA SIMBA",
-      "canonical": "GAHEZA SIMBA",
-      "suggestion": ""
-    },
-    {
-      "title": "Thrash A",
       "status": "unknown",
       "raw": "GAHEZA SIMBA",
       "canonical": "GAHEZA SIMBA",
@@ -179,18 +388,11 @@
       "suggestion": "Vj Eric"
     },
     {
-      "title": "Warat A",
-      "status": "alias",
-      "raw": "Eric Da Cheif",
-      "canonical": "Vj Eric",
-      "suggestion": "Vj Eric"
-    },
-    {
       "title": "Sex Trip",
       "status": "alias",
       "raw": "Kaboss",
-      "canonical": "Vj Kabosi",
-      "suggestion": "Vj Kabosi"
+      "canonical": "Vj Kaboss",
+      "suggestion": "Vj Kaboss"
     },
     {
       "title": "Greenland 2: Migration",
@@ -229,10 +431,11 @@
     },
     {
       "title": "Dragon Tiger Gate",
-      "status": "alias",
+      "status": "extracted",
       "raw": "Camaflix",
-      "canonical": "CamaFlix",
-      "suggestion": "CamaFlix"
+      "canonical": "Siniya",
+      "suggestion": "Siniya",
+      "from": "Siniya"
     },
     {
       "title": "Havoc",
@@ -250,10 +453,11 @@
     },
     {
       "title": "Skinford: Death Sentence",
-      "status": "alias",
+      "status": "extracted",
       "raw": "Camaflix",
-      "canonical": "CamaFlix",
-      "suggestion": "CamaFlix"
+      "canonical": "Sankara",
+      "suggestion": "Sankara",
+      "from": "Sankara Da Premier"
     },
     {
       "title": "Bullet Proof",
@@ -264,10 +468,11 @@
     },
     {
       "title": "Rogue Warfare",
-      "status": "alias",
+      "status": "extracted",
       "raw": "Camaflix",
-      "canonical": "CamaFlix",
-      "suggestion": "CamaFlix"
+      "canonical": "Rocky Kimomo",
+      "suggestion": "Rocky Kimomo",
+      "from": "Rocky Kimomo"
     },
     {
       "title": "The Last Stand",
@@ -292,52 +497,127 @@
     },
     {
       "title": "The Raja Saab",
-      "status": "typo",
+      "status": "alias",
       "raw": "B the Greater",
-      "canonical": "B the Greater",
+      "canonical": "B the Great",
       "suggestion": "B the Great"
     },
     {
       "title": "Dou Shi - Fighter",
-      "status": "alias",
+      "status": "extracted",
       "raw": "Camaflix",
-      "canonical": "CamaFlix",
-      "suggestion": "CamaFlix"
+      "canonical": "B the Great",
+      "suggestion": "B the Great",
+      "from": "B The Great"
+    },
+    {
+      "title": "Burn After Reading",
+      "status": "extracted",
+      "raw": "CamaFlix",
+      "canonical": "Tristar",
+      "suggestion": "Tristar",
+      "from": "Tristar"
+    },
+    {
+      "title": "Kill Your Lover",
+      "status": "extracted",
+      "raw": "CamaFlix",
+      "canonical": "Hakim",
+      "suggestion": "Hakim",
+      "from": "Hakim"
     },
     {
       "title": "Yogi Da",
-      "status": "typo",
+      "status": "alias",
       "raw": "B the Greater",
-      "canonical": "B the Greater",
+      "canonical": "B the Great",
       "suggestion": "B the Great"
+    },
+    {
+      "title": "Tae Guk Gi: The Brotherhood of War",
+      "status": "extracted",
+      "raw": "CamaFlix",
+      "canonical": "Mr. Jeromy",
+      "suggestion": "Mr. Jeromy",
+      "from": "Mr. Jeromy"
+    },
+    {
+      "title": "Killer Ex",
+      "status": "extracted",
+      "raw": "CamaFlix",
+      "canonical": "B.man",
+      "suggestion": "B.man",
+      "from": "B.Man"
     },
     {
       "title": "The Bourne Identity 1",
-      "status": "typo",
+      "status": "alias",
       "raw": "B the Greater",
-      "canonical": "B the Greater",
+      "canonical": "B the Great",
       "suggestion": "B the Great"
     },
     {
+      "title": "Sniper: Assassin's End",
+      "status": "extracted",
+      "raw": "CamaFlix",
+      "canonical": "Rocky Kimomo",
+      "suggestion": "Rocky Kimomo",
+      "from": "Rocky Kimomo"
+    },
+    {
+      "title": "Aquaman 2 - Aquaman and the Lost Kingdom",
+      "status": "extracted",
+      "raw": "CamaFlix",
+      "canonical": "Gaheza Simba",
+      "suggestion": "",
+      "from": "Gaheza Simba"
+    },
+    {
       "title": "Queen of the Damned",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
+      "status": "extracted",
+      "raw": "(missing)",
+      "canonical": "Siniya",
+      "suggestion": "Siniya",
+      "from": "Siniya"
     },
     {
       "title": "Bandit Assassin",
-      "status": "alias",
+      "status": "extracted",
       "raw": "Camaflix",
-      "canonical": "CamaFlix",
-      "suggestion": "CamaFlix"
+      "canonical": "Yusufu",
+      "suggestion": "Yusufu",
+      "from": "Yusufu"
+    },
+    {
+      "title": "Nowhere to Run",
+      "status": "extracted",
+      "raw": "CamaFlix",
+      "canonical": "Lee Creator",
+      "suggestion": "Lee Creator",
+      "from": "Lee Creator"
+    },
+    {
+      "title": "Kill Em All 2",
+      "status": "extracted",
+      "raw": "CamaFlix",
+      "canonical": "Ryan",
+      "suggestion": "Ryan",
+      "from": "Ryan"
     },
     {
       "title": "The Protector 2",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
+      "status": "extracted",
+      "raw": "(missing)",
+      "canonical": "Professor",
+      "suggestion": "Professor",
+      "from": "Professor"
+    },
+    {
+      "title": "REBEL MOON",
+      "status": "alias",
+      "raw": "Senior Kwifarashi",
+      "canonical": "Siniya",
+      "suggestion": "Siniya"
     },
     {
       "title": "Weapons A",
@@ -348,52 +628,58 @@
     },
     {
       "title": "The Expendables",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
+      "status": "extracted",
+      "raw": "(missing)",
+      "canonical": "Gaheza Simba",
+      "suggestion": "",
+      "from": "Gaheza Simba"
     },
     {
       "title": "The Matrix 4: The Matrix Resurrections",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
+      "status": "extracted",
+      "raw": "(missing)",
+      "canonical": "Remmy Debande",
+      "suggestion": "Remmy Debande",
+      "from": "Remy"
     },
     {
       "title": "Last Stand at Lang Mei",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
+      "status": "extracted",
+      "raw": "(missing)",
+      "canonical": "Lee Creator",
+      "suggestion": "Lee Creator",
+      "from": "Lee Creator"
     },
     {
       "title": "CRAKK",
-      "status": "typo",
+      "status": "alias",
       "raw": "B the Greater",
-      "canonical": "B the Greater",
+      "canonical": "B the Great",
       "suggestion": "B the Great"
     },
     {
       "title": "The Exorcism",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
+      "status": "extracted",
+      "raw": "(missing)",
+      "canonical": "Kim",
+      "suggestion": "Kim",
+      "from": "Kim"
     },
     {
       "title": "The Legend of Hercules",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
+      "status": "extracted",
+      "raw": "(missing)",
+      "canonical": "Mussa Savimbi",
+      "suggestion": "",
+      "from": "Mussa Savimbi"
     },
     {
       "title": "Chor Nikal Ke Bhaaga",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
+      "status": "extracted",
+      "raw": "(missing)",
+      "canonical": "Junior Giti",
+      "suggestion": "Junior Giti",
+      "from": "Junior Giti"
     },
     {
       "title": "Jailer 2",
@@ -401,385 +687,332 @@
       "raw": "Hakim The Professor",
       "canonical": "Hakim The Professor",
       "suggestion": ""
-    },
-    {
-      "title": "Ace Bodyguard",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
-    },
-    {
-      "title": "Escape Room 2: Tournament of Champions",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
-    },
-    {
-      "title": "Snake in the Eagle's Shadow",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
-    },
-    {
-      "title": "Here After",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
-    },
-    {
-      "title": "Breathing Fire",
-      "status": "missing",
-      "raw": "",
-      "canonical": "",
-      "suggestion": ""
     }
   ],
   "crossDubberCollisions": [
     {
+      "title": "War on Planet Ape A",
+      "link": "https://drive.usercontent.google.com/download?id=1x6rNZJ1D7RRfdXerzL3JKtcNAr57Bb4x&export=download&confirm=t",
+      "dubbers": [
+        "GAHEZA SIMBA",
+        "Unknown"
+      ]
+    },
+    {
       "title": "Ad Vitam",
       "link": "https://anonsharing.com/file/b3ade88287d69662/Ad_Vitam.mp4",
       "dubbers": [
-        "",
+        "Unknown",
         "Rocky Kimomo"
-      ]
-    },
-    {
-      "title": "Mayday",
-      "link": "https://download947.mediafire.com/owyx23q8gegg6TuK6t6aCDZevocRrtpMLA3z2GVqR82HnBUa7bqJTDk19bv0AF2DBKWhE5eR0jIB75PAFEY06Hq6Rm8bRo4KDkwsAMYYJl",
-      "dubbers": [
-        "",
-        "Rocky Kimomo"
-      ]
-    },
-    {
-      "title": "The General's Daughter",
-      "link": "https://media.agasobanuyenow.com/download/The%20General%27s%20Daughter.mp4",
-      "dubbers": [
-        "CamaFlix",
-        ""
-      ]
-    },
-    {
-      "title": "Blades Of The Guardians",
-      "link": "https://www.mediafire.com/file/hrvqgzw1n2n3ce2/Blades_of_the_Guardians.mp4/file",
-      "dubbers": [
-        "B the Greater",
-        "Perfect"
       ]
     },
     {
       "title": "Taken",
       "link": "https://iframe.mediadelivery.net/embed/747755/5a609e13-9553-4179-9fac-15b689ce4758",
       "dubbers": [
-        "Oshakur7",
+        "Unknown",
         "Rocky Kimomo"
       ]
     }
   ],
   "linkMismatches": [
     {
-      "title": "Pretty Lethal",
-      "link": "https://iframe.mediadelivery.net/embed/539190/c577d71c-93d3-457d-83dd-e4166eb8d997",
+      "title": "The Predator",
+      "innerFile": "The_Protector",
+      "link": "https://anonsharing.com/file/4d099e070cf5fa85/The_Protector.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "Furious Attack",
-      "link": "https://audinifer.com/f/vsq6so0gzhrg",
+      "title": "Triad Wars",
+      "innerFile": "Fatal_Move",
+      "link": "https://anonsharing.com/file/f404d267cf1df110/Fatal_Move.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "Lucky Strike",
-      "link": "https://iframe.mediadelivery.net/embed/747755/9aca4d97-9056-4463-bdfa-0fa559b5d8d4",
-      "overlap": 0,
-      "source": "url"
+      "title": "Faceless After Dark",
+      "innerFile": "After",
+      "link": "https://anonsharing.com/file/1d682f92eee8b031/After.mp4",
+      "overlap": 0.33,
+      "source": "url-filename"
     },
     {
-      "title": "Moana",
-      "link": "https://iframe.mediadelivery.net/embed/747755/c955a388-f708-4519-98cb-dbedb227ba84",
+      "title": "Bigil",
+      "innerFile": "Abigail_",
+      "link": "https://anonsharing.com/file/e0c90eb742f47a2d/Abigail_.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "Mutiny",
-      "link": "https://iframe.mediadelivery.net/embed/747755/c214a44f-462f-4f3d-ab51-bb8d0af84f40",
-      "overlap": 0,
-      "source": "url"
+      "title": "Special Female Force",
+      "innerFile": "Special_26",
+      "link": "https://anonsharing.com/file/cb7d566a8508aeaf/Special_26.mp4",
+      "overlap": 0.33,
+      "source": "url-filename"
     },
     {
-      "title": "Man of War",
-      "link": "https://iframe.mediadelivery.net/embed/747755/1533270f-0f74-43a3-b693-34c9040686be",
-      "overlap": 0,
-      "source": "url"
+      "title": "Paws of Fury: The Legend of Hank",
+      "innerFile": "Fury",
+      "link": "https://anonsharing.com/file/3e1d7ef5f389ede3/Fury.mp4",
+      "overlap": 0.25,
+      "source": "url-filename"
     },
     {
-      "title": "Blast",
-      "link": "https://iframe.mediadelivery.net/embed/747755/b12fdada-522a-45f4-8887-e8593c54caf4",
-      "overlap": 0,
-      "source": "url"
+      "title": "Exit the Dragon, Enter the Tiger",
+      "innerFile": "Tiger_3",
+      "link": "https://anonsharing.com/file/994c478f05acf006/Tiger_3.mp4",
+      "overlap": 0.25,
+      "source": "url-filename"
     },
     {
-      "title": "Prisoner",
-      "link": "https://drive.usercontent.google.com/download?id=16nZEfwsIqE7tfg2th1masFw6hn-HNPZr&export=download&confirm=t",
+      "title": "The Elixir",
+      "innerFile": "The Elixir",
+      "link": "https://media.agasobanuyenow.com/download/The%20Elixir.mp4",
+      "downloadUrl": "https://isatafilez.my/files/series%2F2025%2Fmrfire%2FThe_Elixer_A_by_Mr_Fire_11.m4v",
       "overlap": 0,
-      "source": "url"
+      "source": "override-vs-title-or-url"
     },
     {
-      "title": "Way of the Warrior Kid",
-      "link": "https://iframe.mediadelivery.net/embed/747755/1d9e9e61-d20b-4019-be02-089879b5b06f",
-      "overlap": 0,
-      "source": "url"
+      "title": "Sniper: G.R.I.T. - Global Response & Intelligence Team",
+      "innerFile": "SNIPER_GRIT_A",
+      "link": "https://isatafilez.my/files/series%2F2026%2Find%2FSNIPER_GRIT_A.mp4",
+      "overlap": 0.2,
+      "source": "url-filename"
     },
     {
-      "title": "The Mosquito Bowl",
-      "link": "https://iframe.mediadelivery.net/embed/747755/a87ccba1-d0e4-4461-85b1-31487cca9ea9",
-      "overlap": 0,
-      "source": "url"
+      "title": "Paws of Fury: The Legend of Hank (Nyarubwana)",
+      "innerFile": "LEGEND_OF_HANK_A",
+      "link": "https://isatafilez.my/files/Newthi%2FSteppin%2FLEGEND_OF_HANK_A.mp4",
+      "overlap": 0.4,
+      "source": "url-filename"
     },
     {
-      "title": "The Dog Stars A",
-      "link": "https://vz-9500e621-42b.b-cdn.net/9bf220ee-26e1-4c9f-b3d0-60af55d12980/playlist.m3u8",
+      "title": "Confidential Assignment",
+      "innerFile": "Confidential Assignment",
+      "link": "https://media.agasobanuyenow.com/download/Confidential%20Assignment.mp4",
+      "downloadUrl": "https://anonsharing.com/file/9b1ece7f2b92b2dc/Home_Sweet_Home.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "override-vs-title-or-url"
     },
     {
-      "title": "Apocalypse Z: New World",
-      "link": "https://vz-9500e621-42b.b-cdn.net/ca1c4801-c769-46a9-94ab-24b514abe02b/playlist.m3u8",
-      "overlap": 0,
-      "source": "url"
+      "title": "Confidential Assignment",
+      "innerFile": "Home_Sweet_Home",
+      "link": "https://anonsharing.com/file/9b1ece7f2b92b2dc/Home_Sweet_Home.mp4",
+      "source": "episode-url"
     },
     {
-      "title": "Heart of the Beast",
-      "link": "https://rumble.com/g.mp4",
+      "title": "My Father's Will",
+      "innerFile": "My_Secret_Billionaire",
+      "link": "https://isatafilez.my/files/series%2FHD%2FMy_Secret_Billionaire.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "The Odyssey A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/6a42c7e8-39fd-4629-a900-c288d1052535",
-      "overlap": 0,
-      "source": "url"
+      "title": "Gifted Hands: The Ben Carson Story",
+      "innerFile": "Gifted_hand",
+      "link": "https://isatafilez.my/files/series/2026/america/sav/cho/Gifted_hand.mp4",
+      "overlap": 0.4,
+      "source": "url-filename"
     },
     {
-      "title": "The Odyssey B",
-      "link": "https://iframe.mediadelivery.net/embed/747755/709926bb-1a9f-4e14-b2f3-3d3624c4c493",
+      "title": "Clan of the White Lotus",
+      "innerFile": "Bodyguard_-_Indian",
+      "link": "https://anonsharing.com/file/65b3be99c20fff1e/Bodyguard_-_Indian.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "The Beast A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/c993b231-8b52-48d2-ba5b-68738380542c",
-      "overlap": 0,
-      "source": "url"
+      "title": "Saw VII 3D: The Final Chapter",
+      "innerFile": "Saw_3d",
+      "link": "https://anonsharing.com/file/a8653b47c6ec4d5a/Saw_3d.mp4",
+      "overlap": 0.25,
+      "source": "url-filename"
     },
     {
-      "title": "The Beast B",
-      "link": "https://iframe.mediadelivery.net/embed/747755/7cc2b35f-8551-4785-a491-5dd3fafff8fb",
+      "title": "Humraaz",
+      "innerFile": "Humraaz",
+      "link": "https://media.agasobanuyenow.com/download/Humraaz.mp4",
+      "downloadUrl": "https://anonsharing.com/file/c1f9b73239a3d5b3/Hamraaz.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "override-vs-title-or-url"
     },
     {
-      "title": "Sakamoto Days",
-      "link": "https://iframe.mediadelivery.net/embed/747755/e1d65e6c-4f70-4ef1-b071-02749ed6061d",
-      "overlap": 0,
-      "source": "url"
+      "title": "Humraaz",
+      "innerFile": "Hamraaz",
+      "link": "https://anonsharing.com/file/c1f9b73239a3d5b3/Hamraaz.mp4",
+      "source": "episode-url"
     },
     {
-      "title": "Jailer 2 A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/ae071f53-769b-4d23-bb85-480eacb3cbbd",
-      "overlap": 0,
-      "source": "url"
+      "title": "Underworld 3: Rise of the Lycans",
+      "innerFile": "Underworld_3",
+      "link": "https://anonsharing.com/file/5a7c50f5cc1f7633/Underworld_3.mp4",
+      "overlap": 0.33,
+      "source": "url-filename"
     },
     {
-      "title": "Murder Game",
-      "link": "https://hanerix.com/f/5zuxotx650hn",
-      "overlap": 0,
-      "source": "url"
+      "title": "American Ninja 4: The Annihilation",
+      "innerFile": "Ninja",
+      "link": "https://anonsharing.com/file/3de938f07f1e26c0/Ninja.mp4",
+      "overlap": 0.33,
+      "source": "url-filename"
     },
     {
-      "title": "Street Fighter B",
-      "link": "https://iframe.mediadelivery.net/embed/747755/9e7b2183-34f8-48c1-b9fe-4a8039501bfa",
-      "overlap": 0,
-      "source": "url"
+      "title": "The Beast Below - Leio",
+      "innerFile": "Beast",
+      "link": "https://anonsharing.com/file/46d9b2e40a28ba07/Beast.mp4",
+      "overlap": 0.33,
+      "source": "url-filename"
     },
     {
-      "title": "Street Fighter A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/eb87ec1b-8f09-467f-8eb2-e2214988eeae",
+      "title": "Lanterns",
+      "innerFile": "Lanturns_2_Perfect",
+      "link": "https://isatafilez.my/files/series%2F2026%2Famerica%2Fperf%2Fnew%2FOas%2FLanturns_2_Perfect.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "Drishyam 3 A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/b02c6a97-1255-4423-ae0f-b4cf348eac2e",
-      "overlap": 0,
-      "source": "url"
+      "title": "La Reina del Sur",
+      "innerFile": "La_Reina_S03e46",
+      "link": "https://anonsharing.com/file/234c5c1b53890fe9/La_Reina_S03e46.mp4",
+      "source": "episode-url"
     },
     {
-      "title": "Matchbox the Movie A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/c1b4c176-8fc4-48c9-ac5d-fa2f0faa0adf",
-      "overlap": 0,
-      "source": "url"
+      "title": "Love and Sword S01",
+      "innerFile": "Beauty_In_Black_S01e03",
+      "link": "https://anonsharing.com/file/e5fb31f5f0cff3d8/Beauty_In_Black_S01e03.mp4",
+      "source": "episode-url"
     },
     {
-      "title": "Reminders of Him",
-      "link": "https://iframe.mediadelivery.net/embed/747755/6e598e45-6cc3-4f90-9c26-d15b25f074d3",
+      "title": "The Chosen - S2",
+      "innerFile": "THE_CHOOSEN_S02E03",
+      "link": "https://isatafilez.my/files/series%2F2026%2Famerica%2Fsav%2FTHE_CHOOSEN_S02E03.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "Masterplan",
-      "link": "https://download947.mediafire.com/owyx23q8gegg6TuK6t6aCDZevocRrtpMLA3z2GVqR82HnBUa7bqJTDk19bv0AF2DBKWhE5eR0jIB75PAFEY06Hq6Rm8bRo4KDkwsAMYYJl",
+      "title": "Money Heist - S4",
+      "innerFile": "La_Casa_de_Papel_S4E7",
+      "link": "https://isatafilez.my/files/series%2F2026%2Famerica%2Frocky%2Fwillfind%2FLa_Casa_de_Papel_S4E7.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "Rise of the Footsoldier A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/c7ec4332-319e-4158-9c17-b6d838008fd8",
+      "title": "Money Heist - S1",
+      "innerFile": "LA_CASA_S01_EP_13_FINAL",
+      "link": "https://isatafilez.my/files/series%2F2025%2Frocky%2FLA_CASA_S01_EP_13_FINAL.avi",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "Rise of the Footsoldier B",
-      "link": "https://iframe.mediadelivery.net/embed/747755/50d11f96-6a07-416a-b382-29ecb0aaa4e0",
-      "overlap": 0,
-      "source": "url"
+      "title": "Money Heist - S1",
+      "innerFile": "LA_CASA_S01_EP_13_FINAL",
+      "link": "https://isatafilez.my/e/series%2F2025%2Frocky%2FLA_CASA_S01_EP_13_FINAL.avi",
+      "source": "episode-url"
     },
     {
-      "title": "Facing El Chapo A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/98139889-8abb-4a34-a4e8-4c2d48cb9d5d",
+      "title": "Money Heist - S5",
+      "innerFile": "La_Casa_de_Papel_S5E10_final",
+      "link": "https://isatafilez.my/files/series%2F2025%2Frocky%2FLa_Casa_de_Papel_S5E10_final.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "Facing El Chapo B",
-      "link": "https://iframe.mediadelivery.net/embed/747755/600abef0-6b3a-423c-b7aa-e961caef3e42",
+      "title": "Locked Up - S2",
+      "innerFile": "VIS_A_VIS_S02_E014_FINAL",
+      "link": "https://isatafilez.my/files/series%2F2026%2Famerica%2Frocky%2Fvis%2FVIS_A_VIS_S02_E014_FINAL.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "The Dog Stars B",
-      "link": "https://vz-9500e621-42b.b-cdn.net/a62fcb36-c83c-4c41-a7da-cb59425e6c14/playlist.m3u8",
-      "overlap": 0,
-      "source": "url"
+      "title": "Bel-Air Season 03",
+      "innerFile": "68a49c0b0681dd",
+      "link": "https://anonsharing.com/file/68a49c0b0681dd.mp4",
+      "source": "episode-url"
     },
     {
-      "title": "Evil Dead Burn",
-      "link": "https://vibuxer.com/f/mojfz67ovev0",
-      "overlap": 0,
-      "source": "url"
+      "title": "Bel-Air Season 03",
+      "innerFile": "a440282184783",
+      "link": "https://anonsharing.com/file/a440282184783.mp4",
+      "source": "episode-url"
     },
     {
-      "title": "The Last Sunrise B",
-      "link": "https://iframe.mediadelivery.net/embed/747755/841aa8ab-66c2-4885-8aed-ab651ae7f7b1",
-      "overlap": 0,
-      "source": "url"
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e01",
+      "link": "https://download1474.mediafire.com/aucbz0pia5mgETcA-GbR1DDHHXJLQJbzdcgFi00niMuXdK6OnL3_Rqu1Bt83G-saWQRWP3hawMeazUoC6ILKM-b22cvqx1cTGcbcZuouv",
+      "overlap": 0.33,
+      "source": "url-filename"
     },
     {
-      "title": "The Last Sunrise A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/56d505b6-83c6-40f1-bfa5-59826713c922",
-      "overlap": 0,
-      "source": "url"
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e02",
+      "link": "https://download1323.mediafire.com/mppcbkqohjpgahaRqn0ArrMEXfKItSDjl7oYgWAy8KS4Ftlz4CplN2-MDHynnH2c539a5KlrqMqpnsBeFLxESF4GFUFKufVps0rLaLT7r",
+      "source": "episode-url"
     },
     {
-      "title": "Alpha B",
-      "link": "https://iframe.mediadelivery.net/embed/747755/b860d979-fb4a-4d84-9288-3fc7e7bfe07a",
-      "overlap": 0,
-      "source": "url"
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e03",
+      "link": "https://download1587.mediafire.com/ttf04fytoyng4xYetzPBLAlRAyAGAPDWUj29lBdwj4m9EoWx0McRNIhZ0_3iItqGl2SfsnTTGiHffRYb1YE86kL0xxYajKXSEV7sZhJKZ",
+      "source": "episode-url"
     },
     {
-      "title": "Alpha A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/acef155a-87ef-4e56-8e83-5c36b9b73012",
-      "overlap": 0,
-      "source": "url"
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e04",
+      "link": "https://download1351.mediafire.com/kkgefz5csn1g3p3UprvSykUttt-yFIEcQVmhuTXXLS8IsF5mb_cNx8qB4TAiakRja6ZDs8kEUj1sphQP6dWpSzEzf0WXC2U6GiGyKANvL",
+      "source": "episode-url"
     },
     {
-      "title": "Tarung: Unforgiven",
-      "link": "https://iframe.mediadelivery.net/embed/747755/9fe975dc-d534-4dca-9933-f5255d4a7f24",
-      "overlap": 0,
-      "source": "url"
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e05",
+      "link": "https://download1530.mediafire.com/oiqcugv98yygF7Au7lVZ8jogcmgrFiYO4BBC3b7c86tA47PizejLfFNGXx6R4hDY-RP4aQME0Ze_dl5zHiwz0PdHX191fO5GvgzcAAPJK",
+      "source": "episode-url"
     },
     {
-      "title": "The Mongoose",
-      "link": "https://iframe.mediadelivery.net/embed/747755/52bb2c79-097b-4d35-beb1-6f6523d2a16b",
-      "overlap": 0,
-      "source": "url"
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e06",
+      "link": "https://download848.mediafire.com/ir5kya9x8o7g-LnudU9V2u_MwPG2m96xIcP6HeE5o5c7MU0-xuZjlhbmXVT_4VDy8MjylVyW4fUUIX5ftnqaOGR8Er4EZCSQf2cFf5ijpF",
+      "source": "episode-url"
     },
     {
-      "title": "Spider-Man: Brand New Day",
-      "link": "https://iframe.mediadelivery.net/embed/747755/5d16ffaa-958d-42bb-a860-2dc8432b4fd2",
-      "overlap": 0,
-      "source": "url"
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e07",
+      "link": "https://download1077.mediafire.com/p5xxug2ia07glPgMc86rz5CC4wOVSaNV5muS1N0GUQYCe1MnyWIWRaM8DkT9hbqFkV58dSa2jfs2utvCWXAC7gmFP4_a7liPv40s8LsNt",
+      "source": "episode-url"
     },
     {
-      "title": "Vishwanath & Sons A",
-      "link": "https://iframe.mediadelivery.net/embed/747755/055e144a-ac79-4903-b2f2-4c657070ddc2",
-      "overlap": 0,
-      "source": "url"
+      "title": "Young Swordsman S01",
+      "innerFile": "The+Polygamist+S01e08",
+      "link": "https://download1638.mediafire.com/dc1xlu6ykwcgMUn5BXOYvD9mGlmc4n-cNRBCgI7IUhpF4UB3Q-4nbk88vV0j-e_bQN7qOH6cLRVLqKeuYLO201bPZDovPRRaLLH6mzkyH",
+      "source": "episode-url"
     },
     {
-      "title": "One Last Shot",
-      "link": "https://download947.mediafire.com/owyx23q8gegg6TuK6t6aCDZevocRrtpMLA3z2GVqR82HnBUa7bqJTDk19bv0AF2DBKWhE5eR0jIB75PAFEY06Hq6Rm8bRo4KDkwsAMYYJl",
+      "title": "Fast & Furious Presents: Hobbs & Shaw",
+      "innerFile": "Hobs_And_Show_A",
+      "link": "https://anonsharing.com/file/3cee0fa92b745f16/Hobs_And_Show_A.mp4",
       "overlap": 0,
-      "source": "url"
+      "source": "url-filename"
     },
     {
-      "title": "Vishwanath & Sons B",
-      "link": "https://iframe.mediadelivery.net/embed/747755/ad658cd1-b62e-4df5-91bb-81ce1491e36e",
-      "overlap": 0,
-      "source": "url"
+      "title": "Fast & Furious Presents: Hobbs & Shaw",
+      "innerFile": "Hobs_And_Show_B",
+      "link": "https://anonsharing.com/file/be784aa9a24925c6/Hobs_And_Show_B.mp4",
+      "source": "episode-url"
     },
     {
-      "title": "Vishwanath & Sons C",
-      "link": "https://iframe.mediadelivery.net/embed/747755/28f5b56b-5195-4360-a0cb-ed315111a706",
+      "title": "Ip Man Kung Fu Legend",
+      "innerFile": "IP_MAN_KUNG_FU_LEGEND_2026_perfect",
+      "link": "https://isatafilez.my/files/series%2F2026%2Famerica%2Fperf%2Fnew%2FIP_MAN_KUNG_FU_LEGEND_2026_perfect.mp4",
+      "remoteLabel": "ISATA Filez",
       "overlap": 0,
-      "source": "url"
+      "source": "live-header-or-html"
     },
     {
-      "title": "Runner",
-      "link": "https://vibuxer.com/f/efr13hhe6stt",
+      "title": "Kd The Devil",
+      "innerFile": "Kd_The_Devil_A_2026_Perfect",
+      "link": "https://isatafilez.my/files/series%2F2026%2Find%2Fperf%2FKd_The_Devil_A_2026_Perfect.mp4",
+      "remoteLabel": "ISATA Filez",
       "overlap": 0,
-      "source": "url"
-    },
-    {
-      "title": "Fall 2: Deadpoint",
-      "link": "https://iframe.mediadelivery.net/embed/747755/2f2ebf2c-6c1f-4c63-af41-8ed643ef081d",
-      "overlap": 0,
-      "source": "url"
-    },
-    {
-      "title": "Hope",
-      "link": "https://iframe.mediadelivery.net/embed/747755/679a0a34-63bf-404f-b00c-39685c25025c",
-      "overlap": 0,
-      "source": "url"
-    },
-    {
-      "title": "Matchbox the Movie B",
-      "link": "https://iframe.mediadelivery.net/embed/747755/7cc93ef5-4703-41bb-87d2-c577a23f6783",
-      "overlap": 0,
-      "source": "url"
-    },
-    {
-      "title": "Barurot 2",
-      "link": "https://iframe.mediadelivery.net/embed/539190/19661e6a-237e-4741-9849-bca1f28c639d",
-      "overlap": 0,
-      "source": "url"
-    },
-    {
-      "title": "The Punisher: One Last Kill",
-      "link": "https://iframe.mediadelivery.net/embed/747755/98203a0e-2066-4760-89a1-1115358c8f93",
-      "overlap": 0,
-      "source": "url"
-    },
-    {
-      "title": "Tom Clancy's Jack Ryan: Ghost War",
-      "link": "https://iframe.mediadelivery.net/embed/747755/927b7b59-0cdb-45d0-b2fb-434c0359a602",
-      "overlap": 0,
-      "source": "url"
+      "source": "live-header-or-html"
     }
   ],
   "deadLinks": [
@@ -826,6 +1059,30 @@
     {
       "title": "Never Surrender",
       "url": "https://www.mediafire.com/file/08lb7qe63641ajw/Never+Surrender+2026+Perfect.mp4/file?action=check",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "Just a moment..."
+    },
+    {
+      "title": "Masterplan",
+      "url": "https://www.mediafire.com/file/8y0b70mjcaljwr9/MASTER_PLAN+ROCKY.mp4/file",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "Just a moment..."
+    },
+    {
+      "title": "One Last Shot",
+      "url": "https://www.mediafire.com/file/lh4xvlvk0zvp0bz/One_last_shot_by_sankara.mp4/file",
+      "ok": false,
+      "status": 403,
+      "authorized": false,
+      "remoteLabel": "Just a moment..."
+    },
+    {
+      "title": "Kung Fu Soccer",
+      "url": "https://www.mediafire.com/file/lzyh20e8fsq8dsm/Kung_Fu_Soccer.mp4/file",
       "ok": false,
       "status": 403,
       "authorized": false,
