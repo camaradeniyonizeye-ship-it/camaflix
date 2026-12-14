@@ -29,6 +29,9 @@ function argValue(flag, fallback) {
   const i = process.argv.indexOf(flag);
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 }
+function argIncludes(flag) {
+  return process.argv.includes(flag);
+}
 const PROBE_MAX = Math.max(0, parseInt(argValue("--probe-max", "48"), 10) || 48);
 const REFERER = process.env.AUDIT_REFERER || "https://camaflixfilms.vercel.app/";
 const DATA_DIR = path.resolve("data");
@@ -808,37 +811,54 @@ function loadTypeCache() {
   }
 }
 
-async function lookupRemoteMeta(title) {
+/* Title-only lookups can match the WRONG film when several share a name
+   (e.g. "The Last Sunrise" 2005 short war film vs the 2026 romantic drama).
+   A year hint from the row disambiguates; title-only is the fallback. */
+async function lookupRemoteMeta(title, yearHint) {
   const omdbKey = process.env.OMDB_API_KEY;
   if (omdbKey) {
-    try {
-      const res = await fetch(
-        "https://www.omdbapi.com/?apikey=" + encodeURIComponent(omdbKey) + "&t=" + encodeURIComponent(title),
-        { signal: AbortSignal.timeout(6000) }
-      );
-      if (res.ok) {
-        const json = await res.json();
-        if (json && json.Response === "True" && json.Type) {
-          return {
-            type: String(json.Type).toLowerCase(),
-            genre: String(json.Genre || ""),
-            year: String(json.Year || ""),
-            poster: String(json.Poster || ""),
-            plot: String(json.Plot || ""),
-            source: "omdb",
-          };
+    const attempts = [];
+    if (Number.isFinite(yearHint) && yearHint >= 1900 && yearHint <= 2035) {
+      attempts.push("&y=" + encodeURIComponent(yearHint));
+    }
+    attempts.push("");
+    for (const suffix of attempts) {
+      try {
+        const res = await fetch(
+          "https://www.omdbapi.com/?apikey=" + encodeURIComponent(omdbKey) + "&t=" + encodeURIComponent(title) + suffix,
+          { signal: AbortSignal.timeout(6000) }
+        );
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.Response === "True" && json.Type) {
+            return {
+              type: String(json.Type).toLowerCase(),
+              genre: String(json.Genre || ""),
+              year: String(json.Year || ""),
+              poster: String(json.Poster || ""),
+              plot: String(json.Plot || ""),
+              hintYear: Number.isFinite(yearHint) ? yearHint : null,
+              source: "omdb",
+            };
+          }
         }
+      } catch (e) {
+        /* try next attempt */
       }
-    } catch (e) {
-      /* fall through to TMDB */
     }
   }
   const tmdbKey = process.env.TMDB_API_KEY;
   if (tmdbKey) {
     try {
+      /* v3 api_key (short) goes in the query string; v4 bearer tokens (long JWT)
+         go in the Authorization header. */
+      const isBearer = tmdbKey.length > 60 && tmdbKey.startsWith("eyJ");
       const res = await fetch(
-        "https://api.themoviedb.org/3/search/multi?api_key=" + encodeURIComponent(tmdbKey) + "&query=" + encodeURIComponent(title),
-        { signal: AbortSignal.timeout(6000) }
+        "https://api.themoviedb.org/3/search/multi?" + (isBearer ? "" : "api_key=" + encodeURIComponent(tmdbKey) + "&") + "query=" + encodeURIComponent(title),
+        Object.assign(
+          { signal: AbortSignal.timeout(6000) },
+          isBearer ? { headers: { Authorization: "Bearer " + tmdbKey, Accept: "application/json" } } : {}
+        )
       );
       if (res.ok) {
         const json = await res.json();
@@ -1242,12 +1262,12 @@ async function main() {
        description, or carrying junk genres. */
     const targets = [];
     const seenTargets = new Set();
+    /* Junk-metadata rows first (genres/years/posters/descs), then rows that
+       are ONLY type-ambiguous. Cache hits inside either group are free. */
+    const ambiguousTitles = new Set();
     for (const item of ambiguous) {
       const t = splitPart(item.row.title).base;
-      if (!seenTargets.has(t)) {
-        seenTargets.add(t);
-        targets.push(item.row);
-      }
+      if (!seenTargets.has(t)) ambiguousTitles.add(t);
     }
     for (const row of exportRows) {
       const t = splitPart(row.title).base;
@@ -1255,6 +1275,13 @@ async function main() {
       if (!row.img || rowGenresAreJunk(row) || !String(row.desc || row.description || row.plot || "").trim()) {
         seenTargets.add(t);
         targets.push(row);
+      }
+    }
+    for (const item of ambiguous) {
+      const t = splitPart(item.row.title).base;
+      if (!seenTargets.has(t)) {
+        seenTargets.add(t);
+        targets.push(item.row);
       }
     }
     const omdb = {
@@ -1274,26 +1301,38 @@ async function main() {
       probedAlive: 0,
     };
     const overrides = new Map();
-    /* --omdb-max caps remote lookups per run (cache makes re-runs free).
-       Default covers the full target set within OMDb's 1,000/day free tier. */
-    const MAX_VERIFY = Math.max(0, parseInt(argValue("--omdb-max", "600"), 10) || 600);
-    const verifyList = targets.slice(0, MAX_VERIFY);
+    /* --omdb-max is a FETCH budget: cache hits are always processed (free),
+       only uncached rows spend budget. Default covers the full target set
+       within OMDb's 1,000/day free tier. */
+    const LOOKUP_BUDGET = Math.max(0, parseInt(argValue("--omdb-max", "600"), 10) || 600);
+    let fetches = 0;
+    const verifyList = targets.slice(0, 900);
     /* Parallel lookups, chunks of 8. */
     for (let i = 0; i < verifyList.length; i += 8) {
       const chunk = verifyList.slice(i, i + 8);
       const results = await Promise.all(
         chunk.map(async (row) => {
           const clean = splitPart(row.title).base;
+          const rowYear = Number(row.year);
+          const hint = Number.isFinite(rowYear) && rowYear >= 1900 && rowYear <= 2035 ? rowYear : null;
           const cached = typeCache[clean];
-          let meta = cached && cached.type && cached.genre ? cached : null;
+          let meta = cached && cached.type && cached.genre && (cached.hintYear ?? null) === hint ? cached : null;
+          if (!meta && cached && cached.type && (cached.hintYear ?? null) === hint) {
+            meta = cached; /* type-only cache entry still gives the type */
+          }
           if (!meta) {
-            const found = await lookupRemoteMeta(clean);
+            if (cached && cached.miss && !argIncludes("--omdb-refresh")) return { row, meta: null };
+            if (fetches >= LOOKUP_BUDGET) return { row, meta: cached || null };
+            fetches += 1;
+            const found = await lookupRemoteMeta(clean, hint);
             if (found) {
               meta = found;
               typeCache[clean] = Object.assign({ at: new Date().toISOString() }, found);
               cacheDirty = true;
-            } else if (cached) {
-              meta = cached; /* old type-only cache entry still gives the type */
+            } else {
+              /* Cache the miss so re-runs don't spend budget on the same title. */
+              typeCache[clean] = { miss: true, hintYear: hint, at: new Date().toISOString() };
+              cacheDirty = true;
             }
           }
           return { row, meta };
@@ -1347,7 +1386,7 @@ async function main() {
       }
     }
     /* Parallel playable-link probes (chunks of 8, 2500ms, 2 bytes, cancelled). */
-    const probeTargets = ambiguous.slice(0, MAX_VERIFY)
+    const probeTargets = ambiguous.slice(0, 300)
       .map(({ row }) => ({ row, url: firstLink(row) || firstLink(row.episodes && row.episodes[0]) }))
       .filter((t) => t.url);
     for (let i = 0; i < probeTargets.length; i += 8) {
