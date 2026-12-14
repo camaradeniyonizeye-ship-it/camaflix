@@ -17,6 +17,12 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { buildWorkerUrl } from "../lib/worker-client.js";
 
+const SYSTEM_LOCKED = true;
+if (SYSTEM_LOCKED && process.argv.includes("--apply")) {
+  console.error("BLOCKED: SYSTEM_LOCKED is enabled. Database pushes are disabled.");
+  process.exit(1);
+}
+
 const APPLY = process.argv.includes("--apply");
 const PROBE = process.argv.includes("--probe");
 function argValue(flag, fallback) {
@@ -102,6 +108,17 @@ const STOP_WORDS = new Set([
   "full", "hd", "fhd", "mp4", "mkv", "agasobanuye", "kinyarwanda",
 ]);
 
+/* Owner-issued cleaning rules (dry-run audit only; DB pushes hard-locked). */
+const PLACEHOLDER_DUBBERS = new Set(["camaflix", "oshakur7"]);
+const BAD_LINKS = [
+  { re: /mortal\+?engines\.mp4/i, name: "mortal engines" },
+  { re: /pallichattambi\.mp4/i, name: "pallichattambi" },
+  { re: /^http:\/\/live\.mp4\/?$/i, name: "" },
+];
+const GENRE_JUNK_RE = /\s*watch\s+trailer\s+download\s+links\s*/gi;
+const SERIES_TITLE_RES = [/\bs\d{1,2}\s*e\s*\d{1,3}\b/i, /\beps?(?:isode)?\s*\d{1,3}\b/i, /\bseason\s*\d{1,2}\b/i];
+const cleanStats = { strippedLinks: 0, dubberExtracted: 0, dubberUnknown: 0, genreCleaned: 0, typeReclassified: 0 };
+
 function cleanText(raw) {
   return String(raw || "")
     .replace(/&amp;/gi, "&")
@@ -164,11 +181,69 @@ function splitPart(rawTitle) {
   if (part) {
     return { base: part[1].trim(), season: null, part: Number(part[2]), matched: true };
   }
+  /* Standalone trailing letter part: "The Odyssey A", "Jailer 2 B". */
+  const letterOnly = title.match(/^(.+?)\s+([a-d])$/i);
+  if (letterOnly && letterOnly[1].trim()) {
+    return { base: letterOnly[1].trim(), season: null, part: letterOnly[2].toUpperCase().charCodeAt(0) - 64, matched: true };
+  }
   const letter = title.match(TRAILING_LETTER_RE);
   if (letter) {
     return { base: letter[1].trim(), season: null, part: letter[2].toUpperCase().charCodeAt(0) - 64, matched: true };
   }
   return { base: title, season: null, part: null, matched: false };
+}
+
+/* (a) Strip known wrong-file/placeholder links unless the row's own title
+   matches the file name ("unless title matches"). */
+function stripBadLinks(row, title) {
+  const t = normKey(title);
+  let stripped = 0;
+  const check = (v) => {
+    if (typeof v !== "string" || !v) return v;
+    for (const bad of BAD_LINKS) {
+      if (bad.re.test(v) && (!bad.name || !t.includes(bad.name))) {
+        stripped += 1;
+        return "";
+      }
+    }
+    return v;
+  };
+  for (const field of ["downloadOverride", "downloadUrl", "watchUrl"]) {
+    const before = row[field];
+    const after = check(before);
+    if (after !== before) row[field] = after;
+  }
+  if (Array.isArray(row.episodes)) {
+    for (const ep of row.episodes) {
+      for (const field of ["url", "dl"]) {
+        const before = ep[field];
+        const after = check(before);
+        if (after !== before) ep[field] = after;
+      }
+    }
+  }
+  if (stripped) cleanStats.strippedLinks += 1;
+  return stripped;
+}
+
+/* (b) Extract the real interpreter when dubber is missing or a placeholder
+   ("Camaflix", "CamaFlix", "Oshakur7"). Sources, in order:
+     desc:      "... yasobanuwe na <Name> mu Kinyarwanda"
+     detail_url: "...-by-<slug>"  (matched against the canonical list first)
+   Never guesses beyond these two; falls back to "Unknown". Distinct dubbers
+   are never collapsed - exact evidence only. */
+function extractDubber(raw) {
+  const desc = String(raw.desc || raw.description || "");
+  const m = desc.match(/(?:yasobanuw|yashobanuw|yasobanuy)[a-z]*\s+na\s+(.{2,40}?)\s+(?:mu|m)\s+Kinyarwanda/i);
+  if (m && m[1].trim()) return m[1].trim();
+  const url = String(raw.detail_url || raw.detailUrl || "");
+  const s = url.match(/-by-([a-z0-9-]+)/i);
+  if (s) {
+    const slugWords = s[1].replace(/-+/g, " ").trim();
+    if (DUBBER_ALIASES.has(normKey(slugWords))) return DUBBER_ALIASES.get(normKey(slugWords));
+    return slugWords.split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  }
+  return "Unknown";
 }
 
 function normalizeGenres(raw) {
@@ -243,24 +318,68 @@ function normalizeRow(raw) {
   const title = rawTitle.replace(/\s*\((?:19\d{2}|20[0-3]\d)\)\s*$/, "").trim();
   const episodes = Array.isArray(raw.episodes) ? raw.episodes.map(normalizeEpisode) : [];
   const season = parseSeason(raw, title);
-  /* Keep the row's own type when present - multi-part MOVIES carry episodes
-     too; only infer a type when the row has none. */
-  const type = raw.type === "series" || raw.type === "movie"
+
+  /* (a) Wrong-file / placeholder link stripping (title-matched files kept). */
+  const work = Object.assign({}, raw, { episodes });
+  stripBadLinks(work, title);
+
+  /* (d) Series reclassification: episode-marker titles or 2+ distinct
+     episodes are series even when stored as type "movie". */
+  let type = raw.type === "series" || raw.type === "movie"
     ? raw.type
     : season != null || episodes.length > 1
       ? "series"
       : "movie";
-  const dubberInfo = resolveDubber(raw.dubber || raw.interpreter || raw.umusobanuzi);
+  const epNums = new Set(episodes.map((e) => e.part + "/" + e.num));
+  const markerHit = SERIES_TITLE_RES.some((re) => re.test(title)) || epNums.size >= 2;
+  if (markerHit && type !== "series") {
+    type = "series";
+    cleanStats.typeReclassified += 1;
+  }
+
+  /* (b) Placeholder/missing dubber: extract from desc / detail_url. */
+  const rawDubber = String(raw.dubber || raw.interpreter || raw.umusobanuzi || "").trim();
+  let dubberInfo;
+  if (!rawDubber || PLACEHOLDER_DUBBERS.has(normKey(rawDubber))) {
+    const extracted = extractDubber(raw);
+    if (extracted && extracted !== "Unknown") {
+      dubberInfo = resolveDubber(extracted);
+      dubberInfo = Object.assign({}, dubberInfo, { status: "extracted", raw: rawDubber || "(missing)", from: extracted });
+      cleanStats.dubberExtracted += 1;
+    } else {
+      dubberInfo = { status: "unknown", raw: rawDubber || "(missing)", canonical: "Unknown", suggestion: "" };
+      cleanStats.dubberUnknown += 1;
+    }
+  } else {
+    dubberInfo = resolveDubber(rawDubber);
+  }
+
+  /* (c) Genre pollution cleanup ("Watch Trailer Download Links" junk;
+     "Erotic" dropped when Animation or Family is present). */
+  const genreRaw = Array.isArray(raw.genres) ? raw.genres.join(", ") : String(raw.genre ?? raw.category ?? "");
+  const cleanedGenreStr = genreRaw.replace(GENRE_JUNK_RE, " ").replace(/\s+/g, " ").trim();
+  const hasKidsGenre = /animation|family/i.test(cleanedGenreStr);
+  const cleanedGenreList = cleanedGenreStr
+    .split(/[,/|]/)
+    .map((g) => g.trim())
+    .filter(Boolean)
+    .filter((g) => !(hasKidsGenre && /^erotic$/i.test(g)));
+  const originalGenreList = Array.isArray(raw.genres) ? raw.genres : String(raw.genre ?? "").split(/[,/|]/);
+  if (cleanedGenreList.join("|") !== originalGenreList.map((g) => String(g).trim()).join("|")) {
+    cleanStats.genreCleaned += 1;
+  }
+
   /* Real poster field is img (poster/image are legacy fallbacks). */
   const poster = String(raw.img || raw.poster || raw.image || "").trim();
-  return Object.assign({}, raw, {
+  return Object.assign({}, work, {
     type,
     title,
     year,
     season,
     dubber: dubberInfo.canonical,
     dubberCheck: dubberInfo,
-    genres: normalizeGenres(raw.genres ?? raw.genre ?? raw.category),
+    genres: normalizeGenres(cleanedGenreList),
+    genre: cleanedGenreList.join(", "),
     img: !poster || BAD_POSTER_RE.test(poster) ? "" : poster,
     episodes,
   });
@@ -560,9 +679,15 @@ async function main() {
   const report = {
     generatedAt: new Date().toISOString(),
     mode: APPLY ? "apply" : PROBE ? "probe" : "dry-run",
+    systemLocked: SYSTEM_LOCKED,
     totalClean: exportRows.length,
     rescuedFromGit,
     groupedParts,
+    strippedWrongLinks: cleanStats.strippedLinks,
+    dubberExtracted: cleanStats.dubberExtracted,
+    dubberSetUnknown: cleanStats.dubberUnknown,
+    genreRowsCleaned: cleanStats.genreCleaned,
+    typeReclassifiedToSeries: cleanStats.typeReclassified,
     missingPosters: missingPosters.length,
     missingLinks: missingLinks.length,
     dubberIssuesCount: dubberIssues.length,
