@@ -82,6 +82,27 @@ for (const name of CANONICAL_DUBBERS) {
   DUBBER_ALIASES.set(normKey(name), name);
 }
 
+/* Owner-issued alias corrections (user instruction, 2026-12-14). Applied AFTER
+   the canonical list so these win. NOTE: these intentionally override the
+   earlier canonical spellings (Vj Kabosi→Vj Kaboss, B the Great→B the Greater,
+   Senior Kwifarashi→Siniya, Cyber→Bigwi) - dry-run only, reversible. */
+const DUBBER_OVERRIDES = new Map([
+  ["sankra", "Sankara"],
+  ["sankara da premier", "Sankara"],
+  ["sankara da premiere", "Sankara"],
+  ["sankra de premier", "Sankara"],
+  ["vj kabosi", "Vj Kaboss"],
+  ["vj kaboss", "Vj Kaboss"],
+  ["kaboss", "Vj Kaboss"],
+  ["b the great", "B the Greater"],
+  ["b the greater", "B the Greater"],
+  ["senior kwifarashi", "Siniya"],
+  ["cyber", "Bigwi"],
+  ["cyber bigwi", "Bigwi"],
+  ["skov", "Sikov"],
+]);
+for (const [k, v] of DUBBER_OVERRIDES) DUBBER_ALIASES.set(k, v);
+
 const GENRE_ALIASES = new Map([
   ["intambara", "War"],
   ["urukundo", "Romance"],
@@ -117,7 +138,87 @@ const BAD_LINKS = [
 ];
 const GENRE_JUNK_RE = /\s*watch\s+trailer\s+download\s+links\s*/gi;
 const SERIES_TITLE_RES = [/\bs\d{1,2}\s*e\s*\d{1,3}\b/i, /\beps?(?:isode)?\s*\d{1,3}\b/i, /\bseason\s*\d{1,2}\b/i];
-const cleanStats = { strippedLinks: 0, dubberExtracted: 0, dubberUnknown: 0, genreCleaned: 0, typeReclassified: 0 };
+const cleanStats = {
+  strippedLinks: 0,
+  dubberExtracted: 0,
+  dubberUnknown: 0,
+  genreCleaned: 0,
+  typeReclassified: 0,
+  yearFixed: 0,
+  titleSuffixStripped: 0,
+  dubberFromTitle: 0,
+  overrideMismatches: 0,
+};
+
+/* Rule 2: trailing dubber tags embedded in titles ("Apex - Gaheza",
+   "Thrash . Junior Giti", "Moana (Gaheza)", "Runner Ya Rocky",
+   "Blades Of The Guardians Perfect"). A suffix is only removed when the
+   captured name resolves to a KNOWN dubber/alias - real titles are never
+   truncated. Bare trailing words (" Perfect") are only stripped when the row
+   has no usable dubber, so movies that share a dubber's name (Rocky, Saga,
+   Kim, Cyber) are never mangled. */
+const DUBBER_SUFFIX_PATTERNS = [
+  /\s+[-\u2013\u2014]\s*([A-Za-z][A-Za-z0-9.' ]{1,30})$/i,
+  /\s+\.\s*([A-Za-z][A-Za-z0-9.' ]{1,30})$/i,
+  /\s*\(([^()]{2,40})\)$/i,
+  /\s+ya\s+([A-Za-z][A-Za-z0-9.' ]{1,30})$/i,
+  /\s+([A-Za-z][A-Za-z0-9.']{1,30})$/i,
+];
+
+function stripTitleDubberSuffix(title, allowBareWord) {
+  let out = String(title || "").trim();
+  let found = "";
+  for (let pass = 0; pass < 3; pass += 1) {
+    let removed = false;
+    for (let pi = 0; pi < DUBBER_SUFFIX_PATTERNS.length; pi += 1) {
+      const isBare = pi === DUBBER_SUFFIX_PATTERNS.length - 1;
+      if (isBare && !allowBareWord) continue;
+      const m = out.match(DUBBER_SUFFIX_PATTERNS[pi]);
+      if (!m) continue;
+      const cand = m[1].trim();
+      const key = normKey(cand);
+      if (!key || !DUBBER_ALIASES.has(key)) continue;
+      const remainder = out.slice(0, m.index).replace(/[\s\-.\u2013\u2014]+$/, "").trim();
+      if (!remainder || normKey(remainder).length < 2) continue;
+      out = remainder;
+      found = cand;
+      removed = true;
+      break;
+    }
+    if (!removed) break;
+  }
+  return { title: out, dubber: found };
+}
+
+/* Rule 1: wrong future year (>= 2026) recovered from desc "(1999)" or
+   detail_url "...-1999" / "...-1999/". Only 1950-2025 accepted. */
+function fixFutureYear(row, year) {
+  if (!(Number(year) >= 2026)) return { year, fixed: false };
+  const candidates = [];
+  const dm = String(row.desc || row.description || "").match(/\((\d{4})\)/);
+  if (dm) candidates.push(Number(dm[1]));
+  const um = String(row.detail_url || row.detailUrl || "").match(/-(\d{4})(?:$|\/)/);
+  if (um) candidates.push(Number(um[1]));
+  for (const c of candidates) {
+    if (c >= 1950 && c <= 2025) return { year: c, fixed: true };
+  }
+  return { year, fixed: false };
+}
+
+/* Rule 4: only URLs carrying a real video filename can be cross-checked
+   against the title. Opaque stream IDs (drive.google.com, mediadelivery.net
+   embeds, hgcloud.to, abyssplayer.com, ...) are never flagged. */
+const FILENAME_URL_RE = /\.(mp4|mkv|avi|m4v|ts)(?:\?|$)/i;
+
+function urlFilename(url) {
+  try {
+    const p = decodeURIComponent(new URL(url).pathname);
+    const m = p.match(/([^/]+)\.(?:mp4|mkv|avi|m4v|ts)$/i);
+    return m ? m[1] : "";
+  } catch (e) {
+    return "";
+  }
+}
 
 function cleanText(raw) {
   return String(raw || "")
@@ -314,8 +415,20 @@ function normalizeEpisode(ep, idx) {
 
 function normalizeRow(raw) {
   const rawTitle = cleanText(raw.title || raw.name || "");
-  const year = extractYear(raw, rawTitle);
-  const title = rawTitle.replace(/\s*\((?:19\d{2}|20[0-3]\d)\)\s*$/, "").trim();
+  const rawDubberPre = String(raw.dubber || raw.interpreter || raw.umusobanuzi || "").trim();
+  const needsDubber =
+    !rawDubberPre ||
+    PLACEHOLDER_DUBBERS.has(normKey(rawDubberPre)) ||
+    normKey(rawDubberPre) === "unknown";
+  /* Rule 2 first: embedded dubber tags must leave the title BEFORE part/season
+     splitting so "Apex - Gaheza A" groups with "Apex". */
+  const suffix = stripTitleDubberSuffix(rawTitle, needsDubber);
+  if (suffix.dubber) cleanStats.titleSuffixStripped += 1;
+  const year0 = extractYear(raw, suffix.title || rawTitle);
+  const fixedYear = fixFutureYear(raw, year0);
+  if (fixedYear.fixed) cleanStats.yearFixed += 1;
+  const year = fixedYear.year;
+  const title = (suffix.title || rawTitle).replace(/\s*\((?:19\d{2}|20[0-3]\d)\)\s*$/, "").trim();
   const episodes = Array.isArray(raw.episodes) ? raw.episodes.map(normalizeEpisode) : [];
   const season = parseSeason(raw, title);
 
@@ -337,18 +450,25 @@ function normalizeRow(raw) {
     cleanStats.typeReclassified += 1;
   }
 
-  /* (b) Placeholder/missing dubber: extract from desc / detail_url. */
+  /* (b) Placeholder/missing dubber: recover from the title suffix first, then
+     from desc / detail_url. Distinct dubbers are never collapsed. */
   const rawDubber = String(raw.dubber || raw.interpreter || raw.umusobanuzi || "").trim();
   let dubberInfo;
-  if (!rawDubber || PLACEHOLDER_DUBBERS.has(normKey(rawDubber))) {
+  if (suffix.dubber && needsDubber) {
+    dubberInfo = resolveDubber(suffix.dubber);
+    dubberInfo = Object.assign({}, dubberInfo, { status: "from-title", raw: rawDubber || "(missing)", from: suffix.dubber });
+    cleanStats.dubberFromTitle += 1;
+  } else if (!rawDubber || PLACEHOLDER_DUBBERS.has(normKey(rawDubber))) {
     const extracted = extractDubber(raw);
     if (extracted && extracted !== "Unknown") {
       dubberInfo = resolveDubber(extracted);
       dubberInfo = Object.assign({}, dubberInfo, { status: "extracted", raw: rawDubber || "(missing)", from: extracted });
       cleanStats.dubberExtracted += 1;
-    } else {
+    } else if (needsDubber) {
       dubberInfo = { status: "unknown", raw: rawDubber || "(missing)", canonical: "Unknown", suggestion: "" };
       cleanStats.dubberUnknown += 1;
+    } else {
+      dubberInfo = resolveDubber(rawDubber);
     }
   } else {
     dubberInfo = resolveDubber(rawDubber);
@@ -603,9 +723,31 @@ async function main() {
       crossDubberCollisions.push({ title: row.title, link: link.slice(0, 140), dubbers: [prev.dubber, row.dubber] });
     }
     seenSlot.set(slot, { link, dubber: row.dubber });
-    const staticMatch = scoreTitleMatch(row.title, (() => { try { return decodeURIComponent(link); } catch (e) { return link; } })());
-    if (!staticMatch.ok) {
-      linkMismatches.push({ title: row.title, link: link.slice(0, 140), overlap: staticMatch.overlap, source: "url" });
+    /* Rule 4: only real filenames (or disagreeing overrides) are flagged.
+       Opaque stream IDs are never mismatches. */
+    const override = typeof row.downloadOverride === "string" ? row.downloadOverride.trim() : "";
+    const dlUrl = typeof row.downloadUrl === "string" ? row.downloadUrl.trim() : "";
+    if (override && FILENAME_URL_RE.test(override)) {
+      const ovName = urlFilename(override);
+      const ovMatch = scoreTitleMatch(row.title, ovName || override);
+      const dlName = dlUrl && FILENAME_URL_RE.test(dlUrl) ? urlFilename(dlUrl) : "";
+      const dlMatch = dlName ? scoreTitleMatch(ovName || override, dlName) : { ok: true, overlap: 1 };
+      if (!ovMatch.ok || !dlMatch.ok) {
+        cleanStats.overrideMismatches += 1;
+        linkMismatches.push({
+          title: row.title,
+          link: override.slice(0, 140),
+          downloadUrl: dlUrl ? dlUrl.slice(0, 140) : undefined,
+          overlap: Number(Math.min(ovMatch.overlap, dlMatch.overlap).toFixed(2)),
+          source: "override-vs-title-or-url",
+        });
+      }
+    } else if (FILENAME_URL_RE.test(link)) {
+      const fname = urlFilename(link) || link;
+      const staticMatch = scoreTitleMatch(row.title, fname);
+      if (!staticMatch.ok) {
+        linkMismatches.push({ title: row.title, link: link.slice(0, 140), overlap: staticMatch.overlap, source: "url-filename" });
+      }
     }
   }
 
@@ -623,7 +765,8 @@ async function main() {
           return;
         }
         const match = scoreTitleMatch(chunk[idx].title, info.remoteLabel);
-        if (!match.ok) {
+        /* Rule 4 gate: opaque stream IDs are never mismatches. */
+        if (!match.ok && FILENAME_URL_RE.test(chunk[idx].url)) {
           linkMismatches.push({
             title: chunk[idx].title,
             link: chunk[idx].url.slice(0, 140),
@@ -688,6 +831,10 @@ async function main() {
     dubberSetUnknown: cleanStats.dubberUnknown,
     genreRowsCleaned: cleanStats.genreCleaned,
     typeReclassifiedToSeries: cleanStats.typeReclassified,
+    yearFixed: cleanStats.yearFixed,
+    titleSuffixStripped: cleanStats.titleSuffixStripped,
+    dubberFromTitle: cleanStats.dubberFromTitle,
+    overrideMismatches: cleanStats.overrideMismatches,
     missingPosters: missingPosters.length,
     missingLinks: missingLinks.length,
     dubberIssuesCount: dubberIssues.length,
@@ -706,7 +853,12 @@ async function main() {
     deadLinks: deadLinks.slice(0, 50),
   };
   fs.writeFileSync(REPORT_OUT, JSON.stringify(report, null, 2));
-  console.log(JSON.stringify(report, null, 2));
+  /* Console output: counters only (full report incl. samples is in the file). */
+  const counters = {};
+  for (const [k, v] of Object.entries(report)) {
+    if (!Array.isArray(v)) counters[k] = v;
+  }
+  console.log(JSON.stringify(counters, null, 2));
 }
 
 main().catch((err) => {
