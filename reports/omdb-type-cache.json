@@ -1,577 +1,1955 @@
 {
   "1992": {
+    "at": "2026-12-14T13:16:23.519Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:29.357Z"
+    "genre": "Action, Drama, Thriller",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMmM0MTBiMTYtNjQ4ZS00OWQ0LTlkYWMtN2I0ZjFiMjQ4NjMyXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "A factory worker must protect his son during the 1992 L.A. uprising after the Rodney King verdict.",
+    "source": "omdb"
   },
   "Robotica": {
+    "at": "2026-12-14T13:16:18.964Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:57.410Z"
+    "genre": "N/A",
+    "year": "2001–2002",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMzAyOWU5NzAtZmI5OC00NWJmLTgyZWEtODdlMjc4OWE1NTRlXkEyXkFqcGdeQXVyNjExODE1MDc@._V1_SX300.jpg",
+    "plot": "Robotica is a robot combat show (similar to the early seasons of Robot Wars) produced for the American television cable channel TLC, a subsidiary of the Discovery Channel, from April 4, 2001, to November 16, 2002. Ahmet Zappa and ...",
+    "source": "omdb"
   },
   "Badass Ravikumar": {
+    "at": "2026-12-14T13:16:18.918Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:57.551Z"
+    "genre": "Action, Comedy, Crime",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZGE3OTlkMDMtZTBmYy00M2RjLTlhYjgtYzhjNGUzM2MxNzY0XkEyXkFqcGc@._V1_QL75_UY562_CR14,0,380,562_.jpg",
+    "plot": "A rogue cop takes on a dangerous crime syndicate, using his own over-the-top methods to deliver justice in a high-octane, stylized action world.",
+    "source": "omdb"
   },
   "Be Happy": {
+    "at": "2026-12-14T13:16:18.950Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:57.693Z"
+    "genre": "Drama, Music",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZGEwMjU3NzQtZjA2Yi00MjFiLWJmOGUtMWMzYzEyNTUwY2JhXkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "The journey of a single father and his talented daughter who aspire to perform on the country's biggest dance reality show.",
+    "source": "omdb"
   },
   "Ad Vitam": {
+    "at": "2026-12-14T13:16:18.923Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:57.828Z"
+    "genre": "Action, Crime, Drama",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZDEzZDcxYTAtN2YxZC00OGYzLWI3MDktNmEzYWJmMjQyNDBiXkEyXkFqcGc@._V1_QL75_UY562_CR1,0,380,562_.jpg",
+    "plot": "After escaping an attempted murder, Franck Lazareff must find his wife Leo, who has been kidnapped by a mysterious group of armed men. He is caught up by his past and plunged into a state affair that is beyond him.",
+    "source": "omdb"
   },
   "Nobody 2": {
+    "at": "2026-12-14T13:16:18.929Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:57.997Z"
+    "genre": "Action, Comedy, Crime",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOWViZjhjYjQtZDI1MC00MWMyLTlhZTktNmIzY2Y0ZWVkMWFhXkEyXkFqcGc@._V1_QL75_UX380_CR0,20,380,562_.jpg",
+    "plot": "Former assassin Hutch Mansell takes his family on vacation to a small-town theme park, only to be pulled back into action when he clashes with the town's corrupt officials and a ruthless crime boss.",
+    "source": "omdb"
   },
   "Mission Cross": {
+    "at": "2026-12-14T13:16:18.954Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:58.280Z"
+    "genre": "Action, Comedy, Crime",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYTZlYmQ3NGEtMzY3Ny00OGMzLThmMjAtMGU1NDA1YTIxYjMwXkEyXkFqcGc@._V1_QL75_UY562_CR4,0,380,562_.jpg",
+    "plot": "In the ultimate test of marriage, an agent-turned-househusband gets tangled in a perilous mission with his detective wife, who's clueless about his past.",
+    "source": "omdb"
   },
   "Jade": {
+    "at": "2026-12-14T13:16:18.931Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:58.434Z"
+    "genre": "Crime, Drama, Thriller",
+    "year": "1995",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYWNkNjRiNWEtZGQ0Zi00NDE4LWE5YzQtODliZDkyNjkxODJiXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "A bright assistant D.A. investigates a gruesome hatchet murder and finds out his female ex lover is the suspect to the murders .",
+    "source": "omdb"
   },
   "Rebel Ridge": {
+    "at": "2026-12-14T13:16:19.099Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:58.574Z"
+    "genre": "Action, Crime, Drama",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYTE4ZDE5ZTktZWZkMC00MGY4LWFkZDUtZTc5YWU3NzM2YmM3XkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "A former Marine grapples his way through a web of small-town corruption when an attempt to post bail for his cousin escalates into a violent standoff with the local police chief.",
+    "source": "omdb"
   },
   "THE WILD BLADE OF STRANGERS": {
+    "at": "2026-12-14T13:16:19.113Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:58.712Z"
+    "genre": "Action, Drama",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZDg1NDljYmYtMDRjZi00YTdlLWE5NzktODI5MjFiZjRjMzYzXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "In a power struggle, the Prince of Qi executes the Crown Prince's heir. Charcoal seller Tian Anye gets entangled, revealing his past and truth about Liang City's deceased residents amid chaos of foes and allies.",
+    "source": "omdb"
   },
   "Big Love": {
+    "at": "2026-12-14T13:16:19.128Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:58.860Z"
+    "genre": "Drama",
+    "year": "2006–2011",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTkxMjEzNTE0Ml5BMl5BanBnXkFtZTcwNTM3MDAzNA@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A Utah polygamist who owns home improvement stores in the Salt Lake City area juggles relationships with three wives while trying to keep his complex family life from becoming a public scandal.",
+    "source": "omdb"
   },
   "Radhe Shyam": {
+    "at": "2026-12-14T13:16:19.337Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:59.675Z"
+    "genre": "Romance",
+    "year": "2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNGE3MmVlYmItZjA5Ny00YzNhLTg0ZGMtNWZhMmUwNjljN2IwXkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "Love blooms between a doctor with an uncertain future and a renowned palmist who thought he would never find love. His beliefs are challenged.",
+    "source": "omdb"
   },
   "Drishyam 2": {
+    "at": "2026-12-14T13:16:19.306Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:59.809Z"
+    "genre": "Crime, Drama, Mystery",
+    "year": "2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMDIwNjYyZDctMGZhZS00YzUzLWFiZWItNjc3YTg5MDY5M2M1XkEyXkFqcGc@._V1_QL75_UY562_CR21,0,380,562_.jpg",
+    "plot": "Seven years after burying a dark secret, a cinema owner and his family face a renewed investigation led by a relentless new inspector and a grieving mother. New witnesses and forensic traps threaten to shatter their peaceful life.",
+    "source": "omdb"
   },
   "Brazen": {
+    "at": "2026-12-14T13:16:19.311Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:08:59.941Z"
+    "genre": "Crime, Drama, Mystery",
+    "year": "2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZDZiNTQ1MGItZTk3ZC00OWIwLTg2YTgtOGU1NWM5ZjE1MDlhXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "When her sister is killed and her double life as a webcam performer is revealed, Grace ignores the warnings of a cool-headed detective and gets involved in the case.",
+    "source": "omdb"
   },
   "Nobody": {
+    "at": "2026-12-14T13:16:19.312Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:00.510Z"
+    "genre": "Action, Crime, Drama",
+    "year": "2021",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYmIzOWViNDEtOWRiZS00ZWM4LWFiMmEtNGJjMmQ3NTIxN2U0XkEyXkFqcGc@._V1_QL75_UX380_CR0,20,380,562_.jpg",
+    "plot": "A docile family man slowly reveals his true character after his house gets burgled by two petty thieves, which, coincidentally, leads him into a bloody war with a Russian crime boss.",
+    "source": "omdb"
   },
   "Trigger Point": {
+    "at": "2026-12-14T13:16:19.339Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:00.643Z"
+    "genre": "Action, Crime, Drama",
+    "year": "2022–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOGM5MTJhMWEtMWU0NC00NmFjLTg5MzMtYzVmYTRlYmQ0NTIxXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "Drama series following Lana Washington, an experienced bomb disposal officer working for the Metropolitan Police.",
+    "source": "omdb"
   },
   "Brotherhood": {
+    "at": "2026-12-14T13:16:19.472Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:00.911Z"
+    "genre": "Crime, Drama",
+    "year": "2006–2008",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYmExZTViMjktZjBmZi00NjgzLTk3MTYtZjM1YTMyMGIzMTVhXkEyXkFqcGc@._V1_QL75_UY562_CR33,0,380,562_.jpg",
+    "plot": "Set in an Irish neighborhood in Providence, Rhode Island, the series revolves around two brothers on opposite sides of the law: one a gangster (Jason Isaacs) and the other a state politician (Jason Clarke).",
+    "source": "omdb"
   },
   "Tanhaji": {
+    "at": "2026-12-14T13:16:19.476Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:01.046Z"
+    "genre": "Action, Biography, Drama",
+    "year": "2020",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNTRlMjdjYmEtZmY3MC00MzdhLWFiZmMtNGViZDRmYTJkNmY5XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Tanhaji Malusare, a military chieftain in the army of the Maratha king Shivaji, leads the charge to capture the strategically important Kondhana fort guarded by the army of the fierce Rajput chieftain Udaybhan Rathod.",
+    "source": "omdb"
   },
   "Rambo Last Blood": {
+    "at": "2026-12-14T13:16:19.471Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:01.311Z"
+    "genre": "Action, Crime, Thriller",
+    "year": "2019",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMWM5NzVlNzMtMDNhNy00OGMxLTlmYTktOGIwMzRlZmE0ZWVmXkEyXkFqcGc@._V1_QL75_UY562_CR1,0,380,562_.jpg",
+    "plot": "Rambo must confront his past and unearth his ruthless combat skills to exact revenge in a final mission.",
+    "source": "omdb"
   },
   "Tomb Raider": {
+    "at": "2026-12-14T13:16:19.501Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:01.591Z"
+    "genre": "Action, Adventure, Fantasy",
+    "year": "2018",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTIwNWU2NTEtMDQ0Yi00MjFkLThhN2UtMjJhOGVjN2UyYzFkXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Lara Croft, the fiercely independent daughter of a missing adventurer, must push herself beyond her limits when she discovers the island where her father, Lord Richard Croft disappeared.",
+    "source": "omdb"
   },
   "The Brink": {
+    "at": "2026-12-14T13:16:19.482Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:01.745Z"
+    "genre": "Comedy",
+    "year": "2015",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjQwODkwMjgwMV5BMl5BanBnXkFtZTgwNTA0NjY3NTE@._V1_SX300.jpg",
+    "plot": "Top U.S. government and military scramble to prevent World War 3 from happening amidst the chaos of a geopolitical crisis.",
+    "source": "omdb"
   },
   "Drishyam": {
+    "at": "2026-12-14T13:16:19.639Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:01.878Z"
+    "genre": "Crime, Drama, Mystery",
+    "year": "2015",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjMzZTU0NzUtZGQ0MC00Y2M4LWI5ZDUtZjY1YmNjMjNmNmI3XkEyXkFqcGc@._V1_QL75_UY562_CR8,0,380,562_.jpg",
+    "plot": "Desperate measures are taken by a man who tries to save his family from the dark side of the law, after they commit an unexpected crime.",
+    "source": "omdb"
   },
   "Skin Trade": {
+    "at": "2026-12-14T13:16:19.631Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:02.027Z"
+    "genre": "Action, Crime, Thriller",
+    "year": "2015",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTAxMTY5NTgxMDVeQTJeQWpwZ15BbWU4MDAyODEwMTUx._V1_QL75_UY562_CR1,0,380,562_.jpg",
+    "plot": "After his family is killed by a Serbian gangster with international interests, NYC detective Nick goes to Southeast Asia and teams up with a Thai detective to get revenge and destroy the syndicate's human trafficking network.",
+    "source": "omdb"
   },
   "PK": {
+    "at": "2026-12-14T13:16:19.638Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:02.161Z"
+    "genre": "Comedy, Drama, Musical",
+    "year": "2014",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTYzOTE2NjkxN15BMl5BanBnXkFtZTgwMDgzMTg0MzE@._V1_QL75_UY562_CR4,0,380,562_.jpg",
+    "plot": "An alien on Earth loses the only device he can use to communicate with his spaceship. His innocent nature and child-like questions force the country to evaluate the impact of religious views on people.",
+    "source": "omdb"
   },
   "Exodus Gods And Kings": {
+    "at": "2026-12-14T13:16:19.632Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:02.293Z"
+    "genre": "Action, Adventure, Drama",
+    "year": "2014",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjI3MDY0NjkxNl5BMl5BanBnXkFtZTgwNTM3NTA0MzE@._V1_QL75_UX380_CR0,1,380,562_.jpg",
+    "plot": "The defiant leader Moses rises up against Egyptian Pharaoh Ramses II, setting six hundred thousand slaves on a monumental journey of escape from Egypt and its terrifying cycle of deadly plagues.",
+    "source": "omdb"
   },
   "47 Ronin": {
+    "at": "2026-12-14T13:16:19.634Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:02.428Z"
+    "genre": "Action, Drama, Fantasy",
+    "year": "2013",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTc0MjE2NzE0OV5BMl5BanBnXkFtZTgwNTU5MjE1MDE@._V1_QL75_UX380_CR0,20,380,562_.jpg",
+    "plot": "A band of samurai sets out to avenge the death and dishonor of their master at the hands of a ruthless shogun.",
+    "source": "omdb"
   },
   "After Earth": {
+    "at": "2026-12-14T13:16:19.664Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:02.566Z"
+    "genre": "Action, Adventure, Drama",
+    "year": "2013",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTY3MzQyMjkwMl5BMl5BanBnXkFtZTcwMDk2OTE0OQ@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A crash landing leaves Kitai Raige and his father Cypher stranded on Earth, a millennium after events forced humanity's escape. With Cypher injured, Kitai must embark on a perilous journey to signal for help.",
+    "source": "omdb"
   },
   "Dabangg 2": {
+    "at": "2026-12-14T13:16:19.641Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:02.834Z"
+    "genre": "Action, Comedy, Crime",
+    "year": "2012",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYTQxMTdhMjgtZTJlZC00YzQ3LWJjYmUtOTJjOWJhNDNkZjVmXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Chulbul Pandey invites a fresh trouble when he kills the brother of a notorious politician and the former swears to wreak havoc in his life.",
+    "source": "omdb"
   },
   "Gallowwalkers": {
+    "at": "2026-12-14T13:16:19.799Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:02.973Z"
+    "genre": "Action, Adventure, Drama",
+    "year": "2014",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjI3MzIxNzM0OV5BMl5BanBnXkFtZTgwNDEzOTQxMDE@._V1_QL75_UY562_CR12,0,380,562_.jpg",
+    "plot": "A cursed gunman (Snipes) whose victims come back from the dead recruits a young warrior to help in the fight against a gang of zombies.",
+    "source": "omdb"
   },
   "Headhunters": {
+    "at": "2026-12-14T13:16:19.791Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:03.106Z"
+    "genre": "Action, Crime, Thriller",
+    "year": "2011",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjE4OTgzOTI2Nl5BMl5BanBnXkFtZTcwMjM5MDg0Nw@@._V1_QL75_UY562_CR0,0,380,562_.jpg",
+    "plot": "An accomplished headhunter risks everything to obtain a valuable painting owned by a former mercenary.",
+    "source": "omdb"
   },
   "The Tourist": {
+    "at": "2026-12-14T13:16:19.969Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:04.043Z"
+    "genre": "Action, Crime, Thriller",
+    "year": "2010",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTMyMzc3OTkwMV5BMl5BanBnXkFtZTcwMjc0MTgwNA@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A tourist on the train to Venice is approached by a mysterious woman for an unusual reason.",
+    "source": "omdb"
   },
   "Rab Ne Bana Di Jodi": {
+    "at": "2026-12-14T13:16:19.953Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:04.182Z"
+    "genre": "Comedy, Drama, Music",
+    "year": "2008",
+    "poster": "https://m.media-amazon.com/images/M/MV5BN2M3MzMzM2UtNDJkNC00NTI2LTg1YjgtOWRiNjNmNTk3MjlmXkEyXkFqcGc@._V1_QL75_UY562_CR14,0,380,562_.jpg",
+    "plot": "A boring, reserved husband secretly becomes a lively, confident stranger to woo his own unaware wife only to make her fall head over heels for his dashing alter ego.",
+    "source": "omdb"
   },
   "Ip Man": {
+    "at": "2026-12-14T13:16:19.966Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:04.320Z"
+    "genre": "Action, Biography, Drama",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZmJjZDE0MmYtNzgwYy00NTg2LWE0NDYtNzA0YTA4MjA0NmYxXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "During the Japanese invasion of China, a wealthy martial artist is forced to leave his home when his city is occupied. With little means of providing for themselves, Ip Man and the remaining members of the city must find a way to ...",
+    "source": "omdb"
   },
   "Ta Ra Rum Pum": {
+    "at": "2026-12-14T13:16:19.970Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:04.453Z"
+    "genre": "Comedy, Drama, Family",
+    "year": "2007",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOThkY2M2MWUtZjM0ZC00YzcyLTk3NTUtZTljZmU2ZWFmZWQ5XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Ace car racer RV and his wife have the world at their feet. But he has an accident and his world is turned upside down. Can he reclaim his lost glory?",
+    "source": "omdb"
   },
   "Garv: Pride And Honour": {
+    "at": "2026-12-14T13:16:19.965Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:04.585Z"
+    "genre": "Action, Crime, Drama",
+    "year": "2004",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjhlNmNmZTQtZTZmZS00OTdkLTlmMzItY2EzODdkNWE2NTVjXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "An honest and decorated police officer is arrested on charges of mass murder and trapped in a corrupt political system which sends him sinking into deeper and deeper trouble.",
+    "source": "omdb"
   },
   "Kal Ho Naa Ho": {
+    "at": "2026-12-14T13:16:19.961Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:04.719Z"
+    "genre": "Comedy, Drama, Musical",
+    "year": "2003",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZTczMDQ0N2EtMTY4NS00ODJhLTk4MzQtOGJmZGRmY2M4MWQwXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "Naina, an introverted, perpetually depressed girl's life changes when she meets Aman. But Aman has a secret of his own which changes their lives forever. Embroiled in all this is Rohit, Naina's best friend who conceals his love fo...",
+    "source": "omdb"
   },
   "Enemy At The Gates": {
+    "at": "2026-12-14T13:16:19.978Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:04.859Z"
+    "genre": "Action, Drama, War",
+    "year": "2001",
+    "poster": "https://m.media-amazon.com/images/M/MV5BODM5MmQyYjktMzg5Ny00Y2Y1LThlNWQtNjQ5OGMwNmY2YjcyXkEyXkFqcGc@._V1_QL75_UX380_CR0,2,380,562_.jpg",
+    "plot": "A Russian and a German sniper play a game of cat-and-mouse during the Battle of Stalingrad.",
+    "source": "omdb"
   },
   "Final Destination": {
+    "at": "2026-12-14T13:16:19.998Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:04.995Z"
+    "genre": "Horror, Thriller",
+    "year": "2000",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjE1MjlmOWYtYzdjMS00OTgwLThjMDctZWU4N2FkZjgyNTJiXkEyXkFqcGc@._V1_QL75_UY562_CR2,0,380,562_.jpg",
+    "plot": "After getting a premonition about a plane crash on his school trip, Alex, a student, saves a few of his classmates. However, their situation gets complicated when death starts chasing them.",
+    "source": "omdb"
   },
   "Kuch Kuch Hota Hai": {
+    "at": "2026-12-14T13:16:20.136Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:05.398Z"
+    "genre": "Comedy, Drama, Musical",
+    "year": "1998",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMmQ0ZjliZTgtMjQ3NC00N2NiLTkxNjktY2VkOTQ2N2QyODNkXkEyXkFqcGc@._V1_QL75_UY562_CR8,0,380,562_.jpg",
+    "plot": "During their college years, Anjali was in love with her best-friend Rahul, but he had eyes only for Tina. Years later, Rahul and the now-deceased Tina's eight-year-old daughter attempts to reunite her father and Anjali.",
+    "source": "omdb"
   },
   "The Lion King": {
+    "at": "2026-12-14T13:16:20.142Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:05.541Z"
+    "genre": "Animation, Adventure, Drama",
+    "year": "1994",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZGRiZDZhZjItM2M3ZC00Y2IyLTk3Y2MtMWY5YjliNDFkZTJlXkEyXkFqcGc@._V1_QL75_UX380_CR0,1,380,562_.jpg",
+    "plot": "Lion prince Simba and his father are targeted by his bitter uncle, who wants to ascend the throne himself.",
+    "source": "omdb"
   },
   "YU YU HAKUSHO": {
+    "at": "2026-12-14T13:16:20.135Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:05.676Z"
+    "genre": "Action, Adventure, Comedy",
+    "year": "2023–2027",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZGRiMWNhYWMtNjIzNC00MDE1LTg0NzktZTI1OWQyYjc0YjFhXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A teenager dies while saving a young kid and is given a chance to be resurrected, provided he works for the Spirit World as an investigator of supernatural crimes with his newly-given powers.",
+    "source": "omdb"
   },
   "The Evil Dead": {
+    "at": "2026-12-14T13:16:20.160Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:05.817Z"
+    "genre": "Horror",
+    "year": "1983",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNWRmZGQyYzgtNjA5OC00NGYzLTlhYWMtNzBhZTFlZGNjYWI2XkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "Five friends travel to a cabin in the woods, where they unknowingly release flesh-possessing demons.",
+    "source": "omdb"
   },
   "War": {
+    "at": "2026-12-14T13:16:20.158Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:05.974Z"
+    "genre": "Action, Thriller",
+    "year": "2007",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNTIwMjE2Mjc1MF5BMl5BanBnXkFtZTYwNzI0OTI3._V1_QL75_UX380_CR0,2,380,562_.jpg",
+    "plot": "An FBI agent hunts the assassin who slaughtered his partner's family, while rival Triad and Yakuza factions collapse under a campaign of manipulation, impersonation, and buried betrayal.",
+    "source": "omdb"
   },
   "The Comeback": {
+    "at": "2026-12-14T13:16:20.137Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:06.109Z"
+    "genre": "Comedy",
+    "year": "2005–2026",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYWE1MGExMWUtMzYxOC00MzBmLWFmM2UtODEzMzhiNmRjN2NjXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "An ex A-list celebrity attempts to rekindle the flame of her once prominent acting career with nothing but a camera crew and some determination.",
+    "source": "omdb"
   },
   "Brothers": {
+    "at": "2026-12-14T13:16:20.303Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:06.265Z"
+    "genre": "Drama, Thriller, War",
+    "year": "2009",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTkyMTY5MTcxOV5BMl5BanBnXkFtZTcwMTI3MDE3Mg@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "While on tour in Afghanistan, Sam's helicopter is shot down and he is presumed dead. Back home, it is his screw-up brother who looks after the family. Sam does return, but with a lot of excess baggage.",
+    "source": "omdb"
   },
   "Game of Deceit": {
+    "at": "2026-12-14T13:16:20.286Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:06.401Z"
+    "genre": "Drama, Thriller",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMDI0ZWU3ZTEtOWUyYS00NGFlLTg3NjktZTUyMGM5M2FmZDEwXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "When her police officer husband starts abusing her, Maya realizes she must gather ironclad evidence to take him down.",
+    "source": "omdb"
   },
   "The Gates": {
+    "at": "2026-12-14T13:16:20.300Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:06.545Z"
+    "genre": "Crime, Drama, Fantasy",
+    "year": "2010",
+    "poster": "https://m.media-amazon.com/images/M/MV5BODg5NTIxNjgtNGMwMC00NDcxLTk0ZjUtOTM5NWQ3YTU4MTlhXkEyXkFqcGc@._V1_QL75_UY562_CR22,0,380,562_.jpg",
+    "plot": "A metropolitan police officer becomes chief of police in a gated suburban neighborhood where vampires, werewolves, witches, and other supernatural entities reside.",
+    "source": "omdb"
   },
   "Hero": {
+    "at": "2026-12-14T13:16:20.311Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:06.689Z"
+    "genre": "Action, Adventure, Drama",
+    "year": "2004",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYTlkZWVjYzQtZmI1My00MGM2LTlmZjEtNjU1M2Y1MTRkNmZjXkEyXkFqcGc@._V1_QL75_UX380_CR0,1,380,562_.jpg",
+    "plot": "A defense officer, Nameless, was summoned by the King of Qin regarding his success of terminating three warriors.",
+    "source": "omdb"
   },
   "Into the Dark": {
+    "at": "2026-12-14T13:16:20.296Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:06.826Z"
+    "genre": "Drama, Fantasy, Horror",
+    "year": "2018–2021",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYmExOTA1NTgtY2E0OS00ODhmLTgzM2QtYjA0NjJhMzE1YzNmXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "A horror anthology series with each episode inspired by a holiday.",
+    "source": "omdb"
   },
   "Jai Hanuman": {
+    "at": "2026-12-14T13:16:20.319Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:06.967Z"
+    "genre": "Family, Fantasy",
+    "year": "1997–2000",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjYxMmU0ZDAtNDk5Yi00YzhkLWEyNzEtZGQzNGZhZDlkNmE5XkEyXkFqcGdeQXVyNjM5NDcwODI@._V1_SX300.jpg",
+    "plot": "This series covers the incidents leading to the birth of Hanuman and Rama and goes on till the time of Tulsidas.",
+    "source": "omdb"
   },
   "In the Blood": {
+    "at": "2026-12-14T13:16:20.310Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:07.117Z"
+    "genre": "Action, Crime, Thriller",
+    "year": "2014",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTA3OTQ0NDcxNjNeQTJeQWpwZ15BbWU4MDI2OTQ4MjEx._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "When her husband goes missing during their Caribbean vacation, a woman sets off on her own to take down the men she thinks are responsible.",
+    "source": "omdb"
   },
   "Secret Army": {
+    "at": "2026-12-14T13:16:20.455Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:07.383Z"
+    "genre": "Drama, History, War",
+    "year": "1977–1979",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMDJhYWY4OTgtY2ZlOC00NGYwLWExYTMtNzhlM2ZmMzhiMTcwXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "During World War II, a Belgian resistance movement called Lifeline, based in Brussels, organises the return of Allied airmen who have been shot down by the Luftwaffe to the United Kingdom.",
+    "source": "omdb"
   },
   "Big Brother": {
+    "at": "2026-12-14T13:16:20.464Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:07.528Z"
+    "genre": "Game-Show, Reality-TV",
+    "year": "2000–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOGY3OWFjMDUtMzliMi00NjhmLWI5OGEtMDcwOTVmMWQ1NTFjXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "Contestants must compete against each other for a chance to win $500,000 in a house wired with cameras and microphones, capturing their every move for a TV and Internet audience.",
+    "source": "omdb"
   },
   "30 Days of Night": {
+    "at": "2026-12-14T13:16:20.456Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:07.677Z"
+    "genre": "Horror, Thriller",
+    "year": "2007",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZWVjOTM3NmItZjU1Mi00YTVjLTlkM2YtNTJlYjI2YzUyNmUxXkEyXkFqcGc@._V1_QL75_UX380_CR0,1,380,562_.jpg",
+    "plot": "After an Alaskan town is plunged into darkness for a month, it is attacked by a bloodthirsty gang of vampires.",
+    "source": "omdb"
   },
   "Super Daddy": {
+    "at": "2026-12-14T13:16:20.455Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:07.848Z"
+    "genre": "Action",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZDM3YThiZGItOGU2NC00Y2ZiLWFkNjMtNTMxYTU4MmVmYjQzXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "N/A",
+    "source": "omdb"
   },
   "In Your Dreams": {
+    "at": "2026-12-14T13:16:20.463Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:07.990Z"
+    "genre": "Animation, Adventure, Comedy",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMmFjOGIwMDUtMjEyYi00MzE0LWEwMmMtMjYyMGUzM2RkMjlhXkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "Stevie and her little brother Elliot journey into the wildly absurd landscape of their own dreams to ask the Sandman to grant them the perfect family.",
+    "source": "omdb"
   },
   "The Outlaws": {
+    "at": "2026-12-14T13:16:20.481Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:08.125Z"
+    "genre": "Comedy, Crime, Drama",
+    "year": "2021–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNTMyZDJmOWQtZjUzYi00ZDE4LWExMGEtMzhiNDM0YTgxYmFiXkEyXkFqcGc@._V1_QL75_UX380_CR0,5,380,562_.jpg",
+    "plot": "Seven strangers from different walks of life forced together to complete a community payback sentence in Bristol.",
+    "source": "omdb"
   },
   "Jeet Ki Zid": {
+    "at": "2026-12-14T13:16:20.460Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:08.262Z"
+    "genre": "Action, Drama",
+    "year": "2021–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BN2M3ODFlZjMtNTgzZi00YzUyLThjMGYtOTEwZTk2YzE4NmJjXkEyXkFqcGc@._V1_QL75_UY562_CR91,0,380,562_.jpg",
+    "plot": "Jeet Ki Zid is an Indian web series based on the life of a retired Indian Army special forces officer Major Deependra Singh Sengar played by Amit Sadh.",
+    "source": "omdb"
   },
   "Sisters": {
+    "at": "2026-12-14T13:16:20.479Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:08.403Z"
+    "genre": "Comedy",
+    "year": "2015",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjM3MzQ5NDE5MF5BMl5BanBnXkFtZTgwODE5OTQyNzE@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Two sisters decide to throw one last house party before their parents sell their family home.",
+    "source": "omdb"
   },
   "Primeval": {
+    "at": "2026-12-14T13:16:20.619Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:08.536Z"
+    "genre": "Action, Adventure, Comedy",
+    "year": "2007–2011",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMDkyN2NjY2EtZDhhYS00MDVkLWI5NWUtMjlhYTIyN2EyODAwXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "When strange anomalies start to appear all over England, Professor Cutter and his team must track down and capture all sorts of dangerous prehistoric creatures from Earth's distant past and near future.",
+    "source": "omdb"
   },
   "Bad Girls": {
+    "at": "2026-12-14T13:16:20.609Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:08.676Z"
+    "genre": "Action, Adventure, Drama",
+    "year": "1994",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMmVlZWJkNmYtYjBjZS00ODJmLTgxZDItMjM3NTM2OTNlNDBmXkEyXkFqcGc@._V1_QL75_UY562_CR0,0,380,562_.jpg",
+    "plot": "Four prostitutes join together to travel the Old West.",
+    "source": "omdb"
   },
   "Killer Women": {
+    "at": "2026-12-14T13:16:20.619Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:08.808Z"
+    "genre": "Drama, Western",
+    "year": "2014",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTk0MjY5MDIzN15BMl5BanBnXkFtZTgwODYxOTEwMTE@._V1_SX300.jpg",
+    "plot": "Centers on Molly Parker, one of only two women in the notoriously male Texas Rangers, a ballsy, beautiful badass who knows how to get to the truth and isn't afraid to ruffle a few feathers on her way there.",
+    "source": "omdb"
   },
   "Jackpot": {
+    "at": "2026-12-14T13:16:20.615Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:08.940Z"
+    "genre": "Action, Comedy, Crime",
+    "year": "2014",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjMyMTg2MTgwMV5BMl5BanBnXkFtZTgwMDQ1NTcwMjE@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Terrified and bloody, Oscar Svendsen awakes clinched to a shotgun in a strippers joint. Around him 8 dead men, and police aiming at him. To Oscar it's clear that he is innocent. It all started when four chaps won 1,7 million on th...",
+    "source": "omdb"
   },
   "A Woman Scorned": {
+    "at": "2026-12-14T13:16:20.615Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:09.085Z"
+    "genre": "Action",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMzgyMWRiNTQtZmMxOC00MmM5LTk4M2UtZGEyNGRhNzYyZWZmXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A woman takes revenge on the men that murdered her sister in cold blood, hunting them down one by one in a bloody massacre.",
+    "source": "omdb"
   },
   "Roja": {
+    "at": "2026-12-14T13:16:20.618Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:09.229Z"
+    "genre": "Drama, Romance, Thriller",
+    "year": "1992",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMDE0ZDM1M2MtZTAzNS00MDRmLTk1YTktYzU1ZGEyZmJjYzA3XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "A woman from a village in Tamil Nadu marries a sophisticated city dweller and moves with him to Kashmir, where all is rosy - until he gets kidnapped by militants.",
+    "source": "omdb"
   },
   "Prisoner": {
+    "at": "2026-12-14T13:16:20.628Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:09.364Z"
+    "genre": "Crime, Drama",
+    "year": "1979–1986",
+    "poster": "https://m.media-amazon.com/images/M/MV5BODE5YTdlNmUtYmY5NC00YmNhLTk2YTktN2IyZDU0NDEzNTU2XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Follows the lives of inmates and staff at Wentworth, a high-security women's prison in Australia, exploring their backstories, daily struggles, and interpersonal relationships within the harsh realities of incarceration.",
+    "source": "omdb"
   },
   "Dhaakad": {
+    "at": "2026-12-14T13:16:20.764Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:09.628Z"
+    "genre": "Action, Thriller",
+    "year": "2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOTFjNTNlMDEtNzgxNC00ZTc5LTkyZGYtNTBkZjEwNjZkMWJiXkEyXkFqcGdeQXVyMTIyNzY0NTMx._V1_SX300.jpg",
+    "plot": "Agent Agni, a highly trained and deadly field agent is entrusted with the mission to gather Intel and eliminate Rudraveer, an international human and arms trafficker who has been off the radar for ten years.",
+    "source": "omdb"
   },
   "A Star Is Born": {
+    "at": "2026-12-14T13:16:20.758Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:09.770Z"
+    "genre": "Drama, Music, Romance",
+    "year": "2018",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNGUxZTc0NTAtNzQwMy00MmM2LTgzMGYtZWIyY2E1MGFjYmM5XkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "A hard-drinking country music star falls in love with a singer whose career quickly takes off.",
+    "source": "omdb"
   },
   "The Girlfriend": {
+    "at": "2026-12-14T13:16:20.764Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:09.903Z"
+    "genre": "Drama, Thriller",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNjU2OWNjMDctYzdhMi00ZmUwLTk1OTYtYmNkMjE1MDBjMDU1XkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "Laura's idyllic life is shattered when her son's new girlfriend seems suspicious. She's determined to protect him, but her actions spiral out of control. Is she justifiably cautious or consumed by paranoia?",
+    "source": "omdb"
   },
   "Watching You": {
+    "at": "2026-12-14T13:16:20.759Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:10.041Z"
+    "genre": "Drama, Thriller",
+    "year": "2025–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNDM1ZTNhMTItNjFjNy00MjBkLWJiYWEtZDRlMDYwZGFjNTYzXkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "After her affair is captured by hidden cameras, Lina sets out to unmask an insidious voyeur who threatens to destroy her life.",
+    "source": "omdb"
   },
   "Genie, Make a Wish": {
+    "at": "2026-12-14T13:16:20.758Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:10.178Z"
+    "genre": "Comedy, Drama, Fantasy",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOWM4MjQ1M2EtODY4OS00NGQwLTgxYWYtOTA2ODM3MGU0MTgzXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Iblis, a genie who awakens after almost a thousand years, and Ka-young, his new impassive master.",
+    "source": "omdb"
   },
   "The Woman in Cabin 10": {
+    "at": "2026-12-14T13:16:20.767Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:10.442Z"
+    "genre": "Drama, Mystery, Thriller",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOGZlYmNiNmYtYjlkMi00YmI3LTgxYjEtY2Y0Y2ZjOGQzMGRiXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A journalist stumbles upon a gruesome secret while traveling aboard a luxury cruise ship.",
+    "source": "omdb"
   },
   "Hierarchy": {
+    "at": "2026-12-14T13:16:20.761Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:10.577Z"
+    "genre": "Drama, Romance, Thriller",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjgyZWE4NDUtNWVkMC00NjcxLTkxNWEtMGE5Mjc3ZWEwYTcxXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "The top 0.01% of students control law and order at Jusin High School, but a secretive transfer student chips a crack in their indomitable world.",
+    "source": "omdb"
   },
   "Nosferatu": {
+    "at": "2026-12-14T13:16:20.923Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:11.109Z"
+    "genre": "Fantasy, Horror, Mystery",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BY2FhZGE3NmEtNWJjOC00NDI1LWFhMTQtMjcxNmQzZmEwNGIzXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A gothic tale of obsession between a haunted young woman and the terrifying vampire infatuated with her, causing untold horror in its wake.",
+    "source": "omdb"
   },
   "Berlin": {
+    "at": "2026-12-14T13:16:20.927Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:11.258Z"
+    "genre": "Drama, Thriller",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZjYzNTZjNDQtYmU4Ni00MGVkLWE2MGYtNzA3Mjc4Y2RhNzg3XkEyXkFqcGc@._V1_QL75_UX380_CR0,56,380,562_.jpg",
+    "plot": "New Delhi, 1993, a deaf-mute alleged spy is arrested by the Bureau right before the Russian president visits India. A sign language expert is brought as an interpreter. As the mystery unfolds, the line between guilt and innocence ...",
+    "source": "omdb"
   },
   "Lioness": {
+    "at": "2026-12-14T13:16:20.927Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:11.395Z"
+    "genre": "Action, Drama, Thriller",
+    "year": "2023–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNWJiZDRhMmMtNDMwMy00NTAxLTgxMjktMmUxNDY0OGNmOTg0XkEyXkFqcGc@._V1_QL75_UY562_CR1,0,380,562_.jpg",
+    "plot": "CIA operative Joe McNamara and her team attempt to balance their personal and professional lives as the tip of the spear in the agency's war on terror.",
+    "source": "omdb"
   },
   "RAJJO": {
+    "at": "2026-12-14T13:16:21.077Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:12.065Z"
+    "genre": "Drama, Romance",
+    "year": "2013",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTU5OTM5NTA4Nl5BMl5BanBnXkFtZTgwNzIzNTUzMDE@._V1_SX300.jpg",
+    "plot": "The journey of a nautch girl in the most extraordinary circumstances. Rajjo and Chandu fall in love against the backdrop of the dying Kothas of Mumbai.",
+    "source": "omdb"
   },
   "The Myth": {
+    "at": "2026-12-14T13:16:21.079Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:12.588Z"
+    "genre": "Action, Adventure, Comedy",
+    "year": "2005",
+    "poster": "https://m.media-amazon.com/images/M/MV5BODU5MDczMWYtYTc5MS00NzZkLWIwMjQtNGI0NDdkYWE4NmI0XkEyXkFqcGc@._V1_QL75_UY562_CR7,0,380,562_.jpg",
+    "plot": "Archeologist Jack keeps having reoccurring dreams of a past life, where he is the great general Meng Yi, who is sworn to protect a princess named Ok-Soo. Jack decides to go investigate everything with his friend William.",
+    "source": "omdb"
   },
   "El Candidato": {
+    "at": "2026-12-14T13:16:21.077Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:12.721Z"
+    "genre": "Action, Thriller",
+    "year": "2020–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjY1NTNiNzMtYzVkZS00OWUyLTk5NjktOWQyY2E1MTQ4OWFiXkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "Wayne Addison, a veteran CIA officer returns to Mexico City to take down the country's most powerful drug dealer: Rafael Bautista.",
+    "source": "omdb"
   },
   "Fatal Affair": {
+    "at": "2026-12-14T13:16:21.248Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:13.398Z"
+    "genre": "Crime, Horror, Mystery",
+    "year": "2020",
+    "poster": "https://m.media-amazon.com/images/M/MV5BY2M3OGY2YjgtNTBlNi00NDA4LWEzZDMtMjIzNDRhYjJmOGVmXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Ellie tries to mend her marriage with her husband Marcus after a brief encounter with an old friend, David, only to find that David is more dangerous and unstable than she'd realized.",
+    "source": "omdb"
   },
   "Shadow hunters": {
+    "at": "2026-12-14T13:16:21.419Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:14.328Z"
+    "genre": "Action, Adventure, Crime",
+    "year": "1972",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMWMxNGFkZDUtZGUwZi00NGQwLTlkNjUtNWQxZDcxYWE0MzE1XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "In the late Tokugawa period, the Edo government is using Spies from Iga Province to cause the downfall of innocent provincial Daimyo. The Shogun needs to claim the assets of fallen clans in order to boost the failing economies of ...",
+    "source": "omdb"
   },
   "The Surrogate Mother": {
+    "at": "2026-12-14T13:16:21.572Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:15.125Z"
+    "genre": "Crime, Drama, Thriller",
+    "year": "2015",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZDI4ZTRlY2YtODRlZS00MDg0LTg3NDUtYTA0MzBlNDcyOTQwXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Florence Varthy is found dead in her garage. Witnesses to her last few days are questioned to discover who wanted her dead. How did this woman, only daughter of well-known, brash businessman Jacques Varthy, end up like this?",
+    "source": "omdb"
   },
   "Pinocchio": {
+    "at": "2026-12-14T13:16:21.580Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:15.264Z"
+    "genre": "Animation, Adventure, Comedy",
+    "year": "1940",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTU4Mzk3ODIyOF5BMl5BanBnXkFtZTgwODgyNzk2NjE@._V1_QL75_UX380_CR0,9,380,562_.jpg",
+    "plot": "A living puppet, with the help of a cricket as his conscience, must prove himself worthy to become a real boy.",
+    "source": "omdb"
   },
   "Vikings Season 3": {
+    "at": "2026-12-14T13:16:21.581Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:15.946Z"
+    "genre": "Documentary, Short",
+    "year": "2015",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjFhZjk5MjQtYWU1Ny00OGU2LWIwNWEtYjQ2ZGEwODNhMmJlL2ltYWdlXkEyXkFqcGdeQXVyNzIxMDI2NzM@._V1_SX300.jpg",
+    "plot": "N/A",
+    "source": "omdb"
   },
   "Student of the Year": {
+    "at": "2026-12-14T13:16:21.751Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:16.216Z"
+    "genre": "Comedy, Drama, Music",
+    "year": "2012",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZjMxY2M4YWQtMGU1OS00NDNmLTgyZTctY2ExZmMyOGE1ZTcxXkEyXkFqcGc@._V1_QL75_UY562_CR4,0,380,562_.jpg",
+    "plot": "Several alumni reminisce about their final year at St. Theresa's College and the events that shaped their lives.",
+    "source": "omdb"
   },
   "Taken": {
+    "at": "2026-12-14T13:16:21.755Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:16.617Z"
+    "genre": "Action, Crime, Thriller",
+    "year": "2009",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYTAxNTY2NjMtYjk5Yy00Nzg4LTkyMmItYmMzMDM2OWQ1ZGQ3XkEyXkFqcGc@._V1_QL75_UY562_CR1,0,380,562_.jpg",
+    "plot": "A retired CIA agent travels across Europe and relies on his old skills to save his estranged daughter, who has been kidnapped while on a trip to Paris.",
+    "source": "omdb"
   },
   "Prison Break Season 3": {
+    "at": "2026-12-14T13:16:21.758Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:16.881Z"
+    "genre": "Short",
+    "year": "2008",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTYzOWE0MmUtMDdhYi00ZGQxLWE0N2UtMjMzNjY1ZjFjODk0XkEyXkFqcGdeQXVyNjAxMDM0OTY@._V1_SX300.jpg",
+    "plot": "Michael is no longer on the run. He is now locked up in an insane prison called Sona and once again he must break out to save Sarah and LJ.",
+    "source": "omdb"
   },
   "Only the Strong": {
+    "at": "2026-12-14T13:16:21.902Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:17.835Z"
+    "genre": "Action, Drama",
+    "year": "1993",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZWQ3NzljNmUtNjc2MC00ZjEyLTlhNzktYzVhNGIxZmEzZGYwXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Former Special Forces soldier Louis Stevens returns to Miami to find his old high school invaded by drugs and violence.",
+    "source": "omdb"
   },
   "Yu Yu Hakusho": {
+    "at": "2026-12-14T13:16:21.901Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:17.973Z"
+    "genre": "Action, Adventure, Comedy",
+    "year": "2023–2027",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZGRiMWNhYWMtNjIzNC00MDE1LTg0NzktZTI1OWQyYjc0YjFhXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A teenager dies while saving a young kid and is given a chance to be resurrected, provided he works for the Spirit World as an investigator of supernatural crimes with his newly-given powers.",
+    "source": "omdb"
   },
   "The Experts": {
+    "at": "2026-12-14T13:16:21.896Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:18.111Z"
+    "genre": "Comedy",
+    "year": "1989",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMWQ0YmUzY2QtMGU1Mi00OThkLWEzYWItODRhMDlhYTg2MGQ1XkEyXkFqcGc@._V1_QL75_UX380_CR0,28,380,562_.jpg",
+    "plot": "Two NYC guys get jobs starting a nightclub in Smalltown, USA. They don't know it's a spy training model town in USSR.",
+    "source": "omdb"
   },
   "Squid Game - Season 02": {
+    "at": "2026-12-14T13:16:22.630Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:22.764Z"
+    "genre": "Short, Comedy",
+    "year": "2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMzdmNjUzYTktM2EyMS00NDBlLTkzMDAtY2I4N2QyNjhiY2IzXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "N/A",
+    "source": "omdb"
   },
   "The Following Season 02": {
+    "at": "2026-12-14T13:16:22.765Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:24.106Z"
+    "genre": "Documentary, Short",
+    "year": "2014",
+    "poster": "N/A",
+    "plot": "N/A",
+    "source": "omdb"
   },
   "Death's Game": {
+    "at": "2026-12-14T13:16:23.054Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:26.096Z"
+    "genre": "Drama, Fantasy, Horror",
+    "year": "2023–2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNzU1OTc1YzQtMjAxOS00NjhhLTk2ZmQtM2M2YTU4NTZlYjM4XkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "Facing hardships and contemplating suicide after a series of setbacks, a man is confronted by Death and tasked with experiencing death over and over again through 13 other lives to earn the chance to live.",
+    "source": "omdb"
   },
   "Lucky": {
+    "at": "2026-12-14T13:16:23.076Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:26.241Z"
+    "genre": "Comedy, Drama, Western",
+    "year": "2017",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZTE3MzE5N2EtZDU3Mi00M2MyLTg0NTAtZTdjY2YyNWI5NDliXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "Lucky follows the spiritual journey of a 90-year-old atheist and the quirky characters that inhabit his off the map desert town.",
+    "source": "omdb"
   },
   "The Wonderfools": {
+    "at": "2026-12-14T13:16:23.073Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:26.375Z"
+    "genre": "Action, Adventure, Comedy",
+    "year": "2026–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOTVmZjJlYjQtZDI1My00MzIxLTliYTMtMGE5MjY0YjE5YzUzXkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "A group of awkward townies who unexpectedly gain superpowers and fight villains threatening the peace of Haeseong city.",
+    "source": "omdb"
   },
   "Destan": {
+    "at": "2026-12-14T13:16:23.064Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:26.513Z"
+    "genre": "Action, History, War",
+    "year": "2021–2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTI4OTgyZjAtYjg2Ni00Njk4LTljZmMtMDJmYzk0ZGVhZDRiXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "The epic love story of Akkiz, a warrior mountain girl, and disabled Prince Batuga, who were both orphaned by Gök Han in the 8th century in the harsh steppes of Central Asia.",
+    "source": "omdb"
   },
   "IRIS": {
+    "at": "2026-12-14T13:16:23.070Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:26.646Z"
+    "genre": "Biography, Drama, Romance",
+    "year": "2001",
+    "poster": "https://m.media-amazon.com/images/M/MV5BY2M5ZWFiYWYtZGE5NC00MGMzLTkwMTQtOTE4MjIwMjEwZTNjXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "True story of the lifelong romance between novelist Iris Murdoch and her husband John Bayley, from their student days through her battle with Alzheimer's disease.",
+    "source": "omdb"
   },
   "Mariam": {
+    "at": "2026-12-14T13:16:23.212Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:26.780Z"
+    "genre": "Drama",
+    "year": "2019",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNGRjYjljZWYtYTIyMC00Y2RjLTgyZTctNWU3M2YwMDU1NjI2XkEyXkFqcGdeQXVyMjY0MjI0OTQ@._V1_SX300.jpg",
+    "plot": "In Zhanash, a far-away village nestled on the Kazakh Steppe, 400 kilometers away from Almaty - and another three kilometers by foot on a dirt path off the main road - Mariam (Meruert Sabbusinova) lives with her husband and four yo...",
+    "source": "omdb"
   },
   "High School Return of a Gangster": {
+    "at": "2026-12-14T13:16:23.215Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:26.925Z"
+    "genre": "Fantasy",
+    "year": "2024–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZTUzZDJmZGYtMGVmNC00MjFmLTgyYzUtOWE3OWNjMjlkNzA5XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "A middle-aged gangster finds himself body-swapped into the body of a bullied teen. Now inhabited by a tough-as-nails gangster, the teen starts to fight back against the power structure at his school and change his miserable existe...",
+    "source": "omdb"
   },
   "Cypher": {
+    "at": "2026-12-14T13:16:23.217Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:27.060Z"
+    "genre": "Mystery, Sci-Fi, Thriller",
+    "year": "2002",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNDBkYzkyZjAtMzJhZS00MTU3LThkYTUtZjA0NDgwOTY0M2M3XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "An unsuspecting, disenchanted man finds himself working as a spy in the dangerous, high-stakes world of corporate espionage. Quickly getting way over-his-head, he teams up with a mysterious femme fatale.",
+    "source": "omdb"
   },
   "Come Back to Me": {
+    "at": "2026-12-14T13:16:23.213Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:27.203Z"
+    "genre": "Fantasy, Horror, Mystery",
+    "year": "2014",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjIwMjc4OTk2OF5BMl5BanBnXkFtZTgwNTk1MzEyMjE@._V1_SX300.jpg",
+    "plot": "Sarah and Josh are married suburbanites. After a car accident, Sarah suffers blackouts. As her life spirals she hides a camera in her home and unlocks a horrific secret with far-reaching consequences.",
+    "source": "omdb"
   },
   "Hunting Season": {
+    "at": "2026-12-14T13:16:23.206Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:27.336Z"
+    "genre": "Crime, Drama, Mystery",
+    "year": "2010",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTYzMjkzODk4Nl5BMl5BanBnXkFtZTcwOTYzODQxNA@@._V1_SX300.jpg",
+    "plot": "The lives of three homicide detectives are turned upside-down during a murder investigation.",
+    "source": "omdb"
   },
   "O' Romeo": {
+    "at": "2026-12-14T13:16:23.211Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:27.469Z"
+    "genre": "Action, Crime, Drama",
+    "year": "2026",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMmJlMGIzODEtNTY4MC00MjQxLTg1Y2QtNDQ5ZDVlYjE5NDEwXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "In post-independence Mumbai, the underworld rises amidst a changing city. This gritty tale explores the criminal landscape of a bygone era, weaving through the streets and shadows of India's bustling metropolis.",
+    "source": "omdb"
   },
   "Desert Warrior": {
+    "at": "2026-12-14T13:16:23.217Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:27.602Z"
+    "genre": "Action, Sci-Fi",
+    "year": "1988",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTIyNGVmMTUtMzA5ZS00MzIwLTgxY2EtMTViODI5MWFhNGQ4XkEyXkFqcGdeQXVyNDUxNjc5NjY@._V1_SX300.jpg",
+    "plot": "In the post-nuclear wastes of Earth two civilizations fight for survival. The Tyrogs, in the City of Doom, and the Drones, who live underground, free from radiation. The nuclear war is over but the fight for survival has just begun.",
+    "source": "omdb"
   },
   "Nazar": {
+    "at": "2026-12-14T13:16:23.206Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:27.737Z"
+    "genre": "Horror, Thriller",
+    "year": "2018–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMmU2MTQzMjAtMzAxNS00ODQ5LWIyZGItYTRhNWNjNzg5NTkwXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "An evil Daayan, who worship the mother goddesses Kali and Durga. But as a devil, she was cursed by gods and captured into the human world.",
+    "source": "omdb"
   },
   "Stolen Girl": {
+    "at": "2026-12-14T13:16:23.377Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:27.870Z"
+    "genre": "Action, Adventure, Drama",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMzdmOWE0ZDgtMjVhOS00ZTk5LThjZDYtN2U5OTU4OTFkNTA2XkEyXkFqcGc@._V1_QL75_UY562_CR1,0,380,562_.jpg",
+    "plot": "An American woman spends more than ten years tracking down her daughter who was abducted and taken to the Middle East by the child's father.",
+    "source": "omdb"
   },
   "Speed Fight": {
+    "at": "2026-12-14T13:16:23.350Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:28.130Z"
+    "genre": "Action",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZTZhYzljYzItY2ZjYy00MTI5LWE4NjQtM2FkMDEzYmJiOGNiXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "'Lin Nian', who had been living while hiding her superpowers, accidentally saves a woman who was almost kidnapped, and learns about the 'Superpower Project' from another superpowered person, 'Seon Wi', and his friend, 'Song Lan'. ...",
+    "source": "omdb"
   },
   "Commando": {
+    "at": "2026-12-14T13:16:23.350Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:28.272Z"
+    "genre": "Action, Adventure, Thriller",
+    "year": "1985",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZjAyNTRiMTEtNzNlZS00YTZhLThmNzQtZjBkOWQ4N2Y4YjQzXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "A retired Special Forces colonel tries to save his daughter, who was abducted by his former subordinate.",
+    "source": "omdb"
   },
   "Messiah": {
+    "at": "2026-12-14T13:16:23.350Z",
     "type": "series",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:28.409Z"
+    "genre": "Drama, Mystery, Thriller",
+    "year": "2020",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOTA2Y2M2ZWItY2Q3NS00ODY2LTg5MmUtY2Y1YzBjMGNmYzQ3XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "When a C.I.A. officer investigates a man and his followers who attract international attention through acts of public disruption, she embarks on a global high-stakes mission to uncover whether he is a divine entity or a con artist.",
+    "source": "omdb"
   },
   "The Foggy Mountain": {
+    "at": "2026-12-14T13:16:23.355Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:28.541Z"
+    "genre": "Action",
+    "year": "2020",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMWI2OGJiOTQtNTExYi00NTdjLWI4YjMtZjkwNDRhOGIzYTMxXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "The film revolves around the story of Phi - a retired martial artist, longing for a peaceful life with a beautiful wife named Lanh.",
+    "source": "omdb"
   },
   "Countdown": {
+    "at": "2026-12-14T13:16:23.355Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:28.683Z"
+    "genre": "Horror, Thriller",
+    "year": "2019",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMzJjODI5ZTQtMTIxNy00MjY0LTlhNDgtNzk0YjZjM2Q1ZDIyXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "When a nurse downloads an app that claims to predict the moment a person will die, it tells her she only has three days to live. With the clock ticking and a figure haunting her, she must find a way to save her life before time ru...",
+    "source": "omdb"
   },
   "The Last Wish": {
+    "at": "2026-12-14T13:16:23.352Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:28.824Z"
+    "genre": "Short, Drama, Sci-Fi",
+    "year": "2011",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjE2NTg2ODYwM15BMl5BanBnXkFtZTcwOTAwMzY2Ng@@._V1_SX300.jpg",
+    "plot": "After suffering a recent loss, a desperate father considers undergoing a highly experimental procedure to relive a memory from his past.",
+    "source": "omdb"
   },
   "Billa": {
+    "at": "2026-12-14T13:16:23.503Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:29.088Z"
+    "genre": "Action, Crime, Thriller",
+    "year": "2007",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTczZDQwMmEtODJlMC00MTY2LTkzMjQtYmNlNWMzN2I3YjE5XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "A cop chases international gangster Billa and happens to be the only one to see him die. He places Velu, Billa's lookalike, inside the gang to get information. But Velu is framed for killing the cop.",
+    "source": "omdb"
   },
   "Dhadkan": {
+    "at": "2026-12-14T13:16:23.511Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:29.221Z"
+    "genre": "Drama, Romance",
+    "year": "2000",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYTQ0NGNiZTItMGYzMi00ODFiLWJkMzUtZTZjOTBjODk1ZDU0XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Anjali and Dev are in love and plan to marry, but her family gets her married to Ram. Years later, Dev shows up to reunite with Anjali, who has managed to fall in love with her husband.",
+    "source": "omdb"
   },
   "The Sword of Justice": {
+    "at": "2026-12-14T13:16:23.505Z",
     "type": "movie",
-    "source": "omdb",
-    "at": "2026-12-14T13:09:29.491Z"
+    "genre": "Adventure, Romance",
+    "year": "1980",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNjFiZDVkOWEtYTM3Zi00NGZlLWE0NjktMjVlMjZmYWI2ZTUwXkEyXkFqcGdeQXVyMjUyNDk2ODc@._V1_SX300.jpg",
+    "plot": "N/A",
+    "source": "omdb"
+  },
+  "Dilig": {
+    "at": "2026-12-14T13:16:23.511Z",
+    "type": "movie",
+    "genre": "Drama",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOTgyZjk4YmUtZjI4OC00NTdjLWE4MWUtYTRkODI4M2NiODA0XkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "About to get married to an old, wealthy businessman, Resa enlists the help of gardener Otso to seduce her fiancé's daughter, Katelyn, and record his sexploits with her in order to get her disowned.",
+    "source": "omdb"
+  },
+  "Soulm8te": {
+    "at": "2026-12-14T13:16:23.516Z",
+    "type": "movie",
+    "genre": "Horror, Sci-Fi, Thriller",
+    "year": "2026",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNmY1NmU5NjMtYjU2YS00YjI5LWExNDItNDA3N2M5YWJiZDhiXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "A man acquires an Artificially Intelligent android to cope with the loss of his recently deceased wife. In an attempt to create a truly sentient partner, he inadvertently turns a harmless lovebot into a deadly soulmate.",
+    "source": "omdb"
+  },
+  "The Last Sunrise": {
+    "at": "2026-12-14T13:16:23.524Z",
+    "type": "movie",
+    "genre": "Short, Drama, War",
+    "year": "2005",
+    "poster": "N/A",
+    "plot": "A Military Major has returned from war, but is still haunted by its memories and the soldiers that were left for dead. He must come to terms with his past decisions, face his fears and put to rest the ghosts that continue to haunt him.",
+    "source": "omdb"
+  },
+  "Tee Yai: Born to Be Bad": {
+    "at": "2026-12-14T13:16:23.656Z",
+    "type": "movie",
+    "genre": "Drama",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMWMyMjNmMTAtOTgwMC00MGExLTkwYjctOWU0YWUxZjVmOGYyXkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "Two outlaws whose relationship is put to the test by a detective set on tracking down a infamous gang of robbers in 1980s Bangkok.",
+    "source": "omdb"
+  },
+  "Prisoner Of War": {
+    "at": "2026-12-14T13:16:23.657Z",
+    "type": "movie",
+    "genre": "Action, Thriller, War",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BN2JjMjNjNzItYWIzZS00YTliLWJjNjMtODAzYjI3ZGRmZGZkXkEyXkFqcGc@._V1_QL75_UY562_CR0,0,380,562_.jpg",
+    "plot": "A British RAF Wing Commander during World War II is captured and forced to fight in a Japanese internment camp.",
+    "source": "omdb"
+  },
+  "Aníkúlápó": {
+    "at": "2026-12-14T13:16:23.658Z",
+    "type": "movie",
+    "genre": "Drama, Fantasy",
+    "year": "2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZTdmMWE2M2EtOTIyZi00Zjc4LWI2ZmUtYmU5NzA4NTVmMDdlXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "It tells the story of Saro, a man seeking for greener pasture, but unfolding events and his affair with the king's wife, he encounters his untimely death and with Akala, a mystical bird believed to give and take life.",
+    "source": "omdb"
+  },
+  "SON OF GOD": {
+    "at": "2026-12-14T13:16:23.659Z",
+    "type": "movie",
+    "genre": "Biography, Drama, History",
+    "year": "2014",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjA3NjQ2ODYwN15BMl5BanBnXkFtZTgwNTQ0NDc2MDE@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "The life story of Jesus is told from his humble birth through his teachings, crucifixion and ultimate resurrection.",
+    "source": "omdb"
+  },
+  "M3GAN": {
+    "at": "2026-12-14T13:16:23.683Z",
+    "type": "movie",
+    "genre": "Horror, Sci-Fi, Thriller",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjU1ZWMxYTUtNzQ1ZC00ZTcxLTg0NTMtMzY1ZmQyZjhmYjMyXkEyXkFqcGc@._V1_QL75_UX380_CR0,20,380,562_.jpg",
+    "plot": "When robotics engineer Gemma becomes the guardian of her orphaned niece, Cady, she thinks her new invention, a robotic AI, will be a good companion. However, M3GAN begins to behave in unexpected and shocking ways.",
+    "source": "omdb"
+  },
+  "The Wrecking Crew": {
+    "at": "2026-12-14T13:16:23.708Z",
+    "type": "movie",
+    "genre": "Action, Comedy, Crime",
+    "year": "2026",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZDcyMmYxZmMtMjg5MC00NWMzLTgyNDEtOGI2MWEzMmFmNmVmXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "Estranged half brothers Jonny, a volatile suspended cop, and James, a disciplined Navy SEAL, reluctantly reunite in Hawaii after their private investigator father is murdered, triggering a dangerous clash with Yakuza operatives.",
+    "source": "omdb"
+  },
+  "Unthinkable": {
+    "at": "2026-12-14T13:16:23.836Z",
+    "type": "movie",
+    "genre": "Crime, Drama, Thriller",
+    "year": "2010",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTg4MTc3OTI4Nl5BMl5BanBnXkFtZTgwNDQyNjcxMTE@._V1_QL75_UY562_CR0,0,380,562_.jpg",
+    "plot": "Follows a black-ops interrogator and an F.B.I. agent who try to press a suspect terrorist into divulging the location of three nuclear weapons set to detonate in the U.S.",
+    "source": "omdb"
+  },
+  "Wrong Turn 2": {
+    "at": "2026-12-14T13:16:23.838Z",
+    "type": "movie",
+    "genre": "Adventure, Horror",
+    "year": "2007",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTM3MTgzZDYtZjlhOS00YTFhLTgzYTItZTdjNmI3MGNkODdhL2ltYWdlXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_SX300.jpg",
+    "plot": "A group of reality show contestants find themselves fighting for their survival against a family of hideously deformed inbred cannibals who plan to ruthlessly butcher them all.",
+    "source": "omdb"
+  },
+  "SNOW WHITE AND THE HUNTSMAN": {
+    "at": "2026-12-14T13:16:23.841Z",
+    "type": "movie",
+    "genre": "Action, Adventure, Drama",
+    "year": "2012",
+    "poster": "https://m.media-amazon.com/images/M/MV5BY2JjYWUyZjUtMDg3OS00MGIyLTgyN2QtYjIyY2VlYzViYThlXkEyXkFqcGc@._V1_QL75_UX380_CR0,20,380,562_.jpg",
+    "plot": "In a twist to the fairy tale, the Huntsman ordered to take Snow White into the woods to be killed winds up becoming her protector and mentor in a quest to vanquish the Evil Queen.",
+    "source": "omdb"
+  },
+  "Witch Hunt": {
+    "at": "2026-12-14T13:16:23.847Z",
+    "type": "movie",
+    "genre": "Crime, Fantasy, Mystery",
+    "year": "1994",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTU0NzI4NDE1MV5BMl5BanBnXkFtZTcwMzgyMzkxMQ@@._V1_QL75_UX380_CR0,63,380,562_.jpg",
+    "plot": "In a twisted 1950's where everyone does magic, a private detective investigates a murder case without it.",
+    "source": "omdb"
+  },
+  "Sometimes in April": {
+    "at": "2026-12-14T13:16:23.862Z",
+    "type": "movie",
+    "genre": "Drama, History, War",
+    "year": "2005",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYmZhMmVlY2QtMTJlZC00NWY1LTgzYTEtYjNhMTliMmQzYzAxXkEyXkFqcGc@._V1_QL75_UY562_CR16,0,380,562_.jpg",
+    "plot": "When the Hutu nationalists raised arms against their Tutsi countrymen in Rwanda in April 1994, the violent uprising marked the beginning of one of the darkest times in African history which resulted in the deaths of almost 800,000...",
+    "source": "omdb"
+  },
+  "The Villainess": {
+    "at": "2026-12-14T13:16:23.994Z",
+    "type": "movie",
+    "genre": "Action, Thriller",
+    "year": "2017",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNmNjN2ZkN2ItYjlmYS00YjMxLTkzNjItMzA4N2RhYWZhZmE5XkEyXkFqcGc@._V1_QL75_UY562_CR7,0,380,562_.jpg",
+    "plot": "A female assassin leaves a trail of bodies behind her as she seeks revenge.",
+    "source": "omdb"
+  },
+  "The Fantastic Four: First Steps": {
+    "at": "2026-12-14T13:16:24.002Z",
+    "type": "movie",
+    "genre": "Action, Adventure, Sci-Fi",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOGM5MzA3MDAtYmEwMi00ZDNiLTg4MDgtMTZjOTc0ZGMyNTIwXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Forced to balance their roles as heroes with the strength of their family bond, the Fantastic Four must defend Earth from a ravenous space god called Galactus and his enigmatic herald, the Silver Surfer.",
+    "source": "omdb"
+  },
+  "Saiyaara": {
+    "at": "2026-12-14T13:16:24.003Z",
+    "type": "movie",
+    "genre": "Drama, Musical, Romance",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTk2ZmFhYjctYWZiYy00N2IxLWEzMWItZGRiMDY4ZDQwZWFlXkEyXkFqcGc@._V1_QL75_UY562_CR21,0,380,562_.jpg",
+    "plot": "Heartbroken after being ditched at the altar, Vaani meets angry, struggling musician Krish. Her poetry ignites his songs and their passionate love. But as fame rises, her fading memories threaten to erase everything.",
+    "source": "omdb"
+  },
+  "Revenge Girl": {
+    "at": "2026-12-14T13:16:24.003Z",
+    "type": "movie",
+    "genre": "Action, Comedy, Romance",
+    "year": "2017",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZjRiMzVjODQtNTA1OS00ZjNiLTg3MDAtNGQ2MzBjOGFiZWM0XkEyXkFqcGc@._V1_QL75_UY562_CR9,0,380,562_.jpg",
+    "plot": "A young woman with a big ego plots political revenge after she is duped by a man with an even bigger ego.",
+    "source": "omdb"
+  },
+  "Juice": {
+    "at": "2026-12-14T13:16:24.007Z",
+    "type": "movie",
+    "genre": "Action, Crime, Drama",
+    "year": "1992",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNDJiZmYzOGQtYzcyMS00MWY1LTlkYjAtMDE0ZTE2ZDYyNTJkXkEyXkFqcGc@._V1_QL75_UX380_CR0,1,380,562_.jpg",
+    "plot": "Four inner-city teenagers get caught up in the pursuit of power and happiness, which they refer to as \"the juice\".",
+    "source": "omdb"
+  },
+  "The Internship": {
+    "at": "2026-12-14T13:16:24.027Z",
+    "type": "movie",
+    "genre": "Comedy",
+    "year": "2013",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjM1MzczMDgwOV5BMl5BanBnXkFtZTcwMDM4NjM2OQ@@._V1_QL75_UX380_CR0,1,380,562_.jpg",
+    "plot": "Two salesmen whose careers have been torpedoed by the digital age find their way into a coveted internship at Google, where they must compete with a group of young, tech-savvy geniuses for a shot at employment.",
+    "source": "omdb"
+  },
+  "Fuze": {
+    "at": "2026-12-14T13:16:24.154Z",
+    "type": "movie",
+    "genre": "Action, Crime, Thriller",
+    "year": "2026",
+    "poster": "https://m.media-amazon.com/images/M/MV5BM2FlZWFjNTItMDk2MS00Mjg5LWJkYWEtY2I3Yjc0NjI1MTE5XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "An unexploded WWII bomb is discovered on a busy construction site in the centre of London. Chaos ensues as the military and police begin a mass evacuation against a ticking clock.",
+    "source": "omdb"
+  },
+  "Moana": {
+    "at": "2026-12-14T13:16:24.155Z",
+    "type": "movie",
+    "genre": "Animation, Adventure, Comedy",
+    "year": "2016",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjI4MzU5NTExNF5BMl5BanBnXkFtZTgwNzY1MTEwMDI@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "In ancient Polynesia, when a terrible curse incurred by the demigod Maui reaches Moana's island, she answers the Ocean's call to seek out Maui to set things right.",
+    "source": "omdb"
+  },
+  "Blades of the Guardians": {
+    "at": "2026-12-14T13:16:24.163Z",
+    "type": "movie",
+    "genre": "Action, Adventure, Drama",
+    "year": "2026",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZjc0MjgwMjAtZWVmZS00NTRiLThlMjYtODhiMGFjYjYzYjM1XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Dao Ma, a bounty hunter, takes a job to protect a man on the long road to the city of Chang'an. However, he discovers the person he is protecting is the empire's most wanted bounty, Zhi Shi Lang. Now, every greedy faction is after...",
+    "source": "omdb"
+  },
+  "Ready or Not: Here I Come": {
+    "at": "2026-12-14T13:16:24.169Z",
+    "type": "movie",
+    "genre": "Reality-TV",
+    "year": "1985",
+    "poster": "N/A",
+    "plot": "N/A",
+    "source": "omdb"
+  },
+  "Deep Water": {
+    "at": "2026-12-14T13:16:24.175Z",
+    "type": "movie",
+    "genre": "Crime, Drama, Mystery",
+    "year": "2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZWNkNGUyZDMtNTk5Ni00NzQ1LTkyNTYtZmY4ZWY5ZjM5NmZmXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A well-to-do husband who allows his wife to have affairs in order to avoid a divorce becomes a prime suspect in the disappearance of her lovers.",
+    "source": "omdb"
+  },
+  "I, Nobody": {
+    "at": "2026-12-14T13:16:24.313Z",
+    "type": "movie",
+    "genre": "Short, Music",
+    "year": "2014",
+    "poster": "N/A",
+    "plot": "N/A",
+    "source": "omdb"
+  },
+  "Infinite": {
+    "at": "2026-12-14T13:16:24.635Z",
+    "type": "movie",
+    "genre": "Action, Sci-Fi, Thriller",
+    "year": "2021",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNTZhMWU0NzEtNzViMC00NzljLWJlNzYtYTA4MGE1YWFmOTU3XkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "A man discovers that his hallucinations are actually visions from past lives.",
+    "source": "omdb"
+  },
+  "Death Note": {
+    "at": "2026-12-14T13:16:24.789Z",
+    "type": "series",
+    "genre": "Animation, Crime, Drama",
+    "year": "2006–2007",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYTgyZDhmMTEtZDFhNi00MTc4LTg3NjUtYWJlNGE5Mzk2NzMxXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "An intelligent high school student goes on a secret crusade to eliminate criminals from the world after discovering a notebook capable of killing anyone whose name is written into it.",
+    "source": "omdb"
+  },
+  "Extraction 2": {
+    "at": "2026-12-14T13:16:24.800Z",
+    "type": "movie",
+    "genre": "N/A",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZDExODEwNmQtNTliOS00NjQyLWEyYmUtMDBlY2U3OTA2ZTg2XkEyXkFqcGc@._V1_QL75_UY414_CR7,0,280,414_.jpg",
+    "plot": "N/A",
+    "source": "omdb"
+  },
+  "Beast Of War": {
+    "at": "2026-12-14T13:16:24.930Z",
+    "type": "movie",
+    "genre": "Action, Biography, Drama",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjI0OGNiNGEtY2VmOC00NmYyLWE2NmMtMGE0ZmUwNTA0ZTRlXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A group of young soldiers, fresh out of boot camp, find themselves stranded on a raft in the middle of the ocean after their ship is sunk by the enemy and must battle for their lives against a giant hungry great white shark.",
+    "source": "omdb"
+  },
+  "Dhurandhar": {
+    "at": "2026-12-14T13:16:24.931Z",
+    "type": "movie",
+    "genre": "Action, Crime, Thriller",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMzFiNTVkZjYtM2I3Yi00MGNjLWEyYTAtMGViNGExZmMzMGMzXkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "A mysterious traveler slips into the heart of Karachi's underbelly and rises through its ranks with lethal precision, only to tear the notorious ISI-Underworld nexus apart from within.",
+    "source": "omdb"
+  },
+  "One Battle After Another": {
+    "at": "2026-12-14T13:16:24.933Z",
+    "type": "movie",
+    "genre": "Crime, Thriller",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMzBkZmQ0NjMtNTZlMy00ZjdlLTg5ODUtYWFlNGM0YzE3MTg0XkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "When their enemy resurfaces after 16 years, a group of ex-revolutionaries reunite to rescue the daughter of one of their own.",
+    "source": "omdb"
+  },
+  "The Boy Next Door": {
+    "at": "2026-12-14T13:16:24.937Z",
+    "type": "movie",
+    "genre": "Mystery, Thriller",
+    "year": "2015",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTgxNTEyMTYzOV5BMl5BanBnXkFtZTgwNzQ4OTg5MjE@._V1_QL75_UX380_CR0,20,380,562_.jpg",
+    "plot": "A woman, separated from her unfaithful husband, falls for a younger man who has moved in next door, but their torrid affair soon takes a dangerous turn.",
+    "source": "omdb"
+  },
+  "Bring Her Back": {
+    "at": "2026-12-14T13:16:24.942Z",
+    "type": "movie",
+    "genre": "Horror, Mystery",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZTlhYTk1ZTEtOWY3NC00NWQ5LTlkOTctNjQ3ZDYyZGE5ZWNlXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A brother and sister uncover a terrifying ritual at the secluded home of their new foster mother.",
+    "source": "omdb"
+  },
+  "Control Freak": {
+    "at": "2026-12-14T13:16:24.943Z",
+    "type": "movie",
+    "genre": "Horror",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZTAwMjg5NWQtMzdhYy00MTI3LTlhYzAtZDRkYjVmZDBkZmYwXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A motivational speaker is tormented by an unrelenting itch on the back of her head.",
+    "source": "omdb"
+  },
+  "Troll 2": {
+    "at": "2026-12-14T13:16:25.070Z",
+    "type": "movie",
+    "genre": "Comedy, Fantasy, Horror",
+    "year": "1990",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYzJkY2E0ZjEtYjQ4Yy00MmI3LWFhMGItZjllNmJhM2Y5NTBkXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A vacationing family discovers that the entire town they're visiting is inhabited by goblins, disguised as humans, who plan to eat them.",
+    "source": "omdb"
+  },
+  "Mikaela": {
+    "at": "2026-12-14T13:16:25.073Z",
+    "type": "movie",
+    "genre": "Action, Adventure, Thriller",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYWZkNTY3YjYtODY3OS00MWZiLTlkMTItN2UyMGI3ZmJkNmVmXkEyXkFqcGc@._V1_QL75_UY562_CR6,0,380,562_.jpg",
+    "plot": "Epiphany Eve. An unprecedented snowstorm ravages Spain. Amidst the chaos of a collapsed highway, a group of robbers takes the opportunity to assault an armored van.",
+    "source": "omdb"
+  },
+  "Akaal: The Unconquered": {
+    "at": "2026-12-14T13:16:25.073Z",
+    "type": "movie",
+    "genre": "Action, Drama, History",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZWZkOWNlMDgtYzZiZC00ZGNmLTg3ZmEtMmEzOWNlNzM3N2M2XkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "In this action drama set in the 1840s, Punjab warriors defend themselves against a vengeful army.",
+    "source": "omdb"
+  },
+  "Sankranthiki Vasthunam": {
+    "at": "2026-12-14T13:16:25.074Z",
+    "type": "movie",
+    "genre": "N/A",
+    "year": "2027",
+    "poster": "N/A",
+    "plot": "N/A",
+    "source": "omdb"
+  },
+  "Avatar: Fire and Ash": {
+    "at": "2026-12-14T13:16:25.080Z",
+    "type": "movie",
+    "genre": "Action, Adventure, Drama",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZDYxY2I1OGMtN2Y4MS00ZmU1LTgyNDAtODA0MzAyYjI0N2Y2XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Jake and Neytiri's family grapples with grief, encountering a new, aggressive Na'vi tribe, the Ash People, who are led by the fiery Varang, as the conflict on Pandora escalates and a new moral focus emerges.",
+    "source": "omdb"
+  },
+  "Predator: Badlands": {
+    "at": "2026-12-14T13:16:25.083Z",
+    "type": "movie",
+    "genre": "Action, Adventure, Sci-Fi",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNTdjZGUxMTItNjRkNS00N2VhLWE4MjMtMjVhODMwMGIxNjUwXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A young Predator outcast from his clan finds an unlikely ally on his journey in search of the ultimate adversary.",
+    "source": "omdb"
+  },
+  "Assassination": {
+    "at": "2026-12-14T13:16:25.228Z",
+    "type": "movie",
+    "genre": "Action, Drama, Thriller",
+    "year": "2015",
+    "poster": "https://m.media-amazon.com/images/M/MV5BODE4MjQ0MjMzNl5BMl5BanBnXkFtZTgwNTE2ODUyNjE@._V1_QL75_UY562_CR7,0,380,562_.jpg",
+    "plot": "While Korea is occupied by the Japanese Army in 1933, the resistance plans to kill the Japanese Commander. But their plan is threatened by a traitor within their group and also the enemies' forces are hunting them down.",
+    "source": "omdb"
+  },
+  "Twilight of the Warriors: Walled In": {
+    "at": "2026-12-14T13:16:25.358Z",
+    "type": "movie",
+    "genre": "Action, Crime, Thriller",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjNiMDYwZDAtNTYyMC00ODVjLWI1N2ItNzYxY2E0MjAxZjViXkEyXkFqcGc@._V1_QL75_UY562_CR11,0,380,562_.jpg",
+    "plot": "Follows troubled youth Chan Lok-kwun as he accidentally enters the Walled City, discovers the order amidst its chaos, and learns important life lessons along the way.",
+    "source": "omdb"
+  },
+  "Aho Vikramaarka!": {
+    "at": "2026-12-14T13:16:25.360Z",
+    "type": "movie",
+    "genre": "Action",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNzEyZTJiOGItOWI4MC00OTBhLWJhYWEtMmMxZmI4ZGMzNjk2XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "",
+    "source": "omdb"
+  },
+  "Maxxxine": {
+    "at": "2026-12-14T13:16:25.361Z",
+    "type": "movie",
+    "genre": "Crime, Horror",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNjBmYzFmODktNDIyZC00NWFmLTk2NTctYmZiY2E2OTA2OTc0XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "In 1980s Hollywood, adult film star and aspiring actress Maxine Minx finally gets her big break. But as a mysterious killer stalks the starlets of Hollywood, a trail of blood threatens to reveal her sinister past.",
+    "source": "omdb"
+  },
+  "The Strangers: Chapter 1": {
+    "at": "2026-12-14T13:16:25.363Z",
+    "type": "movie",
+    "genre": "Horror",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjkxMDFlNjctZmEzYS00NjA3LWExNDUtNmI4ZDM2ZGQyNzYzXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "After their car breaks down in an eerie small town, a young couple is forced to spend the night in a remote cabin. Panic ensues as they are terrorized by three masked strangers who strike with no mercy and seemingly no motive.",
+    "source": "omdb"
+  },
+  "Classified": {
+    "at": "2026-12-14T13:16:25.368Z",
+    "type": "movie",
+    "genre": "Action, Mystery, Thriller",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNmNmM2IwMjgtOWZlNS00Y2MxLWE1NzctOGQzYzI0M2JiNGM4XkEyXkFqcGc@._V1_QL75_UY562_CR14,0,380,562_.jpg",
+    "plot": "A career CIA hitman who's been solely using the classified section of various newspapers to receive his orders suddenly discovers that his division's actually been shut down for years.",
+    "source": "omdb"
+  },
+  "Skanda: The Attacker": {
+    "at": "2026-12-14T13:16:25.636Z",
+    "type": "movie",
+    "genre": "Action, Drama, Romance",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNzcyNTk1YzQtMGE0MS00MzVmLTg4MzYtMGM2MGRmYTg5ZDY4XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "The prodigal son of a respected leader takes on two political rivals and forms bonds with their daughters in this Telugu-language action drama.",
+    "source": "omdb"
+  },
+  "Creation of the Gods I: Kingdom of Storms": {
+    "at": "2026-12-14T13:16:25.639Z",
+    "type": "movie",
+    "genre": "Action, Adventure, Drama",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjFkZjYxMWMtMjNiYS00NmRiLTlmODMtZWY2YzI4YjU1NzdjXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "A magnificent eastern high fantasy epic that recreates the prolonged mythical wars between humans, immortals and monsters, which happened more than three thousand years ago.",
+    "source": "omdb"
+  },
+  "Sniper: G.R.I.T. - Global Response & Intelligence Team": {
+    "at": "2026-12-14T13:16:25.644Z",
+    "type": "movie",
+    "genre": "Action, Comedy",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNjBmNDBiMmUtOGFlNi00YmU4LWI4OWYtNTUyMjJiMzM3MmIzXkEyXkFqcGc@._V1_QL75_UX380_CR0,6,380,562_.jpg",
+    "plot": "Ace Sniper Brandon Beckett and the newly formed Global Response and Intelligence Team (G.R.I.T.) deploy to Malta to eliminate an international terrorist plot and rescue fellow Agent, Lady Death.",
+    "source": "omdb"
+  },
+  "Thanksgiving": {
+    "at": "2026-12-14T13:16:25.657Z",
+    "type": "movie",
+    "genre": "Horror, Mystery, Thriller",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYzhiZTkyM2UtNjU2MC00MjcxLWJhZGYtODQ0MDViN2UxMzAwXkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "After a Black Friday riot ends in tragedy, a mysterious Thanksgiving-inspired killer terrorizes Plymouth, Massachusetts, the birthplace of the infamous holiday.",
+    "source": "omdb"
+  },
+  "Carter": {
+    "at": "2026-12-14T13:16:25.789Z",
+    "type": "movie",
+    "genre": "Action, Thriller",
+    "year": "2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjFkYTU1Y2UtNzg2ZS00OTlhLWE5NzUtMWEwMzMyYThkY2Q4XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Thrown straight into a dangerous mission with none of his memories intact, a man must escape death while trying to figure out who he is, how he ended up here, and who is the mysterious voice in his ear calling him \"Carter\"?",
+    "source": "omdb"
+  },
+  "365 Days: This Day": {
+    "at": "2026-12-14T13:16:25.797Z",
+    "type": "movie",
+    "genre": "Drama, Romance",
+    "year": "2022",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMzJhYmNkNTctM2MxNS00NzY4LWFkYjYtNjFiODhjYzg4MDRhXkEyXkFqcGc@._V1_QL75_UY562_CR6,0,380,562_.jpg",
+    "plot": "Laura and Massimo are back and stronger than ever. But Massimo's family ties and a mysterious man bidding for Laura's heart complicate the lovers' lives.",
+    "source": "omdb"
+  },
+  "Sisu": {
+    "at": "2026-12-14T13:16:25.799Z",
+    "type": "movie",
+    "genre": "Action, Thriller, War",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjAxN2RmYjktMDE2OS00MWM5LThlZTQtZDY4YzAxMWQyZWY4XkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "When an ex-soldier who discovers gold in the Lapland wilderness tries to take the loot into the city, German soldiers led by a brutal SS officer battle him.",
+    "source": "omdb"
+  },
+  "Bigli": {
+    "at": "2026-12-14T13:16:25.925Z",
+    "type": "movie",
+    "genre": "Drama",
+    "year": "2021",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNTE2M2Q3ZTMtZWVmZi00OGRiLWIzMmMtMjVmOTdkNzRkNzI1XkEyXkFqcGdeQXVyNzQ0ODU1MzQ@._V1_SX300.jpg",
+    "plot": "N/A",
+    "source": "omdb"
+  },
+  "Pelé": {
+    "at": "2026-12-14T13:16:25.925Z",
+    "type": "movie",
+    "genre": "Documentary, Biography, Sport",
+    "year": "2021",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjhiNTI2NWMtMjhmYi00MGIyLTg3MGQtNjljYTcxM2I2NWI1XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Looks back at the extraordinary 12-year period in which Pelé, the only man to win three World Cup titles, went from young superstar in 1958 to national hero in 1970; a radical yet turbulent era in Brazil’s history.",
+    "source": "omdb"
+  },
+  "Hitman: Agent Jun": {
+    "at": "2026-12-14T13:16:25.926Z",
+    "type": "movie",
+    "genre": "Action, Comedy, Crime",
+    "year": "2020",
+    "poster": "https://m.media-amazon.com/images/M/MV5BODg0Y2YzOTYtZGI3OS00Y2ZhLTlhODctOGU5ZTc2OGU4MWI0XkEyXkFqcGc@._V1_QL75_UY562_CR6,0,380,562_.jpg",
+    "plot": "A failing webtoon artist finds he's drawn a target on his own back after publishing a story containing real secrets from his former life as a superspy.",
+    "source": "omdb"
+  },
+  "Step Up Revolution": {
+    "at": "2026-12-14T13:16:25.933Z",
+    "type": "movie",
+    "genre": "Drama, Music, Romance",
+    "year": "2012",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjg1NjgyOTM2OF5BMl5BanBnXkFtZTcwMDIxMDE2Nw@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Emily arrives in Miami with aspirations to become a professional dancer. She sparks with Sean, the leader of a dance crew whose neighborhood is threatened by Emily's father's real estate development plans.",
+    "source": "omdb"
+  },
+  "Age of the Legend": {
+    "at": "2026-12-14T13:16:25.937Z",
+    "type": "movie",
+    "genre": "Action",
+    "year": "2021",
+    "poster": "https://m.media-amazon.com/images/M/MV5BN2E4ZjdiNGEtMDZkZC00ZjAzLTkwMjYtM2Q3ZTA3NmEzNjM3XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "At the end of the Qing Dynasty, foreign powers were constantly invading, the Qing government, which had been closed to the outside world for many years, was increasingly unable to resist.",
+    "source": "omdb"
+  },
+  "Escape Plan": {
+    "at": "2026-12-14T13:16:26.073Z",
+    "type": "movie",
+    "genre": "Action, Thriller",
+    "year": "2013",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTk3OTcxMTEyNl5BMl5BanBnXkFtZTcwMDQ4MjQ2OQ@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "When a structural-security authority finds himself set up and incarcerated in the world's most secret and secure prison, he has to use his skills to escape with help from the inside.",
+    "source": "omdb"
+  },
+  "Escape and Evasion": {
+    "at": "2026-12-14T13:16:26.073Z",
+    "type": "movie",
+    "genre": "Drama, War",
+    "year": "2019",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYzQ3ODBjMzktOWNiMy00Y2U2LWE1ZmYtNWExYjFlNjRiZWZiXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "After his men are killed in Burma. A lone soldier returns home in search of solace. Hiding a dark secret and confronted by an unrelenting journalist, he's forced to face the ghosts of his past one last time.",
+    "source": "omdb"
+  },
+  "Cult of Chucky": {
+    "at": "2026-12-14T13:16:26.267Z",
+    "type": "movie",
+    "genre": "Horror, Thriller",
+    "year": "2017",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNTI3NjE4YzItOTRiNC00OWZiLWJhOGMtYzZmZDAxNTE1OTRmXkEyXkFqcGc@._V1_QL75_UX380_CR0,2,380,562_.jpg",
+    "plot": "Chucky returns to terrorize his human victim, Nica. Meanwhile, the killer doll has some scores to settle with his old enemies, with the help of his former wife.",
+    "source": "omdb"
+  },
+  "Maze Runner: The Scorch Trials": {
+    "at": "2026-12-14T13:16:26.269Z",
+    "type": "movie",
+    "genre": "Action, Adventure, Sci-Fi",
+    "year": "2015",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjE3MDU2NzQyMl5BMl5BanBnXkFtZTgwMzQxMDQ3NTE@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "After having escaped the Maze, the Gladers face a new set of challenges on the open roads of a desolate landscape filled with unimaginable obstacles.",
+    "source": "omdb"
+  },
+  "Rana Vikrama": {
+    "at": "2026-12-14T13:16:26.296Z",
+    "type": "movie",
+    "genre": "Action, Thriller",
+    "year": "2015",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNDVmY2Y3NGUtM2MyYS00MjJkLWI5M2YtOGNmOWY2MjU1ZjQyXkEyXkFqcGdeQXVyNTE0NDY5Njc@._V1_SX300.jpg",
+    "plot": "Dheera Rana Vikrama is a action entertainer movie in which, Puneeth Rajkumar will be seen as a powerful police cop.",
+    "source": "omdb"
+  },
+  "Hotel Transylvania": {
+    "at": "2026-12-14T13:16:26.428Z",
+    "type": "movie",
+    "genre": "Animation, Comedy, Family",
+    "year": "2012",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTM3NjQyODI3M15BMl5BanBnXkFtZTcwMDM4NjM0OA@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Dracula, who operates a high-end resort away from the human world, goes into overprotective mode when a boy discovers the resort and falls for the count's teenaged daughter.",
+    "source": "omdb"
+  },
+  "Bounty Killer": {
+    "at": "2026-12-14T13:16:26.432Z",
+    "type": "movie",
+    "genre": "Action, Comedy, Sci-Fi",
+    "year": "2013",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjE0NjE4NTQyMV5BMl5BanBnXkFtZTgwOTQ3NzgwMDE@._V1_QL75_UY562_CR9,0,380,562_.jpg",
+    "plot": "Bounty killers compete for body count, fame and a fat stack of cash. They're ending the plague of corporate greed and providing the survivors of the apocalypse with retribution. This is the age of the BOUNTY KILLER.",
+    "source": "omdb"
+  },
+  "Step Up All In": {
+    "at": "2026-12-14T13:16:26.437Z",
+    "type": "movie",
+    "genre": "Drama, Music, Romance",
+    "year": "2014",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTUzMjUyODA1Nl5BMl5BanBnXkFtZTgwMjIwNTQ5MTE@._V1_QL75_UX380_CR0,12,380,562_.jpg",
+    "plot": "Several dancers come together in Las Vegas, battling for a victory that could define their dreams and their careers.",
+    "source": "omdb"
+  },
+  "The Hobbit: The Desolation of Smaug": {
+    "at": "2026-12-14T13:16:26.441Z",
+    "type": "movie",
+    "genre": "Adventure, Fantasy",
+    "year": "2013",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMzU0NDY0NDEzNV5BMl5BanBnXkFtZTgwOTIxNDU1MDE@._V1_QL75_UY562_CR0,0,380,562_.jpg",
+    "plot": "The dwarves, along with Bilbo Baggins and Gandalf the Grey, continue their quest to reclaim the Lonely Mountain, their homeland, from the dragon Smaug.",
+    "source": "omdb"
+  },
+  "The Detective 2": {
+    "at": "2026-12-14T13:16:26.578Z",
+    "type": "movie",
+    "genre": "Crime, Drama, Thriller",
+    "year": "2011",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYzMwY2ZkMTQtZDEyNC00YWRiLTkyODgtOGE3YjkyMGY4MmU3XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Bumbling private detective Chan Tam (Aaron Kwok) is enlisted by police pal Fung Chak (Liu Kai Chi) to help in the investigation of a serial murder case. The victims--a middle-aged man killed at home, a dead woman found in the tras...",
+    "source": "omdb"
+  },
+  "The Hobbit: An Unexpected Journey": {
+    "at": "2026-12-14T13:16:26.579Z",
+    "type": "movie",
+    "genre": "Adventure, Fantasy",
+    "year": "2012",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTcwNTE4MTUxMl5BMl5BanBnXkFtZTcwMDIyODM4OA@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A reluctant Hobbit, Bilbo Baggins, sets out to the Lonely Mountain with a spirited group of dwarves to reclaim their mountain home and the gold within it from the dragon Smaug.",
+    "source": "omdb"
+  },
+  "Fast Five": {
+    "at": "2026-12-14T13:16:26.587Z",
+    "type": "movie",
+    "genre": "Action, Crime, Thriller",
+    "year": "2011",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTUxNTk5MTE0OF5BMl5BanBnXkFtZTcwMjA2NzY3NA@@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "Dominic Toretto and his crew of street racers plan a massive heist to buy their freedom while in the sights of a powerful Brazilian drug lord and a dangerous federal agent.",
+    "source": "omdb"
+  },
+  "Seeker": {
+    "at": "2026-12-14T13:16:26.718Z",
+    "type": "movie",
+    "genre": "Short, Drama",
+    "year": "2005",
+    "poster": "N/A",
+    "plot": "An immigrant resolves to desperate measures to survive in London in a bid to convince his family he is living the rich life they expect him to.",
+    "source": "omdb"
+  },
+  "Flash Point": {
+    "at": "2026-12-14T13:16:26.719Z",
+    "type": "movie",
+    "genre": "Action, Crime, Thriller",
+    "year": "2007",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNzdlODQzNzQtNjMwMi00YjJhLThjOWMtMmZiYThiZmRkY2UwXkEyXkFqcGc@._V1_QL75_UY562_CR10,0,380,562_.jpg",
+    "plot": "A hot-headed inspector takes on a small but powerful Vietnamese-Chinese gang, after a series of crimes and murder attempts committed and putting an undercover cop and his girlfriend in great danger.",
+    "source": "omdb"
+  },
+  "The Fast and the Furious: Tokyo Drift": {
+    "at": "2026-12-14T13:16:26.723Z",
+    "type": "movie",
+    "genre": "Action, Crime, Thriller",
+    "year": "2006",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZGNmMDQxNTQtODMzNS00Y2IzLWFiYjMtZmI5YzdmYmE5YmUxXkEyXkFqcGc@._V1_QL75_UX380_CR0,0,380,562_.jpg",
+    "plot": "A teenager becomes a major competitor in the world of drift racing after moving in with his father in Tokyo, Japan to avoid a jail sentence in North America.",
+    "source": "omdb"
+  },
+  "Gifted Hands: The Ben Carson Story": {
+    "at": "2026-12-14T13:16:26.727Z",
+    "type": "movie",
+    "genre": "Biography, Drama",
+    "year": "2009",
+    "poster": "https://m.media-amazon.com/images/M/MV5BN2IzMWFkNjktNzU0My00YjQ3LWI0NDctYTMzMWIzYTU2NDE0XkEyXkFqcGc@._V1_QL75_UY562_CR7,0,380,562_.jpg",
+    "plot": "Biography of Ben Carson who grew up to be Dr. Ben Carson, a world famous neurosurgeon at Johns Hopkins.",
+    "source": "omdb"
+  },
+  "Goal!": {
+    "at": "2026-12-14T13:16:26.730Z",
+    "type": "movie",
+    "genre": "Short, Fantasy",
+    "year": "2012",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjAyYWY0MWYtZjIzZC00NjA5LWFhOTktMDExZjhkMjhhMWUyXkEyXkFqcGdeQXVyMDAyMTY3Nw@@._V1_SX300.jpg",
+    "plot": "A young boy must overcome his fears to win a prized soccer ball and win the championship game of his dreams.",
+    "source": "omdb"
+  },
+  "Counter Strike": {
+    "at": "2026-12-14T13:16:26.855Z",
+    "type": "movie",
+    "genre": "Short, Adventure",
+    "year": "2020",
+    "poster": "N/A",
+    "plot": "A compilation of highs and lows showing the adventures of a band of friends playing Counter-Strike: Global Offensive. The montage leads up to the tragic ending of a friendship over a dumb hair-dyed girl, who'll come out in the end?.",
+    "source": "omdb"
+  },
+  "Blue Streak": {
+    "at": "2026-12-14T13:16:26.858Z",
+    "type": "movie",
+    "genre": "Action, Comedy, Crime",
+    "year": "1999",
+    "poster": "https://m.media-amazon.com/images/M/MV5BY2RmODQxZmQtZjAzYy00MWQxLWFmN2MtMWJiOGIxOGQxOWU4XkEyXkFqcGc@._V1_QL75_UX380_CR0,2,380,562_.jpg",
+    "plot": "A former convict poses as a cop to retrieve a diamond he stole years ago.",
+    "source": "omdb"
+  },
+  "Apocalypse Now": {
+    "at": "2026-12-14T13:16:26.862Z",
+    "type": "movie",
+    "genre": "Drama, Mystery, War",
+    "year": "1979",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZDhiMTljYjYtODc1Yy00MmEwLTg2OTYtYmE1YTRmNDE4MmEwXkEyXkFqcGc@._V1_QL75_UX380_CR0,11,380,562_.jpg",
+    "plot": "A U.S. Army officer serving in Vietnam is tasked with assassinating a renegade Special Forces Colonel who sees himself as a god.",
+    "source": "omdb"
+  },
+  "The Fast and the Furious": {
+    "at": "2026-12-14T13:16:26.874Z",
+    "type": "movie",
+    "genre": "Action, Crime, Thriller",
+    "year": "2001",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZGRiMDE1NTMtMThmZS00YjE4LWI1ODQtNjRkZGZlOTg2MGE1XkEyXkFqcGc@._V1_QL75_UX380_CR0,1,380,562_.jpg",
+    "plot": "An undercover Los Angeles police officer infiltrates an illegal street racing crew suspected of high-speed cargo hijackings.",
+    "source": "omdb"
+  },
+  "65 Million Years": {
+    "at": "2026-12-14T13:16:26.885Z",
+    "type": "movie",
+    "genre": "Animation, Short, Fantasy",
+    "year": "2018",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMDIxNDExMzQtYjMyNi00NzA2LTgyNjAtMzM3M2NlZTQxYjI3XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Dinosaurs have mastered nuclear energy, and for 7000 years have accumulated radioactive waste. A laser-techno band called \"Atomic Noize\" see their chance to end this tomfoolery when they spy a meteor about to narrowly miss Earth.",
+    "source": "omdb"
+  },
+  "1898 Our Last Men In The Philippines": {
+    "at": "2026-12-14T13:16:27.011Z",
+    "type": "movie",
+    "genre": "Drama, History, War",
+    "year": "2017",
+    "poster": "https://m.media-amazon.com/images/M/MV5BODFkNWJjMjctYTA0Zi00NTcyLWE0YWYtZTFjZTJkZjc3MzVhXkEyXkFqcGc@._V1_QL75_UY562_CR7,0,380,562_.jpg",
+    "plot": "In 1898, Spain sends a military squad to the town of Baler, the Philippines, to protect one of the last colonies of the Spanish Empire, to prevent rebellious natives from recovering their ancient territories. Lead by Captain Enriq...",
+    "source": "omdb"
+  },
+  "The Bayou": {
+    "at": "2026-12-14T13:16:27.014Z",
+    "type": "movie",
+    "genre": "Action, Horror, Thriller",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BOGQ5MGVmOWYtN2Y0NS00MWM5LWI1MjItNTI5NDdkNmRiMzkzXkEyXkFqcGc@._V1_QL75_UY562_CR7,0,380,562_.jpg",
+    "plot": "Vacation turns disaster when Houston grad, Kyle and her friends escape a plane crash in the desolate Louisiana everglades, only to discover there's something way more dangerous lurking in the shallows.",
+    "source": "omdb"
+  },
+  "State of Siege": {
+    "at": "2026-12-14T13:16:27.019Z",
+    "type": "movie",
+    "genre": "Crime, Drama, Mystery",
+    "year": "1972",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNmY5YTk1NzYtNWE2Ni00YWVmLTgzOTItMTNjYmMwOWY5ZmVmXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Using the interrogation of a US counterinsurgency agent as a backdrop, the film explores the consequences of the struggle between Uruguay's government and the leftist Tupamaro guerrillas.",
+    "source": "omdb"
+  },
+  "Ninja Shadow Of A Tear": {
+    "at": "2026-12-14T13:16:27.031Z",
+    "type": "movie",
+    "genre": "Action, Thriller",
+    "year": "2013",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTA5MjI3NTE5NzleQTJeQWpwZ15BbWU4MDc2Mjg5ODAx._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "Ninjitsu master Casey is back and out for revenge when his pregnant wife is murdered.",
+    "source": "omdb"
+  },
+  "Snow White and the Seven Samurai": {
+    "at": "2026-12-14T13:16:27.163Z",
+    "type": "movie",
+    "genre": "Action",
+    "year": "2024",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZjYzMTljMjktYmQwMC00OGVjLThmMmQtNTEzZDBiMTk3OTcwXkEyXkFqcGc@._V1_QL75_UY562_CR21,0,380,562_.jpg",
+    "plot": "Left for dead by her rich and powerful stepmother, Snow White is taken in by a team of assassins - The Seven Samurai, who train her in their ways of fighting.",
+    "source": "omdb"
+  },
+  "Pirates of the Caribbean 5": {
+    "at": "2026-12-14T13:16:27.177Z",
+    "type": "movie",
+    "genre": "Short, Action, Adventure",
+    "year": "2017",
+    "poster": "N/A",
+    "plot": "N/A",
+    "source": "omdb"
+  },
+  "Triad Underworld": {
+    "at": "2026-12-14T13:16:27.334Z",
+    "type": "movie",
+    "genre": "Action, Crime, Drama",
+    "year": "2004",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNWQ5YzEwM2MtMjY4Zi00NDU1LTk0YjMtNzY4NWY0MTRjMWU0XkEyXkFqcGc@._V1_QL75_UY562_CR35,0,380,562_.jpg",
+    "plot": "When Triad leader Hung's wife gives birth to a baby boy, Hung considers leaving the world of the gangsters. Despite the fact that he is not sure of his decision, word gets out fast and now, a brutal war begins in the world of \"jia...",
+    "source": "omdb"
+  },
+  "Taare Zameen Par": {
+    "at": "2026-12-14T13:16:27.464Z",
+    "type": "series",
+    "genre": "Game-Show, Music",
+    "year": "2020–",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMzE4NmNmZGItYTUxOS00ZDRlLWI0NjktOTYxOWNlMDE1MzRiXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Aspiring young singers from all over India showcase their talents under the mentorship of prominent artists to impress the judges.",
+    "source": "omdb"
+  },
+  "Rama Banam": {
+    "at": "2026-12-14T13:16:27.468Z",
+    "type": "movie",
+    "genre": "Action, Drama",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZTI5ZTFmOGItZjZlNi00Mjg1LWEwNDgtZDI2ZjJkMjU4ODU1XkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Two siblings, who despite their difference in ideologies come together to fight for their common goal.",
+    "source": "omdb"
+  },
+  "Hope 1": {
+    "at": "2026-12-14T13:16:27.475Z",
+    "type": "movie",
+    "genre": "Short, Fantasy",
+    "year": "2006",
+    "poster": "N/A",
+    "plot": "N/A",
+    "source": "omdb"
+  },
+  "Southern Shaolin": {
+    "at": "2026-12-14T13:16:27.611Z",
+    "type": "movie",
+    "genre": "Action",
+    "year": "2021",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjczNTZhODctZDZmNS00YzA2LThiY2UtMzZmM2JiYmU1YzJkXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Cai Yan, a pirate leader, loses his memory and finds refuge in a Shaolin Temple. There, he discovers the monks are in danger and vows to safeguard them.",
+    "source": "omdb"
+  },
+  "Khatarnak Khiladi": {
+    "at": "2026-12-14T13:16:27.759Z",
+    "type": "movie",
+    "genre": "Action",
+    "year": "2004",
+    "poster": "N/A",
+    "plot": "N/A",
+    "source": "omdb"
+  },
+  "Russkiy Reyd": {
+    "at": "2026-12-14T13:16:27.761Z",
+    "type": "movie",
+    "genre": "Action",
+    "year": "2020",
+    "poster": "https://m.media-amazon.com/images/M/MV5BYjdhOGUwOTYtYjU2OC00ZjU0LWFmZGMtYzNjN2NlNWViZTJlXkEyXkFqcGc@._V1_QL75_UY562_CR7,0,380,562_.jpg",
+    "plot": "Nikita, a former Russian Spetsnaz operative, is hired to neutralize the large private security force at a local factory so that his shady employer can extort the business from the factory owner. But Nikita and his group of highly ...",
+    "source": "omdb"
+  },
+  "Sankrathiki Vasthunam": {
+    "at": "2026-12-14T13:16:27.771Z",
+    "type": "movie",
+    "genre": "Action, Comedy",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BZDRmZjBhYTItNTU5Zi00Y2ViLTljZjgtZDZhYTk0YzNkYzk1XkEyXkFqcGc@._V1_QL75_UY562_CR91,0,380,562_.jpg",
+    "plot": "An ex-cop's attempt to rescue a key figure becomes a hilarious juggling act between his wife and former lover.",
+    "source": "omdb"
+  },
+  "Mr House Keeping": {
+    "at": "2026-12-14T13:16:27.901Z",
+    "type": "movie",
+    "genre": "Comedy",
+    "year": "2025",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjMxYzVlMDktNTRmZi00NzJlLWIwNjYtNjJhZjBjMmNkMjk2XkEyXkFqcGc@._V1_QL75_UX380_CR0,4,380,562_.jpg",
+    "plot": "A spurned lover ends up working for his college crush, who seizes the chance for revenge. Their clashes turn into a battle of wits, uncovering a hidden spark. As tensions rise, they must decide if chemistry leads to love or heartb...",
+    "source": "omdb"
+  },
+  "Bao biao": {
+    "at": "2026-12-14T13:16:27.906Z",
+    "type": "movie",
+    "genre": "Action, Adventure",
+    "year": "1976",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNTMwMTY0OTMtNGI1ZS00YzVhLWIwZTItNDkxMDNkOWNhMjExL2ltYWdlXkEyXkFqcGdeQXVyMjg0MTI5NzQ@._V1_SX300.jpg",
+    "plot": "N/A",
+    "source": "omdb"
+  },
+  "Kla Fun": {
+    "at": "2026-12-14T13:16:28.178Z",
+    "type": "movie",
+    "genre": "Action, Adventure, Crime",
+    "year": "2023",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTFjOTU1YTMtYmVlZS00Y2E0LTg0MmMtOThkMzA2MmE5OTNlXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Kla and Fun two siblings find themselves involved with a transnational mafia who use mixed martial arts competition for a drug trafficking operation. They become mafia's tools for a murder plot and they have to fight for survival.",
+    "source": "omdb"
+  },
+  "Fierce Buddha Warriors": {
+    "at": "2026-12-14T13:16:28.186Z",
+    "type": "movie",
+    "genre": "Action",
+    "year": "2021",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMjczNTZhODctZDZmNS00YzA2LThiY2UtMzZmM2JiYmU1YzJkXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "Cai Yan, a pirate leader, loses his memory and finds refuge in a Shaolin Temple. There, he discovers the monks are in danger and vows to safeguard them.",
+    "source": "omdb"
+  },
+  "Beyhadh": {
+    "at": "2026-12-14T13:16:28.191Z",
+    "type": "series",
+    "genre": "Drama, Romance, Thriller",
+    "year": "2016–2017",
+    "poster": "https://m.media-amazon.com/images/M/MV5BODFhZGUyMWEtYTY2MC00ZDQzLThhMWMtMzUwNzFkYmUyMDMyXkEyXkFqcGdeQXVyNjY5NTQyMTA@._V1_SX300.jpg",
+    "plot": "Maya falls in love with Arjun while working on an assignment. But soon, her love for him turns into an obsession, affecting their relationship with each other and their respective family members.",
+    "source": "omdb"
+  },
+  "Lightning Fists of Shaolin": {
+    "at": "2026-12-14T13:16:28.323Z",
+    "type": "movie",
+    "genre": "Action, Drama",
+    "year": "1984",
+    "poster": "https://m.media-amazon.com/images/M/MV5BNmU1MzM5OTAtMzM1Yi00Y2RkLWFiNzUtMDY5Y2ExMjZmY2EwXkEyXkFqcGc@._V1_SX300.jpg",
+    "plot": "A Kung Fu master finds out that an opium den is destroying the lives of the town he lives in, and vows to put an end to the den, but first he must try to defeat the strongest enemy he has ever faced: his addiction to the drug itself.",
+    "source": "omdb"
+  },
+  "The New Legend Of Shaolin": {
+    "at": "2026-12-14T13:16:28.462Z",
+    "type": "movie",
+    "genre": "Action, Adventure, Comedy",
+    "year": "1994",
+    "poster": "https://m.media-amazon.com/images/M/MV5BMTQ2Mzc2MTE2MV5BMl5BanBnXkFtZTgwODE2NTkwMzE@._V1_QL75_UY562_CR21,0,380,562_.jpg",
+    "plot": "It takes a father and son team to battle the forces of evil throughout China, fighting with honor to defend the weak through fast-motion kung fu.",
+    "source": "omdb"
   }
 }

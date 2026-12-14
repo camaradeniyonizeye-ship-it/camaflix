@@ -791,11 +791,13 @@ function groupServerRows(rows) {
   return groups;
 }
 
-/* ---- Truth check step 2: remote type verification (movie vs series) ----
-   OMDb (?t=<clean_title>) first, TMDB search/multi fallback. Results are
-   cached in reports/omdb-type-cache.json so keys are spent once per title.
-   Keys come from env (OMDB_API_KEY / TMDB_API_KEY - GitHub/Vercel secrets);
-   without a key the check is skipped gracefully. */
+/* ---- Truth check step 2: remote verification + metadata enrichment ----
+   One OMDb call (?t=<clean_title>) returns Type, Genre, Year, Poster and Plot,
+   so the SAME lookup cleans genres, years, posters and descriptions.
+   Results are cached in reports/omdb-type-cache.json (keys spent once per
+   title; entries without metadata are refreshed once). Keys come from env
+   (OMDB_API_KEY / TMDB_API_KEY); without a key everything is skipped
+   gracefully. */
 const OMDB_TYPE_CACHE = path.resolve("reports/omdb-type-cache.json");
 
 function loadTypeCache() {
@@ -806,7 +808,7 @@ function loadTypeCache() {
   }
 }
 
-async function lookupRemoteType(title) {
+async function lookupRemoteMeta(title) {
   const omdbKey = process.env.OMDB_API_KEY;
   if (omdbKey) {
     try {
@@ -817,7 +819,14 @@ async function lookupRemoteType(title) {
       if (res.ok) {
         const json = await res.json();
         if (json && json.Response === "True" && json.Type) {
-          return { type: String(json.Type).toLowerCase(), source: "omdb" };
+          return {
+            type: String(json.Type).toLowerCase(),
+            genre: String(json.Genre || ""),
+            year: String(json.Year || ""),
+            poster: String(json.Poster || ""),
+            plot: String(json.Plot || ""),
+            source: "omdb",
+          };
         }
       }
     } catch (e) {
@@ -835,7 +844,14 @@ async function lookupRemoteType(title) {
         const json = await res.json();
         const hit = json && Array.isArray(json.results) ? json.results[0] : null;
         if (hit && (hit.media_type === "movie" || hit.media_type === "tv")) {
-          return { type: hit.media_type === "tv" ? "series" : "movie", source: "tmdb" };
+          return {
+            type: hit.media_type === "tv" ? "series" : "movie",
+            genre: "",
+            year: String(hit.release_date || hit.first_air_date || "").slice(0, 4),
+            poster: hit.poster_path ? "https://image.tmdb.org/t/p/w500" + hit.poster_path : "",
+            plot: String(hit.overview || ""),
+            source: "tmdb",
+          };
         }
       }
     } catch (e) {
@@ -843,6 +859,18 @@ async function lookupRemoteType(title) {
     }
   }
   return null;
+}
+
+/* A row's own genres are considered junk (replaceable by OMDb's) when empty,
+   still carrying "Watch Trailer Download Links" remnants, carrying the
+   misplaced "Rwanda" country token, or carrying the false "Erotic" tag. */
+function rowGenresAreJunk(row) {
+  const g = (Array.isArray(row.genres) ? row.genres.join(", ") : String(row.genre || "")).trim();
+  if (!g) return true;
+  GENRE_JUNK_RE.lastIndex = 0;
+  const junk = GENRE_JUNK_RE.test(g);
+  GENRE_JUNK_RE.lastIndex = 0;
+  return junk || /\brwanda\b/i.test(g) || /\berotic\b/i.test(g);
 }
 
 /* Ambiguous titles: episode markers (S01E01 / Ep 01 / Season N) OR rows whose
@@ -1205,43 +1233,116 @@ async function main() {
     const s1Groups = groupServerRows(s1Rows);
     const s2Groups = groupServerRows(s2Rows);
 
-    /* Truth check step 2: verify ambiguous titles remotely (cached) and probe
-       their playable links through the live Worker (2-byte Range reads). */
+    /* Truth check step 2: remote verification AND metadata enrichment
+       (genres / years / posters / descriptions) from the same OMDb call. */
     const typeCache = loadTypeCache();
     let cacheDirty = false;
     const ambiguous = collectAmbiguousRows(exportRows, s1Groups, s2Groups);
+    /* Enrichment targets: ambiguous rows, plus rows missing a poster or
+       description, or carrying junk genres. */
+    const targets = [];
+    const seenTargets = new Set();
+    for (const item of ambiguous) {
+      const t = splitPart(item.row.title).base;
+      if (!seenTargets.has(t)) {
+        seenTargets.add(t);
+        targets.push(item.row);
+      }
+    }
+    for (const row of exportRows) {
+      const t = splitPart(row.title).base;
+      if (seenTargets.has(t)) continue;
+      if (!row.img || rowGenresAreJunk(row) || !String(row.desc || row.description || row.plot || "").trim()) {
+        seenTargets.add(t);
+        targets.push(row);
+      }
+    }
     const omdb = {
       ambiguousTitles: ambiguous.length,
+      enrichTargets: targets.length,
       keyPresent: Boolean(process.env.OMDB_API_KEY || process.env.TMDB_API_KEY),
       verified: 0,
       verifiedSeries: 0,
       verifiedMovies: 0,
+      reclassifiedByTruth: 0,
+      genresFixed: 0,
+      yearsFixed: 0,
+      postersFilled: 0,
+      descsFilled: 0,
+      lookupMisses: 0,
       probed: 0,
       probedAlive: 0,
-      reclassifiedByTruth: 0,
     };
     const overrides = new Map();
     /* --omdb-max caps remote lookups per run (cache makes re-runs free).
-       Default covers the full ambiguous set within OMDb's 1,000/day free tier. */
-    const MAX_VERIFY = Math.max(0, parseInt(argValue("--omdb-max", "254"), 10) || 254);
-    for (const { row } of ambiguous.slice(0, MAX_VERIFY)) {
-      const clean = splitPart(row.title).base;
-      let verdict = typeCache[clean] ? typeCache[clean].type : null;
-      if (!verdict) {
-        const found = await lookupRemoteType(clean);
-        if (found) {
-          verdict = found.type;
-          typeCache[clean] = { type: verdict, source: found.source, at: new Date().toISOString() };
-          cacheDirty = true;
+       Default covers the full target set within OMDb's 1,000/day free tier. */
+    const MAX_VERIFY = Math.max(0, parseInt(argValue("--omdb-max", "600"), 10) || 600);
+    const verifyList = targets.slice(0, MAX_VERIFY);
+    /* Parallel lookups, chunks of 8. */
+    for (let i = 0; i < verifyList.length; i += 8) {
+      const chunk = verifyList.slice(i, i + 8);
+      const results = await Promise.all(
+        chunk.map(async (row) => {
+          const clean = splitPart(row.title).base;
+          const cached = typeCache[clean];
+          let meta = cached && cached.type && cached.genre ? cached : null;
+          if (!meta) {
+            const found = await lookupRemoteMeta(clean);
+            if (found) {
+              meta = found;
+              typeCache[clean] = Object.assign({ at: new Date().toISOString() }, found);
+              cacheDirty = true;
+            } else if (cached) {
+              meta = cached; /* old type-only cache entry still gives the type */
+            }
+          }
+          return { row, meta };
+        })
+      );
+      for (const { row, meta } of results) {
+        if (!meta) {
+          omdb.lookupMisses += 1;
+          continue;
         }
-      }
-      if (verdict === "series" || verdict === "movie") {
-        omdb.verified += 1;
-        if (verdict === "series") omdb.verifiedSeries += 1;
-        else omdb.verifiedMovies += 1;
-        if (verdict !== row.type) {
-          overrides.set(recordKey(row), verdict);
-          omdb.reclassifiedByTruth += 1;
+        if (meta.type === "series" || meta.type === "movie") {
+          omdb.verified += 1;
+          if (meta.type === "series") omdb.verifiedSeries += 1;
+          else omdb.verifiedMovies += 1;
+          if (meta.type !== row.type) {
+            overrides.set(recordKey(row), meta.type);
+            omdb.reclassifiedByTruth += 1;
+          }
+        }
+        /* Genre cleaning: replace only when the row's own genres are junk. */
+        if (meta.genre && meta.genre !== "N/A" && rowGenresAreJunk(row)) {
+          const omdbList = normalizeGenres(meta.genre.split(",").map((s) => s.trim()));
+          if (omdbList.length) {
+            const before = Array.isArray(row.genres) ? row.genres.join("|") : String(row.genre || "");
+            if (omdbList.join("|") !== normalizeGenres(Array.isArray(row.genres) ? row.genres : String(row.genre || "").split(/[,/|]/)).join("|")) {
+              row.genres = omdbList;
+              row.genre = omdbList.join(", ");
+              omdb.genresFixed += 1;
+            }
+          }
+        }
+        /* Year: fill missing or impossible years only (legit differences kept). */
+        const rowYear = Number(row.year);
+        const badYear = !Number.isFinite(rowYear) || rowYear < 1950 || rowYear > 2025;
+        const ym = String(meta.year || "").match(/(\d{4})/);
+        const oy = ym ? Number(ym[1]) : 0;
+        if (oy >= 1950 && oy <= 2025 && badYear && rowYear !== oy) {
+          row.year = oy;
+          omdb.yearsFixed += 1;
+        }
+        /* Poster: fill only rows that have none. */
+        if (!row.img && meta.poster && meta.poster !== "N/A" && /^https?:\/\//i.test(meta.poster)) {
+          row.img = meta.poster;
+          omdb.postersFilled += 1;
+        }
+        /* Description: fill only rows that have none. */
+        if (!String(row.desc || row.description || row.plot || "").trim() && meta.plot && meta.plot !== "N/A") {
+          row.desc = meta.plot;
+          omdb.descsFilled += 1;
         }
       }
     }
