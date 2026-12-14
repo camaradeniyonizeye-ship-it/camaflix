@@ -1879,7 +1879,15 @@ async function main() {
         }
       };
       const pushInserts = async (url, key, table, cols, rows) => {
-        const payloads = rows.map((r) => pickPayload(r, cols));
+        /* PostgREST PGRST102: every object in a batch must share the exact
+           same key set. Normalize each payload to the FULL column list with
+           null for missing fields. */
+        const keySet = cols.filter((k) => k !== "id" && k !== "created_at");
+        const payloads = rows.map((r) => {
+          const out = {};
+          for (const k of keySet) out[k] = r[k] === undefined ? null : r[k];
+          return out;
+        });
         for (let i = 0; i < payloads.length; i += 100) {
           await restCall(url, key, table, "POST", "", payloads.slice(i, i + 100));
         }
