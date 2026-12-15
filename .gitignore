@@ -5,3 +5,4 @@ node_modules/
 .env.*.local
 camaflix2026key.txt
 .wa-auth/
+out/
