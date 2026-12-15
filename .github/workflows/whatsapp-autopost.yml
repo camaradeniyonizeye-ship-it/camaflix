@@ -26,6 +26,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: npm
+
+      - name: Install dependencies (Baileys lives in devDependencies)
+        run: npm ci
 
       - name: Post newest titles to the WhatsApp Channel (Baileys)
         env:
@@ -33,6 +37,14 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_2_URL: ${{ secrets.SUPABASE_2_URL }}
           SUPABASE_2_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_2_SERVICE_ROLE_KEY }}
+          SUPABASE_MOVIES_2_URL: ${{ secrets.SUPABASE_MOVIES_2_URL }}
+          SUPABASE_MOVIES_2_KEY: ${{ secrets.SUPABASE_MOVIES_2_KEY }}
+          SUPABASE_MOVIES_3_URL: ${{ secrets.SUPABASE_MOVIES_3_URL }}
+          SUPABASE_MOVIES_3_KEY: ${{ secrets.SUPABASE_MOVIES_3_KEY }}
+          SUPABASE_SERIES_2_URL: ${{ secrets.SUPABASE_SERIES_2_URL }}
+          SUPABASE_SERIES_2_KEY: ${{ secrets.SUPABASE_SERIES_2_KEY }}
+          SUPABASE_SERIES_3_URL: ${{ secrets.SUPABASE_SERIES_3_URL }}
+          SUPABASE_SERIES_3_KEY: ${{ secrets.SUPABASE_SERIES_3_KEY }}
           WA_CREDS_B64: ${{ secrets.WA_CREDS_B64 }}
           WA_CHANNEL_JID: ${{ secrets.WA_CHANNEL_JID }}
         run: node scripts/whatsapp-autopost.mjs --publish --batch=${{ github.event.inputs.batch || '2' }}
