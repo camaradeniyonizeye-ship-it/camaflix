@@ -2,14 +2,14 @@ name: WhatsApp Channel auto-post
 
 on:
   schedule:
-    # Every 4 hours: post newest unposted titles automatically.
-    - cron: '0 */4 * * *'
+    # Every 5 minutes: post 10 newest unposted titles per run, fully automatic.
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       batch:
         description: 'How many titles to post this run'
         type: string
-        default: '2'
+        default: '10'
 
 permissions:
   contents: write
@@ -47,7 +47,7 @@ jobs:
           SUPABASE_SERIES_3_KEY: ${{ secrets.SUPABASE_SERIES_3_KEY }}
           WA_CREDS_B64: ${{ secrets.WA_CREDS_B64 }}
           WA_CHANNEL_JID: ${{ secrets.WA_CHANNEL_JID }}
-        run: node scripts/whatsapp-autopost.mjs --publish --batch=${{ github.event.inputs.batch || '2' }}
+        run: node scripts/whatsapp-autopost.mjs --publish --batch=${{ github.event.inputs.batch || '10' }}
 
       - name: Commit posted-title tracker back to the branch
         if: always()

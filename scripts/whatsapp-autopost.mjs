@@ -61,7 +61,7 @@ const MODE = HAS("pair") ? "pair" : "publish";
 const PHONE = flag("phone", "").replace(/[^0-9]/g, "");
 const JID_HINT = flag("jid", "");
 const BATCH = (() => {
-  const n = parseInt(flag("batch", "2"), 10);
+  const n = parseInt(flag("batch", "10"), 10);
   return Number.isFinite(n) && n > 0 ? n : 2;
 })();
 const AUTH_DIR = path.resolve(flag("auth-dir", ".wa-auth"));
@@ -129,20 +129,35 @@ function shortDescription(desc, fallback) {
   return (lastSpace > 120 ? cut.slice(0, lastSpace) : cut).replace(/[,.;:]$/, "") + "…";
 }
 
+/* Posts use the SAME caption system as the admin portal's WhatsApp
+   auto-share (public/captions.js — 660 genre-pooled Kinyarwanda hooks,
+   waHookCaption). captions.js is a plain browser script with no DOM
+   dependencies, so we evaluate it in Node and reuse it verbatim. */
+const CAPTIONS_FILE = path.resolve("public/captions.js");
+let _waHookCaption = null;
+function captionBuilder() {
+  if (_waHookCaption) return _waHookCaption;
+  const src = fs.readFileSync(CAPTIONS_FILE, "utf8");
+  const factory = new Function(`${src}\n;return { waHookCaption };`);
+  ({ waHookCaption: _waHookCaption } = factory());
+  return _waHookCaption;
+}
+
 /* Single canonical watch link only (lib/slug.js slugFor matches the live
-   /watch/<slug> routing in lib/api/watch.js). */
+   /watch/<slug> routing in lib/api/watch.js). Caption comes from the admin
+   auto-share pool system — identical to what the admin portal publishes. */
 function formatPost(e) {
-  const yearPart = e.year ? ` (${e.year})` : "";
-  return [
-    `*${e.title}${yearPart}* — Yasobanuwe na *${e.interpreter}*`,
-    `Genre: ${e.genre} | Country: ${e.country} | Year: ${e.year || "—"}`,
-    ``,
-    e.description,
-    ``,
-    `Kanda hano uyirebe (Click to Watch):`,
-    `${SITE}/watch/${encodeURIComponent(e.slug)}`,
-    `----------------------------------------`,
-  ].join("\n");
+  return captionBuilder()(
+    {
+      title: e.title,
+      dubber: e.interpreter,
+      genre: e.genre,
+      country: e.country,
+      type: e.type,
+      se: e.se || "",
+    },
+    `${SITE}/watch/${encodeURIComponent(e.slug)}`
+  );
 }
 
 /* --------------------- session-key folder (base64) ----------------------- */
@@ -211,7 +226,10 @@ async function loadCatalog() {
         title,
         slug,
         type: bucket.kind,
-        interpreter: firstText(row.dubber, "CamaFlix Team"),
+        interpreter: /^(|unknown|unkown|unknow|n\/?a|none|null|undefined)$/i.test(String(row.dubber || "").trim())
+          ? "CamaFlix"
+          : String(row.dubber).trim(),
+        se: firstText(row.se, row.season, row.season_number, ""),
         genre: firstText(row.genre, Array.isArray(row.genres) ? row.genres.join(", ") : "") || "—",
         country: firstText(row.country, Array.isArray(row.countries) ? row.countries.join(", ") : "") || "—",
         year: row.year ? String(row.year) : "",
