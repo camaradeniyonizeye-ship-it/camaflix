@@ -20,6 +20,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
+/* Canonical watch slug straight from the site's own slug module (lib/slug.js)
+   so every /watch/<slug> link matches the live routing in lib/api/watch.js. */
+import slugPkg from "../lib/slug.js";
+const { slugFor } = slugPkg;
+
 /* ----------------------------- CLI flags -------------------------------- */
 
 function flag(name, def) {
@@ -51,15 +56,9 @@ function slugify(title) {
     .replace(/^-+|-+$/g, "");
 }
 
-const DIRECT_FILE_RE = /\.(mp4|mkv|webm|m4v|mov)(?:[?#]|$)/i;
-const PAGE_FAMILY_RE = /(^|\.)(anonsharing\.com|burstcloud\.co|vibuxer\.com)$/i;
-
-function isDirectFileUrl(u) {
-  return DIRECT_FILE_RE.test(String(u || ""));
-}
-
 /* Absolute https:// OG image: TMDB/Google/host URLs pass through (http
-   upgraded), relative paths get the site prefix, nothing -> site icon. */
+   upgraded), relative paths get the site prefix, nothing -> site icon.
+   Kept for the JSON reference only — it never appears in the post text. */
 function absoluteOgImage(img) {
   const u = String(img || "").trim();
   if (!u) return SITE + "/icon-512.png";
@@ -83,16 +82,6 @@ function shortDescription(desc, fallback) {
   const cut = s.slice(0, 220);
   const lastSpace = cut.lastIndexOf(" ");
   return (lastSpace > 120 ? cut.slice(0, lastSpace) : cut).replace(/[,.;:]$/, "") + "…";
-}
-
-/* Direct .mp4 from the row when possible, otherwise the site's slug proxy
-   (which resolves + verifies Bunny/MediaFire/landing pages at click time). */
-function downloadLinkFor(row, slug) {
-  const cand = firstText(row.downloadOverride, row.downloadUrl);
-  if (/^https?:\/\//i.test(cand) && isDirectFileUrl(cand) && !PAGE_FAMILY_RE.test(cand)) {
-    return cand.replace(/^http:/i, "https:");
-  }
-  return SITE + "/api/download?slug=" + encodeURIComponent(slug);
 }
 
 function pickOgImage(row) {
@@ -159,7 +148,9 @@ async function loadBucket(kind, table, url, key) {
 function toEntry(row, kindLabel, source) {
   const title = String(row.title || "").trim();
   if (!title) return null;
-  const slug = slugify(row.slug || title) || String(row.id || "");
+  /* Canonical live-routing slug (lib/slug.js slugFor) — matches exactly how
+     lib/api/watch.js resolves /watch/<slug> rows. */
+  const slug = slugFor(row);
   if (!slug) return null;
   const year = row.year ? String(row.year) : "";
   return {
@@ -175,13 +166,15 @@ function toEntry(row, kindLabel, source) {
       `Reba "${title}" yisobanuye mu Kinyarwanda kuri Camaflix Films — urebe cyangwa ukure ho ubwawe.`
     ),
     watchUrl: `${SITE}/watch/${encodeURIComponent(slug)}`,
-    downloadUrl: downloadLinkFor(row, slug),
     ogImage: pickOgImage(row),
     createdRaw: String(row.created_at || ""),
     source,
   };
 }
 
+/* Clean single-link Channel post: ONLY the watch URL, so WhatsApp renders
+   one Open-Graph poster preview card from it. No download links, no raw
+   image URLs in the post body (ogImage stays in the JSON for reference). */
 function formatPost(e) {
   const yearPart = e.year ? ` (${e.year})` : "";
   return [
@@ -190,13 +183,8 @@ function formatPost(e) {
     ``,
     e.description,
     ``,
-    `Reba cyangwa ukureho (Watch / Download):`,
+    `Kanda hano uyirebe (Click to Watch):`,
     e.watchUrl,
-    ``,
-    `Direct Download Link:`,
-    e.downloadUrl,
-    ``,
-    `OG Image: ${e.ogImage}`,
     `----------------------------------------`,
   ].join("\n");
 }
