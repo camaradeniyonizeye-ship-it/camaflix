@@ -1,0 +1,55 @@
+name: Export WhatsApp Channel posts
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Max titles (0 = all)'
+        type: string
+        default: '20'
+      type:
+        description: 'all | movies | series'
+        type: string
+        default: 'all'
+      query:
+        description: 'Title filter (optional)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Export ready-to-paste WhatsApp posts
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_2_URL: ${{ secrets.SUPABASE_2_URL }}
+          SUPABASE_2_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_2_SERVICE_ROLE_KEY }}
+        run: |
+          ARGS="--type=${{ github.event.inputs.type }}"
+          if [ -n "${{ github.event.inputs.limit }}" ]; then ARGS="$ARGS --limit=${{ github.event.inputs.limit }}"; fi
+          if [ -n "${{ github.event.inputs.query }}" ]; then ARGS="$ARGS --query=${{ github.event.inputs.query }}"; fi
+          node scripts/export-whatsapp-posts.mjs $ARGS
+
+      - name: Upload WhatsApp posts artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: whatsapp-channel-posts
+          path: |
+            out/whatsapp-channel-posts.txt
+            out/whatsapp-channel-posts.json
+          retention-days: 14
+          if-no-files-found: error
