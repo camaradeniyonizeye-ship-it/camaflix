@@ -18,5 +18,9 @@
     "build:fallback": "node scripts/build-rich-fallback.mjs",
     "enrich:downloads": "node scripts/enrich-downloads.mjs",
     "db:push-downloads": "node scripts/push-downloads-to-db.mjs"
+  },
+  "devDependencies": {
+    "@whiskeysockets/baileys": "^7.2.2",
+    "qrcode-terminal": "^0.12.0"
   }
 }

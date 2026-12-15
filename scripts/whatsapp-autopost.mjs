@@ -1,0 +1,433 @@
+#!/usr/bin/env node
+/* scripts/whatsapp-autopost.mjs — 100% free, zero-server WhatsApp Channel
+   auto-publisher via @whiskeysockets/baileys + GitHub Actions.
+
+   Modes:
+     --pair                Interactive pairing (terminal QR, or a pairing code
+                           with --phone=2507...). Saves session keys under
+                           .wa-auth/ and prints the exact base64 string to
+                           paste into the GitHub secret WA_CREDS_B64.
+     --publish  (default)  Posts the newest not-yet-posted titles to the
+                           Channel using env secrets WA_CREDS_B64 +
+                           WA_CHANNEL_JID, then records them in
+                           data/whatsapp-posted.json.
+
+   Common flags:
+     --phone=2507...       Phone number for pairing-code pairing (--pair).
+     --jid=<@newsletter>   Optional: validate a specific Channel JID in
+                           --pair mode.
+     --batch=2             How many titles per publish run (default 2).
+     --auth-dir=.wa-auth   Session key folder (gitignored, never committed).
+     --secret-file=<path>  --pair: write WA_CREDS_B64 + WA_CHANNEL_JID into
+                           this file (e.g. out/wa-pairing.txt) instead of
+                           printing the raw base64 to stdout — for CI where
+                           logs are public.
+     --pair-timeout=<ms>   --pair: hard watchdog; exit 1 after this many ms
+                           if the phone never links (e.g. 150000 in CI).
+
+   Data discipline (strict): movies read ONLY from SUPABASE_URL (Server 1,
+   public.movies); series read ONLY from SUPABASE_2_URL (Server 2,
+   public.series). NO dual-reads/writes, and no files under api/ are touched.
+
+   Post format mirrors scripts/export-whatsapp-posts.mjs: caption + the
+   single canonical https://camaflixfilms.vercel.app/watch/<slug> link —
+   no download links, no raw image URLs, so WhatsApp renders one clean
+   poster preview card. */
+
+import fs from "node:fs";
+import path from "node:path";
+import makeWASocket, {
+  useMultiFileAuthState,
+  fetchLatestBaileysVersion,
+  DisconnectReason,
+} from "@whiskeysockets/baileys";
+import QR from "qrcode-terminal";
+import slugPkg from "../lib/slug.js";
+const { slugFor } = slugPkg;
+
+/* ------------------------------- flags ---------------------------------- */
+
+function flag(name, def) {
+  const hit = process.argv.find((a) => a.startsWith("--" + name + "="));
+  return hit ? hit.split("=").slice(1).join("=") : def;
+}
+const HAS = (name) => process.argv.includes("--" + name);
+const MODE = HAS("pair") ? "pair" : "publish";
+const PHONE = flag("phone", "").replace(/[^0-9]/g, "");
+const JID_HINT = flag("jid", "");
+const BATCH = (() => {
+  const n = parseInt(flag("batch", "2"), 10);
+  return Number.isFinite(n) && n > 0 ? n : 2;
+})();
+const AUTH_DIR = path.resolve(flag("auth-dir", ".wa-auth"));
+const POSTED_FILE = path.resolve("data/whatsapp-posted.json");
+const SECRET_FILE = flag("secret-file", "");
+const PAIR_TIMEOUT = (() => {
+  const n = parseInt(flag("pair-timeout", "0"), 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+})();
+
+/* The Camaflix Channel JID is derived from the public channel link
+   (https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b): */
+const KNOWN_CHANNEL_JID = "0029Vb9BtmLHQbS4UHSUlu0b@newsletter";
+
+const SITE = "https://camaflixfilms.vercel.app";
+const S1_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+const S1_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const S2_URL = (process.env.SUPABASE_2_URL || "").replace(/\/+$/, "");
+const S2_KEY = process.env.SUPABASE_2_SERVICE_ROLE_KEY || "";
+const WA_CHANNEL_JID = (process.env.WA_CHANNEL_JID || "").trim();
+
+/* ------------------------------ helpers --------------------------------- */
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function firstText(...vals) {
+  for (const v of vals) {
+    const s = String(v || "").trim();
+    if (s) return s;
+  }
+  return "";
+}
+
+function shortDescription(desc, fallback) {
+  let s = String(desc || "").replace(/\s+/g, " ").trim();
+  if (!s) return fallback;
+  if (s.length <= 220) return s;
+  const cut = s.slice(0, 220);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > 120 ? cut.slice(0, lastSpace) : cut).replace(/[,.;:]$/, "") + "…";
+}
+
+/* Single canonical watch link only (lib/slug.js slugFor matches the live
+   /watch/<slug> routing in lib/api/watch.js). */
+function formatPost(e) {
+  const yearPart = e.year ? ` (${e.year})` : "";
+  return [
+    `*${e.title}${yearPart}* — Yasobanuwe na *${e.interpreter}*`,
+    `Genre: ${e.genre} | Country: ${e.country} | Year: ${e.year || "—"}`,
+    ``,
+    e.description,
+    ``,
+    `Kanda hano uyirebe (Click to Watch):`,
+    `${SITE}/watch/${encodeURIComponent(e.slug)}`,
+    `----------------------------------------`,
+  ].join("\n");
+}
+
+/* --------------------- session-key folder (base64) ----------------------- */
+
+/* The whole .wa-auth/ folder travels as ONE base64 string (a JSON map of
+   relative path -> base64 content) so it fits in the WA_CREDS_B64 secret. */
+function encodeAuthDir(dir) {
+  const map = {};
+  const walk = (rel) => {
+    for (const name of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
+      const child = rel ? `${rel}/${name.name}` : name.name;
+      if (name.isDirectory()) walk(child);
+      else map[child] = fs.readFileSync(path.join(dir, child)).toString("base64");
+    }
+  };
+  walk("");
+  return Buffer.from(JSON.stringify(map)).toString("base64");
+}
+
+function decodeAuthDir(dir, b64) {
+  const map = JSON.parse(Buffer.from(String(b64).trim(), "base64").toString("utf8"));
+  fs.rmSync(dir, { recursive: true, force: true });
+  for (const [rel, contentB64] of Object.entries(map)) {
+    const file = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, Buffer.from(contentB64, "base64"));
+  }
+}
+
+/* -------------------------- catalog (strict) ----------------------------- */
+
+async function fetchTable(baseUrl, key, table) {
+  const rows = [];
+  const pageSize = 1000;
+  for (let offset = 0; ; offset += pageSize) {
+    const res = await fetch(`${baseUrl}/rest/v1/${table}?select=*`, {
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        Range: `${offset}-${offset + pageSize - 1}`,
+        Prefer: "count=exact",
+      },
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!res.ok) throw new Error(`${table} fetch failed (offset ${offset}): HTTP ${res.status}`);
+    const chunk = await res.json();
+    rows.push(...chunk);
+    const total = Number((res.headers.get("content-range") || "").split("/")[1] || 0);
+    if (!chunk.length || (total && rows.length >= total) || chunk.length < pageSize) break;
+  }
+  return rows;
+}
+
+async function loadCatalog() {
+  const jobs = [];
+  if (S1_URL && S1_KEY) jobs.push(fetchTable(S1_URL, S1_KEY, "movies").then((r) => ({ rows: r, kind: "movie", src: "s1" })));
+  if (S2_URL && S2_KEY) jobs.push(fetchTable(S2_URL, S2_KEY, "series").then((r) => ({ rows: r, kind: "series", src: "s2" })));
+  const buckets = await Promise.all(jobs);
+  const entries = [];
+  for (const bucket of buckets) {
+    for (const row of bucket.rows) {
+      const title = String(row.title || "").trim();
+      if (!title) continue;
+      const slug = slugFor(row);
+      if (!slug) continue;
+      entries.push({
+        title,
+        slug,
+        type: bucket.kind,
+        interpreter: firstText(row.dubber, "CamaFlix Team"),
+        genre: firstText(row.genre, Array.isArray(row.genres) ? row.genres.join(", ") : "") || "—",
+        country: firstText(row.country, Array.isArray(row.countries) ? row.countries.join(", ") : "") || "—",
+        year: row.year ? String(row.year) : "",
+        description: shortDescription(
+          row.desc,
+          `Reba "${title}" yisobanuye mu Kinyarwanda kuri Camaflix Films.`
+        ),
+        createdRaw: String(row.created_at || ""),
+      });
+    }
+  }
+  return entries;
+}
+
+function loadPosted() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(POSTED_FILE, "utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePosted(slugs) {
+  fs.mkdirSync(path.dirname(POSTED_FILE), { recursive: true });
+  fs.writeFileSync(POSTED_FILE, JSON.stringify(slugs, null, 2) + "\n");
+}
+
+/* ------------------------------ sockets ---------------------------------- */
+
+function waitForOpen(sock, timeoutMs = 90000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("WhatsApp connection timed out")), timeoutMs);
+    sock.ev.on("connection.update", (u) => {
+      if (u.connection === "open") { clearTimeout(timer); resolve(); }
+      if (u.connection === "close") {
+        const code = u.lastDisconnect?.error?.output?.statusCode;
+        if (code === DisconnectReason.loggedOut) {
+          clearTimeout(timer);
+          reject(new Error("LOGGED_OUT"));
+        }
+      }
+    });
+  });
+}
+
+async function connect(version) {
+  const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+  const sock = makeWASocket({ ...(version ? { version } : {}), auth: state });
+  sock.ev.on("creds.update", saveCreds);
+  return sock;
+}
+
+/* ------------------------------ pair mode -------------------------------- */
+
+function printPairSecret(channelJid) {
+  const b64 = encodeAuthDir(AUTH_DIR);
+  const jid = channelJid || KNOWN_CHANNEL_JID;
+  if (SECRET_FILE) {
+    /* CI mode: write the secrets to a file (uploaded as a private
+       artifact) — NEVER print the raw base64 into public logs. */
+    fs.mkdirSync(path.dirname(path.resolve(SECRET_FILE)), { recursive: true });
+    const lines = [
+      "# WhatsApp Channel pairing secrets — paste each value into the", 
+      "# matching GitHub secret (Settings > Secrets and variables > Actions),", 
+      "# then DELETE this workflow run and the downloaded artifact.",
+      `WA_CHANNEL_JID=${jid}`,
+      `WA_CREDS_B64=${b64}`,
+      "",
+    ];
+    fs.writeFileSync(path.resolve(SECRET_FILE), lines.join("\n"));
+    console.log(`\n================ PAIRING COMPLETE ================`);
+    console.log(`Secrets written to ${SECRET_FILE} (not printed to logs):`);
+    console.log(`  WA_CREDS_B64  : ${b64.slice(0, 8)}...(${b64.length} chars)`);
+    console.log(`  WA_CHANNEL_JID: ${jid}`);
+    console.log(`Download the artifact wa-pairing-credentials from this run,`);
+    console.log(`copy the values into your repo secrets, then delete the run.`);
+    return;
+  }
+  console.log("\n================ PAIRING COMPLETE ================");
+  console.log("Copy this ENTIRE string into the GitHub secret WA_CREDS_B64");
+  console.log("(repo Settings > Secrets and variables > Actions > New secret):\n");
+  console.log(b64);
+  console.log("\nThen add the secret WA_CHANNEL_JID — your Channel's JID is its");
+  console.log("channel-page code + @newsletter, e.g. the Camaflix Channel link");
+  console.log("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b");
+  console.log(`becomes: ${KNOWN_CHANNEL_JID}`);
+}
+
+async function listOwnedChannels(sock, version) {
+  /* Baileys 7 has no single "list all newsletters" API — best effort:
+     validate a hinted JID (or the known Camaflix Channel), else guide
+     the URL->JID conversion. Returns the validated JID (or null). */
+  const candidates = [JID_HINT, KNOWN_CHANNEL_JID].filter(Boolean);
+  for (const candidate of candidates) {
+    const jid = candidate.includes("@") ? candidate : candidate + "@newsletter";
+    try {
+      const meta = await sock.newsletterMetadata("jid", jid);
+      console.log("Validated Channel:", JSON.stringify({ id: meta?.id, name: meta?.name }, null, 2));
+      return jid;
+    } catch (e) {
+      console.log(`Could not validate ${jid} (` + e.message + ") — double-check the channel-page code.");
+    }
+  }
+  console.log("\nChannel JID rule: https://whatsapp.com/channel/<CODE>  ->  <CODE>@newsletter");
+  return null;
+}
+
+async function pair() {
+  fs.mkdirSync(AUTH_DIR, { recursive: true });
+  const version = await fetchLatestBaileysVersion().catch(() => undefined);
+  let attempts = 0;
+  const start = async () => {
+    const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+    const sock = makeWASocket({ ...(version ? { version } : {}), auth: state });
+    sock.ev.on("creds.update", saveCreds);
+    sock.ev.on("connection.update", async (u) => {
+      if (u.qr && attempts <= 3) {
+        console.log("Scan this QR in WhatsApp: Settings > Linked Devices > Link a Device\n");
+        QR.generate(u.qr, { small: true });
+        console.log("(or re-run with  --phone=2507...  for a pairing code)");
+      }
+      if (u.connection === "open") {
+        console.log("Connected as", state.creds?.me?.name || state.creds?.me?.wid || "(unknown)");
+        let jid = null;
+        try { jid = await listOwnedChannels(sock, version); } catch (e) { console.log("channel listing skipped:", e.message); }
+        printPairSecret(jid);
+        try { sock.end(undefined); } catch { /* already closed */ }
+        process.exit(0);
+      }
+      if (u.connection === "close") {
+        const code = u.lastDisconnect?.error?.output?.statusCode;
+        if (code === DisconnectReason.loggedOut) {
+          console.error("Session was logged out — delete .wa-auth/ and re-run --pair.");
+          process.exit(1);
+        }
+        if (attempts++ < 3) {
+          console.log(`reconnecting (${attempts}/3)...`);
+          setTimeout(start, 3000);
+        } else {
+          console.error("Could not connect after 3 attempts — check your internet and re-run --pair.");
+          process.exit(1);
+        }
+      }
+    });
+    if (PHONE && !state.creds?.registered) {
+      try {
+        const code = await sock.requestPairingCode(PHONE);
+        const formatted = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
+        console.log(`\nEnter this code in WhatsApp > Linked Devices > Link with phone number (+${PHONE}):`);
+        console.log(`=== PAIRING CODE: ${formatted} ===`);
+        console.log(`\n(You have ~2 minutes to enter it before it expires.)\n`);
+      } catch (e) {
+        console.error("Pairing-code request failed:", e.message, "- scan the QR instead.");
+      }
+    }
+  };
+  if (PAIR_TIMEOUT) {
+    setTimeout(() => {
+      console.error(`\nPairing window timed out after ${Math.round(PAIR_TIMEOUT / 1000)}s — the phone never linked.`);
+      console.error("Re-run the workflow and enter the NEW pairing code within 2 minutes.");
+      process.exit(1);
+    }, PAIR_TIMEOUT).unref();
+  }
+  await start();
+}
+
+/* ---------------------------- publish mode ------------------------------- */
+
+async function publish() {
+  if (!process.env.WA_CREDS_B64) {
+    console.error(
+      "WA_CREDS_B64 is not set yet.\n\n" +
+      "1. Run locally:  node scripts/whatsapp-autopost.mjs --pair   (scan QR / use --phone=2507...)\n" +
+      "2. Copy the printed base64 string into the GitHub secret WA_CREDS_B64\n" +
+      "   (Settings > Secrets and variables > Actions).\n" +
+      "3. Add the secret WA_CHANNEL_JID (<channel-code>@newsletter).\n" +
+      "4. Re-run this workflow (or this script with --publish)."
+    );
+    process.exit(1);
+  }
+  if (!WA_CHANNEL_JID || !WA_CHANNEL_JID.endsWith("@newsletter")) {
+    console.error("WA_CHANNEL_JID must be set to your Channel JID, e.g. 0029Vb9BtmLHQbS4UHSUlu0b@newsletter");
+    process.exit(1);
+  }
+  if (!S1_URL || !S1_KEY || !S2_URL || !S2_KEY) {
+    console.error("Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_2_URL, SUPABASE_2_SERVICE_ROLE_KEY (movies on Server 1, series on Server 2).");
+    process.exit(1);
+  }
+
+  decodeAuthDir(AUTH_DIR, process.env.WA_CREDS_B64);
+
+  const posted = loadPosted();
+  const postedSet = new Set(posted);
+  const all = await loadCatalog();
+  const pending = all
+    .filter((e) => !postedSet.has(e.slug))
+    .sort((a, b) => String(b.createdRaw || "").localeCompare(String(a.createdRaw || "")))
+    .slice(0, BATCH);
+
+  if (!pending.length) {
+    console.log("Nothing new to post — all catalog titles are already recorded in data/whatsapp-posted.json.");
+    process.exit(0);
+  }
+  console.log(`publishing ${pending.length} title(s) to ${WA_CHANNEL_JID}:`);
+  for (const e of pending) console.log(`  - ${e.title} (${e.slug})`);
+
+  const version = await fetchLatestBaileysVersion().catch(() => undefined);
+  const sock = await connect(version);
+  try {
+    await waitForOpen(sock);
+  } catch (e) {
+    if (e.message === "LOGGED_OUT") {
+      console.error("WA session expired/logged out — re-run --pair locally and update the WA_CREDS_B64 secret.");
+    } else {
+      console.error("Could not connect to WhatsApp:", e.message);
+    }
+    process.exit(1);
+  }
+  console.log("connected to WhatsApp — posting...");
+
+  let sent = 0;
+  for (const e of pending) {
+    try {
+      await sock.sendMessage(WA_CHANNEL_JID, { text: formatPost(e) });
+      posted.push(e.slug);
+      postedSet.add(e.slug);
+      savePosted(posted);
+      sent += 1;
+      console.log(`posted: ${e.title} (${sent}/${pending.length})`);
+    } catch (eSend) {
+      console.error(`FAILED to post ${e.title}:`, eSend.message);
+      break; /* keep already-posted markers; retry remaining next run */
+    }
+    if (sent < pending.length) await sleep(4000); /* let WhatsApp generate the link preview */
+  }
+
+  try { sock.end(undefined); } catch { /* already closed */ }
+  console.log(`\ndone: ${sent}/${pending.length} posted; data/whatsapp-posted.json now tracks ${posted.length} slugs.`);
+  process.exit(sent > 0 ? 0 : 1);
+}
+
+/* -------------------------------- main ----------------------------------- */
+
+(MODE === "pair" ? pair() : publish()).catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
