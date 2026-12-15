@@ -1,0 +1,51 @@
+name: WhatsApp Channel auto-post
+
+on:
+  schedule:
+    # Every 4 hours: post newest unposted titles automatically.
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: 'How many titles to post this run'
+        type: string
+        default: '2'
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Post newest titles to the WhatsApp Channel (Baileys)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_2_URL: ${{ secrets.SUPABASE_2_URL }}
+          SUPABASE_2_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_2_SERVICE_ROLE_KEY }}
+          WA_CREDS_B64: ${{ secrets.WA_CREDS_B64 }}
+          WA_CHANNEL_JID: ${{ secrets.WA_CHANNEL_JID }}
+        run: node scripts/whatsapp-autopost.mjs --publish --batch=${{ github.event.inputs.batch || '2' }}
+
+      - name: Commit posted-title tracker back to the branch
+        if: always()
+        run: |
+          git config user.name "camaradeniyonizeye-ship-it"
+          git config user.email "camaradeniyonizeye@gmail.com"
+          git add data/whatsapp-posted.json
+          if git diff --cached --quiet; then
+            echo "No posted-title updates to commit."
+          else
+            git commit -m "[skip ci] WhatsApp auto-post: update posted-title tracker"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
