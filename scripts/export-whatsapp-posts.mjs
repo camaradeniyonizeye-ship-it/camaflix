@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /* scripts/export-whatsapp-posts.mjs — ready-to-paste WhatsApp Channel posts.
 
-   Data discipline (strict): movies are read ONLY from SUPABASE_URL
-   (Server 1, table public.movies); series are read ONLY from SUPABASE_2_URL
-   (Server 2, table public.series). NO dual-reads across servers and no
-   writes anywhere. When the DB env vars are absent (local run), it falls
+   Data discipline (strict, READ-ONLY with mirror failover): movies are
+   read from SUPABASE_URL (Server 1, public.movies) FIRST, failing over to
+   the movie mirrors (SUPABASE_MOVIES_2_*, SUPABASE_MOVIES_3_*) only if the
+   primary fails or is unconfigured; series read from SUPABASE_2_URL
+   (public.series) first, failing over to SUPABASE_SERIES_2_* /
+   SUPABASE_SERIES_3_* the same way. NO dual-reads (one source wins), NO
+   writes anywhere. When no DB source is available (local run), it falls
    back to the matching bucket in data/catalog-fallback.json.
 
    Flags:
@@ -24,6 +27,11 @@ import path from "node:path";
    so every /watch/<slug> link matches the live routing in lib/api/watch.js. */
 import slugPkg from "../lib/slug.js";
 const { slugFor } = slugPkg;
+import {
+  movieSources,
+  seriesSources,
+  readTableWithFailover,
+} from "../lib/db-read-failover.mjs";
 
 /* ----------------------------- CLI flags -------------------------------- */
 
@@ -41,10 +49,6 @@ const QUERY = flag("query", "").trim().toLowerCase();
 const OUT_BASE = flag("out", "out/whatsapp-channel-posts").replace(/\.txt$|\.json$/, "");
 
 const SITE = "https://camaflixfilms.vercel.app";
-const S1_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
-const S1_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-const S2_URL = (process.env.SUPABASE_2_URL || "").replace(/\/+$/, "");
-const S2_KEY = process.env.SUPABASE_2_SERVICE_ROLE_KEY || "";
 
 /* ------------------------------ helpers --------------------------------- */
 
@@ -98,49 +102,21 @@ function pickCountry(row) {
 
 /* ------------------------- data loading (strict) ------------------------- */
 
-async function fetchTable(baseUrl, key, table) {
-  const rows = [];
-  const pageSize = 1000;
-  for (let offset = 0; ; offset += pageSize) {
-    const res = await fetch(`${baseUrl}/rest/v1/${table}?select=*`, {
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        Range: `${offset}-${offset + pageSize - 1}`,
-        Prefer: "count=exact",
-      },
-      signal: AbortSignal.timeout(30000),
-    });
-    if (!res.ok) {
-      throw new Error(`${table} fetch failed (offset ${offset}): HTTP ${res.status}`);
-    }
-    const chunk = await res.json();
-    rows.push(...chunk);
-    const total = Number((res.headers.get("content-range") || "").split("/")[1] || 0);
-    if (!chunk.length || (total && rows.length >= total) || chunk.length < pageSize) break;
-  }
-  return rows;
-}
-
 function fallbackRows(kind) {
   const file = path.resolve("data/catalog-fallback.json");
   const fb = JSON.parse(fs.readFileSync(file, "utf8"));
   return Array.isArray(fb[kind]) ? fb[kind] : [];
 }
 
-async function loadBucket(kind, table, url, key) {
-  if (url && key) {
-    try {
-      const rows = await fetchTable(url, key, table);
-      console.log(`source: ${table} via Supabase (${url}) — ${rows.length} rows`);
-      return { rows, source: "supabase" };
-    } catch (e) {
-      console.error(`WARN: ${table} fetch failed (${e.message}) — falling back to data/catalog-fallback.json`);
-    }
-  }
-  const rows = fallbackRows(kind);
-  console.log(`source: ${kind} via data/catalog-fallback.json fallback — ${rows.length} rows`);
-  return { rows, source: "fallback" };
+async function loadBucket(kind, table) {
+  /* Primary first, mirrors only on failure (read-only failover). */
+  const sources = kind === "movies" ? movieSources() : seriesSources();
+  const { rows, source, errors } = await readTableWithFailover(sources, table);
+  if (rows.length || source !== "none") return { rows, source };
+  if (errors.length) console.error(`${table}: all sources failed — ${errors.join(" | ")}`);
+  const fb = fallbackRows(kind);
+  console.log(`source: ${kind} via data/catalog-fallback.json fallback — ${fb.length} rows`);
+  return { rows: fb, source: "fallback" };
 }
 
 /* ------------------------------ entries --------------------------------- */
@@ -195,8 +171,8 @@ async function main() {
   console.log(`export-whatsapp-posts: limit=${LIMIT || "all"} type=${TYPE}${SLUG_FILTER ? ` slug=${SLUG_FILTER}` : ""}${QUERY ? ` query="${QUERY}"` : ""}`);
 
   const [moviesBucket, seriesBucket] = await Promise.all([
-    TYPE === "series" ? Promise.resolve(null) : loadBucket("movies", "movies", S1_URL, S1_KEY),
-    TYPE === "movies" ? Promise.resolve(null) : loadBucket("series", "series", S2_URL, S2_KEY),
+    TYPE === "series" ? Promise.resolve(null) : loadBucket("movies", "movies"),
+    TYPE === "movies" ? Promise.resolve(null) : loadBucket("series", "series"),
   ]);
 
   const entries = [];
