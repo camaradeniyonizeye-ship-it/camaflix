@@ -1,0 +1,37 @@
+name: Render Paramount Intro
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright & FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Render 9:16 and 16:9 Paramount Intros
+        run: node scripts/render-paramount-intro.mjs
+
+      - name: Upload MP4 Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: camaflix-paramount-intros
+          path: out/camaflix-paramount-*.mp4
+          retention-days: 14

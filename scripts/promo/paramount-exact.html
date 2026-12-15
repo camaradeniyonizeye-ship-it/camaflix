@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Camaflix Films — Paramount Intro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #030612; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+const params = new URLSearchParams(location.search);
+const W = parseInt(params.get('w') || '1080', 10);
+const H = parseInt(params.get('h') || '1920', 10);
+const isVertical = H > W;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0b1630, 0.0085);
+
+const camera = new THREE.PerspectiveCamera(isVertical ? 58 : 44, W / H, 0.1, 600);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(W, H), 0.72, 0.45, 0.78);
+composer.addPass(bloomPass);
+
+const skyGeo = new THREE.SphereGeometry(280, 32, 24);
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  uniforms: {
+    uTop: { value: new THREE.Color(0x03081a) },
+    uMid: { value: new THREE.Color(0x132b5e) },
+    uHorizon: { value: new THREE.Color(0xd98a4e) },
+    uSunDir: { value: new THREE.Vector3(0, 0.14, -1).normalize() }
+  },
+  vertexShader: 'varying vec3 vWorld; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vWorld=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }',
+  fragmentShader: 'varying vec3 vWorld; uniform vec3 uTop,uMid,uHorizon,uSunDir; void main(){ vec3 d=normalize(vWorld); float h=clamp(d.y*2.2,0.0,1.0); vec3 col=mix(uHorizon,uMid,smoothstep(0.0,0.35,h)); col=mix(col,uTop,smoothstep(0.28,0.95,h)); float sun=max(dot(d,uSunDir),0.0); col+=vec3(1.0,0.72,0.36)*pow(sun,18.0)*0.65; col+=vec3(1.0,0.92,0.75)*pow(sun,140.0)*0.95; gl_FragColor=vec4(col,1.0); }'
+});
+scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+const waterGeo = new THREE.PlaneGeometry(400, 400, 120, 120);
+waterGeo.rotateX(-Math.PI / 2);
+const waterMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 },
+    uSkyTop: { value: new THREE.Color(0x07132c) },
+    uHorizon: { value: new THREE.Color(0xc97b42) }
+  },
+  vertexShader: 'uniform float uTime; varying vec3 vPos,vNormal; void main(){ vec3 p=position; p.y+=sin(p.x*0.35+uTime*2.4)*cos(p.z*0.28+uTime*1.9)*0.09+sin(p.x*0.9-uTime*3.1)*0.04; vPos=(modelMatrix*vec4(p,1.0)).xyz; vNormal=normalize(vec3(-cos(p.x*0.35+uTime*2.4)*0.04,1.0,-sin(p.z*0.28+uTime*1.9)*0.04)); gl_Position=projectionMatrix*viewMatrix*vec4(vPos,1.0); }',
+  fragmentShader: 'varying vec3 vPos,vNormal; uniform vec3 uSkyTop,uHorizon; void main(){ vec3 V=normalize(cameraPosition-vPos); vec3 R=reflect(-V,normalize(vNormal)); float fresnel=pow(1.0-max(dot(V,normalize(vNormal)),0.0),3.0); vec3 base=mix(uSkyTop,uHorizon*0.72,clamp(1.0-abs(R.y)*3.0,0.0,1.0)); float sunPath=pow(max(dot(normalize(vec3(R.x,0.0,R.z)),vec3(0.0,0.0,-1.0)),0.0),28.0); base+=vec3(1.0,0.75,0.42)*sunPath*0.65; gl_FragColor=vec4(mix(base,uHorizon,fresnel*0.38),1.0); }'
+});
+const water = new THREE.Mesh(waterGeo, waterMat);
+water.position.y = -2.2;
+scene.add(water);
+
+function createRidge(xPos, zPos, scaleX, scaleY) {
+  const geo = new THREE.ConeGeometry(scaleX, scaleY, 7);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i), vz = pos.getZ(i);
+    const n = Math.sin(vx * 0.5 + vz * 0.7) * 1.4;
+    pos.setX(i, vx + n);
+    pos.setZ(i, vz + n * 0.8);
+  }
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x0e1c38, roughness: 0.92, metalness: 0.05 });
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(xPos, -2.2 + scaleY * 0.45, zPos);
+  return m;
+}
+scene.add(createRidge(-34, -88, 26, 22));
+scene.add(createRidge(36, -92, 28, 24));
+scene.add(createRidge(-55, -75, 22, 17));
+scene.add(createRidge(56, -78, 24, 18));
+
+const monumentGroup = new THREE.Group();
+monumentGroup.position.set(0, 7.5, -52);
+scene.add(monumentGroup);
+
+function buildCamaflixLogoShape() {
+  const shape = new THREE.Shape();
+  const outerR = 11.2, innerR = 6.6;
+  const startAngle = 0.58, endAngle = Math.PI * 2 - 0.58;
+  shape.absarc(0, 0, outerR, startAngle, endAngle, false);
+  shape.absarc(0, 0, innerR, endAngle, startAngle, true);
+  shape.closePath();
+  return shape;
+}
+
+const logoExtrude = new THREE.ExtrudeGeometry(buildCamaflixLogoShape(), {
+  depth: 3.4, bevelEnabled: true, bevelSegments: 5, steps: 2, bevelSize: 0.55, bevelThickness: 0.65
+});
+logoExtrude.center();
+
+const logoMat = new THREE.MeshStandardMaterial({
+  color: 0xffc857, emissive: 0xd94e1f, emissiveIntensity: 0.85, metalness: 0.88, roughness: 0.18
+});
+monumentGroup.add(new THREE.Mesh(logoExtrude, logoMat));
+
+const coreGeo = new THREE.TorusGeometry(8.9, 0.32, 16, 80, Math.PI * 2 - 1.25);
+coreGeo.rotateZ(0.625);
+const coreRing = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: 0xffe6a3 }));
+coreRing.position.z = 2.15;
+monumentGroup.add(coreRing);
+
+const rayCanvas = document.createElement('canvas');
+rayCanvas.width = 512; rayCanvas.height = 512;
+const rctx = rayCanvas.getContext('2d');
+const rgrad = rctx.createRadialGradient(256, 256, 12, 256, 256, 250);
+rgrad.addColorStop(0, 'rgba(255, 232, 165, 0.95)');
+rgrad.addColorStop(0.32, 'rgba(255, 168, 76, 0.45)');
+rgrad.addColorStop(0.7, 'rgba(217, 108, 44, 0.12)');
+rgrad.addColorStop(1, 'rgba(217, 108, 44, 0)');
+rctx.fillStyle = rgrad;
+rctx.fillRect(0, 0, 512, 512);
+rctx.save();
+rctx.translate(256, 256);
+for (let i = 0; i < 24; i++) {
+  rctx.rotate((Math.PI * 2) / 24);
+  rctx.fillStyle = 'rgba(255, 224, 150, 0.08)';
+  rctx.beginPath();
+  rctx.moveTo(0, 0);
+  rctx.lineTo(-10, -250);
+  rctx.lineTo(10, -250);
+  rctx.closePath();
+  rctx.fill();
+}
+rctx.restore();
+const rayPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(54, 54),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rayCanvas), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+rayPlane.position.z = -3.5;
+monumentGroup.add(rayPlane);
+
+const cloudCanvas = document.createElement('canvas');
+cloudCanvas.width = 256; cloudCanvas.height = 256;
+const cctx = cloudCanvas.getContext('2d');
+const cgrad = cctx.createRadialGradient(128, 128, 10, 128, 128, 124);
+cgrad.addColorStop(0, 'rgba(220, 185, 165, 0.42)');
+cgrad.addColorStop(0.5, 'rgba(95, 118, 168, 0.18)');
+cgrad.addColorStop(1, 'rgba(20, 35, 70, 0)');
+cctx.fillStyle = cgrad;
+cctx.fillRect(0, 0, 256, 256);
+const cloudTex = new THREE.CanvasTexture(cloudCanvas);
+
+const clouds = [];
+for (let i = 0; i < 28; i++) {
+  const cm = new THREE.Mesh(
+    new THREE.PlaneGeometry(24 + (i % 5) * 6, 11 + (i % 3) * 3),
+    new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, depthWrite: false, opacity: 0.78 })
+  );
+  const side = i % 2 === 0 ? -1 : 1;
+  cm.position.set(side * (4 + (i * 2.3) % 28), -1.2 + (i % 4) * 1.3, -44 - (i % 7) * 2.5);
+  clouds.push({ mesh: cm, baseX: cm.position.x });
+  scene.add(cm);
+}
+
+function createStarGeometry() {
+  const s = new THREE.Shape();
+  const spikes = 5, outer = 0.85, inner = 0.36;
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? outer : inner;
+    const a = (i * Math.PI) / spikes + Math.PI / 2;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r;
+    if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
+  }
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, {
+    depth: 0.22, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.08, bevelThickness: 0.08
+  });
+  g.center();
+  return g;
+}
+
+const starGeo = createStarGeometry();
+const starMat = new THREE.MeshStandardMaterial({
+  color: 0xfff3cc, emissive: 0xffb84d, emissiveIntensity: 0.75, metalness: 0.9, roughness: 0.15
+});
+
+const STAR_COUNT = 22;
+const stars = [];
+const haloRadius = 16.8;
+for (let i = 0; i < STAR_COUNT; i++) {
+  const mesh = new THREE.Mesh(starGeo, starMat);
+  const frac = i / (STAR_COUNT - 1);
+  const arcAngle = THREE.MathUtils.lerp(Math.PI * 1.26, -Math.PI * 0.26, frac);
+  const target = new THREE.Vector3(Math.cos(arcAngle) * haloRadius, 7.5 + Math.sin(arcAngle) * haloRadius, -49.5);
+  const side = i % 2 === 0 ? -1 : 1;
+  const start = new THREE.Vector3(side * (7 + (i % 4) * 2.5), -1.1 + (i % 3) * 0.4, 28 - i * 1.4);
+  stars.push({ mesh, target, start, index: i });
+  scene.add(mesh);
+}
+
+function createWordmarkMesh() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048; canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const grad = ctx.createLinearGradient(0, 120, 0, 340);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.35, '#ffe7a3');
+  grad.addColorStop(0.65, '#e8a838');
+  grad.addColorStop(1, '#fff5d6');
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
+  ctx.font = 'italic bold 195px Georgia, "Times New Roman", serif';
+  ctx.fillStyle = grad;
+  ctx.fillText('Camaflix Films', 1024, 235);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255, 245, 210, 0.85)';
+  ctx.strokeText('Camaflix Films', 1024, 235);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = 8;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false });
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(31, 7.75), mat);
+  plane.position.set(0, 6.2, -47.2);
+  return { plane, mat };
+}
+const wordmark = createWordmarkMesh();
+scene.add(wordmark.plane);
+
+function createFooterMesh() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1600; canvas.height = 160;
+  const ctx = canvas.getContext('2d');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 42px Georgia, serif';
+  ctx.fillStyle = 'rgba(245, 232, 205, 0.92)';
+  ctx.fillText('C A M A F L I X F I L M S . V E R C E L . A P P', 800, 80);
+  const tex = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false });
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(24, 2.4), mat);
+  plane.position.set(0, -5.8, -46);
+  return { plane, mat };
+}
+const footer = createFooterMesh();
+scene.add(footer.plane);
+
+scene.add(new THREE.AmbientLight(0x3a568c, 1.3));
+const sunLight = new THREE.DirectionalLight(0xffcf87, 3.2);
+sunLight.position.set(0, 18, -75);
+scene.add(sunLight);
+const frontFill = new THREE.PointLight(0xffb454, 4.5, 95);
+frontFill.position.set(0, 9, -28);
+scene.add(frontFill);
+
+window.renderAtTime = function(t) {
+  waterMat.uniforms.uTime.value = t;
+  const camFly = THREE.MathUtils.smoothstep(t, 0.0, 8.8);
+  const zPos = THREE.MathUtils.lerp(42, isVertical ? 6.5 : -4.0, camFly);
+  const yPos = THREE.MathUtils.lerp(-0.95, 6.6, THREE.MathUtils.smoothstep(t, 1.5, 9.0));
+  camera.position.set(0, yPos, zPos);
+  const lookY = THREE.MathUtils.lerp(-0.5, 6.8, THREE.MathUtils.smoothstep(t, 1.2, 8.5));
+  camera.lookAt(0, lookY, -52);
+
+  const rise = THREE.MathUtils.smoothstep(t, 2.2, 8.5);
+  monumentGroup.position.y = THREE.MathUtils.lerp(3.8, 7.5, rise);
+  logoMat.emissiveIntensity = THREE.MathUtils.lerp(0.45, 1.15, THREE.MathUtils.smoothstep(t, 4.0, 10.5));
+  rayPlane.rotation.z = t * 0.08;
+
+  for (const c of clouds) {
+    c.mesh.position.x = c.baseX + Math.sin(t * 0.35 + c.baseX) * 1.4;
+  }
+
+  for (const s of stars) {
+    const delay = s.index * 0.16;
+    const localT = THREE.MathUtils.clamp((t - delay) / 5.4, 0, 1);
+    const ease = 1 - Math.pow(1 - localT, 3);
+    const mid = new THREE.Vector3(s.target.x * 1.35, Math.max(s.target.y + 6.5, 14), -22);
+    const p1 = new THREE.Vector3().lerpVectors(s.start, mid, ease);
+    const p2 = new THREE.Vector3().lerpVectors(mid, s.target, ease);
+    s.mesh.position.lerpVectors(p1, p2, ease);
+    s.mesh.rotation.z = (1 - ease) * Math.PI * 4;
+    s.mesh.rotation.y = (1 - ease) * Math.PI * 2;
+    s.mesh.scale.setScalar(THREE.MathUtils.lerp(1.35, 1.0, ease));
+  }
+
+  const wordReveal = THREE.MathUtils.smoothstep(t, 8.8, 11.2);
+  wordmark.mat.opacity = wordReveal;
+  wordmark.plane.scale.setScalar(THREE.MathUtils.lerp(0.92, 1.0, wordReveal));
+  footer.mat.opacity = THREE.MathUtils.smoothstep(t, 9.8, 11.8);
+
+  const glint = Math.sin(THREE.MathUtils.clamp((t - 12.0) / 2.2, 0, 1) * Math.PI);
+  bloomPass.strength = 0.72 + glint * 0.32;
+
+  composer.render();
+};
+
+window.renderAtTime(0);
+window.__READY__ = true;
+</script>
+</body>
+</html>
