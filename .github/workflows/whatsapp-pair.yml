@@ -7,6 +7,11 @@ on:
         description: "Secondary WhatsApp number with country code (e.g. 2507XXXXXXXX)"
         required: true
         type: string
+      pair_code:
+        description: "8-character pairing code to use (default CAMAFLIX)"
+        required: false
+        type: string
+        default: "CAMAFLIX"
 
 permissions:
   contents: read
@@ -29,7 +34,7 @@ jobs:
         run: npm ci
 
       - name: Pair WhatsApp device (enter the printed code within 2 minutes)
-        run: node scripts/whatsapp-autopost.mjs --pair --phone=${{ inputs.phone }} --secret-file=out/wa-pairing.txt --pair-timeout=150000
+        run: node scripts/whatsapp-autopost.mjs --pair --phone=${{ inputs.phone }} --pair-code=${{ inputs.pair_code || 'CAMAFLIX' }} --secret-file=out/wa-pairing.txt --pair-timeout=150000
 
       - name: Upload pairing credentials (1-day private artifact)
         uses: actions/upload-artifact@v4

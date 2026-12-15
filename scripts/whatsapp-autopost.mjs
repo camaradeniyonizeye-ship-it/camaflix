@@ -66,6 +66,10 @@ const PAIR_TIMEOUT = (() => {
   const n = parseInt(flag("pair-timeout", "0"), 10);
   return Number.isFinite(n) && n > 0 ? n : 0;
 })();
+/* Custom 8-char pairing code (Baileys requestPairingCode 2nd arg) — lets
+   the owner KNOW the code in advance (e.g. CAMAFLIX) instead of racing to
+   read a random one from CI logs. */
+const PAIR_CODE = flag("pair-code", "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 /* The Camaflix Channel JID is derived from the public channel link
    (https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b): */
@@ -313,11 +317,23 @@ async function pair() {
       await sleep(2000);
       for (let tries = 1; tries <= 2; tries++) {
         try {
-          const code = await sock.requestPairingCode(PHONE);
+          const custom = PAIR_CODE.length === 8 ? PAIR_CODE : undefined;
+          const code = await (custom
+            ? sock.requestPairingCode(PHONE, custom).catch(() => sock.requestPairingCode(PHONE))
+            : sock.requestPairingCode(PHONE));
           const formatted = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
           console.log(`\nEnter this code in WhatsApp > Linked Devices > Link with phone number (+${PHONE}):`);
           console.log(`=== PAIRING CODE: ${formatted} ===`);
           console.log(`\n(You have ~2 minutes to enter it before it expires.)\n`);
+          /* Make the code impossible to miss in CI: GitHub run-annotation
+             banner (top of the run summary) + the job summary page. */
+          console.log(`::notice title=Pairing Code::Enter ${formatted} on the phone now (expires in ~2 minutes)`);
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            fs.appendFileSync(
+              process.env.GITHUB_STEP_SUMMARY,
+              "# \ud83d\udcf1 Pairing Code\n\n# `" + formatted + "`\n\nEnter it on the phone: WhatsApp \u2192 Linked Devices \u2192 Link with phone number (expires ~2 min).\n"
+            );
+          }
           return;
         } catch (e) {
           console.error(`Pairing-code request failed (try ${tries}/2):`, e.message);
