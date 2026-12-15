@@ -254,10 +254,14 @@ async function startSock() {
       try {
         if (!m || !m.key || m.key.fromMe) continue;
         const jid = m.key.remoteJid || "";
-        if (!jid.endsWith("@s.whatsapp.net")) continue; /* ignore groups/newsletters/status */
+        /* DMs only — accept classic @s.whatsapp.net JIDs AND new-style @lid JIDs
+           (WhatsApp now delivers many private chats as <number>@lid; without this
+           the bot silently ignores them and never replies) */
+        if (!jid.endsWith("@s.whatsapp.net") && !jid.endsWith("@lid")) continue; /* ignore groups/newsletters/status */
+        const inner = m.message?.ephemeralMessage?.message || m.message; /* unwrap view-once/ephemeral */
         const text =
-          m.message?.conversation ||
-          m.message?.extendedTextMessage?.text ||
+          inner?.conversation ||
+          inner?.extendedTextMessage?.text ||
           "";
         if (!text.trim()) continue;
 
