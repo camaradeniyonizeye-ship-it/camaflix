@@ -293,7 +293,10 @@ async function listOwnedChannels(sock, version) {
 
 async function pair() {
   fs.mkdirSync(AUTH_DIR, { recursive: true });
-  const version = await fetchLatestBaileysVersion().catch(() => undefined);
+  /* fetchLatestBaileysVersion() returns { version: [x,y,z], isLatest } —
+     Baileys' config.version expects the ARRAY (config.version.join), so
+     unwrap .version; passing the object crashes connection validation. */
+  const version = (await fetchLatestBaileysVersion().catch(() => undefined))?.version;
   let attempts = 0;
   const start = async () => {
     const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
@@ -390,7 +393,7 @@ async function publish() {
   console.log(`publishing ${pending.length} title(s) to ${WA_CHANNEL_JID}:`);
   for (const e of pending) console.log(`  - ${e.title} (${e.slug})`);
 
-  const version = await fetchLatestBaileysVersion().catch(() => undefined);
+  const version = (await fetchLatestBaileysVersion().catch(() => undefined))?.version;
   const sock = await connect(version);
   try {
     await waitForOpen(sock);
