@@ -44,6 +44,11 @@ import makeWASocket, {
 import QR from "qrcode-terminal";
 import slugPkg from "../lib/slug.js";
 const { slugFor } = slugPkg;
+import {
+  movieSources,
+  seriesSources,
+  readTableWithFailover,
+} from "../lib/db-read-failover.mjs";
 
 /* ------------------------------- flags ---------------------------------- */
 
@@ -76,10 +81,6 @@ const PAIR_CODE = flag("pair-code", "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const KNOWN_CHANNEL_JID = "0029Vb9BtmLHQbS4UHSUlu0b@newsletter";
 
 const SITE = "https://camaflixfilms.vercel.app";
-const S1_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
-const S1_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-const S2_URL = (process.env.SUPABASE_2_URL || "").replace(/\/+$/, "");
-const S2_KEY = process.env.SUPABASE_2_SERVICE_ROLE_KEY || "";
 const WA_CHANNEL_JID = (process.env.WA_CHANNEL_JID || "").trim();
 
 /* ------------------------------ helpers --------------------------------- */
@@ -158,33 +159,22 @@ function decodeAuthDir(dir, b64) {
 
 /* -------------------------- catalog (strict) ----------------------------- */
 
-async function fetchTable(baseUrl, key, table) {
-  const rows = [];
-  const pageSize = 1000;
-  for (let offset = 0; ; offset += pageSize) {
-    const res = await fetch(`${baseUrl}/rest/v1/${table}?select=*`, {
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        Range: `${offset}-${offset + pageSize - 1}`,
-        Prefer: "count=exact",
-      },
-      signal: AbortSignal.timeout(30000),
-    });
-    if (!res.ok) throw new Error(`${table} fetch failed (offset ${offset}): HTTP ${res.status}`);
-    const chunk = await res.json();
-    rows.push(...chunk);
-    const total = Number((res.headers.get("content-range") || "").split("/")[1] || 0);
-    if (!chunk.length || (total && rows.length >= total) || chunk.length < pageSize) break;
-  }
-  return rows;
-}
-
 async function loadCatalog() {
+  /* Read-only mirror failover: primary first (Server 1 movies / Server 2
+     series), mirrors only if the primary fails or is unconfigured. */
   const jobs = [];
-  if (S1_URL && S1_KEY) jobs.push(fetchTable(S1_URL, S1_KEY, "movies").then((r) => ({ rows: r, kind: "movie", src: "s1" })));
-  if (S2_URL && S2_KEY) jobs.push(fetchTable(S2_URL, S2_KEY, "series").then((r) => ({ rows: r, kind: "series", src: "s2" })));
-  const buckets = await Promise.all(jobs);
+  jobs.push(
+    readTableWithFailover(movieSources(), "movies").then((r) => ({ ...r, kind: "movie" }))
+  );
+  jobs.push(
+    readTableWithFailover(seriesSources(), "series").then((r) => ({ ...r, kind: "series" }))
+  );
+  const buckets = (await Promise.all(jobs)).filter((b) => b.rows.length > 0);
+  for (const b of buckets) {
+    if (b.source === "none" && b.errors.length) {
+      console.error(`WARN: ${b.kind} catalog unavailable (${b.errors.join(" | ")}) — skipping ${b.kind} this run.`);
+    }
+  }
   const entries = [];
   for (const bucket of buckets) {
     for (const row of bucket.rows) {
@@ -415,8 +405,12 @@ async function publish() {
     console.error("WA_CHANNEL_JID must be set to your Channel JID, e.g. 0029Vb9BtmLHQbS4UHSUlu0b@newsletter");
     process.exit(1);
   }
-  if (!S1_URL || !S1_KEY || !S2_URL || !S2_KEY) {
-    console.error("Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_2_URL, SUPABASE_2_SERVICE_ROLE_KEY (movies on Server 1, series on Server 2).");
+  const moviesConfigured = movieSources().some((s) => s.url && s.key);
+  const seriesConfigured = seriesSources().some((s) => s.url && s.key);
+  if (!moviesConfigured || !seriesConfigured) {
+    console.error(
+      "No catalog source configured. Set SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (movies primary) and SUPABASE_2_URL + SUPABASE_2_SERVICE_ROLE_KEY (series primary) — or at least one mirror pair each: SUPABASE_MOVIES_2_URL/KEY, SUPABASE_SERIES_2_URL/KEY."
+    );
     process.exit(1);
   }
 
