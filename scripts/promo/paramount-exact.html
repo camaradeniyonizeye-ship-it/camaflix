@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Camaflix Films — Paramount Intro</title>
+  <title>Camaflix Films — Photorealistic Paramount Intro</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #030612; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #040916; }
     canvas { display: block; width: 100%; height: 100%; }
   </style>
 </head>
@@ -20,6 +20,8 @@
 </script>
 <script type="module">
 import * as THREE from 'three';
+import { Water } from 'three/addons/objects/Water.js';
+import { Sky } from 'three/addons/objects/Sky.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -29,159 +31,291 @@ const W = parseInt(params.get('w') || '1080', 10);
 const H = parseInt(params.get('h') || '1920', 10);
 const isVertical = H > W;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 renderer.setSize(W, H, false);
 renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x0b1630, 0.0085);
+scene.fog = new THREE.FogExp2(0x16243d, 0.0034);
 
-const camera = new THREE.PerspectiveCamera(isVertical ? 58 : 44, W / H, 0.1, 600);
+const camera = new PerspectiveCameraCompat();
+function PerspectiveCameraCompat() {
+  return new THREE.PerspectiveCamera(isVertical ? 54 : 42, W / H, 0.2, 800);
+}
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(W, H), 0.72, 0.45, 0.78);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(W, H), 0.22, 0.35, 0.91);
 composer.addPass(bloomPass);
 
-const skyGeo = new THREE.SphereGeometry(280, 32, 24);
-const skyMat = new THREE.ShaderMaterial({
-  side: THREE.BackSide,
-  depthWrite: false,
-  uniforms: {
-    uTop: { value: new THREE.Color(0x03081a) },
-    uMid: { value: new THREE.Color(0x132b5e) },
-    uHorizon: { value: new THREE.Color(0xd98a4e) },
-    uSunDir: { value: new THREE.Vector3(0, 0.14, -1).normalize() }
-  },
-  vertexShader: 'varying vec3 vWorld; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vWorld=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }',
-  fragmentShader: 'varying vec3 vWorld; uniform vec3 uTop,uMid,uHorizon,uSunDir; void main(){ vec3 d=normalize(vWorld); float h=clamp(d.y*2.2,0.0,1.0); vec3 col=mix(uHorizon,uMid,smoothstep(0.0,0.35,h)); col=mix(col,uTop,smoothstep(0.28,0.95,h)); float sun=max(dot(d,uSunDir),0.0); col+=vec3(1.0,0.72,0.36)*pow(sun,18.0)*0.65; col+=vec3(1.0,0.92,0.75)*pow(sun,140.0)*0.95; gl_FragColor=vec4(col,1.0); }'
-});
-scene.add(new THREE.Mesh(skyGeo, skyMat));
+// 1. Physical Atmospheric Sunset Sky + PMREM Reflections
+const sky = new Sky();
+sky.scale.setScalar(450);
+scene.add(sky);
 
-const waterGeo = new THREE.PlaneGeometry(400, 400, 120, 120);
-waterGeo.rotateX(-Math.PI / 2);
-const waterMat = new THREE.ShaderMaterial({
-  uniforms: {
-    uTime: { value: 0 },
-    uSkyTop: { value: new THREE.Color(0x07132c) },
-    uHorizon: { value: new THREE.Color(0xc97b42) }
-  },
-  vertexShader: 'uniform float uTime; varying vec3 vPos,vNormal; void main(){ vec3 p=position; p.y+=sin(p.x*0.35+uTime*2.4)*cos(p.z*0.28+uTime*1.9)*0.09+sin(p.x*0.9-uTime*3.1)*0.04; vPos=(modelMatrix*vec4(p,1.0)).xyz; vNormal=normalize(vec3(-cos(p.x*0.35+uTime*2.4)*0.04,1.0,-sin(p.z*0.28+uTime*1.9)*0.04)); gl_Position=projectionMatrix*viewMatrix*vec4(vPos,1.0); }',
-  fragmentShader: 'varying vec3 vPos,vNormal; uniform vec3 uSkyTop,uHorizon; void main(){ vec3 V=normalize(cameraPosition-vPos); vec3 R=reflect(-V,normalize(vNormal)); float fresnel=pow(1.0-max(dot(V,normalize(vNormal)),0.0),3.0); vec3 base=mix(uSkyTop,uHorizon*0.72,clamp(1.0-abs(R.y)*3.0,0.0,1.0)); float sunPath=pow(max(dot(normalize(vec3(R.x,0.0,R.z)),vec3(0.0,0.0,-1.0)),0.0),28.0); base+=vec3(1.0,0.75,0.42)*sunPath*0.65; gl_FragColor=vec4(mix(base,uHorizon,fresnel*0.38),1.0); }'
+const sun = new THREE.Vector3();
+const skyUniforms = sky.material.uniforms;
+skyUniforms['turbidity'].value = 6.2;
+skyUniforms['rayleigh'].value = 2.1;
+skyUniforms['mieCoefficient'].value = 0.005;
+skyUniforms['mieDirectionalG'].value = 0.82;
+
+const phi = THREE.MathUtils.degToRad(90 - 5.2);
+const theta = THREE.MathUtils.degToRad(180);
+sun.setFromSphericalCoords(1, phi, theta);
+skyUniforms['sunPosition'].value.copy(sun);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const skyEnvScene = new THREE.Scene();
+const envSky = new Sky();
+envSky.scale.setScalar(100);
+envSky.material.uniforms['turbidity'].value = 6.2;
+envSky.material.uniforms['rayleigh'].value = 2.1;
+envSky.material.uniforms['mieCoefficient'].value = 0.005;
+envSky.material.uniforms['mieDirectionalG'].value = 0.82;
+envSky.material.uniforms['sunPosition'].value.copy(sun);
+skyEnvScene.add(envSky);
+scene.environment = pmrem.fromScene(skyEnvScene).texture;
+
+// 2. Procedural Normal Map + Realistic Winding Canyon River (Three.js Water)
+function createWaterNormalTexture() {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  const h = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = (x / size) * Math.PI * 2;
+      const v = (y / size) * Math.PI * 2;
+      let val = Math.sin(u * 3 + Math.cos(v * 2)) * 0.45;
+      val += Math.cos(v * 5 + Math.sin(u * 4)) * 0.30;
+      val += Math.sin((u + v) * 9) * 0.15;
+      val += Math.cos((u * 2 - v) * 14) * 0.10;
+      h[y * size + x] = val;
+    }
+  }
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const xL = (x - 1 + size) % size, xR = (x + 1) % size;
+      const yU = (y - 1 + size) % size, yD = (y + 1) % size;
+      const dx = (h[y * size + xL] - h[y * size + xR]) * 1.8;
+      const dy = (h[yU * size + x] - h[yD * size + x]) * 1.8;
+      const nz = 1.0;
+      const invLen = 1.0 / Math.hypot(dx, dy, nz);
+      const idx = (y * size + x) * 4;
+      img.data[idx]     = Math.round((dx * invLen * 0.5 + 0.5) * 255);
+      img.data[idx + 1] = Math.round((dy * invLen * 0.5 + 0.5) * 255);
+      img.data[idx + 2] = Math.round((nz * invLen * 0.5 + 0.5) * 255);
+      img.data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 12);
+  return tex;
+}
+
+const water = new Water(new THREE.PlaneGeometry(260, 260), {
+  textureWidth: 1024,
+  textureHeight: 1024,
+  waterNormals: createWaterNormalTexture(),
+  sunDirection: sun.clone().normalize(),
+  sunColor: 0xffd296,
+  waterColor: 0x06192e,
+  distortionScale: 3.4,
+  fog: true
 });
-const water = new THREE.Mesh(waterGeo, waterMat);
-water.position.y = -2.2;
+water.rotation.x = -Math.PI / 2;
+water.position.y = 0;
 scene.add(water);
 
-function createRidge(xPos, zPos, scaleX, scaleY) {
-  const geo = new THREE.ConeGeometry(scaleX, scaleY, 7);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const vx = pos.getX(i), vz = pos.getZ(i);
-    const n = Math.sin(vx * 0.5 + vz * 0.7) * 1.4;
-    pos.setX(i, vx + n);
-    pos.setZ(i, vz + n * 0.8);
-  }
-  geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x0e1c38, roughness: 0.92, metalness: 0.05 });
-  const m = new THREE.Mesh(geo, mat);
-  m.position.set(xPos, -2.2 + scaleY * 0.45, zPos);
-  return m;
+// 3. Ridged Multifractal fBm Alpine Mountain & Canyon Terrain (ZERO Cones)
+function hash2(x, y) {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return s - Math.floor(s);
 }
-scene.add(createRidge(-34, -88, 26, 22));
-scene.add(createRidge(36, -92, 28, 24));
-scene.add(createRidge(-55, -75, 22, 17));
-scene.add(createRidge(56, -78, 24, 18));
+function noise2(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3.0 - 2.0 * fx);
+  const uy = fy * fy * (3.0 - 2.0 * fy);
+  const a = hash2(ix, iy), b = hash2(ix + 1, iy);
+  const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+function ridgedFbm(x, y, octaves = 6) {
+  let sum = 0, amp = 0.52, freq = 1.0, prev = 1.0;
+  for (let i = 0; i < octaves; i++) {
+    let n = 1.0 - Math.abs(noise2(x * freq, y * freq) * 2.0 - 1.0);
+    n = n * n;
+    sum += n * amp * prev;
+    prev = THREE.MathUtils.clamp(n * 1.4, 0.25, 1.0);
+    freq *= 2.12;
+    amp *= 0.48;
+  }
+  return sum;
+}
 
+function createRockBumpTexture() {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const v = ridgedFbm((x / size) * 14, (y / size) * 14, 5);
+      const g = Math.round(THREE.MathUtils.clamp(v * 235, 0, 255));
+      const idx = (y * size + x) * 4;
+      img.data[idx] = g; img.data[idx + 1] = g; img.data[idx + 2] = g; img.data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(16, 16);
+  return tex;
+}
+
+function riverCenterX(z) {
+  return Math.sin(z * 0.042) * 11.5 + Math.cos(z * 0.019) * 4.5;
+}
+
+const terrainGeo = new THREE.PlaneGeometry(240, 210, 260, 260);
+terrainGeo.rotateX(-Math.PI / 2);
+terrainGeo.translate(0, 0, -35);
+
+const tPos = terrainGeo.attributes.position;
+const colors = new Float32Array(tPos.count * 3);
+
+for (let i = 0; i < tPos.count; i++) {
+  const x = tPos.getX(i);
+  const z = tPos.getZ(i);
+
+  // Winding canyon river channel
+  const rx = riverCenterX(z);
+  const riverHalfWidth = THREE.MathUtils.lerp(7.5, 4.0, THREE.MathUtils.clamp((-z + 30) / 110, 0, 1));
+  const distToRiver = Math.abs(x - rx);
+  const canyonFactor = THREE.MathUtils.smoothstep(distToRiver, riverHalfWidth * 0.85, riverHalfWidth + 24.0);
+
+  // Hero Paramount peak at (0, -78) + flanking jagged alpine ranges
+  const dxHero = x / 28.0;
+  const dzHero = (z + 78.0) / 24.0;
+  const heroDist = Math.hypot(dxHero, dzHero);
+  const heroMask = Math.exp(-heroDist * heroDist * 1.45);
+
+  const leftRange = Math.exp(-Math.pow((x + 48) / 34, 2) - Math.pow((z + 66) / 36, 2));
+  const rightRange = Math.exp(-Math.pow((x - 50) / 36, 2) - Math.pow((z + 68) / 36, 2));
+  const valleyWalls = THREE.MathUtils.smoothstep(distToRiver, riverHalfWidth + 3.0, riverHalfWidth + 46.0) *
+                      THREE.MathUtils.smoothstep(z, 65, -20);
+
+  const detail = ridgedFbm(x * 0.045 + 3.1, z * 0.045 + 7.4, 6);
+  const micro = ridgedFbm(x * 0.16 + 11.2, z * 0.16 + 2.7, 3) * 1.4;
+
+  let h = -2.6;
+  h += canyonFactor * (2.2 + detail * 11.5 * valleyWalls);
+  h += heroMask * (24.5 + detail * 15.5) + micro * heroMask;
+  h += (leftRange + rightRange) * (13.5 + detail * 12.0);
+
+  // Force river bed strictly below water plane (y = 0) along the channel
+  if (distToRiver < riverHalfWidth && z > -64) {
+    h = Math.min(h, -1.6 + (distToRiver / riverHalfWidth) * 1.1);
+  }
+  tPos.setY(i, h);
+}
+
+terrainGeo.computeVertexNormals();
+const tNorm = terrainGeo.attributes.normal;
+
+const cDeepWater = new THREE.Color(0x091322);
+const cWetRock   = new THREE.Color(0x161f2e);
+const cPineBank  = new THREE.Color(0x142622);
+const cGranite   = new THREE.Color(0x2b3648);
+const cSnowShade = new THREE.Color(0xb8c8de);
+const cSnowSun   = new THREE.Color(0xfff1de);
+const tmpCol     = new THREE.Color();
+
+for (let i = 0; i < tPos.count; i++) {
+  const y = tPos.getY(i);
+  const ny = tNorm.getY(i);
+  const nx = tNorm.getX(i);
+  const nz = tNorm.getZ(i);
+  const slope = 1.0 - THREE.MathUtils.clamp(ny, 0, 1);
+
+  if (y < 0.15) {
+    tmpCol.copy(cDeepWater).lerp(cWetRock, THREE.MathUtils.smoothstep(y, -1.5, 0.15));
+  } else if (y < 4.5) {
+    tmpCol.copy(cWetRock).lerp(cPineBank, THREE.MathUtils.smoothstep(y, 0.2, 2.2) * (1.0 - slope * 0.8));
+    tmpCol.lerp(cGranite, THREE.MathUtils.smoothstep(slope, 0.25, 0.65));
+  } else {
+    tmpCol.copy(cGranite);
+    const snowLine = 6.2 + slope * 7.5;
+    const snowAmt = THREE.MathUtils.smoothstep(y, snowLine, snowLine + 3.8) * (1.0 - THREE.MathUtils.smoothstep(slope, 0.58, 0.85));
+    const sunDot = THREE.MathUtils.clamp(-nz * 0.7 + ny * 0.5 + nx * 0.15, 0, 1);
+    const snowTone = cSnowShade.clone().lerp(cSnowSun, sunDot);
+    tmpCol.lerp(snowTone, snowAmt);
+  }
+  colors[i * 3] = tmpCol.r;
+  colors[i * 3 + 1] = tmpCol.g;
+  colors[i * 3 + 2] = tmpCol.b;
+}
+terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+const terrainMat = new THREE.MeshStandardMaterial({
+  vertexColors: true,
+  bumpMap: createRockBumpTexture(),
+  bumpScale: 0.42,
+  roughness: 0.82,
+  metalness: 0.05
+});
+const terrain = new THREE.Mesh(terrainGeo, terrainMat);
+terrain.receiveShadow = true;
+terrain.castShadow = true;
+scene.add(terrain);
+
+// 4. Photorealistic Brushed-Gold 3D "C" Monument Above the Snow Summit
 const monumentGroup = new THREE.Group();
-monumentGroup.position.set(0, 7.5, -52);
+monumentGroup.position.set(0, 29.5, -72);
 scene.add(monumentGroup);
 
 function buildCamaflixLogoShape() {
   const shape = new THREE.Shape();
-  const outerR = 11.2, innerR = 6.6;
-  const startAngle = 0.58, endAngle = Math.PI * 2 - 0.58;
+  const outerR = 6.2, innerR = 3.6;
+  const startAngle = 0.56, endAngle = Math.PI * 2 - 0.56;
   shape.absarc(0, 0, outerR, startAngle, endAngle, false);
   shape.absarc(0, 0, innerR, endAngle, startAngle, true);
   shape.closePath();
   return shape;
 }
 
-const logoExtrude = new THREE.ExtrudeGeometry(buildCamaflixLogoShape(), {
-  depth: 3.4, bevelEnabled: true, bevelSegments: 5, steps: 2, bevelSize: 0.55, bevelThickness: 0.65
+const logoGeo = new THREE.ExtrudeGeometry(buildCamaflixLogoShape(), {
+  depth: 2.0, bevelEnabled: true, bevelSegments: 6, steps: 2, bevelSize: 0.36, bevelThickness: 0.42
 });
-logoExtrude.center();
+logoGeo.center();
 
-const logoMat = new THREE.MeshStandardMaterial({
-  color: 0xffc857, emissive: 0xd94e1f, emissiveIntensity: 0.85, metalness: 0.88, roughness: 0.18
+const goldMat = new THREE.MeshStandardMaterial({
+  color: 0xf4b63f,
+  emissive: 0x6b2806,
+  emissiveIntensity: 0.32,
+  metalness: 0.94,
+  roughness: 0.19,
+  envMapIntensity: 1.55
 });
-monumentGroup.add(new THREE.Mesh(logoExtrude, logoMat));
+const logoMesh = new THREE.Mesh(logoGeo, goldMat);
+logoMesh.castShadow = true;
+monumentGroup.add(logoMesh);
 
-const coreGeo = new THREE.TorusGeometry(8.9, 0.32, 16, 80, Math.PI * 2 - 1.25);
-coreGeo.rotateZ(0.625);
-const coreRing = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: 0xffe6a3 }));
-coreRing.position.z = 2.15;
-monumentGroup.add(coreRing);
-
-const rayCanvas = document.createElement('canvas');
-rayCanvas.width = 512; rayCanvas.height = 512;
-const rctx = rayCanvas.getContext('2d');
-const rgrad = rctx.createRadialGradient(256, 256, 12, 256, 256, 250);
-rgrad.addColorStop(0, 'rgba(255, 232, 165, 0.95)');
-rgrad.addColorStop(0.32, 'rgba(255, 168, 76, 0.45)');
-rgrad.addColorStop(0.7, 'rgba(217, 108, 44, 0.12)');
-rgrad.addColorStop(1, 'rgba(217, 108, 44, 0)');
-rctx.fillStyle = rgrad;
-rctx.fillRect(0, 0, 512, 512);
-rctx.save();
-rctx.translate(256, 256);
-for (let i = 0; i < 24; i++) {
-  rctx.rotate((Math.PI * 2) / 24);
-  rctx.fillStyle = 'rgba(255, 224, 150, 0.08)';
-  rctx.beginPath();
-  rctx.moveTo(0, 0);
-  rctx.lineTo(-10, -250);
-  rctx.lineTo(10, -250);
-  rctx.closePath();
-  rctx.fill();
-}
-rctx.restore();
-const rayPlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(54, 54),
-  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rayCanvas), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
-);
-rayPlane.position.z = -3.5;
-monumentGroup.add(rayPlane);
-
-const cloudCanvas = document.createElement('canvas');
-cloudCanvas.width = 256; cloudCanvas.height = 256;
-const cctx = cloudCanvas.getContext('2d');
-const cgrad = cctx.createRadialGradient(128, 128, 10, 128, 128, 124);
-cgrad.addColorStop(0, 'rgba(220, 185, 165, 0.42)');
-cgrad.addColorStop(0.5, 'rgba(95, 118, 168, 0.18)');
-cgrad.addColorStop(1, 'rgba(20, 35, 70, 0)');
-cctx.fillStyle = cgrad;
-cctx.fillRect(0, 0, 256, 256);
-const cloudTex = new THREE.CanvasTexture(cloudCanvas);
-
-const clouds = [];
-for (let i = 0; i < 28; i++) {
-  const cm = new THREE.Mesh(
-    new THREE.PlaneGeometry(24 + (i % 5) * 6, 11 + (i % 3) * 3),
-    new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, depthWrite: false, opacity: 0.78 })
-  );
-  const side = i % 2 === 0 ? -1 : 1;
-  cm.position.set(side * (4 + (i * 2.3) % 28), -1.2 + (i % 4) * 1.3, -44 - (i % 7) * 2.5);
-  clouds.push({ mesh: cm, baseX: cm.position.x });
-  scene.add(cm);
-}
-
+// 5. 22 Beveled 3D Gold Stars Skimming the River Into a Crown Halo
 function createStarGeometry() {
   const s = new THREE.Shape();
-  const spikes = 5, outer = 0.85, inner = 0.36;
+  const spikes = 5, outer = 0.68, inner = 0.28;
   for (let i = 0; i < spikes * 2; i++) {
     const r = i % 2 === 0 ? outer : inner;
     const a = (i * Math.PI) / spikes + Math.PI / 2;
@@ -190,7 +324,7 @@ function createStarGeometry() {
   }
   s.closePath();
   const g = new THREE.ExtrudeGeometry(s, {
-    depth: 0.22, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.08, bevelThickness: 0.08
+    depth: 0.18, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.06, bevelThickness: 0.06
   });
   g.center();
   return g;
@@ -198,48 +332,72 @@ function createStarGeometry() {
 
 const starGeo = createStarGeometry();
 const starMat = new THREE.MeshStandardMaterial({
-  color: 0xfff3cc, emissive: 0xffb84d, emissiveIntensity: 0.75, metalness: 0.9, roughness: 0.15
+  color: 0xffe49e,
+  emissive: 0x8a4b08,
+  emissiveIntensity: 0.35,
+  metalness: 0.95,
+  roughness: 0.16,
+  envMapIntensity: 1.6
 });
 
 const STAR_COUNT = 22;
 const stars = [];
-const haloRadius = 16.8;
+const haloRadius = 13.4;
 for (let i = 0; i < STAR_COUNT; i++) {
   const mesh = new THREE.Mesh(starGeo, starMat);
   const frac = i / (STAR_COUNT - 1);
-  const arcAngle = THREE.MathUtils.lerp(Math.PI * 1.26, -Math.PI * 0.26, frac);
-  const target = new THREE.Vector3(Math.cos(arcAngle) * haloRadius, 7.5 + Math.sin(arcAngle) * haloRadius, -49.5);
+  const arcAngle = THREE.MathUtils.lerp(Math.PI * 1.24, -Math.PI * 0.24, frac);
+  const target = new THREE.Vector3(
+    Math.cos(arcAngle) * haloRadius,
+    27.2 + Math.sin(arcAngle) * haloRadius,
+    -70.2
+  );
   const side = i % 2 === 0 ? -1 : 1;
-  const start = new THREE.Vector3(side * (7 + (i % 4) * 2.5), -1.1 + (i % 3) * 0.4, 28 - i * 1.4);
+  const startZ = 38 - i * 1.5;
+  const start = new THREE.Vector3(
+    riverCenterX(startZ) + side * (2.2 + (i % 3) * 1.1),
+    0.55 + (i % 3) * 0.25,
+    startZ
+  );
   stars.push({ mesh, target, start, index: i });
   scene.add(mesh);
 }
 
+// 6. High-Contrast Metallic Typography ("Camaflix Films" + Footer URL)
 function createWordmarkMesh() {
   const canvas = document.createElement('canvas');
   canvas.width = 2048; canvas.height = 512;
   const ctx = canvas.getContext('2d');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const grad = ctx.createLinearGradient(0, 120, 0, 340);
-  grad.addColorStop(0, '#ffffff');
-  grad.addColorStop(0.35, '#ffe7a3');
-  grad.addColorStop(0.65, '#e8a838');
-  grad.addColorStop(1, '#fff5d6');
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
-  ctx.shadowBlur = 24;
-  ctx.shadowOffsetY = 8;
-  ctx.font = 'italic bold 195px Georgia, "Times New Roman", serif';
+  ctx.font = 'italic bold 192px Georgia, "Times New Roman", serif';
+
+  ctx.shadowColor = 'rgba(3, 7, 18, 0.96)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetY = 10;
+  ctx.lineWidth = 14;
+  ctx.strokeStyle = 'rgba(5, 11, 26, 0.95)';
+  ctx.strokeText('Camaflix Films', 1024, 245);
+
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  const grad = ctx.createLinearGradient(0, 135, 0, 345);
+  grad.addColorStop(0.0, '#ffffff');
+  grad.addColorStop(0.32, '#ffebb3');
+  grad.addColorStop(0.68, '#e39e2b');
+  grad.addColorStop(1.0, '#fff4d4');
   ctx.fillStyle = grad;
-  ctx.fillText('Camaflix Films', 1024, 235);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = 'rgba(255, 245, 210, 0.85)';
-  ctx.strokeText('Camaflix Films', 1024, 235);
+  ctx.fillText('Camaflix Films', 1024, 245);
+
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(255, 248, 224, 0.85)';
+  ctx.strokeText('Camaflix Films', 1024, 245);
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 8;
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false });
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(31, 7.75), mat);
-  plane.position.set(0, 6.2, -47.2);
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(32, 8.0), mat);
+  plane.position.set(0, 18.2, -56);
   return { plane, mat };
 }
 const wordmark = createWordmarkMesh();
@@ -247,68 +405,86 @@ scene.add(wordmark.plane);
 
 function createFooterMesh() {
   const canvas = document.createElement('canvas');
-  canvas.width = 1600; canvas.height = 160;
+  canvas.width = 1800; canvas.height = 180;
   const ctx = canvas.getContext('2d');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '600 42px Georgia, serif';
-  ctx.fillStyle = 'rgba(245, 232, 205, 0.92)';
-  ctx.fillText('C A M A F L I X F I L M S . V E R C E L . A P P', 800, 80);
+  ctx.font = '700 44px Georgia, serif';
+
+  ctx.shadowColor = 'rgba(2, 6, 16, 0.98)';
+  ctx.shadowBlur = 20;
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = 'rgba(4, 9, 22, 0.94)';
+  ctx.strokeText('C A M A F L I X F I L M S . V E R C E L . A P P', 900, 90);
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#f7e9cb';
+  ctx.fillText('C A M A F L I X F I L M S . V E R C E L . A P P', 900, 90);
+
   const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = 8;
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false });
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(24, 2.4), mat);
-  plane.position.set(0, -5.8, -46);
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(26, 2.6), mat);
+  plane.position.set(0, 9.6, -54);
   return { plane, mat };
 }
 const footer = createFooterMesh();
 scene.add(footer.plane);
 
-scene.add(new THREE.AmbientLight(0x3a568c, 1.3));
-const sunLight = new THREE.DirectionalLight(0xffcf87, 3.2);
-sunLight.position.set(0, 18, -75);
+// 7. Key Sun Light + Cool Alpine Sky Fill
+scene.add(new THREE.HemisphereLight(0x557ab8, 0x151e2e, 0.85));
+const sunLight = new THREE.DirectionalLight(0xffcf87, 2.6);
+sunLight.position.set(0, 26, -135);
+sunLight.castShadow = true;
 scene.add(sunLight);
-const frontFill = new THREE.PointLight(0xffb454, 4.5, 95);
-frontFill.position.set(0, 9, -28);
-scene.add(frontFill);
 
+const rimLight = new THREE.DirectionalLight(0xffb454, 1.35);
+rimLight.position.set(18, 34, -40);
+scene.add(rimLight);
+
+// 8. Deterministic 0s–15s Fly-Over Timeline
 window.renderAtTime = function(t) {
-  waterMat.uniforms.uTime.value = t;
-  const camFly = THREE.MathUtils.smoothstep(t, 0.0, 8.8);
-  const zPos = THREE.MathUtils.lerp(42, isVertical ? 6.5 : -4.0, camFly);
-  const yPos = THREE.MathUtils.lerp(-0.95, 6.6, THREE.MathUtils.smoothstep(t, 1.5, 9.0));
-  camera.position.set(0, yPos, zPos);
-  const lookY = THREE.MathUtils.lerp(-0.5, 6.8, THREE.MathUtils.smoothstep(t, 1.2, 8.5));
-  camera.lookAt(0, lookY, -52);
+  water.material.uniforms['time'].value = t * 0.85;
 
-  const rise = THREE.MathUtils.smoothstep(t, 2.2, 8.5);
-  monumentGroup.position.y = THREE.MathUtils.lerp(3.8, 7.5, rise);
-  logoMat.emissiveIntensity = THREE.MathUtils.lerp(0.45, 1.15, THREE.MathUtils.smoothstep(t, 4.0, 10.5));
-  rayPlane.rotation.z = t * 0.08;
+  // Phase 1 (0–7.5s): Low flight following the winding canyon river -> Phase 2: Ascent to snow summit
+  const flyProgress = THREE.MathUtils.smoothstep(t, 0.0, 9.5);
+  const zPos = THREE.MathUtils.lerp(56, isVertical ? 2.0 : -11.0, flyProgress);
+  const riverFollow = (1.0 - THREE.MathUtils.smoothstep(t, 4.5, 9.5)) * riverCenterX(zPos) * 0.65;
+  const yPos = THREE.MathUtils.lerp(1.45, 19.2, THREE.MathUtils.smoothstep(t, 2.0, 9.8));
+  camera.position.set(riverFollow, yPos, zPos);
 
-  for (const c of clouds) {
-    c.mesh.position.x = c.baseX + Math.sin(t * 0.35 + c.baseX) * 1.4;
-  }
+  const lookY = THREE.MathUtils.lerp(1.8, 20.5, THREE.MathUtils.smoothstep(t, 1.5, 9.2));
+  const lookX = riverFollow * 0.35;
+  camera.lookAt(lookX, lookY, -72);
 
+  // Subtle metallic gold shimmer on "C" emblem
+  const rise = THREE.MathUtils.smoothstep(t, 2.5, 8.8);
+  monumentGroup.position.y = THREE.MathUtils.lerp(25.5, 29.5, rise);
+  goldMat.emissiveIntensity = THREE.MathUtils.lerp(0.18, 0.42, THREE.MathUtils.smoothstep(t, 4.0, 11.0));
+
+  // 22 Stars sweep along the river canyon then arch over the snow peak
   for (const s of stars) {
-    const delay = s.index * 0.16;
-    const localT = THREE.MathUtils.clamp((t - delay) / 5.4, 0, 1);
+    const delay = s.index * 0.15;
+    const localT = THREE.MathUtils.clamp((t - delay) / 5.6, 0, 1);
     const ease = 1 - Math.pow(1 - localT, 3);
-    const mid = new THREE.Vector3(s.target.x * 1.35, Math.max(s.target.y + 6.5, 14), -22);
+    const mid = new THREE.Vector3(s.target.x * 1.25, Math.max(s.target.y + 5.5, 24), -34);
     const p1 = new THREE.Vector3().lerpVectors(s.start, mid, ease);
     const p2 = new THREE.Vector3().lerpVectors(mid, s.target, ease);
     s.mesh.position.lerpVectors(p1, p2, ease);
     s.mesh.rotation.z = (1 - ease) * Math.PI * 4;
     s.mesh.rotation.y = (1 - ease) * Math.PI * 2;
-    s.mesh.scale.setScalar(THREE.MathUtils.lerp(1.35, 1.0, ease));
+    s.mesh.scale.setScalar(THREE.MathUtils.lerp(1.25, 1.0, ease));
   }
 
+  // Title & footer reveal
   const wordReveal = THREE.MathUtils.smoothstep(t, 8.8, 11.2);
   wordmark.mat.opacity = wordReveal;
-  wordmark.plane.scale.setScalar(THREE.MathUtils.lerp(0.92, 1.0, wordReveal));
+  wordmark.plane.scale.setScalar(THREE.MathUtils.lerp(0.94, 1.0, wordReveal));
   footer.mat.opacity = THREE.MathUtils.smoothstep(t, 9.8, 11.8);
 
+  // Controlled golden glint at 12.2s without ever washing out
   const glint = Math.sin(THREE.MathUtils.clamp((t - 12.0) / 2.2, 0, 1) * Math.PI);
-  bloomPass.strength = 0.72 + glint * 0.32;
+  bloomPass.strength = 0.22 + glint * 0.09;
 
   composer.render();
 };
