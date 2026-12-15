@@ -19,6 +19,7 @@
    zero dual-writes), and no files under api/ are touched. */
 
 import http from "node:http";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import makeWASocket, {
@@ -92,7 +93,15 @@ function decodeAuthDir(dir, b64) {
     fs.copyFileSync(tmpPath, credsPath);
   }
   if (!fs.existsSync(credsPath)) {
-    throw new Error("decoded .wa-auth/ has no valid creds.json — the WA_CREDS_B64 secret is wrong or corrupted; re-pair and update it.");
+    /* Fingerprint diagnostics: compare these against the known-good
+       secret (logged at startup) — if they differ, the WA_CREDS_B64
+       value was mangled during copy-paste into the env settings. */
+    console.error(
+      `[bot] WA_CREDS_B64 fingerprint: length=${raw.length} sha256=${crypto.createHash("sha256").update(raw).digest("hex").slice(0, 16)} starts="${raw.slice(0, 24)}" ends="${raw.slice(-24)}"`
+    );
+    throw new Error(
+      "decoded .wa-auth/ has no valid creds.json — the WA_CREDS_B64 secret is wrong or corrupted (copied with a typo/omission). Re-copy the EXACT value (verify the fingerprint above matches: length=3560 sha256=7bfde38dca6d16ed) or re-pair and update it."
+    );
   }
 }
 
@@ -284,6 +293,12 @@ async function startSock() {
         "3. Re-run this bot."
     );
     process.exit(1);
+  }
+  {
+    const raw = String(process.env.WA_CREDS_B64 || "").trim();
+    console.log(
+      `[bot] WA_CREDS_B64 fingerprint: length=${raw.length} sha256=${crypto.createHash("sha256").update(raw).digest("hex").slice(0, 16)} starts="${raw.slice(0, 24)}" ends="${raw.slice(-24)}"`
+    );
   }
   decodeAuthDir(AUTH_DIR, process.env.WA_CREDS_B64);
   /* warm the catalog cache so the first DM answers fast */
