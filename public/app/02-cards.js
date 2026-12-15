@@ -441,6 +441,16 @@ function downloadFile(url,fname){
   const fam=u.match(/^(https?:\/\/(?:www\.)?vibuxer\.com\/f\/([a-zA-Z0-9]+))\/?(?:[?#].*)?$/i);
   const openUrl=(fam&&!/_n$/i.test(fam[2]))?fam[1]+"_n":u;
   if(fam){window.open(openUrl,"_blank");return;}
+  /* INSTANT CLICK: a direct .mp4 straight from the DB streams through the
+     Worker in a hidden iframe with ZERO ?probe=1 round-trip. /api/download
+     stays as the fallback when no Worker is configured. Google Drive
+     usercontent links stay raw (the Worker 502s Google's interstitial). */
+  if(wb&&isDirectFileUrl(openUrl)&&!dlHostPageFamily(openUrl)&&!/drive\.usercontent\.google\.com/i.test(openUrl)){
+    const sep=wb.indexOf("?")===-1?"?":"&";
+    const t=String(fname||"Camaflix-Download.mp4").replace(/\.mp4$/i,"").replace(/[^a-zA-Z0-9 ._-]/g,"").trim()||"Camaflix-Download";
+    iframeDownload(wb+sep+"url="+encodeURIComponent(openUrl)+"&title="+encodeURIComponent(t));
+    return;
+  }
   if(!isDirectFileUrl(openUrl)||dlHostPageFamily(openUrl)){
     /* Embeds, playlists, Drive shares and page-family hosts: the server
        resolves and verifies the real file (Bunny embeds/playlists convert to
@@ -467,6 +477,13 @@ function downloadEpisode(idx){
   if(wb&&raw.indexOf(wb)===0){iframeDownload(raw);return;}
   const direct=(function(){if(isDirectFileUrl(raw))return raw;const d=cfDriveDirect(raw);return d&&isDirectFileUrl(d)?d:"";})();
   if(!direct){window.open(raw,"_blank");return;}
+  /* INSTANT CLICK: direct episode files go straight to the Worker iframe —
+     no probe round-trip; the slug probe below stays as the fallback. */
+  if(wb&&isDirectFileUrl(direct)&&!/drive\.usercontent\.google\.com/i.test(direct)){
+    const sep=wb.indexOf("?")===-1?"?":"&";
+    iframeDownload(wb+sep+"url="+encodeURIComponent(direct)+"&title="+encodeURIComponent(fname.replace(/\.mp4$/i,"")));
+    return;
+  }
   /* No worker configured: the slug probe re-resolves THIS episode by its
      episode number, verifies the real file (Bunny conversion included) and
      applies the hotlink Referer escalation a raw link cannot survive. */
