@@ -51,12 +51,48 @@ http
 /* --------------------- session (WA_CREDS_B64 -> files) -------------------- */
 
 function decodeAuthDir(dir, b64) {
-  const map = JSON.parse(Buffer.from(String(b64).trim(), "base64").toString("utf8"));
-  fs.rmSync(dir, { recursive: true, force: true });
-  for (const [rel, contentB64] of Object.entries(map)) {
-    const file = path.join(dir, rel);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, Buffer.from(contentB64, "base64"));
+  /* WA_CREDS_B64 accepts BOTH shapes:
+     1. a Base64-encoded JSON bundle  (what whatsapp-autopost.mjs --pair prints)
+     2. a raw JSON object mapping filenames -> Base64 file contents
+     Every entry is Base64-decoded to UTF-8, validated with JSON.parse
+     (Baileys auth files are all JSON), and only then written. A corrupt
+     .wa-auth/ folder is always deleted first so stale files can never
+     poison the session. */
+  fs.rmSync(dir, { recursive: true, force: true }); /* wipe corrupt/stale state */
+  const raw = String(b64 || "").trim();
+  let map;
+  const asJson = (s) => {
+    const parsed = JSON.parse(s);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not a JSON object");
+    return parsed;
+  };
+  try {
+    map = asJson(Buffer.from(raw, "base64").toString("utf8")); /* shape 1 */
+  } catch {
+    map = asJson(raw); /* shape 2 (raw JSON object) */
+  }
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [name, contentB64] of Object.entries(map)) {
+    const flat = path.basename(name.replace(/\\/g, "/")); /* always flat: .wa-auth/<filename> */
+    let content;
+    try {
+      content = Buffer.from(String(contentB64).trim(), "base64").toString("utf8");
+      JSON.parse(content); /* validate — reject corrupt/truncated entries */
+    } catch (e) {
+      console.warn(`[bot] skipping corrupt auth entry "${name}": ${e.message}`);
+      continue;
+    }
+    fs.writeFileSync(path.join(dir, flat), content);
+  }
+  /* Baileys may leave the newest creds write as creds.json.tmp — promote it
+     so the session identity is never lost. */
+  const credsPath = path.join(dir, "creds.json");
+  const tmpPath = path.join(dir, "creds.json.tmp");
+  if (!fs.existsSync(credsPath) && fs.existsSync(tmpPath)) {
+    fs.copyFileSync(tmpPath, credsPath);
+  }
+  if (!fs.existsSync(credsPath)) {
+    throw new Error("decoded .wa-auth/ has no valid creds.json — the WA_CREDS_B64 secret is wrong or corrupted; re-pair and update it.");
   }
 }
 
