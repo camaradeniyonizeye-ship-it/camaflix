@@ -302,11 +302,40 @@ async function pair() {
     const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
     const sock = makeWASocket({ ...(version ? { version } : {}), auth: state });
     sock.ev.on("creds.update", saveCreds);
+    let pairingCodeRequested = false;
+    const requestPairingCode = async () => {
+      if (pairingCodeRequested || !PHONE || state.creds?.registered) return;
+      pairingCodeRequested = true;
+      /* requestPairingCode must be called AFTER the WhatsApp session is
+         fully ready (it 504s/"Connection Closed" if fired too early at
+         socket creation). The QR event signals readiness — wait a beat,
+         then request, retrying on the next QR emission if it fails. */
+      await sleep(2000);
+      for (let tries = 1; tries <= 2; tries++) {
+        try {
+          const code = await sock.requestPairingCode(PHONE);
+          const formatted = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
+          console.log(`\nEnter this code in WhatsApp > Linked Devices > Link with phone number (+${PHONE}):`);
+          console.log(`=== PAIRING CODE: ${formatted} ===`);
+          console.log(`\n(You have ~2 minutes to enter it before it expires.)\n`);
+          return;
+        } catch (e) {
+          console.error(`Pairing-code request failed (try ${tries}/2):`, e.message);
+          if (tries < 2) await sleep(4000);
+        }
+      }
+      console.error("Could not get a pairing code — scan the QR above instead.");
+    };
     sock.ev.on("connection.update", async (u) => {
       if (u.qr && attempts <= 3) {
-        console.log("Scan this QR in WhatsApp: Settings > Linked Devices > Link a Device\n");
-        QR.generate(u.qr, { small: true });
-        console.log("(or re-run with  --phone=2507...  for a pairing code)");
+        if (!pairingCodeRequested && PHONE) {
+          console.log("Requesting a pairing code for +" + PHONE + "...");
+          await requestPairingCode();
+        } else if (!PHONE) {
+          console.log("Scan this QR in WhatsApp: Settings > Linked Devices > Link a Device\n");
+          QR.generate(u.qr, { small: true });
+          console.log("(or re-run with  --phone=2507...  for a pairing code)");
+        }
       }
       if (u.connection === "open") {
         console.log("Connected as", state.creds?.me?.name || state.creds?.me?.wid || "(unknown)");
@@ -331,17 +360,6 @@ async function pair() {
         }
       }
     });
-    if (PHONE && !state.creds?.registered) {
-      try {
-        const code = await sock.requestPairingCode(PHONE);
-        const formatted = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
-        console.log(`\nEnter this code in WhatsApp > Linked Devices > Link with phone number (+${PHONE}):`);
-        console.log(`=== PAIRING CODE: ${formatted} ===`);
-        console.log(`\n(You have ~2 minutes to enter it before it expires.)\n`);
-      } catch (e) {
-        console.error("Pairing-code request failed:", e.message, "- scan the QR instead.");
-      }
-    }
   };
   if (PAIR_TIMEOUT) {
     setTimeout(() => {
