@@ -18,6 +18,12 @@
                            --pair mode.
      --batch=2             How many titles per publish run (default 2).
      --auth-dir=.wa-auth   Session key folder (gitignored, never committed).
+     --secret-file=<path>  --pair: write WA_CREDS_B64 + WA_CHANNEL_JID into
+                           this file (e.g. out/wa-pairing.txt) instead of
+                           printing the raw base64 to stdout — for CI where
+                           logs are public.
+     --pair-timeout=<ms>   --pair: hard watchdog; exit 1 after this many ms
+                           if the phone never links (e.g. 150000 in CI).
 
    Data discipline (strict): movies read ONLY from SUPABASE_URL (Server 1,
    public.movies); series read ONLY from SUPABASE_2_URL (Server 2,
@@ -55,6 +61,15 @@ const BATCH = (() => {
 })();
 const AUTH_DIR = path.resolve(flag("auth-dir", ".wa-auth"));
 const POSTED_FILE = path.resolve("data/whatsapp-posted.json");
+const SECRET_FILE = flag("secret-file", "");
+const PAIR_TIMEOUT = (() => {
+  const n = parseInt(flag("pair-timeout", "0"), 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+})();
+
+/* The Camaflix Channel JID is derived from the public channel link
+   (https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b): */
+const KNOWN_CHANNEL_JID = "0029Vb9BtmLHQbS4UHSUlu0b@newsletter";
 
 const SITE = "https://camaflixfilms.vercel.app";
 const S1_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
@@ -223,8 +238,30 @@ async function connect(version) {
 
 /* ------------------------------ pair mode -------------------------------- */
 
-function printPairSecret() {
+function printPairSecret(channelJid) {
   const b64 = encodeAuthDir(AUTH_DIR);
+  const jid = channelJid || KNOWN_CHANNEL_JID;
+  if (SECRET_FILE) {
+    /* CI mode: write the secrets to a file (uploaded as a private
+       artifact) — NEVER print the raw base64 into public logs. */
+    fs.mkdirSync(path.dirname(path.resolve(SECRET_FILE)), { recursive: true });
+    const lines = [
+      "# WhatsApp Channel pairing secrets — paste each value into the", 
+      "# matching GitHub secret (Settings > Secrets and variables > Actions),", 
+      "# then DELETE this workflow run and the downloaded artifact.",
+      `WA_CHANNEL_JID=${jid}`,
+      `WA_CREDS_B64=${b64}`,
+      "",
+    ];
+    fs.writeFileSync(path.resolve(SECRET_FILE), lines.join("\n"));
+    console.log(`\n================ PAIRING COMPLETE ================`);
+    console.log(`Secrets written to ${SECRET_FILE} (not printed to logs):`);
+    console.log(`  WA_CREDS_B64  : ${b64.slice(0, 8)}...(${b64.length} chars)`);
+    console.log(`  WA_CHANNEL_JID: ${jid}`);
+    console.log(`Download the artifact wa-pairing-credentials from this run,`);
+    console.log(`copy the values into your repo secrets, then delete the run.`);
+    return;
+  }
   console.log("\n================ PAIRING COMPLETE ================");
   console.log("Copy this ENTIRE string into the GitHub secret WA_CREDS_B64");
   console.log("(repo Settings > Secrets and variables > Actions > New secret):\n");
@@ -232,21 +269,26 @@ function printPairSecret() {
   console.log("\nThen add the secret WA_CHANNEL_JID — your Channel's JID is its");
   console.log("channel-page code + @newsletter, e.g. the Camaflix Channel link");
   console.log("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b");
-  console.log("becomes: 0029Vb9BtmLHQbS4UHSUlu0b@newsletter");
+  console.log(`becomes: ${KNOWN_CHANNEL_JID}`);
 }
 
 async function listOwnedChannels(sock, version) {
   /* Baileys 7 has no single "list all newsletters" API — best effort:
-     validate a hinted JID, else guide the URL->JID conversion. */
-  if (JID_HINT) {
+     validate a hinted JID (or the known Camaflix Channel), else guide
+     the URL->JID conversion. Returns the validated JID (or null). */
+  const candidates = [JID_HINT, KNOWN_CHANNEL_JID].filter(Boolean);
+  for (const candidate of candidates) {
+    const jid = candidate.includes("@") ? candidate : candidate + "@newsletter";
     try {
-      const meta = await sock.newsletterMetadata("jid", JID_HINT.includes("@") ? JID_HINT : JID_HINT + "@newsletter");
+      const meta = await sock.newsletterMetadata("jid", jid);
       console.log("Validated Channel:", JSON.stringify({ id: meta?.id, name: meta?.name }, null, 2));
+      return jid;
     } catch (e) {
-      console.log("Could not validate that JID (" + e.message + ") — double-check the channel-page code.");
+      console.log(`Could not validate ${jid} (` + e.message + ") — double-check the channel-page code.");
     }
   }
   console.log("\nChannel JID rule: https://whatsapp.com/channel/<CODE>  ->  <CODE>@newsletter");
+  return null;
 }
 
 async function pair() {
@@ -265,8 +307,9 @@ async function pair() {
       }
       if (u.connection === "open") {
         console.log("Connected as", state.creds?.me?.name || state.creds?.me?.wid || "(unknown)");
-        try { await listOwnedChannels(sock, version); } catch (e) { console.log("channel listing skipped:", e.message); }
-        printPairSecret();
+        let jid = null;
+        try { jid = await listOwnedChannels(sock, version); } catch (e) { console.log("channel listing skipped:", e.message); }
+        printPairSecret(jid);
         try { sock.end(undefined); } catch { /* already closed */ }
         process.exit(0);
       }
@@ -288,12 +331,22 @@ async function pair() {
     if (PHONE && !state.creds?.registered) {
       try {
         const code = await sock.requestPairingCode(PHONE);
-        console.log(`\nPairing code for +${PHONE} (enter it in WhatsApp > Linked Devices > Link with phone number): ${code}\n`);
+        const formatted = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
+        console.log(`\nEnter this code in WhatsApp > Linked Devices > Link with phone number (+${PHONE}):`);
+        console.log(`=== PAIRING CODE: ${formatted} ===`);
+        console.log(`\n(You have ~2 minutes to enter it before it expires.)\n`);
       } catch (e) {
         console.error("Pairing-code request failed:", e.message, "- scan the QR instead.");
       }
     }
   };
+  if (PAIR_TIMEOUT) {
+    setTimeout(() => {
+      console.error(`\nPairing window timed out after ${Math.round(PAIR_TIMEOUT / 1000)}s — the phone never linked.`);
+      console.error("Re-run the workflow and enter the NEW pairing code within 2 minutes.");
+      process.exit(1);
+    }, PAIR_TIMEOUT).unref();
+  }
   await start();
 }
 
