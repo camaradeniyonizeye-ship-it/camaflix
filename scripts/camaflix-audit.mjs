@@ -143,7 +143,7 @@ const STOP_WORDS = new Set([
 ]);
 
 /* Owner-issued cleaning rules (dry-run audit only; DB pushes hard-locked). */
-const PLACEHOLDER_DUBBERS = new Set(["camaflix", "oshakur7"]);
+const PLACEHOLDER_DUBBERS = new Set(["camaflix", "oshakur7", "unknown"]);
 const BAD_LINKS = [
   { re: /mortal\+?engines\.mp4/i, name: "mortal engines" },
   { re: /pallichattambi\.mp4/i, name: "pallichattambi" },
@@ -412,7 +412,8 @@ function stripBadLinks(row, title) {
    ("Camaflix", "CamaFlix", "Oshakur7"). Sources, in order:
      desc:      "... yasobanuwe na <Name> mu Kinyarwanda"
      detail_url: "...-by-<slug>"  (matched against the canonical list first)
-   Never guesses beyond these two; falls back to "Unknown". Distinct dubbers
+   Never guesses beyond these two; falls back to "CamaFlix" (owner request:
+   the DB must never show the anonymous "Unknown" label). Distinct dubbers
    are never collapsed - exact evidence only. */
 function extractDubber(raw) {
   const desc = String(raw.desc || raw.description || "");
@@ -425,7 +426,7 @@ function extractDubber(raw) {
     if (DUBBER_ALIASES.has(normKey(slugWords))) return DUBBER_ALIASES.get(normKey(slugWords));
     return slugWords.split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
   }
-  return "Unknown";
+  return "CamaFlix";
 }
 
 function normalizeGenres(raw) {
@@ -576,7 +577,7 @@ function normalizeRow(raw) {
       dubberInfo = Object.assign({}, dubberInfo, { status: "extracted", raw: rawDubber || "(missing)", from: extracted });
       cleanStats.dubberExtracted += 1;
     } else if (needsDubber) {
-      dubberInfo = { status: "unknown", raw: rawDubber || "(missing)", canonical: "Unknown", suggestion: "" };
+      dubberInfo = { status: "fallback", raw: rawDubber || "(missing)", canonical: "CamaFlix", suggestion: "" };
       cleanStats.dubberUnknown += 1;
     } else {
       dubberInfo = resolveDubber(rawDubber);
@@ -817,8 +818,8 @@ function normalizeServerRow(row) {
   const suffix = stripTitleDubberSuffix(rawTitle, needsDubber);
   const title = suffix.title || rawTitle;
   let dubber;
-  if (suffix.dubber && needsDubber) dubber = resolveDubber(suffix.dubber).canonical || "Unknown";
-  else dubber = resolveDubber(rawDubber).canonical || "Unknown";
+  if (suffix.dubber && needsDubber) dubber = resolveDubber(suffix.dubber).canonical || "CamaFlix";
+  else dubber = resolveDubber(rawDubber).canonical || "CamaFlix";
   return {
     id: row.id,
     title,
