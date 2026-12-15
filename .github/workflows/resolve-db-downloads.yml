@@ -1,0 +1,68 @@
+name: Resolve DB download links (direct MP4 pre-click)
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Write resolved direct links to Supabase + catalog fallback'
+        type: boolean
+        default: false
+      refresh_all:
+        description: 'Re-verify previously resolved URLs and renew expired tokens'
+        type: boolean
+        default: false
+      limit:
+        description: 'Max rows per table (empty = all rows)'
+        type: string
+        default: ''
+  schedule:
+    # Nightly: renew every tokenized/expiring link so all DB links stay
+    # direct and fresh before users click.
+    - cron: '0 2 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Resolve indirect links to verified direct MP4s
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_2_URL: ${{ secrets.SUPABASE_2_URL }}
+          SUPABASE_2_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_2_SERVICE_ROLE_KEY }}
+        run: |
+          ARGS="--concurrency=10"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            ARGS="$ARGS --apply --refresh-all"
+          else
+            if [ "${{ github.event.inputs.apply }}" = "true" ]; then ARGS="$ARGS --apply"; fi
+            if [ "${{ github.event.inputs.refresh_all }}" = "true" ]; then ARGS="$ARGS --refresh-all"; fi
+          fi
+          LIMIT="${{ github.event.inputs.limit }}"
+          if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit=$LIMIT"; fi
+          node scripts/resolve-db-downloads.mjs $ARGS
+
+      - name: Commit refreshed catalog fallback + resolution map
+        if: github.event_name == 'schedule' || github.event.inputs.apply == 'true'
+        run: |
+          git config user.name "camaradeniyonizeye-ship-it"
+          git config user.email "camaradeniyonizeye@gmail.com"
+          git add data/catalog-fallback.json data/download-resolutions.json || true
+          if git diff --cached --quiet; then
+            echo "No fallback/mapping changes to commit."
+          else
+            git commit -m "Resolve DB download links: indirect -> verified direct MP4 (auto nightly refresh)"
+            git push origin HEAD:${{ github.ref_name }}
+          fi

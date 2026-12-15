@@ -30,7 +30,9 @@ export default function DownloadButton({
     <a
       href={downloadHref}
       download={`${safeTitle}.mp4`}
-      rel="noopener noreferrer"
+      /* rel="noopener" ONLY — noreferrer strips the Referer, and the Worker's
+         hotlink lock 403s any request without a Camaflix Referer/Origin. */
+      rel="noopener"
       className={`btn-download ${className}`.trim()}
     >
       <svg
