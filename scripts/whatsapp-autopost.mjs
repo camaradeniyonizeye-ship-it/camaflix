@@ -76,9 +76,14 @@ const PAIR_TIMEOUT = (() => {
    read a random one from CI logs. */
 const PAIR_CODE = flag("pair-code", "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-/* The Camaflix Channel JID is derived from the public channel link
-   (https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b): */
-const KNOWN_CHANNEL_JID = "0029Vb9BtmLHQbS4UHSUlu0b@newsletter";
+/* The Camaflix Channel. IMPORTANT: the code in the public channel link
+   (https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b) is an INVITE code,
+   NOT a JID. Real newsletter JIDs are numeric
+   (e.g. 120363413363487123@newsletter) and are resolved from the invite code
+   via newsletterMetadata("invite", ...). Sending to "<invite>@newsletter"
+   resolves without error but the posts NEVER appear in the channel. */
+const KNOWN_CHANNEL_INVITE = "0029Vb9BtmLHQbS4UHSUlu0b";
+const KNOWN_CHANNEL_JID = "120363413363487123@newsletter";
 
 const SITE = "https://camaflixfilms.vercel.app";
 const WA_CHANNEL_JID = (process.env.WA_CHANNEL_JID || "").trim();
@@ -86,6 +91,26 @@ const WA_CHANNEL_JID = (process.env.WA_CHANNEL_JID || "").trim();
 /* ------------------------------ helpers --------------------------------- */
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* Real newsletter JIDs are numeric (<digits>@newsletter). Anything else
+   (e.g. an invite code with "@newsletter" appended) is resolved through the
+   invite-code GraphQL query so posts land in the REAL channel. */
+const NEWSLETTER_JID_RE = /^\d+@newsletter$/;
+
+async function resolveChannelJid(sock, jidOrCode) {
+  const raw = String(jidOrCode || "").trim();
+  if (NEWSLETTER_JID_RE.test(raw)) return raw;
+  const invite = raw.replace(/@newsletter$/, "");
+  const meta = await sock.newsletterMetadata("invite", invite);
+  const resolved = String(meta?.id || "").trim();
+  if (!NEWSLETTER_JID_RE.test(resolved)) {
+    throw new Error(`could not resolve channel "${raw}" into a numeric @newsletter JID`);
+  }
+  const nm = meta?.thread_metadata?.name;
+  const name = typeof nm === "string" ? nm : nm?.text || "";
+  console.log(`[autopost] resolved channel invite ${invite} -> ${resolved}${name ? ` ("${name}")` : ""}`);
+  return resolved;
+}
 
 function firstText(...vals) {
   for (const v of vals) {
@@ -270,25 +295,23 @@ function printPairSecret(channelJid) {
   console.log("Copy this ENTIRE string into the GitHub secret WA_CREDS_B64");
   console.log("(repo Settings > Secrets and variables > Actions > New secret):\n");
   console.log(b64);
-  console.log("\nThen add the secret WA_CHANNEL_JID — your Channel's JID is its");
-  console.log("channel-page code + @newsletter, e.g. the Camaflix Channel link");
-  console.log("https://whatsapp.com/channel/0029Vb9BtmLHQbS4UHSUlu0b");
-  console.log(`becomes: ${KNOWN_CHANNEL_JID}`);
+  console.log("\nThen add the secret WA_CHANNEL_JID — a NUMERIC @newsletter JID");
+  console.log("(an invite code + @newsletter does NOT work; this script auto-resolves");
+  console.log(`invite codes). Known Camaflix Channel: ${KNOWN_CHANNEL_JID}`);
 }
 
 async function listOwnedChannels(sock, version) {
   /* Baileys 7 has no single "list all newsletters" API — best effort:
      validate a hinted JID (or the known Camaflix Channel), else guide
      the URL->JID conversion. Returns the validated JID (or null). */
-  const candidates = [JID_HINT, KNOWN_CHANNEL_JID].filter(Boolean);
+  const candidates = [JID_HINT, KNOWN_CHANNEL_JID, KNOWN_CHANNEL_INVITE].filter(Boolean);
   for (const candidate of candidates) {
-    const jid = candidate.includes("@") ? candidate : candidate + "@newsletter";
     try {
-      const meta = await sock.newsletterMetadata("jid", jid);
-      console.log("Validated Channel:", JSON.stringify({ id: meta?.id, name: meta?.name }, null, 2));
+      const jid = await resolveChannelJid(sock, candidate);
+      console.log("Validated Channel:", jid);
       return jid;
     } catch (e) {
-      console.log(`Could not validate ${jid} (` + e.message + ") — double-check the channel-page code.");
+      console.log(`Could not validate ${candidate} (` + e.message + ") — trying next candidate.");
     }
   }
   console.log("\nChannel JID rule: https://whatsapp.com/channel/<CODE>  ->  <CODE>@newsletter");
@@ -396,13 +419,16 @@ async function publish() {
       "1. Run locally:  node scripts/whatsapp-autopost.mjs --pair   (scan QR / use --phone=2507...)\n" +
       "2. Copy the printed base64 string into the GitHub secret WA_CREDS_B64\n" +
       "   (Settings > Secrets and variables > Actions).\n" +
-      "3. Add the secret WA_CHANNEL_JID (<channel-code>@newsletter).\n" +
+      "3. Add the secret WA_CHANNEL_JID (numeric @newsletter JID, e.g. 120363413363487123@newsletter).\n" +
       "4. Re-run this workflow (or this script with --publish)."
     );
     process.exit(1);
   }
   if (!WA_CHANNEL_JID || !WA_CHANNEL_JID.endsWith("@newsletter")) {
-    console.error("WA_CHANNEL_JID must be set to your Channel JID, e.g. 0029Vb9BtmLHQbS4UHSUlu0b@newsletter");
+    console.error(
+      "WA_CHANNEL_JID must be set to your Channel's NUMERIC JID, e.g. 120363413363487123@newsletter\n" +
+      "(the invite code from whatsapp.com/channel/<code> + @newsletter does NOT work)."
+    );
     process.exit(1);
   }
   const moviesConfigured = movieSources().some((s) => s.url && s.key);
@@ -445,10 +471,17 @@ async function publish() {
   }
   console.log("connected to WhatsApp — posting...");
 
+  /* resolve invite-code style JIDs to the real numeric @newsletter JID
+     before sending a single post */
+  const channelJid = await resolveChannelJid(sock, WA_CHANNEL_JID).catch((e) => {
+    console.error("Could not resolve the WhatsApp Channel:", e.message);
+    process.exit(1);
+  });
+
   let sent = 0;
   for (const e of pending) {
     try {
-      await sock.sendMessage(WA_CHANNEL_JID, { text: formatPost(e) });
+      await sock.sendMessage(channelJid, { text: formatPost(e) });
       posted.push(e.slug);
       postedSet.add(e.slug);
       savePosted(posted);
