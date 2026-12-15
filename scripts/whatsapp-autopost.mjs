@@ -124,12 +124,22 @@ function formatPost(e) {
 /* The whole .wa-auth/ folder travels as ONE base64 string (a JSON map of
    relative path -> base64 content) so it fits in the WA_CREDS_B64 secret. */
 function encodeAuthDir(dir) {
+  /* Baileys may leave the latest creds write as creds.json.tmp — promote it
+     so the session identity is never lost. Pre-key files are dropped: they
+     are 800+ small files (blows past GitHub's 48 KB secret limit) and are
+     only needed to DECRYPT old queued messages, not to send. */
+  const tmpPath = path.join(dir, "creds.json.tmp");
+  const credsPath = path.join(dir, "creds.json");
+  if (!fs.existsSync(credsPath) && fs.existsSync(tmpPath)) {
+    fs.copyFileSync(tmpPath, credsPath);
+  }
   const map = {};
   const walk = (rel) => {
     for (const name of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
       const child = rel ? `${rel}/${name.name}` : name.name;
       if (name.isDirectory()) walk(child);
-      else map[child] = fs.readFileSync(path.join(dir, child)).toString("base64");
+      else if (!/^pre-key-/.test(name.name) && !name.name.endsWith(".tmp") && !name.name.endsWith(".bak"))
+        map[child] = fs.readFileSync(path.join(dir, child)).toString("base64");
     }
   };
   walk("");
