@@ -1833,14 +1833,27 @@ async function main() {
       );
 
       /* Real column whitelist per server (one select=* row) so payloads can
-         never reference a column the table does not have. */
+         never reference a column the table does not have. Prefer the OpenAPI
+         schema first — it works even when the table is EMPTY (fresh mirrors
+         are empty on first rebuild). */
       const columnsFor = async (url, key, table) => {
+        try {
+          const spec = await fetch(url.replace(/\/$/, "") + "/rest/v1/", {
+            headers: { apikey: key, Authorization: "Bearer " + key, Accept: "application/openapi+json" },
+          });
+          if (spec.ok) {
+            const json = await spec.json();
+            const def = json && json.definitions && json.definitions[table];
+            const cols = def && def.properties ? Object.keys(def.properties) : null;
+            if (cols && cols.length) return cols;
+          }
+        } catch (eSpec) { /* fall through to the row probe */ }
         const res = await fetch(url.replace(/\/$/, "") + "/rest/v1/" + table + "?select=*&limit=1", {
           headers: { apikey: key, Authorization: "Bearer " + key },
         });
         if (!res.ok) throw new Error(table + " schema probe failed: HTTP " + res.status);
         const arr = await res.json();
-        if (!Array.isArray(arr) || !arr.length) return ["id", "title", "dubber", "year", "episodes", "downloadOverride"];
+        if (!Array.isArray(arr) || !arr.length) throw new Error(table + " schema probe found no columns (empty table and no OpenAPI schema)");
         return Object.keys(arr[0]);
       };
       const pickPayload = (row, cols) => {
@@ -1931,9 +1944,32 @@ async function main() {
         if (!m.url || !m.key) continue;
         const mirror = { name: m.name, pushed: 0, cleared: false, error: "" };
         try {
+          /* Probe the MIRROR's own columns — mirror schemas can differ from
+             the primaries (e.g. no downloadOverride) and reusing the primary
+             column list caused PGRST204 rejections (mirrors stayed at 0 rows). */
+          const mirrorCols = await columnsFor(m.url, m.key, m.table);
+          /* Mirror columns may also differ in NAME CASE (watchurl vs watchUrl).
+             Shape each row to the mirror schema, matching columns
+             case-insensitively, so no data lands as NULL. */
+          const shaped = m.rows.map((row) => {
+            const out = {};
+            const rowKeys = Object.keys(row);
+            for (const c of mirrorCols) {
+              if (c === "id" || c === "created_at") continue;
+              let v = row[c];
+              if (v === undefined) {
+                const lower = c.toLowerCase();
+                for (const rk of rowKeys) {
+                  if (rk.toLowerCase() === lower) { v = row[rk]; break; }
+                }
+              }
+              out[c] = v === undefined ? null : v;
+            }
+            return out;
+          });
           await restCall(m.url, m.key, m.table, "DELETE", "?id=gte.0", null);
           mirror.cleared = true;
-          await pushInserts(m.url, m.key, m.table, m.cols, m.rows);
+          await pushInserts(m.url, m.key, m.table, mirrorCols, shaped);
           mirror.pushed = m.rows.length;
         } catch (e) {
           mirror.error = String((e && e.message) || e);
