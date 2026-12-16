@@ -2,8 +2,8 @@ name: WhatsApp Channel auto-post
 
 on:
   schedule:
-    # Every 5 minutes: post 10 newest unposted titles per run, fully automatic.
-    - cron: '*/5 * * * *'
+    # Every 15 minutes at offset minutes (7/22/37/52): exact */5 slots are throttled by GitHub and never fire.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       batch:
