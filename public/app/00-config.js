@@ -118,6 +118,104 @@ if (!_supabase) {
   try { _supabase = camaflixRestFallback(); } catch (eRF) { _supabase = null; }
 }
 
+/* ===== ACTIVE READ LOAD-BALANCING (sticky per session) =====
+   Each visitor session gets ONE deterministic primary read server across all
+   configured Supabase nodes (Server 1 + mirrors) instead of defaulting 100%
+   of traffic to Server 1. Selection is weighted-random but stable: hashed
+   from the device id, remembered in sessionStorage, re-picked only when the
+   assigned node errors (it is benched for 10 minutes and the next node takes
+   over). Node list comes from window.__CF_SUPABASE__.readNodes (injected
+   server-side from NEXT_PUBLIC_READ_NODES — publishable keys ONLY, never
+   service keys); until mirror publishable keys are configured the list holds
+   Server 1 alone and behavior is unchanged. Mirror nodes carry schema:"lower"
+   (their link columns are lowercase) and rows are shaped back to camelCase. */
+const CF_CANONICAL_FIELDS = ["id","title","type","year","genre","genres","country","countries","dubber","rating","views","img","trailer","coming_soon","created_at","desc","watchUrl","downloadUrl","downloadOverride","telegramUrl","vipUrl","episodes"];
+const CF_NODE_DOWN_MS = 10 * 60 * 1000;
+
+function cfReadNodes() {
+  const injected = (typeof window !== "undefined" && window.__CF_SUPABASE__ && window.__CF_SUPABASE__.readNodes) || [];
+  const nodes = (Array.isArray(injected) ? injected : []).filter(n => n && n.url && n.key);
+  const hasPrimary = nodes.some(n => n.primary);
+  if (!hasPrimary) nodes.unshift({ name: "server1", url: SUPABASE_URL, key: SUPABASE_KEY, schema: "camel", primary: true, weight: 2 });
+  return nodes;
+}
+
+function cfNodeDownMap() {
+  try { return JSON.parse(sessionStorage.getItem("camaflix_read_node_down") || "{}") || {}; } catch (e) { return {}; }
+}
+
+function cfIsDown(name, downMap) {
+  const until = Number((downMap || {})[name]) || 0;
+  return until > Date.now();
+}
+
+function cfOrderedReadNodes() {
+  const nodes = cfReadNodes().filter(n => !cfIsDown(n.name, cfNodeDownMap()));
+  if (!nodes.length) return cfReadNodes();
+  const total = nodes.reduce((s, n) => s + Math.max(1, Number(n.weight) || 1), 0);
+  let h = 2166136261;
+  const seed = (typeof deviceId === "function" ? deviceId() : "anon");
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  let tick = total ? (h % total) : 0;
+  const ordered = [];
+  for (const n of nodes) { tick -= Math.max(1, Number(n.weight) || 1); if (tick < 0) { ordered.push(n); break; } }
+  for (const n of nodes) if (ordered.indexOf(n) === -1) ordered.push(n);
+  return ordered;
+}
+
+function cfShapeRows(rows) {
+  if (!Array.isArray(rows) || !rows.length) return rows || [];
+  const lower = ["watchurl", "downloadurl", "downloadoverride", "telegramurl", "vip_url"];
+  if (!lower.some(k => Object.prototype.hasOwnProperty.call(rows[0], k))) return rows;
+  return rows.map(row => {
+    const lk = {};
+    for (const k of Object.keys(row)) lk[k.toLowerCase()] = k;
+    const out = {};
+    for (const f of CF_CANONICAL_FIELDS) { const src = lk[f.toLowerCase()]; if (src !== undefined) out[f] = row[src]; }
+    for (const k of Object.keys(row)) if (out[k] === undefined && lk[k] === k) out[k] = row[k];
+    return out;
+  });
+}
+
+/* Balanced single-page read: returns { rows, node } from the session's
+   assigned node, falling over to the next node on error (failed nodes are
+   benched for 10 minutes). table, fields (camelCase select string), order
+   ("id.desc.nullslast"), from/to (Range window), filters ({col: value}). */
+async function cfBalancedPage(table, fields, order, from, to, filters) {
+  const down = cfNodeDownMap();
+  const ordered = cfOrderedReadNodes();
+  const errors = [];
+  for (const n of ordered) {
+    try {
+      const p = new URLSearchParams();
+      /* Lowercase-schema mirrors cannot select camelCase columns: read all
+         columns and shape back to the primary's field names. */
+      p.set("select", n.schema === "lower" ? "*" : (fields || "*"));
+      if (order) p.set("order", order);
+      for (const c in (filters || {})) p.set(c + "=eq", String(filters[c]));
+      const r = await fetch(n.url + "/rest/v1/" + table + "?" + p.toString(), {
+        headers: {
+          apikey: n.key,
+          Authorization: "Bearer " + n.key,
+          Range: from + "-" + to,
+          Prefer: "count=exact"
+        },
+        signal: AbortSignal.timeout(15000)
+      });
+      if (!r.ok) throw new Error(n.name + " HTTP " + r.status);
+      const rows = await r.json();
+      if (!Array.isArray(rows)) throw new Error(n.name + " bad payload");
+      try { sessionStorage.setItem("camaflix_read_node", n.name); } catch (e) {}
+      return { rows: cfShapeRows(rows), node: n.name };
+    } catch (e) {
+      errors.push(e.message);
+      down[n.name] = Date.now() + CF_NODE_DOWN_MS;
+      try { sessionStorage.setItem("camaflix_read_node_down", JSON.stringify(down)); } catch (e2) {}
+    }
+  }
+  throw new Error("All read nodes failed: " + errors.join(" | "));
+}
+
 /* Self-heal when the supabase-js CDN script failed to load (slow/blocked CDN on
    a first visit): without it the whole pageview falls back to the local-only
    catalog and the cloud movies appear only after a manual refresh. Retry from
