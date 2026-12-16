@@ -1126,6 +1126,8 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
 .vipx-card.vipx-pop{border-color:#e50914;background:linear-gradient(180deg,rgba(229,9,20,.10),#101014 55%)}
 .vipx-card.vipx-sel{border-color:#f5c518;box-shadow:0 0 0 2px rgba(245,197,24,.35)}
 .vipx-pop-tag{position:absolute;top:-11px;left:18px;display:inline-flex;align-items:center;gap:5px;background:#e50914;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 11px}
+.vipx-card:not(.vipx-pop) .vipx-pop-tag{display:none}
+.vipx-card{cursor:pointer}
 .vipx-card h3{margin:0;font-size:15px;color:#c9c9d1;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .vipx-price{font-size:34px;font-weight:900;color:#fff}
 .vipx-price small{font-size:14px;color:#e50914;font-weight:800}
