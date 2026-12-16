@@ -10,6 +10,11 @@
 import GlobalAmbientBackdrop from "../components/GlobalAmbientBackdrop";
 import { defaultHeroPoster } from "../../lib/home-page";
 
+/* Site-wide viewport: doc-parse strips per-page viewport metas, so the root
+   layout owns it. maximumScale 5 keeps pinch-zoom for low-vision users while
+   stopping accidental zoom-on-tap. */
+export const viewport = { width: "device-width", initialScale: 1, maximumScale: 5 };
+
 /* Smart TV (10-foot) Mode: pre-paint detection so tv-mode CSS applies with
    zero layout flash. ?tv=1 / ?tv=0 wins, then the stored choice, then the
    Smart TV UA regex / unbranded TV heuristic. */
@@ -20,7 +25,7 @@ export default async function RootLayout({ children }) {
   try { heroPoster = await defaultHeroPoster(); } catch (e) { heroPoster = ""; }
   return (
     <html lang="en">
-      <link rel="stylesheet" href="/tv-mode.css?v=tv2" precedence="default" />
+      <link rel="stylesheet" href="/tv-mode.css?v=tv3" precedence="default" />
       <body>
         <script dangerouslySetInnerHTML={{ __html: TV_BOOT }} />
         <GlobalAmbientBackdrop defaultPoster={heroPoster} />

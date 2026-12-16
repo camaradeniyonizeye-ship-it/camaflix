@@ -36,3 +36,23 @@ html.tv-mode #cfTvInstallGuide{position:fixed;left:50%;top:50%;transform:transla
 html.tv-mode #cfTvInstallGuide.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
 html.tv-mode #cfTvInstallGuide b{font-size:1.1rem;color:#fff}
 html.tv-mode #cfTvInstallGuide span{color:#bbb;font-size:.9rem;line-height:1.6}
+
+/* ===== VIP page (10-foot polish): 1.2x cards/codes/buttons, 48px overscan
+   padding, D-pad focus rings on every interactive VIP control ===== */
+html.tv-mode .vipx { padding: 48px 48px 90px; }
+html.tv-mode .vipx-card { padding: 30px 26px; border-radius: 22px; }
+html.tv-mode .vipx-card h3 { font-size: 18px; }
+html.tv-mode .vipx-price { font-size: 41px; }
+html.tv-mode .vipx-price small { font-size: 17px; }
+html.tv-mode .vipx-perks li { font-size: 15.5px; }
+html.tv-mode .vipx-pay-btn, html.tv-mode .vipx-btn { min-height: 54px; font-size: 17px; }
+html.tv-mode .vipx-ussd, html.tv-mode .vipx-ussd b { font-size: clamp(1.35rem, 1.8vw, 1.7rem); }
+html.tv-mode .vipx-momo-num { font-size: clamp(1.5rem, 2vw, 1.9rem); }
+html.tv-mode .vipx-code { min-height: 54px; font-size: 1.15rem; }
+html.tv-mode .vipx-faq-btn { min-height: 60px; font-size: 1.05rem; }
+html.tv-mode .vipx-pay-btn:focus-visible, html.tv-mode .vipx-btn:focus-visible,
+html.tv-mode .vipx-code:focus-visible, html.tv-mode .vipx-faq-btn:focus-visible,
+html.tv-mode .vipx-card:focus-visible, html.tv-mode .vipx-dial:focus-visible,
+html.tv-mode .vipx-copy:focus-visible {
+  outline: 3px solid #ef4444; outline-offset: 4px;
+}

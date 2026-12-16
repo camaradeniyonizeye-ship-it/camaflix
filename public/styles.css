@@ -1615,3 +1615,41 @@ main,
 #camaflix-top-loader{position:fixed;top:0;left:0;width:100%;height:3px;z-index:99999;pointer-events:none;display:none;background:rgba(255,255,255,.08)}
 #camaflix-top-loader.active{display:block}
 #camaflix-top-loader .camaflix-top-loader-fill{height:100%;width:0;background:linear-gradient(90deg,#e50914,#ff5a76);box-shadow:0 0 10px rgba(229,9,20,.85),0 0 3px rgba(255,90,118,.9);border-radius:0 2px 2px 0;transition:width 1.6s cubic-bezier(.1,.7,.3,1),opacity .5s ease}
+
+/* ===== VIP page responsive overhaul (appended, last-wins) =====
+   Clean/balanced on standard mobile, Chrome "Desktop site" on phones,
+   tablets, desktop PCs and Smart TVs (html.tv-mode rules live in tv-mode.css). */
+html{overflow-x:hidden}
+body{max-width:100%;overflow-x:clip}
+
+/* Header: wrap instead of shrinking; search stays hidden until toggled */
+header{flex-wrap:wrap;row-gap:6px}
+header nav{flex-wrap:wrap;row-gap:6px}
+header nav a{white-space:nowrap}
+
+/* Plans: fluid auto-fit grid; symmetric 2-col on small phones with the
+   5th card spanning the full row (no orphan half-empty row) */
+.vipx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;width:100%}
+.vipx-card{display:flex;flex-direction:column;justify-content:space-between}
+@media (max-width:640px){
+  .vipx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vipx-card:last-child{grid-column:1 / -1}
+  .vipx-hero h1{font-size:clamp(24px,7vw,32px)}
+  .vipx-hero{padding:44px 16px 32px}
+}
+
+/* Dashboard: Step 1 + Step 2 auto-stack on narrow screens, 60/40 on wide PC/TV */
+.vipx-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;align-items:start}
+@media (min-width:900px){.vipx-steps{grid-template-columns:1.4fr 1fr}}
+.vipx-code{width:100%;min-height:44px}
+#vipActivateBtn{width:100%;justify-content:center;min-height:44px}
+.vipx-ussd b{word-break:break-word;font-size:clamp(1rem,2.5vw,1.35rem);display:inline-block}
+.vipx-momo-num{font-size:clamp(1.1rem,3vw,1.6rem)}
+
+/* Free vs VIP table + FAQ tap targets */
+.vipx-tablewrap{width:100%;overflow-x:auto;padding:12px 16px;box-sizing:border-box}
+.vipx-table{font-size:clamp(.85rem,1.5vw,1rem)}
+.vipx-table th{font-size:clamp(.75rem,1.2vw,.85rem)}
+.vipx-table td{font-size:clamp(.8rem,1.4vw,.95rem)}
+.vipx-faq-btn{min-height:48px}
+.vipx-faq-btn span:first-child{overflow-wrap:anywhere}
