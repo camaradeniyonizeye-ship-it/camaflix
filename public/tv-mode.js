@@ -12,7 +12,15 @@
   function urlFlag() {
     try {
       var m = location.search.match(/[?&]tv=(1|0)/);
-      if (m) { try { localStorage.setItem(LS_KEY, m[1]); } catch (e) {} return m[1] === "1"; }
+      if (m) {
+        /* The PWA start_url is /?tv=1 for TV home-screen installs; ignore the
+           flag on phones/small screens so mobile PWA launches stay in phone
+           mode. TVs, sticks and desktop previews still honor it. */
+        var small = window.innerWidth < 960 && !UA_RE.test(navigator.userAgent);
+        if (small && m[1] === "1") return null;
+        try { localStorage.setItem(LS_KEY, m[1]); } catch (e) {}
+        return m[1] === "1";
+      }
     } catch (e) {}
     return null;
   }
@@ -172,6 +180,77 @@
   document.addEventListener("focusin", function (e) {
     if (engineOn && e.target && e.target.classList) markFocused(e.target);
   });
+
+  /* ---- 5. Download storage hint (TV) ----
+     When a download link is D-pad focused, tell the visitor where the file
+     will land: TV internal storage or an inserted USB flash drive. */
+  var DL_SEL = "a.ep-dl, #wDownloadBtn, #heroDownloadBtn, a.btn-download, a[data-dl]";
+  var hintEl = null;
+  function showStorageHint() {
+    try {
+      if (!hintEl) {
+        hintEl = document.createElement("div");
+        hintEl.id = "cfTvStorageHint";
+        document.body.appendChild(hintEl);
+      }
+      hintEl.textContent = "Press OK to save MP4 to TV Internal Storage or USB Flash Drive";
+      hintEl.classList.add("show");
+    } catch (e) {}
+  }
+  function hideStorageHint() { try { if (hintEl) hintEl.classList.remove("show"); } catch (e) {} }
+  document.addEventListener("focusin", function (e) {
+    if (!window.__IS_SMART_TV__ || !e.target || !e.target.closest) return;
+    if (e.target.closest(DL_SEL)) showStorageHint();
+  });
+  document.addEventListener("focusout", function (e) {
+    if (window.__IS_SMART_TV__) hideStorageHint();
+  });
+
+  /* ---- 6. Install TV App button (top bar) ----
+     Uses beforeinstallprompt when the browser offers it; otherwise shows a
+     one-step "Add to Home Screen" remote guide. */
+  if (window.__IS_SMART_TV__) {
+    var deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    function installTvApp() {
+      if (deferredPrompt) {
+        try { deferredPrompt.prompt(); } catch (eI) {}
+        deferredPrompt = null;
+        return;
+      }
+      try {
+        var g = document.getElementById("cfTvInstallGuide");
+        if (!g) {
+          g = document.createElement("div");
+          g.id = "cfTvInstallGuide";
+          g.innerHTML = '<b>Install Camaflix on this TV</b><span>Press the browser menu (⋮) on your remote, then choose <u>Add to Home Screen</u>. Camaflix will appear on your TV home screen.</span>';
+          document.body.appendChild(g);
+        }
+        g.classList.add("show");
+        clearTimeout(g._h);
+        g._h = setTimeout(function () { g.classList.remove("show"); }, 7000);
+      } catch (eG) {}
+    }
+    function addInstallBtn() {
+      try {
+        var host = document.querySelector("header .top-right") || document.querySelector("header");
+        if (!host || document.getElementById("cfTvInstallBtn")) return;
+        var b = document.createElement("button");
+        b.id = "cfTvInstallBtn";
+        b.type = "button";
+        b.className = "menu-btn";
+        b.setAttribute("aria-label", "Install Camaflix app");
+        b.innerHTML = "📺 Install";
+        b.addEventListener("click", installTvApp);
+        host.insertBefore(b, host.firstChild);
+      } catch (eB) {}
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addInstallBtn);
+    else addInstallBtn();
+  }
 
   if (window.__IS_SMART_TV__) startEngine();
 })();

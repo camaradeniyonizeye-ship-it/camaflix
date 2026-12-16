@@ -12,17 +12,21 @@ function epDlRaw(ep) {
 }
 function epDownloadUrl(idx) {
   const ep = currentMovie && Array.isArray(currentMovie.episodes) ? currentMovie.episodes[idx] : null;
-  if (!ep) return "#";
+  if (!ep) return "";
   return buildDownloadUrl(epDlRaw(ep), `${currentMovie.title}-Ep${ep.num || idx + 1}-Camaflix.mp4`);
+}
+function epDownloadTarget() {
+  return document.documentElement.classList.contains("tv-mode") ? "_self" : "_blank";
 }
 function epRowHtml(ep, idx) {
   const isNew = epIsNew(ep);
-  const hasDl = !!epDlRaw(ep);
+  const dlHref = epDownloadUrl(idx);
+  const dlName = `${currentMovie ? currentMovie.title : "Camaflix"}-Ep${ep.num || idx + 1}-Camaflix.mp4`.replace(/[^a-zA-Z0-9 ._-]/g, "");
   return `<div class="ep-item ${idx === currentEpIndex ? 'active' : ''}" onclick="playEpisode(${idx}, this)">
     <span class="ep-name">${escapeHtml(ep.title || ("Episode " + (idx + 1)))}${isNew ? ' <span class="ep-new">NEW</span>' : ""}</span>
     <span class="ep-actions">
       <button class="ep-watch" type="button" onclick="event.stopPropagation();playEpisode(${idx}, this.closest('.ep-item'))">▶ Watch</button>
-      ${hasDl ? `<button class="ep-dl" type="button" onclick="event.stopPropagation();downloadEpisode(${idx})">${icon("download", 13)} Download</button>` : ""}
+      ${dlHref ? `<a class="ep-dl" href="${dlHref}" download="${dlName}" target="${epDownloadTarget()}" rel="noopener noreferrer" referrerpolicy="origin" data-dl="1" onclick="event.stopPropagation()">${icon("download", 13)} Download</a>` : ""}
     </span>
   </div>`;
 }
@@ -321,25 +325,19 @@ window.addEventListener("pageshow",function(){
     window.__cfNavPending=false;
   }catch(e){}
 });
-/* STRONG DOWNLOAD BUTTON: direct MP4 links download automatically (no new tab) */
-function markDl(btn,rawUrl,fname){
-  if(!btn)return;
-  const u=buildDownloadUrl(absoluteUrl(rawUrl||""),fname);
-  btn.setAttribute("href",u||"#");
-  /* Worker-proxied link (window.CF_DL_WORKER): navigate natively - the worker
-     answers with attachment headers. NO data-dl, or the click interceptor
-     would re-route the worker URL back through /api/download. */
-  if(u && u.indexOf("#")!==0 && typeof window!=="undefined" && window.CF_DL_WORKER && u.indexOf(window.CF_DL_WORKER)===0){
-    btn.removeAttribute("data-dl");
-    btn.setAttribute("data-url",u);
-    btn.setAttribute("data-filename",String(fname||"Camaflix-Download.mp4").replace(/\.[a-z0-9]+$/i,"")+".mp4");
-    btn.setAttribute("download",String(fname||"Camaflix-Download.mp4").replace(/\.[a-z0-9]+$/i,"")+".mp4");
-    btn.setAttribute("rel","noopener noreferrer");
-    return;
-  }
-  btn.setAttribute("data-dl","1");
-  btn.setAttribute("data-url",u||"#");
-  btn.setAttribute("data-filename",fname||"Camaflix-Download.mp4");
+/* STRONG DOWNLOAD BUTTON: plain native <a href> to the Cloudflare Worker.
+   No JS interception, no iframe tricks, no Vercel function — the browser/OS
+   download manager handles the click the instant it lands. */
+function markDl(btn, rawUrl, fname) {
+  if (!btn) return;
+  const u = buildDownloadUrl(absoluteUrl(rawUrl || ""), fname);
+  btn.setAttribute("data-dl", "1");
+  if (!u) { btn.removeAttribute("href"); btn.style.display = "none"; return; }
+  btn.setAttribute("href", u);
+  btn.setAttribute("download", String(fname || "Camaflix-Download.mp4"));
+  btn.setAttribute("referrerpolicy", "origin");
+  btn.setAttribute("rel", "noopener noreferrer");
+  btn.setAttribute("target", epDownloadTarget());
 }
 /* CLICK FEEDBACK: every download button (cards + hero) blinks twice when
    tapped so the tap always visibly registers, even before navigation. */
@@ -358,40 +356,6 @@ document.addEventListener("animationend",function(eAE){
     if(eAE.animationName==="dlBlink"&&eAE.target&&eAE.target.classList)eAE.target.classList.remove("dl-blink");
   }catch(eAE2){}
 },true);
-function isDirectFileUrl(u){
-  const s=String(u||"").toLowerCase();
-  if(/\.(mp4|mkv|webm|mov|avi|m4v|mp3|m4a|aac|ogg|wav|3gp|ts)(\?|#|$)/.test(s))return true;
-  return s.indexOf("drive.usercontent.google.com/download")!==-1;
-}
-function downloadAnchor(href,filename){
-  const a=document.createElement("a");
-  a.href=href;
-  if(filename)a.setAttribute("download",filename);
-  a.rel="noopener";a.style.display="none";
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){try{a.remove();}catch(e){}},20000);
-}
-/* Hidden-iframe download: the browser's download manager picks the file up
-   from any response carrying a Content-Disposition attachment header, while
-   the page itself never navigates away. */
-function iframeDownload(href){
-  try{
-    const fr=document.createElement("iframe");
-    fr.style.display="none";
-    fr.src=href;
-    document.body.appendChild(fr);
-    setTimeout(function(){try{fr.remove();}catch(e){}},600000);
-  }catch(e){try{window.open(href,"_blank");}catch(e2){}}
-}
-function proxyDownload(u,fname){
-  try{
-    const fr=document.createElement("iframe");
-    fr.style.display="none";
-    fr.src="/api/download?u="+encodeURIComponent(u)+"&f="+encodeURIComponent(fname||"Camaflix-Download.mp4");
-    document.body.appendChild(fr);
-    setTimeout(function(){try{fr.remove();}catch(e){}},600000);
-  }catch(e){try{window.open(u,"_blank");}catch(e2){}}
-}
 function dlToast(msg){
   try{
     let t=document.getElementById("cfDlToast");
@@ -407,103 +371,43 @@ function dlToast(msg){
     t._h=setTimeout(function(){t.style.display="none";},2600);
   }catch(e){}
 }
-function dlHostPageFamily(u){
-  try{return /(^|\.)anonsharing\.com$|(^|\.)burstcloud\.co$/i.test(new URL(u,window.location.href).hostname);}catch(e){return false;}
-}
-/* Smart download: ask the server first (tiny JSON probe, no streaming).
-   file -> hidden-iframe the proxy; page -> open the host page in a tab;
-   none -> tell the visitor instead of blinking silently. */
-function proxySmartDownload(href){
+/* CHROME-STYLE TOP PROGRESS BAR: 3px glowing bar pinned to the very top
+   (0% -> 75% -> 100% -> clean fade). Purely cosmetic and pointer-events:none,
+   so browsing and playback continue while the file downloads natively. */
+function triggerTopDownloadBar(){
   try{
-    fetch(href+(href.indexOf("?")===-1?"?":"&")+"probe=1",{headers:{accept:"application/json"}})
-      .then(function(r){return r.json();})
-      .then(function(j){
-        if(j&&j.mode==="file"){iframeDownload(href);return;}
-        if(j&&j.mode==="page"&&j.url){window.open(j.url,"_blank");return;}
-        dlToast("No downloadable file for this title yet");
-      })
-      .catch(function(){iframeDownload(href);});
-  }catch(e){iframeDownload(href);}
+    let bar=document.getElementById("camaflix-top-loader");
+    if(!bar){
+      bar=document.createElement("div");
+      bar.id="camaflix-top-loader";
+      bar.innerHTML='<div class="camaflix-top-loader-fill"></div>';
+      (document.body||document.documentElement).appendChild(bar);
+    }
+    const fill=bar.firstChild;
+    bar.classList.add("active");
+    fill.style.transition="none";
+    fill.style.width="0%";
+    fill.style.opacity="1";
+    void fill.offsetWidth;
+    fill.style.transition="width 1.6s cubic-bezier(.1,.7,.3,1)";
+    fill.style.width="75%";
+    clearTimeout(bar._h1);clearTimeout(bar._h2);clearTimeout(bar._h3);
+    bar._h1=setTimeout(function(){fill.style.transition="width .5s ease-out";fill.style.width="100%";},1500);
+    bar._h2=setTimeout(function(){fill.style.opacity="0";},2100);
+    bar._h3=setTimeout(function(){bar.classList.remove("active");},2700);
+  }catch(e){}
 }
-function downloadFile(url,fname){
-  const u=absoluteUrl(String(url||"").trim());
-  if(!u||u==="#")return;
-  /* Worker links already carry ?url=&title= and answer with attachment
-     headers - load them straight into the hidden iframe. Wrapping them in
-     /api/download?u= made our own server fetch the worker, whose domain lock
-     rejected the request and the download silently died. */
-  const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"";
-  if(wb&&u.indexOf(wb)===0){iframeDownload(u);return;}
-  /* FILE-HOST FAMILY: vibuxer.com/f/<id> is the host's streaming page and
-     never starts a download on its own - its real "Download File" page lives
-     at /f/<id>_n (one recaptcha tap). Send the visitor straight there so the
-     download button actually leads to a download instead of a video page. */
-  const fam=u.match(/^(https?:\/\/(?:www\.)?vibuxer\.com\/f\/([a-zA-Z0-9]+))\/?(?:[?#].*)?$/i);
-  const openUrl=(fam&&!/_n$/i.test(fam[2]))?fam[1]+"_n":u;
-  if(fam){window.open(openUrl,"_blank");return;}
-  /* INSTANT CLICK: a direct .mp4 straight from the DB streams through the
-     Worker in a hidden iframe with ZERO ?probe=1 round-trip. /api/download
-     stays as the fallback when no Worker is configured. Google Drive
-     usercontent links stay raw (the Worker 502s Google's interstitial). */
-  if(wb&&isDirectFileUrl(openUrl)&&!dlHostPageFamily(openUrl)&&!/drive\.usercontent\.google\.com/i.test(openUrl)){
-    const sep=wb.indexOf("?")===-1?"?":"&";
-    const t=String(fname||"Camaflix-Download.mp4").replace(/\.mp4$/i,"").replace(/[^a-zA-Z0-9 ._-]/g,"").trim()||"Camaflix-Download";
-    iframeDownload(wb+sep+"url="+encodeURIComponent(openUrl)+"&title="+encodeURIComponent(t));
-    return;
-  }
-  if(!isDirectFileUrl(openUrl)||dlHostPageFamily(openUrl)){
-    /* Embeds, playlists, Drive shares and page-family hosts: the server
-       resolves and verifies the real file (Bunny embeds/playlists convert to
-       direct MP4 renditions), or reports a host page to open in a tab. */
-    proxySmartDownload("/api/download?u="+encodeURIComponent(openUrl)+"&f="+encodeURIComponent(fname||"Camaflix-Download.mp4"));
-    return;
-  }
-  let so=false;
-  try{so=new URL(u,window.location.href).origin===window.location.origin;}catch(e){}
-  if(so)downloadAnchor(u,fname||"Camaflix-Download.mp4");
-  else proxyDownload(u,fname||"Camaflix-Download.mp4");
-}
-function downloadEpisode(idx){
-  const ep=currentMovie&&Array.isArray(currentMovie.episodes)?currentMovie.episodes[idx]:null;
-  if(!currentMovie||!ep)return;
-  const raw=epDownloadUrl(idx);
-  if(!raw||raw==="#")return;
-  const epNo=parseInt(ep.episode,10)||parseInt(ep.num,10)||idx+1;
-  const sNum=parseInt(ep.season,10)||parseInt(currentMovie.season,10)||1;
-  const fname="Camaflix-"+currentMovie.title+" S"+sNum+"-Ep"+String(epNo).padStart(2,"0")+".mp4";
-  /* Worker mode (now the locked default): the raw link is already a
-     <worker>/?url=&title= link for direct files - iframe it directly. */
-  const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"";
-  if(wb&&raw.indexOf(wb)===0){iframeDownload(raw);return;}
-  const direct=(function(){if(isDirectFileUrl(raw))return raw;const d=cfDriveDirect(raw);return d&&isDirectFileUrl(d)?d:"";})();
-  if(!direct){window.open(raw,"_blank");return;}
-  /* INSTANT CLICK: direct episode files go straight to the Worker iframe —
-     no probe round-trip; the slug probe below stays as the fallback. */
-  if(wb&&isDirectFileUrl(direct)&&!/drive\.usercontent\.google\.com/i.test(direct)){
-    const sep=wb.indexOf("?")===-1?"?":"&";
-    iframeDownload(wb+sep+"url="+encodeURIComponent(direct)+"&title="+encodeURIComponent(fname.replace(/\.mp4$/i,"")));
-    return;
-  }
-  /* No worker configured: the slug probe re-resolves THIS episode by its
-     episode number, verifies the real file (Bunny conversion included) and
-     applies the hotlink Referer escalation a raw link cannot survive. */
-  const slug=String(currentMovie.title||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-  proxySmartDownload("/api/download?slug="+encodeURIComponent(slug)+"&type=series&part="+epNo+"&f="+encodeURIComponent(fname));
-}
+/* Download click feedback only — never preventDefault(): the <a> tag is
+   handled natively by the browser/OS (download manager, new tab, or the TV
+   browser's storage prompt). */
 document.addEventListener("click",function(e){
-  const el=e.target&&e.target.closest?e.target.closest("[data-dl]"):null;
+  const el=e.target&&e.target.closest?e.target.closest("a[data-dl],#heroDownloadBtn"):null;
   if(!el)return;
-  const ownHref=el.getAttribute("href")||"";
-  if(ownHref.indexOf("/api/download")===0){
-    /* Server proxy link (slug or ?u= form): probe it first so a verified
-       file downloads in a hidden iframe while a host page opens in a tab —
-       loading it blind made page links 302 invisibly (button only blinked). */
-    e.preventDefault();e.stopImmediatePropagation();
-    proxySmartDownload(ownHref);
-    return;
-  }
-  e.preventDefault();e.stopImmediatePropagation();
-  downloadFile(el.getAttribute("data-url")||ownHref,el.getAttribute("data-filename")||"");
+  const href=el.getAttribute("href")||"";
+  const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"https://mp4-proxy.camaradeniyonizeye.workers.dev";
+  if(href.indexOf(wb)!==0)return;
+  triggerTopDownloadBar();
+  dlToast("Starting download: "+(el.getAttribute("download")||"Camaflix-Download.mp4"));
 },true);
 
 /* ---------------- MY LIST (FAVORITES) ---------------- */

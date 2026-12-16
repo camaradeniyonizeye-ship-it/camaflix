@@ -424,19 +424,9 @@ function fallbackPoster(title) {
   }, true);
 })();
 
-// BACKEND WATERMARK HOOK (optional): point WATERMARK_WORKER_URL at your FFmpeg
-// worker endpoint (e.g. "https://your-backend.example.com/burn-watermark").
-// When set, every Download button (wDownloadBtn and the Hero download) routes
-// through: <WATERMARK_WORKER_URL>?url=<encoded source>&filename=<encoded name>
-// so the backend can re-encode the MP4 and burn the "Camaflix films" watermark
-// server-side. When empty (default), the original direct link from Google
-// Drive / Mega / Telegram / MediaFire is returned untouched.
-const WATERMARK_WORKER_URL = "";
-
-/* Google Drive share links never serve bytes directly; the watch SSR page
-   (lib/api/watch.js) and /api/download both normalize them to the
-   drive.usercontent.google.com direct-download form. The client mirrors that
-   exact conversion here so worker links carry a URL the worker can stream. */
+/* Google Drive share links never serve bytes directly; normalize them to the
+   drive.usercontent.google.com direct-download form so worker links carry a
+   URL the worker can stream. */
 function cfDriveDirect(u) {
   const drive = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i)
     || u.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i)
@@ -444,35 +434,22 @@ function cfDriveDirect(u) {
   return drive ? "https://drive.usercontent.google.com/download?id=" + drive[1] + "&export=download&confirm=t" : u;
 }
 
+/* 100% edge download builder: every downloadable URL — direct MP4 hosts,
+   Drive shares, and locker/small-host pages — routes through the Cloudflare
+   Worker (?url=&title=), which streams direct files with attachment headers
+   and 302-redirects locker pages to their download instructions. Zero Vercel
+   functions, zero JS buffering: the <a> tag is handled natively by the
+   browser/OS. Only YouTube trailer links are excluded (never downloads). */
+const WORKER_BASE = (typeof window !== "undefined" && window.CF_DL_WORKER) || "https://mp4-proxy.camaradeniyonizeye.workers.dev";
+
 function buildDownloadUrl(rawUrl, filename) {
   const url = (rawUrl || "").trim();
-  if (!url || url === "#") return "#";
-  /* Download-proxy worker: locked in-code default so downloads work even when
-     NEXT_PUBLIC_DOWNLOAD_WORKER_URL was never set on the Vercel build (the SSR
-     watch page sets window.CF_DL_WORKER from the same env-or-default pair).
-     Direct files and Drive links stream through <worker>/?url=&title= with
-     attachment headers, offloading all bandwidth from Vercel. Host landing
-     pages (Mega, MediaFire, YouTube) never reach the worker - the raw link is
-     returned so the visitor opens the host's own download page. */
-  const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"https://mp4-proxy.camaradeniyonizeye.workers.dev";
-  /* Host landing pages (MediaFire in every shape, Mega, YouTube) and
-     isatafilez/flowmycash (signed HTML gate, no direct file) never reach the
-     worker - the raw link is returned so the visitor opens the host's own
-     download page and taps download there. */
-  if (wb && !/(mega\.nz|youtube\.com|youtu\.be|anonsharing\.com|burstcloud\.co|b-cdn\.net|mediadelivery\.net|mediafire\.com|isatafilez\.my|flowmycash\.com)/i.test(url)) {
-    const direct = cfDriveDirect(url);
-    if (isDirectFileUrl(direct)) {
-      /* Google Drive: the usercontent URL downloads straight from Google in
-         a new tab - the worker's .mp4 filter rejects these links. */
-      if (/drive\.usercontent\.google\.com\/download/i.test(direct)) return direct;
-      const t = String(filename || "Camaflix-Download.mp4").replace(/\.mp4$/i, "").replace(/[^a-zA-Z0-9 ._-]/g, "").trim() || "Camaflix-Download";
-      const sep = wb.includes("?") ? "&" : "?";
-      return `${wb}${sep}url=${encodeURIComponent(direct)}&title=${encodeURIComponent(t)}`;
-    }
-  }
-  if (!WATERMARK_WORKER_URL) return url;
-  const sep = WATERMARK_WORKER_URL.includes("?") ? "&" : "?";
-  return `${WATERMARK_WORKER_URL}${sep}url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename || "Camaflix-Film.mp4")}`;
+  if (!url || url === "#") return "";
+  if (/youtube\.com|youtu\.be/i.test(url)) return "";
+  const direct = cfDriveDirect(url);
+  const t = String(filename || "Camaflix-Download.mp4").replace(/\.mp4$/i, "").replace(/[^a-zA-Z0-9 ._-]/g, "").trim() || "Camaflix-Download";
+  const sep = WORKER_BASE.includes("?") ? "&" : "?";
+  return `${WORKER_BASE}${sep}url=${encodeURIComponent(direct)}&title=${encodeURIComponent(t)}`;
 }
 
 // Reusable clickable interpreter profile badge (avatar + name only).
@@ -1107,8 +1084,8 @@ function parseUniversalLink(rawInput) {
   // Agasobanuye Now — their /embed/ pages play in an iframe (frame-ancestors *),
   // while direct media.agasobanuyenow.com files are hotlink-protected: a
   // visitor's browser gets 403 without an agasobanuyenow.com Referer, so raw
-  // files must never go into the player — they are download-only (the
-  // /api/download proxy retries with the right Referer).
+  // files must never go into the player — they are download-only (the download
+  // worker sets the right Referer when streaming them).
   const agEmb = input.match(/https?:\/\/agasobanuyenow\.com\/embed\/(?:movie|tv)\/[^\s?#]+(?:\/\d{1,2}\/\d{1,3})?/i);
   if (agEmb) return { watchUrl: agEmb[0], downloadUrl: "" };
   if (/^https?:\/\/media\.agasobanuyenow\.com\//i.test(input)) return { watchUrl: "", downloadUrl: input };
