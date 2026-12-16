@@ -38,7 +38,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="/captions.js"></script>
 
-<link rel="stylesheet" href="/styles.css?v=17">
+<link rel="stylesheet" href="/styles.css?v=oshk5">
 <script>
 /* SMART-TV / 10-FOOT MODE: big UI on televisions and TV sticks */
 (function(){try{if(/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[BSMKT]|CrKey|GoogleTV|Android TV|Roku|Viera|AppleTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search)){document.documentElement.classList.add("tv");}}catch(e){}})();
@@ -217,68 +217,64 @@
       </div>
     </div>
     <div style="background:linear-gradient(135deg,#6e4a06,#141414);border:1px solid rgba(250,204,21,.4);border-radius:12px;padding:18px;margin-top:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-      <div><b><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> Weekend Tournament</b><p style="color:#999;font-size:13px;margin-top:4px">Share your link — win up to 10,000 RWF on MoMo.</p></div>
+      <div><b><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> Weekend Tournament</b><p style="color:#999;font-size:13px;margin-top:4px">Share your link &mdash; top referrers get MoMo payouts every Monday.</p></div>
       <button class="watch" style="padding:10px 18px" onclick="show('tournament')">Join now →</button>
     </div>
   </div>
 </div>
 
-<!-- TOURNAMENT -->
+<!-- REFER & EARN (weekend referral rewards) -->
 <div id="tournament" class="page">
-  <div style="padding:34px 20px;text-align:center;background:linear-gradient(160deg,#201602 0%,#0a0a0a 75%)">
-    <div style="font-size:50px"><svg class="ic" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg></div>
-    <h1 style="font-size:30px;margin-top:6px">IRUSHANWA RYA WEEKEND RIRAKOMEJE!</h1>
-    <p style="color:#ffcc00;font-weight:700;margin-top:8px">Sangiza inshuti zawe CamaFlix, utsindire amafaranga kuri MoMo <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></p>
+  <div style="padding:34px 20px 8px;text-align:center">
+    <small style="color:#9ca3af;letter-spacing:2px;font-weight:700;text-transform:uppercase">My Account</small>
+    <h1 style="font-size:28px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:10px"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> Refer &amp; Earn</h1>
+    <span style="display:inline-block;margin-top:10px;padding:4px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#c9c9d1;font-size:12px;font-weight:600">Weekend Rewards (Fri&ndash;Sun)</span>
+    <p style="color:#9ca3af;font-size:14px;margin:12px auto 0;max-width:560px">Invite friends to watch on Camaflix Films. Top referrers receive weekly MoMo payouts every Monday.</p>
   </div>
   <div id="tournamentLive" style="max-width:860px;margin:0 auto;padding:20px 20px 40px">
-    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:20px">
-      <div class="vip-card pop" style="max-width:190px"><h3><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> Uwa 1</h3><div class="price">10,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
-      <div class="vip-card" style="max-width:190px"><h3><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> Uwa 2</h3><div class="price">5,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
-      <div class="vip-card" style="max-width:190px"><h3><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> Uwa 3</h3><div class="price">3,000 RWF</div><p style="color:#999;font-size:13px">Cash to MoMo</p></div>
-      <div class="vip-card" style="max-width:190px"><h3><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> Uwa 4 – 10</h3><div class="price">VIP Week</div><p style="color:#999;font-size:13px">HD • No Ads • 7 days</p></div>
-    </div>
-    <div class="table-box">
-      <div style="padding:16px"><b><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg> Uko bikora (How it works)</b></div>
-      <div style="padding:0 16px 18px;color:#ccc;font-size:14px;line-height:1.9">
-        <p><b style="color:#ffcc00">1.</b> Iyandikishe ku buntu hano (izina + numero ya MoMo), ubone link yawe bwite.</p>
-        <p><b style="color:#ffcc00">2.</b> Tap "Share to WhatsApp", post it to your Status and Groups during the weekend show.</p>
-        <p><b style="color:#ffcc00">3.</b> Buri muntu ufungura link yawe akareba filme — ibara ku izina ryawe. Uko bakoresha link yawe ari benshi niko amanota aba menshi.</p>
+    <div class="table-box" style="border:1px solid rgba(255,255,255,0.08);border-radius:12px;overflow:hidden">
+      <div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.08)"><b style="color:#e5e7eb"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> Reward breakdown</b></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:1px;background:rgba(255,255,255,0.08)">
+        <div style="background:#101014;padding:14px 12px;text-align:center"><div style="color:#9ca3af;font-size:12px">1st place</div><div style="color:#f5c518;font-weight:800;font-size:16px;margin-top:4px">10,000 RWF</div><div style="color:#6b7280;font-size:11.5px;margin-top:2px">MoMo</div></div>
+        <div style="background:#101014;padding:14px 12px;text-align:center"><div style="color:#9ca3af;font-size:12px">2nd place</div><div style="color:#e5e7eb;font-weight:800;font-size:16px;margin-top:4px">5,000 RWF</div><div style="color:#6b7280;font-size:11.5px;margin-top:2px">MoMo</div></div>
+        <div style="background:#101014;padding:14px 12px;text-align:center"><div style="color:#9ca3af;font-size:12px">3rd place</div><div style="color:#e5e7eb;font-weight:800;font-size:16px;margin-top:4px">3,000 RWF</div><div style="color:#6b7280;font-size:11.5px;margin-top:2px">MoMo</div></div>
+        <div style="background:#101014;padding:14px 12px;text-align:center"><div style="color:#9ca3af;font-size:12px">4th &ndash; 10th</div><div style="color:#e5e7eb;font-weight:800;font-size:16px;margin-top:4px">7-Day VIP Pass</div><div style="color:#6b7280;font-size:11.5px;margin-top:2px">HD &bull; no ads</div></div>
       </div>
     </div>
-    <div class="table-box">
-      <div style="padding:16px"><b><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg> Iyandikishe (Register)</b></div>
+    <div class="table-box" style="border:1px solid rgba(255,255,255,0.08);border-radius:12px;margin-top:14px">
+      <div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.08)"><b style="color:#e5e7eb"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg> How it works</b></div>
+      <div style="padding:0 16px 16px;color:#9ca3af;font-size:13.5px;line-height:1.8">
+        <p style="margin:10px 0 0"><b style="color:#e5e7eb">1. Register</b> your name &amp; MoMo number to generate your referral link.</p>
+        <p style="margin:6px 0 0"><b style="color:#e5e7eb">2. Share</b> your link on WhatsApp Status or groups.</p>
+        <p style="margin:6px 0 0"><b style="color:#e5e7eb">3. Track</b> verified unique viewers in real time; rewards are sent every Monday.</p>
+      </div>
+    </div>
+    <div class="table-box" style="border:1px solid rgba(255,255,255,0.08);border-radius:12px;margin-top:14px">
+      <div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.08)"><b style="color:#e5e7eb"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg> Your referral link</b></div>
       <div style="padding:0 16px 18px">
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <input id="tourName" placeholder="Izina ryawe" style="flex:1;min-width:160px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
-          <input id="tourMomo" placeholder="Numero ya MoMo (07...)" style="flex:1;min-width:160px;padding:10px;border-radius:8px;border:1px solid #ffcc00;background:#0a0a0a;color:#fff">
+          <input id="tourName" placeholder="Your name" style="flex:1;min-width:160px;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:#0a0a0a;color:#f4f4f6">
+          <input id="tourMomo" placeholder="MoMo number (07...)" style="flex:1;min-width:160px;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:#0a0a0a;color:#f4f4f6">
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px">
-          <button onclick="joinTournament()" style="background:#ffcc00;color:#000;border:none;padding:10px 18px;border-radius:20px;font-weight:800;cursor:pointer">REGISTER <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg></button>
-          <button onclick="copyTourLink()" style="background:#1c1c1c;color:#fff;border:1px solid #333;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer">Copy link <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
-          <button onclick="shareTournament()" style="background:#25D366;color:#000;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer">Sangiza kuri WhatsApp <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 11 21 4v14L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button>
+          <button onclick="joinTournament()" style="background:#f5c518;color:#111;border:none;padding:10px 18px;border-radius:20px;font-weight:700;cursor:pointer">Generate link <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg></button>
+          <button onclick="copyTourLink()" style="background:#16161a;color:#f4f4f6;border:1px solid rgba(255,255,255,0.12);padding:10px 16px;border-radius:20px;font-weight:600;cursor:pointer">Copy link <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
+          <button onclick="shareTournament()" style="background:#25D366;color:#06130b;border:none;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer">Share on WhatsApp <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 21 4v14L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button>
         </div>
-        <p style="color:#999;font-size:13px;margin-top:12px"><span id="tourMyName"></span> • Amanota yawe: <b id="tourMyPoints" style="color:#ffcc00">0</b></p>
-        <p style="color:#999;font-size:12px;margin-top:6px">Link yawe: <span id="tourLink" style="color:#ffcc00;word-break:break-all"></span></p>
+        <p style="color:#9ca3af;font-size:13px;margin-top:12px"><span id="tourMyName"></span> &bull; Referrals: <b id="tourMyPoints" style="color:#f5c518">0</b></p>
+        <p style="color:#6b7280;font-size:12px;margin-top:6px;word-break:break-word">Your link: <span id="tourLink" style="color:#c9c9d1;word-break:break-all"></span></p>
       </div>
     </div>
-    <div class="table-box">
-      <div style="padding:16px"><b><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> Leaderboard — Weekend</b></div>
+    <div class="table-box" style="border:1px solid rgba(255,255,255,0.08);border-radius:12px;margin-top:14px;overflow:hidden">
+      <div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.08)"><b style="color:#e5e7eb"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Leaderboard &mdash; this weekend</b></div>
       <table>
-        <thead><tr><th>#</th><th>Player</th><th>People who watched</th></tr></thead>
+        <thead><tr><th>#</th><th>Player</th><th>Verified viewers</th></tr></thead>
         <tbody id="tourLeaderboard"></tbody>
       </table>
     </div>
-    <p style="text-align:center;color:#999;font-size:13px;padding:6px 24px">Awards zitangwa ku wa mbere(Monday) — amafaranga yose ashyirwa kuri MoMo y'uwatsinze. Buri wese afite amahirwe yiwe <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> THE MORE YOU SHARE THE BIG YOU WIN</p>
-  </div>
-  <div id="tournamentLocked" style="display:none;padding:70px 24px;text-align:center">
-    <div style="font-size:52px">⏳</div>
-    <h1 style="font-size:28px;margin-top:10px">IRUSHANWA RITEYE GUTYA</h1>
-    <p style="color:#ffcc00;font-weight:700;margin-top:10px">Ritangira kuwa gatanu (FRIDAY) kandi rikomeza kugeza ku cyumweru (SUNDAY).</p>
-    <p style="color:#999;font-size:14px;margin-top:8px">WiTegereza rero — amafaranga ya MoMo arahari: <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> 10,000 RWF • <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> 5,000 RWF • <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 5M17 6h3a2 2 0 0 1-2 5"/></svg> 3,000 RWF • 4–10: VIP Week</p>
-    <p style="color:#999;font-size:13px;margin-top:6px">Tap here every Friday and kick off your weekend with the show <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><polygon points="12 2 15 9 22 9.3 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9.3 9 9" fill="currentColor" stroke="none"/></svg></p>
+    <p style="text-align:center;color:#6b7280;font-size:12.5px;padding:12px 24px 0">Rewards are sent every Monday to the MoMo numbers on this page.</p>
   </div>
 </div>
-
 
 <!-- VIP MOMO MODAL -->
 <div class="modal-bg" id="vipModal" onclick="if(event.target===this)closeVipModal()">

@@ -1680,3 +1680,9 @@ header nav a{white-space:nowrap}
   .vipx-manual{display:block!important}
 }
 #vipxWaBtn{min-height:48px;justify-content:center}
+
+/* Notification bell: sleek dropdown, fits mobile screens, scrolls internally */
+.notif-bell-panel{max-height:400px}
+@media (max-width:640px){
+  .notif-bell-panel{right:12px;width:calc(100vw - 24px);max-width:340px}
+}

@@ -59,3 +59,9 @@ html.tv-mode .vipx-card:focus-visible, html.tv-mode .vipx-dial:focus-visible,
 html.tv-mode .vipx-copy:focus-visible {
   outline: 3px solid #ef4444; outline-offset: 4px;
 }
+
+/* Notification bell: D-pad focus rings in TV mode */
+html.tv-mode .bell-btn:focus-visible,
+html.tv-mode .bell-item:focus-visible,
+html.tv-mode .bell-mark:focus-visible{outline:3px solid #ef4444;outline-offset:4px;border-radius:10px}
+html.tv-mode .notif-bell-panel{max-height:400px}

@@ -48,32 +48,10 @@ async function loadNotificationsFromCloud() {
   updateBellBadge();
 }
 function renderHomeNotifs() {
+  /* Floating new-movie banners are retired — new releases now surface only
+     through the header notification bell so the player stays unobstructed. */
   const wrap = document.getElementById("homeNotifs");
-  if (!wrap) return;
-  let seen = [];
-  try { seen = JSON.parse(localStorage.getItem("camaflix_notifs_seen_v1")) || []; } catch (e) {}
-  const items = NOTIFS.filter(n => !seen.includes(n.id));
-  if (!items.length) { wrap.innerHTML = ""; return; }
-  wrap.innerHTML = items.slice(0, 2).map(n => {
-    const mov = MOVIES.find(x => x.title === n.movie);
-    const pic = (mov && mov.img)
-      ? `<div class="notif-poster-wrap"><img class="notif-poster" src="${posterUrl(mov.img, 300)}" alt="${escapeHtml(n.movie || "New movie")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></div>`
-      : ``;
-    const title = /trailer/i.test(n.text || "") ? "Trailer Added!" : /new episode|📺/i.test(n.text || "") ? "Episode Added!" : "Movie Added!";
-    return `
-    <div class="notif-banner">
-      ${pic}
-      <div class="notif-content">
-        <div class="notif-txt">
-          <small class="notif-kicker">New — Camaflix</small>
-          <b class="notif-title">${title}</b>
-          <span class="notif-desc"><strong>${escapeHtml(n.movie || "New on Camaflix")}</strong> — ${escapeHtml(n.text || "")}</span>
-        </div>
-        ${n.movie ? (mov ? `<a class="notif-watch" href="${watchPathFor(mov, 1)}" onclick="event.preventDefault();openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</a>` : `<button class="notif-watch" onclick="openMovie('${(n.movie || "").replace(/'/g, "\\'")}')">▶ Watch Now</button>`) : ""}
-      </div>
-      <button class="notif-close" title="Dismiss" aria-label="Close notification" onclick="dismissNotification(${n.id})">${icon("x", 13)}</button>
-    </div>`;
-  }).join("");
+  if (wrap) wrap.innerHTML = "";
 }
 
 function dismissNotification(id) {
@@ -147,20 +125,24 @@ function renderNotifBellPanel() {
   const panel = document.getElementById("notifBellPanel");
   if (!panel) return;
   if (!NOTIFS.length) {
-    panel.innerHTML = `<div class="bell-empty">${icon("bell", 16)} No new notifications yet.<small>New movie and episode alerts will appear here.</small></div>`;
+    panel.innerHTML = `<div class="bell-empty">${icon("bell", 16)} No new releases yet.<small>New movie and episode alerts will appear here.</small></div>`;
     return;
   }
-  panel.innerHTML = `<div class="bell-head"><b>${icon("bell", 15)} Notifications</b><button type="button" class="bell-mark" onclick="markAllNotifsSeen()">Mark all seen</button></div>` +
+  panel.innerHTML = `<div class="bell-head"><b>${icon("bell", 15)} New Releases</b><button type="button" class="bell-mark" onclick="markAllNotifsSeen()">Mark all read</button></div>` +
     NOTIFS.slice(0, 6).map(n => {
       const mov = MOVIES.find(x => x.title === n.movie);
       const pic = (mov && mov.img)
         ? `<span class="bell-poster"><img src="${posterUrl(mov.img, 200)}" alt="${escapeHtml(n.movie || "New movie")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"></span>`
         : '<span class="bell-poster"><img src="/icon-192.png" alt=""></span>';
-      const title = /trailer/i.test(n.text || "") ? "Trailer Added!" : /new episode|📺/i.test(n.text || "") ? "Episode Added!" : "Movie Added!";
-      const open = n.movie ? `onclick="closeNotifBell();openMovie('${(n.movie || "").replace(/'/g, "\\'")}')"` : "";
-      return `<div class="bell-item" ${open}>${pic}<span class="bell-txt"><b>${escapeHtml(title)}</b><span><strong>${escapeHtml(n.movie || "New on Camaflix")}</strong> — ${escapeHtml(n.text || "")}</span></span></div>`;
+      const meta = mov
+        ? [mov.dubber, [mov.year, mov.country || (mov.countries || ""), mov.genre || (mov.genres || [])[0]].filter(Boolean).join(" \u2022 ")].filter(Boolean).join(" \u2014 ")
+        : (n.text || "");
+      const inner = `${pic}<span class="bell-txt"><b>${escapeHtml(n.movie || "New on Camaflix")}</b><span>${escapeHtml(meta)}</span></span>`;
+      if (mov) return `<a class="bell-item" tabindex="0" href="${watchPathFor(mov, 1)}" onclick="closeNotifBell()">${inner}</a>`;
+      return `<div class="bell-item" tabindex="0">${inner}</div>`;
     }).join("");
 }
+
 document.addEventListener("click", e => {
   const panel = document.getElementById("notifBellPanel");
   if (!panel || panel.style.display === "none") return;

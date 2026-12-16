@@ -59,16 +59,15 @@ function tournamentActive() {
   } catch (e) { return true; }
 }
 function updateTournamentGate() {
-  const on = tournamentActive();
   const b = document.getElementById("tourHomeBanner");
-  if (b) b.style.display = on ? "flex" : "none";
+  if (b) b.style.display = "none";
   const n = document.getElementById("navTournament");
-  if (n) n.style.display = on ? "" : "none";
+  if (n) n.style.display = "";
   const live = document.getElementById("tournamentLive");
   const locked = document.getElementById("tournamentLocked");
-  if (live) live.style.display = on ? "" : "none";
-  if (locked) locked.style.display = on ? "none" : "block";
-  if (on && live) loadTournament();
+  if (live) live.style.display = "";
+  if (locked) locked.style.display = "none";
+  if (live) loadTournament();
 }
 function myRefCode() {
   let c = localStorage.getItem("camaflix_ref_code");
@@ -140,7 +139,6 @@ async function joinTournament() {
   } catch (e) { alert("Tournament join error: " + e.message); }
 }
 async function loadTournament() {
-  if (!tournamentActive()) return;
   const code = myRefCode();
   const linkBox = document.getElementById("tourLink");
   if (linkBox) linkBox.innerText = myReferralLink();
