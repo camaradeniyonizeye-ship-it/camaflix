@@ -1125,8 +1125,12 @@ a.card,a.row-card,a.search-hit,a.dub-card,a.dub-strip-item,a.catalog-cta,a.trail
 .vipx-card:hover{transform:translateY(-4px);border-color:#3a3a45}
 .vipx-card.vipx-pop{border-color:#e50914;background:linear-gradient(180deg,rgba(229,9,20,.10),#101014 55%)}
 .vipx-card.vipx-sel{border-color:#f5c518;box-shadow:0 0 0 2px rgba(245,197,24,.35)}
-.vipx-pop-tag{position:absolute;top:-11px;left:18px;display:inline-flex;align-items:center;gap:5px;background:#e50914;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 11px}
-.vipx-card:not(.vipx-pop) .vipx-pop-tag{display:none}
+.vipx-badge{position:absolute;top:-11px;left:18px;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 11px;border:1px solid transparent}
+.vipx-badge-daily{background:#1c1c22;color:#9ca3af;border-color:#2e2e36}
+.vipx-badge-weekly{background:#f5c518;color:#191300}
+.vipx-badge-monthly{background:#e50914;color:#fff;box-shadow:0 0 0 3px rgba(229,9,20,.35)}
+.vipx-badge-quarterly{background:#4f46e5;color:#fff}
+.vipx-badge-annual{background:linear-gradient(92deg,#f5c518,#e50914);color:#fff}
 .vipx-card{cursor:pointer}
 .vipx-card h3{margin:0;font-size:15px;color:#c9c9d1;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .vipx-price{font-size:34px;font-weight:900;color:#fff}
@@ -1629,7 +1633,7 @@ header nav a{white-space:nowrap}
 
 /* Plans: fluid auto-fit grid; symmetric 2-col on small phones with the
    5th card spanning the full row (no orphan half-empty row) */
-.vipx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;width:100%}
+.vipx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;width:100%}
 .vipx-card{display:flex;flex-direction:column;justify-content:space-between}
 @media (max-width:640px){
   .vipx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1640,9 +1644,9 @@ header nav a{white-space:nowrap}
 
 /* Dashboard: Step 1 + Step 2 auto-stack on narrow screens, 60/40 on wide PC/TV */
 .vipx-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;align-items:start}
-@media (min-width:900px){.vipx-steps{grid-template-columns:1.4fr 1fr}}
-.vipx-code{width:100%;min-height:44px}
-#vipActivateBtn{width:100%;justify-content:center;min-height:44px}
+@media (min-width:960px){.vipx-steps{grid-template-columns:1.35fr 1fr}}
+.vipx-code{width:100%;min-height:46px}
+#vipActivateBtn{width:100%;justify-content:center;min-height:46px}
 .vipx-ussd b{word-break:break-word;font-size:clamp(1rem,2.5vw,1.35rem);display:inline-block}
 .vipx-momo-num{font-size:clamp(1.1rem,3vw,1.6rem)}
 
@@ -1653,3 +1657,25 @@ header nav a{white-space:nowrap}
 .vipx-table td{font-size:clamp(.8rem,1.4vw,.95rem)}
 .vipx-faq-btn{min-height:48px}
 .vipx-faq-btn span:first-child{overflow-wrap:anywhere}
+
+/* ===== VIP payment dialer buttons + manual USSD card (appended, last-wins) ===== */
+.vipx-dial-btns{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.vipx-dial-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+.vipx-dial-btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.vipx-dial-btn:active{transform:translateY(0)}
+.vipx-dial-btn.mtn{background:#FFCC00;color:#111111;box-shadow:0 4px 14px rgba(255,204,0,.25)}
+.vipx-dial-btn.airtel{background:#E40000;color:#FFFFFF;box-shadow:0 4px 14px rgba(228,0,0,.28)}
+.vipx-dial-btn svg{flex:0 0 auto}
+.vipx-manual-toggle{width:100%;justify-content:center;min-height:46px;margin-top:2px}
+.vipx-manual-toggle .vipx-chev{transition:transform .2s}
+.vipx-manual{background:#0c0c10;border:1px solid #26262e;border-radius:14px;padding:14px 16px;margin-top:10px}
+.vipx-manual .vipx-ussd{margin-bottom:10px}
+@media (max-width:899px){
+  .vipx-manual{display:none}
+  .vipx-manual.open{display:block}
+}
+@media (min-width:900px){
+  .vipx-manual-toggle{display:none}
+  .vipx-manual{display:block!important}
+}
+#vipxWaBtn{min-height:48px;justify-content:center}
