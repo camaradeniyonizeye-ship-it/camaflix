@@ -25,3 +25,14 @@ html.tv-mode [data-tv-focusable]:focus, html.tv-mode [data-tv-focusable].tv-focu
 html.tv-mode .player-stage, html.tv-mode .video-wrapper {
   width: 100% !important; max-height: 82vh !important; aspect-ratio: 16 / 9 !important; border-radius: 14px;
 }
+
+/* TV download storage hint (focus a download link) */
+html.tv-mode #cfTvStorageHint{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%) translateY(12px);background:#141418;color:#f4f4f6;border:1px solid #e50914;border-radius:12px;padding:12px 22px;font-size:.85rem;font-weight:600;z-index:9998;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;box-shadow:0 10px 30px rgba(0,0,0,.7)}
+html.tv-mode #cfTvStorageHint.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* TV install button + one-step Add-to-Home-Screen guide */
+html.tv-mode #cfTvInstallBtn{min-height:54px;padding:12px 20px;font-size:.9rem;font-weight:700;background:#1c1c22;color:#fff;border:1px solid #e50914;border-radius:12px;cursor:pointer}
+html.tv-mode #cfTvInstallGuide{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);background:#141418;color:#f4f4f6;border:2px solid #e50914;border-radius:16px;padding:26px 34px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:520px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+html.tv-mode #cfTvInstallGuide.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+html.tv-mode #cfTvInstallGuide b{font-size:1.1rem;color:#fff}
+html.tv-mode #cfTvInstallGuide span{color:#bbb;font-size:.9rem;line-height:1.6}

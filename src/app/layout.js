@@ -20,12 +20,12 @@ export default async function RootLayout({ children }) {
   try { heroPoster = await defaultHeroPoster(); } catch (e) { heroPoster = ""; }
   return (
     <html lang="en">
-      <link rel="stylesheet" href="/tv-mode.css?v=tv1" precedence="default" />
+      <link rel="stylesheet" href="/tv-mode.css?v=tv2" precedence="default" />
       <body>
         <script dangerouslySetInnerHTML={{ __html: TV_BOOT }} />
         <GlobalAmbientBackdrop defaultPoster={heroPoster} />
         <div className="cf-app-shell">{children}</div>
-        <script src="/tv-mode.js?v=tv1" defer />
+        <script src="/tv-mode.js?v=tv2" defer />
       </body>
     </html>
   );

@@ -1606,3 +1606,10 @@ main,
 .hero-section {
   background: transparent !important;
 }
+
+/* CHROME-STYLE TOP DOWNLOAD BAR: 3px glowing bar pinned to the very top.
+   Purely cosmetic: pointer-events:none so it never blocks taps, scrolling,
+   or playback while the file downloads natively in the background. */
+#camaflix-top-loader{position:fixed;top:0;left:0;width:100%;height:3px;z-index:99999;pointer-events:none;display:none;background:rgba(255,255,255,.08)}
+#camaflix-top-loader.active{display:block}
+#camaflix-top-loader .camaflix-top-loader-fill{height:100%;width:0;background:linear-gradient(90deg,#e50914,#ff5a76);box-shadow:0 0 10px rgba(229,9,20,.85),0 0 3px rgba(255,90,118,.9);border-radius:0 2px 2px 0;transition:width 1.6s cubic-bezier(.1,.7,.3,1),opacity .5s ease}

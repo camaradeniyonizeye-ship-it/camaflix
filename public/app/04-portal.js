@@ -327,20 +327,14 @@ function switchMoviePart(part) {
   const dlBtn = document.getElementById("wDownloadBtn");
   if (dlBtn) {
     if (window.CF_DL_WORKER) {
-      /* Worker mode: rebuild the download link from the selected part's own
-         source URL (same builder as episode clicks). Filename "Title A.mp4"
-         -> worker outputs "Camaflix-Title A.mp4". */
+      /* Rebuild the download link from the selected part's own source URL
+         (same builder as episode clicks). Filename "Title A.mp4" -> worker
+         outputs "Camaflix-Title A.mp4". */
       const partLetter = String(part || "A").trim().toUpperCase() || "A";
       const partObj = (parts.list || [])[pIdx] || {};
       const raw = epDlRaw(partObj);
       markDl(dlBtn, raw, (currentMovie.title || "Camaflix") + " " + partLetter + ".mp4");
       dlBtn.style.display = raw ? "" : "none";
-    } else if ((dlBtn.getAttribute("href") || "").indexOf("/api/download") === 0) {
-      const pSlug = String(currentMovie.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-      const pHref = `/api/download?slug=${encodeURIComponent(pSlug)}&type=movie&part=${pIdx + 1}&f=${encodeURIComponent((currentMovie.title || "Camaflix") + "-Part-" + part + "-Camaflix.mp4")}`;
-      dlBtn.setAttribute("href", pHref);
-      dlBtn.setAttribute("data-url", pHref);
-      dlBtn.setAttribute("data-filename", (currentMovie.title || "Camaflix") + "-Part-" + part + "-Camaflix.mp4");
     }
   }
   switchServer(activeServer);
