@@ -179,23 +179,54 @@ async function loadMoviesFromCloud() {
   try {
     const PAGE = 1000;
     let all = [];
-    for (let off = 0; ; off += PAGE) {
-      const { data: page, error: pageErr } = await _supabase.from('movies')
-        .select(CATALOG_FIELDS).order('id', { ascending: false }).range(off, off + PAGE - 1);
-      if (pageErr || !Array.isArray(page) || !page.length) break;
-      all = all.concat(page);
-      if (page.length < PAGE) break;
-    }
-    /* Split tables: merge the rows living in the dedicated `series` table
-       (silently skipped while that table does not exist yet). */
+    /* STICKY LOAD-BALANCED READ: pages come from this session's assigned read
+       node (Server 1 or a mirror, picked once per device in 00-config.js) with
+       automatic failover to the other nodes. Falls back to the classic
+       supabase-js path if every node fails. */
+    let balancedOk = false;
     try {
-      let seriesRows = [];
       for (let off = 0; ; off += PAGE) {
-        const { data: page, error: pageErr } = await _supabase.from('series')
+        const res = await cfBalancedPage("movies", CATALOG_FIELDS, "id.desc.nullslast", off, off + PAGE - 1);
+        if (!res.rows || !res.rows.length) break;
+        all = all.concat(res.rows);
+        if (res.rows.length < PAGE) break;
+      }
+      balancedOk = all.length > 0;
+    } catch (eBal) { balancedOk = false; }
+    if (!balancedOk) {
+      all = [];
+      for (let off = 0; ; off += PAGE) {
+        const { data: page, error: pageErr } = await _supabase.from('movies')
           .select(CATALOG_FIELDS).order('id', { ascending: false }).range(off, off + PAGE - 1);
         if (pageErr || !Array.isArray(page) || !page.length) break;
-        seriesRows = seriesRows.concat(page);
+        all = all.concat(page);
         if (page.length < PAGE) break;
+      }
+    }
+    /* Split tables: merge the rows living in the dedicated `series` table
+       (silently skipped while that table does not exist yet). Same balanced
+       path — series sessions route to Server 2 / its mirrors. */
+    try {
+      let seriesRows = [];
+      let sBalancedOk = false;
+      try {
+        for (let off = 0; ; off += PAGE) {
+          const res = await cfBalancedPage("series", CATALOG_FIELDS, "id.desc.nullslast", off, off + PAGE - 1);
+          if (!res.rows || !res.rows.length) break;
+          seriesRows = seriesRows.concat(res.rows);
+          if (res.rows.length < PAGE) break;
+        }
+        sBalancedOk = true;
+      } catch (eSBal) { sBalancedOk = false; }
+      if (!sBalancedOk) {
+        seriesRows = [];
+        for (let off = 0; ; off += PAGE) {
+          const { data: page, error: pageErr } = await _supabase.from('series')
+            .select(CATALOG_FIELDS).order('id', { ascending: false }).range(off, off + PAGE - 1);
+          if (pageErr || !Array.isArray(page) || !page.length) break;
+          seriesRows = seriesRows.concat(page);
+          if (page.length < PAGE) break;
+        }
       }
       if (seriesRows.length) {
         const ids = new Set(seriesRows.map(r => r.id));
