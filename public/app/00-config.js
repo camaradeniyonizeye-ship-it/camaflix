@@ -270,13 +270,13 @@ function displayRating(m) {
 }
 let VIP_SUBSCRIBERS = JSON.parse(localStorage.getItem("camaflix_vip_subs_v4")) || [
   {id: 1, name: "Jean Bosco (0781234567)", pass: "Weekly Pass (2,000 RWF)", amount: "2,000 RWF", expires: "2026-11-21"},
-  {id: 2, name: "Aline Uwase (0798765432)", pass: "Monthly Pass (5,000 RWF)", amount: "5,000 RWF", expires: "2026-12-14"}
+  {id: 2, name: "Aline Uwase (0798765432)", pass: "Monthly Pass (4,000 RWF)", amount: "4,000 RWF", expires: "2026-12-14"}
 ];
 let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v4")) || [
   {id: 1, user: "Camarade (Owner)", role: "Full Admin Publisher", date: "2026-02-01", status: "Active"}
 ];
 let TOKENS = JSON.parse(localStorage.getItem("camaflix_tokens_v1")) || [];
-const TOKEN_PLANS = { 1: {label: "Daily Pass", amount: "500 RWF"}, 7: {label: "Weekly Pass", amount: "2,000 RWF"}, 30: {label: "Monthly VIP", amount: "5,000 RWF"}, 90: {label: "Quarterly Pro", amount: "12,000 RWF"}, 365: {label: "Annual Ultra", amount: "40,000 RWF"} };
+const TOKEN_PLANS = { 1: {label: "Daily Pass", amount: "500 RWF"}, 7: {label: "Weekly Pass", amount: "2,000 RWF"}, 30: {label: "Monthly VIP", amount: "4,000 RWF"}, 90: {label: "Quarterly Pro", amount: "8,000 RWF"}, 365: {label: "Annual Ultra", amount: "12,000 RWF"} };
 /* Owner secret for vip_tokens. Supabase RLS only lets updates that carry this
    key move a token's device binding or approved-device list — so a customer on
    another device can NEVER rebind a token or add themselves, even with the

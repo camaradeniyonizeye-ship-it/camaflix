@@ -228,7 +228,7 @@ async function activateVipDevice() {
     });
     const j = await r.json();
     if (j.error) { alert("VIP Activation Error: " + j.error); return; }
-    if (j.status === "not_found") { alert("Wrong VIP code. Pay via MTN MoMo to 1599372 (Camarade) — dial *182*8*1*1599372# and confirm on WhatsApp to receive your token from Camarade."); return; }
+    if (j.status === "not_found") { alert("Wrong VIP code. Pay via MTN MoMo to 1599372 (Camarade) — dial *182*8*1*1599372# — or Airtel Money to 881599372 (Camarade) — dial *182*8*1*881599372# — and confirm on WhatsApp to receive your token from Camarade."); return; }
     if (j.status === "bound") {
       alert("\ud83d\udd12 This VIP token is already active on another device.\n\nTo use it here too (or move it here), WhatsApp Camarade (0798373539) \u2014 this device's approval request is saved on the token.\n\nAfter Camarade approves it, enter the token here again.");
       return;
@@ -535,13 +535,15 @@ function openVipModal(plan) {
   const ussdHelper = document.getElementById("modalUssdHelper");
   const momoCodeEl = document.getElementById("modalMomoCode");
   if (momoCodeEl) momoCodeEl.innerText = amount
-    ? "MoMo: 1599372 (Camarade) — dial *182*8*1*1599372*" + amount + "#"
-    : "MoMo: 1599372 (Camarade) — dial *182*8*1*1599372#";
+    ? "MoMo: 1599372 (Camarade) — dial *182*8*1*1599372*" + amount + "#  •  Airtel: 881599372 (Camarade) — dial *182*8*1*881599372*" + amount + "#"
+    : "MoMo: 1599372 (Camarade) — dial *182*8*1*1599372#  •  Airtel: 881599372 (Camarade) — dial *182*8*1*881599372#";
   if (ussdBox && amount) {
     const ussdMomo = "*182*8*1*1599372*" + amount + "#";
+    const ussdAirtel = "*182*8*1*881599372*" + amount + "#";
     const ussdDirect = "*182*1*1*0798373539*" + amount + "#";
     ussdBox.innerHTML =
       '<a class="watch" style="background:#ffcc00;color:#000;text-decoration:none;display:block" data-ussd="' + ussdMomo + '" href="' + vipUssdTel(ussdMomo) + '">&#128222; Pay ' + amount + " RWF — Dial MTN MoMo (one tap)</a>" +
+      '<a class="watch" style="background:#e40000;color:#fff;text-decoration:none;display:block" data-ussd="' + ussdAirtel + '" href="' + vipUssdTel(ussdAirtel) + '">&#128222; Pay ' + amount + " RWF — Dial Airtel Money (one tap)</a>" +
       '<a class="ghost" style="text-decoration:none;display:block" data-ussd="' + ussdDirect + '" href="' + vipUssdTel(ussdDirect) + '">&#128222; Pay from any MTN line to 0798373539</a>';
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
     if (!isMobile && ussdHelper) {

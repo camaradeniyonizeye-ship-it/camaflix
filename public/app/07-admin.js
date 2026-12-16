@@ -471,9 +471,9 @@ const OWNER_PORTAL_HTML = `
           <select id="vipTokenPlan" style="background:#0c0c0c;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;min-height:42px">
             <option value="1">Daily Pass — 500 RWF (1 Day)</option>
             <option value="7">Weekly Pass — 2,000 RWF (7 Days)</option>
-            <option value="30" selected>Monthly VIP — 5,000 RWF (30 Days)</option>
-            <option value="90">Quarterly Pro — 12,000 RWF (90 Days)</option>
-            <option value="365">Annual Ultra — 40,000 RWF (1 Year)</option>
+            <option value="30" selected>Monthly VIP — 4,000 RWF (30 Days)</option>
+            <option value="90">Quarterly Pro — 8,000 RWF (90 Days)</option>
+            <option value="365">Annual Ultra — 12,000 RWF (1 Year)</option>
           </select>
           <input id="vipTokenCustomer" placeholder="Customer name / phone (optional)" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;min-height:42px">
           <button class="watch" style="padding:10px 16px;font-size:13px" onclick="generateVipToken()">${icon("card", 13)} Generate Token</button>
@@ -4097,7 +4097,9 @@ function ensureAddVipModal() {
       <select id="newVipPass" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;font-size:13px">
         <option value="Daily Pass (500 RWF)">Daily VIP Pass (500 RWF)</option>
         <option value="Weekly Pass (2,000 RWF)" selected>Weekly VIP Pass (2,000 RWF)</option>
-        <option value="Monthly Pass (5,000 RWF)">Monthly VIP Pass (5,000 RWF)</option>
+        <option value="Monthly Pass (4,000 RWF)">Monthly VIP Pass (4,000 RWF)</option>
+        <option value="Quarterly Pass (8,000 RWF)">Quarterly Pro Pass (8,000 RWF)</option>
+        <option value="Annual Pass (12,000 RWF)">Annual Ultra Pass (12,000 RWF)</option>
       </select>
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
         <button type="button" class="ghost" onclick="closeAddVipModal()">Cancel</button>
@@ -4222,9 +4224,9 @@ async function saveVipSubscriber(e) {
   e.preventDefault();
   const name = document.getElementById("newVipName").value.trim();
   const pass = document.getElementById("newVipPass").value;
-  const amount = pass.includes("500") ? "500 RWF" : pass.includes("2,000") ? "2,000 RWF" : pass.includes("12,000") ? "12,000 RWF" : pass.includes("40,000") ? "40,000 RWF" : "5,000 RWF";
-  
-  const days = pass.includes("Daily") ? 1 : pass.includes("Weekly") ? 7 : 30;
+  const amount = pass.includes("12,000") ? "12,000 RWF" : pass.includes("8,000") ? "8,000 RWF" : pass.includes("4,000") ? "4,000 RWF" : pass.includes("2,000") ? "2,000 RWF" : "500 RWF";
+
+  const days = pass.includes("Daily") ? 1 : pass.includes("Weekly") ? 7 : pass.includes("Quarterly") ? 90 : pass.includes("Annual") ? 365 : 30;
   const expDate = new Date();
   expDate.setDate(expDate.getDate() + days);
   const expires = expDate.toISOString().split("T")[0];
