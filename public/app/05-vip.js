@@ -503,7 +503,7 @@ function ensureVipModal() {
   if (!el || el.firstElementChild) return;
   el.innerHTML = `
   <div class="modal">
-    <h3 id="modalPlanTitle"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> Weekly VIP Pass — 1,500 RWF</h3>
+    <h3 id="modalPlanTitle"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> Weekly VIP Pass — 2,000 RWF</h3>
     <p>Tap a button below to open your phone dialer with the exact <b>MTN MoMo</b> code and amount prefilled, then confirm on WhatsApp for instant <svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.5 11h-15z"/></svg> VIP activation:</p>
     <div class="momo-code" id="modalMomoCode">MoMo: 1599372 (Camarade) — dial *182*8*1*1599372#</div>
     <div id="modalUssdBox" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
@@ -514,8 +514,8 @@ function ensureVipModal() {
     </div>
   </div>`;
 }
-/* ONE-TAP MOBILE MONEY helpers: parse the plan price ("Weekly Pass — 1,500 RWF"
-   -> "1500") and build a tel: USSD link where '#' is URL-encoded as %23 so
+/* ONE-TAP MOBILE MONEY helpers: parse the plan price ("Weekly Pass — 2,000 RWF"
+   -> "2000") and build a tel: USSD link where '#' is URL-encoded as %23 so
    mobile browsers hand the FULL USSD string to the phone dialer instead of
    stripping it as a fragment. */
 function vipPlanAmount(plan) {
