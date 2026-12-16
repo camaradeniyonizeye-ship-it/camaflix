@@ -1635,9 +1635,10 @@ header nav a{white-space:nowrap}
    5th card spanning the full row (no orphan half-empty row) */
 .vipx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;width:100%}
 .vipx-card{display:flex;flex-direction:column;justify-content:space-between}
+.vipx-grid .vipx-badge{display:none}
+.vipx-card.vipx-sel .vipx-badge,.vipx-card.vipx-pop .vipx-badge{display:inline-flex}
 @media (max-width:640px){
-  .vipx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .vipx-card:last-child{grid-column:1 / -1}
+  .vipx-grid{grid-template-columns:1fr}
   .vipx-hero h1{font-size:clamp(24px,7vw,32px)}
   .vipx-hero{padding:44px 16px 32px}
 }
