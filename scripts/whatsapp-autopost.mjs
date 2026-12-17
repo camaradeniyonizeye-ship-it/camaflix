@@ -36,6 +36,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import makeWASocket, {
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
@@ -160,6 +161,59 @@ function formatPost(e) {
   );
 }
 
+/* ------------------ explicit link preview (poster card) ------------------- */
+
+/* Baileys' own preview builder fetches the watch page with a hard 3-second
+   timeout and needs og:image + a decodable image — a cold Supabase SSR page
+   or an AVIF poster both silently kill the preview. Instead we build the
+   preview ourselves from DB data and pass it as `linkPreview` in the
+   message content; baileys 7.2.2 uses that verbatim (generateWAMessage
+   checks message.linkPreview BEFORE calling its own getUrlInfo) and never
+   fetches the page at all. Thumbnail: same .avif -> .jpg sibling swap the
+   live site uses for og:image, resized/compressed with sharp (already a
+   repo dependency) into the 192px JPEG WhatsApp expects. */
+const PREVIEW_THUMB_WIDTH = 192;
+
+async function fetchPreviewThumbnail(imgUrl) {
+  const raw = String(imgUrl || "").trim();
+  if (!raw) return null;
+  const jpg = /\.avif([?#]|$)/i.test(raw) ? raw.replace(/\.avif(?=[?#]|$)/i, ".jpg") : raw;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    const res = await fetch(jpg, { signal: ctrl.signal, redirect: "follow" });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const type = String(res.headers.get("content-type") || "");
+    if (!type.startsWith("image/")) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 1024) return null;
+    const thumb = await sharp(buf)
+      .resize({ width: PREVIEW_THUMB_WIDTH, withoutEnlargement: true })
+      .jpeg({ quality: 72 })
+      .toBuffer();
+    if (thumb.length > 1000000 || thumb.length < 512) return null;
+    return thumb;
+  } catch {
+    return null;
+  }
+}
+
+async function buildLinkPreview(e) {
+  const url = `${SITE}/watch/${encodeURIComponent(e.slug)}`;
+  const title = String(e.title || "").trim();
+  if (!title) return undefined;
+  const preview = {
+    "matched-text": url,
+    title,
+    description: String(e.description || "").trim() || undefined,
+    previewType: 0,
+  };
+  const thumb = await fetchPreviewThumbnail(e.img);
+  if (thumb) preview.jpegThumbnail = thumb;
+  return preview;
+}
+
 /* --------------------- session-key folder (base64) ----------------------- */
 
 /* The whole .wa-auth/ folder travels as ONE base64 string (a JSON map of
@@ -238,6 +292,7 @@ async function loadCatalog() {
           `Reba "${title}" yisobanuye mu Kinyarwanda kuri Camaflix Films.`
         ),
         createdRaw: String(row.created_at || ""),
+        img: firstText(row.img, row.poster_url, row.poster, ""),
       });
     }
   }
@@ -499,7 +554,8 @@ async function publish() {
   let sent = 0;
   for (const e of pending) {
     try {
-      await sock.sendMessage(channelJid, { text: formatPost(e) });
+      const linkPreview = await buildLinkPreview(e);
+      await sock.sendMessage(channelJid, { text: formatPost(e), linkPreview });
       posted.push(e.slug);
       postedSet.add(e.slug);
       savePosted(posted);
@@ -509,7 +565,7 @@ async function publish() {
       console.error(`FAILED to post ${e.title}:`, eSend.message);
       break; /* keep already-posted markers; retry remaining next run */
     }
-    if (sent < pending.length) await sleep(4000); /* let WhatsApp generate the link preview */
+    if (sent < pending.length) await sleep(4000); /* rate-limit between posts */
   }
 
   try { sock.end(undefined); } catch { /* already closed */ }
