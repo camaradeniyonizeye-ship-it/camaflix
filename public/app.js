@@ -4,7 +4,7 @@
    the only module not needed for the first paint - it loads right after the
    page goes interactive instead of blocking it. */
 (function () {
-  var V = "mpa74";
+  var V = "mpa75";
   /* Smart TV / ad-free runtime guard: TV users never trigger ad scripts. */
   window.__cfAdsAllowed = function () {
     return !(window.__IS_SMART_TV__ || window.__CAMAFLIX_AD_FREE__);
