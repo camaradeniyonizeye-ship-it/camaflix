@@ -1,8 +1,11 @@
 /* Export the entire Camaflix catalog into batch CSV files under exports/
    for Notebook-based audits. Movies come from Server 1 (SUPABASE_URL),
    series from Server 2 (SUPABASE_2_URL), paginated 1,000 rows at a time so
-   nothing is capped. With no working credentials it falls back to
-   data/catalog-fallback.json. Zero Vercel functions touched — standalone node.
+   nothing is capped. The read-only mirrors (SUPABASE_MOVIES_2_* and
+   SUPABASE_SERIES_2_* on Render/GitHub, or *_MIRROR_* locally) are exported
+   into their own batch files with a primary-vs-mirror drift check. With no
+   working credentials it falls back to data/catalog-fallback.json. Zero
+   Vercel functions touched — standalone node.
    Usage: node scripts/export-audit-csv.mjs [--batch-size=1000] */
 
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -82,18 +85,20 @@ async function fetchAllRows(base, key, table) {
   return all;
 }
 
-function pickNode(envUrl, envSecret, envAnon, label) {
+function pickNode(envUrl, envKey, envKeyAlt, label) {
   const url = process.env[envUrl];
-  const key = process.env[envSecret] || process.env[envAnon];
+  const key = process.env[envKey] || process.env[envKeyAlt];
   if (url && key) return { label, url: url.replace(/\/+$/, ''), key };
   return null;
 }
 
+/* Mirror schemas use lowercase columns (watchurl, downloadoverride, ...);
+   primaries use camelCase — probe every known variant per field. */
 function mapRow(row, { source, table, fallbackType }) {
   const type = String(firstOf(row, ['type', 'kind']) || fallbackType || (table === 'series' ? 'series' : 'movie')).toLowerCase() === 'series' ? 'series' : 'movie';
-  const vipRaw = firstOf(row, ['vip_url', 'vipUrl', 'vip', 'is_vip']);
+  const vipRaw = firstOf(row, ['vip_url', 'vipUrl', 'vip', 'is_vip', 'is_vip']);
   const isVip = vipRaw !== '' && vipRaw !== 'false' && vipRaw !== '0' && vipRaw !== 'no';
-  const out = {
+  return {
     source_server: source,
     table_name: table,
     id: firstOf(row, ['id', 'movie_id']),
@@ -107,20 +112,19 @@ function mapRow(row, { source, table, fallbackType }) {
     season: '',
     episode: '',
     description: firstOf(row, ['description', 'desc', 'plot', 'synopsis', 'overview']),
-    poster_url: firstOf(row, ['poster_url', 'poster', 'img', 'image', 'thumbnail', 'poster_path']),
+    poster_url: firstOf(row, ['poster_url', 'poster', 'img', 'image', 'thumbnail', 'poster_path', 'posterurl']),
     backdrop_url: firstOf(row, ['backdrop_url', 'backdrop', 'backdrop_path', 'backdropUrl']),
     trailer_url: firstOf(row, ['trailer_url', 'trailer', 'trailerUrl', 'youtube']),
-    video_url: firstOf(row, ['video_url', 'watchUrl', 'watch_url', 'stream_url', 'link', 'url', 'videoUrl', 'streamUrl']),
-    mirror_url: firstOf(row, ['mirror_url', 'mirrorUrl', 'mirror', 'downloadOverride']),
+    video_url: firstOf(row, ['video_url', 'watchUrl', 'watch_url', 'stream_url', 'link', 'url', 'videoUrl', 'streamUrl', 'watchurl', 'streamurl']),
+    mirror_url: firstOf(row, ['mirror_url', 'mirrorUrl', 'mirror', 'downloadOverride', 'downloadoverride']),
     download_url: firstOf(row, ['download_url', 'downloadUrl', 'download', 'downloadurl']),
     is_vip: isVip ? 'true' : 'false',
     created_at: firstOf(row, ['created_at', 'createdAt', 'created']),
     updated_at: firstOf(row, ['updated_at', 'updatedAt', 'updated'])
   };
-  return out;
 }
 
-function mapEpisodes(seriesRow, base, { source, table }) {
+function mapEpisodes(seriesRow, { source, table }) {
   const eps = seriesRow.episodes || seriesRow.parts || seriesRow.partList;
   if (!Array.isArray(eps) || !eps.length) return [];
   const parent = mapRow(seriesRow, { source, table, fallbackType: 'series' });
@@ -128,13 +132,13 @@ function mapEpisodes(seriesRow, base, { source, table }) {
     const epObj = (ep && typeof ep === 'object') ? ep : { value: ep };
     const row = { ...parent };
     row.id = `${parent.id || parent.title}-e${i + 1}`;
-    row.season = firstOf(epObj, ['season', 'part', 's']) || firstOf(epObj, ['part']) || '';
+    row.season = firstOf(epObj, ['season', 'part', 's']) || '';
     row.episode = firstOf(epObj, ['episode', 'num', 'n', 'e', 'title']) || (i + 1);
-    const epVideo = firstOf(epObj, ['video_url', 'watchUrl', 'watch_url', 'stream_url', 'link', 'url', 'videoUrl']);
+    const epVideo = firstOf(epObj, ['video_url', 'watchUrl', 'watch_url', 'stream_url', 'link', 'url', 'videoUrl', 'watchurl']);
     if (epVideo) row.video_url = epVideo;
-    const epMirror = firstOf(epObj, ['mirror_url', 'mirrorUrl', 'mirror', 'downloadOverride']);
+    const epMirror = firstOf(epObj, ['mirror_url', 'mirrorUrl', 'mirror', 'downloadOverride', 'downloadoverride']);
     if (epMirror) row.mirror_url = epMirror;
-    const epDl = firstOf(epObj, ['download_url', 'downloadUrl', 'download']);
+    const epDl = firstOf(epObj, ['download_url', 'downloadUrl', 'download', 'downloadurl']);
     if (epDl) row.download_url = epDl;
     const epPoster = firstOf(epObj, ['poster_url', 'poster', 'img', 'image', 'thumbnail']);
     if (epPoster) row.poster_url = epPoster;
@@ -157,7 +161,7 @@ function pad(n, width) {
 
 function writeBatches(kind, rows) {
   const files = [];
-  const width = Math.max(2, String(Math.ceil(rows.length / BATCH_SIZE)).length);
+  const width = Math.max(2, String(Math.max(1, Math.ceil(rows.length / BATCH_SIZE))).length);
   for (let i = 0; i < rows.length; i += BATCH_SIZE) {
     const chunk = rows.slice(i, i + BATCH_SIZE);
     const name = `${kind}-batch-${pad(i / BATCH_SIZE + 1, width)}.csv`;
@@ -177,26 +181,51 @@ function missingCount(rows, field) {
   return rows.filter(r => !String(r[field] || '').trim()).length;
 }
 
+function normKey(title) {
+  return String(title || '').toLowerCase().normalize('NFC').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function drift(primaryRows, mirrorRows) {
+  const base = new Set(primaryRows.filter(r => !r.season && !r.episode).map(r => normKey(r.title) + '|' + r.type));
+  const mir = new Set(mirrorRows.filter(r => !r.season && !r.episode).map(r => normKey(r.title) + '|' + r.type));
+  let missingInMirror = 0;
+  for (const k of base) if (!mir.has(k)) missingInMirror++;
+  let extraInMirror = 0;
+  for (const k of mir) if (!base.has(k)) extraInMirror++;
+  return { primary: base.size, mirror: mir.size, missingInMirror, extraInMirror };
+}
+
+async function tryFetchTable(node, table, source, fallbackType) {
+  try {
+    console.log(`Fetching ${table} from ${node.label} (${new URL(node.url).host})...`);
+    const raw = await fetchAllRows(node.url, node.key, table);
+    const rows = raw.map(r => mapRow(r, { source, table, fallbackType }));
+    rows.push(...raw.flatMap(r => mapEpisodes(r, { source, table })));
+    return { rows, raw: raw.length, error: null };
+  } catch (e) {
+    console.log(`${table} fetch from ${node.label} failed: ${e.message}`);
+    return { rows: [], raw: 0, error: e.message };
+  }
+}
+
 async function main() {
   console.log(`Camaflix audit export — batch size ${BATCH_SIZE}`);
   const s1 = pickNode('SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY', 'server-1');
   const s2 = pickNode('SUPABASE_2_URL', 'SUPABASE_2_SERVICE_ROLE_KEY', 'SUPABASE_2_ANON_KEY', 'server-2');
+  const mMovies = pickNode('SUPABASE_MOVIES_2_URL', 'SUPABASE_MOVIES_2_KEY', 'SUPABASE_MOVIES_2_ANON_KEY', 'movies-mirror-2')
+    || pickNode('SUPABASE_MOVIES_MIRROR_URL', 'SUPABASE_MOVIES_MIRROR_KEY', 'SUPABASE_MOVIES_MIRROR_KEY', 'movies-mirror');
+  const mSeries = pickNode('SUPABASE_SERIES_2_URL', 'SUPABASE_SERIES_2_KEY', 'SUPABASE_SERIES_2_ANON_KEY', 'series-mirror-2')
+    || pickNode('SUPABASE_SERIES_MIRROR_URL', 'SUPABASE_SERIES_MIRROR_KEY', 'SUPABASE_SERIES_MIRROR_KEY', 'series-mirror');
 
   let movieRows = [];
   let seriesRows = [];
-  let sourceNote = [];
+  const mirrorSets = [];
+  const sourceNote = [];
 
   if (s1) {
-    try {
-      console.log(`Fetching movies from ${s1.label} (${new URL(s1.url).host})...`);
-      const raw = await fetchAllRows(s1.url, s1.key, 'movies');
-      movieRows = raw.map(r => mapRow(r, { source: s1.label, table: 'movies' }));
-      const eps = raw.flatMap(r => mapEpisodes(r, s1.url, { source: s1.label, table: 'movies' }));
-      movieRows.push(...eps);
-      sourceNote.push(`movies: ${s1.label} (${new URL(s1.url).host}) — ${raw.length} rows`);
-    } catch (e) {
-      console.log(`Server 1 movies failed: ${e.message}`);
-    }
+    const res = await tryFetchTable(s1, 'movies', s1.label);
+    movieRows = res.rows;
+    if (!res.error) sourceNote.push(`movies: ${s1.label} (${new URL(s1.url).host}) — ${res.raw} rows`);
   } else {
     console.log('Server 1 credentials missing (SUPABASE_URL / service or anon key).');
   }
@@ -204,16 +233,21 @@ async function main() {
   const seriesNodes = s2 ? [s2, s1].filter(Boolean) : (s1 ? [s1] : []);
   for (const node of seriesNodes) {
     if (seriesRows.length) break;
-    try {
-      console.log(`Fetching series from ${node.label} (${new URL(node.url).host})...`);
-      const raw = await fetchAllRows(node.url, node.key, 'series');
-      seriesRows = raw.map(r => mapRow(r, { source: node.label, table: 'series', fallbackType: 'series' }));
-      const eps = raw.flatMap(r => mapEpisodes(r, node.url, { source: node.label, table: 'series' }));
-      seriesRows.push(...eps);
-      sourceNote.push(`series: ${node.label} (${new URL(node.url).host}) — ${raw.length} rows`);
-    } catch (e) {
-      console.log(`Series fetch from ${node.label} failed: ${e.message}`);
+    const res = await tryFetchTable(node, 'series', node.label, 'series');
+    if (res.rows.length) {
+      seriesRows = res.rows;
+      if (!res.error) sourceNote.push(`series: ${node.label} (${new URL(node.url).host}) — ${res.raw} rows`);
     }
+  }
+
+  for (const [node, table, kind, primaryRows] of [
+    [mMovies, 'movies', 'movies-mirror', movieRows],
+    [mSeries, 'series', 'series-mirror', seriesRows]
+  ]) {
+    if (!node) { mirrorSets.push({ label: null, kind, rows: [], note: null }); continue; }
+    const res = await tryFetchTable(node, table, node.label, table === 'series' ? 'series' : 'movie');
+    mirrorSets.push({ label: node.label, kind, rows: res.rows, note: res.error ? `${node.label}: unreachable (${res.error}) — skipped` : `${node.label} (${new URL(node.url).host}) — ${res.raw} rows` });
+    if (!res.error) sourceNote.push(`${table} mirror: ${node.label} (${new URL(node.url).host}) — ${res.raw} rows`);
   }
 
   if (!movieRows.length && !seriesRows.length) {
@@ -221,7 +255,7 @@ async function main() {
     const fb = JSON.parse(readFileSync(FALLBACK_FILE, 'utf8'));
     const movies = (fb.movies || []).map(r => mapRow(r, { source: 'fallback-json', table: 'movies', fallbackType: 'movie' }));
     const series = (fb.series || []).map(r => mapRow(r, { source: 'fallback-json', table: 'series', fallbackType: 'series' }));
-    const eps = (fb.series || []).flatMap(r => mapEpisodes(r, '', { source: 'fallback-json', table: 'series' }));
+    const eps = (fb.series || []).flatMap(r => mapEpisodes(r, { source: 'fallback-json', table: 'series' }));
     movieRows = movies;
     seriesRows = [...series, ...eps];
     sourceNote.push(`fallback: data/catalog-fallback.json — ${movies.length} movies, ${series.length} series`);
@@ -230,6 +264,8 @@ async function main() {
   clearExports();
   const movieFiles = writeBatches('movies', movieRows);
   const seriesFiles = writeBatches('series', seriesRows);
+  const mirrorFiles = [];
+  for (const m of mirrorSets) mirrorFiles.push(...writeBatches(m.kind, m.rows));
 
   const lines = [];
   lines.push('CAMAFLIX FILMS — FULL DATABASE AUDIT EXPORT');
@@ -241,7 +277,9 @@ async function main() {
   lines.push('== Totals ==');
   lines.push(`Movies exported: ${movieRows.length}`);
   lines.push(`Series exported (rows incl. episodes): ${seriesRows.length}`);
-  lines.push(`Combined total: ${movieRows.length + seriesRows.length}`);
+  const mirrorTotal = mirrorSets.reduce((a, m) => a + m.rows.length, 0);
+  lines.push(`Mirror rows exported: ${mirrorTotal}`);
+  lines.push(`Combined total: ${movieRows.length + seriesRows.length + mirrorTotal}`);
   lines.push('');
   lines.push('== Movies batch files ==');
   for (const f of movieFiles) {
@@ -253,6 +291,21 @@ async function main() {
   for (const f of seriesFiles) {
     const size = statSync(join(EXPORTS_DIR, f.name)).size;
     lines.push(`${f.name} — ${f.rows} rows — ${(size / 1024).toFixed(1)} KB`);
+  }
+  lines.push('');
+  lines.push('== Mirror batch files ==');
+  for (const f of mirrorFiles) {
+    const size = statSync(join(EXPORTS_DIR, f.name)).size;
+    lines.push(`${f.name} — ${f.rows} rows — ${(size / 1024).toFixed(1)} KB`);
+  }
+  lines.push('');
+  lines.push('== Mirror drift (by normalized title + type, series rows only) ==');
+  for (const m of mirrorSets) {
+    if (!m.label) { lines.push(`${m.kind}: not configured (set SUPABASE_${m.kind.toUpperCase().replace(/-/g, '_')}_URL / _KEY) — skipped`); continue; }
+    if (!m.rows.length) { lines.push(`${m.label}: empty or unreachable — skipped`); continue; }
+    const primary = m.kind === 'movies-mirror' ? movieRows : seriesRows;
+    const d = drift(primary, m.rows);
+    lines.push(`${m.label}: primary ${d.primary} vs mirror ${d.mirror} — missing in mirror: ${d.missingInMirror}, extra in mirror: ${d.extraInMirror}`);
   }
   lines.push('');
   lines.push('== Missing-field counts (movies) ==');
@@ -268,7 +321,7 @@ async function main() {
   writeFileSync(join(EXPORTS_DIR, 'audit-summary.txt'), summary, 'utf8');
 
   console.log('\n' + summary);
-  console.log(`Done: ${movieFiles.length} movie batch file(s), ${seriesFiles.length} series batch file(s) in ${EXPORTS_DIR}/`);
+  console.log(`Done: ${movieFiles.length} movie, ${seriesFiles.length} series, ${mirrorFiles.length} mirror batch file(s) in ${EXPORTS_DIR}/`);
 }
 
 main().catch(e => {
