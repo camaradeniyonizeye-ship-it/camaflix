@@ -118,7 +118,6 @@ async function awardReferral() {
   } catch (e) {}
 }
 async function joinTournament() {
-  if (!_supabase) { alert("Tournament needs internet \u2014 check your connection."); return; }
   const nameEl = document.getElementById("tourName");
   const momoEl = document.getElementById("tourMomo");
   const name = ((nameEl && nameEl.value) || "").trim();
@@ -126,14 +125,15 @@ async function joinTournament() {
   if (!name || !momo) { alert("Andika izina ryawe na numero ya MoMo ubanza \ud83d\udcb8"); return; }
   localStorage.setItem("camaflix_vip_momo", momo);
   try {
-    const code = myRefCode();
-    const existing = await _supabase.from('tournament_players').select('code').eq('code', code);
-    if (!existing.error && !(existing.data || []).length) {
-      const ins = await _supabase.from('tournament_players').insert([{ code: code, name: name, momo: momo }]);
-      if (ins.error) { alert("Tournament join error: " + ins.error.message); return; }
-    } else if (existing.error) {
-      alert("Tournament join error: " + existing.error.message); return;
-    }
+    /* Registration fans out to every server (primary + mirrors) in parallel
+       by /api/tournament — the browser never writes to a single node. */
+    const r = await fetch("/api/tournament", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "join", code: myRefCode(), name: name, momo: momo })
+    });
+    const j = await r.json().catch(() => null);
+    if (!j || j.error) { alert("Tournament join error: " + ((j && j.error) || "network \u2014 check your connection.")); return; }
     alert("\ud83c\udfc6 Wariyandikishije! Sangiza link yawe kuri WhatsApp \u2014 buri muntu areba filme ibara ku izina ryawe!");
     loadTournament();
   } catch (e) { alert("Tournament join error: " + e.message); }

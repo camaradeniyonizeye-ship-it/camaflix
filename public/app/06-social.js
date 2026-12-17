@@ -26,21 +26,26 @@ function updateLikeBtn(title) {
 
 async function toggleLike() {
   if (!currentMovie) return;
-  if (!_supabase) { alert("Likes need the cloud connection — check your internet."); return; }
   const title = currentMovie.title;
+  const turningOn = !LIKED_SET.has(title);
   try {
-    if (LIKED_SET.has(title)) {
-      const { error } = await _supabase.from('likes').delete().eq('movie', title).eq('device', deviceId());
-      if (error) { alert("Supabase Save Error: " + error.message); return; }
-      LIKED_SET.delete(title);
-      LIKE_COUNTS[title] = Math.max(0, (LIKE_COUNTS[title] || 1) - 1);
-    } else {
-      const { error } = await _supabase.from('likes').insert([{ movie: title, device: deviceId() }]);
-      if (error) { alert("Supabase Save Error: " + error.message); return; }
+    /* Like toggles fan out to every server (primary + mirrors) in parallel
+       by /api/tournament, keyed on the natural movie+device pair. */
+    const r = await fetch("/api/tournament", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "like", movie: title, device: deviceId(), on: turningOn })
+    });
+    const j = await r.json().catch(() => null);
+    if (!j || j.error || !j.ok) { alert("Like error: " + ((j && j.error) || "network - check your internet.")); return; }
+    if (turningOn) {
       LIKED_SET.add(title);
       LIKE_COUNTS[title] = (LIKE_COUNTS[title] || 0) + 1;
+    } else {
+      LIKED_SET.delete(title);
+      LIKE_COUNTS[title] = Math.max(0, (LIKE_COUNTS[title] || 1) - 1);
     }
-  } catch (err) { alert("Supabase Save Error: " + err.message); return; }
+  } catch (err) { alert("Like error: network - check your internet."); return; }
   updateLikeBtn(title);
 }
 
