@@ -148,6 +148,16 @@ if (!toImport.length) { console.log('nothing to import.'); process.exit(0); }
 /* 4. Four-way import, identical ids */
 const H = n => ({ apikey: n.key, Authorization: 'Bearer ' + n.key, 'Content-Type': 'application/json', Prefer: 'return=representation&select=id,title,dubber' });
 const Hmin = n => ({ apikey: n.key, Authorization: 'Bearer ' + n.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' });
+async function nodeColumns(n, table) {
+  try {
+    const r = await fetch(`${n.url.replace(/\/+$/, '')}/rest/v1/`, { headers: { apikey: n.key, Authorization: 'Bearer ' + n.key }, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) return null;
+    const spec = await r.json();
+    const def = spec.definitions && spec.definitions[table];
+    return def && def.properties ? new Set(Object.keys(def.properties)) : null;
+  } catch { return null; }
+}
+const mirrorCols = {};
 const dbRow = r => ({
   title: r.title, type: r.type, year: r.year, genre: r.genre || null,
   genres: r.genre ? r.genre.split(',').map(g => g.trim()).filter(Boolean) : [],
@@ -166,29 +176,21 @@ for (const type of ['movies', 'series']) {
   const [primary, ...mirrors] = PEERS[type];
   for (let i = 0; i < rows.length; i += 100) {
     const batch = rows.slice(i, i + 100).map(dbRow);
-    const r = await fetch(`${primary.url.replace(/\/+$/, '')}/rest/v1/${type}`, { method: 'POST', headers: H(primary), body: JSON.stringify(batch), signal: AbortSignal.timeout(60000) });
-    const raw = await r.text();
-    if (!r.ok) { errors += batch.length; console.error(`  ${primary.name} batch failed: HTTP ${r.status} ${raw.slice(0, 150)}`); continue; }
-    let inserted = [];
-    try { inserted = JSON.parse(raw) || []; } catch { inserted = []; }
-    const byKey = new Map(inserted.map(x => [normTitle(x.title) + '|' + normDub(x.dubber), x.id]));
-    let withIds = batch.map(b => ({ ...b, id: byKey.get(normTitle(b.title) + '|' + normDub(b.dubber)) })).filter(b => b.id);
-    if (withIds.length < batch.length) {
-      /* empty/partial representation: insert the missing rows one-by-one to capture ids */
-      for (const b of batch) {
-        if (withIds.some(w => normTitle(w.title) + '|' + normDub(w.dubber) === normTitle(b.title) + '|' + normDub(b.dubber))) continue;
-        try {
-          const rr = await fetch(`${primary.url.replace(/\/+$/, '')}/rest/v1/${type}`, { method: 'POST', headers: H(primary), body: JSON.stringify([b]), signal: AbortSignal.timeout(60000) });
-          const rt = await rr.text();
-          if (!rr.ok) { errors++; console.error(`  ${primary.name} row failed: HTTP ${rr.status} ${rt.slice(0, 120)}`); continue; }
-          const one = JSON.parse(rt || '[]');
-          if (one && one[0] && one[0].id) withIds.push({ ...b, id: one[0].id }); else errors++;
-        } catch (e) { errors++; console.error(`  ${primary.name} row failed: ${e.message}`); }
-      }
-    }
+    const r = await fetch(`${primary.url.replace(/\/+$/, '')}/rest/v1/${type}`, { method: 'POST', headers: Hmin(primary), body: JSON.stringify(batch), signal: AbortSignal.timeout(60000) });
+    if (!r.ok) { errors += batch.length; console.error(`  ${primary.name} batch failed: HTTP ${r.status} ${(await r.text()).slice(0, 150)}`); continue; }
+    /* select inserted rows back by title list (titles unique post-dedupe) */
+    const titles = batch.map(b => `"${b.title.replace(/"/g, '""')}"`);
+    const sel = await fetch(`${primary.url.replace(/\/+$/, '')}/rest/v1/${type}?select=id,title,dubber&title=in.(${encodeURIComponent(titles.join(','))})`, { headers: { apikey: primary.key, Authorization: 'Bearer ' + primary.key }, signal: AbortSignal.timeout(60000) });
+    const back = sel.ok ? await sel.json() : [];
+    const byKey = new Map(back.map(x => [normTitle(x.title) + '|' + normDub(x.dubber), x.id]));
+    const withIds = batch.map(b => ({ ...b, id: byKey.get(normTitle(b.title) + '|' + normDub(b.dubber)) })).filter(b => b.id);
+    errors += batch.length - withIds.length;
     for (const m of mirrors) {
+      if (!mirrorCols[m.name + ":" + type]) mirrorCols[m.name + ":" + type] = await nodeColumns(m, type);
+      const cols = mirrorCols[m.name + ":" + type];
       for (let j = 0; j < withIds.length; j += 100) {
-        const chunk = withIds.slice(j, j + 100);
+        let chunk = withIds.slice(j, j + 100);
+        if (cols) chunk = chunk.map(b => { const c = { ...b }; for (const k of Object.keys(c)) if (!cols.has(k)) delete c[k]; return c; });
         const mr = await fetch(`${m.url.replace(/\/+$/, '')}/rest/v1/${type}`, { method: 'POST', headers: Hmin(m), body: JSON.stringify(chunk), signal: AbortSignal.timeout(60000) });
         if (!mr.ok) { errors += chunk.length; console.error(`  ${m.name} mirror batch failed: HTTP ${mr.status} ${(await mr.text()).slice(0, 120)}`); }
       }
