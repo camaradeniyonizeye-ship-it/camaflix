@@ -42,7 +42,6 @@ import makeWASocket, {
   fetchLatestBaileysVersion,
   DisconnectReason,
 } from "@whiskeysockets/baileys";
-import * as baileysNs from "@whiskeysockets/baileys";
 import QR from "qrcode-terminal";
 import slugPkg from "../lib/slug.js";
 const { slugFor } = slugPkg;
@@ -241,47 +240,6 @@ async function buildLinkPreview(e) {
   const thumb = await fetchPreviewThumbnail(e.img);
   if (thumb) preview.jpegThumbnail = thumb;
   return preview;
-}
-
-/* ---------------------- OG card (large link preview) ---------------------- */
-
-/* A large OG-style card requires the preview thumbnail to be UPLOADED to
-   WhatsApp's media servers (thumbnailDirectPath + mediaKey + sha256s) —
-   exactly what the phone app does silently when a link is pasted. A bare
-   jpegThumbnail renders as the small card; a plain image message is just
-   a static pic. prepareWAMessageMedia performs that upload and hands back
-   an imageMessage proto whose fields populate the ExtendedTextMessage
-   preview. Post priority: OG card -> image message -> text+small preview. */
-async function buildOgLinkPreview(sock, e) {
-  const prepare = baileysNs.prepareWAMessageMedia || baileysNs.default?.prepareWAMessageMedia;
-  if (!prepare || typeof sock.waUploadToServer !== "function") {
-    console.error(`[og-card] unavailable: prepare=${!!prepare} upload=${typeof sock.waUploadToServer}`);
-    return null;
-  }
-  const url = `${SITE}/watch/${encodeURIComponent(e.slug)}`;
-  const title = String(e.title || "").trim();
-  if (!title) return null;
-  const poster = await fetchPostPoster(e.img);
-  if (!poster) return null;
-  const { imageMessage } = await prepare({ image: poster.buffer }, { upload: sock.waUploadToServer });
-  if (!imageMessage?.directPath) return null;
-  return {
-    "matched-text": url,
-    canonicalUrl: url,
-    title,
-    description: shortDescription(e.description, `Watch ${title} — stream or download on Camaflix Films.`),
-    previewType: 0,
-    jpegThumbnail: poster.buffer,
-    thumbnailDirectPath: imageMessage.directPath,
-    thumbnailSha256: imageMessage.fileSha256,
-    thumbnailEncSha256: imageMessage.fileEncSha256,
-    mediaKey: imageMessage.mediaKey,
-    mediaKeyTimestamp: imageMessage.mediaKeyTimestamp
-      ? Number(imageMessage.mediaKeyTimestamp)
-      : undefined,
-    thumbnailWidth: poster.width,
-    thumbnailHeight: poster.height,
-  };
 }
 
 /* --------------------- session-key folder (base64) ----------------------- */
@@ -625,23 +583,14 @@ async function publish() {
   for (const e of pending) {
     try {
       const caption = formatPost(e);
-      const ogPreview = await buildOgLinkPreview(sock, e).catch((eOg) => {
-        console.error(`[og-card] build failed for ${e.slug}:`, eOg.message);
-        return null;
-      });
-      if (ogPreview) {
-        await sock.sendMessage(channelJid, { text: caption, linkPreview: ogPreview });
-        console.log(`[og-card] sent as OG preview: ${e.slug}`);
+      const poster = await fetchPostPoster(e.img);
+      if (poster) {
+        await sock.sendMessage(channelJid, { image: poster.buffer, caption });
+        console.log(`[post-format] image message (big poster): ${e.slug}`);
       } else {
-        const poster = await fetchPostPoster(e.img);
-        if (poster) {
-          await sock.sendMessage(channelJid, { image: poster.buffer, caption });
-          console.log(`[og-card] sent as image message (og unavailable): ${e.slug}`);
-        } else {
-          const linkPreview = await buildLinkPreview(e);
-          await sock.sendMessage(channelJid, { text: caption, linkPreview });
-          console.log(`[og-card] sent as text+small preview (no poster): ${e.slug}`);
-        }
+        const linkPreview = await buildLinkPreview(e);
+        await sock.sendMessage(channelJid, { text: caption, linkPreview });
+        console.log(`[post-format] text+small preview (no poster): ${e.slug}`);
       }
       posted.push(e.slug);
       postedSet.add(e.slug);
