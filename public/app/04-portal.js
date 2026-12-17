@@ -396,12 +396,23 @@ function updateEpNav() {
   if (!eps || !eps.length) return;
   const prev = document.getElementById("epPrevBtn");
   const next = document.getElementById("epNextBtn");
-  if (prev) prev.disabled = currentEpIndex <= 0;
+  const epNumOf = e => (e && (e.num || e.episode)) || 0;
+  if (prev) {
+    if (currentEpIndex <= 0) { prev.disabled = true; prev.innerHTML = icon("arrow-left", 14) + " Previous"; }
+    else {
+      prev.disabled = false;
+      const pv = eps[currentEpIndex - 1] || {};
+      prev.innerHTML = icon("arrow-left", 14) + " Previous: EP " + (epNumOf(pv) || currentEpIndex);
+    }
+  }
   if (next) {
-    if (currentEpIndex >= eps.length - 1) { next.style.display = "none"; return; }
-    next.style.display = "";
-    const nx = eps[currentEpIndex + 1] || {};
-    next.innerHTML = "Next: EP " + (nx.num || nx.episode || currentEpIndex + 2) + " " + icon("arrow-right", 14);
+    if (currentEpIndex >= eps.length - 1) { next.disabled = true; next.innerHTML = "Next " + icon("arrow-right", 14); }
+    else {
+      next.disabled = false;
+      next.style.display = "";
+      const nx = eps[currentEpIndex + 1] || {};
+      next.innerHTML = "Next: EP " + (epNumOf(nx) || currentEpIndex + 2) + " " + icon("arrow-right", 14);
+    }
   }
 }
 
