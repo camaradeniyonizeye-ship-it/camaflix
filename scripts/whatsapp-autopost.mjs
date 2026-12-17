@@ -171,8 +171,11 @@ function formatPost(e) {
    checks message.linkPreview BEFORE calling its own getUrlInfo) and never
    fetches the page at all. Thumbnail: same .avif -> .jpg sibling swap the
    live site uses for og:image, resized/compressed with sharp (already a
-   repo dependency) into the 192px JPEG WhatsApp expects. */
-const PREVIEW_THUMB_WIDTH = 192;
+   repo dependency). WhatsApp only renders the LARGE preview card for
+   square-ish images with real resolution: a small portrait strip comes out
+   as the tiny top-left thumbnail. So the poster is center-cropped to a
+   square 512x512 JPEG ("attention" crop keeps faces/poster art in frame). */
+const PREVIEW_THUMB_SIZE = 512;
 
 async function fetchPreviewThumbnail(imgUrl) {
   const raw = String(imgUrl || "").trim();
@@ -189,8 +192,8 @@ async function fetchPreviewThumbnail(imgUrl) {
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length < 1024) return null;
     const thumb = await sharp(buf)
-      .resize({ width: PREVIEW_THUMB_WIDTH, withoutEnlargement: true })
-      .jpeg({ quality: 72 })
+      .resize(PREVIEW_THUMB_SIZE, PREVIEW_THUMB_SIZE, { fit: "cover", position: "attention" })
+      .jpeg({ quality: 80 })
       .toBuffer();
     if (thumb.length > 1000000 || thumb.length < 512) return null;
     return thumb;
