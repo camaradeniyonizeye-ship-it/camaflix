@@ -8,9 +8,15 @@
      GET /?url=<enc target>&title=<filename base>
      - 403 "Access Denied: Unauthorized source" without a Referer/Origin from
        the Camaflix site (hotlink lock)
+     - ALWAYS streams direct files through the Worker (no 302 to the raw URL:
+       the browser would then hit the host directly with a Camaflix Referer
+       and agasobanuyenow.com's hotlink protection answers 403 Forbidden —
+       this exact bug made every download button show "Access Denied")
      - forwards the caller's Range header upstream and reflects 206 /
        Content-Range / Content-Length / Accept-Ranges so downloads can
        pause, resume and seek
+     - sends Referer https://agasobanuyenow.com/ upstream for agasobanuyenow
+       hosts (their hotlink protection 403s requests without it)
      - answers with Content-Disposition: attachment; filename="..."
      - streams upstream.body straight through (no buffering)
 
@@ -26,6 +32,14 @@ const ALLOWED_HOSTS = new Set([
   "localhost",
   "127.0.0.1",
 ]);
+
+/* Hosts that 403 "Forbidden" when the upstream request carries no Referer
+   of their own site (verified live 2026-12: media.agasobanuyenow.com returns
+   403 without it, 200 with it). */
+const UPSTREAM_REFERER = {
+  "agasobanuyenow.com": "https://agasobanuyenow.com/",
+  "media.agasobanuyenow.com": "https://agasobanuyenow.com/",
+};
 
 function isAuthorized(request) {
   const headers = request.headers;
@@ -67,6 +81,11 @@ export default {
       "user-agent":
         "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
     });
+    try {
+      const upstreamHost = new URL(target).hostname;
+      const referer = UPSTREAM_REFERER[upstreamHost];
+      if (referer) upstreamHeaders.set("Referer", referer);
+    } catch (e) { /* checked again below */ }
     const range = request.headers.get("Range");
     if (range) upstreamHeaders.set("Range", range);
 
