@@ -43,9 +43,15 @@ const UPSTREAM_REFERER = {
 
 function isAuthorized(request) {
   const headers = request.headers;
+  /* No Referer/Origin at all must PASS: download buttons open the Worker URL
+     in a new tab (target=_blank), and new-tab navigations can arrive with no
+     Referer — rejecting them is the "Access Denied: Hotlinking blocked"
+     visitors saw. The lock only needs to reject FOREIGN Referers. */
+  let sawAny = false;
   for (const headerName of ["Origin", "Referer"]) {
     const raw = headers.get(headerName) || "";
     if (!raw) continue;
+    sawAny = true;
     let host = "";
     try {
       host = new URL(raw).hostname;
@@ -54,7 +60,7 @@ function isAuthorized(request) {
     }
     if (ALLOWED_HOSTS.has(host)) return true;
   }
-  return false;
+  return !sawAny;
 }
 
 function safeFilename(raw) {

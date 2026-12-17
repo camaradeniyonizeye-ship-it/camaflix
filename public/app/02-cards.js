@@ -26,7 +26,7 @@ function epRowHtml(ep, idx) {
     <span class="ep-name">${escapeHtml(ep.title || ("Episode " + (idx + 1)))}${isNew ? ' <span class="ep-new">NEW</span>' : ""}</span>
     <span class="ep-actions">
       <button class="ep-watch" type="button" onclick="event.stopPropagation();playEpisode(${idx}, this.closest('.ep-item'))">▶ Watch</button>
-      ${dlHref ? `<a class="ep-dl" href="${dlHref}" download="${dlName}" target="${epDownloadTarget()}" rel="noopener noreferrer" referrerpolicy="origin" data-dl="1" onclick="event.stopPropagation()">${icon("download", 13)} Download</a>` : ""}
+      ${dlHref ? `<a class="ep-dl" href="${dlHref}" download="${dlName}" target="${epDownloadTarget()}" rel="noopener" referrerpolicy="origin" data-dl="1" onclick="event.stopPropagation()">${icon("download", 13)} Download</a>` : ""}
     </span>
   </div>`;
 }
@@ -356,7 +356,12 @@ function markDl(btn, rawUrl, fname) {
   btn.setAttribute("href", u);
   btn.setAttribute("download", String(fname || "Camaflix-Download.mp4"));
   btn.setAttribute("referrerpolicy", "origin");
-  btn.setAttribute("rel", "noopener noreferrer");
+  /* rel="noopener" WITHOUT noreferrer: the Worker's hotlink lock rejects
+     requests with no Referer, and noreferrer strips it — new-tab opens then
+     hit "Access Denied: Hotlinking blocked". referrerpolicy="origin" keeps
+     the leak minimal (origin only, never the full page URL). */
+  btn.setAttribute("rel", "noopener");
+  btn.setAttribute("referrerpolicy", "origin");
   btn.setAttribute("target", epDownloadTarget());
 }
 /* CLICK FEEDBACK: every download button (cards + hero) blinks twice when
