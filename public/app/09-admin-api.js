@@ -39,7 +39,14 @@ async function adminWrite(opts) {
   let json = {};
   try { json = await res.json(); } catch (e) {}
   if (!res.ok) throw new Error(json.error || "Admin request failed (" + res.status + ")");
-  return json.data;
+  const out = json.data;
+  /* Insert dedupe: /api/admin returns { data, duplicates } — attach the
+     duplicate count to the returned array so importers can tell the owner
+     "already in the library" instead of a false "imported". */
+  if (Array.isArray(out) && json.duplicates != null) {
+    try { Object.defineProperty(out, "duplicates", { value: json.duplicates, enumerable: false }); } catch (eDup) {}
+  }
+  return out;
 }
 
 async function adminRead(table, opts) {

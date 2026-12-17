@@ -2254,10 +2254,12 @@ async function daddyImportOne(slug, btnEl) {
     if (!doc) throw new Error("Not found on Daddy M");
     const payload = await daddyBuildPayload(doc);
     if (!payload) throw new Error("No video links on Daddy M for this title");
-    await daddyInsertMovie(payload);
+    const saved = await daddyInsertMovie(payload);
     if (window._daddyMissing) window._daddyMissing = window._daddyMissing.filter(d => d.slug !== slug);
     if (btnEl) btnEl.innerText = "\u2705 Imported";
-    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported \"" + payload.title + "\""; }
+    if (status) { status.style.color = "#25D366"; status.textContent = (saved && saved.duplicates)
+      ? "\u2139\ufe0f \"" + payload.title + "\" is already in the library \u2014 no duplicate created."
+      : "\u2705 Imported \"" + payload.title + "\""; }
     try { logActivity("Imported from Daddy M: \"" + payload.title + "\"."); } catch (eLog) {}
   } catch (err) {
     if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
@@ -3266,7 +3268,8 @@ async function agasnowBuildAndInsert(doc, statusEl) {
   if (!streamFileMatches(doc.title, doc.streamFile)) throw new Error("Refused: their video file is \"" + doc.streamFile + "\", not \"" + doc.title + "\" - re-check on the source site");
   const payload = await daddyBuildPayload({ title: doc.title, dubber: doc.dubber, category: "", type: doc.type, poster: doc.poster, description: doc.description, parts: parts });
   if (!payload) throw new Error("No video links on the Agasobanuye Now page");
-  await daddyInsertMovie(payload);
+  const saved = await daddyInsertMovie(payload);
+  if (saved && saved.duplicates) { try { Object.defineProperty(payload, "duplicates", { value: saved.duplicates, enumerable: false }); } catch (eDup) {} }
   return payload;
 }
 
@@ -3280,7 +3283,9 @@ async function agasnowImportOne(slug, type, btnEl) {
     const payload = await agasnowBuildAndInsert(doc, status);
     if (window._agasnowMissing) window._agasnowMissing = window._agasnowMissing.filter(d => d.slug !== slug);
     if (btnEl) btnEl.innerText = "\u2705 Imported";
-    if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Imported \"" + payload.title + "\"" + (payload.episodes && payload.episodes.length ? " (" + payload.episodes.length + " episodes)" : ""); }
+    if (status) { status.style.color = "#25D366"; status.textContent = (payload && payload.duplicates)
+      ? "\u2139\ufe0f \"" + payload.title + "\" is already in the library \u2014 no duplicate created."
+      : "\u2705 Imported \"" + payload.title + "\"" + (payload.episodes && payload.episodes.length ? " (" + payload.episodes.length + " episodes)" : ""); }
     try { logActivity("Imported from Agasobanuye Now: \"" + payload.title + "\"."); } catch (eLog) {}
   } catch (err) {
     if (btnEl) { btnEl.disabled = false; btnEl.innerText = "\u26a0\ufe0f Retry"; }
