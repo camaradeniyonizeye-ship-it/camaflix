@@ -370,7 +370,34 @@ function playEpisode(index, el) {
   }
   if (src) { hideNoWatchPlaceholder(); if (activeServer === "vip" && String(src).indexOf("/api/watch?vip=1") !== -1) playVipSrc(src); else setPlayerSrc(src); }
   else { showNoWatchPlaceholder(`Episode ${ep.num || index + 1} watch link is not available right now — Download it below.`); }
+  updateEpNav();
   try { history.replaceState(null, "", watchPathFor(currentMovie, ep.num || index + 1)); } catch (e) {}
   setWatchTitle(currentMovie, " Episode " + (ep.num || index + 1));
+}
+
+/* Ibanza / Ikurikira (prev / next episode) navigation — agasobanuyenow-style
+   buttons under the player; SSR renders the same ids and initial labels. */
+function epNav(step) {
+  if (!currentMovie || !Array.isArray(currentMovie.episodes) || !currentMovie.episodes.length) return;
+  const i = currentEpIndex + step;
+  if (i < 0 || i >= currentMovie.episodes.length) return;
+  playEpisode(i, document.querySelectorAll(".ep-item")[i]);
+  const box = document.getElementById("playerBox");
+  if (box && box.scrollIntoView) { try { box.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (eS) {} }
+}
+function updateEpNav() {
+  const eps = currentMovie && Array.isArray(currentMovie.episodes) ? currentMovie.episodes : null;
+  const nav = document.getElementById("epNav");
+  if (nav) nav.style.display = (eps && eps.length > 1) ? "flex" : "none";
+  if (!eps || !eps.length) return;
+  const prev = document.getElementById("epPrevBtn");
+  const next = document.getElementById("epNextBtn");
+  if (prev) prev.disabled = currentEpIndex <= 0;
+  if (next) {
+    if (currentEpIndex >= eps.length - 1) { next.style.display = "none"; return; }
+    next.style.display = "";
+    const nx = eps[currentEpIndex + 1] || {};
+    next.innerHTML = "Ikurikira: EP " + (nx.num || nx.episode || currentEpIndex + 2) + " " + icon("arrow-right", 14);
+  }
 }
 
