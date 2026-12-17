@@ -117,10 +117,28 @@ function countsRefresh() {
    which are 57% of the raw catalog JSON — they arrive in a background pass
    (loadEpisodesInBackground) and watch pages hydrate the one row they need. */
 const CATALOG_FIELDS = "id,title,type,year,genre,genres,country,countries,dubber,rating,views,img,desc,watchUrl,downloadUrl,downloadOverride,telegramUrl,trailer,coming_soon,created_at,vip_url";
+/* Rows inserted while a paginated load is running shift every id-desc page
+   offset, so the newest titles can come back on several pages (the "same
+   card 20x" bug). Dedupe by id everywhere rows are merged or painted. */
+function dedupeById(rows) {
+  if (!Array.isArray(rows)) return rows || [];
+  const seen = new Set();
+  const out = [];
+  for (const r of rows) {
+    if (r && r.id != null) {
+      const k = "id:" + r.id;
+      if (seen.has(k)) continue;
+      seen.add(k);
+    }
+    out.push(r);
+  }
+  return out;
+}
 async function loadMoviesFromCloud() {
   const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
   countsRefresh();
-  const paint = (rows, isFinal) => {
+  const paint = (rows0, isFinal) => {
+    const rows = dedupeById(rows0);
     MOVIES = [...localExtras, ...rows].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
     if (isFinal) {
       window.CATALOG_FINAL = true;
@@ -234,6 +252,7 @@ async function loadMoviesFromCloud() {
       }
     } catch (eSeries) {}
     if (all.length) {
+      all = dedupeById(all);
       try {
         localStorage.setItem("camaflix_movies_cache_v4", JSON.stringify(all));
         localStorage.setItem("camaflix_movies_cache_v4_ts", String(Date.now()));
@@ -517,6 +536,16 @@ function absoluteUrl(u) {
 const STREAM_HOST_EMBED = /(?:hgcloud\.to|hqcloud\.to|hanerix\.com|vibuxer\.com|audinifer\.com|niramirus\.com|ghbrisk\.com|hglink\.to|iplayerhls\.com)\/(?!f\/)(?:e\/)?([a-zA-Z0-9]+)/i;
 const STREAM_HOST_HELP = /(?:hgcloud|hanerix|hqcloud|vibuxer|audinifer|niramirus|ghbrisk|iplayerhls)\.(?:to|com)|hglink\.to|vsembed\.com|uqload\.[a-z]{2,4}|strp2p\.com|mediadelivery\.net/i;
 const UQLOAD_EMBED = /((?:[a-z0-9-]+\.)?uqload\.[a-z]{2,4})\/(?:embed-)?([a-zA-Z0-9]+)\.html/i;
+
+/* True when the URL streams an actual media file (the <video> element plays
+   it directly); everything else goes through the iframe embed path. Mirrors
+   isDirectFileUrl in lib/api/download.js — without it setPlayerSrc throws
+   and the player stays black while the download button still updates. */
+function isDirectFileUrl(u) {
+  const s = String(u || "").toLowerCase();
+  if (/\.(mp4|mkv|webm|mov|m4v|mp3|m4a|aac|ogg|wav|3gp|ts|m3u8|mpd)(\?|#|$)/.test(s)) return true;
+  return s.indexOf("drive.usercontent.google.com/download") !== -1;
+}
 
 function playerSrc(u) {
   const str = absoluteUrl(u);
