@@ -315,11 +315,13 @@ async function checkUrl(url, { expectVideo = false } = {}) {
     const ctype = (r.headers.get('content-type') || '').toLowerCase();
     const clen = parseInt(r.headers.get('content-length') || '0', 10) || 0;
     const isHtml = ctype.includes('text/html');
-    const dead = [404, 410].includes(r.status) || r.status >= 500;
+    const finalUrl = r.url || url;
+    let dead = [404, 410].includes(r.status) || r.status >= 500;
+    if (!dead && /mediafire\.com/i.test(url) && /error|removed|invalid|blocked|denied|notfound/i.test(finalUrl)) dead = true;
     let kind = 'ok';
     if (dead) kind = 'dead';
     else if (isHtml) kind = 'html-page';
-    res = { ok: !dead && (!expectVideo || !isHtml), status: r.status, kind, ctype, clen };
+    res = { ok: !dead && (!expectVideo || !isHtml), status: r.status, kind, ctype, clen, finalUrl };
   } catch {
     res = { ok: false, status: 0, kind: 'network-error', ctype: '', clen: 0 };
   }
@@ -338,12 +340,79 @@ async function pool(items, worker, concurrency = 15) {
   return results;
 }
 function isDirectFile(u) {
-  return /\.(mp4|mkv|webm|mov|m3u8|avi|mp3|m4a)(\?|$)/i.test(u) || /b-cdn\.net|mediadelivery\.net|cdn-centaurus|agasobanuyenow|isatafilez|od\.lk/i.test(u);
+  return /\.(mp4|mkv|webm|mov|m3u8|avi|mp3|m4a)(\?|$)/i.test(u) || /b-cdn\.net|mediadelivery\.net|cdn-centaurus|od\.lk/i.test(u);
+}
+
+/* Embed/player hosts legitimately return text/html on a HEAD probe — a 200
+   from them is VALID, not dead. A link is dead only on 404/410/5xx, network /
+   DNS failure, anonsharing.com, or a MediaFire error/removed page. */
+const EMBED_HOSTS = /agasobanuyenow\.com\/embed|isatafilez\.my|mediafire\.com|drive\.google\.com|bunny|vidhide|streamtape|dood/i;
+const DEAD_DOMAINS = /anonsharing\.com/i;
+
+/* Title-vs-link mismatch helpers (used during link evaluation). */
+const STOP_TOKENS = new Set(['agasobanuye', 'ubwiza', 'full', 'movie', 'movies', 'hd', 'mp4', 'mkv', 'web', 'dl', 'webdl', 'x264', 'x265', 'hevc', '1080p', '720p', '480p', '360p', 'bluray', 'brrip', 'dvdrip', 'download', 'watch', 'online', 'free', 'the', 'a', 'an', 'of', 'and', 'part', 'season', 'episode', 'ep', 's01', 'e01']);
+function filenameTitle(u) {
+  try {
+    const path = decodeURIComponent(new URL(u).pathname);
+    const base = path.split('/').pop().replace(/\.(mp4|mkv|webm|mov|m3u8|avi)$/i, '');
+    let s = base.replace(/[\._\-]+/g, ' ').replace(/\s*\b(1080p|720p|480p|360p|WEB[- ]?DL|BluRay|x264|x265|HEVC|Agasobanuye)\b.*/gi, '');
+    const dubberWords = CANONICAL_DUBBERS.flatMap(d => d.toLowerCase().split(/\s+/));
+    s = s.split(/\s+/).filter(w => w && !dubberWords.includes(w.toLowerCase())).join(' ');
+    return s.trim();
+  } catch { return ''; }
+}
+function tokens(s) {
+  return new Set(s.toLowerCase().split(/\s+/).filter(w => w.length > 1 && !STOP_TOKENS.has(w)));
+}
+function similarity(a, b) {
+  const A = tokens(a), B = tokens(b);
+  if (!A.size || !B.size) return 0;
+  let inter = 0;
+  for (const t of A) if (B.has(t)) inter++;
+  return inter / Math.min(A.size, B.size);
+}
+function fileTitleOf(r, field) {
+  const key = `_fileTitle_${field}`;
+  if (!(key in r)) {
+    const u = r[field];
+    let ft = '';
+    if (u && isDirectFile(u)) {
+      ft = filenameTitle(u);
+      if (tokens(ft).size < 2) ft = '';
+    }
+    r[key] = ft;
+  }
+  return r[key];
+}
+function isMismatched(r, field) {
+  const ft = fileTitleOf(r, field);
+  return Boolean(ft) && similarity(ft, r.title) < 0.2;
+}
+function linkUsable(r, field) {
+  const url = r[field];
+  if (!url) return { usable: false, why: 'empty' };
+  if (DEAD_DOMAINS.test(url)) return { usable: false, why: 'dead-domain (anonsharing.com)' };
+  const expectVideo = isDirectFile(url);
+  const h = healthCache.get(url + (expectVideo ? '|v' : ''));
+  if (h) {
+    if (h.kind === 'dead' || h.kind === 'network-error') return { usable: false, why: h.kind };
+    if (h.kind === 'html-page') {
+      if (EMBED_HOSTS.test(url)) return { usable: h.status === 200, why: h.status === 200 ? 'ok (embed host)' : `embed-http-${h.status}` };
+      if (expectVideo) return { usable: false, why: 'html-page on direct-file host' };
+      return { usable: true, why: 'html-page (unknown wrapper host, 200)' };
+    }
+  }
+  return { usable: true, why: SKIP_HEALTH ? 'ok (health skipped)' : 'ok' };
+}
+function rowHasUsableLink(r) {
+  return ['video_url', 'mirror_url', 'download_url'].some(f =>
+    !r._null_fields?.includes(f) && linkUsable(r, f).usable && !isMismatched(r, f));
 }
 
 /* Run health checks: media links + posters (unless skipped). */
 const brokenLinks = [];
-const deadLinkIds = new Set();
+const mismatches = [];
+let badMirrorsNulled = 0;
 if (!SKIP_HEALTH) {
   console.log('Step: health-checking media links (HEAD + Range 0-1, concurrency 15, 6s timeout)...');
   const linkTargets = [];
@@ -357,29 +426,39 @@ if (!SKIP_HEALTH) {
     const res = await checkUrl(row[field], { expectVideo: isDirectFile(row[field]) });
     done++;
     if (done % 500 === 0) process.stdout.write(`  links checked: ${done}/${linkTargets.length}\r`);
-    if (['dead', 'network-error'].includes(res.kind) || (res.kind === 'html-page' && isDirectFile(row[field]))) {
+    const embedOk = res.kind === 'html-page' && EMBED_HOSTS.test(row[field]) && res.status === 200;
+    if (!embedOk && (['dead', 'network-error'].includes(res.kind) || (res.kind === 'html-page' && isDirectFile(row[field])))) {
       brokenLinks.push({ table: row.table, id: row.id, title: row.title, field, url: row[field], status: res.status, kind: res.kind, content_type: res.ctype });
     }
-    if (field === 'video_url' && res.kind === 'dead') deadLinkIds.add(`${row.table}:${row.id}`);
-    if (field === 'download_url' && res.kind === 'dead') deadLinkIds.add(`${row.table}:${row.id}`);
   }, 15);
   process.stdout.write(`  links checked: ${done}/${linkTargets.length}\n`);
+}
 
-  /* Rows whose every link is dead = nothing to show. */
-  for (const r of kept) {
-    const fields = ['video_url', 'mirror_url', 'download_url'].filter(f => r[f]);
-    if (fields.length && fields.every(f => {
-      const h = healthCache.get(f === 'video_url' || f === 'download_url' ? r[f] + (isDirectFile(r[f]) ? '|v' : '') : r[f]);
-      return h && ['dead', 'network-error'].includes(h.kind);
-    })) {
-      emptyRows.push({ ...r, reason: 'all links dead (404/410/5xx/network error)' });
+/* Null out wrong mirror_url / download_url (mismatched filename or dead
+   domain) WITHOUT deleting the movie — then delete a row only when every
+   link column is empty, dead, or mismatched after clearing. */
+for (const r of kept) {
+  for (const f of ['video_url', 'mirror_url', 'download_url']) {
+    if (!r[f] || !isMismatched(r, f)) continue;
+    const ft = fileTitleOf(r, f);
+    mismatches.push({ table: r.table, id: r.id, db_title: r.title, detected_file_title: ft, video_url: r.video_url, download_url: r.download_url, similarity: similarity(ft, r.title).toFixed(2), field: f });
+    if (f !== 'video_url') {
+      r._null_fields = r._null_fields || [];
+      r._null_fields.push(f);
+      badMirrorsNulled++;
+      r[f] = '';
     }
   }
-  const emptyIds = new Set(emptyRows.map(r => `${r.table}:${r.id}`));
-  for (let i = kept.length - 1; i >= 0; i--) {
-    if (emptyIds.has(`${kept[i].table}:${kept[i].id}`)) kept.splice(i, 1);
+  if (!rowHasUsableLink(r)) {
+    emptyRows.push({ ...r, reason: 'all links empty/dead/mismatched after clearing bad mirrors' });
   }
+}
+const emptyIds = new Set(emptyRows.map(r => `${r.table}:${r.id}`));
+for (let i = kept.length - 1; i >= 0; i--) {
+  if (emptyIds.has(`${kept[i].table}:${kept[i].id}`)) kept.splice(i, 1);
+}
 
+if (!SKIP_HEALTH) {
   console.log('Step: health-checking posters (status 200, image/*, >= 5000 bytes)...');
   const posterTargets = [];
   for (const r of kept) {
@@ -458,9 +537,9 @@ function dedupeKey(r) {
 }
 function mergeScore(r) {
   let s = 0;
-  if (r.video_url && !deadLinkIds.has(`${r.table}:${r.id}`)) s += 10;
-  if (r.download_url && !deadLinkIds.has(`${r.table}:${r.id}`)) s += 5;
-  if (r.mirror_url) s += 2;
+  if (r.video_url && !r._null_fields?.includes('video_url') && linkUsable(r, 'video_url').usable && !isMismatched(r, 'video_url')) s += 10;
+  if (r.download_url && !r._null_fields?.includes('download_url') && linkUsable(r, 'download_url').usable && !isMismatched(r, 'download_url')) s += 5;
+  if (r.mirror_url && !r._null_fields?.includes('mirror_url') && linkUsable(r, 'mirror_url').usable) s += 2;
   if (r.poster_url && !r._poster_url_junk) s += 2;
   if (r.trailer_url) s += 1;
   if (r.description) s += 1;
@@ -490,45 +569,9 @@ for (const [, grp] of groups) {
 const survivorsMovies = survivors.filter(r => r.table === 'movies');
 const survivorsSeries = survivors.filter(r => r.table === 'series');
 
-/* ---------------- Title-vs-link mismatch detection ---------------- */
-
-const STOP_TOKENS = new Set(['agasobanuye', 'ubwiza', 'full', 'movie', 'movies', 'hd', 'mp4', 'mkv', 'web', 'dl', 'webdl', 'x264', 'x265', 'hevc', '1080p', '720p', '480p', '360p', 'bluray', 'brrip', 'dvdrip', 'download', 'watch', 'online', 'free', 'the', 'a', 'an', 'of', 'and', 'part', 'season', 'episode', 'ep', 's01', 'e01']);
-function filenameTitle(u) {
-  try {
-    const path = decodeURIComponent(new URL(u).pathname);
-    const base = path.split('/').pop().replace(/\.(mp4|mkv|webm|mov|m3u8|avi)$/i, '');
-    let s = base.replace(/[\._\-]+/g, ' ').replace(/\s*\b(1080p|720p|480p|360p|WEB[- ]?DL|BluRay|x264|x265|HEVC|Agasobanuye)\b.*/gi, '');
-    const dubberWords = CANONICAL_DUBBERS.flatMap(d => d.toLowerCase().split(/\s+/));
-    s = s.split(/\s+/).filter(w => w && !dubberWords.includes(w.toLowerCase())).join(' ');
-    return s.trim();
-  } catch { return ''; }
-}
-function tokens(s) {
-  return new Set(s.toLowerCase().split(/\s+/).filter(w => w.length > 1 && !STOP_TOKENS.has(w)));
-}
-function similarity(a, b) {
-  const A = tokens(a), B = tokens(b);
-  if (!A.size || !B.size) return 0;
-  let inter = 0;
-  for (const t of A) if (B.has(t)) inter++;
-  return inter / Math.min(A.size, B.size);
-}
-const mismatches = [];
-if (!SKIP_HEALTH) {
-  for (const r of survivors) {
-    for (const f of ['video_url', 'download_url']) {
-      const u = r[f];
-      if (!u || !isDirectFile(u)) continue;
-      const ft = filenameTitle(u);
-      if (tokens(ft).size < 2) continue;
-      const sim = similarity(ft, r.title);
-      if (sim < 0.2) {
-        mismatches.push({ table: r.table, id: r.id, db_title: r.title, detected_file_title: ft, video_url: r.video_url, download_url: r.download_url, similarity: sim.toFixed(2), field: f });
-        break;
-      }
-    }
-  }
-}
+/* ---------------- Title-vs-link mismatches are collected during link
+   evaluation (see above): bad mirror_url / download_url entries are nulled
+   and logged; video_url mismatches are flagged only. ---------------- */
 
 /* ---------------- 7. Outputs ---------------- */
 
@@ -597,7 +640,7 @@ if (APPLY) {
   };
   const rowsToPatch = survivors.filter(r =>
     Object.entries(rawKeys).some(([f, keys]) => String(firstOf(r._raw, keys) || '') !== String(r[f] || '')) ||
-    typeof r._poster_url_junk === 'string'
+    typeof r._poster_url_junk === 'string' || r._null_fields?.length
   );
   await pool(rowsToPatch, async (r) => {
     const node = r.table === 'movies' ? server1 : server2;
@@ -605,6 +648,12 @@ if (APPLY) {
     for (const [f, keys] of Object.entries(rawKeys)) {
       const cur = String(firstOf(r._raw, keys) || '');
       if (cur !== String(r[f] || '')) patch[keys.find(k => k in r._raw) || keys[0]] = r[f];
+    }
+    for (const f of r._null_fields || []) {
+      const keys = f === 'mirror_url'
+        ? ['mirror_url', 'mirrorUrl', 'mirror', 'downloadOverride']
+        : ['download_url', 'downloadUrl', 'download'];
+      patch[keys.find(k => k in r._raw) || keys[0]] = null;
     }
     if (typeof r._poster_url_junk === 'string') {
       const pk = rawKeys.poster_url.find(k => k in r._raw) || 'poster_url';
@@ -635,7 +684,9 @@ Server 1 movies raw:        ${rawMovies.length}
 Server 2 series raw:        ${rawSeries.length}
 
 Junk rows flagged:          ${junkRows.length}   (exports/purged-junk-rows.csv)
-Empty/no-show rows flagged: ${emptyRows.length}   (exports/purged-empty-and-junk.csv)
+Rows with no link at all:   ${emptyRows.filter(r => r.reason.startsWith('no video')).length}
+Rows all-dead/mismatched after clearing: ${emptyRows.filter(r => !r.reason.startsWith('no video')).length}   (exports/purged-empty-and-junk.csv)
+Bad mirror/download links to null:       ${badMirrorsNulled}
 Doubled/wrong dubbers fixed:${dubberFixes}   (exports/dubber-fixes.csv)
 Titles cleaned:             ${titleCleaned}
 Duplicates merged:          ${duplicateMerges.length}   (kept row = best working links)

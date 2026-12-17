@@ -1,21 +1,21 @@
-Step: re-fetching missing metadata from TMDB/OMDb...
-
 ================= DRY-RUN SUMMARY =================
-Backup:                     backups/full-backup-2026-12-17_07-22-45.json
+Backup:                     backups/full-backup-2026-12-17_08-34-15.json
 Server 1 movies raw:        6726
 Server 2 series raw:        1730
 
 Junk rows flagged:          14   (exports/purged-junk-rows.csv)
-Empty/no-show rows flagged: 2175   (exports/purged-empty-and-junk.csv)
+Rows with no link at all:   1908
+Rows all-dead/mismatched after clearing: 1133   (exports/purged-empty-and-junk.csv)
+Bad mirror/download links to null:       1192
 Doubled/wrong dubbers fixed:341   (exports/dubber-fixes.csv)
 Titles cleaned:             6
-Duplicates merged:          50   (kept row = best working links)
-Metadata rows repaired:     7056
-Junk posters cleared:       258
-Broken links flagged:       5632   (exports/broken-links-audit.csv)
-Title-vs-link mismatches:   671   (exports/mismatched-title-vs-link.csv)
+Duplicates merged:          34   (kept row = best working links)
+Metadata rows repaired:     5798
+Junk posters cleared:       260
+Broken links flagged:       2052   (exports/broken-links-audit.csv)
+Title-vs-link mismatches:   1674   (exports/mismatched-title-vs-link.csv)
 
-Clean movies rows:          5254 across 6 batch file(s)
-Clean series rows:          963 across 1 batch file(s)
+Clean movies rows:          4520 across 5 batch file(s)
+Clean series rows:          847 across 1 batch file(s)
 DB untouched (dry-run). Re-run with --apply to write repairs.
 =================================================
