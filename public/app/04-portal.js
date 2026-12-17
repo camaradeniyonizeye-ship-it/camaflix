@@ -375,7 +375,7 @@ function playEpisode(index, el) {
   setWatchTitle(currentMovie, " Episode " + (ep.num || index + 1));
 }
 
-/* Ibanza / Ikurikira (prev / next episode) navigation — agasobanuyenow-style
+/* Previous / Next episode navigation, agasobanuyenow-style
    buttons under the player; SSR renders the same ids and initial labels. */
 function epNav(step) {
   if (!currentMovie || !Array.isArray(currentMovie.episodes) || !currentMovie.episodes.length) return;
@@ -397,7 +397,7 @@ function updateEpNav() {
     if (currentEpIndex >= eps.length - 1) { next.style.display = "none"; return; }
     next.style.display = "";
     const nx = eps[currentEpIndex + 1] || {};
-    next.innerHTML = "Ikurikira: EP " + (nx.num || nx.episode || currentEpIndex + 2) + " " + icon("arrow-right", 14);
+    next.innerHTML = "Next: EP " + (nx.num || nx.episode || currentEpIndex + 2) + " " + icon("arrow-right", 14);
   }
 }
 
