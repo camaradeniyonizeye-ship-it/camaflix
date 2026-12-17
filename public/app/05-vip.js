@@ -265,6 +265,27 @@ async function playVipSrc(raw) {
   } finally { _vipResolving = false; }
 }
 
+/* SERVER 2 SOURCE RESOLVER: the row's second stream. The part's own
+   server2Url first, then the legacy telegramUrl, then the backfilled
+   Server 2 file (downloadOverride) played through the same Cloudflare
+   worker the download button uses — it sends the Referer hotlink-protected
+   hosts (media.agasobanuyenow.com) demand. Landing-page hosts (MediaFire,
+   Mega, Telegram, dead anonsharing) are download-only, never a video src. */
+function server2SrvPlayUrl(row, partObj) {
+  if (!row) return "";
+  const part2 = partObj ? String(partObj.server2Url || "").trim() : "";
+  if (part2) return part2;
+  const tg = String(row.telegramUrl || "").trim();
+  if (tg) return absoluteUrl(tg);
+  const raw = absoluteUrl(String(row.downloadOverride || "").trim());
+  if (!raw || !/^https?:\/\//i.test(raw)) return "";
+  if (/mediafire\.com|mega\.nz|t\.me\/|telegram\.org|youtube\.com|youtu\.be|anonsharing\.com|burstcloud\.co/i.test(raw)) return "";
+  const dl = parseUniversalLink(raw).downloadUrl || "";
+  const cand = (dl && isDirectFileUrl(dl)) ? dl : (isDirectFileUrl(raw) ? raw : "");
+  if (!cand) return "";
+  return buildDownloadUrl(cand, (row.title || "Camaflix") + "-Server2-Camaflix.mp4");
+}
+
 function switchServer(serverNum) {
   if (currentMovie && (currentMovie.comingSoon || currentMovie.coming_soon)) return;
   if (!currentMovie) {
@@ -324,12 +345,13 @@ function switchServer(serverNum) {
     dlBtn.innerText = `Download Part ${activePart}`;
     const s1 = document.getElementById("serverBtn1");
     const s2 = document.getElementById("serverBtn2");
+    const srv2 = server2SrvPlayUrl(currentMovie, selectedPart);
     if (s1) s1.style.display = pw ? "" : "none";
-    if (s2) s2.style.display = selectedPart.server2Url ? "" : "none";
+    if (s2) s2.style.display = srv2 ? "" : "none";
     if (serverNum === 2) {
-      if (!selectedPart.server2Url) { switchServer(1); return; }
+      if (!srv2) { switchServer(1); try { dlToast("Server 2 is not available for this title — Server 1 keeps playing."); } catch (eT2) {} return; }
       hideNoWatchPlaceholder();
-      setPlayerSrc(selectedPart.server2Url);
+      setPlayerSrc(srv2);
       return;
     }
     if (pw) { hideNoWatchPlaceholder(); setPlayerSrc(pw); }
@@ -346,12 +368,18 @@ function switchServer(serverNum) {
   const s1b = document.getElementById("serverBtn1");
   const s2b = document.getElementById("serverBtn2");
   const hasEpisodes = currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0;
+  const srv2 = server2SrvPlayUrl(currentMovie, null);
   if (s1b) s1b.style.display = (hasEpisodes || watchSrcFor(currentMovie)) ? "" : "none";
-  if (s2b) s2b.style.display = currentMovie.telegramUrl ? "" : "none";
+  if (s2b) s2b.style.display = srv2 ? "" : "none";
   if (serverNum === 2) {
-    if (!currentMovie.telegramUrl) { switchServer(1); return; }
+    if (!srv2) {
+      if (s2b) s2b.style.display = "none";
+      switchServer(1);
+      try { dlToast("Server 2 is not available for this title — Server 1 keeps playing."); } catch (eT3) {}
+      return;
+    }
     hideNoWatchPlaceholder();
-    setPlayerSrc(currentMovie.telegramUrl);
+    setPlayerSrc(srv2);
     return;
   }
   if (currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0) {
