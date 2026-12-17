@@ -36,6 +36,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import makeWASocket, {
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
@@ -160,31 +161,83 @@ function formatPost(e) {
   );
 }
 
-/* --------------------- native link preview (big card) --------------------- */
+/* ------------------ poster image (big media message) ---------------------- */
 
-/* Posts go out as PLAIN TEXT with the watch link in the caption — no custom
-   preview object, no photo upload. Custom `linkPreview` / `jpegThumbnail`
-   payloads render as the small top-left thumbnail; the big picture card the
-   portal gets comes from WhatsApp's own preview builder, which fetches the
-   watch page's og:image when the link is pasted. Baileys does the same when
-   the message is sent as plain text (generateWAMessage -> getUrlInfo on
-   embedded URLs). One risk: baileys' preview fetch has a hard ~3s timeout
-   and a cold Supabase SSR page can miss it — so each watch page is pre-warmed
-   with a best-effort GET right before its post goes out. */
+/* WhatsApp renders link previews (text + linkPreview) as a SMALL thumbnail
+   no matter what image is attached — the only way to get the big picture
+   card like the admin portal's manual posts is a real IMAGE MESSAGE with a
+   caption. So each post sends the full poster (no cropping, aspect kept)
+   as an image message; the caption carries the same caption-pool text the
+   portal uses. Fallback to text + linkPreview only when no poster can be
+   fetched. Thumbnails (jpegThumbnail in the fallback) stay square 512x512:
+   WhatsApp only renders the LARGE preview card for square-ish images. */
+const PREVIEW_THUMB_SIZE = 512;
+const POSTER_MAX_WIDTH = 720;
 
-async function warmWatchPage(slug) {
+async function fetchImageBuffer(imgUrl) {
+  const raw = String(imgUrl || "").trim();
+  if (!raw) return null;
+  const jpg = /\.avif([?#]|$)/i.test(raw) ? raw.replace(/\.avif(?=[?#]|$)/i, ".jpg") : raw;
   try {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 10000);
-    await fetch(`${SITE}/watch/${encodeURIComponent(slug)}`, {
-      signal: ctrl.signal,
-      redirect: "follow",
-      headers: { "user-agent": "WhatsApp/2 (preview warmup)" },
-    });
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    const res = await fetch(jpg, { signal: ctrl.signal, redirect: "follow" });
     clearTimeout(timer);
+    if (!res.ok) return null;
+    const type = String(res.headers.get("content-type") || "");
+    if (!type.startsWith("image/")) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 1024) return null;
+    return buf;
   } catch {
-    /* best effort only */
+    return null;
   }
+}
+
+async function fetchPostPoster(imgUrl) {
+  const buf = await fetchImageBuffer(imgUrl);
+  if (!buf) return null;
+  try {
+    const meta = await sharp(buf).metadata();
+    const poster = await sharp(buf)
+      .resize({ width: Math.min(meta.width || POSTER_MAX_WIDTH, POSTER_MAX_WIDTH), withoutEnlargement: true })
+      .jpeg({ quality: 80 })
+      .toBuffer();
+    if (poster.length > 3000000 || poster.length < 512) return null;
+    return poster;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchPreviewThumbnail(imgUrl) {
+  const buf = await fetchImageBuffer(imgUrl);
+  if (!buf) return null;
+  try {
+    const thumb = await sharp(buf)
+      .resize(PREVIEW_THUMB_SIZE, PREVIEW_THUMB_SIZE, { fit: "cover", position: "attention" })
+      .jpeg({ quality: 80 })
+      .toBuffer();
+    if (thumb.length > 1000000 || thumb.length < 512) return null;
+    return thumb;
+  } catch {
+    return null;
+  }
+}
+
+async function buildLinkPreview(e) {
+  const url = `${SITE}/watch/${encodeURIComponent(e.slug)}`;
+  const title = String(e.title || "").trim();
+  if (!title) return undefined;
+  const preview = {
+    "matched-text": url,
+    title,
+    description: String(e.description || "").trim() || undefined,
+    previewType: 0,
+  };
+  const thumb = await fetchPreviewThumbnail(e.img);
+  if (thumb) preview.jpegThumbnail = thumb;
+  return preview;
 }
 
 /* --------------------- session-key folder (base64) ----------------------- */
@@ -527,8 +580,14 @@ async function publish() {
   let sent = 0;
   for (const e of pending) {
     try {
-      await warmWatchPage(e.slug);
-      await sock.sendMessage(channelJid, { text: formatPost(e) });
+      const caption = formatPost(e);
+      const poster = await fetchPostPoster(e.img);
+      if (poster) {
+        await sock.sendMessage(channelJid, { image: poster, caption });
+      } else {
+        const linkPreview = await buildLinkPreview(e);
+        await sock.sendMessage(channelJid, { text: caption, linkPreview });
+      }
       posted.push(e.slug);
       postedSet.add(e.slug);
       savePosted(posted);
