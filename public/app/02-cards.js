@@ -266,12 +266,50 @@ function handlePosterPaste(e) {
 
 /* CARD PRESS TRANSITION + REAL WATCH LINKS (shows in Chrome history) */
 function movieSlugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+/* Multi-dubber watch slugs: when one title exists with DIFFERENT dubbers,
+   every version's watch URL carries "-by-<dubber>" (e.g. /watch/the-beast-by-sikov)
+   so no dubbing is unreachable; single-dubber titles keep the plain slug.
+   Cached on the MOVIES array identity so the scan runs once per catalog load. */
+let _multiDubCache = { src: null, set: null };
+function multiDubberSlugs(){
+  if (_multiDubCache.src === MOVIES && _multiDubCache.set) return _multiDubCache.set;
+  const seen = {};
+  MOVIES.forEach(x => { const t = movieSlugFor(x && x.title); if (!t) return; (seen[t] = seen[t] || {})[rowDubberKey(x)]; });
+  const s = new Set();
+  for (const t in seen) if (Object.keys(seen[t]).length > 1) s.add(t);
+  _multiDubCache = { src: MOVIES, set: s };
+  return s;
+}
+function watchSlugFor(m){
+  const t = movieSlugFor(m && m.title);
+  if (t && multiDubberSlugs().has(t)) {
+    const d = rowDubberSlug(m);
+    if (d) return t + "-by-" + d;
+  }
+  return t || String((m && m.id) || "");
+}
+function rowDubberSlug(x){const raw=String((x&&x.dubber)||"").trim();if(!raw||raw.toLowerCase()==="unknown")return "";return movieSlugFor(raw);}
+function rowDubberKey(x){return rowDubberSlug(x)||"-";}
+function findMovieByWatchSlug(slug){
+  const s = String(slug || "").toLowerCase().replace(/^-+|-+$/g, "");
+  if (!s) return null;
+  const mm = /^(.+?)-by-([a-z0-9-]+)$/.exec(s);
+  if (mm) {
+    const hit = MOVIES.find(x => movieSlugFor(x && x.title) === mm[1] && rowDubberSlug(x) === mm[2]);
+    if (hit) return hit;
+  }
+  const list = MOVIES.filter(x => movieSlugFor(x && x.title) === s).slice()
+    .sort((a, b) => (parseInt(b && b.id, 10) || 0) - (parseInt(a && a.id, 10) || 0));
+  const ok = x => x && (String(x.watchUrl || "").trim() || String(x.downloadUrl || "").trim() || String(x.downloadOverride || "").trim());
+  const hasImg = x => x && String(x.img || x.poster || "").trim();
+  return list.find(ok) || list.find(hasImg) || list[0] || null;
+}
 function watchPathFor(m, epNum){
   if (epNum && epNum > 1) return watchEpPathFor(m, epNum);
-  return "/watch/" + movieSlugFor(m && m.title);
+  return "/watch/" + watchSlugFor(m);
 }
 function watchEpPathFor(m, epNum){
-  const slug = movieSlugFor(m && m.title);
+  const slug = watchSlugFor(m);
   const hasParts = !!getMovieParts(m);
   /* TV = rows explicitly typed as series; movies with episode arrays are
      multi-part movies (Part A/B...) and must not become /watch/tv/ URLs. */

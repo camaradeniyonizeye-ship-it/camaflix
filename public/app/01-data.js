@@ -168,8 +168,8 @@ async function loadMoviesFromCloud() {
      old) paint it as final and skip the cloud pagination entirely; the next
      refresh happens on a later visit, exactly like a native app. */
   try {
-    const cachedAt = Number(localStorage.getItem("camaflix_movies_cache_v3_ts")) || 0;
-    const cachedRows = JSON.parse(localStorage.getItem("camaflix_movies_cache_v3")) || [];
+    const cachedAt = Number(localStorage.getItem("camaflix_movies_cache_v4_ts")) || 0;
+    const cachedRows = JSON.parse(localStorage.getItem("camaflix_movies_cache_v4")) || [];
     if (cachedRows.length > 100 && Date.now() - cachedAt < 6 * 60 * 60 * 1000) {
       paint(cachedRows, true);
       return;
@@ -235,8 +235,8 @@ async function loadMoviesFromCloud() {
     } catch (eSeries) {}
     if (all.length) {
       try {
-        localStorage.setItem("camaflix_movies_cache_v3", JSON.stringify(all));
-        localStorage.setItem("camaflix_movies_cache_v3_ts", String(Date.now()));
+        localStorage.setItem("camaflix_movies_cache_v4", JSON.stringify(all));
+        localStorage.setItem("camaflix_movies_cache_v4_ts", String(Date.now()));
         localStorage.removeItem("camaflix_movies_cache_v2");
         localStorage.removeItem("camaflix_movies_cache_v1");
       } catch (eQuota) {}
@@ -244,13 +244,13 @@ async function loadMoviesFromCloud() {
       loadEpisodesInBackground();
     } else {
       fellBack = true;
-      const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v3")) || [];
+      const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v4")) || [];
       paint(offline.length ? offline : DEFAULT_MOVIES, false);
       window.CATALOG_FINAL = true;
     }
   } catch (err) {
     fellBack = true;
-    const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v3")) || [];
+    const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v4")) || [];
     paint(offline.length ? offline : DEFAULT_MOVIES, false);
     window.CATALOG_FINAL = true;
   }
@@ -300,8 +300,8 @@ async function loadEpisodesInBackground() {
           const extras = (JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [])
             .map(m => String(m.title || "").trim().toLowerCase()).filter(Boolean);
           const core = MOVIES.filter(m => m && extras.indexOf(String(m.title || "").trim().toLowerCase()) === -1);
-          localStorage.setItem("camaflix_movies_cache_v3", JSON.stringify(core));
-          localStorage.setItem("camaflix_movies_cache_v3_ts", String(Date.now()));
+          localStorage.setItem("camaflix_movies_cache_v4", JSON.stringify(core));
+          localStorage.setItem("camaflix_movies_cache_v4_ts", String(Date.now()));
         } catch (eQ2) {}
       }
       /* Guarded repaint: renderAllCatalogs lives in 07-admin (owner tooling,
@@ -490,11 +490,15 @@ function verifiedBadge() {
   return '<svg class="verified-badge" width="16" height="16" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Verified" style="display:inline-block;vertical-align:-2px;margin-left:5px;flex-shrink:0"><path fill="#E60000" d="M100 12 C112 12 118 22 128 22 C138 22 146 14 156 20 C166 26 164 38 172 46 C180 54 190 54 190 66 C190 78 180 86 180 100 C180 114 190 122 190 134 C190 146 180 146 172 154 C164 162 166 174 156 180 C146 186 138 178 128 178 C118 178 112 188 100 188 C88 188 82 178 72 178 C62 178 54 186 44 180 C34 174 36 162 28 154 C20 146 10 146 10 134 C10 122 20 114 20 100 C20 86 10 78 10 66 C10 54 20 54 28 46 C36 38 34 26 44 20 C54 14 62 22 72 22 C82 22 88 12 100 12 Z"/><path fill="#FFFFFF" d="M54 91 L78 90 L94 109 C110 86 122 72 135 62 L154 62 C134 81 118 105 104 132 L80 132 Z"/></svg>';
 }
 function renderDubberBadge(dubberName, large = false, link = true) {
-  const name = ((dubberName || "").trim() || "CamaFlix");
+  const raw = ((dubberName || "") + "").trim();
+  const realDub = raw && raw.toLowerCase() !== "unknown";
+  const name = raw || "CamaFlix";
   const profile = findDubber(name);
   const img = profile ? profile.img : "/icon-192.png";
   const inner = `<img class="dubber-pill-avatar" src="${dubPhotoUrl(img, 96)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/icon-192.png'"><span class="dubber-pill-name">${escapeHtml(toTitleCase(name))}</span>${verifiedBadge()}`;
-  if (link) return `<a class="dubber-pill${large ? " large" : ""}" href="/umusobanuzi/${dubberSlugFor(name)}" onclick="event.stopPropagation()">${inner}</a>`;
+  /* Rows with no real dubber (empty/NULL/"Unknown") must never link to a fake
+     /umusobanuzi/camaflix profile — render a plain attribution badge. */
+  if (link && realDub) return `<a class="dubber-pill${large ? " large" : ""}" href="/umusobanuzi/${dubberSlugFor(raw)}" onclick="event.stopPropagation()">${inner}</a>`;
   return `<span class="dubber-pill${large ? " large" : ""}">${inner}</span>`;
 }
 

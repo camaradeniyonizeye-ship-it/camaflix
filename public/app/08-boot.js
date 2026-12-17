@@ -27,13 +27,51 @@ if ((window.location.hash || "") === "#tournament" && document.getElementById("t
 
 /* SEO deep links: /#movie-<slug> (WhatsApp, Google /m/<slug> redirects) + /watch/... real watch URLs */
 function movieSlugFor(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");}
+/* Multi-dubber watch slugs (identical copy of the helpers in 02-cards.js):
+   titles dubbed by several interpreters get "-by-<dubber>" slugs so every
+   dubbing stays reachable; lookups prefer rows with working links, newest
+   first, matching the SSR watch-page resolution exactly. */
+let _bootMultiDubCache = { src: null, set: null };
+function multiDubberSlugs(){
+  if (_bootMultiDubCache.src === MOVIES && _bootMultiDubCache.set) return _bootMultiDubCache.set;
+  const seen = {};
+  MOVIES.forEach(x => { const t = movieSlugFor(x && x.title); if (!t) return; (seen[t] = seen[t] || {})[rowDubberKey(x)]; });
+  const s = new Set();
+  for (const t in seen) if (Object.keys(seen[t]).length > 1) s.add(t);
+  _bootMultiDubCache = { src: MOVIES, set: s };
+  return s;
+}
+function watchSlugFor(m){
+  const t = movieSlugFor(m && m.title);
+  if (t && multiDubberSlugs().has(t)) {
+    const d = rowDubberSlug(m);
+    if (d) return t + "-by-" + d;
+  }
+  return t || String((m && m.id) || "");
+}
+function rowDubberSlug(x){const raw=String((x&&x.dubber)||"").trim();if(!raw||raw.toLowerCase()==="unknown")return "";return movieSlugFor(raw);}
+function rowDubberKey(x){return rowDubberSlug(x)||"-";}
+function findMovieByWatchSlug(slug){
+  const s = String(slug || "").toLowerCase().replace(/^-+|-+$/g, "");
+  if (!s) return null;
+  const mm = /^(.+?)-by-([a-z0-9-]+)$/.exec(s);
+  if (mm) {
+    const hit = MOVIES.find(x => movieSlugFor(x && x.title) === mm[1] && rowDubberSlug(x) === mm[2]);
+    if (hit) return hit;
+  }
+  const list = MOVIES.filter(x => movieSlugFor(x && x.title) === s).slice()
+    .sort((a, b) => (parseInt(b && b.id, 10) || 0) - (parseInt(a && a.id, 10) || 0));
+  const ok = x => x && (String(x.watchUrl || "").trim() || String(x.downloadUrl || "").trim() || String(x.downloadOverride || "").trim());
+  const hasImg = x => x && String(x.img || x.poster || "").trim();
+  return list.find(ok) || list.find(hasImg) || list[0] || null;
+}
 const DEFAULT_TITLE = document.title;
 function watchPathFor(m, epNum){
   if (epNum && epNum > 1) return watchEpPathFor(m, epNum);
-  return "/watch/" + movieSlugFor(m && m.title);
+  return "/watch/" + watchSlugFor(m);
 }
 function watchEpPathFor(m, epNum){
-  const slug = movieSlugFor(m && m.title);
+  const slug = watchSlugFor(m);
   const hasParts = !!getMovieParts(m);
   /* TV = rows explicitly typed as series; movies with episode arrays are
      multi-part movies (Part A/B...) and must not become /watch/tv/ URLs. */
@@ -56,9 +94,9 @@ function tryOpenFromHash(){
   if(!h.startsWith("movie-"))return true;
   const slug=h.slice(6).replace(/^-+|-+$/g,"").toLowerCase();
   if(!slug)return true;
-  const m=MOVIES.find(x=>movieSlugFor(x.title)===slug);
+  const m=findMovieByWatchSlug(slug);
   if(!m)return false;
-  openMovie(m.title);
+  openMovie(m.title,false,{dubber:m.dubber});
   return true;
 }
 function tryOpenFromWatchPath(pushIt){
@@ -69,14 +107,15 @@ function tryOpenFromWatchPath(pushIt){
   const slugRaw=(kind==="movie"||kind==="tv")?seg[2]:seg[1];
   const slug=String(slugRaw||"").toLowerCase().replace(/^-+|-+$/g,"");
   if(!slug)return true;
-  let m=MOVIES.find(x=>movieSlugFor(x.title)===slug);
+  let m=findMovieByWatchSlug(slug);
   /* The SSR watch page inlines its own row (__WATCH_ROW) — hydrate from it
-     immediately instead of waiting for the full catalog pagination. */
-  if(!m&&window.__WATCH_ROW&&movieSlugFor(window.__WATCH_ROW.title)===slug){ window.__WATCH_ROW.__inlined=true; MOVIES.unshift(window.__WATCH_ROW); m=window.__WATCH_ROW; }
+     immediately instead of waiting for the full catalog pagination. The row
+     matches either its full watch slug or the plain title slug of the URL. */
+  if(!m&&window.__WATCH_ROW&&(watchSlugFor(window.__WATCH_ROW)===slug||movieSlugFor(window.__WATCH_ROW.title)===slug)){ window.__WATCH_ROW.__inlined=true; MOVIES.unshift(window.__WATCH_ROW); m=window.__WATCH_ROW; }
   if(!m)return false;
   const epA=parseInt(seg[3],10)||0;
   const epNum=parseInt(seg[4],10)||epA;
-  openMovie(m.title,false,{push:!!pushIt,epNum:epNum});
+  openMovie(m.title,false,{push:!!pushIt,epNum:epNum,dubber:m.dubber});
   return true;
 }
 window.addEventListener("hashchange",tryOpenFromHash);

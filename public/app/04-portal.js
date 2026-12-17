@@ -89,7 +89,7 @@ function initHeroSlideshow() {
     const nextHero = heroMovies[(heroIndex + 1) % heroMovies.length];
     preloadPoster(nextHero.img, 800);
     preloadPoster(nextHero.img, 600);
-    heroPosterEl.onclick = () => openMovie(m.title, true);
+    heroPosterEl.onclick = () => openMovie(m.title, true, {dubber:m.dubber});
     document.getElementById("heroTitle").innerText = toTitleCase(m.title);
     document.getElementById("heroGenreMeta").innerText = [m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).join(" • ");
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
@@ -99,7 +99,7 @@ function initHeroSlideshow() {
       : parts
         ? (parts.list.length === 2 ? "— FEATURED VIP PREMIERE • PART A & B" : `— FEATURED VIP PREMIERE • ${parts.list.length} PARTS`)
         : "— FEATURED VIP PREMIERE";
-    document.getElementById("heroWatchBtn").onclick = function(){ try { pressCardExit(watchPathFor(m)); } catch (eHero0) { openMovie(m.title, true); } };
+    document.getElementById("heroWatchBtn").onclick = function(){ try { pressCardExit(watchPathFor(m)); } catch (eHero0) { openMovie(m.title, true, {dubber:m.dubber}); } };
     const heroPart = parts ? parts.partA : null;
     const heroDlBase = heroPart
       ? (heroPart.downloadUrl || parseUniversalLink(heroPart.dl || partWatchableUrl(heroPart)).downloadUrl || "")
@@ -143,7 +143,11 @@ let activeServer = 1;
 let activePart = "A";
 
 async function openMovie(title, autoPlay = false, opts = null) {
-  const m = MOVIES.find(x => x.title === title) || MOVIES[0];
+  /* Multi-dubber titles share one title string — when the watch URL carried
+     a "-by-<dubber>" slug, opts.dubber selects the exact dubbing row. */
+  const wantDub = opts && opts.dubber ? String(opts.dubber) : "";
+  const m = (wantDub ? MOVIES.find(x => x.title === title && String(x.dubber || "") === wantDub) : null)
+    || MOVIES.find(x => x.title === title) || MOVIES[0];
   if (!m) return;
   currentMovie = m;
   try { window.cfSetTitle && cfSetTitle(["Playing: " + (m.title || ""), m.dubber || ""]); } catch (eT) {}

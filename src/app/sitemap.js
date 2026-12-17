@@ -54,17 +54,43 @@ export default async function sitemap() {
     const rows = await fetchAll("movies", "title,type,dubber,created_at");
     const seenTitles = new Set();
     const seenDubbers = new Set();
+    /* Multi-dubber titles need one URL per dubbing: count distinct dubbers
+       per title slug first, then emit "-by-<dubber>" URLs for every version
+       (plus the plain slug, which routes to the newest row). */
+    const dubbersByTitle = {};
     (rows || []).forEach(function (m) {
-      const slug = slugify(m && m.title);
-      if (slug && !seenTitles.has(slug)) {
-        seenTitles.add(slug);
-        const isSeries = String(m.type || "").toLowerCase() === "series";
+      const t = slugify(m && m.title);
+      if (!t) return;
+      const d = slugify(m && m.dubber) || "-";
+      (dubbersByTitle[t] = dubbersByTitle[t] || {})[d] = 1;
+    });
+    (rows || []).forEach(function (m) {
+      const t = slugify(m && m.title);
+      const isSeries = String(m.type || "").toLowerCase() === "series";
+      const base = SITE + (isSeries ? "/series/" : "/watch/");
+      if (t && !seenTitles.has(t)) {
+        seenTitles.add(t);
         urls.push({
-          url: SITE + (isSeries ? "/series/" : "/watch/") + slug,
+          url: base + t,
           lastModified: String(m.created_at || "").slice(0, 10) || now,
           changeFrequency: "weekly",
           priority: 0.8,
         });
+      }
+      if (t && Object.keys(dubbersByTitle[t] || {}).length > 1) {
+        const d = slugify(m && m.dubber);
+        if (d) {
+          const full = t + "-by-" + d;
+          if (!seenTitles.has(full)) {
+            seenTitles.add(full);
+            urls.push({
+              url: base + full,
+              lastModified: String(m.created_at || "").slice(0, 10) || now,
+              changeFrequency: "weekly",
+              priority: 0.8,
+            });
+          }
+        }
       }
       const d = String((m && m.dubber) || "").trim();
       const ds = slugify(d);
