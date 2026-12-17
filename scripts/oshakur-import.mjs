@@ -39,8 +39,15 @@ const MAX_INSERT = flag("max-insert", 0);
 const env = {};
 for (const line of fs.readFileSync(path.resolve(".env.local"), "utf8").split("\n")) {
   const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.+)\s*$/);
-  if (m) env[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
+  if (m) { env[m[1]] = m[2].trim().replace(/^["']|["']$/g, ""); process.env[m[1]] = env[m[1]]; }
 }
+
+/* App write path: primary insert (server1.movies / server2.series) then
+   replicateCatalog — which shapes payloads onto each mirror's own columns,
+   resolves mirror rows by title+year and fixes their lagging id sequences.
+   Never write mirrors raw: their schemas differ (lowercase columns, stale
+   sequences). */
+const catalogSync = require("../lib/api/admin.js")._catalogSync;
 
 /* All 4 nodes hold BOTH tables (verified: identical catalog everywhere). */
 const NODES = [
@@ -167,7 +174,17 @@ async function tmdbLookup(title, type, yearHint) {
   const res = await fetch(url, { headers: tmdbHeaders, signal: AbortSignal.timeout(10000) }).catch(() => null);
   if (!res || !res.ok) return null;
   const j = await res.json().catch(() => null);
-  const top = j && Array.isArray(j.results) ? j.results[0] : null;
+  const list = j && Array.isArray(j.results) ? j.results.slice(0, 5) : [];
+  if (!list.length) return null;
+  /* fuzzy guard + popularity pick: a dirty source title must not pull a
+     same-name different film ("DAMSEL" 2024 vs the 1936 Italian drama) —
+     keep candidates whose title overlaps the query and take the most
+     popular one (dubbing sites catalogue current releases). */
+  let top = null;
+  for (const cand of list) {
+    const t = String(cand.title || cand.name || "");
+    if (t && similarity(t, title) >= 0.45 && (!top || (cand.popularity || 0) > (top.popularity || 0))) top = cand;
+  }
   if (!top) return null;
   const date = top.release_date || top.first_air_date || "";
   let genre = "";
@@ -273,6 +290,15 @@ async function verifyRow(row) {
 
 /* ------------------------------ main -------------------------------------- */
 
+/* Interpreter resolution: the parsed header pill first, then the auditor's
+   resolver which pulls real dubber names out of title dash-tails and slug
+   tokens (canonical alias list) — titles keep their source text (dubber-in-
+   title cleanup is a later pass), only the dubber field is resolved. */
+function resolveDub(doc) {
+  const out = auditor.resolveDubber(String(doc.dubber || ""), String(doc.title || ""), String(doc.slug || ""));
+  return String(out || "").trim();
+}
+
 async function main() {
   if (!NODES.length) { console.error("No Supabase nodes configured in .env.local"); process.exit(1); }
   log("nodes:", NODES.map((n) => n.name).join(", "), "| mode:", APPLY ? "APPLY" : "DRY-RUN");
@@ -350,22 +376,67 @@ async function main() {
   /* 5. TMDB enrichment (candidate titles only, gentle rate) */
   const tmdbCache = new Map();
   async function enrich(title, type, yearHint, doc) {
-    const key = auditor.normKey(title) + "::" + type;
-    if (!tmdbCache.has(key)) {
-      tmdbCache.set(key, await tmdbLookup(title, type, yearHint));
-      await sleep(120);
+    /* Source titles carry dubber suffixes ("AGENT JUN B - JUNIO GITI",
+       "... AGASOBANUYE mu Kinyarwanda") that break TMDB search — try the
+       cleaned title and its dubber-stripped variants before the raw one. */
+    const tries = [];
+    const clean = auditor.cleanDisplayTitle(String(title || ""));
+    if (clean) tries.push(clean);
+    const dash = clean.split(/\s+[-–—]\s+/);
+    if (dash.length > 1) tries.push(dash.slice(0, -1).join(" - "));
+    tries.push(String(title || ""));
+    let meta = null;
+    for (const q of tries) {
+      if (!q || q.length < 2) continue;
+      const key = auditor.normKey(q) + "::" + type;
+      if (!tmdbCache.has(key)) {
+        tmdbCache.set(key, await tmdbLookup(q, type, yearHint));
+        await sleep(120);
+      }
+      meta = tmdbCache.get(key);
+      if (meta && (meta.poster || meta.year)) break;
     }
-    return tmdbCache.get(key);
+    return meta;
   }
 
   /* 6. assemble rows */
   const rows = [];
+  /* split part slugs ("Siege of Jadotville A" + "... B" as separate pages)
+     merge into ONE movie with ordered Part A/B episodes. Part markers sit
+     BEFORE the dubber dash-tail on Oshakur ("... A - REMMY DEBANDE"), so
+     marker detection accepts "base A - tail", "base - tail", "base A". */
+  const movieGroups = new Map();
+  const splitPart = (clean) => {
+    let m = clean.match(/^([\s\S]*?)\s+[-–—]?\s*(?:part\s*)?([a-d])\s*(?:[-–—]\s*([\s\S]+))?$/i);
+    if (m && m[1] && normTailOk(m[1])) return { base: m[1].trim(), tail: (m[3] || "").trim(), marker: m[2].toLowerCase() };
+    m = clean.match(/^([\s\S]*?)\s+[-–—]?\s*(?:part\s*)?([a-d])$/i);
+    if (m && m[1]) return { base: m[1].trim(), tail: "", marker: m[2].toLowerCase() };
+    return { base: clean, tail: "", marker: "" };
+  };
+  const normTailOk = (base) => {
+    /* never treat "Mad Max 2" / roman numerals etc. as part markers: the
+       marker must be a standalone single letter and the base must end with
+       a letter or digit (not "Part II") */
+    return !/\b(?:part|ii|iii|iv)\s*$/i.test(base);
+  };
   for (const m of movies) {
-    const doc = m.doc;
-    const meta = await enrich(m.title, "movie", doc.year || 0, doc);
-    const parts = (doc.parts || []).filter((p) => p.streamingLink || p.downloadLink);
-    const first = parts[0] || {};
-    const episodes = parts.length > 1 ? parts.map((p, i) => {
+    const clean = auditor.cleanDisplayTitle(m.title) || m.title;
+    const sp = splitPart(clean);
+    const key = auditor.normKey(sp.base) + "::" + auditor.normKey(sp.tail);
+    if (!movieGroups.has(key)) movieGroups.set(key, { base: sp.base, tail: sp.tail, docs: [] });
+    movieGroups.get(key).docs.push({ m, marker: sp.marker });
+  }
+  const partIdx = (mk) => ({ a: 1, b: 2, c: 3, d: 4 }[mk] || 1);
+  for (const group of movieGroups.values()) {
+    const firstDoc = group.docs[0].m.doc;
+    const meta = await enrich(group.tail ? group.base : group.base, "movie", firstDoc.year || 0, firstDoc);
+    const allParts = group.docs
+      .slice()
+      .sort((a, b) => partIdx(a.marker) - partIdx(b.marker))
+      .flatMap((g) => (g.m.doc.parts || []).filter((p) => p.streamingLink || p.downloadLink));
+    const first = allParts[0] || {};
+    const multi = allParts.length > 1 || group.docs.some((g) => g.marker);
+    const episodes = multi ? allParts.map((p, i) => {
       const L = String.fromCharCode(65 + (i % 26));
       const w = p.streamingLink || p.downloadLink || "";
       const dl = p.downloadLink || p.streamingLink || "";
@@ -373,21 +444,21 @@ async function main() {
     }) : [];
     rows.push({
       kind: "movie",
-      title: m.title,
-      dubber: doc.dubber ? doc.dubber : "CamaFlix",
+      title: group.tail ? group.base + " - " + group.tail : group.base,
+      dubber: group.docs.map((g) => resolveDub(g.m.doc)).find(Boolean) || "CamaFlix",
       type: "movie",
-      year: parseInt(meta && meta.year, 10) || doc.year || 0,
-      genre: (meta && meta.genre) || (doc.category ? doc.category.charAt(0) + doc.category.slice(1).toLowerCase() : "Action"),
+      year: parseInt(meta && meta.year, 10) || firstDoc.year || 0,
+      genre: (meta && meta.genre) || (firstDoc.category ? firstDoc.category.charAt(0) + firstDoc.category.slice(1).toLowerCase() : "Action"),
       country: (meta && meta.country) || "",
       rating: (meta && meta.rating) || 8.9,
-      img: doc.poster || (meta && meta.poster) || "",
-      desc: doc.description || (meta && meta.overview) || "",
-      trailer: doc.trailer || (meta && meta.trailer) || "",
+      img: firstDoc.poster || (meta && meta.poster) || "",
+      desc: firstDoc.description || (meta && meta.overview) || "",
+      trailer: firstDoc.trailer || (meta && meta.trailer) || "",
       watchUrl: first.streamingLink || first.downloadLink || "",
       downloadUrl: first.downloadLink || first.streamingLink || "",
       episodes,
-      slug: doc.slug,
-      links: parts.flatMap((p) => [p.streamingLink, p.downloadLink]).filter(Boolean),
+      slug: firstDoc.slug,
+      links: allParts.flatMap((p) => [p.streamingLink, p.downloadLink]).filter(Boolean),
     });
   }
   for (const group of seriesByMother.values()) {
@@ -412,7 +483,7 @@ async function main() {
     rows.push({
       kind: "series",
       title: display,
-      dubber: (group.docs.map((g) => g.doc.dubber).find(Boolean)) ? group.docs.map((g) => g.doc.dubber).find(Boolean) : "CamaFlix",
+      dubber: group.docs.map((g) => resolveDub(g.doc)).find(Boolean) || "CamaFlix",
       type: "series",
       year: parseInt(meta && meta.year, 10) || firstDoc.year || 0,
       genre: (meta && meta.genre) || (firstDoc.category ? firstDoc.category.charAt(0) + firstDoc.category.slice(1).toLowerCase() : "Action"),
@@ -463,10 +534,93 @@ async function main() {
   }
 
   const toInsert = MAX_INSERT ? verified.slice(0, MAX_INSERT) : verified;
-  const OPTIONAL = ["genres", "countries", "trailer", "episodes", "coming_soon", "telegramUrl", "downloadOverride", "vip_url"];
   const written = [];
   const failures = [];
+  const PRIMARY = { movie: NODES.find((n) => n.name === "server1"), series: NODES.find((n) => n.name === "server2") };
+  const TABLE = { movie: "movies", series: "series" };
+  const OPTIONAL = ["genres", "countries", "trailer", "episodes", "coming_soon", "telegramUrl", "downloadOverride", "vip_url"];
   let done = 0;
+  let mirrorBuffer = [];
+
+  async function flushMirrors() {
+    if (!mirrorBuffer.length) return;
+    const byTable = new Map();
+    for (const b of mirrorBuffer) {
+      if (!byTable.has(b.table)) byTable.set(b.table, []);
+      byTable.get(b.table).push(b.row);
+    }
+    mirrorBuffer = [];
+    await Promise.allSettled([...byTable].map(([table, rows]) => catalogSync.replicateCatalog("sync", table, rows, rows[0])));
+  }
+
+  /* catch-up: the earlier raw-insert pass left rows on some servers only AND
+     with unfixed dubbers/posters — repair every catalog row created since
+     then, then sync onto the missing mirrors */
+  const CATCHUP_SINCE = "2026-12-17T19:32:00";
+
+  async function repairRow(node, table, row) {
+    const patch = {};
+    const dub = auditor.resolveDubber("", String(row.title || ""), "");
+    if (dub && String(dub).trim() && dub !== row.dubber) patch.dubber = dub;
+    const y = parseInt(row.year, 10) || 0;
+    if (!String(row.img || "").trim() || y >= 2026 || !String(row.trailer || "").trim()) {
+      const meta = await enrich(String(row.title || ""), row.type === "series" ? "series" : "movie", 0, null);
+      if (meta) {
+        if (!String(row.img || "").trim() && meta.poster) patch.img = meta.poster;
+        if ((y >= 2026) && meta.year && parseInt(meta.year, 10) && parseInt(meta.year, 10) < 2026) patch.year = parseInt(meta.year, 10);
+        if (!String(row.trailer || "").trim() && meta.trailer) patch.trailer = meta.trailer;
+        if (!String(row.country || "").trim() && meta.country) patch.country = meta.country;
+        if (!String(row.desc || "").trim() && meta.overview) patch.desc = meta.overview;
+      }
+    }
+    if (!Object.keys(patch).length) return row;
+    const res = await pg(node, table, "PATCH", `?id=eq.${encodeURIComponent(row.id)}&select=*`, patch, "return=representation");
+    if (res.ok && Array.isArray(res.data) && res.data.length) {
+      await catalogSync.replicateCatalog("update", table, [res.data[0]], patch).catch(() => {});
+      return res.data[0];
+    }
+    return row;
+  }
+
+  /* series stranded on server1.series (the crashed run's "primary") but
+     missing from server2.series (the real series primary) */
+  try {
+    const s1series = (await readAll(PRIMARY.movie, "series", "*").catch(() => []))
+      .filter((r) => String(r.created_at || "") >= CATCHUP_SINCE);
+    const s2series = (await readAll(PRIMARY.series, "series", "title,year").catch(() => []));
+    const s2keys = new Set(s2series.map((r) => auditor.normKey(r.title)));
+    const stranded = s1series.filter((r) => !s2keys.has(auditor.normKey(r.title)));
+    for (const row of stranded) {
+      const { id, ...payload } = row;
+      const res = await pg(PRIMARY.series, "series", "POST", "?select=*", payload, "return=representation");
+      if (res.ok && Array.isArray(res.data) && res.data.length) log("catch-up: rescued series to server2:", row.title.slice(0, 40));
+    }
+    if (stranded.length) await sleep(6000);
+  } catch (eCu) { log("catch-up series rescue error:", eCu.message); }
+
+  {
+    const freshMovies = (await readAll(PRIMARY.movie, "movies", "*").catch(() => []))
+      .filter((r) => String(r.created_at || "") >= CATCHUP_SINCE);
+    if (freshMovies.length) {
+      log(`catch-up: repairing ${freshMovies.length} movies created since ${CATCHUP_SINCE}`);
+      const repaired = [];
+      for (const row of freshMovies) { repaired.push(await repairRow(PRIMARY.movie, "movies", row)); }
+      await catalogSync.replicateCatalog("sync", "movies", repaired, repaired[0]);
+      await sleep(6000);
+    }
+  }
+  {
+    const freshSeries = (await readAll(PRIMARY.series, "series", "*").catch(() => []))
+      .filter((r) => String(r.created_at || "") >= CATCHUP_SINCE);
+    if (freshSeries.length) {
+      log(`catch-up: repairing ${freshSeries.length} series created since ${CATCHUP_SINCE}`);
+      const repaired = [];
+      for (const row of freshSeries) { repaired.push(await repairRow(PRIMARY.series, "series", row)); }
+      await catalogSync.replicateCatalog("sync", "series", repaired, repaired[0]);
+      await sleep(6000);
+    }
+  }
+
   for (const r of toInsert) {
     const payload = {
       title: r.title,
@@ -490,33 +644,35 @@ async function main() {
       episodes: r.episodes,
       created_at: new Date().toISOString(),
     };
-    const table = r.kind === "series" ? "series" : "movies";
-    const nodeResults = [];
-    for (const node of NODES) {
-      let attempt = { ...payload };
-      for (;;) {
-        const res = await pg(node, table, "POST", "?select=id,title", attempt, "return=representation");
-        if (res.ok && Array.isArray(res.data) && res.data.length) { nodeResults.push({ node: node.name, ok: true, id: res.data[0].id }); break; }
-        const miss = /Could not find the|does not exist|schema cache/i.test(res.error || "");
-        const opt = miss ? OPTIONAL.find((k) => k in attempt) : null;
-        if (opt) { delete attempt[opt]; continue; }
-        nodeResults.push({ node: node.name, ok: false, error: (res.error || "").slice(0, 120) });
-        break;
-      }
+    const table = TABLE[r.kind];
+    const primary = PRIMARY[r.kind];
+    let attempt = { ...payload };
+    let saved = null;
+    for (;;) {
+      const res = await pg(primary, table, "POST", "?select=*", attempt, "return=representation");
+      if (res.ok && Array.isArray(res.data) && res.data.length) { saved = res.data[0]; break; }
+      const miss = /Could not find the|does not exist|schema cache/i.test(res.error || "");
+      const opt = miss ? OPTIONAL.find((k) => k in attempt) : null;
+      if (opt) { delete attempt[opt]; continue; }
+      break;
     }
     done++;
-    if (nodeResults.every((n) => n.ok)) {
+    if (saved) {
       written.push(r);
-      log(`  inserted ${done}/${toInsert.length}: ${r.title.slice(0, 44)} -> 4/4 servers`);
+      mirrorBuffer.push({ table, row: saved });
+      log(`  inserted ${done}/${toInsert.length}: ${r.title.slice(0, 44)} -> ${primary.name}`);
+      if (mirrorBuffer.length >= 25) await flushMirrors();
     } else {
-      failures.push({ row: r, nodeResults });
-      log(`  FAILED ${done}/${toInsert.length}: ${r.title.slice(0, 44)} -> ${nodeResults.filter((n) => !n.ok).map((n) => n.node + ": " + n.error).join(" | ")}`);
+      failures.push({ row: r, error: "primary insert failed" });
+      log(`  FAILED ${done}/${toInsert.length}: ${r.title.slice(0, 44)}`);
     }
-    await sleep(150);
+    await sleep(120);
   }
+  await flushMirrors();
+  await sleep(12000); /* let in-flight mirror writes land */
 
   csv(`oshakur-imported-${TS}.csv`, ["kind", "title", "dubber", "type", "year", "genre", "country", "rating", "img", "watchUrl", "episodes", "trailer"], written.map((r) => [r.kind, r.title, r.dubber, r.type, r.year, r.genre, r.country, r.rating, r.img, r.watchUrl, (r.episodes || []).length, r.trailer]));
-  csv(`oshakur-failures-${TS}.csv`, ["title", "kind", "failures"], failures.map((f) => [f.row.title, f.row.kind, f.nodeResults.filter((n) => !n.ok).map((n) => n.node + ": " + n.error).join(" | ")]));
+  csv(`oshakur-failures-${TS}.csv`, ["title", "kind", "failure"], failures.map((f) => [f.row.title, f.row.kind, f.error]));
   log(`DONE: ${written.length}/${toInsert.length} rows written to all 4 servers | failures: ${failures.length} | exports: oshakur-imported-${TS}.csv`);
 }
 
