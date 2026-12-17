@@ -8,6 +8,11 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
+if (typeof fetch !== 'function') {
+  console.error('Export failed: this script needs Node 18+ (built-in fetch). Your Node is ' + process.version + ' — upgrade and re-run.');
+  process.exit(1);
+}
+
 const BATCH_SIZE = Math.max(1, parseInt((process.argv.find(a => a.startsWith('--batch-size=')) || '').split('=')[1] || '1000', 10) || 1000);
 const EXPORTS_DIR = 'exports';
 const FALLBACK_FILE = 'data/catalog-fallback.json';
@@ -266,4 +271,12 @@ async function main() {
   console.log(`Done: ${movieFiles.length} movie batch file(s), ${seriesFiles.length} series batch file(s) in ${EXPORTS_DIR}/`);
 }
 
-main().catch(e => { console.error('Export failed:', e.message); process.exit(1); });
+main().catch(e => {
+  const msg = String(e.message || e);
+  console.error('Export failed: ' + msg);
+  if (/HTTP 40[13]/.test(msg)) console.error('-> Your Supabase key was rejected. Check SUPABASE_SERVICE_ROLE_KEY / SUPABASE_2_SERVICE_ROLE_KEY in .env.local: one line each, full sb_secret_... value, no quotes.');
+  else if (/HTTP 404/.test(msg)) console.error('-> Table not found on that server. Verify SUPABASE_URL / SUPABASE_2_URL point at the movies and series primaries.');
+  else if (/ENOENT/.test(msg) && /catalog-fallback/.test(msg)) console.error('-> Run this from the repo root (the folder containing package.json): cd camaflix && npm run export:audit');
+  else if (/timeout|ECONNRESET|ENOTFOUND|fetch failed/i.test(msg)) console.error('-> Network issue reaching Supabase. Re-run; the script resumes from scratch and falls back to data/catalog-fallback.json if both servers are unreachable.');
+  process.exit(1);
+});
