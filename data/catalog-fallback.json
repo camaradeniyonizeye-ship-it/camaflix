@@ -6488,8 +6488,8 @@
       "views": 1000,
       "desc": "Social media darling, Joyce, is the picture of marital perfection, until her cheating husband's conquests ignite a scandalous emotional meltdown.",
       "img": "https://image.tmdb.org/t/p/original/emnQZe22rYBCsbZ7h1TUAkYEzrZ.jpg",
-      "watchUrl": "https://drive.google.com/file/d/1-_ib3Pzf7_n0ZSGlUZadDtMJfDz1uge1/preview",
-      "downloadUrl": "https://www.mediafire.com/file/llqpw2vu0f7j3my/Polygamist+Ep+01+Giti.mp4/file",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1-_ib3Pzf7_n0ZSGlUZadDtMJfDz1uge1&export=download&confirm=t",
+      "downloadUrl": "https://download944.mediafire.com/qgy871kf4vwgtBwyGYs0AqAg4YmVAIYRhuQvEhijtiEfaNBZsQBZokpA3-rDT6RqJBUNwe4TfqAgGDOJDA_9lmZyYV9nmG2wIVElBagajvjn_-91yd959UXo6nS7GhkLrEaLfgTV-ax41DBPvyja6Lk9oX3AqtbKWheT-PsBlo4/llqpw2vu0f7j3my/Polygamist+Ep+01+Giti.mp4",
       "created_at": "2026-12-11T21:05:15.38522+00:00",
       "country": "South Africa",
       "coming_soon": false,
@@ -6499,7 +6499,7 @@
       "countries": [
         "South Africa"
       ],
-      "downloadOverride": "https://download944.mediafire.com/s2nvq89eztjguNh0AOd-GuVGEYRV1WOV9ddEBHJbsyUXv4B8XpzhGK22kqCG1tTFV4btUu8zM0D8_kni9H1-6ZcnLSOEc4QcvJifEpAh4ohmKW9U5iHlsorJMp2PLllgDtwIiECz-6RhdQ1tJJmyA9cbYNawtLwhclBPy02IGHKJ3vU/llqpw2vu0f7j3my/Polygamist+Ep+01+Giti.mp4"
+      "downloadOverride": "https://download944.mediafire.com/qgy871kf4vwgtBwyGYs0AqAg4YmVAIYRhuQvEhijtiEfaNBZsQBZokpA3-rDT6RqJBUNwe4TfqAgGDOJDA_9lmZyYV9nmG2wIVElBagajvjn_-91yd959UXo6nS7GhkLrEaLfgTV-ax41DBPvyja6Lk9oX3AqtbKWheT-PsBlo4/llqpw2vu0f7j3my/Polygamist+Ep+01+Giti.mp4"
     },
     {
       "id": 3578,
@@ -6950,13 +6950,14 @@
       "rating": 8.9,
       "views": 1000,
       "desc": "When a rogue army of humans kills Caesar's wife and son, he sets out to exact revenge. But his quest for retribution reveals his darker instincts even as he ma…",
-      "watchUrl": "https://drive.google.com/file/d/1x6rNZJ1D7RRfdXerzL3JKtcNAr57Bb4x/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1x6rNZJ1D7RRfdXerzL3JKtcNAr57Bb4x&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1x6rNZJ1D7RRfdXerzL3JKtcNAr57Bb4x&export=download&confirm=t",
       "created_at": "2026-12-11T20:35:44.291079+00:00",
       "coming_soon": false,
       "slug": "war-on-planet-ape-a",
       "source": "supabase",
-      "countries": []
+      "countries": [],
+      "downloadOverride": "https://drive.usercontent.google.com/download?id=1x6rNZJ1D7RRfdXerzL3JKtcNAr57Bb4x&export=download&confirm=t"
     },
     {
       "id": 3206,
@@ -22382,7 +22383,7 @@
       "created_at": "2026-12-06T08:55:52.826399+00:00",
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/razor-by-siniya",
-      "downloadOverride": "https://download1591.mediafire.com/yfk4nlev2g5g1mRyCtHuaFDPYooophqtbL4BNFWHPQk7tj7wyjYXpzbjEkx_BQnewuIxITrlD0UB58kCxGo1ZJpJNkfRTCYcquowfu4HHp3d2RwwBI2i2Elnk6krGOwsDBa5-Kv7UzrxR2s-OpaQwyrcH9GDxiRkQ5Z1qB0CyZQkig/jpv56r1bdl024qa/CASSANDRA+EP+1.mp4",
+      "downloadOverride": "https://download1591.mediafire.com/khib3w5fucygNIBoykQOJ8Ge9Sz2QOWi4Y2NUYtusK7K-H7fDtyWqckOW6XQORvfCrh0W1DJGNYkunZdBgW_-C-0rOri8WGYy4OnKzS0X38G56lugCCN08mCcSqe-4_RAw6KBV5iAhlKHWuTXZJE11nu8siCl_6GaJNJi5NvRNVN/jpv56r1bdl024qa/CASSANDRA+EP+1.mp4",
       "trailer": "https://www.youtube.com/watch?v=B8U25waRtfQ",
       "slug": "razor",
       "source": "supabase",
@@ -22478,7 +22479,7 @@
       ],
       "watchUrl": "https://agasobanuyenow.com/embed/movie/owl-hunt-storm-by-mr-fire",
       "downloadUrl": "https://iframe.mediadelivery.net/embed/747755/e4140072-14a1-471e-907f-1bea88479da8",
-      "downloadOverride": "https://download2389.mediafire.com/u6e9mf0hx5igkwy7pz-LBLCR8zO33zDvKOBQL42MXtC9tWXnBpzgDBrPzv0f1lApv4WYtcb4mqo6gOitMU38erCwYUTIK5shnricePFvysqPxs0yuW1SRtlFcKEirqGkW8Vyw1KLqjEb6CR9h086NWl875QozR_Nl0LmKK9hzFPHJpM/s5yqw2ia3j3bogt/Ride+or+Die+EP+1.mp4",
+      "downloadOverride": "https://download2389.mediafire.com/2svcd19rb3ggaiMGMVJzIhXbGmI8n03UyVhJLovqrsFfGKpcqArmGwEUWn237YeFLUbjqPVuVD2eE88sN6W8Rk0YgbeEKyWUO0hDevqrWaTUdv9ZGCXAiarsJtDfrHuFarSIPAiCLnK5qUzZGupwXIYVqM9EtH1V_oB_Xex76ghB/s5yqw2ia3j3bogt/Ride+or+Die+EP+1.mp4",
       "telegramUrl": "https://abyssplayer.com/YHJRWSDI7",
       "slug": "owl-hunt-storm",
       "source": "supabase",
@@ -23247,8 +23248,8 @@
       "img": "https://image.tmdb.org/t/p/original/sAA2mjpYJFAKydtzG4P4aHC4mZk.jpg",
       "desc": "Convinced they are our secret saviors, rogue U.S. operatives abduct Mexican gang members and seed them across major American cities, unleashing criminal chaos, swaying voters by playing on nativist prejudices, and forcing law enforcement into a race to expose the plot as the escalating carnage threatens democracy itself.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/borderline-by-kim",
-      "downloadOverride": "https://download937.mediafire.com/xu7sncjclizgJpCCLmNsWe5HiROqiFLe7QSiZ4ymPoSruRb-veHf25dJkdAzXZyCgWmD8V_qYY8RDoRTEajaPGQSWLgALfiSFUPJc2dTDFxKbaPSJHMN_y4QiLVeQHFWR56xtTR3-Esoj_6JZPsj_vEfg5Ln7aECc5Je02lIBVGtIQ/fayyd5p0ajvv147/Ashok+Ep1.mp4",
-      "downloadUrl": "https://www.mediafire.com/file/fayyd5p0ajvv147/Ashok_Ep1.mp4/file",
+      "downloadOverride": "https://download937.mediafire.com/ei7823easdug6pE-pqC_38V4RVAfsSOZYLaBTo7BGsY1qznMrQd63S9zTitcXVKvpCXZ4IuhzVXgrsUn8WZAccYCeJa6pFzXUmSYmDnt6YAFeEYOdn67a4ozeprQ6eNGjZg0Op0FdEuyKzyUFKieAqyjbiTVMkR62xTbYcaFoxwd/fayyd5p0ajvv147/Ashok+Ep1.mp4",
+      "downloadUrl": "https://download937.mediafire.com/xu7sncjclizgJpCCLmNsWe5HiROqiFLe7QSiZ4ymPoSruRb-veHf25dJkdAzXZyCgWmD8V_qYY8RDoRTEajaPGQSWLgALfiSFUPJc2dTDFxKbaPSJHMN_y4QiLVeQHFWR56xtTR3-Esoj_6JZPsj_vEfg5Ln7aECc5Je02lIBVGtIQ/fayyd5p0ajvv147/Ashok+Ep1.mp4",
       "server2Url": "https://abyssplayer.com/uzUWb9q6V",
       "id": 1036,
       "genres": [
@@ -26528,8 +26529,8 @@
       "views": 0,
       "desc": "Debika Chatterjee, an Indian woman living in Norway with her family, fights to regain custody of her children after Norwegian authorities take them away from h…",
       "img": "https://image.tmdb.org/t/p/original/7hh1cvrrryYd3IHQFX8HnslWOkZ.jpg",
-      "watchUrl": "https://www.mediafire.com/file/0ckvo41af2dnjew/MRS_CHATTTERJEE_A.avi/file",
-      "downloadUrl": "https://www.mediafire.com/file/0ckvo41af2dnjew/MRS_CHATTTERJEE_A.avi/file",
+      "watchUrl": "https://download942.mediafire.com/6b9ptuell41gFkNWvLAwv76KOeIg634qkyd0BShjmt7HerlLMuo8LqmWhT5Zt_Tc7d-APTeqQxwq_abAQHqR3_Y8MvYrkKwsXWiOayzO-rssYrw0b06iluIdwgPdm2nEhyta_hMOfaMdgqOiKNOb_ak4T0XUk25ayL03mY0TYvi8/0ckvo41af2dnjew/MRS+CHATTTERJEE+A.avi",
+      "downloadUrl": "https://download942.mediafire.com/o71dvnye1fmg9uVGTkjmabfFWiIDB5S9eEc4SbQ5s00y9rbgsLEP1hVQyJwBEPsfUXBKDD5s3PDIcTMZJGgK9s_V7THhyaueFOTby-BYwiOQeOlYd82o0K3DlzJjnLOQtg2TPK7UF4KkBmlpX7VN0rTn7JkIO9nYTaIhd56q1zQ/0ckvo41af2dnjew/MRS+CHATTTERJEE+A.avi",
       "created_at": "2026-12-05T09:22:48.557492+00:00",
       "country": "India",
       "countries": [
@@ -26538,7 +26539,7 @@
       "coming_soon": false,
       "slug": "mrs-chatterjee",
       "source": "supabase",
-      "downloadOverride": "https://download942.mediafire.com/owisgvf9hlqguFzla9arSeNr0eawV-G00SRfMQRQok-dx6z1scHyVd_Ou_XrLF-hx1zfvJD2XuZQ9Stur1Ps6p4yqOOM7nitWFfcIdO7rnajX4r9_uc5JNBltDNPa35VZ7DukJPh-4AnowwybGLXjZGghnX_6dHx4SC0PtEtnpZFHQ/0ckvo41af2dnjew/MRS+CHATTTERJEE+A.avi"
+      "downloadOverride": "https://download942.mediafire.com/o71dvnye1fmg9uVGTkjmabfFWiIDB5S9eEc4SbQ5s00y9rbgsLEP1hVQyJwBEPsfUXBKDD5s3PDIcTMZJGgK9s_V7THhyaueFOTby-BYwiOQeOlYd82o0K3DlzJjnLOQtg2TPK7UF4KkBmlpX7VN0rTn7JkIO9nYTaIhd56q1zQ/0ckvo41af2dnjew/MRS+CHATTTERJEE+A.avi"
     },
     {
       "id": 2105,
@@ -26720,13 +26721,14 @@
       "rating": 8.9,
       "views": 0,
       "desc": "Once home to the most advanced civilization on Earth, the city of Atlantis is now an underwater kingdom ruled by the power-hungry King Orm. With a vast army at…",
-      "watchUrl": "https://drive.google.com/file/d/1Zae3z1lts3NbdJWuHvqNGAvT27uc4C87/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1Zae3z1lts3NbdJWuHvqNGAvT27uc4C87&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1Zae3z1lts3NbdJWuHvqNGAvT27uc4C87&export=download&confirm=t",
       "created_at": "2026-12-05T09:22:25.113836+00:00",
       "coming_soon": false,
       "slug": "aquaman-hd",
       "source": "supabase",
-      "countries": []
+      "countries": [],
+      "downloadOverride": "https://drive.usercontent.google.com/download?id=1Zae3z1lts3NbdJWuHvqNGAvT27uc4C87&export=download&confirm=t"
     },
     {
       "id": 2121,
@@ -26891,13 +26893,14 @@
       "dubber": "Gaheza Simba",
       "rating": 8.9,
       "views": 0,
-      "watchUrl": "https://drive.google.com/file/d/1x6rNZJ1D7RRfdXerzL3JKtcNAr57Bb4x/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1x6rNZJ1D7RRfdXerzL3JKtcNAr57Bb4x&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1x6rNZJ1D7RRfdXerzL3JKtcNAr57Bb4x&export=download&confirm=t",
       "created_at": "2026-12-05T09:21:28.053058+00:00",
       "coming_soon": false,
       "slug": "war-on-planet-ape",
       "source": "supabase",
-      "countries": []
+      "countries": [],
+      "downloadOverride": "https://drive.usercontent.google.com/download?id=1x6rNZJ1D7RRfdXerzL3JKtcNAr57Bb4x&export=download&confirm=t"
     },
     {
       "id": 2170,
@@ -26913,8 +26916,8 @@
       "views": 0,
       "desc": "A routine cash pickup turns into a deadly pursuit when two mismatched armored truck drivers are ambushed by ruthless criminals with plans beyond the cash.",
       "img": "https://cdn.sanity.io/images/69cl5341/production/05962ee655432abfb267523c590328a811bdde80-960x1440.webp",
-      "watchUrl": "https://drive.google.com/file/d/1apUKelCuP1d1CXv0uulTHBuy-uqDNaaQ/preview",
-      "downloadUrl": "https://www.mediafire.com/file/ho512lqgxv3xtmj/THE+PICKUP+A.MP4/file",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1apUKelCuP1d1CXv0uulTHBuy-uqDNaaQ&export=download&confirm=t",
+      "downloadUrl": "https://download2291.mediafire.com/180aauzmz3mgS0CoxiqLufxzEUosclGhdiAfoR7sOcKaUMh4y5dM29ATmbjMQJNrClPB1-LMMqsFWK1mU1L2iApGAJ_tK9m-JpYdo6MAlw2Gl8gmAwx5BxCrDEfMD0VRoZQsmSNCjGeQft5VkO6-zFuBeoDloJ9ZGtnxkcgVhv0/ho512lqgxv3xtmj/THE+PICKUP+A.MP4",
       "created_at": "2026-12-04T19:42:18.80283+00:00",
       "country": "Russia",
       "countries": [
@@ -26924,7 +26927,7 @@
       "trailer": "https://www.youtube.com/watch?v=YIcga73lPFE",
       "slug": "pickup-hd",
       "source": "supabase",
-      "downloadOverride": "https://download2291.mediafire.com/hjveta4z0lzgdszs6nvaQrUSrLlueJz2qHTLQJfslIqPQ9v_4KI1R18Vd2PEXVOZcU4Blyb3wWn9mdXpBzIZH-IrRWeJY9hDuXax6ErAImEPUFJMRbgXGsZVacJDUCfr0oRZdcpfeoAGAou7Z-HKf4JkaPYJVlbDCnON5GMUOaVEhBw/ho512lqgxv3xtmj/THE+PICKUP+A.MP4"
+      "downloadOverride": "https://download2291.mediafire.com/180aauzmz3mgS0CoxiqLufxzEUosclGhdiAfoR7sOcKaUMh4y5dM29ATmbjMQJNrClPB1-LMMqsFWK1mU1L2iApGAJ_tK9m-JpYdo6MAlw2Gl8gmAwx5BxCrDEfMD0VRoZQsmSNCjGeQft5VkO6-zFuBeoDloJ9ZGtnxkcgVhv0/ho512lqgxv3xtmj/THE+PICKUP+A.MP4"
     },
     {
       "title": "Air Force One",
@@ -27444,9 +27447,9 @@
       "country": "USA",
       "img": "https://cdn.sanity.io/images/69cl5341/production/6b9b730a94a53205a121eaf248701e40d511b534-1000x1477.jpg",
       "desc": "A paraplegic Marine dispatched to the moon Pandora on a unique mission becomes torn between following his orders and protecting the world he feels is his home.",
-      "watchUrl": "https://drive.google.com/file/d/1eQ4GOCLYMt8EhX5HSgDu3Z0WEWlJYUVD/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1eQ4GOCLYMt8EhX5HSgDu3Z0WEWlJYUVD&export=download&confirm=t",
       "downloadOverride": "https://media.agasobanuyenow.com/download/Avatar%201.mp4",
-      "downloadUrl": "https://download1526.mediafire.com/62af9xlmt0jgoc2_FyrBm_r0GBDRQBV7k_QN3aJ6y2HIAvfUeUchS3n3nUVM92h17l5yJIkIgDVgm2tHzA5cE0pAiHCPUXThdkMAP1GwPvXMvqePXQrcuaAFswLo5o4MLL4O_APrvLoo9bdk_OKDkHLJPHG_zFBKBL1XE0aRALd8XD0/uafkzwzwzmn4mul/AVATAR.mp4",
+      "downloadUrl": "https://download1526.mediafire.com/ye2zmglc2sjg1peRdVT-avSiMm0UB7hDSqLo9Y42j5xRpYlUHihShTEr55BL9oKw61aWjxWZ6ZGi5oxLhNjI9f23b3QPBHskjkLuO7FgdX6t_0Y9UFVFjelGwo9g_auZR4rKhsXD9VR66SnK8eNyXo3w6A7Dm5dcUCxxpnO0lBk/uafkzwzwzmn4mul/AVATAR.mp4",
       "server2Url": "https://abyssplayer.com/Wfgzkp8TI",
       "id": 2327,
       "genres": [
@@ -27584,8 +27587,8 @@
       "views": 0,
       "desc": "Lynn, a teenage girl studying in a prestigious school, develops a business based on helping students cheat in competitive examinations. When her schemes are exposed, she rethinks her actions.",
       "img": "https://cdn.sanity.io/images/69cl5341/production/3e2c6308f3d287a3e2da7331ed478b74cdec245d-5600x8000.jpg",
-      "watchUrl": "https://www.mediafire.com/file/e2evg0emz8v8eev/Bad_Genius_A_Hd_Mp4.mp4/file",
-      "downloadUrl": "https://www.mediafire.com/file/e2evg0emz8v8eev/Bad_Genius_A_Hd_Mp4.mp4/file",
+      "watchUrl": "https://download2271.mediafire.com/0p52q4qdo3fgruwzKVxH9htKuDf7Y5Nm_EDTN205cy9lvuFSz71d2ru9GoXSc_h9vYBB2ymooF8odWuxf75z4i_uIukAKY2fx-Gy3xOJxvAvkoOhD1WADochUS6AxRwKt08MJs0i8DJIVw0J1rWRXTeEw0DXSlN_YrrKLfNkd1u0/e2evg0emz8v8eev/Bad+Genius+A+Hd+Mp4.mp4",
+      "downloadUrl": "https://download2271.mediafire.com/6l2xyt91whjghonbkZ3GWkG-YjTAv-n55GHfjqA3TFrPUVnstmKE7UpgwHAaJXs9Y72-156soJN4vorelHQ3VTOCq7lXZuRKsndYzeZ7QaR0-s0GZkfJK2QBuBAws5Jge8PwGskCeCnRTymdaIA8JzXPEVD7GcF5gU9AsZaLkw/e2evg0emz8v8eev/Bad+Genius+A+Hd+Mp4.mp4",
       "created_at": "2026-12-04T19:25:19.478682+00:00",
       "country": "Thailand",
       "countries": [
@@ -27595,7 +27598,7 @@
       "trailer": "https://www.youtube.com/watch?v=CLdhN4oMxCQ",
       "slug": "bad-genius-hd",
       "source": "supabase",
-      "downloadOverride": "https://download2271.mediafire.com/uekojgspzi6gGQG_JWHHA0mafa7KWQje3eWjZxpZaC3eLRFNqrLekL2cnqAU5nU0QW4_kKcESbe93uVIfB5kDH3KhQ2YWANZNQaP5O3brpjBWwMeB0ME6jZF2Mu9ltQ8CIS6D4hprOg-DVtilDWp7zSDvcUx_DSLSXmTKMjj4UOd8w/e2evg0emz8v8eev/Bad+Genius+A+Hd+Mp4.mp4"
+      "downloadOverride": "https://download2271.mediafire.com/6l2xyt91whjghonbkZ3GWkG-YjTAv-n55GHfjqA3TFrPUVnstmKE7UpgwHAaJXs9Y72-156soJN4vorelHQ3VTOCq7lXZuRKsndYzeZ7QaR0-s0GZkfJK2QBuBAws5Jge8PwGskCeCnRTymdaIA8JzXPEVD7GcF5gU9AsZaLkw/e2evg0emz8v8eev/Bad+Genius+A+Hd+Mp4.mp4"
     },
     {
       "title": "Sambhavam Adhyayam Onnu",
@@ -38670,7 +38673,7 @@
       ],
       "watchUrl": "https://agasobanuyenow.com/embed/movie/param-sundari-by-mungeli",
       "downloadUrl": "https://iframe.mediadelivery.net/embed/539190/d65c419b-63f9-4d62-928d-597fd750f793",
-      "downloadOverride": "https://download2393.mediafire.com/ozw5r9bylefgDk2A_5jkSOkPEzHDWkLPRzKb3GWnmVPR1gTOCTZRsraUL-kK76PkBcyJ8VGiXcRGRkgkLCE-azFBOHa_HSkYaMfyYCDaVHu7NRTMx_rlZLMLewOV0LJfWw35HMhVtgR5IHblprseWU7zjUlxPtrzY2zUVmIVzGxWrA4/z83vd3fuldl5mkd/Smallville+S01+Ep1+Hd+Mp4.mp4",
+      "downloadOverride": "https://download2393.mediafire.com/346o62c7igvghgLd-XBi23U__TTts-lpOVIoP-LvYxeSmQCxph0q0AyyvoG16RH-ejE8LAU8qSk2xfRM4YQnyAd4LKigo5ViKQD_p6ldQ411VoTywLJb9ml0OG18C74F1X_coK-kw7RXFlU7B0k172cEV4C3Omo8My9T2QaQOWA/z83vd3fuldl5mkd/Smallville+S01+Ep1+Hd+Mp4.mp4",
       "telegramUrl": "https://abyssplayer.com/uXP0GkIXx",
       "trailer": "https://www.youtube.com/watch?v=fdWnfzsx-ks",
       "slug": "param-sundari",
@@ -38699,7 +38702,7 @@
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/ultimate-mission-by-b-the-great",
       "downloadUrl": "https://isatafilez.my/files/series%2F2026%2Fchinese%2Fgreat%2FULTIMATE_MISSION_A.mp4",
-      "downloadOverride": "https://download2290.mediafire.com/29lr6ei5eg2gaXDpVgOsFIOQ0MdSK0W5nEztBGuTbYKRHJM6mZtWtSgQ8PEl4yguTUdldAOJ5yqB8FCoB5FydwqE84egHNS2N6iC-RiPuD0vIZF553_wdpfaiZbD1zPor8yheR-d8Mmi53F1gIQrAb-ergALM2FKTaokAiz3K01NrlQ/82jpxrc3cm1tedp/SHE+S01E01.mp4",
+      "downloadOverride": "https://download2290.mediafire.com/ky4kmsagr2rg3a9upfY2wRzm5QOSH8vqsWOsip_YkVmtwVX-1DoZqbFFehCZq_lbUc08QeMuM-RMyQGn3hleSdJPDp4EtTelLvjhku7Al-VrWqK-Dwyj4SHhDlKcDYpJ0WayoTC7Xl_iRQUtXwqhKcPcgLWckBTQzno3wAagBaF2/82jpxrc3cm1tedp/SHE+S01E01.mp4",
       "telegramUrl": "https://abyssplayer.com/m9dGLU6lF",
       "trailer": "https://www.youtube.com/watch?v=t0BoYM9o9Y4",
       "slug": "ultimate-mission",
@@ -38937,7 +38940,7 @@
       "trailer": "https://www.youtube.com/watch?v=ffDvEdkFtJk",
       "slug": "tehran",
       "source": "supabase",
-      "downloadOverride": "https://download1507.mediafire.com/f20gicgflvqgEE8Jgrp21-UHYAczeNxqiAUaTGmjgBXSOgoOfT4I_rYQrd6vOfyPDxTw9R7SLixc0_3FueqaJZvNFFD7O7nTMSN-BoBl2Y_Ml5VAiG0EmATwGhmmvWfhJeq9aPRMxWNIBswjpucdVGSO0Yml_rk98leh8OSKpTMQwtw/llll78dcu0fheat/The+East+Palace+1+Perfect.mp4",
+      "downloadOverride": "https://download1507.mediafire.com/ugtq3ra9g7egLXPLcTA0Q4j7OncDBsvO_AVZVNWTuYqsSJG3DWqnfjelBwK0mNNLJ7YuB4b5k0w2vxBJL1mfqpr7rF12peue3Qm5NUbxuNTTTCztpvAZASjjOPbc7r-YLtOY9LHzee5gjK-2Pv07ZQMBt-RvpCM4cPQi71GcHEzI/llll78dcu0fheat/The+East+Palace+1+Perfect.mp4",
       "downloadUrl": ""
     },
     {
@@ -39373,7 +39376,7 @@
       "img": "https://image.tmdb.org/t/p/original/505IHyFUTxvim6LZmn9TMkOjkqr.jpg",
       "desc": "A man with a violent past seeks a fresh start, but the life he left behind resurfaces, forcing him to face old conflicts and redefine his future.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/retro-by-hakim",
-      "downloadOverride": "https://download848.mediafire.com/54v34j48jiwghS61riRom0CkL2Z_nBw6FMcY1Itle24f72bPNwxivX7calVK2-e9J6InQ_LUIKEMdmqgB9WSI6fHQhNi9gvtINoVB1Ux5DUn5fJdww8Ly1Bw8DAS7ducRxWuOvaVYd5K-mIODYo_m_hKROZ_ZSib28HurnvutkCOA98/wal2p9uukir8nrm/Triada+5.mp4",
+      "downloadOverride": "https://download848.mediafire.com/ikn1llbr3kqg8kNHOUGYGqECLMU2YAm6L55wJJx6nfjZfv9SqX5Giv9kVV0cR5MaVgoBAGtpWlaXKNXQMlZzNSEMJyAs3lO38mRD_ImzT34oFgXZ3d1gSsWslSUt1eBFCeYDuIBTMFogrwQkLpmRnAVr0k6-CtYtut4GRBGiTBg/wal2p9uukir8nrm/Triada+5.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/Retro.mp4",
       "server2Url": "https://abyssplayer.com/maLrmEaFW",
       "id": 778,
@@ -39605,7 +39608,7 @@
       "img": "https://image.tmdb.org/t/p/original/baRk5YLkKKYrnfcVjpJ5iEUC0zj.jpg",
       "desc": "Yang Guo, orphaned and wandering since childhood, became a disciple of Guo Jing but faced bullying in the Quanzhen Sect due to his mysterious background. He eventually left to study martial arts under Xiao Longnv. Meanwhile, King Jinlun and rogue disciple Li Mochou sought to seize martial arts secrets and strategic maps. Caught in the conflicts of the martial world, Yang Guo and Xiao Longnv faced numerous challenges, and their bond deepened into a bittersweet love.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/the-condor-hero-by-b-the-great",
-      "downloadOverride": "https://download1076.mediafire.com/pt1pm1y58cvgqlEvdGYMNuE7IqLBm49TGgP0hJQHTrKgj1tB-mc94QZDGedqKxHbw4GamYqr271pozGeqtoVh6X_EJl86Y8qp6Z131xxfencAoa4ANGbq4Kuk-vGMX_sz_e3mfH2qDwaaT84qNa6_S_VF9QsdJXu63ghXqtxPhR4mn0/6a45vbwvea027bo/TRIADA+1.mp4",
+      "downloadOverride": "https://download1076.mediafire.com/1u1nd5tnev0gTIKl1UO03lmHsMtJdzi6-XkHcMllLlUMhRN-kxm5-eLfz4bRUr92PpLyIwSQUN-s81L7tjGMcq_wKEaylbdcyRpj5CJvhAc8AAuELXQYClnYTkuY5LcnsBt0Y9gSFZgUNfGgzaxJt1V7Off5vs63wtxlnvqnHyoC/6a45vbwvea027bo/TRIADA+1.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/%20The%20Condor%20Hero.mp4",
       "server2Url": "https://abyssplayer.com/y1Dhzm-J2",
       "id": 819,
@@ -39901,7 +39904,7 @@
       "img": "https://image.tmdb.org/t/p/original/2I8hMyZX9WXAjkvCTBLMM7XYBVL.jpg",
       "desc": "When an unidentified disease starts to upend her life, a socialite must unravel the mystery behind it — before her whole sense of self falls apart.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/a-normal-woman-by-mungeli",
-      "downloadOverride": "https://download2267.mediafire.com/p21hubsqalngjIVNfWwbNlfbzJk77y56QFP3xEA0MXnY2gTYy6MBXqODZV1RZe-7YIfo3m7TOUp3xbdOrxUY7NsJT86wy-1JyKMLqCkz7jZ_7CbHwe7xbK3pB_8DJoGzjKxL-jApwAwnBGc9j1FBXQDI4qVLNeDzlvlKkeHbbGX-FQ/76axb8zlwwqzusr/billionaires+bunker+EP1.mp4",
+      "downloadOverride": "https://download2267.mediafire.com/69u56q218utgVD7hPVBnF97Nwce_9bLNN1x-AQoALYFELdz2cAfAe9Isz_-UASArPTQXS4wV833HjwjRcxhKLFNTCx62vk7cbgQunT_fd4LfxcuHoKygKmKSXa2udsWMKQ8Zwsq2Dbr9dpip8jCeEGmitP6ucIQtqdZf2golrI0/76axb8zlwwqzusr/billionaires+bunker+EP1.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/A%20Normal%20Woman%20-%20Mungeli.mp4",
       "server2Url": "https://abyssplayer.com/dTvMVFiNNU",
       "id": 854,
@@ -39960,7 +39963,7 @@
       "img": "https://image.tmdb.org/t/p/original/4EZs82A1m7xSxClRTwI8JbezAnK.jpg",
       "desc": "Nora and James were once the dream team at a top New York ad agency, but now they're locked in a frosty competition for the sweetest client of all: a small-town dairy farm that churns out the most delectable ice cream in the country.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/double-scoop-by-mungeli",
-      "downloadOverride": "https://download1349.mediafire.com/7qsaqbvdwq4gPFwxBWVN4rI1yBZ6naLvf9YeVDuxl0w-_DHP3qrMTd5V-BJkidhiTFQ6-yhDehgw74o9Zz-ju4wuKhahTwgTwpmr86CnMa-sCFzvAAZF-n789jwLT68t17YaFlOnjGo7uzhn5ZZjig4kScvjk-FJtiiEUnn_9wSsO-k/l4ykd1iyphzdgxw/Triada+8.mp4",
+      "downloadOverride": "https://download1349.mediafire.com/nsr3smkud89g4zKTnoAJt7xAxymUhih6UA2Ek4DM7dh9OJiVZ5OMiodGGkVzS1Q4VGQ2eztIJZh986H-dAgyIuXM8TK6nzgFag12hLOvUnp-Y1pfjsZQUeRZ2AYRy7XkkmozKGGETGHkre7l3fCsHiUnY4I67KU5D-czJ3ihGiYe/l4ykd1iyphzdgxw/Triada+8.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/Double%20Scoop.mp4",
       "server2Url": "https://abyssplayer.com/jPDZC2cDN",
       "id": 846,
@@ -43919,8 +43922,8 @@
           "dl": "https://www.mediafire.com/file/d3nycn0bhl17wlq/THE_OLD_GUARD_2_.mp4/file"
         }
       ],
-      "watchUrl": "https://www.mediafire.com/file/d3nycn0bhl17wlq/THE_OLD_GUARD_2_.mp4/file",
-      "downloadUrl": "https://download2291.mediafire.com/bv79q2t6kqsg0-lu1UbVdtlhb6fyHwta-gfkVlWrsE6LuI2Zavm40pDQs40-IAQ9suqwbeFllZ-aGJdlx_CnyGJNENpj9nkW7HXROnoKEIV-adMVUWMCPvNBnOPqRAFmZPM82yvh-zjmPz-LW9U6kld8FHLUUyNxR5agkbojxs1aQg/d3nycn0bhl17wlq/THE+OLD+GUARD+2+.mp4",
+      "watchUrl": "https://download2291.mediafire.com/tskz5730jkfgDZhSLKf9OMiIdsgT5ghq9a6eN8oj4xqEpxE-NE9AZMTtEPc9rWSX_82b8mnRCkr7iNqeJd1k5Buz10ebX3LzJtan4xibWVfl96x9AFj7AAFRPPkRT3N5FXno9f3_o1iV-3PHbST6clRGwCKbECwU-vUozy44EUaI/d3nycn0bhl17wlq/THE+OLD+GUARD+2+.mp4",
+      "downloadUrl": "https://download2268.mediafire.com/27skopp9fwrgO4pH2t67tmMJR5DKvyusGI73us7uKC7_EAlrAvohLEQLur542lKiCMpkqwdY9WTo_kvjMmbQX88d18pVpul5gDDpyi70kMKDBKXCGNeKiy0MW8i-ZaJaJzLZu4Udujub0UbVTqTQPY95JuOpDssJWSthoBmZKvk/d3nycn0bhl17wlq/THE+OLD+GUARD+2+.mp4",
       "downloadOverride": "https://media.agasobanuyenow.com/download/The%20Old%20Guard%202.mp4",
       "trailer": "https://www.youtube.com/watch?v=lyivgZ074PY",
       "slug": "the-old-guard-2",
@@ -44193,8 +44196,8 @@
       "views": 0,
       "desc": "In pursuit of both success and validation, a group of tech-savvy individuals juggles intimate encounters, first impressions and romantic opportunities.",
       "img": "https://image.tmdb.org/t/p/original/uN30Q6Dso4Grtn4hsUScOyCammk.jpg",
-      "watchUrl": "https://www.mediafire.com/file/67awlv63tmlvuhk/SLAY_PART_1.mp4/file",
-      "downloadUrl": "https://www.mediafire.com/file/67awlv63tmlvuhk/SLAY_PART_1.mp4/file",
+      "watchUrl": "https://download2299.mediafire.com/318089kd93egpgU8jE2LmHOZSmeubGBfCT-Qju-B5-zme432nVasBAEO8NTORzbCIOea5YGLW_LLyd0OaO6LUxzuGIloFCeEnTk9Ol1cYwmsLTSz3lxRKfUf-Lbg-IcYM2CHUGS2-BmAYJdwvoH-Xchz2W5b9mz-0vUXB8C07XR1/67awlv63tmlvuhk/SLAY+PART+1.mp4",
+      "downloadUrl": "https://download2299.mediafire.com/vic5rimur7hg2AfbcEqgWUeNJ5NvCnkNXKQnPpV96LpG1xqGP0b5SRKZbSVQzMcQXxPwGhJw2PezNsEOipp50wG8KA6dxBYAy-4qOBUmC0B3KGWSKmU8H3COtA4WIxlYDeQ9cEgVAk-tLxOsQmKeN2Y0G20hPdja-E2tVC2OoMk/67awlv63tmlvuhk/SLAY+PART+1.mp4",
       "created_at": "2026-12-05T09:26:16.46487+00:00",
       "country": "Philippines",
       "countries": [
@@ -44203,7 +44206,7 @@
       "coming_soon": false,
       "slug": "slay",
       "source": "supabase",
-      "downloadOverride": "https://download2299.mediafire.com/8q9c5xnwoboga_S7ioPC_-WqcmoSkmb01FE2m7yj_ggjlDUlPO_pvSvPIaNlNvMuLbWdWq7CjkOJzFEs9rcREjftcdxEmKCw4faP1sy4zcGkwrQKxuRkcMb-bE9gkEzW7kzne7Hb-mQldiSzVBhnDU44ZSkTNhBwIJpYUWDqKenmaX8/67awlv63tmlvuhk/SLAY+PART+1.mp4"
+      "downloadOverride": "https://download2299.mediafire.com/vic5rimur7hg2AfbcEqgWUeNJ5NvCnkNXKQnPpV96LpG1xqGP0b5SRKZbSVQzMcQXxPwGhJw2PezNsEOipp50wG8KA6dxBYAy-4qOBUmC0B3KGWSKmU8H3COtA4WIxlYDeQ9cEgVAk-tLxOsQmKeN2Y0G20hPdja-E2tVC2OoMk/67awlv63tmlvuhk/SLAY+PART+1.mp4"
     },
     {
       "title": "SAVI",
@@ -44288,10 +44291,11 @@
           "episode": 1,
           "part": "A",
           "title": "Part 1",
-          "url": "https://anonsharing.com/file/f1a6266864ddc030/Malang.mp4"
+          "url": "https://anonsharing.com/file/f1a6266864ddc030/Malang.mp4",
+          "dl": "https://anonsharing.com/file/f1a6266864ddc030/Malang.mp4"
         }
       ],
-      "watchUrl": "https://drive.google.com/file/d/1uXFpGL59zelOHaRSqFLSdmeg_omkWwAs/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1uXFpGL59zelOHaRSqFLSdmeg_omkWwAs&export=download&confirm=t",
       "downloadUrl": "https://www.mediafire.com/file/lozoyrwxfjq5bgc/Malang.mp4/file",
       "downloadOverride": "https://anonsharing.com/file/f1a6266864ddc030/Malang.mp4",
       "trailer": "https://www.youtube.com/watch?v=mSzmNFTlyrc",
@@ -44442,7 +44446,7 @@
       "desc": "Five friends shopping at the US/Mexico border face sicario hitmen, but the targets are actually Murciélagos.",
       "created_at": "2026-12-04T19:38:46.093168+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1UkUAMMmTCtZsZyEq4lDG_b8lstyOTf0s/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1UkUAMMmTCtZsZyEq4lDG_b8lstyOTf0s&export=download&confirm=t",
       "downloadUrl": "https://www.mediafire.com/file/54e15by8zwo8v0l/COUTER+STRIKE.mp4/file",
       "downloadOverride": "https://anonsharing.com/file/ed5216562d61ba3a/Contraataque.mp4",
       "trailer": "https://www.youtube.com/watch?v=n3YkEva36gs",
@@ -44470,8 +44474,8 @@
       "desc": "Kris Chaney, a recently released ex-convict embarks on a perilous mission. He kidnaps Elisa, daughter of Vicente, a powerful gangster, which puts them in danger from El Corvo, a psychopathic killer seeking revenge against Vicente's family.",
       "created_at": "2026-12-04T19:37:57.101754+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1JCDPgBiKfqvUMPmxbmC0wf_Ls4D7GbmX/preview",
-      "downloadUrl": "https://www.mediafire.com/file/fq7mffz9zt0qd2u/DIABLO+A.mp4/file",
+      "watchUrl": "https://www.mediafire.com/file/ddgnnoaeqob6bey/DIABLO_A.mp4/file",
+      "downloadUrl": "https://media.agasobanuyenow.com/download/Diablo.mp4",
       "downloadOverride": "https://media.agasobanuyenow.com/download/Diablo.mp4",
       "trailer": "https://youtu.be/ANKPsCTh0Og",
       "slug": "diablo",
@@ -45102,7 +45106,7 @@
       "views": 0,
       "desc": "Korpi dismantles the house where his family was murdered and loads it on a truck to rebuild it somewhere safe. He soon finds himself in a violent cross-country chase as the Red Army commander who killed his family comes back to finish the job",
       "img": "https://cdn.sanity.io/images/69cl5341/production/d1dbbd8bcc093e5f4a44e48d137dff2c60df81d8-1131x1600.jpg",
-      "watchUrl": "https://drive.google.com/file/d/1pnQ5KfQY2q8XcouVc7zg38iP_rAkWHH1/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1pnQ5KfQY2q8XcouVc7zg38iP_rAkWHH1&export=download&confirm=t",
       "downloadUrl": "https://www.mediafire.com/file/ccplcn93fgkg876/SISU_2.mp4/file",
       "created_at": "2026-12-04T19:30:39.349941+00:00",
       "country": "Finland",
@@ -45112,7 +45116,8 @@
       "coming_soon": false,
       "trailer": "https://www.youtube.com/watch?v=VmStqCXIgio",
       "slug": "sisu-2",
-      "source": "supabase"
+      "source": "supabase",
+      "downloadOverride": "https://www.mediafire.com/file/ccplcn93fgkg876/SISU_2.mp4/file"
     },
     {
       "id": 2312,
@@ -45128,8 +45133,8 @@
       "views": 0,
       "desc": "Mild-mannered Tae Jung is wrongfully imprisoned for a heinous crime. He soon discovers that a mysterious figure named Yo Han orchestrated his downfall. Fueled by vengeance, Tae Jung sets out to make Yo Han pay.",
       "img": "https://image.tmdb.org/t/p/original/nXjYO3HYrOSPpOCPdS0cOCrGpEm.jpg",
-      "watchUrl": "https://drive.google.com/file/d/11zdfN0vYxGTf-Qxe5GgtIjS1M98chh4J/preview",
-      "downloadUrl": "https://www.mediafire.com/file/1x1zn1gpw74x871/The_Manipulated_Part_1.mp4/file",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=11zdfN0vYxGTf-Qxe5GgtIjS1M98chh4J&export=download&confirm=t",
+      "downloadUrl": "https://download2392.mediafire.com/swmjcgy7525ge_pF1B3c7GB9x4gUOTEWhD2UmDqBkcwY2At0fdSPZHBs5-nHk-ym9T37NH7eWM4POh5WGxp2Cl9zAP6LVo8SMzEXgBC0LQPNA1p21nvuWVcpPde1Ex2DW-W6KVqpkzCMIm9sxQfhhbt04Zx9KXDMTpGjBkpXKNY/1x1zn1gpw74x871/The_Manipulated_Part+1.mp4",
       "created_at": "2026-12-04T19:30:27.755825+00:00",
       "country": "South Korea",
       "countries": [
@@ -45139,7 +45144,7 @@
       "trailer": "https://www.youtube.com/watch?v=cXPDFkuLfhs",
       "slug": "manipulated",
       "source": "supabase",
-      "downloadOverride": "https://download2392.mediafire.com/9ri8azelqivgzT78Vnw-8oA0-PijoPYNrqgU6Ze0A_R0JYFUzpF0iMIubzHHp72szNPnVDxsGvUSl88gZ0evFHr_AtL3eaO9OJcgv_aV8zfy8zhSde_oM_ytPbSl9VhP-B5HnApYQWEL5-turQeROT4g3ELq6K3LpQCX1m_69pvtcw/1x1zn1gpw74x871/The_Manipulated_Part+1.mp4"
+      "downloadOverride": "https://download2392.mediafire.com/swmjcgy7525ge_pF1B3c7GB9x4gUOTEWhD2UmDqBkcwY2At0fdSPZHBs5-nHk-ym9T37NH7eWM4POh5WGxp2Cl9zAP6LVo8SMzEXgBC0LQPNA1p21nvuWVcpPde1Ex2DW-W6KVqpkzCMIm9sxQfhhbt04Zx9KXDMTpGjBkpXKNY/1x1zn1gpw74x871/The_Manipulated_Part+1.mp4"
     },
     {
       "title": "The Sixth Robber",
@@ -45841,7 +45846,7 @@
       "desc": "A clairvoyant therapist confronts her own personal demons while trying to save a young girl who believes a malevolent entity is feeding on her.",
       "created_at": "2026-12-04T10:26:23.926158+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1pWa9-QUd9JQbPaBKlrleOl3mj0y_rnXD/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1pWa9-QUd9JQbPaBKlrleOl3mj0y_rnXD&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1pWa9-QUd9JQbPaBKlrleOl3mj0y_rnXD&export=download&confirm=t",
       "downloadOverride": "https://media.agasobanuyenow.com/download/It%20Feeds.mp4",
       "telegramUrl": "https://drive.google.com/file/d/1pWa9-QUd9JQbPaBKlrleOl3mj0y_rnXD/preview",
@@ -50272,7 +50277,7 @@
       "trailer": "https://www.youtube.com/watch?v=9SX-jF6dTPU",
       "slug": "the-wages-of-fear",
       "source": "supabase",
-      "downloadOverride": "https://download938.mediafire.com/un2cemtflrrgB7wu8e2kXI2KkjSWXXPUNum8oDEPKI5bFywubH-MNdx1YjkzacHqe2s3R_V1rRRGFBfdPVVxW3YQsEa2QjpuWz1FuIrdnN9M1vioVscV2KD5WHGO82-Zrnm0ZTOt1yFHucSNtXXBLMZQTDxLG-p1li20uDTI7nk0dg4/ind5hygi5iiebol/Nine_Bodies_in_a_Mexican_Morgue05.mp4",
+      "downloadOverride": "https://download938.mediafire.com/ta48xvaqsuqgaKa07kfkqVzeP49kGw19wSGweRsyus9xak9vG0FINBLyzoqLeqnVQwg0ACNnDsEW-TnY9BBzub_xltgnw5SrTZHTNaE0tek0UWbM8rAqCZvuKjuX7iRLlpdBDAy9H4Z3_4DhOy_vVdFlIqr3JmLbL-AFoDgwVni-/ind5hygi5iiebol/Nine_Bodies_in_a_Mexican_Morgue05.mp4",
       "downloadUrl": ""
     },
     {
@@ -51129,9 +51134,9 @@
       "desc": "When terrorists hijack a passenger plane, a suspended commando onboard under mysterious circumstances, crafts a plan to thwart the hijackers and safeguard the passengers' survival despite the engine's failure.",
       "created_at": "2026-12-06T08:55:56.089162+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1f19Ft2dbrEyqTcr_Cf1v5sFovT94sa2K/view?usp=drive_link",
-      "downloadUrl": "https://www.mediafire.com/file/xensjgt3fwyr0qv/YODHA_B.mp4/file",
-      "downloadOverride": "https://www.mediafire.com/file/qxf4v2hwp1bbj5q/Yodha_A.mp4/file",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1f19Ft2dbrEyqTcr_Cf1v5sFovT94sa2K&export=download&confirm=t",
+      "downloadUrl": "https://isatafilez.my/files/series%2F2026%2Famerica%2Fpk%2Fbody%2Fbanshee_so1ep10final.mp4",
+      "downloadOverride": "https://isatafilez.my/files/series%2F2026%2Famerica%2Fpk%2Fbody%2Fbanshee_so1ep10final.mp4",
       "slug": "yodha",
       "source": "supabase",
       "detail_url": "https://www.agasobanuyelive.com/yodha-review/",
@@ -51183,7 +51188,7 @@
       "created_at": "2026-12-06T08:55:53.471406+00:00",
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/bhimaa-by-kappo",
-      "downloadOverride": "https://download2275.mediafire.com/qsjd52hghdmgxhbd2_SmlaxhpwwQkegqAeXCAU69iQ9T2ru7g58QEcBtJgdbnADW6ZatEM4YDBhLGQ2FTqBH_HkA4J4VsjcRn-i-zmFko672ZsnopRNouY89C8_n6FVoiBhZ3Fz5geCy2nczFHMjKbSqWzobKm5lZuu4DPw45JtkHQM/ah4x87udtimjj5k/Unspeakable_Sins_ep08.mp4",
+      "downloadOverride": "https://download2275.mediafire.com/a8yt0p9dt3jgCWYnU11In9jbb_Bn0l_Z4rq0iEOK9IfF4ViXCwddYPFH-avtioqSx7PJPWduegS5Aoxr0RsZnyu46qJORjWHa1-tKsZRPhKch7ouOnrz13ETR6PkGLg2tOq49y_qtgsB5f1HCkm_iwJVKjrDrqQe_k5l_MCVhoNc/ah4x87udtimjj5k/Unspeakable_Sins_ep08.mp4",
       "telegramUrl": "https://abyssplayer.com/BLqnzTYrKL",
       "slug": "bhimaa",
       "source": "supabase",
@@ -51223,7 +51228,7 @@
       ],
       "watchUrl": "https://agasobanuyenow.com/embed/movie/11-rebels-by-mungeli",
       "downloadUrl": "https://iframe.mediadelivery.net/embed/539190/bc0bfa36-68b7-485e-a897-e8c50fd0be80",
-      "downloadOverride": "https://download2279.mediafire.com/dty5pov5t0kgkjqvGf7fUqpqTPxDAvL95GZbCoxzZy2hxmaVoXE_a8numKABUeEpPZNUcgmf9o7QxRTtaImeWOiHJu0wWCGuu2_redSaMCgdd44SsuIMqbICk51Mzl_O-l9qNwgVuI6f-knqi-Fx8JmAOiaoqM69zoReX7qI-9M3kuE/adpuzaw8n0evomw/Outer+Banks+SO3E01.mp4",
+      "downloadOverride": "https://download2279.mediafire.com/9wnnipm6ycegK_SZGRgmCLnjiFR4VhyeV06nnQ6acu3eGGp5IQau9TiD-YPD_TxxTZUmrQsdlXp89fqzOeXoU6cGbB8f9GddkNhx6zMGPWsHnqEiIWPK287zTgpC8JiJ3XzmxLsk5OWt4SfG5mO4P7q0wC3l6evPpRA_8byBUVqF/adpuzaw8n0evomw/Outer+Banks+SO3E01.mp4",
       "telegramUrl": "https://abyssplayer.com/Of4F1gApZx",
       "trailer": "https://www.youtube.com/watch?v=yYTukpAyRDU",
       "slug": "11-rebels",
@@ -51244,7 +51249,7 @@
       "img": "https://image.tmdb.org/t/p/original/oBsnMMFoELfqQ445Uvr2oWxm6mT.jpg",
       "desc": "When a carefree woman learns that her closeted friend is gay, the two form an inseparable bond and find comfort in each other's company.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/big-love-by-vj-ice",
-      "downloadOverride": "https://download2393.mediafire.com/llw58vl47nrgDTm2g-_mLaP_Q91soxBJnmlc10fhaxOpRcUvOZZb7vM6ktqfsgKzx4taZpIT7HGxx9Wbvc7OYhDSTBpMbgvf_Tosoov5FG2s2S2ZEeGw8BRQpA119KLZKvozdxSxnJVmv55PpdApVsRTTloFfKqzUi_2Djx6wLYT/spd09olx6eaj1ci/BEAUTY+IN+BLACK+S03+E01.mp4",
+      "downloadOverride": "https://download2393.mediafire.com/algym99ej72gYqzDRM-q6ngQriijJrK550MI8KtL4VaZTnCqqwaeQqbWXPvKpJKO8APnBCKtJsHUM4-1hm5UXw4tZIrfF9CPH5ynWvDQFhlZYpi858kN2zMVimCNinWJsLFAd51zbl5jikEC2_mu1if9M-fBxLMYVZgauibixxwi/spd09olx6eaj1ci/BEAUTY+IN+BLACK+S03+E01.mp4",
       "downloadUrl": "",
       "server2Url": "https://abyssplayer.com/JWi39NxkZ",
       "id": 465,
@@ -54329,14 +54334,14 @@
       "rating": 8.9,
       "views": 0,
       "desc": "“Aníkúlápó” ni filime y’inkuru y’inkomoko ya Nigeria ivuga ku buzima, urukundo, n’ubugambanyi, ishingiye ku muco wa Yoruba. 🎬 Ibisobanuro nyamukuru: Filime An…",
-      "watchUrl": "https://www.mediafire.com/file/saw1lhlds6yscw0/ANIKULAPO_PART_2B.mp4/file",
-      "downloadUrl": "https://www.mediafire.com/file/saw1lhlds6yscw0/ANIKULAPO_PART_2B.mp4/file",
+      "watchUrl": "https://download1529.mediafire.com/85sn9b74ivug1NWwVETgWtwF1dE6I69Zceb_9ZNnPIn6gU0fn5zmEMCRHO-ZJaRIV8t67DRSWMCAtbC7mFmgXB5p7oisR0dI_lqwO3TPxlEXTLqcSNKQvV4ItZvBJ8fWWjup-Sn-TOA2i3ufDOif4O8iOfFENPA_fGIlON_GNNcO/saw1lhlds6yscw0/ANIKULAPO+PART+2B.mp4",
+      "downloadUrl": "https://download1529.mediafire.com/029fpenkbcrgQHPioj8d2fBOIHcN6YH4Jih3Q0LytQ0tfrqFfV5HquVF-ZEtFlnp09bD665usSA69gg7i5TzQvMaULYyAPjtGPUu0oiRfQMHB6SkdbPkDlZ9Os4RYDA-iHnckOGK2FyrVNa-j5tsxL92Y2qopcd0yASkqcNs0jU/saw1lhlds6yscw0/ANIKULAPO+PART+2B.mp4",
       "created_at": "2026-12-05T09:36:20.751667+00:00",
       "coming_soon": false,
       "slug": "anikulapo-2b",
       "source": "supabase",
       "countries": [],
-      "downloadOverride": "https://download1529.mediafire.com/zs22j0e3u1ogZFc9qbZUEk96WC1eVdfxLIQEi8WOin68A_PFLWKzDjbt8L7fKpRg_ZbNVez3LH-jz4pqV7OHMo7zJxcWe-SbwGCUossCtq66EVfwg2sg6ftS5UIL4mMVCvOgBFdgTXvzWjGVxbvrCMBVTxRo5347Qi1usqkRcBzWPIM/saw1lhlds6yscw0/ANIKULAPO+PART+2B.mp4"
+      "downloadOverride": "https://download1529.mediafire.com/029fpenkbcrgQHPioj8d2fBOIHcN6YH4Jih3Q0LytQ0tfrqFfV5HquVF-ZEtFlnp09bD665usSA69gg7i5TzQvMaULYyAPjtGPUu0oiRfQMHB6SkdbPkDlZ9Os4RYDA-iHnckOGK2FyrVNa-j5tsxL92Y2qopcd0yASkqcNs0jU/saw1lhlds6yscw0/ANIKULAPO+PART+2B.mp4"
     },
     {
       "id": 1733,
@@ -55300,7 +55305,7 @@
       "desc": "Matilda has a dysfunctional relationship with her parents and brother. At school, she hates the principal for torturing her and a teacher, so she uses her tele…",
       "created_at": "2026-12-05T09:25:36.366773+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1ago9GXRpAQuqPx5YRLAg-CqDusfgn07b/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1ago9GXRpAQuqPx5YRLAg-CqDusfgn07b&export=download&confirm=t",
       "downloadUrl": "https://www.mediafire.com/file/5wiklzhn7tt0dlm/MATILDA.mp4/file",
       "downloadOverride": "https://media.agasobanuyenow.com/download/Matilda.mp4",
       "trailer": "https://www.youtube.com/watch?v=VjRs36usoYk",
@@ -55489,8 +55494,8 @@
       "views": 0,
       "desc": "After the death of his grandmother, Tom Lee discovers he is part of a long lineage of magical protectors known as the Guardians. With guidance from a mythical tiger named Hu and the other Zodiac animal warriors, Tom trains to take on an evil force that threatens humanity.",
       "img": "https://image.tmdb.org/t/p/original/64ZktFMmTzsm47wdsaMOID0DzcY.jpg",
-      "watchUrl": "https://www.mediafire.com/file/ebyd4gx0o2nml6c/The_Tigers_Apprentice.avi/file",
-      "downloadUrl": "https://www.mediafire.com/file/ebyd4gx0o2nml6c/The_Tigers_Apprentice.avi/file",
+      "watchUrl": "https://download1078.mediafire.com/51yjw305evegvPIOF7iCG8GRnHRVQGKvGRGVVGVIxijEEWYq2q2c6AP11UHQ_PaU65FM3Bm6Bs4asWyIirVC8Le0UCDQH1E21lfLnQX1Z17xezlx2mQLPoXWoiO8XMLYl6cDCoLk9tVco8hi2aF04gcgn5J9lrADOJAjdGLEtolw/ebyd4gx0o2nml6c/The+Tigers+Apprentice.avi",
+      "downloadUrl": "https://download1078.mediafire.com/93n2dbcosy3ge5VRb-jOH3wLF_2uHm7Zc1N4Z4__fdSAm3DeChDWTDnqbzKep2JCc3-9y-P8WdQx_dPi4v-9cBSeoUxoVMlZElKjo9-V5EM86-Fv2uEcsMHPUAiuQlq9YtAtBIG0LtFJj0CJUSuTr5bPqXARFCE4RUXGqyruFA8/ebyd4gx0o2nml6c/The+Tigers+Apprentice.avi",
       "created_at": "2026-12-05T09:22:24.309766+00:00",
       "country": "USA",
       "countries": [
@@ -55500,7 +55505,7 @@
       "trailer": "https://www.youtube.com/watch?v=GGJnmXpT3Og",
       "slug": "the-tiger-s-apprentice",
       "source": "supabase",
-      "downloadOverride": "https://download1078.mediafire.com/9endztibwyagmyxgzIf217HStrO6I0WzhFHu2XOpVgBpvZsYHpZ4n49VTRP1w65rQubp4WGGmNEYSSmufws_5BKqn0j6cZ2-DsqybIr_49SGNfimKSwFHlY7DFwkmIR9f-R5BKs0eqWsF1-JorwThdDgdnCSKfEYVb-pIsigSKmEMLU/ebyd4gx0o2nml6c/The+Tigers+Apprentice.avi"
+      "downloadOverride": "https://download1078.mediafire.com/93n2dbcosy3ge5VRb-jOH3wLF_2uHm7Zc1N4Z4__fdSAm3DeChDWTDnqbzKep2JCc3-9y-P8WdQx_dPi4v-9cBSeoUxoVMlZElKjo9-V5EM86-Fv2uEcsMHPUAiuQlq9YtAtBIG0LtFJj0CJUSuTr5bPqXARFCE4RUXGqyruFA8/ebyd4gx0o2nml6c/The+Tigers+Apprentice.avi"
     },
     {
       "title": "ROAD HOUSE",
@@ -58159,8 +58164,8 @@
       "desc": "CIA operative Joe McNamara and her team attempt to balance their personal and professional lives as the tip of the spear in the agency's war on terror.",
       "created_at": "2026-12-11T21:04:23.356884+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1emyNNhTSUVQWgLgMnn-l5hni3XFECIYe/preview",
-      "downloadUrl": "https://download2272.mediafire.com/1wn4072icg3g3UTXuJPK1ggBPqzKca8vrtr3icF6IhyBcgQFkeqFBMpAi9DV0XFj7uH7c-9cDfjLQ8qlrB8ACzh9CyB9t7vf2NO0Wyf5M1lyopi2BfXHySgINL_5Ypmj-d3ex7obtH8Yi8Nib09DfOblOkn1nCBCIRvtCuKgo8AU-mc/5sillvvwwxfwomm/LIONESS+S01E01.avi",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1emyNNhTSUVQWgLgMnn-l5hni3XFECIYe&export=download&confirm=t",
+      "downloadUrl": "https://download2300.mediafire.com/2vmdko71ntjgSahQGS3xz8ptxRWeJZMvRSTMvLX4lXqfJNfatyv_CJbmCjht5gq25ul7HRECfHqzYRmy3QMScWA_x7JAIbqLyWvIuMN-ENZLVl-HIp_LzWRpF0g87r0abu4XrEPYtomhSxhAZwjD2oxhv5ecdacfvzHFQwhh/5sillvvwwxfwomm/LIONESS+S01E01.avi",
       "trailer": "https://youtu.be/3axWgmlwnl4",
       "slug": "lioness",
       "source": "supabase",
@@ -60773,7 +60778,7 @@
       "created_at": "2026-12-06T08:55:54.7074+00:00",
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/veera-simha-reddy-by-b-the-great",
-      "downloadOverride": "https://download2393.mediafire.com/amf35azxmnygpY5NqKKdxAryDGHk3qHoLHnoh93lA8JYoT7s1m2Na0VCZwtaZ5lsPN2BJu-n8D0gExwC3KArgDcNhCMMc9cQ-7l7lq8IC4fjZmWE0LI2kH9HPpRVMU2bpilpeUHGGsaLoFBn67iJP7E3m64q4cwjDGI3qGg3Lak7ZWY/prpr93q91f4gnw0/Let%2CS+Fight+Ghost+Ep1+Hd.mp4",
+      "downloadOverride": "https://download2393.mediafire.com/7n4840n3nhpglx4j3Hayb6_awenwrCzpTmAUdYSNLMQe32UKr5w1VGSa1bRH7Ewi1d-xwSvlKUaGca_8b8xyWFCe-oFKczn0RM1tI7V5yCBFVgYD16AEXt65j-ugDgIGlrz5QQ8uURix6UvGKC8ihzO8aX687tRny9VCs71uGrga/prpr93q91f4gnw0/Let%2CS+Fight+Ghost+Ep1+Hd.mp4",
       "telegramUrl": "https://abyssplayer.com/XIncQmwcq",
       "slug": "veera-simha-reddy",
       "source": "supabase",
@@ -60802,7 +60807,7 @@
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/strained-by-vj-eric",
       "downloadUrl": "https://isatafilez.my/files/series%2F2025%2Fothers%2FSTRAINED_A_HD.mp4",
-      "downloadOverride": "https://download1588.mediafire.com/9yooy6ox72wgQOp7MxpMuPbIeD85JPbIJkEfbUJmnJx1pim_oGbQFNINB5Og4rK-gf54ZrGKN_bJpqhXIyvHpL5yrdQI5bur4owv_I0FZtlmoaDrCW0pfdfx9BhND9OVf6G5uRwhKu7nPqk8nACWXzbvit9tMGj_got8EO_F4k0_J8k/52idzdzro93lj4h/Masters.Of.The.Air.S01e01.Part.One.mp4",
+      "downloadOverride": "https://download1588.mediafire.com/45nm70e6i1ygt7wkJIf3limOcjDiJNcMEjdneC-_XopOn2VNDTRWByKj63yAQGh-nUoy4Vlfd5Vk34YBlB99aHfkbFLzZsMyjG1XoWXEYpmaajrHM9Yk31AfKrLTYCFGn1RAkohEgtOV6RBVcAbjUZBCfdOPlTmQEZ1MwQEJsYwe/52idzdzro93lj4h/Masters.Of.The.Air.S01e01.Part.One.mp4",
       "telegramUrl": "https://abyssplayer.com/IZZpM08ZB",
       "trailer": "https://www.youtube.com/watch?v=WbPBAV0QXuQ",
       "slug": "strained",
@@ -60909,7 +60914,7 @@
       ],
       "watchUrl": "https://agasobanuyenow.com/embed/movie/ghosted-by-sankara",
       "downloadUrl": "https://anonsharing.com/file/2d87ce6d79b46b90/Ghosted.mp4",
-      "downloadOverride": "https://download2286.mediafire.com/o87fnvj1o8kghYOYe78DuIFhX6a2MofqNsnHgNIY91lpnxLEikJ8gaZrQ4LbEOVpxgg4x9tZO8nzc546I7ZtFqM7-reD4LFMsMO8aPrg8FTYgUtsvnUpvh6yXygpFQpG7Rhz5EcKXdaROF2GpUmXhGV6vAg3OHCoZXEkHjYsTW9X5lI/isfzbi4losb05jj/Too+Good+To+Be+True+S1e1.mp4",
+      "downloadOverride": "https://download2286.mediafire.com/l8upmdlq15wg2z2JybF9LSlGBxTFc4TgXwCCSL_1pzM5Pl_thL09owij26fYkum3a1CKqGbetsb5jOYJU-wtQzno5s_VaVHhHQGrqkLjE2QyierPh3bZmNqcakdsZUPD5bPfWBG5d3V0rY2Sc9DNysqoe_ug3MWVrLVF91LPbcsn/isfzbi4losb05jj/Too+Good+To+Be+True+S1e1.mp4",
       "telegramUrl": "https://abyssplayer.com/iDplPHGP3",
       "trailer": "https://www.youtube.com/watch?v=IAdCsNtEuBU",
       "slug": "ghosted",
@@ -60937,7 +60942,7 @@
       "created_at": "2026-12-06T08:55:49.486318+00:00",
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/kill-boksoon-by-gaheza",
-      "downloadOverride": "https://download2269.mediafire.com/co2xoxbeesmgNWh4yPhsakAjXm8wOgc6cOqf9LImtrRZPAdk8EzCgpFBSc4IrUqx012sM60F4Fy1-zs-fv5tK8vP3Fh9NrJx7c9o-vA5Dgvdm6l9TyWj3EUWwtiZBTVrz-wz-kdiTRK5fAZVYzjidYor2HsoyDjvMIflzDsL7XvhEfU/327g90xrbw5qeqq/REALM%5C%27S+NIGHT+RAIN+DL+EP01.mp4",
+      "downloadOverride": "https://download2269.mediafire.com/lhsa4sacdjqgHjmgvGJNgq1pZT5M7zQU3__VBdWJB8XcSOkg3_xhDLZZh8jei8chGYeXMEGuM0WIVWGEb6dGczZH3ZbaaPaILOygMT5BYO7Rt_SoNINsL3Eql397Eh4Dm8imFyVuNHEme_5V9ilaAhxeGbLjK9W4BRNgnUFfum-O/327g90xrbw5qeqq/REALM%5C%27S+NIGHT+RAIN+DL+EP01.mp4",
       "telegramUrl": "https://abyssplayer.com/vbk8Yi_jQ",
       "trailer": "https://www.youtube.com/watch?v=6w2vM69JxpM",
       "slug": "kill-boksoon",
@@ -61320,8 +61325,8 @@
       "created_at": "2026-12-06T08:55:45.424227+00:00",
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/indiana-jones-and-the-dial-of-destiny-by-rocky",
-      "downloadUrl": "https://www.mediafire.com/file/cl8g4018iurwodm/Indiana_Jones_and_the_Dial_of_Destiny_A.mp4/file",
-      "downloadOverride": "https://www.mediafire.com/file/cl8g4018iurwodm/Indiana_Jones_and_the_Dial_of_Destiny_A.mp4/file",
+      "downloadUrl": "https://download1339.mediafire.com/ol1ikuapjtlgLatB-om2GhsZhdD_dszhXmHb0UII-EQefkBmjeGsGskikcWFS9OuKqVaxElQWAjbxMazGmDaF3MIYteyrW5zDHMcIKHeNmykFHaE0yPwFJ4eu777algUcSIV7k3QKTRWjlYg_AGOTjB87iaVmvW10LSiwHpM6un-/cl8g4018iurwodm/Indiana+Jones+and+the+Dial+of+Destiny+A.mp4",
+      "downloadOverride": "https://download1339.mediafire.com/m003hokjeiagm__eyxdh3LbtDBFgMey0zLCy3sMwXBWXy9yKuz1HWU2gdnylskf_K7GoH7P8MsCDlqaj9CM6BL4XIKhtAWqqI0i2q8KhWBPZpRT4lfhxkNdrHkP-S6egJaRqBHNV2IeFunz8_740MfKHCxi8xo8PoB4l6yQ8imQ/cl8g4018iurwodm/Indiana+Jones+and+the+Dial+of+Destiny+A.mp4",
       "telegramUrl": "https://abyssplayer.com/--A5mrhuG",
       "trailer": "https://www.youtube.com/watch?v=eQfMbSe7F2g",
       "slug": "indiana-jones-and-the-dial-of-destiny",
@@ -61511,7 +61516,7 @@
       ],
       "watchUrl": "https://agasobanuyenow.com/embed/movie/movie-second-life",
       "downloadUrl": "https://anonsharing.com/file/667d3b1b52a4c690/Second_Life.mp4",
-      "downloadOverride": "https://download1650.mediafire.com/m1bm6k33oezgxrQ2wub5kbVJg8yPHplVJaiKCAIZaycqVRnRj6Iaf17dAC52x_bNY9I9rE0Fj8M6gVH7glHU2kD1EpqSIH9BbvSz3nje8MTgByudbRiJMu7G3BVhperCSiNTX2fzYwjIU2GOCZToMfzvuhzP8cOS3GsqqFjpq4DrBYc/7k47h4s6pqxrbhu/TRIADA+2.mp4",
+      "downloadOverride": "https://download1650.mediafire.com/vvymspgbxeogcFRJamJITdBfaKrySXR67r9NAPkhekjMzVah2j2Ilg3i777NarILkXSUVae3fnJ61rGeE2dKK4MUwWioiZGe3duD6ZkQfRpRzzCIajHYghsOMIot-ag23wn0qX44G1re-e0epUdWMKYkRzKPsn7Xv2ruz-Mt3tOs/7k47h4s6pqxrbhu/TRIADA+2.mp4",
       "telegramUrl": "https://anonsharing.com/file/667d3b1b52a4c690/Second_Life.mp4",
       "trailer": "https://www.youtube.com/watch?v=YGYwY467y2A",
       "slug": "second-life",
@@ -65243,7 +65248,7 @@
       "desc": "In a city where fire, water, land and air residents live together, a fiery young woman and a go-with-the-flow guy will discover something elemental: how much they have in common.",
       "created_at": "2026-12-03T20:59:57.327907+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1Ghq1exn_j_1pVRAPZQqmuD3l6O8_n1xX/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1Ghq1exn_j_1pVRAPZQqmuD3l6O8_n1xX&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1Ghq1exn_j_1pVRAPZQqmuD3l6O8_n1xX&export=download&confirm=t",
       "downloadOverride": "https://media.agasobanuyenow.com/download/Elemental%20-%20Vj%20Steppin.mp4",
       "trailer": "https://www.youtube.com/watch?v=hXzcyx9V0xw",
@@ -70493,7 +70498,7 @@
       "img": "https://image.tmdb.org/t/p/original/gJqDeuPGddm2ORNqYRkTxRRsTkL.jpg",
       "desc": "An agoraphobic young woman must remotely aid a mysterious girl being pursued by a pair of unstoppable killers.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/give-me-your-eyes-by-professor",
-      "downloadOverride": "https://download1323.mediafire.com/zlw4bqg9o1zgSLhaDI24SpbYtMYBCPYJJ0V1MYZK1pdzOk_R69dM_gF43eYmr3_erJz1mwu4UATriJbhoxzO81Ow7F4h-MR9lTaMFcb_guaNVzh0u3IYxK8GWJrPkzHU58rxRPx87TEqhDAcJnVhe1L_Xu8KOJcNA4FJTvHOKiu9QU0/pvy6v1tqysn2c1z/TRIADA+3.mp4",
+      "downloadOverride": "https://download1323.mediafire.com/wazrq5btykkgJg-LYv1LKiHr6dVP9PZ9r6QYihdNt2Xfr177oQmN_Nbzk78hS6OXrniHBYuYCy8kKBEt9ncxc8LDi6WleDz4PZsRSYn17tZMcRLYojzi1kxU-BbIxdhn6o6lIGxdw9GfwockC4TZKGIMP9LLLwNNM4PVaI-h25-A/pvy6v1tqysn2c1z/TRIADA+3.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/Give%20Me%20Your%20Eyes.mp4",
       "server2Url": "https://abyssplayer.com/npkydC9Gs",
       "id": 795,
@@ -70529,7 +70534,7 @@
       "created_at": "2026-12-06T08:55:44.247951+00:00",
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/12-hours-by-b-the-great",
-      "downloadOverride": "https://download1591.mediafire.com/47cbhnvtkqbgdiel3X__LUnhf4Gq3squOC7YEYHZGAIoHKVAogTUD9J404Y3UdA8yFuphFJbax8mbT60HICbrMMiqILQetZStuehIhxgOxABgXwQwh6bIrkBwzgvBbr8hJD9MTkvL1jhCsnxdTE4SPJ1OOQneLVICNTq1hP5s1Bl4KU/mws3jttsr5vb5u2/Tempest+Ep1.mp4",
+      "downloadOverride": "https://download1591.mediafire.com/45oagem4mtqgk868qlnaGWnsYH1H48Kv2VgKVXnSL7o3AHQA3i4J7bd4rLUV_UyJAsAtYt7PYxCOll-Gw5r1u5rqTYVAQBk4Q0p0QeZDmGvr3Zoud2f-5mxlYJQDiHcF-Lf-D1b4Bj6eghDcnxyIVKS2GGWOjFwMpqPU1rKiUj6P/mws3jttsr5vb5u2/Tempest+Ep1.mp4",
       "telegramUrl": "https://abyssplayer.com/2P845Yohh",
       "trailer": "https://www.youtube.com/watch?v=6vwSrZ_C3QE",
       "slug": "12-hours",
@@ -70618,7 +70623,7 @@
       "img": "https://image.tmdb.org/t/p/original/9HFFwZOTBB7IPFmn9E0MXdWave3.jpg",
       "desc": "1945. A U.S. military cargo plane loses control and violently crashes behind enemy lines in the middle of the German black forest. Major Johnson sends a squad of his bravest soldiers on a rescue mission to retrieve the top-secret material the plane was carrying, led by Sergeants Brewer and Walsh. They soon discover hanged Nazi soldiers and other dead bodies bearing ancient, magical symbols. Suddenly their compasses fail, their perceptions twist and straying from the group leads to profound horrors as they are attacked by a powerful, supernatural force.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/warhunt-by-cyber",
-      "downloadOverride": "https://download1478.mediafire.com/dagv159d9szg_ANVAAqLEMwTWtPi_fxKCm5VZpDoV2Hm4G8RKR1eSIqYjtmUBNd3jtooOcUkLtZpO62mweYmByEzQzt3itBvDYJo3l6g-n3Ky79JmoeE3VW7Ds2DJd7vTf79vdsldRDKvPGJca0GFhCVHhs5iLE-BRBozDsYjIdy0Y4/uej7qypjuuye5ub/TRIADA+4.mp4",
+      "downloadOverride": "https://download1478.mediafire.com/gv5vx6twx2egsXb745xGmmZuXqI_C0p0QS-hrO8cDYCdgWATOr1Bu7Qm-bEmblTHK7FhvQ61lUxSAZbYIjqpczJ8elhDvodB2qN8ORIklCa9PYaRqGONKz87GwClrKg9J3z4pBr0gvwTWnNxALHvKh0dqxoCqNT6Xmgum6FVM6pv/uej7qypjuuye5ub/TRIADA+4.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/WarHunt.mp4",
       "server2Url": "https://abyssplayer.com/10Q1Hf0i5",
       "id": 842,
@@ -72920,7 +72925,7 @@
       "country": "Australia",
       "img": "https://image.tmdb.org/t/p/original/rJ5lpj1VMdeG5nQpN7ztv2P0Dh0.jpg",
       "desc": "A group of officers in a labyrinthine top-secret prison must fight for their lives against Hatchet, a brilliant and infamous high-value detainee. When he escapes, his mysterious and deadly agenda has far-reaching and dire consequences.",
-      "watchUrl": "https://drive.google.com/file/d/1ls43XDHlMvpH_4asWzZ0bHtDL3iQ7zii/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1ls43XDHlMvpH_4asWzZ0bHtDL3iQ7zii&export=download&confirm=t",
       "downloadOverride": "https://media.agasobanuyenow.com/download/Black%20Site.mp4",
       "downloadUrl": "https://www.mediafire.com/file/idqcmt4uyo24crk/Black+Site+A.mp4/file",
       "server2Url": "https://abyssplayer.com/LwkpCtl7-",
@@ -76005,7 +76010,7 @@
       "img": "https://image.tmdb.org/t/p/original/qlXenN6jjgbsIyEJxBjkfkEU0q8.jpg",
       "desc": "Nicolas Shaw is a retired U.S. special operative who becomes part of an elite 'invisible' team that quietly takes out the worst villains around the world.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/trigger-point-by-cyber",
-      "downloadOverride": "https://download2390.mediafire.com/4y8cok3fg2ngTxNRI9dY-jsSgX0pZcZ2RtpiEK12NV8_z5QLHTgjmiUyfqoGZ3q3lrTifh7tjAcFbqu2lYxZMpiGAXKlnjYb3WXJjTtCrM8oyILqJgnV7ZLkZ45LpbM1tG357iDviwH6hogxt_z4v_PcZ2qzru-Fx_jaxVvNIZUvT_0/qjqkxfxpn315gns/Vis+a+vis+S1E1+Hd.mp4",
+      "downloadOverride": "https://download2390.mediafire.com/npvwahrcalmgnMD67eEYq9hLuAytRCtJLXVYWla9mAdrJcQcafY6ph4kIYkHxVYQfbRT8wV14cej1SLoVt4yu9oqYlToMkTKaIud486b_kIosFtjrT8FwsANHP9YMQDH1Z2wZaonNdc6fTypls2XjUUiffpuJICb3sNduQtsrIM/qjqkxfxpn315gns/Vis+a+vis+S1E1+Hd.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/Trigger%20Point.mp4",
       "server2Url": "https://abyssplayer.com/9nfNBeCUM",
       "id": 502,
@@ -77785,7 +77790,7 @@
       "desc": "A woman with a mysterious illness is forced into action when a group of terrorists attempt to hijack a transatlantic overnight flight.",
       "created_at": "2026-12-04T19:39:14.120401+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1eZQw-eIHTJZCCJDwIIvH7G_Sz6h0sN_y/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1eZQw-eIHTJZCCJDwIIvH7G_Sz6h0sN_y&export=download&confirm=t",
       "downloadUrl": "https://www.mediafire.com/file/yq5p0va20qf34y3/Blood_Red_Sky.mp4/file",
       "downloadOverride": "https://media.agasobanuyenow.com/download/Blood%20Red%20Sky.mp4",
       "trailer": "https://youtu.be/U8M_1eyrBtQ",
@@ -78341,7 +78346,7 @@
       "desc": "Armed with grit and street smarts, a fearless daily-wage laborer defies the odds to conquer a ruthless red sandalwood smuggling empire—until a relentless police officer arrives to bring him down.",
       "created_at": "2026-11-26T13:46:24.53977+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1cMRwRP8ne-9eooy1rGfrRwGrLBovbU0B/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1cMRwRP8ne-9eooy1rGfrRwGrLBovbU0B&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1cMRwRP8ne-9eooy1rGfrRwGrLBovbU0B&export=download&confirm=t",
       "downloadOverride": "https://iframe.mediadelivery.net/embed/539190/f3ef5f41-c9fa-4d86-82bc-9c6e403a5146",
       "trailer": "https://www.youtube.com/watch?v=pKctjlxbFDQ",
@@ -78356,7 +78361,8 @@
           "episode": 1,
           "part": "A",
           "title": "Part 1",
-          "url": "https://iframe.mediadelivery.net/embed/539190/f3ef5f41-c9fa-4d86-82bc-9c6e403a5146"
+          "url": "https://iframe.mediadelivery.net/embed/539190/f3ef5f41-c9fa-4d86-82bc-9c6e403a5146",
+          "dl": "https://iframe.mediadelivery.net/embed/539190/f3ef5f41-c9fa-4d86-82bc-9c6e403a5146"
         }
       ]
     },
@@ -80730,7 +80736,7 @@
       ],
       "watchUrl": "https://agasobanuyenow.com/embed/movie/movie-the-ruins",
       "downloadUrl": "https://anonsharing.com/file/b8532c44cbfc13c1/The_Ruin.mp4",
-      "downloadOverride": "https://download2389.mediafire.com/795tzlwph6egDqLduZ1iC2QMULvRG90WytKYXlDDIA30mC2TlGgC_f5dFf6ii-aMfoJwppHCd8cIvvvfEqjZLtEcuUYZlA4hYhkCuylUx5XH-88bh-ZhKLPshISqNQxKYOPx7MeB9XnN_ReF0zrbSAhzeArK6ttVNCC0lt2pV7Y30zQ/d4xwfhftvg1u070/Designated+Survivor+S01ep01.mp4",
+      "downloadOverride": "https://download2389.mediafire.com/if67c480j7pgSpq_Q1wKK5Fp0BqpB9gnOCnOaZuE-D4HxkG6-8FsZoIb4eYCTjXE8UMEVqnMTKORggfHJev0GGxefjr2djbPfuxQMiG2iN1pj6glgmf-cmyJqUdo8OM9hRJkXJduq5DWS9Wh_zLbaI03aXQk5KznM6VegG1s4tIC/d4xwfhftvg1u070/Designated+Survivor+S01ep01.mp4",
       "telegramUrl": "https://abyssplayer.com/sd7fJ4iyk",
       "slug": "the-ruins",
       "source": "supabase",
@@ -81760,8 +81766,8 @@
       "desc": "Rachel gets into a small argument with the stranger on the road. But the man turns out to be mentally unstable and makes her a target of his rage, killing and…",
       "created_at": "2026-12-05T09:34:23.067461+00:00",
       "coming_soon": false,
-      "watchUrl": "https://www.mediafire.com/file/lm3q6eg5uj5s7yj/UNHINGED_A.mp4/file",
-      "downloadUrl": "https://download2272.mediafire.com/f1xfrypwd4agGiNhaAZWUeOtsQq_DvOzwJV_SZWi_RO0BcOtwUEKprcjm4POqf92KqNVcXpzl7p-WuhudbJBBhokGcQmWGY6vYTB6gz_r0iydkSsyQZFkWN8O_SRpBUBDe5Ns1-YPqnc-XW_NBzjJZ3rhDih9WQVXDoy1WEzl2RQOwo/lm3q6eg5uj5s7yj/UNHINGED_A.mp4",
+      "watchUrl": "https://download2272.mediafire.com/p0oyxq9vtnmgVuQJKBBgxr_dFQboQeNw2TPLZxbxH7en7l_JJMINJhuuXoUPe2V5phsvPlRWe-ZCP---AXnIW53KMYHksMvzLieroIDndKgKo5bQ55gWTLCbNJzXauZw3NBqCzybD49ULHedvM-HM3h5Anzhn7Erszju8LrKEAWn/lm3q6eg5uj5s7yj/UNHINGED_A.mp4",
+      "downloadUrl": "https://download2272.mediafire.com/s3zjbo3rlskg_G4g2ondMwqq3xlH_BzJXk7EMNlHL-0P2wKPy0VItvoO5NcTKh6tC4wSee372CKinoPsc0RtbqTqF_8jX5lUDtttHWQ8LW6HtWfN4pMh_SsmodaHj_GhWrPfwnU95oXKeMpl7OSJ2BSxLDz5dBsZt4u1kL3sV-c/lm3q6eg5uj5s7yj/UNHINGED_A.mp4",
       "downloadOverride": "https://media.agasobanuyenow.com/download/Unhinged.mp4",
       "trailer": "https://www.youtube.com/watch?v=vNJ0szhjvdM",
       "slug": "unhinged",
@@ -85601,9 +85607,9 @@
       "desc": "An undercover agent and his partner go after a thief who has stolen 2,000 crore rupees. Soon, they realise that the case is linked to the death of a crime lord…",
       "created_at": "2026-12-05T09:29:28.035158+00:00",
       "coming_soon": false,
-      "watchUrl": "https://hgcloud.to/e/dwftxielm1uz",
-      "downloadUrl": "https://www.mediafire.com/file/gnezckdjd3pntnw/Saaho_Rocky.mp4/file",
-      "downloadOverride": "https://media.agasobanuyenow.com/download/Saaho.mp4",
+      "watchUrl": "https://iframe.mediadelivery.net/embed/747755/2a62ea28-29a3-4266-8978-d61918d7d927",
+      "downloadUrl": "https://vz-9500e621-42b.b-cdn.net/2a62ea28-29a3-4266-8978-d61918d7d927/play_720p.mp4",
+      "downloadOverride": "",
       "trailer": "https://www.youtube.com/watch?v=lOUrPTdg3bc",
       "slug": "saaho",
       "source": "supabase",
@@ -85707,7 +85713,7 @@
       "img": "https://image.tmdb.org/t/p/original/nM6Mf4UIp8Uw6Jgw40WlY9OnQOS.jpg",
       "desc": "On his journey to the Russian Far East, an English traveller enters China where he makes breathtaking discoveries, meets with deadly martial arts masters and e…",
       "trailer": "https://www.youtube.com/watch?v=ZeNzcSHfF2w",
-      "watchUrl": "https://drive.google.com/file/d/1ecpuogWOTYKgyWzbhBhMrO_VePlQXFHg/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1ecpuogWOTYKgyWzbhBhMrO_VePlQXFHg&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1ecpuogWOTYKgyWzbhBhMrO_VePlQXFHg&export=download&confirm=t",
       "id": 2055,
       "genres": [
@@ -85719,7 +85725,8 @@
       "countries": [
         "UK"
       ],
-      "coming_soon": false
+      "coming_soon": false,
+      "downloadOverride": "https://drive.usercontent.google.com/download?id=1ecpuogWOTYKgyWzbhBhMrO_VePlQXFHg&export=download&confirm=t"
     },
     {
       "title": "TRIGGER WARNING",
@@ -89937,10 +89944,10 @@
           "title": "Part B",
           "url": "https://drive.usercontent.google.com/download?id=1B-OTMPZdpCLHd6PaosaZPMPOesQyOiX_&export=download&confirm=t",
           "dl": "https://drive.usercontent.google.com/download?id=1B-OTMPZdpCLHd6PaosaZPMPOesQyOiX_&export=download&confirm=t",
-          "watchUrl": "https://drive.google.com/file/d/1B-OTMPZdpCLHd6PaosaZPMPOesQyOiX_/preview"
+          "watchUrl": "https://drive.usercontent.google.com/download?id=1B-OTMPZdpCLHd6PaosaZPMPOesQyOiX_&export=download&confirm=t"
         }
       ],
-      "watchUrl": "https://drive.google.com/file/d/1LoSX-f-3EFQoKlvS-qMYD5apxk5jx_kH/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1LoSX-f-3EFQoKlvS-qMYD5apxk5jx_kH&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1LoSX-f-3EFQoKlvS-qMYD5apxk5jx_kH&export=download&confirm=t",
       "trailer": "https://www.youtube.com/watch?v=QwievZ1Tx-8",
       "slug": "avengers-infinity-war",
@@ -90080,9 +90087,9 @@
       "desc": "Robert McCall serves an unflinching justice for the exploited and oppressed, but how far will he go when that is someone he loves?",
       "created_at": "2026-12-04T19:36:55.438848+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1uHsf7Lvo0MpUPy5heCARKw7vgvK2Ho7R/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1uHsf7Lvo0MpUPy5heCARKw7vgvK2Ho7R&export=download&confirm=t",
       "downloadUrl": "https://www.mediafire.com/file/wxbi4cu1n42p4i2/EQUALIZER_2.mp4/file",
-      "downloadOverride": "https://download1511.mediafire.com/vrnwfl8mcmmg4w918Me96YLG1SiOtYM10BG5YlIvxpAyJeXQkqbBbp2Wcs8Wl9ewV6RpkQVHAKLBRChcY3XNhwM_yG86_NUba4Sgib-qXRNf3sE9Ib24lnsWKPN6LFfjJCh_CNux2825LD0YUPuz9qePdC7UJpH2LbjJiLXDuFbT3RM/qalu4wf4mkwf1d3/The+Equalizer+2+A.mp4",
+      "downloadOverride": "https://download1511.mediafire.com/t47xvw9g6o8gnSAM0-hka09amfrad6SB80Rb4-sq1YHh6elFqBZZvkaeoZV08xtArodcx_T4AQNQinWezd5yVbfUcN6-wpRc2d39PjU6oUDQf9zbpUK-luhfwiBVobOPaN-euxl6w7Or7hvXIF6UT8-TTYLXDkV65qEdpktNleM/qalu4wf4mkwf1d3/The+Equalizer+2+A.mp4",
       "trailer": "https://youtu.be/HyNJ3UrGk_I",
       "slug": "the-equalizer-2",
       "source": "supabase",
@@ -93447,7 +93454,7 @@
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/unseen-enemy-by-mr-fire",
       "downloadUrl": "https://isatafilez.my/files/series%2F2025%2Fmrfire%2FUnseenenemy_A_By_Mr_Fire_mp4.mp4",
-      "downloadOverride": "https://download2393.mediafire.com/abtvfdu5afighAGTPe2Zf6-m2RnEhKNsguUKGz1cT_lyE-y4Xwa1appEzC9b6GIxFy7jBSlmxN5AypJujlMh1M4tPbT5wrdhqTKma59BuGRvdbUdhARD0MbiUSfRVA_dIBjDEZOeME22Qw3Ul5flyZ3vFfsd8YNZkUwfYp-KAQEu6Hs/745vsopwakb27yk/S.O.Z+EP1.mp4",
+      "downloadOverride": "https://download2393.mediafire.com/7f992vfcrnggdKJnNSmG4FJZrwJ-6VpJmbFlUs3gp-4MkR9qh-DDILXlLEI7XLoEFli8czxsOWZUAfe4hcEGcu3sxWbiMl4-nzYv1B4-vkj4LifWJaXjeTvnwP5ybq8_QNM2iovhODZgHOCWlhj08LAIU3Nwfsn3WC09MpY9kBnv/745vsopwakb27yk/S.O.Z+EP1.mp4",
       "telegramUrl": "https://abyssplayer.com/6ivy1K_D1",
       "trailer": "https://www.youtube.com/watch?v=zsB1sYSHEAM",
       "slug": "unseen-enemy",
@@ -93668,7 +93675,7 @@
       "img": "https://image.tmdb.org/t/p/original/yGdFpSXAPts1PnSiEV3mYf3BIE.jpg",
       "desc": "Jeeva is an engineering graduate with loving parents who seem to have an obsession with the retro era. The girl he falls in love with, Jo, lives with her sister's family. But what happens when their lives start mirroring with another couple's?",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/okka-kshanam-by-siniya",
-      "downloadOverride": "https://download1582.mediafire.com/osbxjy4z44ogIf9ESpc6XVbmHNSEDZLrI20uYT1kPrJ0pGmnoj2SX1VhXW7LMk_iDdSvmN4V2R1fHOkgcwGOY6TBEonHoydwptxGz-TZvf4mcW7IV15_qh7a535e74kTDebZJwC7f2w2Txfay7ojiRu_Hdy6kfM-gMiLP5KElV5w1rw/b59ek9hcn0qnf2b/Triada_ep7.mp4",
+      "downloadOverride": "https://download1582.mediafire.com/48cm590k12xgLbHB8eslWfWNuEEPQYnEMDkwJ0zOe1_78BV2NTc_oxfGxwntr02B8NxeKTtD0cfWumQ3UReQFWopu36Y8UjAghUoQtOnuu59Y9YDZsC987PmVW0PTaGmOn_UjX94KX_lENsPkFNa5RfkvGpqdfCm6AWZrXgG6cJY/b59ek9hcn0qnf2b/Triada_ep7.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/Okka%20Kshanam%20-%20Siniya.mp4",
       "server2Url": "https://short.icu/mVCqRcB_u",
       "id": 821,
@@ -106994,7 +107001,7 @@
         {
           "num": 1,
           "title": "Episode 1",
-          "url": "https://drive.google.com/file/d/1Ao9ybl69HX_xYthWZW9bHX5EwKsunw9P/preview",
+          "url": "https://drive.usercontent.google.com/download?id=1Ao9ybl69HX_xYthWZW9bHX5EwKsunw9P&export=download&confirm=t",
           "dl": "https://drive.usercontent.google.com/download?id=1Ao9ybl69HX_xYthWZW9bHX5EwKsunw9P&export=download&confirm=t",
           "added_at": "2026-12-05T09:21:53.227Z"
         },
@@ -107006,9 +107013,9 @@
           "added_at": "2026-12-05T09:21:53.227Z"
         }
       ],
-      "watchUrl": "https://drive.google.com/file/d/1Ao9ybl69HX_xYthWZW9bHX5EwKsunw9P/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1Ao9ybl69HX_xYthWZW9bHX5EwKsunw9P&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1Ao9ybl69HX_xYthWZW9bHX5EwKsunw9P&export=download&confirm=t",
-      "downloadOverride": "https://download1324.mediafire.com/875fbt4sdgigOgalUlfi65MWUZdoX33khWYKmOzKlo2h8YqgU5-ilS-iH1sUmO6gBTv8n5iweP5tsICj_WyC80UNs0fGdgS8n4G6us1Z6j0_RPsSFKWLa5NBZ5FVrfM-ECSye2hz0wa50QrU1jVu9I15tfbJdjSMVAfaeNDDXGjl8HI/tnl68ai8q778zoy/World+War+Z+A.mp4",
+      "downloadOverride": "https://download1324.mediafire.com/xkow4mhd9c9gtFMhx42ukeVBACeeMRfYgR6jfKnWOdIIHLqjSMXxo9vbutCVYne5gJ24PqsUXSxZn5_7ABNU1QlnDkiSjIu9FG28Jcdkx7Uz0Umm8baB4UWk8dlO5CSnvlO61HBFuT1Wd-Uv2BoR1U68ayOoGP7Dvd__ltb2kF0/tnl68ai8q778zoy/World+War+Z+A.mp4",
       "trailer": "https://www.youtube.com/watch?v=fAnIW-f0ibc",
       "slug": "world-war-z",
       "source": "supabase",
@@ -108853,7 +108860,7 @@
       ],
       "watchUrl": "https://agasobanuyenow.com/embed/movie/taken-2-by-vj-eric",
       "downloadUrl": "https://iframe.mediadelivery.net/embed/747755/5deb0e18-a43a-4ad2-b858-bbbf76f419f8",
-      "downloadOverride": "https://download2297.mediafire.com/xec690d7opcgzxziEckFYcTOG_EgnGXIeITfJoZeEVxF0RnbCXNX1XTV9aoIDoglpUJesHGGcwN_JjXXSYQeDw6JBubh7Ri8tJ9rmUIBjeJXOdkASzn05drooSwxq9mjrP0znw0cphk3eOr1AiQnazk0e8JX0LQZjI-zYy89oW9Zybw/sni1maqv7y65zmp/Vis+A+Vis+S03+E01+Hd.mp4",
+      "downloadOverride": "https://download2301.mediafire.com/g7o75lypydxgtpN1LGf9q9Wyp6znD1BB8WXeLZk9-1XpJbqQChF06FFvIPm-gjsi-rc2t6CGjM3G2g6-TidP6VWPUiw6Z8u9CbhXY3mBqKdxeTIVXY2ATxyRIgbZdoEaH-p8zep0GrYIusTP0otjrxJxqUIDy14DZn3Pw7YTjUde/sni1maqv7y65zmp/Vis+A+Vis+S03+E01+Hd.mp4",
       "telegramUrl": "https://abyssplayer.com/tya5__i00",
       "trailer": "https://www.youtube.com/watch?v=otHUjWVgIig",
       "slug": "taken-2",
@@ -108880,7 +108887,7 @@
       "created_at": "2026-12-06T08:55:49.486318+00:00",
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/atlas-by-kim",
-      "downloadOverride": "https://download2302.mediafire.com/poowv7n6vrwgT6Bn202xWTpe-f876GSrTI6rzQK_zqNoSMJoto2ioVbroJAdgmXV_e-NR9hzbDv7j1GT7DATktkHPiMD1_0tX3k6MvyxXUNL3ClfzhOzQiVlQJBzhR-RGbvUMDlOmXeJhI0RgsLpeelCQoLXCqlkhDe68Rl1OEqjtTQ/a7frbo07qkt5eyq/Coven+Academy+S1E1.mp4",
+      "downloadOverride": "https://download2302.mediafire.com/oyd8oyithukgEg5aIRErK-Z-qUwhrgwQBpm-y5eKbEv0srkRcdjWAvsZ9CexxKNHXg084tezxwi4mQzEjwnh-GlfCB4d7ggfpwwT1G0tlIkX4zGrY04a8KG_PUF4GexYgmINlx0fllL2GPOrrFGSgoQmXrJNsVmAY28efFnWDZ8/a7frbo07qkt5eyq/Coven+Academy+S1E1.mp4",
       "telegramUrl": "https://abyssplayer.com/XqSP6Sszx",
       "slug": "atlas",
       "source": "supabase",
@@ -113021,7 +113028,7 @@
       "created_at": "2026-12-06T08:55:53.471406+00:00",
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/race-2-by-b-the-great",
-      "downloadOverride": "https://download2264.mediafire.com/vlywh23ttwvg78uGRJsyeGItjb_BETqLMqimT3npmxyqtaPslcblBcn4T7d1clz3gFKifV4kmTnLmWCsfKIc59_1bm4mBfPNhhPrd0jU8iF9Yj20dDT0gDMj1h-QSpkwK9OcmnmDmhHzkAct152c22SW7arxgkSmP5DE2-hBwz3KpQ4/sk8kjwrhzyxf77l/TAKEN_S01_EP_01.mp4",
+      "downloadOverride": "https://download2264.mediafire.com/c1q6a8he0zlgV1zeXYYBwVo_p1wCmyhz4EGGb2PPkIGM1_urX_wfGlDNGYjm91-eU5QBCQgIdZ4phN4OynFNi-2bsAI-VZHvAf9vTZavh4abyay5JjCQvMqolDuHM80K2W77QF1zdOyoNYzVzE1BDM63Cr756UoVfgXxsd1ClZY/sk8kjwrhzyxf77l/TAKEN_S01_EP_01.mp4",
       "telegramUrl": "https://abyssplayer.com/xTqkGg8WJ",
       "trailer": "https://www.youtube.com/watch?v=e9L88V0yh1U",
       "slug": "race-2",
@@ -114768,7 +114775,7 @@
       "telegramUrl": "https://abyssplayer.com/vn-YouxB4",
       "created_at": "2026-12-06T08:55:49.486318+00:00",
       "country": "UK",
-      "downloadOverride": "https://download2280.mediafire.com/2l3558osdqrgnLcEgetGggaLjJpdNM58VjS3oe_MlkNQO22FUMMXNlrLEIiQqixSXYdIP1-ohGwvAP6-VMFKGnY3Q-6mTFI4U_cgNnHCmnbu1gFY_axOFaeyN4wgRcjxAFDgPuS4YSDoN8fioYPTpEV0xfLelDb6q8eLL_-nqchAC2c/yj9csyc1msjp5or/SENIOR+HIGH+1.mp4",
+      "downloadOverride": "https://download2280.mediafire.com/rr8ncu9nhduguz_wayE411LaufchvYuJaMoMrWXKrOnFh8Qj0dC2JZLghkswaA3gMbgUY1c80bK_v7sdol08wLmNk7IGRHFoGrgoc2heug4McRqRzak0IZfCaz7qdqMosOp7ETzGZuZWFzvPDty0L8C4BFhyQb0CmyZzcYUSL8fP/yj9csyc1msjp5or/SENIOR+HIGH+1.mp4",
       "countries": [
         "UK"
       ],
@@ -115248,7 +115255,7 @@
       "views": 0,
       "desc": "Mu mushinga w’ibanga wa Leta ya Amerika, itsinda ry’udusimba duto—meerschweinchen (guinea pigs), umusazi w’imbeba, n’udusazi—riba ryaratojwe nk’abajyanama b’ip…",
       "img": "https://image.tmdb.org/t/p/original/9Tly3ZXTTsQKM26fis8v9LR4GxG.jpg",
-      "watchUrl": "https://drive.google.com/file/d/1AljShlDyG47Ps0VyJAb1YTj7HTYcHHSX/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1AljShlDyG47Ps0VyJAb1YTj7HTYcHHSX&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1AljShlDyG47Ps0VyJAb1YTj7HTYcHHSX&export=download&confirm=t",
       "created_at": "2026-12-05T09:22:58.978317+00:00",
       "country": "USA",
@@ -115258,7 +115265,8 @@
       "coming_soon": false,
       "trailer": "https://www.youtube.com/watch?v=7GaEZ2e9Ijs",
       "slug": "g-force",
-      "source": "supabase"
+      "source": "supabase",
+      "downloadOverride": "https://drive.usercontent.google.com/download?id=1AljShlDyG47Ps0VyJAb1YTj7HTYcHHSX&export=download&confirm=t"
     },
     {
       "title": "3 Idiots",
@@ -121290,7 +121298,7 @@
       "desc": "Santiago dreams of playing professional soccer but his father wants him to support the family and earn his livelihood. Santiago must make a choice between the needs of his family and his passion.",
       "created_at": "2026-12-04T19:35:13.889585+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1HjcsR3qyw9W9p1TDIb5-TN8qm_HbysSt/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1HjcsR3qyw9W9p1TDIb5-TN8qm_HbysSt&export=download&confirm=t",
       "downloadUrl": "https://www.mediafire.com/file/jsl3ufzgtuvfpqb/GOAL+THE+DREAM+BEGINS.mp4/file",
       "downloadOverride": "https://media.agasobanuyenow.com/download/Goal!%20The%20Dream%20Begins.mp4",
       "trailer": "https://www.youtube.com/watch?v=4slq3RYc0TI",
@@ -121909,7 +121917,7 @@
       "img": "https://image.tmdb.org/t/p/original/jupG9sFT64YwM8PSkwkUD2wHcYD.jpg",
       "desc": "A CIA operation to purchase classified Russian documents is blown by a rival agent, who then shows up in the sleepy seaside village where Bourne and Marie have been living. The pair run for their lives and Bourne, who promised retaliation should anyone from his former life attempt contact, is forced to once again take up his life as a trained assassin to survive.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/the-bourne-supremacy-2-by-b-the-great",
-      "downloadOverride": "https://download1979.mediafire.com/ov43faozs0lgWciByxZeGqiU7gxtwmKuQH__hB6rZhPytWTkGJVhb6LFCgPjZ5IxXUu3-udGxT6bBuB7OGVn-9bTg8FlQCIjIHU_BZSi93PtwuHwaC0ejK4ex9brjvsFDTCd_isCu4HMTRb6QceNEfMYbqAA8uVQMWPgXomOeS7PUjY/iviz3p2ho1aql0v/the+continentaL+3BFINAL.mp4",
+      "downloadOverride": "https://download1979.mediafire.com/6wrxv65iteeg7FAAQU9o2EwYMQjFiD_wS318-j0JL2FcGDF0vndw_HoOBd_d-uNRdweVvRTJKgb3RA6Dh64fBA_aLtmTiK_LqFjVAOfMt3QkiuROXCD7DaEvlaN49TArB6hX5Am_Pz7XKE68hYM0ZRb--0YRq_uPIpHQTjWKz1I/iviz3p2ho1aql0v/the+continentaL+3BFINAL.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/The%20Bourne%20Supremacy%20%202%20-%20B%20The%20Great.mp4",
       "server2Url": "https://abyssplayer.com/-KvI-ZKws",
       "id": 782,
@@ -123149,7 +123157,7 @@
       "created_at": "2026-12-06T08:55:53.471406+00:00",
       "coming_soon": false,
       "watchUrl": "https://agasobanuyenow.com/embed/movie/footpath-by-yanga",
-      "downloadOverride": "https://download2388.mediafire.com/58yfmn874lygl4cHmX277WGOOwWSQ-_6K7_FirzGQh85S506cJaDRlFJ0n7Stq6wf1Jbka69nlkWclZwnw2djDBLf11VKijANJB1uEHfABmmY3EC7wQ-SyHJem7CeaHMHkiy-H5spZfpMXWZaJagS_7CnhYMHHd7d6wjLFh5sR9wiz4/soymvn6cupvayof/Criminal+Justice+Ep1+Hd.mp4",
+      "downloadOverride": "https://download2388.mediafire.com/t65jfjzg423gDrZGk9i2IzSRKp1zg-obXyxh-Xi2B_7Is2pOLAkvSZeORsehLP2cX9VyQTYX1br6VY69oYnEhSCPYsXksMRL4hbKmAjANlEoaVnQEXQB2sRu3hKLgI36f10JPPihkN-yCqvxJdtcHLswMl1czpiR3AaATBGgsR36/soymvn6cupvayof/Criminal+Justice+Ep1+Hd.mp4",
       "telegramUrl": "https://abyssplayer.com/WLRfrgLr1",
       "slug": "footpath",
       "source": "supabase",
@@ -124052,7 +124060,7 @@
       "img": "https://image.tmdb.org/t/p/original/vZVXCj3jXzIPJUHLaQohzt2uTM3.jpg",
       "desc": "In post-apocalyptic England, an American volunteer and a British survivor team up to fight off a brood of fire-breathing dragons seeking to return to global dominance after centuries of rest underground. The Brit—leading a clan of survivors to hunt down the King of the Dragons—has much at stake: his mother was killed by a dragon, but his love is still alive.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/reign-of-fire-by-savimbi",
-      "downloadOverride": "https://download1478.mediafire.com/w5zjt9lq4buge94TFCvKGPlMdy_Uh5i4zC9S50POIpZYVS3KTDv6TBMTQXvU6glMTle7icitWs9kaNUl9aCzgZI50FnMODabXin2vxZ8GJ4w0abyEBatd-pdJ4sOfjah9kq8N9skkc17Ocr959bxBrrdiXALVyQvsJ0CEdZZT4-IUBQ/dl6q0oi5gm7s6ur/Triada_ep6.mp4",
+      "downloadOverride": "https://download1478.mediafire.com/911mgu52yptg3jIxsoK_3yiAv031YRxIgYbksA4DM5jnbMMvpCZLSWncnul3mdhVAwW5hOsb0_0cwi8QDqZu2qKvuY-gAKeUV6uWYJKAzzYIULuJ4YXZa0d3jCdSuip1_OdL3ZDQThVxrlrRc71-BPa9QpoBT5tkfkpFLxKzSn4h/dl6q0oi5gm7s6ur/Triada_ep6.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/Reign%20of%20Fire.mp4",
       "server2Url": "https://abyssplayer.com/BN-SCtJSD",
       "id": 783,
@@ -128552,7 +128560,7 @@
       "img": "https://image.tmdb.org/t/p/original/wPmZYnaQpxwoHmwNwVhZ2IY0UbF.jpg",
       "desc": "Assassin Robert Rath arrives at a funeral to kill a prominent mobster, only to witness a rival hired gun complete the job for him -- with grisly results. Horrified by the murder of innocent bystanders, Rath decides to take one last job and then return to civilian life. But finding his way out of the world of contract killing grows ever more dangerous as Rath falls for his female target and becomes a marked man himself.",
       "watchUrl": "https://iframe.mediadelivery.net/embed/747755/7e0f9d80-04d7-4c1c-8def-bc07dfd29310",
-      "downloadOverride": "https://download2393.mediafire.com/rt7wkgpr3ppgCHgAacbYyUx8JWMKGWhzbeGN-r7HqR9FqEFu_-PE8Fi9kRkAPstzQBCguyHRBkOMJXEZkSj08KfgPha7GSQ2mRL9vI1ldRvEN1AC_77mltfA0VnaMKrztXDdm555elwESM5_ubkJfkJVtfqxQtIGtA8_9eHhK92BzQ/x44piw2s5ozcokb/Rings+of+the+power+S1-EP1+-+Shadow+of+the+Past.ts",
+      "downloadOverride": "https://download2393.mediafire.com/q8t6o5qw89xgp-m5gNwW96dw88QGFdFhko_jmQ-GD6VvQsakLLeaDQ-U8fG_W_6zBuB5dLQE7fpThKD488XAVXIWOyLE-yMgoA0_IcxSdFkDFeTr0mvCbmCk-wU_1uk1AClQXT3Zn1eDGgnNh7aMdKQAI7fae36DMx8gFdwMztnQ/x44piw2s5ozcokb/Rings+of+the+power+S1-EP1+-+Shadow+of+the+Past.ts",
       "downloadUrl": "https://iframe.mediadelivery.net/embed/747755/7e0f9d80-04d7-4c1c-8def-bc07dfd29310",
       "server2Url": "https://abyssplayer.com/q2h3fpgmT",
       "trailer": "https://www.youtube.com/watch?v=XCuD8Q_Y10Q",
@@ -129081,9 +129089,9 @@
       "desc": "After a bike accident, a young boy inadvertently gains possession of a check for $1 million and proceeds to spend it, unaware that the gangsters it belongs to are in pursuit",
       "created_at": "2026-12-04T19:40:00.5351+00:00",
       "coming_soon": false,
-      "watchUrl": "https://drive.google.com/file/d/1imR8R8ZqS-J_aoH1DvrQi8h1lti4AsDo/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1imR8R8ZqS-J_aoH1DvrQi8h1lti4AsDo&export=download&confirm=t",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1imR8R8ZqS-J_aoH1DvrQi8h1lti4AsDo&export=download&confirm=t",
-      "downloadOverride": "https://download1078.mediafire.com/50vc0br9cg1gFzaZslAPzcY4sNasd-ocAHmSJ7vIdZX_yJMdmon1bDsiFnU2sycc3PJdnK13blfz1ofIAH9w4KGk58nU_8XYwFVxSTUpJYizyV4iMhjiUBvMa6AoJw-vkaODwwxNwA8y_VSoTW70lQX3Y6NMsf2UlNa_mMZl2dK1m8c/igaa8p3cq37gr2v/Blank+Check.mp4",
+      "downloadOverride": "https://download1078.mediafire.com/jngdow1qgbhg5cBY_vtke64YjqT7ZyOA20gnUzeqhUfAw8zozArvhhpGE2UuUp-ZAmh4M8ueUP-1Sx35lILV9SXg4hXC0QTraItiRKekoBxSpKB0OmUZE5PpWsZFzs3qh0w8xAMnPB-Rm-x31OUIl552RhEpmpSgirX-4hfcmIY/igaa8p3cq37gr2v/Blank+Check.mp4",
       "trailer": "https://youtu.be/-Ym0HrNNY4I",
       "slug": "blank-check",
       "source": "supabase",
@@ -130322,7 +130330,7 @@
       "country": "UK",
       "img": "https://image.tmdb.org/t/p/original/7RDdwq0UFHOF6ijeq0ujUbsv65F.jpg",
       "desc": "Todd, a veteran soldier, and his unit are replaced by a new group of genetically engineered soldiers. He takes it upon himself to save his home when the new gr…",
-      "watchUrl": "https://drive.google.com/file/d/1EHAplLWK5T6pAD6b7wkBF-_sdVRlXJa_/preview",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1EHAplLWK5T6pAD6b7wkBF-_sdVRlXJa_&export=download&confirm=t",
       "downloadOverride": "https://media.agasobanuyenow.com/download/Soldier%20.mp4",
       "downloadUrl": "https://drive.usercontent.google.com/download?id=1EHAplLWK5T6pAD6b7wkBF-_sdVRlXJa_&export=download&confirm=t",
       "server2Url": "https://abyssplayer.com/FyK-OwYBg",
@@ -130452,7 +130460,7 @@
       "img": "https://image.tmdb.org/t/p/original/1i0e8YRKfLjneDmdWGBb4qk7PYb.jpg",
       "desc": "A boy learns Tae Kwon Do in order to defeat the gangsters threatening his family and the man who killed his father.",
       "watchUrl": "https://agasobanuyenow.com/embed/movie/young-kickboxer-by-lee-creator",
-      "downloadOverride": "https://download2268.mediafire.com/kxin80kse9vg1pRhxLO8osW3ESephaQuwEO9K7ZAwuwtJqEN1rSajN8p44Iz_ySfuXoobNUIR2f-V1uYpvuQz6cgP1RB7CCvJExtYEJxFk2i6mGio-XV-jJEypUphQeLkCpyBh9WBLuOThvTXJACf8UJdIZCYrAfl8agDJZ9b9cbLuU/mruo6b0hq0vdyyx/PRELUDE+OF+THE+WHITE+SNAKE+EP01.mp4",
+      "downloadOverride": "https://download2268.mediafire.com/3era771qi2ygnzJwA5dFoCe77y5V7t9palWdFSgL4pGvtQCw1KuruSyGOyzlnH-fhWeVOL1iHj0RPsb1CAzWNVrut8rIdV3eOSh09nZOrsnCIs8P2jrCrmD8ocP1BNo-Mttw77wwwAvK6MmHAR_OxeTWRPyQoEgKa4lJMjhxn4YD/mruo6b0hq0vdyyx/PRELUDE+OF+THE+WHITE+SNAKE+EP01.mp4",
       "downloadUrl": "https://media.agasobanuyenow.com/Young%20Kickboxer%20-%20Lee%20Creator.mp4",
       "server2Url": "https://abyssplayer.com/p98ybu6rz",
       "id": 605,
@@ -223738,266 +223746,266 @@
           "num": 2,
           "title": "Episode 2",
           "url": "https://hgcloud.to/e/oc9pm95a7u8w",
-          "dl": "https://www.mediafire.com/file/6sldnpa2jrrixqs/HOMELAND_S03_E02.mp4/file",
+          "dl": "https://download851.mediafire.com/60hmqmectdygtHm7PFl03Opdeqg4hW-tUxq8WrgRwkJpfrG_dvAhN4ROHkpFF-pWXFROBYX5malwwC_Lw6np3xvruJ1yykV8x3NMeAsYFtHScAmrZJjPanBu8E70s4RRhr5FcO6-1FkLMMcqjJhHfUbVN3OrLs_EC0kXLppP8Bk/6sldnpa2jrrixqs/HOMELAND+S03+E02.mp4",
           "added_at": "2026-12-05T09:37:37.842Z"
         },
         {
           "num": 3,
           "title": "Episode 3",
-          "url": "https://drive.google.com/file/d/1bsaBgpdwZy0AT2MHiX1tS_HlXSDxKmW2/preview",
-          "dl": "https://www.mediafire.com/file/qsg9fq5e8bs478f/homeland_S01_E01.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1bsaBgpdwZy0AT2MHiX1tS_HlXSDxKmW2&export=download&confirm=t",
+          "dl": "https://download2282.mediafire.com/bgcutf7ulp6gKigdUiwxyDgdJ3EIQZIE8RA6ysGCfT5i7DDJxXcB7275osQRIiHKjBuRRoqdgph0pWziTNMU53wQLrWY3J1i0t5YZOyQBf0AmzSe9k0QMzFz1jD91z8MFB8Y02z4fqFBJSXlvMmeDYr4PezSNRoSRL_5h1l60Q/qsg9fq5e8bs478f/homeland+S01+E01.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 4,
           "title": "Episode 4",
-          "url": "https://drive.google.com/file/d/1tqQLrok3IcSKwvnN3xyVivZykebCtxh5/preview",
-          "dl": "https://www.mediafire.com/file/s8j9aer8jfrp9az/homeland_S01_E02.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1tqQLrok3IcSKwvnN3xyVivZykebCtxh5&export=download&confirm=t",
+          "dl": "https://download1324.mediafire.com/iyqq4hwixp9gaPIjJlwBhUdTblHW1YblzAz5ijkAA2W8SSw-qro9Vrz_3LJFEfEJpXgID8zaFszNKJ8ihjEelVXuedXsgazcOrZSpvg1ByIdsExBDCig7hhmKMpK4hi-Jv5JJ2yhVYGkgWKPeyQg-rw94pUGCMe1op2YEWeJcWI/s8j9aer8jfrp9az/homeland+S01+E02.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 5,
           "title": "Episode 5",
-          "url": "https://drive.google.com/file/d/1PlQ6Wrakl1mXUBuTnE_T2mVGTe_ik_gR/preview",
-          "dl": "https://www.mediafire.com/file/bpsgdtxi0u90t1e/homeland_S01_E03.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1PlQ6Wrakl1mXUBuTnE_T2mVGTe_ik_gR&export=download&confirm=t",
+          "dl": "https://download1649.mediafire.com/wrhp46ifa6zgILKtrp0S8cQlXZc0Hqiv3raYJgCB0A_nLThUy15awzpAKHSnsesRxUQ1xSvcipFJsIJxzaqvxAjgYSUVeJlqJjN3PA65vhFvjgh3JsTEbqosoe7BT62R-p1z02YoPAKxuhG-OKzAQdC-A2-CJ0axAkQEXYpniJ4/bpsgdtxi0u90t1e/homeland+S01+E03.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 6,
           "title": "Episode 6",
-          "url": "https://drive.google.com/file/d/1btXIHgKdWDrI3TPHuLqkjfHWioJxIKp4/preview",
-          "dl": "https://www.mediafire.com/file/wl1psv5ks5q5x3v/homeland_S01_E04.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1btXIHgKdWDrI3TPHuLqkjfHWioJxIKp4&export=download&confirm=t",
+          "dl": "https://download1322.mediafire.com/wi2vgh83ub3gFyndrZKPhvJ_6qtvLbGmNNqXfNPluPyCgoZ92fPO_byp4xv3XIUTOCeytSh1Db8Dk2vg4VkhR1Ai3IguEqO-7tEa9Wvh1MqkTMiFbU8jJkC0ylE0u0oK8CH0YhEhojrqRQ6aOiZf3ugq11ejyYCq2aIlMvU0djk/wl1psv5ks5q5x3v/homeland+S01+E04.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 7,
           "title": "Episode 7",
-          "url": "https://drive.google.com/file/d/1z4ArCXwswQBguP41JyYgAeB6UYXzTNZ4/preview",
-          "dl": "https://www.mediafire.com/file/0c5aas9vr4zciko/homeland_S01_E05.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1z4ArCXwswQBguP41JyYgAeB6UYXzTNZ4&export=download&confirm=t",
+          "dl": "https://download1638.mediafire.com/5fpwgfqzinlgDkAvnfxgkP26LfWjIWH5hpuaPxPYfpdjoHRt9_8tw4YcqM6RAaQ7ZfO2igPbvLcJTOEc8Nu9nT8y6I_O5g8KY8na9-PGBnCXNgkBctzz1vC7oqXzC6k0zFto9-W7Zz7gJeXKLzQdwwKk5tJEPikJzEN2Iyy8ZC8/0c5aas9vr4zciko/homeland+S01+E05.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 8,
           "title": "Episode 8",
-          "url": "https://drive.google.com/file/d/1BljqytPzw8fHXJgJeGMdjqP35RJ0_OCw/preview",
-          "dl": "https://www.mediafire.com/file/t24kket1nhkpzjs/homeland_S01_E06.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1BljqytPzw8fHXJgJeGMdjqP35RJ0_OCw&export=download&confirm=t",
+          "dl": "https://download1588.mediafire.com/t4ihmx3nshzgLyV4_i0hAGaNHa3_BD4G1IQweq9h0gtX7bwqCm_0YQFLkI9r7yzGyQArHd3DUw-Sz2l6yiHQoosXZQtUAy7HdA7Km2TMnY4OnDcmpwQyO8FH9ceks914Aw5n5tP5-8t6abaNo6hl0kwvkkklHYQLCp2PEDMxqCw/t24kket1nhkpzjs/homeland+S01+E06.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 9,
           "title": "Episode 9",
-          "url": "https://drive.google.com/file/d/1Bvh38Vznu5apWxhKoohkOjPED8HwGEr9/preview",
-          "dl": "https://www.mediafire.com/file/478l2ms31vx1nz8/homeland_S01_E07.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1Bvh38Vznu5apWxhKoohkOjPED8HwGEr9&export=download&confirm=t",
+          "dl": "https://download1507.mediafire.com/g5qmlbmhruigR4l0BqqxRyjHLh0Hn60bfQKpJqL5Uve8wb99bMl1NBxD52E4abzh5E0QLbeR7CUUYcqImOHfVS9sGDAl2Nd2fYKxrFiOc2LuBENR8yYprnGDg_nKB8xS8-1rQtFblb--8hPrZkLiFs80fBGpSOJCUyDfKo2R1Qw/478l2ms31vx1nz8/homeland+S01+E07.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 10,
           "title": "Episode 10",
-          "url": "https://drive.google.com/file/d/1RH_wgiVI-O3n317OQP1OuQXJ5_QsF-iF/preview",
-          "dl": "https://www.mediafire.com/file/s1ftuj1h21wgv04/homeland_S01_E08.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1RH_wgiVI-O3n317OQP1OuQXJ5_QsF-iF&export=download&confirm=t",
+          "dl": "https://download1590.mediafire.com/krx7a1kin3ggQcJog1iyLXZrkdKLkeGeklu7tXjyJuv0do1WfvcCL4mhuUjNPz73Glaq06PdC45SroSEPt4lcUmQ5NhLzJXn5PEdj1plFZzm50nvOwKJZ8XGJObeETaXUUltNj4RYut4qt41N3__zYQnQ40HIl617jGy9SDGcGU/s1ftuj1h21wgv04/homeland+S01+E08.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 11,
           "title": "Episode 11",
-          "url": "https://drive.google.com/file/d/1y6H0CdhnaX_25PXhNOfDZ3XZFry_pDRU/preview",
-          "dl": "https://www.mediafire.com/file/jd9fbb593172r3p/homeland_S01_E09.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1y6H0CdhnaX_25PXhNOfDZ3XZFry_pDRU&export=download&confirm=t",
+          "dl": "https://download1078.mediafire.com/6y9jl103a1sg-xIVrCTtYBqr6VaKgNF7krsYHC2aMjHkJHDHZkKizX7t2opL29if81FrNkihWAzbpL7L_crvib3rHuzj3IxcBeSTvwcuSBesaD7xcl55xO1fbVtGJubn9Dw9U884zS6la1Lw8ktRTqEZnTkud8MRNyu8RD0BvEE/jd9fbb593172r3p/homeland+S01+E09.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 12,
           "title": "Episode 12",
-          "url": "https://drive.google.com/file/d/1qQ-oQhlgH_bGnwpoZt6cq8zHxfCM7GU5/preview",
-          "dl": "https://www.mediafire.com/file/8vcvle78dbxadir/homeland_S01_E10.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1qQ-oQhlgH_bGnwpoZt6cq8zHxfCM7GU5&export=download&confirm=t",
+          "dl": "https://download1325.mediafire.com/jdrsqsu6hcfgCXd3t7lTdkv4FYjm33BJMQCzvwu0xqjKnUJ1MPmi8bfHODXfREbH--xW8k8ADFE1Bj5FGB5UeOx9RDE7wtdwinBayf1rBzUN-3sYXhHyatgftdU3O-wboClc6y2Bje5dYQimEKE26xP8Mq-D0Z-m8ICcvm4YnQ/8vcvle78dbxadir/homeland+S01+E10.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 13,
           "title": "Episode 13",
-          "url": "https://drive.google.com/file/d/1kiC4NTKuLt1IX5NlOp53MWAAvaen2zSE/preview",
-          "dl": "https://www.mediafire.com/file/1u1cvbeee4cwcfj/homeland_S01_E11.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1kiC4NTKuLt1IX5NlOp53MWAAvaen2zSE&export=download&confirm=t",
+          "dl": "https://download1500.mediafire.com/xakdypn9765guBF5IxMADCcy-8DIShXDjfpJMRFv1jdipbxqkdzkM34dHRA8Gg3d_AqHWwD584q_pr4iDqcj0lntLKixnnmlBaM5-WtI_BbmakgIBTXl-YhPIYeKrZDu9br7pxK9Y6VyS97aVbCjYGpS-OccHZ_jtkL5k6sTRKA/1u1cvbeee4cwcfj/homeland+S01+E11.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 14,
           "title": "Episode 14",
-          "url": "https://drive.google.com/file/d/1g2mjkQyxPKzlI4KN4Gb4BhZDf_80FlrM/preview",
-          "dl": "https://www.mediafire.com/file/v5uw42eaq19dfmy/homeland_S01_E12_FINAL.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1g2mjkQyxPKzlI4KN4Gb4BhZDf_80FlrM&export=download&confirm=t",
+          "dl": "https://download2288.mediafire.com/l92c4g2or6jgZ7TDWgw0gRIMeb8d_f2pQzf61jrH-jVphd_UUFc7Ewhq1hf4swn7i_v3j2N_yLsfGY678m8yXK-UvG8pk0s2bloMoXYzYC7Ty3ei3vPfnWoaCbAeA6-jPfvd3hZGex4emkdLbHWnzseKwVH9cs_QExE6jBVP1cM/v5uw42eaq19dfmy/homeland+S01+E12+FINAL.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 15,
           "title": "Episode 15",
           "url": "https://drive.google.com/file/d/1C0Zc83PowaZHls3JRhi6SSzwxnsmh4jL/preview",
-          "dl": "https://www.mediafire.com/file/s7wmp56oa2h84q9/homeland+S02+E01.mp4/file",
+          "dl": "https://download2275.mediafire.com/3m8kzul2k6jgK0lBifLQwhKTeiw-Qg-QQOG5jUP_HfaKm7-iLnrl_wowdsuR3cpTpX3UQdmEj_TI-XT1zjhslREPEfyj8Ra095Wod1yKsnYhptklvX7skQqvegMSafcR6sK8A8Xgz7na_ND-oBpGPhD_0eEzdZ1X8GkkdOM3Irg/s7wmp56oa2h84q9/homeland+S02+E01.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 16,
           "title": "Episode 16",
-          "url": "https://drive.google.com/file/d/1a31Axg4tk_XgQd5DiSekCFDXEl-oyG0R/preview",
-          "dl": "https://www.mediafire.com/file/1dpkte1a3t05ul7/homeland_S02_E02_a.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1a31Axg4tk_XgQd5DiSekCFDXEl-oyG0R&export=download&confirm=t",
+          "dl": "https://download1500.mediafire.com/uk7emjinczrg8Y3DIlR8ZcsV4r1TYysNIbnmM10LFzC1Y9FGKfyZB6rLVEdTQeQTJDLI844cGCyqgauv3MlcuUybxBFHzD_sJhLAmK5tPz7Yd1PUiWyFPbgZU8BSLg5A5Qp5eCeQgSOsQTkXdFNs2PQ_n4DMVupjquYz7vn4Qlo/1dpkte1a3t05ul7/homeland+S02+E02+a.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 17,
           "title": "Episode 17",
-          "url": "https://drive.google.com/file/d/1dCgp-cFFb95LmtAHZIYJsQhwVtxiAsXp/preview",
-          "dl": "https://www.mediafire.com/file/866zau2trkzkq43/homeland_S02_E02_b.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1dCgp-cFFb95LmtAHZIYJsQhwVtxiAsXp&export=download&confirm=t",
+          "dl": "https://download1582.mediafire.com/i53b0q1fs8yg4IdpBBq1PdRcHaxX_FjaSp6cH9GIB2TfxIoLGmdOGW8CpPy-yIxJZiiWVyHqFZGWx3t5dabp45LA3F3TYg2kPihd0I7TyuCcO6rUZ_Gw5VjsDjT9Koq1wl2A6JbyDn4gBQhVOnt9dWnB50KEfxG1mPZGBDuiOPs/866zau2trkzkq43/homeland+S02+E02+b.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 18,
           "title": "Episode 18",
-          "url": "https://drive.google.com/file/d/1F2gI100zhB8GeiMBH07wGWfwRoPVRfQO/preview",
-          "dl": "https://www.mediafire.com/file/rlg8ney0jdr2p9s/homeland_S02_E03.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1F2gI100zhB8GeiMBH07wGWfwRoPVRfQO&export=download&confirm=t",
+          "dl": "https://download944.mediafire.com/6utlykdg5zwgjwnU7FKI3Ym09vOf4rtoDUuOZuY4z7FCRgoECuwKqUmn3iDacpJhAkx1z2orDy9gPdzbiTzmlM-oL9-Bp3TnovEYpaNaDmVyfwnWFV5gj9-3nJGjr0f1MnXNZ9bGQ4D3xpRcVj2aIVpQRKaTA2K4ObnquONdcC0/rlg8ney0jdr2p9s/homeland+S02+E03.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 19,
           "title": "Episode 19",
-          "url": "https://drive.google.com/file/d/1PTto1-_OHAqhn9N-DLbkpyUlVeYmzAxR/preview",
-          "dl": "https://www.mediafire.com/file/7ynlzn3bqeh6co9/homeland_S02_E04.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1PTto1-_OHAqhn9N-DLbkpyUlVeYmzAxR&export=download&confirm=t",
+          "dl": "https://download1531.mediafire.com/ok4mug554tsgsOziB0-c84_rVyAnv3lwXuTb7Kcd0pfGzhFbn1BsSiRItUUSH2pytTBmaVt7asoMjpjsV2tBrZQBBSFp73SVjAf2lnvVtZif0u-R6g_xnL40obRIdQgxF3k0E7ehT8ho70SkaOtiF3KYi7z-dnn58GBV-ODYCQ/7ynlzn3bqeh6co9/homeland+S02+E04.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 20,
           "title": "Episode 20",
-          "url": "https://drive.google.com/file/d/1yzD_DfdKp-iDRVxchZQM2m0Kv9H7Dkqc/preview",
-          "dl": "https://www.mediafire.com/file/jqfbuz6r6t2epnr/homeland_S02_E05.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1yzD_DfdKp-iDRVxchZQM2m0Kv9H7Dkqc&export=download&confirm=t",
+          "dl": "https://download1324.mediafire.com/epb7rr0xh49gBteoWvG5ZjDcbrhVQZ8URW4fQbcAIw0jzuDsioB8Uc1oB7JtBzVj67cOxJRQJ8qDwjbQw2HZdkYk4MjYs2q7xVgL-jhZMk2V7fDboj6N7w6OcjI6i7uxQ6TOU2Vt774z_liHPgB1Wo2CHviRddWl-xiPowTTJQ/jqfbuz6r6t2epnr/homeland+S02+E05.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 21,
           "title": "Episode 21",
-          "url": "https://drive.google.com/file/d/1uYpzzXKWyjtMRW4zpO-lqM_NSr2jjZnq/preview",
-          "dl": "https://www.mediafire.com/file/g1f4d67whkcfqtz/homeland_S02_E06.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1uYpzzXKWyjtMRW4zpO-lqM_NSr2jjZnq&export=download&confirm=t",
+          "dl": "https://download1510.mediafire.com/1frz1rfo088gC5_dyLwVgNN_ieqWQGpzlDJcsRlNbxSm8eNgpTfBamuIs1nt2azQWerCsN2Q529rC35Qpw8UYqTo8vnIKSQadi_9hHHBmwQZX_hqVpNffzwcY3xnl4XZbWlkEfsnr3V94CiV02HzQUiM2kYv5UC4l0JwKWjslQM/g1f4d67whkcfqtz/homeland+S02+E06.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 22,
           "title": "Episode 22",
-          "url": "https://drive.google.com/file/d/1QFOhrC0fN3mgWPUJuQaQclm3xA0Xpx8B/preview",
-          "dl": "https://www.mediafire.com/file/0zy0favy0o52kl0/homeland_S02_E07.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1QFOhrC0fN3mgWPUJuQaQclm3xA0Xpx8B&export=download&confirm=t",
+          "dl": "https://download848.mediafire.com/5bu34se8tytgXiTLSKsmekPrux2FSnCERfoL7HLLKdn9PGXXXtLQXok8lzNgRQ_i2chF05AMu6CuTouPFaYtyG6mYe8KwfB7wQDOBkM1dHmVTBfZr4SxW7MjlKPjGOZGw29zZEQC_ZkLGvH_lsHaOGi3pHaWOiIZDcXNmRrSwxU/0zy0favy0o52kl0/homeland+S02+E07.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 23,
           "title": "Episode 23",
-          "url": "https://drive.google.com/file/d/1sjVP5VbgO9n-jjmxv6vHrBfTJ9GsEI20/preview",
-          "dl": "https://www.mediafire.com/file/vuak24fqquth4k3/homeland_S02_E08.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1sjVP5VbgO9n-jjmxv6vHrBfTJ9GsEI20&export=download&confirm=t",
+          "dl": "https://download1530.mediafire.com/ya53tblimp2gdJw_yyMUARi_tOuY1Crcvct6TyuyoAuuyElwN4OiSGal141XAe08Z9WYIMVeKSmk6Q70qovxnNAIXFEcz-mNqaKWsASON87jgImrJAzGzVXaStR8IOgkUxyTrOnT-16Q1LQK0VjM6bM3x1IjA1emolkgs7hwPYo/vuak24fqquth4k3/homeland+S02+E08.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 24,
           "title": "Episode 24",
-          "url": "https://drive.google.com/file/d/1PzWI7fyOc55yzj60sWWaO0Cw-uxJqcl_/preview",
-          "dl": "https://www.mediafire.com/file/r7cge3ziinjirqx/homeland_S02_E09.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1PzWI7fyOc55yzj60sWWaO0Cw-uxJqcl_&export=download&confirm=t",
+          "dl": "https://download1523.mediafire.com/jjpqap4x95ngaXI89F5ZyFHp_rwf-CCtWDMcypcKsQnOZq7Mhb_9IkFfLItqi4-askwY6Rr9luKJHoyZIddzPZLXhbzO_T26gaDJSpNprYvCzXrD3xZ5fldWFZ7kJ4ywhOcLU9QgF4g9mSRlemPHnpmMuMoUjucimV_6zWns-Z8/r7cge3ziinjirqx/homeland+S02+E09.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 25,
           "title": "Episode 25",
           "url": "https://drive.google.com/file/d/19ybpoNMHXFJ8E4SZ-mUwYo3OscCYDqMB/preview",
-          "dl": "https://www.mediafire.com/file/lcbwedlnv36uymj/homeland_S02_E10.mp4/file",
+          "dl": "https://download1652.mediafire.com/sljbvmqxia8gxnRIKSF1hf4sxWLQtoy_S4oei7bbTGItKwCFtjxVi8bv8hPlEGWbmMKWcH7JMHIB-GVSYqWqvKEn4v7BuV9AXNiu4nYadqO_iGT_ZSpu1REd1dlQrOVwN-YBibHhMiYSuh9V6EUt-E4pR9ZMQjontTz-xKm0Pg/lcbwedlnv36uymj/homeland+S02+E10.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 26,
           "title": "Episode 26",
-          "url": "https://drive.google.com/file/d/1QCLZ9A7aSIz8qvKnPLzPlvkhhcR6lEX9/preview",
-          "dl": "https://www.mediafire.com/file/ys8mk0ui9k8p3xo/homeland_S02_E11.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1QCLZ9A7aSIz8qvKnPLzPlvkhhcR6lEX9&export=download&confirm=t",
+          "dl": "https://download1584.mediafire.com/pc847eahcgag5dkHwzXTlYgAIz_BHzWi4FlHjI2wzwfes_sZ0BtYn_De94ZxG8AZEHTSXYflNEU_vfn1iJ8GfuB8_qENJEzBthA__bL86JylEr0TERLgMAgM2uN9Tpa6nFstotNcv2tIYTKtOM9lFxEXDG9jZCqfyOAfGfgNqNc/ys8mk0ui9k8p3xo/homeland+S02+E11.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 27,
           "title": "Episode 27",
           "url": "https://drive.google.com/file/d/1x_SBDmqXbiQS7vuZUcPGpLeSltw2z5wO/preview",
-          "dl": "https://www.mediafire.com/file/1ioktc9rc109s6p/homeland_S02_E012_final.mp4/file",
+          "dl": "https://download1585.mediafire.com/38ji8r3vlf7g0jnZmD8nlVfGdPB2ebsxKbJTzELekMv_JPIiU3LibX3oeO9wegv8GlgmesGU0HeIp0ZWjwUu4tKtTJVZYsT3AFPkda7hqh28IdHLqDdeZRGJlDtxXS_EiQ18gW4P2XNHo6UKL6GoqOTtpcChkL8DMYk4HuQ_IQw/1ioktc9rc109s6p/homeland+S02+E012+final.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 28,
           "title": "Episode 28",
-          "url": "https://drive.google.com/file/d/1HCPm3CIdw7ZUSe5OJTiQX5Nmz1OpfH0Z/preview",
-          "dl": "https://www.mediafire.com/file/jqkzuitkpq4z2p1/HOMELAND_S03_E01.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1HCPm3CIdw7ZUSe5OJTiQX5Nmz1OpfH0Z&export=download&confirm=t",
+          "dl": "https://download1072.mediafire.com/04l4gdaq8apgvXJl6s0WayXWpAt1BqreLVfUCsFndnWMh80crm5jjlMUHTfx5kFcVvivvxRUHC7U_1wu5bazBT6T6hhi-XSCBFzKz3WfD5azpseVPq9M5oBWniZY66XL_C4y8mjAyKvKIvWEgslwG-kiYguCyyYbVxI_W2QqDrY/jqkzuitkpq4z2p1/HOMELAND+S03+E01.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 29,
           "title": "Episode 29",
-          "url": "https://drive.google.com/file/d/12RDZ7JB6F5dyfo_E4pv6AX5_rLRFijxq/preview",
+          "url": "https://drive.usercontent.google.com/download?id=12RDZ7JB6F5dyfo_E4pv6AX5_rLRFijxq&export=download&confirm=t",
           "dl": "https://www.mediafire.com/file/tba7y2b5timahy0/EXODUS_KINGS_AND_GODS_A.mp4/file",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 30,
           "title": "Episode 30",
-          "url": "https://drive.google.com/file/d/18N94JqGly0WcYo7AE_H8xurA-CY3wenv/preview",
-          "dl": "https://www.mediafire.com/file/rbnc0zwdbj9gnnv/EXODUS+KINGS+AND+GODS+B.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=18N94JqGly0WcYo7AE_H8xurA-CY3wenv&export=download&confirm=t",
+          "dl": "https://download2297.mediafire.com/db7caz178eygs6Gg9sORMupYaRGV037kmXHZN9MPwY2iBlw5t6lDaX2CyGpeqICf1E2-ZxFS979RuQSRhXhqIn-qUkc-2IaInpCUM2No99Zo1FbtzO9qvKnvZhu6fDKdIX1dDmQ6sVih2rsP-LLxJwhOL2GjpXhNl1fWGQ4oOwA/rbnc0zwdbj9gnnv/EXODUS+KINGS+AND+GODS+B.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 31,
           "title": "Episode 31",
-          "url": "https://drive.google.com/file/d/1w8dtQeuj3CJSd3zahpw3wZY9L4S4Drj9/preview",
-          "dl": "https://www.mediafire.com/file/bgpii6wtvzmv0gd/HOMELAND_S03_E04.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1w8dtQeuj3CJSd3zahpw3wZY9L4S4Drj9&export=download&confirm=t",
+          "dl": "https://download1474.mediafire.com/kbriq6d4fpngKxuOxe7SEwUNbBI0ve2Rm41mfLvhXPwhEsw3FHq3ba5LOK8KI_GonYX10yA045cG_rCT9xAslUSWnH9aw7FEEKdZN0iT7U0HnjI1Lirs-cf5fVbwuUnDUYMVkOqKjWftV4pxuyFbM8jpePs_6F3ZeEoodTaDsGo/bgpii6wtvzmv0gd/HOMELAND+S03+E04.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 32,
           "title": "Episode 32",
-          "url": "https://drive.google.com/file/d/1Z9mCWQag7ePn09b_quSpdx7zD78IoGtu/preview",
-          "dl": "https://www.mediafire.com/file/nlox0vm7ox2vdln/HOMELAND_S03_E05.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1Z9mCWQag7ePn09b_quSpdx7zD78IoGtu&export=download&confirm=t",
+          "dl": "https://download1589.mediafire.com/gdiwly5rboggJr5S0sUT6PAQyeiYq70PEsuDpwKQT003I30r-wqw4_wG4apu_ycZDgXcPlmTDS5rVHvw6oIS5bb27FSmR7KpRcPOYNBJjKIAR46TwWeiYOBFxFMH18adzL4CMlsP-3ZFXrv4O-w5B8xVKvAe8iRFQOCale_1GBI/nlox0vm7ox2vdln/HOMELAND+S03+E05.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 33,
           "title": "Episode 33",
           "url": "https://drive.google.com/file/d/1jXZyQywjz38UGmCnK0mHiWA6VR5oFaff/preview",
-          "dl": "https://www.mediafire.com/file/shgmp06hlum518y/HOMELAND_S03_E06.mp4/file",
+          "dl": "https://download1076.mediafire.com/y0hvglhotjxgOIPSYJpfHM6Wtbzl4qSC08Rs0NC0eHrYGJ1aErgYyZafTUuYoJQJIswedzqpSYKLatkYOSKF5vFqg-KzEyKHU4iQpL5meWMZBS6bQoyDsUbGBl4OliH9OqR3KXuMxrwPczBPCWcL2p3t9YLQZvHlkONg45bndA/shgmp06hlum518y/HOMELAND+S03+E06.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 34,
           "title": "Episode 34",
           "url": "https://drive.google.com/file/d/1S0nEErQCNUH6VRVwidYN8ODuo-mDTYAE/preview",
-          "dl": "https://www.mediafire.com/file/f9cbm4uz9l7i1pk/HOMELAND_S03_E07.mp4/file",
+          "dl": "https://download1591.mediafire.com/dpa0vj0n80dgZm8ryyIvRQ66jxipDSG11dvPZLPiA17USHwOyKTVYMYkyFG-8vqR4-IqdRzDQzjNubVzzLJ2AhsGtJRyXOBP8mAhE0bW2DAQ5hjjd55sG3bS1C2ZgQkYtjma4X2_EpiR3O-wS1tjxge4pUKIJSJWvlI8oaf-aw/f9cbm4uz9l7i1pk/HOMELAND+S03+E07.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 35,
           "title": "Episode 35",
-          "url": "https://drive.google.com/file/d/1c7ORX991Yn6ZGN-3Xubd-Twv6BXiePc_/preview",
-          "dl": "https://www.mediafire.com/file/lypyyp6jdr3ikqy/HOMELAND_S03_E08.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1c7ORX991Yn6ZGN-3Xubd-Twv6BXiePc_&export=download&confirm=t",
+          "dl": "https://download1592.mediafire.com/delee4tnr2cgEskk6G4JtHEplKtY9__wQCMKSnjNGnMePWmaQ98fNeCYAKCiuaAeMkWMJ-rQLDDF8O23dqV8IUkGxzsivaBhoIQbXWeKMTN73AqDhcrZt4jwIrIJLE7giIuLP59WzZZMpGmgBGZZ9Cl2jbGTD0PlvCdGiSuSalA/lypyyp6jdr3ikqy/HOMELAND+S03+E08.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 36,
           "title": "Episode 36",
-          "url": "https://drive.google.com/file/d/1Gw1XiRTMR_2DZCODiAgEGRfrlW5o0mVb/preview",
-          "dl": "https://www.mediafire.com/file/wy61d1kbz5xnzjx/HOMELAND_S03_E09.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1Gw1XiRTMR_2DZCODiAgEGRfrlW5o0mVb&export=download&confirm=t",
+          "dl": "https://download1509.mediafire.com/ls4gwtxcg3ugATfbQJfSyT49nDPkmLAUXyeQGvCk1kLq8SaFkdisiHZ9KZy9eFpgv2GhHChYHwPa9Gy4my1X8fkEYHETLMUqtJmNVDj-LzYfVuVd3-Tsc78afV2P4_goGXoG2XKZih4_bWywHtgvZOTfgWo76-tPTxaOMCdwgg/wy61d1kbz5xnzjx/HOMELAND+S03+E09.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 37,
           "title": "Episode 37",
-          "url": "https://drive.google.com/file/d/1QPDZ5FdO4nX3pnvSsjcUJBYlKXdwB2Th/preview",
-          "dl": "https://www.mediafire.com/file/rdlxbuwoooue7pu/HOMELAND_S03_E10.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1QPDZ5FdO4nX3pnvSsjcUJBYlKXdwB2Th&export=download&confirm=t",
+          "dl": "https://download1472.mediafire.com/3yaq3zp2ctlgfwI5VXWH-BcmJVl8F6U595vYjyBoWbvGwIPjcp41wq83YoZ_fKDFslGLuBwJkmT04VV7dMO676Au-0-wQ9UWu6FpZWktClSD6X1pr3vdPDoucJI8Z2HDPbJYccJ78VmEAqDZXkRYcgpYZdvric0ef38ewHwkTbA/rdlxbuwoooue7pu/HOMELAND+S03+E10.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 38,
           "title": "Episode 38",
-          "url": "https://drive.google.com/file/d/1KENLpWvy9YaKJM3U6SZxxzzvay3IvkY1/preview",
-          "dl": "https://www.mediafire.com/file/ihfs97jn2d0r2hq/HOMELAND_S03_E11.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1KENLpWvy9YaKJM3U6SZxxzzvay3IvkY1&export=download&confirm=t",
+          "dl": "https://download944.mediafire.com/u56parhi5z9gPSWBp3OgUbdLDlSP5X8r8tiRku65Wq993SD6s2xLZxnuNgODJuIHNBA3vvIl_-bNEPuSKmNAzCJEke6MaxbSlTKhz-bQfZK7u_LTw3LOC3_yBB40bDOzVU6m_7anhJ68h9nu1siA3E31GS9WZaZEv6XP78aamdU/ihfs97jn2d0r2hq/HOMELAND+S03+E11.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
           "num": 39,
           "title": "Episode 39",
-          "url": "https://drive.google.com/file/d/1RuGRz4Z3Jxk47brPZObUyxFZc-2UbYNs/preview",
-          "dl": "https://www.mediafire.com/file/nzwjngl58zys52a/HOMELAND_S03_E12_FINAL.mp4/file",
+          "url": "https://drive.usercontent.google.com/download?id=1RuGRz4Z3Jxk47brPZObUyxFZc-2UbYNs&export=download&confirm=t",
+          "dl": "https://download1650.mediafire.com/c0x5d2tbv29go-V1V6REZEEyDPYYj8lmv0DiWFaNwdYXvGhRJm4F9ZvCwj6hpKl9DYVfpUERuIW4QjYkecQv6rr2il-xPXJyfVV2PMqd8-_xNgJcDQYxubnuUAX2zlL10-haTYX3XmjzpjbIpztShN1U75S0vw4cOFbM3piR6rM/nzwjngl58zys52a/HOMELAND+S03+E12+FINAL.mp4",
           "added_at": "2026-12-06T08:34:11.802Z"
         },
         {
@@ -284883,8 +284891,8 @@
       "country": "USA",
       "img": "https://image.tmdb.org/t/p/original/3MwvNMhD9xpf1exlSfWgVm4sOF5.jpg",
       "desc": "Cassie's world turns upside down when her mother dies mysteriously and she comes to know of an unbelievable family secret. What will happen when dark forces be…",
-      "watchUrl": "https://drive.google.com/file/d/1hjbiI_08AQiCEPN5f_6ejgOV3lZ970yp/preview",
-      "downloadUrl": "https://download2268.mediafire.com/e2g3pslty6egsLahWhV6GgeCpmUTEYUxfcUnUNEJ0TXIQ74yfYXjMkYixBKgR0qGEaDmOk0usR4rFKUFJfqlP60jiOjliCNw9B2L22RqMQAOl3n8OFn8VCeX0F0FrlGVWYpC_7eX-hhKrZXPAq2-GWnZY22xnLVe8qSsA6fCInI1yUg/zoh7fbyfj528ul0/SECRET+CIRCLE+S01E01.mp4",
+      "watchUrl": "https://drive.usercontent.google.com/download?id=1hjbiI_08AQiCEPN5f_6ejgOV3lZ970yp&export=download&confirm=t",
+      "downloadUrl": "https://download2268.mediafire.com/sapxh1mms9cgQS__FdN4DM4dSu7dYJW2Pd9RD3eVhphOyms7QTxBznIxZAIoPePIEnl61bzSIfcLdD1EtRdbVYCpF_mUr78q2xDcql6uG5JqUW7Oe8w3vucThdeb8Ho_oXSex9RvRbRwfS_f09euymubP8iDCEU4BsPIRr5yJ_0/zoh7fbyfj528ul0/SECRET+CIRCLE+S01E01.mp4",
       "id": 3515,
       "genres": [
         "Drama"
@@ -285351,7 +285359,7 @@
         {
           "num": 2,
           "title": "Episode 2",
-          "url": "https://drive.google.com/file/d/1eASwgAy1uyKKs0aLnrVNNho_5STQhUwP/preview",
+          "url": "https://drive.usercontent.google.com/download?id=1eASwgAy1uyKKs0aLnrVNNho_5STQhUwP&export=download&confirm=t",
           "dl": "https://www.mediafire.com/file/y3mljyec2ahhh1p/Dong+Soo+Ep17+Hd.mp4/file",
           "added_at": "2026-12-05T09:22:55.738Z"
         },
@@ -285386,7 +285394,7 @@
         {
           "num": 7,
           "title": "Episode 7",
-          "url": "https://drive.google.com/file/d/1XyLiK0oCKUWsVIUzGTJ43pj6xkczSNU0/preview",
+          "url": "https://drive.usercontent.google.com/download?id=1XyLiK0oCKUWsVIUzGTJ43pj6xkczSNU0&export=download&confirm=t",
           "dl": "https://www.mediafire.com/file/rkvzb69bd7fojg9/Dong_Soo_22_Hd.mp4/file",
           "added_at": "2026-12-05T09:22:55.738Z"
         },
@@ -285428,14 +285436,14 @@
         {
           "num": 13,
           "title": "Episode 13",
-          "url": "https://drive.google.com/file/d/1up2lMqE9G15n43xg9AoPl8mC3k6LXd4d/preview",
+          "url": "https://drive.usercontent.google.com/download?id=1up2lMqE9G15n43xg9AoPl8mC3k6LXd4d&export=download&confirm=t",
           "dl": "https://www.mediafire.com/file/ztzsc31uqipt4rv/Dong+Soo+Ep29+Final+Hd.mp4/file",
           "added_at": "2026-12-05T09:22:55.738Z"
         },
         {
           "num": 14,
           "title": "Episode 14",
-          "url": "https://drive.google.com/file/d/1FMOcSFAa4fd6AK9aivcyAdbxqQv82Qvn/preview",
+          "url": "https://drive.usercontent.google.com/download?id=1FMOcSFAa4fd6AK9aivcyAdbxqQv82Qvn&export=download&confirm=t",
           "dl": "https://drive.usercontent.google.com/download?id=1FMOcSFAa4fd6AK9aivcyAdbxqQv82Qvn&export=download&confirm=t",
           "added_at": "2026-12-05T09:22:55.738Z"
         },
@@ -285449,7 +285457,7 @@
         {
           "num": 16,
           "title": "Episode 16",
-          "url": "https://drive.google.com/file/d/1bV754jNgg6JCR8EXGXVksu3u2PgrrGYX/preview",
+          "url": "https://drive.usercontent.google.com/download?id=1bV754jNgg6JCR8EXGXVksu3u2PgrrGYX&export=download&confirm=t",
           "dl": "https://drive.usercontent.google.com/download?id=1bV754jNgg6JCR8EXGXVksu3u2PgrrGYX&export=download&confirm=t",
           "added_at": "2026-12-05T09:22:55.738Z"
         },
@@ -285526,7 +285534,7 @@
         {
           "num": 27,
           "title": "Episode 27",
-          "url": "https://drive.google.com/file/d/1-i3AJ8HWhCD5rw2YXrQd4Ky-qGBvOHV8/preview",
+          "url": "https://drive.usercontent.google.com/download?id=1-i3AJ8HWhCD5rw2YXrQd4Ky-qGBvOHV8&export=download&confirm=t",
           "dl": "https://drive.usercontent.google.com/download?id=1-i3AJ8HWhCD5rw2YXrQd4Ky-qGBvOHV8&export=download&confirm=t",
           "added_at": "2026-12-05T09:22:55.738Z"
         },
