@@ -152,6 +152,7 @@ function mapRow(row, { table }) {
     dubber: String(firstOf(row, ['dubber', 'interpreter', 'interpreter_name', 'umasobanuzi'])),
     season: String(firstOf(row, ['season', 'season_number'])),
     episode: String(firstOf(row, ['episode', 'episode_number', 'part'])),
+    episodes: String(firstOf(row, ['episodes'])),
     description: String(firstOf(row, ['description', 'desc', 'plot', 'synopsis', 'overview'])),
     poster_url: String(firstOf(row, ['poster_url', 'poster', 'img', 'image', 'thumbnail', 'poster_path'])),
     backdrop_url: String(firstOf(row, ['backdrop_url', 'backdrop', 'backdrop_path'])),
@@ -167,6 +168,19 @@ function mapRow(row, { table }) {
 }
 const movies = rawMovies.map(r => mapRow(r, { table: 'movies' }));
 const series = rawSeries.map(r => mapRow(r, { table: 'series' }));
+
+/* Corrupted episodes columns: an importer ran String() over object arrays,
+   leaving literal "[object Object],[object Object],..." — unusable episode
+   data. Clear it (in apply) so those rows are judged on their real links. */
+const corruptedEpisodesRows = [];
+let corruptedEpisodes = 0;
+for (const r of [...movies, ...series]) {
+  if (r.episodes && r.episodes.includes('[object Object]')) {
+    corruptedEpisodes++;
+    corruptedEpisodesRows.push({ table: r.table, id: r.id, title: r.title, type: r.type, dubber: r.dubber, episodes_before: r.episodes.slice(0, 120) });
+    r.episodes = '';
+  }
+}
 
 /* ---------------- 2. Purge scraper junk & empty rows ---------------- */
 
@@ -214,7 +228,7 @@ const ALIAS_MAP = new Map([
 ]);
 for (const n of CANONICAL_DUBBERS) if (!ALIAS_MAP.has(n.toLowerCase())) ALIAS_MAP.set(n.toLowerCase(), n);
 
-const JUNK_DUBBER_VALUES = new Set(['hd', '1080p', '720p', '480p', 'full movie', 'agasobanuye', 'unknown', 'admin', 'n/a', 'na', 'none', 'null', '']);
+const JUNK_DUBBER_VALUES = new Set(['hd', '1080p', '720p', '480p', 'full movie', 'agasobanuye', 'unknown', 'admin', 'n/a', 'na', 'none', 'null', '', 'camaflix', 'camaflix films']);
 const GENRE_WORDS = new Set(['action', 'horror', 'comedy', 'drama', 'romance', 'thriller', 'adventure', 'sci-fi', 'fantasy', 'documentary', 'animation', 'crime', 'mystery', 'family']);
 
 function collapseRepeats(name) {
@@ -248,7 +262,13 @@ function fixDubber(r) {
   return { fixed: d !== orig, from: orig, to: d };
 }
 function extractDubberFromText(text) {
-  const m = text.match(/(?:by|agasobanuye n[yl][ae]?|umasobanuye)\s+([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+)?)/);
+  /* Kinyarwanda descriptions credit the interpreter ("yasobanuwe na Sankara").
+     Trust a canonical name only when it appears as a standalone word, longest
+     first so "Junior Giti" wins over partials. */
+  for (const n of [...CANONICAL_DUBBERS].sort((a, b) => b.length - a.length)) {
+    if (new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(text)) return n;
+  }
+  const m = text.match(/(?:yasobanuwe na|yasobanuye na|by|agasobanuye n[yl][ae]?|umasobanuye)\s+([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+)?)/);
   if (m) {
     const cand = collapseRepeats(m[1]);
     if (!isJunkDubber(cand)) return ALIAS_MAP.get(cand.toLowerCase()) || cand;
@@ -566,6 +586,40 @@ for (const [, grp] of groups) {
   }
   survivors.push(keep);
 }
+
+/* Pass 2: placeholder-dubber duplicates. The same movie often exists twice —
+   once with a real interpreter (correct links) and once as a TMDB-enriched
+   copy stamped CamaFlix/Unknown (wrong links, wrong type). Merge every
+   placeholder copy into the best real-dubber row of the same normalized
+   title; never delete a real-dubber row here. */
+function isPlaceholderDubber(d) {
+  const n = String(d || '').trim();
+  return !n || n.toLowerCase() === 'unknown' || isJunkDubber(n);
+}
+const titleGroups = new Map();
+for (const r of survivors) {
+  const k = normalizeTitle(r.title) + '|' + (r.season || '') + '|' + (r.episode || '');
+  if (!titleGroups.has(k)) titleGroups.set(k, []);
+  titleGroups.get(k).push(r);
+}
+const placeholderMerges = [];
+for (const [, grp] of titleGroups) {
+  const real = grp.filter(r => !isPlaceholderDubber(r.dubber));
+  const ph = grp.filter(r => isPlaceholderDubber(r.dubber));
+  if (!real.length || !ph.length) continue;
+  real.sort((a, b) => mergeScore(b) - mergeScore(a));
+  const keep = real[0];
+  for (const dupe of ph) {
+    placeholderMerges.push({ table: dupe.table, kept_id: keep.id, kept_title: keep.title, kept_dubber: keep.dubber, merged_id: dupe.id, merged_title: dupe.title, merged_dubber: dupe.dubber, merged_table_type: dupe.type, kept_video_url: keep.video_url, merged_video_url: dupe.video_url });
+    for (const f of ['poster_url', 'backdrop_url', 'trailer_url', 'description', 'genre', 'country', 'year']) {
+      if (!keep[f] && dupe[f]) keep[f] = dupe[f];
+    }
+  }
+}
+const phIds = new Set(placeholderMerges.map(m => `${m.table}:${m.merged_id}`));
+for (let i = survivors.length - 1; i >= 0; i--) {
+  if (phIds.has(`${survivors[i].table}:${survivors[i].id}`)) survivors.splice(i, 1);
+}
 const survivorsMovies = survivors.filter(r => r.table === 'movies');
 const survivorsSeries = survivors.filter(r => r.table === 'series');
 
@@ -593,6 +647,14 @@ writeCsv(join(EXPORTS_DIR, 'mismatched-title-vs-link.csv'),
 
 writeCsv(join(EXPORTS_DIR, 'dubber-fixes.csv'),
   ['table', 'id', 'title', 'from', 'to'], dubberChangeLog);
+
+writeCsv(join(EXPORTS_DIR, 'placeholder-duplicates-merged.csv'),
+  ['table', 'kept_id', 'kept_title', 'kept_dubber', 'merged_id', 'merged_title', 'merged_dubber', 'merged_type', 'kept_video_url', 'merged_video_url'],
+  placeholderMerges);
+
+writeCsv(join(EXPORTS_DIR, 'corrupted-episodes.csv'),
+  ['table', 'id', 'title', 'type', 'dubber', 'episodes_before'],
+  corruptedEpisodesRows);
 
 const CSV_HEADERS = ['source_server', 'table_name', 'id', 'type', 'title', 'original_title', 'year', 'country', 'genre', 'dubber', 'season', 'episode', 'description', 'poster_url', 'backdrop_url', 'trailer_url', 'video_url', 'mirror_url', 'download_url', 'is_vip', 'created_at', 'updated_at'];
 function toCsvRow(r) {
@@ -636,7 +698,8 @@ if (APPLY) {
     title: ['title', 'name'], dubber: ['dubber', 'interpreter', 'interpreter_name', 'umasobanuzi'],
     year: ['year', 'release_year', 'releaseYear'], country: ['country', 'countries'],
     genre: ['genre', 'genres', 'category'], description: ['description', 'desc', 'plot', 'synopsis', 'overview'],
-    poster_url: ['poster_url', 'poster', 'img', 'image', 'thumbnail', 'poster_path']
+    poster_url: ['poster_url', 'poster', 'img', 'image', 'thumbnail', 'poster_path'],
+    episodes: ['episodes']
   };
   const rowsToPatch = survivors.filter(r =>
     Object.entries(rawKeys).some(([f, keys]) => String(firstOf(r._raw, keys) || '') !== String(r[f] || '')) ||
@@ -647,7 +710,11 @@ if (APPLY) {
     const patch = {};
     for (const [f, keys] of Object.entries(rawKeys)) {
       const cur = String(firstOf(r._raw, keys) || '');
-      if (cur !== String(r[f] || '')) patch[keys.find(k => k in r._raw) || keys[0]] = r[f];
+      if (cur !== String(r[f] || '')) {
+        /* episodes cleared from "[object Object]..." junk must be written as
+           JSON null (jsonb/array columns reject an empty string). */
+        patch[keys.find(k => k in r._raw) || keys[0]] = (f === 'episodes' && !r[f]) ? null : r[f];
+      }
     }
     for (const f of r._null_fields || []) {
       const keys = f === 'mirror_url'
@@ -665,7 +732,7 @@ if (APPLY) {
     } catch (e) { applyErrors++; console.error('  PATCH failed:', e.message); }
   }, 8);
 
-  const toDelete = [...junkRows, ...emptyRows.filter(r => r.id), ...duplicateMerges.map(m => ({ table: m.table, merged_id: m.merged_id }))];
+  const toDelete = [...junkRows, ...emptyRows.filter(r => r.id), ...duplicateMerges.map(m => ({ table: m.table, merged_id: m.merged_id })), ...placeholderMerges.map(m => ({ table: m.table, merged_id: m.merged_id }))];
   await pool(toDelete, async (r) => {
     const node = r.table === 'movies' ? server1 : server2;
     try {
@@ -688,6 +755,8 @@ Rows with no link at all:   ${emptyRows.filter(r => r.reason.startsWith('no vide
 Rows all-dead/mismatched after clearing: ${emptyRows.filter(r => !r.reason.startsWith('no video')).length}   (exports/purged-empty-and-junk.csv)
 Bad mirror/download links to null:       ${badMirrorsNulled}
 Doubled/wrong dubbers fixed:${dubberFixes}   (exports/dubber-fixes.csv)
+Placeholder-dubber duplicates merged:    ${placeholderMerges.length}   (exports/placeholder-duplicates-merged.csv)
+Corrupted episodes columns cleared:      ${corruptedEpisodes}   (exports/corrupted-episodes.csv)
 Titles cleaned:             ${titleCleaned}
 Duplicates merged:          ${duplicateMerges.length}   (kept row = best working links)
 Metadata rows repaired:     ${metadataRepaired}${TMDB_KEY ? '' : '  (TMDB_API_KEY not set in this sandbox — OMDb fallback used)'}
