@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@whiskeysockets/baileys": "^7.2.2",
+    "playwright": "^1.49.1",
     "qrcode-terminal": "^0.12.0"
   }
 }

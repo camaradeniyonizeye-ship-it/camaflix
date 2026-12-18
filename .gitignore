@@ -5,6 +5,9 @@ node_modules/
 .env.*.local
 camaflix2026key.txt
 .wa-auth/
+wa-session/
+wa-session.zip
+wa-web-error-*.png
 out/
 exports/
 backups/

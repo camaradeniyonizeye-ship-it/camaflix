@@ -1,0 +1,106 @@
+name: WhatsApp Big OG Autopost
+
+on:
+  # Hourly at :10 — off-phase from the Baileys crons (7/22/37/52) so the two
+  # never race on the shared posted-title tracker.
+  schedule:
+    - cron: '10 * * * *'
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: 'How many titles to post this run'
+        type: string
+        default: '5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wa-big-og-autopost
+  cancel-in-progress: false
+
+jobs:
+  autopost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Restore WhatsApp Web session from cache
+        uses: actions/cache@v4
+        with:
+          path: wa-session
+          key: wa-session-${{ github.run_id }}
+          restore-keys: |
+            wa-session-
+
+      - name: Bootstrap session from private release (first run only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -d wa-session ] || [ -z "$(ls -A wa-session 2>/dev/null)" ]; then
+            echo "No cached session — downloading the wa-session release asset..."
+            gh release download wa-session --repo "$GITHUB_REPOSITORY" --pattern "wa-session.zip" --output wa-session.zip
+            unzip -q wa-session.zip -d .
+            echo "Session bootstrapped. It is now cached for the next runs."
+          else
+            echo "Cached session found."
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium (cached)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Post big OG links via WhatsApp Web
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_2_URL: ${{ secrets.SUPABASE_2_URL }}
+          SUPABASE_2_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_2_SERVICE_ROLE_KEY }}
+          SUPABASE_MOVIES_2_URL: ${{ secrets.SUPABASE_MOVIES_2_URL }}
+          SUPABASE_MOVIES_2_KEY: ${{ secrets.SUPABASE_MOVIES_2_KEY }}
+          SUPABASE_MOVIES_3_URL: ${{ secrets.SUPABASE_MOVIES_3_URL }}
+          SUPABASE_MOVIES_3_KEY: ${{ secrets.SUPABASE_MOVIES_3_KEY }}
+          SUPABASE_SERIES_2_URL: ${{ secrets.SUPABASE_SERIES_2_URL }}
+          SUPABASE_SERIES_2_KEY: ${{ secrets.SUPABASE_SERIES_2_KEY }}
+          SUPABASE_SERIES_3_URL: ${{ secrets.SUPABASE_SERIES_3_URL }}
+          SUPABASE_SERIES_3_KEY: ${{ secrets.SUPABASE_SERIES_3_KEY }}
+          WA_CHANNEL_NAME: 'Camaflix Films'
+        run: node scripts/wa-web-autopost.mjs --batch=${{ github.event.inputs.batch || '5' }}
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wa-web-error-screenshots
+          path: wa-web-error-*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Commit posted-title tracker back to the branch
+        if: always()
+        run: |
+          git config user.name "camaradeniyonizeye-ship-it"
+          git config user.email "camaradeniyonizeye@gmail.com"
+          git add data/whatsapp-posted.json
+          if git diff --cached --quiet; then
+            echo "No posted-title updates to commit."
+          else
+            git commit -m "[skip ci] WhatsApp auto-post: update posted-title tracker"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
