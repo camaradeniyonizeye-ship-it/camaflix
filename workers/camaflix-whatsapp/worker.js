@@ -79,15 +79,38 @@ async function handleAdminCare(request, env) {
       ]);
     }
 
+    /* Fan the token read across ALL 4 Supabase nodes and merge by code —
+       a customer's token may live on any node, and copies can disagree on
+       lock state. Prefer the copy that actually holds a device lock, then
+       the newest activation/creation stamp. */
     let tokens = [];
     if (nodes.length > 0) {
-      try {
-        const resp = await fetch(
-          `${nodes[0].url}/rest/v1/vip_tokens?select=*&order=created_at.desc&limit=40`,
-          { headers: { apikey: nodes[0].key, Authorization: `Bearer ${nodes[0].key}` } }
-        );
-        if (resp.ok) tokens = await resp.json();
-      } catch {}
+      const lockScore = (t) =>
+        (t.device_id ? 4 : 0) + (t.pending_device ? 2 : 0) + (String(t.extra_devices || "").trim() ? 1 : 0);
+      const stamp = (t) => Date.parse(t.activated_at || t.created_at || "") || 0;
+      const byCode = new Map();
+      const results = await Promise.allSettled(
+        nodes.map((node) =>
+          fetch(`${node.url}/rest/v1/vip_tokens?select=*&order=created_at.desc&limit=40`, {
+            headers: { apikey: node.key, Authorization: `Bearer ${node.key}` },
+          }).then((r) => (r.ok ? r.json() : []))
+        )
+      );
+      for (const res of results) {
+        const rows = res.status === "fulfilled" && Array.isArray(res.value) ? res.value : [];
+        for (const row of rows || []) {
+          if (!row || !row.code) continue;
+          const code = String(row.code).trim().toUpperCase();
+          const prev = byCode.get(code);
+          if (!prev || lockScore(row) > lockScore(prev) || (lockScore(row) === lockScore(prev) && stamp(row) > stamp(prev))) {
+            row.code = code;
+            byCode.set(code, row);
+          }
+        }
+      }
+      tokens = [...byCode.values()]
+        .sort((a, b) => stamp(b) - stamp(a))
+        .slice(0, 40);
     }
 
     paused.sort((a, b) => (b.at || 0) - (a.at || 0));
