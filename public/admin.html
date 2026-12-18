@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://tawnugozqkjukpchjehd.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://tawnugozqkjukpchjehd.supabase.co">
-<link rel="stylesheet" href="/styles.css?v=mpa79">
+<link rel="stylesheet" href="/styles.css?v=oshk8">
 <style>
   :root {
     --bg-base: #08080b;
@@ -365,7 +365,7 @@
     </div>
     <div class="studio-actions">
       <span class="status-pill"><span class="status-dot"></span> 4-Node Mesh</span>
-      <button type="button" class="ghost" id="toggleCareBtn" onclick="toggleCareDesk()">
+      <button type="button" class="ghost" id="toggleCareBtn" style="display:none;" onclick="toggleCareDesk()">
         💬 WhatsApp Care <span class="badge-count" id="careTotalBadge">0</span>
       </button>
       <button type="button" class="ghost" onclick="syncAllStudio()">↻ Sync All</button>
@@ -459,7 +459,37 @@ function escapeHtml(s) {
   });
 }
 
+function isPortalUnlocked() {
+  try {
+    if (sessionStorage.getItem("cama_admin_pin")) return true;
+  } catch (e) {}
+  var wrap = document.querySelector(".admin-wrap");
+  return !!(wrap && wrap.offsetParent !== null);
+}
+
+function syncCareGate() {
+  var unlocked = isPortalUnlocked();
+  var btn = document.getElementById("toggleCareBtn");
+  var sec = document.getElementById("careDeskSection");
+  if (btn) btn.style.display = unlocked ? "inline-flex" : "none";
+  if (!unlocked) {
+    if (sec) sec.style.display = "none";
+    return;
+  }
+  if (!window.__careBooted) {
+    window.__careBooted = true;
+    if (localStorage.getItem("cama_worker_url") && localStorage.getItem("cama_bridge_secret") && sec) {
+      sec.style.display = "block";
+      loadCareDesk();
+    }
+  }
+}
+
 function toggleCareDesk() {
+  if (!isPortalUnlocked()) {
+    showToast("Unlock Owner Studio with your PIN or Passkey first.");
+    return;
+  }
   var sec = document.getElementById("careDeskSection");
   if (!sec) return;
   var opening = sec.style.display === "none";
@@ -626,7 +656,7 @@ function copyResetReply(code) {
 
 function syncAllStudio() {
   try { if (typeof refreshAdminUI === "function") refreshAdminUI(); } catch (e) {}
-  if (localStorage.getItem("cama_worker_url")) loadCareDesk();
+  if (isPortalUnlocked() && localStorage.getItem("cama_worker_url")) loadCareDesk();
   showToast("Studio synced.");
 }
 </script>
@@ -643,7 +673,7 @@ window.__SUPABASE_KEY__ = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 <script src="/app/04-portal.js?v=mpa79" defer></script>
 <script src="/app/06-social.js?v=mpa79" defer></script>
 <script src="/app/09-admin-api.js?v=mpa79" defer></script>
-<script src="/app/07-admin.js?v=mpa81" defer></script>
+<script src="/app/07-admin.js?v=mpa82" defer></script>
 <script defer>
 window.addEventListener("DOMContentLoaded", function () {
   window.show = function (id) {
@@ -656,10 +686,6 @@ window.addEventListener("DOMContentLoaded", function () {
   var savedSecret = localStorage.getItem("cama_bridge_secret");
   if (savedUrl) document.getElementById("careWorkerUrl").value = savedUrl;
   if (savedSecret) document.getElementById("careBridgeSecret").value = savedSecret;
-  if (savedUrl && savedSecret) {
-    document.getElementById("careDeskSection").style.display = "block";
-    loadCareDesk();
-  }
 
   try { ensureOwnerPortal(); } catch (e) {}
   try { toggleEpisodeInputs(); } catch (e) {}
@@ -667,6 +693,14 @@ window.addEventListener("DOMContentLoaded", function () {
   try { if (typeof refreshAdminUI === "function") refreshAdminUI(); } catch (e) {}
   var loader = document.getElementById("studioBootLoader");
   if (loader) loader.remove();
+
+  syncCareGate();
+  new MutationObserver(syncCareGate).observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style", "class"]
+  });
 });
 </script>
 </body>

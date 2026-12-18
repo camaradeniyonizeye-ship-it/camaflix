@@ -60,7 +60,7 @@ const OWNER_PORTAL_HTML = `
     <div style="background:#141414;border:1px solid #242424;border-radius:14px;padding:14px 16px;margin:14px 0 4px">
       <b style="display:block;margin-bottom:8px">${icon("zap", 14)} Instant Search Indexing</b>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <input type="url" id="manual-index-url" placeholder="Paste full movie or interpreter URL..." style="flex:1;min-width:220px;padding:10px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:#fff">
+        <input type="url" id="manual-index-url" placeholder="Paste full movie or interpreter URL..." style="flex:1;min-width:220px">
         <button type="button" id="manual-index-btn" class="watch" style="width:auto;min-height:42px" onclick="runManualIndex()">Index Now</button>
       </div>
       <div id="manual-index-status" style="font-size:12px;margin-top:6px;color:#888"></div>
@@ -80,7 +80,7 @@ const OWNER_PORTAL_HTML = `
     <div style="background:#141418;border:1px solid #26262e;border-radius:14px;padding:14px 16px;margin:14px 0 4px">
       <b style="display:block;margin-bottom:8px">${icon("bug", 14)} Database Hygiene &amp; Auto-Repair</b>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <select id="hygiene-table" style="padding:10px;border-radius:8px;border:1px solid #333;background:#0a0a0a;color:#fff">
+        <select id="hygiene-table">
           <option value="movies">Movies</option>
           <option value="series">Series</option>
         </select>
@@ -374,31 +374,31 @@ const OWNER_PORTAL_HTML = `
           <button class="ghost" onclick="loadMoviesFromCloud()">${icon("refresh", 13)} Refresh Database</button>
         </div>
       </div>
-      <input id="adminMoviesSearch" placeholder="Search a movie to update — title, interpreter, year, country, genre..." oninput="renderAdminMoviesList()" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:10px">
+      <input id="adminMoviesSearch" placeholder="Search a movie to update — title, interpreter, year, country, genre..." oninput="renderAdminMoviesList()" style="width:100%;box-sizing:border-box;margin-bottom:10px">
       <div id="adminMovieFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-        <select id="adminFilterType" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:110px">
+        <select id="adminFilterType" onchange="renderAdminMoviesList()" style="flex:1;min-width:110px">
           <option value="">Type: All</option>
           <option value="movie">Movies</option>
           <option value="series">Series</option>
         </select>
-        <select id="adminFilterDubber" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:140px">
+        <select id="adminFilterDubber" onchange="renderAdminMoviesList()" style="flex:1;min-width:140px">
           <option value="">Interpreter: All</option>
         </select>
-        <select id="adminFilterGenre" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:120px">
+        <select id="adminFilterGenre" onchange="renderAdminMoviesList()" style="flex:1;min-width:120px">
           <option value="">Genre: All</option>
         </select>
-        <select id="adminFilterStatus" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:130px">
+        <select id="adminFilterStatus" onchange="renderAdminMoviesList()" style="flex:1;min-width:130px">
           <option value="">Status: All</option>
           <option value="available">Available</option>
           <option value="soon">Coming Soon</option>
           <option value="parts">Has Parts (A/B)</option>
         </select>
-        <select id="adminSort" onchange="renderAdminMoviesList()" style="background:#0a0a0a;border:1px solid #333;color:#fff;padding:9px 10px;border-radius:10px;font-size:12.5px;outline:none;flex:1;min-width:120px">
+        <select id="adminSort" onchange="renderAdminMoviesList()" style="flex:1;min-width:120px">
           <option value="new">Sort: Newest</option>
           <option value="old">Sort: Oldest</option>
           <option value="az">Sort: A → Z</option>
         </select>
-        <button onclick="resetAdminMovieFilters()" style="background:#1a1a1a;border:1px solid #333;color:#ccc;padding:9px 14px;border-radius:10px;font-size:12.5px;cursor:pointer">${icon("x", 12)} Clear</button>
+        <button class="ghost" onclick="resetAdminMovieFilters()" style="font-size:12.5px">${icon("x", 12)} Clear</button>
       </div>
       <div id="adminMoviesCount" style="color:#888;font-size:12px;margin:-6px 0 10px"></div>
       <div class="admin-list" id="adminMoviesList"></div>
@@ -441,7 +441,7 @@ const OWNER_PORTAL_HTML = `
         </div>
       </div>
 
-      <input id="adminDubbersSearch" placeholder="Search an interpreter to edit — name or bio..." oninput="renderAdminDubbersList()" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:10px">
+      <input id="adminDubbersSearch" placeholder="Search an interpreter to edit — name or bio..." oninput="renderAdminDubbersList()" style="width:100%;box-sizing:border-box;margin-bottom:10px">
       <div id="adminDubbersCount" style="color:#888;font-size:12px;margin:-6px 0 10px"></div>
       <div class="admin-list" id="adminDubbersList"></div>
     </div>
@@ -470,14 +470,14 @@ const OWNER_PORTAL_HTML = `
         <b style="color:#ffcc00;font-size:14px">${icon("card", 14)} VIP Pass Tokens</b>
         <p style="color:#999;font-size:12px;margin:6px 0 10px">Generate a token for a paying customer and send it on WhatsApp. The pass starts counting the moment the customer activates it, then auto-expires and leaves the Active list.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <select id="vipTokenPlan" style="background:#0c0c0c;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;min-height:42px">
+          <select id="vipTokenPlan" style="min-height:42px">
             <option value="1">Daily Pass — 500 RWF (1 Day)</option>
             <option value="7">Weekly Pass — 1,500 RWF (7 Days)</option>
             <option value="30" selected>Monthly VIP — 3,000 RWF (30 Days)</option>
             <option value="90">Quarterly Pro — 8,000 RWF (90 Days)</option>
             <option value="365">Annual Ultra — 12,000 RWF (1 Year)</option>
           </select>
-          <input id="vipTokenCustomer" placeholder="Customer name / phone (optional)" style="flex:1;min-width:180px;background:#0c0c0c;border:1px solid #333;color:#fff;padding:10px;border-radius:8px;min-height:42px">
+          <input id="vipTokenCustomer" placeholder="Customer name / phone (optional)" style="flex:1;min-width:180px;min-height:42px">
           <button class="watch" style="padding:10px 16px;font-size:13px" onclick="generateVipToken()">${icon("card", 13)} Generate Token</button>
         </div>
       </div>
@@ -557,7 +557,7 @@ const OWNER_PORTAL_HTML = `
       <b style="display:block;margin:22px 0 8px">${icon("chat", 14)} All visitor comments — read &amp; delete</b>
       <p style="font-size:12px;color:#999;margin-bottom:10px">Every comment posted on the site, newest first, grouped by movie. Tap a movie to open its comments, delete anything you don’t like.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-        <input id="cmDashSearch" placeholder="Search comment, name or movie..." onkeydown="if(event.key==='Enter'){event.preventDefault();renderCommentsDashboard();}" style="flex:1;min-width:220px;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none">
+        <input id="cmDashSearch" placeholder="Search comment, name or movie..." onkeydown="if(event.key==='Enter'){event.preventDefault();renderCommentsDashboard();}" style="flex:1;min-width:220px">
         <button type="button" class="watch" onclick="renderCommentsDashboard()" style="padding:10px 20px;font-size:13px">${icon("refresh", 13)} Refresh</button>
       </div>
       <p id="cmDashSummary" style="font-size:12px;color:#999;margin-bottom:10px"></p>

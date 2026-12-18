@@ -1697,3 +1697,29 @@ header nav a{white-space:nowrap}
 @media (max-width:640px){
   .notif-bell-panel{right:12px;width:calc(100vw - 24px);max-width:340px}
 }
+
+
+/* ===== ULTRA PRO OWNER PORTAL — shared by /admin.html and the injected
+   #ownerPortal (07-admin.js). Scoped to #ownerPortal; public pages untouched. ===== */
+#ownerPortal .admin-lock{max-width:420px;margin:64px auto;background:linear-gradient(180deg,#171720,#101016);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:32px 28px;text-align:center;box-shadow:0 28px 70px rgba(0,0,0,.65)}
+#ownerPortal .admin-lock input{width:100%;background:#121219;border:1px solid rgba(255,255,255,.16);color:#fff;padding:13px 16px;border-radius:12px;font-size:16px;margin:14px 0;text-align:center;letter-spacing:3px;outline:none;transition:border-color .18s ease,box-shadow .18s ease}
+#ownerPortal .admin-lock input:focus{border-color:rgba(229,9,20,.72);box-shadow:0 0 0 3px rgba(229,9,20,.22)}
+#ownerPortal .admin-wrap{max-width:1220px;margin:0 auto;padding:24px 20px 72px}
+#ownerPortal .admin-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 22px;background:linear-gradient(180deg,rgba(23,23,32,.92),rgba(16,16,22,.96));border:1px solid rgba(255,255,255,.08);border-radius:16px;margin-bottom:20px;box-shadow:0 12px 36px rgba(0,0,0,.4)}
+#ownerPortal .admin-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;padding:6px;background:#101016;border:1px solid rgba(255,255,255,.08);border-radius:14px}
+#ownerPortal .admin-tab{background:transparent;color:#9ca3af;border:1px solid transparent;padding:9px 16px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:all .16s ease}
+#ownerPortal .admin-tab:hover{color:#fff;background:rgba(255,255,255,.05)}
+#ownerPortal .admin-tab.active{background:linear-gradient(180deg,#ff2430,#e50914);color:#fff;border-color:rgba(255,255,255,.12);box-shadow:0 6px 18px rgba(229,9,20,.35)}
+#ownerPortal .admin-panel.active{background:linear-gradient(180deg,rgba(20,20,28,.92),rgba(15,15,21,.96));border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px;box-shadow:0 16px 44px rgba(0,0,0,.42)}
+#ownerPortal .admin-wrap input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),#ownerPortal .admin-wrap select,#ownerPortal .admin-wrap textarea{background:#121219;border:1px solid rgba(255,255,255,.08);color:#fff;border-radius:11px;padding:11px 14px;font-size:14px;font-family:inherit;width:100%;box-shadow:inset 0 1px 2px rgba(0,0,0,.45);transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+#ownerPortal .admin-wrap input::placeholder,#ownerPortal .admin-wrap textarea::placeholder{color:#6b7280}
+#ownerPortal .admin-wrap input:not([type=checkbox]):not([type=radio]):hover,#ownerPortal .admin-wrap select:hover,#ownerPortal .admin-wrap textarea:hover{border-color:rgba(255,255,255,.16);background:#161620}
+#ownerPortal .admin-wrap input:not([type=checkbox]):not([type=radio]):focus,#ownerPortal .admin-wrap select:focus,#ownerPortal .admin-wrap textarea:focus{outline:none;border-color:rgba(229,9,20,.72);background:#181823;box-shadow:0 0 0 3px rgba(229,9,20,.2)}
+#ownerPortal .admin-wrap select{appearance:none;-webkit-appearance:none;padding-right:36px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:15px}
+#ownerPortal .admin-wrap label{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.55px;color:#9ca3af;margin-bottom:6px}
+#ownerPortal .admin-wrap input[type=checkbox],#ownerPortal .admin-wrap input[type=radio]{accent-color:#e50914;width:17px;height:17px;cursor:pointer;vertical-align:middle}
+#ownerPortal .admin-list{display:flex;flex-direction:column;gap:10px}
+#ownerPortal .admin-row{background:#171720;border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;transition:border-color .16s ease}
+#ownerPortal .admin-row:hover{border-color:rgba(255,255,255,.16)}
+#ownerPortal .admin-row-info{display:flex;align-items:center;gap:13px}
+#ownerPortal .admin-row-info img{width:46px;height:66px;object-fit:cover;border-radius:8px;background:#222;border:1px solid rgba(255,255,255,.08)}
