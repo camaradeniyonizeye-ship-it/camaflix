@@ -2,22 +2,31 @@ name: WhatsApp Channel auto-post
 
 on:
   schedule:
-    # Every 15 minutes at offset minutes (7/22/37/52): exact */5 slots are throttled by GitHub and never fire.
+    # GitHub's scheduler THROTTLES this repo: scheduled fires arrive roughly
+    # every 4-7h regardless of cron frequency (observed 00:23 / 07:43 /
+    # 14:39 / 19:24). So each fired run keeps the job alive for ~5h50m
+    # (just under the 6h job limit) and posts a batch every 15 minutes —
+    # one fire covers the whole gap until the next one.
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       batch:
-        description: 'How many titles to post this run'
+        description: 'How many titles to post per 15-min batch'
         type: string
         default: '10'
 
 permissions:
   contents: write
 
+concurrency:
+  group: whatsapp-autopost
+  # A newly fired run replaces the aging loop instead of queueing up.
+  cancel-in-progress: true
+
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 355
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,7 +40,7 @@ jobs:
       - name: Install dependencies (Baileys lives in devDependencies)
         run: npm ci
 
-      - name: Post newest titles to the WhatsApp Channel (Baileys)
+      - name: Post batches every 15 minutes for ~5h50m
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -47,7 +56,24 @@ jobs:
           SUPABASE_SERIES_3_KEY: ${{ secrets.SUPABASE_SERIES_3_KEY }}
           WA_CREDS_B64: ${{ secrets.WA_CREDS_B64 }}
           WA_CHANNEL_JID: ${{ secrets.WA_CHANNEL_JID }}
-        run: node scripts/whatsapp-autopost.mjs --publish --batch=${{ github.event.inputs.batch || '10' }}
+        run: |
+          END=$(( $(date +%s) + 21000 ))
+          ROUND=0
+          while [ "$(date +%s)" -lt "$END" ]; do
+            ROUND=$(( ROUND + 1 ))
+            echo "=== batch round $ROUND at $(date -u) ==="
+            node scripts/whatsapp-autopost.mjs --publish --batch=${{ github.event.inputs.batch || '10' }} || true
+            git config user.name "camaradeniyonizeye-ship-it"
+            git config user.email "camaradeniyonizeye@gmail.com"
+            git add data/whatsapp-posted.json
+            if ! git diff --cached --quiet; then
+              git commit -m "[skip ci] WhatsApp auto-post: update posted-title tracker"
+              git pull --rebase origin main || true
+              git push origin HEAD:main || true
+            fi
+            sleep 900
+          done
+          echo "Loop window finished."
 
       - name: Commit posted-title tracker back to the branch
         if: always()
