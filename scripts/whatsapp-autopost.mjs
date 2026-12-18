@@ -187,24 +187,66 @@ const POSTER_MAX_WIDTH = 640;
    encode is over ~90 KB. */
 const POSTER_MAX_BYTES = 90000;
 
+/* Convert a raw catalog image reference into a DIRECTLY fetchable URL — the
+   same conversion the website's posterFor() does. Raw drive.google.com/file/d/
+   links and relative paths return HTML or fail outright, which is why autoposts
+   silently fell back to the small-thumbnail text format; lh3.googleusercontent
+   serves the actual image bytes. */
+function posterSourceUrl(img, size) {
+  const sz = parseInt(size, 10) || 1000;
+  const u = String(img || "").trim();
+  if (!u) return "";
+  if (/drive\.google\.com|googleusercontent\.com|^[-\w]{20,}$/.test(u)) {
+    const id = u.match(/[-\w]{20,}/);
+    if (id) return `https://lh3.googleusercontent.com/d/${id[0]}=w${sz}`;
+  }
+  if (/^https?:\/\//i.test(u)) {
+    return u.replace(/(image\.tmdb\.org\/t\/p\/)original\//i, `$1w${Math.min(sz, 780)}/`);
+  }
+  return SITE + (u.charAt(0) === "/" ? u : "/" + u);
+}
+
+/* Never post the site logo / placeholder art as a channel poster. */
+function isPlaceholderImg(img) {
+  return /(^|\/)(icon-19[24]|icon-512|placeholder|no-poster)([.\-?#]|$)/i.test(String(img || ""));
+}
+
+/* Last-resort poster source when a title has no usable image: the trailer's
+   YouTube thumbnail (always exists at hqdefault, renders as a big picture). */
+function youtubeThumbFor(trailer) {
+  const m = String(trailer || "").match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([-\w]{11})/
+  );
+  return m ? `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` : "";
+}
+
 async function fetchImageBuffer(imgUrl) {
   const raw = String(imgUrl || "").trim();
-  if (!raw) return null;
-  const jpg = /\.avif([?#]|$)/i.test(raw) ? raw.replace(/\.avif(?=[?#]|$)/i, ".jpg") : raw;
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
-    const res = await fetch(jpg, { signal: ctrl.signal, redirect: "follow" });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    const type = String(res.headers.get("content-type") || "");
-    if (!type.startsWith("image/")) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length < 1024) return null;
-    return buf;
-  } catch {
-    return null;
+  if (!raw || isPlaceholderImg(raw)) return null;
+  const candidates = [];
+  const direct = posterSourceUrl(raw, 1000);
+  if (direct && direct !== raw) candidates.push(direct);
+  candidates.push(raw);
+  const driveId = /drive\.google\.com|googleusercontent\.com|^[-\w]{20,}$/.test(raw)
+    ? (raw.match(/[-\w]{20,}/) || [])[0]
+    : null;
+  if (driveId) candidates.push(`https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`);
+  for (const url of candidates) {
+    const jpg = /\.avif([?#]|$)/i.test(url) ? url.replace(/\.avif(?=[?#]|$)/i, ".jpg") : url;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      const res = await fetch(jpg, { signal: ctrl.signal, redirect: "follow" });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const type = String(res.headers.get("content-type") || "");
+      if (!type.startsWith("image/")) continue;
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length < 1024) continue;
+      return buf;
+    } catch {}
   }
+  return null;
 }
 
 async function fetchPostPoster(imgUrl) {
@@ -337,6 +379,7 @@ async function loadCatalog() {
         ),
         createdRaw: String(row.created_at || ""),
         img: firstText(row.img, row.poster_url, row.poster, ""),
+        trailer: firstText(row.trailer, row.youtube_url, row.video, ""),
       });
     }
   }
@@ -627,7 +670,11 @@ async function postPending(sock, channelJid, batch, announce) {
   for (const e of pending) {
     try {
       const caption = formatPost(e);
-      const poster = await fetchPostPoster(e.img);
+      let poster = await fetchPostPoster(e.img);
+      if (!poster && e.trailer) {
+        poster = await fetchPostPoster(youtubeThumbFor(e.trailer));
+        if (poster) console.log(`[post-format] using trailer thumbnail as poster: ${e.slug}`);
+      }
       if (poster) {
         await sock.sendMessage(channelJid, { image: poster.buffer, caption });
         console.log(`[post-format] image message (big poster): ${e.slug}`);
