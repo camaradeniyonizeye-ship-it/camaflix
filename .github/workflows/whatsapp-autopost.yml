@@ -4,16 +4,25 @@ on:
   schedule:
     # GitHub's scheduler THROTTLES this repo: scheduled fires arrive roughly
     # every 4-7h regardless of cron frequency (observed 00:23 / 07:43 /
-    # 14:39 / 19:24). So each fired run keeps the job alive for ~5h50m
-    # (just under the 6h job limit) and posts a batch every 15 minutes —
-    # one fire covers the whole gap until the next one.
+    # 14:39 / 19:24 / 02:04). Each fired run therefore keeps the job alive
+    # ~5h50m (just under the 6h job limit) and posts a batch every 15 min.
     - cron: '7,22,37,52 * * * *'
+  # SELF-SUSTAINING TRIGGER: every tracker commit the loop pushes (with the
+  # WA_PUSH_TOKEN PAT, if configured) fires a fresh run, which cancels the
+  # aging loop and starts a new 6h one — the bot extends its own lease every
+  # 15 minutes and never depends on the throttled cron. Without the PAT the
+  # GITHUB_TOKEN pushes cannot self-trigger (GitHub recursion protection)
+  # and the schedule/manual dispatch still work as fallbacks.
+  push:
+    branches: [main]
+    paths:
+      - 'data/whatsapp-posted.json'
   workflow_dispatch:
     inputs:
       batch:
         description: 'How many titles to post per 15-min batch'
         type: string
-        default: '10'
+        default: '20'
 
 permissions:
   contents: write
@@ -56,20 +65,25 @@ jobs:
           SUPABASE_SERIES_3_KEY: ${{ secrets.SUPABASE_SERIES_3_KEY }}
           WA_CREDS_B64: ${{ secrets.WA_CREDS_B64 }}
           WA_CHANNEL_JID: ${{ secrets.WA_CHANNEL_JID }}
+          WA_PUSH_TOKEN: ${{ secrets.WA_PUSH_TOKEN }}
         run: |
           END=$(( $(date +%s) + 21000 ))
           ROUND=0
           while [ "$(date +%s)" -lt "$END" ]; do
             ROUND=$(( ROUND + 1 ))
             echo "=== batch round $ROUND at $(date -u) ==="
-            node scripts/whatsapp-autopost.mjs --publish --batch=${{ github.event.inputs.batch || '10' }} || true
+            node scripts/whatsapp-autopost.mjs --publish --batch=${{ github.event.inputs.batch || '20' }} || true
             git config user.name "camaradeniyonizeye-ship-it"
             git config user.email "camaradeniyonizeye@gmail.com"
             git add data/whatsapp-posted.json
             if ! git diff --cached --quiet; then
-              git commit -m "[skip ci] WhatsApp auto-post: update posted-title tracker"
+              git commit -m "WhatsApp auto-post: update posted-title tracker"
               git pull --rebase origin main || true
-              git push origin HEAD:main || true
+              if [ -n "$WA_PUSH_TOKEN" ]; then
+                git push "https://x-access-token:${WA_PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main || true
+              else
+                git push origin HEAD:main || true
+              fi
             fi
             sleep 900
           done
@@ -77,6 +91,8 @@ jobs:
 
       - name: Commit posted-title tracker back to the branch
         if: always()
+        env:
+          WA_PUSH_TOKEN: ${{ secrets.WA_PUSH_TOKEN }}
         run: |
           git config user.name "camaradeniyonizeye-ship-it"
           git config user.email "camaradeniyonizeye@gmail.com"
@@ -84,6 +100,10 @@ jobs:
           if git diff --cached --quiet; then
             echo "No posted-title updates to commit."
           else
-            git commit -m "[skip ci] WhatsApp auto-post: update posted-title tracker"
-            git push origin HEAD:${{ github.ref_name }}
+            git commit -m "WhatsApp auto-post: update posted-title tracker"
+            if [ -n "$WA_PUSH_TOKEN" ]; then
+              git push "https://x-access-token:${WA_PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:${{ github.ref_name }}
+            else
+              git push origin HEAD:${{ github.ref_name }}
+            fi
           fi
