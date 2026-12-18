@@ -90,7 +90,7 @@ function initHeroSlideshow() {
     preloadPoster(nextHero.img, 800);
     preloadPoster(nextHero.img, 600);
     heroPosterEl.onclick = () => openMovie(m.title, true, {dubber:m.dubber});
-    document.getElementById("heroTitle").innerText = toTitleCase(m.title);
+    document.getElementById("heroTitle").innerText = toTitleCase(trimDubberFromTitle(m.title));
     document.getElementById("heroGenreMeta").innerText = [m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).join(" • ");
     const cleanDesc = (m.desc || "").replace(/\r?\n/g, " ");
     document.getElementById("heroDesc").innerHTML = `${renderDubberBadge(m.dubber, true)} ${escapeHtml(cleanDesc)}`;
@@ -189,8 +189,8 @@ async function openMovie(title, autoPlay = false, opts = null) {
   } catch (e) {}
   
   const parts = getMovieParts(m);
-  document.getElementById("wTitle").innerText = parts ? `${toTitleCase(m.title)} (Part A)` : `${toTitleCase(m.title)}`;
-  document.getElementById("wTitle2").innerText = toTitleCase(m.title);
+  document.getElementById("wTitle").innerText = parts ? `${toTitleCase(trimDubberFromTitle(m.title))} (Part A)` : `${toTitleCase(m.title)}`;
+  document.getElementById("wTitle2").innerText = toTitleCase(trimDubberFromTitle(m.title));
   
   /* SSR already rendered this exact pill with the dubber's photo — re-building
      it here swaps in a different photo URL and the pill visibly "settles" late.
@@ -325,7 +325,7 @@ function switchMoviePart(part) {
     const btn = document.getElementById("partBtn_" + i);
     if (btn) btn.classList.toggle("active", i === pIdx);
   });
-  document.getElementById("wTitle").innerText = `${toTitleCase(currentMovie.title)} (Part ${part})`;
+  document.getElementById("wTitle").innerText = `${toTitleCase(trimDubberFromTitle(currentMovie.title))} (Part ${part})`;
   try { history.replaceState(null, "", watchPathFor(currentMovie, 0)); } catch (e) {}
   setWatchTitle(currentMovie, " (Part " + part + ")");
   const dlBtn = document.getElementById("wDownloadBtn");

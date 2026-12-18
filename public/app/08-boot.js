@@ -85,7 +85,7 @@ function watchEpPathFor(m, epNum){
 function setWatchTitle(m, extra){
   /* Tab title mirrors exactly what is open: "Title (Part A)" / "Title Episode 3"
      \u2014 clean title, no dubber glued on (the dubber lives in its pill). */
-  try { document.title = (m && m.title ? toTitleCase(m.title) : "Camaflix Films") + (extra || "") + " | Camaflix Films"; } catch (e) {}
+  try { document.title = (m && m.title ? toTitleCase(trimDubberFromTitle(m.title)) : "Camaflix Films") + (extra || "") + " | Camaflix Films"; } catch (e) {}
 }
 function tryOpenFromHash(){
   const h=(window.location.hash||"").replace(/^#/,"");

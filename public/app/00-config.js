@@ -478,6 +478,36 @@ function toTitleCase(str) {
   }).join(" ");
 }
 
+/* DISPLAY-ONLY title cleaner: some catalog rows carry the interpreter's name
+   or a price/season tag inside the title ("Triada 2 - Junior", "Beast by
+   Gaheza", "John Wick 4 Rocky 500 Frw", "The Continental 3 Final"). The
+   dubber already has its own pill everywhere, so trim these suffixes for
+   display. NEVER use for slugs/URLs: movieSlugFor keeps the raw title so
+   existing links and SEO keep working. Permanent DB renames happen via the
+   Owner Studio edit form. Shared with the server helper in lib/layout.js. */
+const DUBBER_TITLE_PHRASES = ["rocky kimomo", "junior giti", "dylan kabaka", "mussa savimbi", "vj tcr", "b the great", "lee creator", "b.man"];
+const DUBBER_TITLE_WORDS = ["rocky", "kimomo", "junior", "giti", "siniya", "seniya", "gaheza", "savimbi", "mussa", "sankara", "yanga", "nkuba", "hakim", "kappo", "fazzo", "caleb", "mungeli", "dylan", "kabaka", "didier", "sikov", "skov", "tcr"];
+const DUBBER_TITLE_BY_EXTRA = ["perfect", "pk", "kim", "senior", "bruce", "saga", "rock"];
+const DUBBER_TITLE_ANY = DUBBER_TITLE_PHRASES.concat(DUBBER_TITLE_WORDS, DUBBER_TITLE_BY_EXTRA).join("|");
+const DUBBER_TITLE_BARE = DUBBER_TITLE_PHRASES.concat(DUBBER_TITLE_WORDS).join("|");
+
+function trimDubberFromTitle(raw) {
+  let t = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+  if (!t) return t;
+  for (let i = 0; i < 5; i++) {
+    const before = t;
+    t = t.replace(new RegExp("\\s*[-\\u2013\\u2014:]*\\s*\\d{2,6}\\s*frw\\s*$", "i"), "");
+    t = t.replace(new RegExp("\\s+by\\s+(" + DUBBER_TITLE_ANY + ")\\s*$", "i"), "");
+    t = t.replace(new RegExp("\\s*[-\\u2013\\u2014:]\\s*(" + DUBBER_TITLE_BARE + ")\\s*$", "i"), "");
+    t = t.replace(new RegExp("\\s+(" + DUBBER_TITLE_BARE + ")\\s*$", "i"), "");
+    t = t.replace(/\s*[-\u2013\u2014]*\s*(\d+)\s*(?:final|finale)\s*$/i, " $1");
+    t = t.replace(/\s*[-\u2013\u2014]*\s*(\d+)\s*[ab]\s*$/i, " $1");
+    t = t.replace(/\s+[-\u2013\u2014:]\s*$/, "").trim();
+    if (t === before) break;
+  }
+  return t || String(raw == null ? "" : raw).trim();
+}
+
 function sameName(a, b) {
   return String(a || "").replace(/\s+/g, "").toLowerCase() === String(b || "").replace(/\s+/g, "").toLowerCase();
 }
