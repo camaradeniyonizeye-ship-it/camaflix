@@ -172,7 +172,14 @@ function formatPost(e) {
    fetched. Thumbnails (jpegThumbnail in the fallback) stay square 512x512:
    WhatsApp only renders the LARGE preview card for square-ish images. */
 const PREVIEW_THUMB_SIZE = 512;
-const POSTER_MAX_WIDTH = 720;
+const POSTER_MAX_WIDTH = 640;
+/* Keep the posted poster SMALL IN BYTES: WhatsApp auto-downloads images on
+   the viewer's phone (a per-phone setting no sender can disable), so the
+   least we can do is make that download nearly free. Display size in the
+   channel is independent of file size — a ~40-90 KB JPEG still renders as
+   the big picture card. Two-pass: drop to a lower quality if the first
+   encode is over ~90 KB. */
+const POSTER_MAX_BYTES = 90000;
 
 async function fetchImageBuffer(imgUrl) {
   const raw = String(imgUrl || "").trim();
@@ -200,11 +207,14 @@ async function fetchPostPoster(imgUrl) {
   try {
     const meta = await sharp(buf).metadata();
     const width = Math.min(meta.width || POSTER_MAX_WIDTH, POSTER_MAX_WIDTH);
-    const poster = await sharp(buf)
-      .resize({ width, withoutEnlargement: true })
-      .jpeg({ quality: 80 })
-      .toBuffer();
-    if (poster.length > 3000000 || poster.length < 512) return null;
+    const encode = (quality) =>
+      sharp(buf)
+        .resize({ width, withoutEnlargement: true })
+        .jpeg({ quality })
+        .toBuffer();
+    let poster = await encode(62);
+    if (poster.length > POSTER_MAX_BYTES) poster = await encode(45);
+    if (poster.length > POSTER_MAX_BYTES * 2 || poster.length < 512) return null;
     const scaled = await sharp(poster).metadata();
     return { buffer: poster, width: scaled.width || width, height: scaled.height || 0 };
   } catch {
