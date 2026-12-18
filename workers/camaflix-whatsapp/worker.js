@@ -7,7 +7,7 @@
      - KV namespace bound as CHAT_KV
      - BRIDGE_SECRET  (must match scripts/whatsapp-bot.mjs)
      - OWNER_KEY      (minted into vip_tokens.owner_key)
-     - AI_API_KEY     (Groq) + optional AI_API_URL / AI_MODEL
+     - AI_API_KEY     (OpenRouter) + optional AI_API_URL / AI_MODEL
      - GEMINI_API_KEY (voice notes + payment screenshots)
      - SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY            (Server 1, movies)
      - SUPABASE_2_URL + SUPABASE_2_SERVICE_ROLE_KEY        (Server 2, series)
@@ -17,7 +17,8 @@
 
 const SITE_URL = "https://camaflixfilms.vercel.app";
 const SUPPORT_WHATSAPP = "+250 798 373 539";
-const DEFAULT_AI_URL = "https://api.groq.com/openai/v1/chat/completions";
+const DEFAULT_AI_URL = "https://openrouter.ai/api/v1/chat/completions";
+const DEFAULT_AI_MODEL = "meta-llama/llama-3.3-70b-instruct";
 
 /* Single source of truth for VIP tiers — matches lib/camaflix-config.js and
    the real TOKEN_PLANS in the owner portal (07-admin.js). */
@@ -535,7 +536,7 @@ EMOTIONAL & MULTILINGUAL SOUL:
   ];
 
   const apiUrl = env.AI_API_URL || DEFAULT_AI_URL;
-  const model = env.AI_MODEL || "llama-3.3-70b-versatile";
+  const model = env.AI_MODEL || DEFAULT_AI_MODEL;
 
   try {
     const resp = await fetch(apiUrl, {
@@ -543,6 +544,8 @@ EMOTIONAL & MULTILINGUAL SOUL:
       headers: {
         Authorization: `Bearer ${env.AI_API_KEY}`,
         "Content-Type": "application/json",
+        "HTTP-Referer": SITE_URL,
+        "X-Title": "Camaflix Care",
       },
       body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 320 }),
     });
