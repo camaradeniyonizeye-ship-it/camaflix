@@ -5,38 +5,632 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="referrer" content="no-referrer">
-<title>Camaflix</title>
+<title>Camaflix · Owner Studio Pro</title>
 <link rel="icon" type="image/png" href="/icon-192.png">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#08080b">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://tawnugozqkjukpchjehd.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="https://tawnugozqkjukpchjehd.supabase.co">
 <link rel="stylesheet" href="/styles.css?v=mpa78">
 <style>
-  html,body{margin:0;background:#0a0a0a;color:#f1f1f4;font-family:system-ui,Arial,sans-serif;min-height:100vh}
-  .admin-lock,.admin-wrap{max-width:1100px;margin:0 auto;padding:20px}
-  #adminPinInput{background:#141414;border:1px solid #2a2a2a;color:#fff;border-radius:10px;padding:12px 14px;font-size:16px;width:100%;box-sizing:border-box}
-  .watch{display:inline-flex;align-items:center;gap:6px;background:#e50914;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
-  .ghost{background:#141414;color:#ddd;border:1px solid #2a2a2a;border-radius:10px;padding:10px 16px;cursor:pointer}
+  :root {
+    --bg-base: #08080b;
+    --bg-surface: #111116;
+    --bg-elevated: #181820;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --border-focus: rgba(229, 9, 20, 0.65);
+    --accent: #e50914;
+    --accent-hover: #f6121d;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --text-main: #f4f4f6;
+    --text-muted: #9ca3af;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background:
+      radial-gradient(circle at 85% 0%, rgba(229, 9, 20, 0.11), transparent 40%),
+      radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.05), transparent 35%),
+      var(--bg-base);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Studio Sticky Top Bar */
+  .studio-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(8, 8, 11, 0.85);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .studio-topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .studio-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    font-size: 16px;
+  }
+  .studio-brand img {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(229, 9, 20, 0.3);
+  }
+  .studio-badge {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(229, 9, 20, 0.24), rgba(229, 9, 20, 0.08));
+    color: #ff5c66;
+    border: 1px solid rgba(229, 9, 20, 0.4);
+  }
+  .studio-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+  .badge-count {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-left: 4px;
+  }
+
+  /* WhatsApp Care & Device-Lock Desk */
+  .care-shell {
+    max-width: 1220px;
+    margin: 20px auto 0;
+    padding: 0 20px;
+  }
+  .care-panel {
+    background: linear-gradient(180deg, rgba(24, 24, 32, 0.92), rgba(17, 17, 22, 0.96));
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .care-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 16px;
+  }
+  .care-title {
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .care-config-bar {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr auto;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 760px) {
+    .care-config-bar { grid-template-columns: 1fr; }
+  }
+  .care-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 980px) {
+    .care-grid { grid-template-columns: 1fr; }
+  }
+  .care-col {
+    background: rgba(8, 8, 11, 0.65);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 440px;
+    overflow-y: auto;
+  }
+  .care-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .care-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 11px;
+    padding: 11px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .care-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+  .care-item-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    word-break: break-word;
+  }
+  .care-item-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn-mini {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: #20202a;
+    color: #fff;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-mini:hover { background: #2a2a38; }
+  .btn-mini.danger {
+    background: rgba(229, 9, 20, 0.16);
+    border-color: rgba(229, 9, 20, 0.45);
+    color: #ff6b74;
+  }
+  .btn-mini.success {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: rgba(34, 197, 94, 0.4);
+    color: #4ade80;
+  }
+
+  /* Boot Loader */
+  #studioBootLoader {
+    max-width: 440px;
+    margin: 70px auto;
+    padding: 28px;
+    text-align: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+  .spinner {
+    width: 30px;
+    height: 30px;
+    margin: 0 auto 14px;
+    border: 3px solid rgba(255, 255, 255, 0.12);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Existing Owner Portal Containers & Controls */
+  .admin-lock, .admin-wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 22px 20px 64px;
+  }
+  .admin-lock {
+    max-width: 460px;
+    margin-top: 36px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  input, select, textarea {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: #fff;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 14px;
+    width: 100%;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.18);
+  }
+  .watch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(229, 9, 20, 0.28);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .watch:hover { filter: brightness(1.07); }
+  .watch:active { transform: scale(0.98); }
+
+  .ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--bg-surface);
+    color: #e5e7eb;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .ghost:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+  .toast-bar {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 99;
+    background: #181822;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    display: none;
+  }
 </style>
 </head>
 <body>
-<noscript>Enable JavaScript to use this page.</noscript>
+<noscript>Enable JavaScript to use Camaflix Owner Studio.</noscript>
+
+<header class="studio-topbar">
+  <div class="studio-topbar-inner">
+    <div class="studio-brand">
+      <img src="/icon-192.png" alt="Camaflix">
+      <span>Camaflix</span>
+      <span class="studio-badge">Owner Studio Pro</span>
+    </div>
+    <div class="studio-actions">
+      <span class="status-pill"><span class="status-dot"></span> 4-Node Mesh</span>
+      <button type="button" class="ghost" id="toggleCareBtn" onclick="toggleCareDesk()">
+        💬 WhatsApp Care <span class="badge-count" id="careTotalBadge">0</span>
+      </button>
+      <button type="button" class="ghost" onclick="syncAllStudio()">↻ Sync All</button>
+      <a class="ghost" href="/vip">VIP Portal</a>
+      <a class="ghost" href="/">← Live Site</a>
+    </div>
+  </div>
+</header>
+
+<!-- WhatsApp Care & Device-Lock Desk -->
+<section class="care-shell" id="careDeskSection" style="display:none;">
+  <div class="care-panel">
+    <div class="care-header">
+      <div class="care-title">
+        <span>🎧 Camaflix Care &amp; VIP Device Desk</span>
+        <span id="careSyncStatus" style="font-size:12px;font-weight:600;color:var(--text-muted);">Not connected yet</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="ghost" onclick="loadCareDesk()">↻ Refresh Desk</button>
+        <button type="button" class="ghost" onclick="toggleCareDesk()">✕ Hide</button>
+      </div>
+    </div>
+
+    <div class="care-config-bar">
+      <input type="url" id="careWorkerUrl" placeholder="Cloudflare Worker URL (e.g. https://camaflix-whatsapp.your-subdomain.workers.dev)">
+      <input type="password" id="careBridgeSecret" placeholder="BRIDGE_SECRET">
+      <button type="button" class="watch" onclick="saveCareConfig()">Connect &amp; Load</button>
+    </div>
+
+    <div class="care-grid">
+      <div class="care-col">
+        <div class="care-col-head">
+          <span>🚨 Escalated / Paused Chats</span>
+          <span id="pausedCount">0</span>
+        </div>
+        <div id="pausedList" style="font-size:13px;color:var(--text-muted);">
+          Connect Worker above to view live escalations.
+        </div>
+      </div>
+
+      <div class="care-col">
+        <div class="care-col-head">
+          <span>🎬 Movie &amp; Link Tickets</span>
+          <span id="ticketsCount">0</span>
+        </div>
+        <div id="ticketsList" style="font-size:13px;color:var(--text-muted);">
+          No tickets loaded yet.
+        </div>
+      </div>
+
+      <div class="care-col">
+        <div class="care-col-head">
+          <span>🔐 VIP Tokens &amp; Device Reset</span>
+          <span id="tokensCount">0</span>
+        </div>
+        <input type="text" id="tokenSearchInput" placeholder="Search CAMA-XXXXXX, customer, or plan…" oninput="renderTokens()" style="padding:8px 10px;font-size:12.5px;">
+        <div id="tokensList" style="font-size:13px;color:var(--text-muted);">
+          Recent VIP tokens will appear here.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="studioBootLoader">
+  <div class="spinner"></div>
+  <div style="font-weight:700;margin-bottom:4px;">Loading Owner Studio Pro…</div>
+  <div style="font-size:13px;color:var(--text-muted);">Connecting to Camaflix catalog &amp; VIP nodes</div>
+</div>
+
+<div id="studioToast" class="toast-bar"></div>
 
 <script>
-/* Standalone owner portal shell. The visitor app never loads the admin
-   modules; only this page does. show() is a tiny stub for portal buttons
-   that navigate back into the public site. */
 function show(id) {
   if (id === "home") window.location.href = "/";
   else if (id === "vip") window.location.href = "/vip";
 }
+
+function showToast(msg) {
+  var el = document.getElementById("studioToast");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(function () { el.style.display = "none"; }, 3400);
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+  });
+}
+
+function toggleCareDesk() {
+  var sec = document.getElementById("careDeskSection");
+  if (!sec) return;
+  var opening = sec.style.display === "none";
+  sec.style.display = opening ? "block" : "none";
+  if (opening && localStorage.getItem("cama_worker_url") && localStorage.getItem("cama_bridge_secret")) {
+    loadCareDesk();
+  }
+}
+
+function saveCareConfig() {
+  var url = (document.getElementById("careWorkerUrl").value || "").trim().replace(/\/+$/, "");
+  var secret = (document.getElementById("careBridgeSecret").value || "").trim();
+  if (!url || !secret) {
+    showToast("Enter both your Cloudflare Worker URL and BRIDGE_SECRET.");
+    return;
+  }
+  localStorage.setItem("cama_worker_url", url);
+  localStorage.setItem("cama_bridge_secret", secret);
+  loadCareDesk();
+}
+
+window.__careTokens = [];
+
+async function loadCareDesk() {
+  var url = localStorage.getItem("cama_worker_url") || "";
+  var secret = localStorage.getItem("cama_bridge_secret") || "";
+  var statusEl = document.getElementById("careSyncStatus");
+  if (!url || !secret) return;
+
+  statusEl.textContent = "Syncing…";
+  try {
+    var resp = await fetch(url + "/admin/care", {
+      headers: { Authorization: "Bearer " + secret }
+    });
+    var data = await resp.json();
+    if (!resp.ok || !data.ok) {
+      statusEl.textContent = "Auth failed (" + resp.status + ")";
+      showToast("Could not connect: check Worker URL & BRIDGE_SECRET.");
+      return;
+    }
+
+    var paused = data.paused || [];
+    var tickets = data.tickets || [];
+    window.__careTokens = data.tokens || [];
+
+    document.getElementById("pausedCount").textContent = paused.length;
+    document.getElementById("ticketsCount").textContent = tickets.length;
+    document.getElementById("careTotalBadge").textContent = paused.length + tickets.length;
+    statusEl.textContent = "Live · Updated " + new Date().toLocaleTimeString();
+
+    var pausedHtml = paused.length
+      ? paused.map(function (p) {
+          var cleanPhone = String(p.phone || "").replace(/\D/g, "");
+          var waHref = "https://wa.me/" + cleanPhone;
+          return (
+            '<div class="care-item">' +
+              '<div class="care-item-top"><span>+' + escapeHtml(p.phone) + '</span><span style="color:#ff6b74;font-size:11px;">PAUSED</span></div>' +
+              '<div class="care-item-meta">' + escapeHtml(p.reason || "Escalated to human") + '</div>' +
+              '<div class="care-item-actions">' +
+                '<a class="btn-mini" href="' + waHref + '" target="_blank" rel="noopener">Open WhatsApp ↗</a>' +
+                '<button type="button" class="btn-mini success" onclick="careAction(\'resume_chat\',{phone:\'' + escapeHtml(p.phone) + '\'})">▶ Resume AI</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("")
+      : '<div style="font-size:12.5px;color:var(--text-muted);">No paused chats — AI is handling all customers smoothly.</div>';
+    document.getElementById("pausedList").innerHTML = pausedHtml;
+
+    var ticketsHtml = tickets.length
+      ? tickets.map(function (t) {
+          var cleanPhone = String(t.from || "").replace(/\D/g, "");
+          var waHref = "https://wa.me/" + cleanPhone;
+          return (
+            '<div class="care-item">' +
+              '<div class="care-item-top"><span>' + escapeHtml(t.profileName || t.from) + '</span><span style="color:#f59e0b;font-size:11px;">OPEN</span></div>' +
+              '<div class="care-item-meta">' + escapeHtml(t.text) + '</div>' +
+              '<div class="care-item-actions">' +
+                '<a class="btn-mini" href="' + waHref + '" target="_blank" rel="noopener">Reply ↗</a>' +
+                '<button type="button" class="btn-mini success" onclick="careAction(\'resolve_ticket\',{key:\'' + escapeHtml(t.key) + '\'})">✓ Done</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("")
+      : '<div style="font-size:12.5px;color:var(--text-muted);">No open movie requests or broken link reports.</div>';
+    document.getElementById("ticketsList").innerHTML = ticketsHtml;
+
+    renderTokens();
+  } catch (err) {
+    statusEl.textContent = "Network error";
+    showToast("Failed to reach Worker /admin/care endpoint.");
+  }
+}
+
+function renderTokens() {
+  var q = (document.getElementById("tokenSearchInput").value || "").toLowerCase().trim();
+  var list = window.__careTokens.filter(function (t) {
+    if (!q) return true;
+    return (
+      String(t.code || "").toLowerCase().includes(q) ||
+      String(t.customer || "").toLowerCase().includes(q) ||
+      String(t.plan || "").toLowerCase().includes(q)
+    );
+  });
+  document.getElementById("tokensCount").textContent = list.length;
+
+  if (!list.length) {
+    document.getElementById("tokensList").innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);">No matching VIP tokens found.</div>';
+    return;
+  }
+
+  document.getElementById("tokensList").innerHTML = list.slice(0, 20).map(function (t) {
+    var code = escapeHtml(t.code);
+    var deviceInfo = t.device_id || t.pending_device || (t.extra_devices || "").trim() || "";
+    var lockLabel = deviceInfo
+      ? '<span style="color:#f59e0b;font-size:11px;">LOCKED</span>'
+      : '<span style="color:#4ade80;font-size:11px;">UNLOCKED</span>';
+    return (
+      '<div class="care-item">' +
+        '<div class="care-item-top"><span>' + code + ' · ' + escapeHtml(t.plan || "") + '</span>' + lockLabel + '</div>' +
+        '<div class="care-item-meta">' + escapeHtml(t.customer || "Portal Minted") + '</div>' +
+        '<div class="care-item-actions">' +
+          '<button type="button" class="btn-mini danger" onclick="careAction(\'reset_device\',{code:\'' + code + '\'})">🔓 Reset Device Lock</button>' +
+          '<button type="button" class="btn-mini" onclick="copyResetReply(\'' + code + '\')">📋 Copy Reply</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join("");
+}
+
+async function careAction(action, payload) {
+  var url = localStorage.getItem("cama_worker_url") || "";
+  var secret = localStorage.getItem("cama_bridge_secret") || "";
+  if (!url || !secret) return;
+
+  try {
+    var resp = await fetch(url + "/admin/care", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + secret,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(Object.assign({ action: action }, payload))
+    });
+    var data = await resp.json();
+    if (resp.ok && data.ok) {
+      if (action === "reset_device") showToast("Device lock cleared for " + payload.code + " across all servers!");
+      else if (action === "resume_chat") showToast("AI auto-reply resumed for +" + payload.phone);
+      else if (action === "resolve_ticket") showToast("Ticket marked resolved.");
+      loadCareDesk();
+    } else {
+      showToast("Action failed: " + (data.error || resp.status));
+    }
+  } catch (e) {
+    showToast("Network error performing action.");
+  }
+}
+
+function copyResetReply(code) {
+  var msg = "Muraho! Twakuyeho device lock kuri VIP code yawe *" + code + "*. Ushobora kongera kuyikoresha kuri telefone nshya ubu. Fata service yawe kuri " + "https://camaflixfilms.vercel.app/vip";
+  navigator.clipboard.writeText(msg).then(function () {
+    showToast("Copied Kinyarwanda confirmation for " + code + "!");
+  });
+}
+
+function syncAllStudio() {
+  try { if (typeof refreshAdminUI === "function") refreshAdminUI(); } catch (e) {}
+  if (localStorage.getItem("cama_worker_url")) loadCareDesk();
+  showToast("Studio synced.");
+}
 </script>
 <script>
-/* Zero-waterfall config: injected BEFORE the deferred modules so 00-config.js
-   initializes the Supabase client on its first line (window.__SUPABASE_URL__ /
-   __SUPABASE_KEY__ take precedence over the SSR-injected __CF_SUPABASE__ and
-   the hardcoded literals). */
 window.__SUPABASE_URL__ = "https://tawnugozqkjukpchjehd.supabase.co";
 window.__SUPABASE_KEY__ = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 </script>
@@ -51,22 +645,28 @@ window.__SUPABASE_KEY__ = "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 <script src="/app/09-admin-api.js?v=mpa77" defer></script>
 <script src="/app/07-admin.js?v=mpa79" defer></script>
 <script defer>
-/* After the modules land: inject the portal UI, then run the form builders
-   that 07-admin self-runs too early (before the markup exists). Deferred
-   scripts execute BEFORE DOMContentLoaded, so booting here is immediate —
-   no window.load double-wait. */
 window.addEventListener("DOMContentLoaded", function () {
-  /* keep the lightweight stub: on this bare page show(id) must always
-     navigate, never try to switch SPA pages that do not exist here. */
   window.show = function (id) {
     if (id === "home") window.location.href = "/";
     else if (id === "vip") window.location.href = "/vip";
     else if (id === "ownerPortal") window.location.href = "/admin.html";
   };
+
+  var savedUrl = localStorage.getItem("cama_worker_url");
+  var savedSecret = localStorage.getItem("cama_bridge_secret");
+  if (savedUrl) document.getElementById("careWorkerUrl").value = savedUrl;
+  if (savedSecret) document.getElementById("careBridgeSecret").value = savedSecret;
+  if (savedUrl && savedSecret) {
+    document.getElementById("careDeskSection").style.display = "block";
+    loadCareDesk();
+  }
+
   try { ensureOwnerPortal(); } catch (e) {}
   try { toggleEpisodeInputs(); } catch (e) {}
   try { generateEpisodeInputs(); } catch (e) {}
   try { if (typeof refreshAdminUI === "function") refreshAdminUI(); } catch (e) {}
+  var loader = document.getElementById("studioBootLoader");
+  if (loader) loader.remove();
 });
 </script>
 </body>

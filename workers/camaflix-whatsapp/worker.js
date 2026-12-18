@@ -40,8 +40,121 @@ function watchLink(m) {
   return m.type === "series" ? `${SITE_URL}/watch/tv/${slug}/1/1` : `${SITE_URL}/watch/${slug}`;
 }
 
+/* ---- Admin Care Desk API (GET / POST /admin/care) ---- */
+const ADMIN_CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type",
+};
+
+function adminJson(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", ...ADMIN_CORS },
+  });
+}
+
+async function handleAdminCare(request, env) {
+  const nodes = getSupabaseNodes(env);
+
+  if (request.method === "GET") {
+    const paused = [];
+    const tickets = [];
+
+    if (env.CHAT_KV) {
+      const [pausedList, ticketList] = await Promise.all([
+        env.CHAT_KV.list({ prefix: "paused:" }),
+        env.CHAT_KV.list({ prefix: "ticket:" }),
+      ]);
+
+      await Promise.all([
+        ...pausedList.keys.map(async (k) => {
+          const val = await env.CHAT_KV.get(k.name, "json");
+          if (val) paused.push({ key: k.name, phone: k.name.replace("paused:", ""), ...val });
+        }),
+        ...ticketList.keys.map(async (k) => {
+          const val = await env.CHAT_KV.get(k.name, "json");
+          if (val) tickets.push({ key: k.name, ...val });
+        }),
+      ]);
+    }
+
+    let tokens = [];
+    if (nodes.length > 0) {
+      try {
+        const resp = await fetch(
+          `${nodes[0].url}/rest/v1/vip_tokens?select=*&order=created_at.desc&limit=40`,
+          { headers: { apikey: nodes[0].key, Authorization: `Bearer ${nodes[0].key}` } }
+        );
+        if (resp.ok) tokens = await resp.json();
+      } catch {}
+    }
+
+    paused.sort((a, b) => (b.at || 0) - (a.at || 0));
+    tickets.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+
+    return adminJson({ ok: true, paused, tickets, tokens });
+  }
+
+  if (request.method === "POST") {
+    const body = await request.json();
+    const action = String(body.action || "");
+
+    if (action === "resume_chat" && body.phone && env.CHAT_KV) {
+      await env.CHAT_KV.delete(`paused:${String(body.phone).trim()}`);
+      return adminJson({ ok: true });
+    }
+
+    if (action === "resolve_ticket" && body.key && env.CHAT_KV) {
+      await env.CHAT_KV.delete(String(body.key));
+      return adminJson({ ok: true });
+    }
+
+    if (action === "reset_device" && body.code) {
+      const code = String(body.code).trim().toUpperCase();
+      /* Real vip_tokens device-lock columns (same fields the Owner Portal's
+         resetVipTokenDevice clears) — wiped on every Supabase node so the
+         customer can activate on a new phone immediately. */
+      const resetPayload = {
+        device_id: null,
+        pending_device: null,
+        extra_devices: "",
+      };
+      await Promise.allSettled(
+        nodes.map((node) =>
+          fetch(`${node.url}/rest/v1/vip_tokens?code=eq.${encodeURIComponent(code)}`, {
+            method: "PATCH",
+            headers: {
+              apikey: node.key,
+              Authorization: `Bearer ${node.key}`,
+              "Content-Type": "application/json",
+              Prefer: "return=minimal",
+            },
+            body: JSON.stringify(resetPayload),
+          })
+        )
+      );
+      return adminJson({ ok: true, code });
+    }
+
+    return adminJson({ error: "Unknown action" }, 400);
+  }
+
+  return adminJson({ error: "Method Not Allowed" }, 405);
+}
+
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/admin/care") {
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: ADMIN_CORS });
+      const auth = request.headers.get("Authorization") || "";
+      if (!env.BRIDGE_SECRET || auth !== `Bearer ${env.BRIDGE_SECRET}`) {
+        return adminJson({ error: "Unauthorized" }, 401);
+      }
+      return handleAdminCare(request, env);
+    }
+
     if (request.method === "GET") {
       return new Response("Camaflix Emotional AI Call Center & Service Provider Active.", { status: 200 });
     }
