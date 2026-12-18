@@ -554,14 +554,14 @@ async function searchSupabaseCatalog(query, env) {
 
   const cleaned = query
     .replace(
-      /\b(ndashaka|ndifuza|mpa|filime|film|movie|movies|series|season|episode|ya|za|by|interpret|dubber|agasobanuye|link|download|watch|please|muraho|bite|amakuru|hi|hello|bonjour|salut|habari|mambo|vip|bro|boss|shahu)\b/gi,
+      /\b(ndashaka|ndifuza|mpa|filime|film|movie|movies|series|season|episode|ya|za|by|interpret|dubber|agasobanuye|link|download|watch|please|muraho|bite|amakuru|hi|hey|hello|yo|sup|bonjour|salut|habari|mambo|vip|bro|boss|shahu|yego|oya|ok|okay)\b/gi,
       ""
     )
     .replace(/[^\w\s-]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 
-  if (cleaned.length < 2) return [];
+  if (cleaned.length < 3) return [];
 
   const queryTable = async (nodeList, table) => {
     const ordered = [...nodeList].sort(() => Math.random() - 0.5);
@@ -748,10 +748,16 @@ EMOTIONAL & MULTILINGUAL SOUL:
     const list = matches.map((m) => `• *${m.title}* (${m.dubber || "Agasobanuye"}): ${watchLink(m)}`).join("\n");
     return `Dore izo nabonye kuri Camaflix:\n${list}`;
   }
+  if (/^(hi|hey|hello|yo|muraho|bite|amakuru|bonjour|salut|habari|mambo|what'?s\s+(up|going\s+on))\b/i.test(userText.trim())) {
+    return `Muraho ${profileName || ""}! Amakuru? Mbwira izina rya filime cyangwa Umusobanuzi ushaka kuri Camaflix, cyangwa niba ukeneye ubufasha kuri VIP!`;
+  }
   if (/(vip|price|igiciro|kwishyura|momo|airtel|pay)/i.test(userText)) {
     return `Ibiciro bya Camaflix VIP:\n• Daily: 500 RWF\n• Weekly: 1,500 RWF\n• Monthly: 3,000 RWF\n• Quarterly: 8,000 RWF\n• Annual: 12,000 RWF\n\nIshyura kuri MTN MoMo *1599372* cyangwa Airtel Money *881599372* (Camarade), hanyuma wohereze SMS y'ubwishyu hano uhite ubona code ako kanya!`;
   }
-  return `Muraho ${profileName || ""}! Nyandikira izina rya filime cyangwa Umusobanuzi ushaka, cyangwa wohereze ubutumwa bwa MTN MoMo (1599372) / Airtel Money (881599372) niba wishyuye VIP. Ukeneye ubufasha bwihuse, twandikire kuri ${SUPPORT_WHATSAPP}.`;
+  const diag = !env.AI_API_KEY && !env.GEMINI_API_KEY
+    ? " [No AI keys set in Worker]"
+    : " [AI API call failed — check Worker Logs]";
+  return `Muraho ${profileName || ""}! Nyandikira izina rya filime cyangwa Umusobanuzi ushaka, cyangwa wohereze ubutumwa bwa MTN MoMo (1599372) / Airtel Money (881599372) niba wishyuye VIP. Ukeneye ubufasha bwihuse, twandikire kuri ${SUPPORT_WHATSAPP}.${diag}`;
 }
 
 /* ---- KV Chat History & User Profile Memory ---- */
