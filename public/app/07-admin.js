@@ -441,6 +441,8 @@ const OWNER_PORTAL_HTML = `
         </div>
       </div>
 
+      <input id="adminDubbersSearch" placeholder="Search an interpreter to edit — name or bio..." oninput="renderAdminDubbersList()" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;outline:none;margin-bottom:10px">
+      <div id="adminDubbersCount" style="color:#888;font-size:12px;margin:-6px 0 10px"></div>
       <div class="admin-list" id="adminDubbersList"></div>
     </div>
 
@@ -4516,18 +4518,45 @@ function refreshAdminUI() {
   
   renderAdminMoviesList();
 
-  document.getElementById("adminDubbersList").innerHTML = DUBBERS.map(d => {
-    const count = MOVIES.filter(m => sameName(m.dubber, d.name)).length;
-    const editBtn = `<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">${icon("edit", 12)} Edit</button>`;
-    const delBtn = d.isDefault
-      ? `<span style="font-size:11px;color:#777">Core Interpreter</span>`
-      : `<button class="btn-del" onclick="adminDeleteDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">Remove</button>`;
-    return `<div class="admin-row"><div class="admin-row-info"><img src="${d.img}" alt="" style="width:44px;height:44px;border-radius:50%" referrerpolicy="no-referrer"><div><b>${escapeHtml(toTitleCase(d.name))} ${icon("check", 13)}</b><div style="font-size:12px;color:#999">${count} titles • ${escapeHtml(d.bio)}</div></div></div><div style="display:flex;gap:8px">${editBtn}${delBtn}</div></div>`;
-  }).join("");
+  renderAdminDubbersList();
 
   renderVipTables();
   renderAdminAds();
   loadVipFromCloud().then(() => renderVipTables());
+}
+
+/* Canonical interpreters roster: one row per dubber (already deduped by
+   syncDubbersList via dubKey), title counts matched against the dubber's
+   name AND its base name (movies may reference either spelling), sorted by
+   activity then A-Z, with a live search box for finding one to edit. */
+function dubberTitleCount(d) {
+  return MOVIES.filter(m =>
+    sameName(m.dubber, d.name) || sameName(m.dubber, d._baseName) ||
+    (Array.isArray(m.dubbers) ? m.dubbers : []).some(x => sameName(x, d.name) || sameName(x, d._baseName))
+  ).length;
+}
+
+function renderAdminDubbersList() {
+  const listEl = document.getElementById("adminDubbersList");
+  if (!listEl) return;
+  const q = (document.getElementById("adminDubbersSearch") || {}).value || "";
+  const needle = String(q).trim().toLowerCase();
+  const roster = (DUBBERS || [])
+    .map(d => ({ ...d, count: dubberTitleCount(d) }))
+    .filter(d => !needle || String(d.name).toLowerCase().includes(needle) || String(d._baseName || "").toLowerCase().includes(needle) || String(d.bio || "").toLowerCase().includes(needle))
+    .sort((a, b) => (b.count - a.count) || String(a.name).localeCompare(String(b.name)));
+
+  const countEl = document.getElementById("adminDubbersCount");
+  if (countEl) countEl.innerText = needle ? `Showing ${roster.length} of ${DUBBERS.length} interpreters for "${q}"` : `${DUBBERS.length} interpreters on the site`;
+
+  listEl.innerHTML = roster.length ? roster.map(d => {
+    const editBtn = `<button class="ghost" style="padding:6px 12px;font-size:12px" onclick="editDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">${icon("edit", 12)} Edit</button>`;
+    const delBtn = d.isDefault
+      ? `<span style="font-size:11px;color:#777">Core Interpreter</span>`
+      : `<button class="btn-del" onclick="adminDeleteDubber('${escapeHtml(d.name).replace(/'/g, "\\'")}')">Remove</button>`;
+    const photo = d.img && !isPlaceholderImg(d.img) ? d.img : "/icon-192.png";
+    return `<div class="admin-row"><div class="admin-row-info"><img src="${escapeHtml(dubPhotoUrl(photo, 96))}" alt="" style="width:44px;height:44px;border-radius:50%" referrerpolicy="no-referrer"><div><b>${escapeHtml(toTitleCase(d.name))} ${icon("check", 13)}</b><div style="font-size:12px;color:#999">${d.count} title${d.count === 1 ? "" : "s"} • ${escapeHtml(d.bio || "Kinyarwanda movie interpreter on CamaFlix.")}</div></div></div><div style="display:flex;gap:8px">${editBtn}${delBtn}</div></div>`;
+  }).join("") : `<div style="color:#888;font-size:13px">No interpreter matches "${escapeHtml(q)}".</div>`;
 }
 
 function updateAdminMovieFilters() {
