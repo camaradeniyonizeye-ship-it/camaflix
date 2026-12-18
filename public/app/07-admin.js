@@ -5225,9 +5225,20 @@ async function mergeDubbers() {
 }
 
 /* Self-init: 07-admin loads after the page goes interactive, so it runs the
-   boot calls that used to live at the top of 08-boot. */
+   boot calls that used to live at the top of 08-boot. admin.html never loads
+   08-boot.js, so the cloud loaders that fill MOVIES/DUBBERS must run here —
+   ensureSupabaseJs() only calls them when the supabase-js CDN FAILED, which
+   left the portal with 0 movies / 0 interpreters while the server-side DB
+   check showed the real numbers. */
 try { toggleEpisodeInputs(); } catch (eInit1) {}
 try { generateEpisodeInputs(); } catch (eInit2) {}
+try {
+  if (!window.__portalCloudBooted) {
+    window.__portalCloudBooted = true;
+    if (typeof loadDubbersFromCloud === "function") loadDubbersFromCloud().then(() => { try { refreshAdminUI(); } catch (eRF0) {} }).catch(() => {});
+    if (typeof loadMoviesFromCloud === "function") loadMoviesFromCloud();
+  }
+} catch (eInit3) {}
 
 /* ===== Supersonic Owner Portal: parallel live metrics + Realtime DB sync =====
    Dashboard metrics load in one Promise.all with slim column selects, and a
