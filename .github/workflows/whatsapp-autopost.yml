@@ -49,7 +49,7 @@ jobs:
       - name: Install dependencies (Baileys lives in devDependencies)
         run: npm ci
 
-      - name: Post batches every 15 minutes for ~5h50m
+      - name: Post batches every 20 minutes
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
