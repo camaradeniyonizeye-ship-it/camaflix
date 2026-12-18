@@ -5,7 +5,8 @@ on:
     # GitHub's scheduler THROTTLES this repo: scheduled fires arrive roughly
     # every 4-7h regardless of cron frequency (observed 00:23 / 07:43 /
     # 14:39 / 19:24 / 02:04). Each fired run therefore keeps the job alive
-    # ~5h50m (just under the 6h job limit) and posts a batch every 15 min.
+    # ~5h50m (just under the 6h job limit) and posts 1 title every 30 min
+    # (= 2 posts/hour).
     - cron: '7,22,37,52 * * * *'
   # SELF-SUSTAINING TRIGGER: every tracker commit the loop pushes (with the
   # WA_PUSH_TOKEN PAT, if configured) fires a fresh run, which cancels the
@@ -20,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       batch:
-        description: 'How many titles to post per 15-min batch'
+        description: 'Titles per 30-min batch (default 1 = 2 posts/hour)'
         type: string
         default: '20'
 
@@ -49,7 +50,7 @@ jobs:
       - name: Install dependencies (Baileys lives in devDependencies)
         run: npm ci
 
-      - name: Post batches every 20 minutes
+      - name: Post 1 title every 30 minutes (2/hour)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -67,7 +68,7 @@ jobs:
           WA_CHANNEL_JID: ${{ secrets.WA_CHANNEL_JID }}
           WA_PUSH_TOKEN: ${{ secrets.WA_PUSH_TOKEN }}
         run: |
-          node scripts/whatsapp-autopost.mjs --publish --loop=19800 --batch=${{ github.event.inputs.batch || '20' }}
+          node scripts/whatsapp-autopost.mjs --publish --loop=19800 --batch=${{ github.event.inputs.batch || '1' }}
 
       - name: Commit posted-title tracker back to the branch
         if: always()

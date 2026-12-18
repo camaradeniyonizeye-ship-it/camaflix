@@ -1,16 +1,17 @@
 name: WhatsApp Big OG Autopost
 
 on:
-  # Hourly at :10 — off-phase from the Baileys crons (7/22/37/52) so the two
-  # never race on the shared posted-title tracker.
-  schedule:
-    - cron: '10 * * * *'
+  # Schedule DISABLED: the Baileys autopost (whatsapp-autopost.yml) now owns
+  # the 2-posts-per-hour budget (1 title every 30 min). Re-enable the cron
+  # below only if you want this Web-UI poster back in rotation.
+  # schedule:
+  #   - cron: '10 * * * *'
   workflow_dispatch:
     inputs:
       batch:
         description: 'How many titles to post this run'
         type: string
-        default: '5'
+        default: '2'
 
 permissions:
   contents: write

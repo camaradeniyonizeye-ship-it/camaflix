@@ -68,7 +68,7 @@ const BATCH = (() => {
 })();
 const AUTH_DIR = path.resolve(flag("auth-dir", ".wa-auth"));
 /* --loop=<seconds>: keep ONE WhatsApp connection and post a batch every
-   20 min until the window ends, committing+pushing the tracker each round.
+   30 min until the window ends, committing+pushing the tracker each round.
    0 (default) = legacy single-batch run. */
 const LOOP = Math.max(0, parseInt(flag("loop", "0"), 10) || 0);
 const LOOP_END = Date.now() + LOOP * 1000;
@@ -629,8 +629,9 @@ async function publish() {
     if (!firstRound) {
       /* WhatsApp throttles rapid reconnects, so in loop mode the SAME
          connection is reused for every round instead of re-invoking the
-         script per batch. One round every 20 minutes. */
-      await sleep(1200000);
+         script per batch. One round every 30 minutes (= 2 posts/hour at
+         the default batch of 1). */
+      await sleep(1800000);
     }
     const sent = await postPending(sock, channelJid, BATCH, firstRound);
     total += sent;
