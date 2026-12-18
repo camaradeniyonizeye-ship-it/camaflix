@@ -167,16 +167,16 @@ function formatPost(e) {
   );
 }
 
-/* ------------------ poster image (big media message) ---------------------- */
+/* ------------------ post format (OG link-preview card) -------------------- */
 
-/* WhatsApp renders link previews (text + linkPreview) as a SMALL thumbnail
-   no matter what image is attached — the only way to get the big picture
-   card like the admin portal's manual posts is a real IMAGE MESSAGE with a
-   caption. So each post sends the full poster (no cropping, aspect kept)
-   as an image message; the caption carries the same caption-pool text the
-   portal uses. Fallback to text + linkPreview only when no poster can be
-   fetched. Thumbnails (jpegThumbnail in the fallback) stay square 512x512:
-   WhatsApp only renders the LARGE preview card for square-ish images. */
+/* Channel posts send text + linkPreview so WhatsApp renders the same OG card
+   a normal link share gets: title, description and the watch page's og:image
+   poster as a compact thumbnail. Big media-image posts (full poster + caption)
+   caused channel unfollows, so they are opt-in only: run with --media or set
+   WA_POST_FORMAT=image. The thumbnail (jpegThumbnail) is a square 512x512
+   crop of the same poster the watch page serves as og:image. */
+const MEDIA_MODE =
+  HAS("media") || String(process.env.WA_POST_FORMAT || "").toLowerCase() === "image";
 const PREVIEW_THUMB_SIZE = 512;
 const POSTER_MAX_WIDTH = 640;
 /* Keep the posted poster SMALL IN BYTES: WhatsApp auto-downloads images on
@@ -670,19 +670,27 @@ async function postPending(sock, channelJid, batch, announce) {
   for (const e of pending) {
     try {
       const caption = formatPost(e);
-      let poster = await fetchPostPoster(e.img);
-      if (!poster && e.trailer) {
-        poster = await fetchPostPoster(youtubeThumbFor(e.trailer));
-        if (poster) console.log(`[post-format] using trailer thumbnail as poster: ${e.slug}`);
+      if (MEDIA_MODE) {
+        let poster = await fetchPostPoster(e.img);
+        if (!poster && e.trailer) {
+          poster = await fetchPostPoster(youtubeThumbFor(e.trailer));
+          if (poster) console.log(`[post-format] using trailer thumbnail as poster: ${e.slug}`);
+        }
+        if (poster) {
+          await sock.sendMessage(channelJid, { image: poster.buffer, caption });
+          console.log(`[post-format] image message (big poster): ${e.slug}`);
+          posted.push(e.slug);
+          postedSet.add(e.slug);
+          savePosted(posted);
+          sent += 1;
+          console.log(`posted: ${e.title} (${sent}/${pending.length})`);
+          if (sent < pending.length) await sleep(4000);
+          continue;
+        }
       }
-      if (poster) {
-        await sock.sendMessage(channelJid, { image: poster.buffer, caption });
-        console.log(`[post-format] image message (big poster): ${e.slug}`);
-      } else {
-        const linkPreview = await buildLinkPreview(e);
-        await sock.sendMessage(channelJid, { text: caption, linkPreview });
-        console.log(`[post-format] text+small preview (no poster): ${e.slug}`);
-      }
+      const linkPreview = await buildLinkPreview(e);
+      await sock.sendMessage(channelJid, { text: caption, linkPreview });
+      console.log(`[post-format] og link-preview card: ${e.slug}`);
       posted.push(e.slug);
       postedSet.add(e.slug);
       savePosted(posted);
