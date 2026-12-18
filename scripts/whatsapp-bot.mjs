@@ -7,13 +7,17 @@
      2. Connects to WhatsApp with Baileys using WA_CREDS_B64 (the SAME
         base64 session secret produced by scripts/whatsapp-autopost.mjs
         --pair). Reconnects automatically on transient drops.
-     3. Auto-replies to incoming PRIVATE messages (groups + own messages
-        ignored) in Kinyarwanda + English:
-          - "vip" / "gura" / "pay"  -> VIP info + support number
-          - "help" / "menu" / "muraho" -> welcome menu
-          - anything else           -> top 5 matching titles (movies +
-             series) via lib/db-read-failover.mjs (primary first, mirror
-             failover), each with umusobanuzi + direct watch link.
+     3. Runs as a THIN BRIDGE: every inbound PRIVATE message (text, image or
+        voice note) is forwarded to the Camaflix Care Worker
+        (WA_WORKER_URL, auth BRIDGE_SECRET) which owns the AI reply,
+        payment-receipt verification and escalation state. Only when the
+        worker is unreachable does it fall back to the built-in local
+        responder (VIP info / menu / catalog search) so viewers are never
+        left hanging.
+
+   Data: uses its OWN linked-device secret WA_BOT_CREDS_B64 — never
+   WA_CREDS_B64 (that session belongs to whatsapp-autopost.mjs; two
+   sockets on one linked device kick each other off).
 
    Strict data discipline: READ-ONLY catalog queries (one source wins,
    zero dual-writes), and no files under api/ are touched. */
@@ -26,7 +30,9 @@ import makeWASocket, {
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
   DisconnectReason,
+  downloadMediaMessage,
 } from "@whiskeysockets/baileys";
+import CFG from "../lib/camaflix-config.js";
 import { movieSources, seriesSources, readTableWithFailover } from "../lib/db-read-failover.mjs";
 import slugPkg from "../lib/slug.js";
 const { slugFor } = slugPkg;
@@ -34,8 +40,11 @@ const { slugFor } = slugPkg;
 /* ------------------------------ config ----------------------------------- */
 
 const PORT = parseInt(process.env.PORT || "3000", 10) || 3000;
-const SITE = "https://camaflixfilms.vercel.app";
-const SUPPORT_PHONE = "+250 798 373 539";
+const SITE = CFG.SITE;
+const SUPPORT_PHONE = CFG.SUPPORT_PHONE;
+const WA_WORKER_URL = (process.env.WA_WORKER_URL || "").replace(/\/+$/, "");
+const BRIDGE_SECRET = process.env.BRIDGE_SECRET || "";
+const MEDIA_MAX_B64 = 4000000; /* ~4MB base64 cap for forwarded media */
 const AUTH_DIR = path.resolve(process.env.WA_AUTH_DIR || ".wa-auth");
 const CATALOG_TTL_MS = 10 * 60 * 1000; /* re-read catalog every 10 min max */
 const REPLY_COOLDOWN_MS = 3000; /* per-sender anti-loop cooldown */
@@ -227,6 +236,43 @@ async function replyTo(text) {
 
 let lastReplyAt = new Map(); /* jid -> ts */
 
+/* Periodic TTL cleanup so the cooldown map never grows unbounded on long
+   uptimes (Render/Actions run this process for days). */
+const COOLDOWN_TTL_MS = 60 * 60 * 1000; /* entries older than 1h are stale */
+setInterval(() => {
+  const cutoff = Date.now() - COOLDOWN_TTL_MS;
+  for (const [jid, ts] of lastReplyAt) {
+    if (ts < cutoff) lastReplyAt.delete(jid);
+  }
+}, 10 * 60 * 1000).unref();
+
+/* Forward one inbound message to the Camaflix Care Worker.
+   Returns { reply, paused } or null when the worker is not configured. */
+async function askWorker({ from, userText, profileName, mediaBase64, mediaMimeType }) {
+  if (!WA_WORKER_URL || !BRIDGE_SECRET) return null;
+  try {
+    const res = await fetch(WA_WORKER_URL + "/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + BRIDGE_SECRET,
+      },
+      signal: AbortSignal.timeout(45000),
+      body: JSON.stringify({ from, userText, profileName, mediaBase64, mediaMimeType }),
+    });
+    if (!res.ok) {
+      console.error(`[bot] worker HTTP ${res.status} — using local responder`);
+      return null;
+    }
+    const j = await res.json().catch(() => null);
+    if (!j || typeof j !== "object") return null;
+    return { reply: typeof j.reply === "string" ? j.reply : "", paused: !!j.paused };
+  } catch (e) {
+    console.error("[bot] worker unreachable:", e.message, "— using local responder");
+    return null;
+  }
+}
+
 async function startSock() {
   const version = (await fetchLatestBaileysVersion().catch(() => undefined))?.version;
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
@@ -259,19 +305,65 @@ async function startSock() {
            the bot silently ignores them and never replies) */
         if (!jid.endsWith("@s.whatsapp.net") && !jid.endsWith("@lid")) continue; /* ignore groups/newsletters/status */
         const inner = m.message?.ephemeralMessage?.message || m.message; /* unwrap view-once/ephemeral */
-        const text =
+        const text = String(
           inner?.conversation ||
           inner?.extendedTextMessage?.text ||
-          "";
-        if (!text.trim()) continue;
+          ""
+        );
+
+        /* Multimodal inbound: payment-receipt screenshots, posters and voice
+           notes ride to the worker as base64 (capped). */
+        let mediaBase64 = "";
+        let mediaMimeType = "";
+        const mediaNode = inner?.imageMessage || inner?.audioMessage || null;
+        if (mediaNode) {
+          try {
+            const buf = await downloadMediaMessage(
+              m,
+              { reuploadRequest: sock.updateMediaMessage },
+              {}
+            );
+            if (buf && buf.length) {
+              const b64 = buf.toString("base64");
+              if (b64.length <= MEDIA_MAX_B64) {
+                mediaBase64 = b64;
+                mediaMimeType = String(mediaNode.mimeType || (inner?.imageMessage ? "image/jpeg" : "audio/ogg"));
+              } else {
+                console.log(`[bot] media too large from ${jid} (${b64.length} b64) — dropping media, keeping text`);
+              }
+            }
+          } catch (eMedia) {
+            console.error("[bot] media download failed:", eMedia.message);
+          }
+        }
+
+        if (!text.trim() && !mediaBase64) continue;
 
         const now = Date.now();
         const last = lastReplyAt.get(jid) || 0;
         if (now - last < REPLY_COOLDOWN_MS) continue; /* anti-loop */
         lastReplyAt.set(jid, now);
 
-        console.log(`[bot] DM from ${jid}: "${text.trim().slice(0, 80)}"`);
-        const reply = await replyTo(text);
+        console.log(`[bot] DM from ${jid}: "${(text.trim() || mediaMimeType).slice(0, 80)}"`);
+
+        /* 1) The Care Worker owns the real answer (AI, receipts, pause state). */
+        const out = await askWorker({
+          from: jid,
+          userText: text.trim(),
+          profileName: String(m.pushName || "").slice(0, 80),
+          mediaBase64,
+          mediaMimeType,
+        });
+
+        /* 2) Human handoff (or any paused state): stay completely silent. */
+        if (out && out.paused) {
+          console.log(`[bot] ${jid} is paused (human handoff) — staying silent`);
+          continue;
+        }
+
+        /* 3) Otherwise reply with the worker's answer, or the built-in
+              responder when the worker is unreachable/misconfigured. */
+        const reply = (out && out.reply) || (out ? "" : await replyTo(text || ""));
         if (!reply) continue;
         await sock.sendPresenceUpdate("composing", jid).catch(() => {});
         await new Promise((r) => setTimeout(r, 800)); /* feels human */
@@ -289,22 +381,26 @@ async function startSock() {
 /* -------------------------------- main ------------------------------------ */
 
 (async () => {
-  if (!process.env.WA_CREDS_B64) {
+  if (!process.env.WA_BOT_CREDS_B64) {
     console.error(
-      "WA_CREDS_B64 is not set.\n" +
-        "1. Pair: node scripts/whatsapp-autopost.mjs --pair (or the WhatsApp Channel Pairing workflow)\n" +
-        "2. Copy the printed base64 into the WA_CREDS_B64 environment variable / Render env.\n" +
-        "3. Re-run this bot."
+      "WA_BOT_CREDS_B64 is not set.\n" +
+        "1. Pair a SECOND linked device for the responder: node scripts/whatsapp-bot.mjs --pair\n" +
+        "   (or run whatsapp-autopost.mjs --pair again — each pair creates its own device)\n" +
+        "2. Copy the printed base64 into the WA_BOT_CREDS_B64 environment variable / Render env.\n" +
+        "   NEVER reuse WA_CREDS_B64 here: that session belongs to the autopost, and two\n" +
+        "   sockets on one linked device kick each other off.\n" +
+        "3. Set WA_WORKER_URL + BRIDGE_SECRET so DMs reach the Camaflix Care Worker.\n" +
+        "4. Re-run this bot."
     );
     process.exit(1);
   }
   {
-    const raw = String(process.env.WA_CREDS_B64 || "").trim();
+    const raw = String(process.env.WA_BOT_CREDS_B64 || "").trim();
     console.log(
       `[bot] WA_CREDS_B64 fingerprint: length=${raw.length} sha256=${crypto.createHash("sha256").update(raw).digest("hex").slice(0, 16)} starts="${raw.slice(0, 24)}" ends="${raw.slice(-24)}"`
     );
   }
-  decodeAuthDir(AUTH_DIR, process.env.WA_CREDS_B64);
+  decodeAuthDir(AUTH_DIR, process.env.WA_BOT_CREDS_B64);
   /* warm the catalog cache so the first DM answers fast */
   loadCatalog()
     .then((n) => console.log(`[bot] catalog warmed: ${n.length} titles`))
