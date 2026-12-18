@@ -384,9 +384,11 @@ async function startSock() {
   if (!process.env.WA_BOT_CREDS_B64) {
     console.error(
       "WA_BOT_CREDS_B64 is not set.\n" +
-        "1. Pair a SECOND linked device for the responder: node scripts/whatsapp-bot.mjs --pair\n" +
-        "   (or run whatsapp-autopost.mjs --pair again — each pair creates its own device)\n" +
-        "2. Copy the printed base64 into the WA_BOT_CREDS_B64 environment variable / Render env.\n" +
+        "1. Pair a SECOND linked device for the responder (one command):\n" +
+        "      node scripts/whatsapp-autopost.mjs --pair --auth-dir=.wa-auth-bot\n" +
+        "   The separate --auth-dir keeps the autopost's own session untouched,\n" +
+        "   and the command prints the base64 bundle to copy.\n" +
+        "2. Paste that base64 into the WA_BOT_CREDS_B64 environment variable / Render env.\n" +
         "   NEVER reuse WA_CREDS_B64 here: that session belongs to the autopost, and two\n" +
         "   sockets on one linked device kick each other off.\n" +
         "3. Set WA_WORKER_URL + BRIDGE_SECRET so DMs reach the Camaflix Care Worker.\n" +
