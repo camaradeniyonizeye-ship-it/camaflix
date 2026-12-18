@@ -169,6 +169,12 @@ function partCountFor(m) {
   const l = getMoviePartsList(m);
   return l ? l.length : 0;
 }
+function titleGroupHtml(m) {
+  const g = titleGroupOf(m.title, m.type);
+  const t = escapeHtml(toTitleCase(g.base));
+  return g.badge ? t + ' <span class="cf-title-badge">' + escapeHtml(g.badge) + "</span>" : t;
+}
+
 function getMoviePartsList(m) {
   if (!m || m.type !== "movie") return null;
   if (Array.isArray(m.partList) && m.partList.length >= 2) return m.partList;
@@ -590,7 +596,7 @@ function rowCard(m, opts) {
     <span class="row-tag soon">${icon("clock", 12)} COMING SOON</span>
     ${fav}
         <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(trimDubberFromTitle(m.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h4>${escapeHtml(toTitleCase(trimDubberFromTitle(m.title)))}${isErotic ? adultTag() : ""}</h4>
+    <h4>${titleGroupHtml(m)}${isErotic ? adultTag() : ""}</h4>
     <p>${meta}</p>
     ${cardFoot(m)}
   </a>`;
@@ -598,7 +604,7 @@ function rowCard(m, opts) {
   return `<a class="row-card" href="${watchPathFor(m, 1)}">
     ${fav}
         <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(trimDubberFromTitle(m.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h4>${escapeHtml(toTitleCase(trimDubberFromTitle(m.title)))}${isErotic ? adultTag() : ""}</h4>
+    <h4>${titleGroupHtml(m)}${isErotic ? adultTag() : ""}</h4>
     <p>${meta}</p>
     ${cardFoot(m)}
   </a>`;
@@ -615,7 +621,7 @@ function card(m, opts) {
     <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">${icon("clock", 12)} COMING SOON</span>
     ${fav}
         <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(trimDubberFromTitle(m.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h3>${toTitleCase(trimDubberFromTitle(m.title))}${isErotic ? adultTag() : ""}</h3>
+    <h3>${titleGroupHtml(m)}${isErotic ? adultTag() : ""}</h3>
     <p>${metaLine(m, '<span class="meta-red">Coming Soon</span>')}</p>
     ${cardFoot(m)}
   </a>`;
@@ -623,7 +629,7 @@ function card(m, opts) {
   return `<a class="card" href="${watchPathFor(m, 1)}">
     ${fav}
         <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(trimDubberFromTitle(m.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
-    <h3>${toTitleCase(trimDubberFromTitle(m.title))}${isErotic ? adultTag() : ""}</h3>
+    <h3>${titleGroupHtml(m)}${isErotic ? adultTag() : ""}</h3>
     <p>${metaLine(m)}</p>
     ${cardFoot(m)}
   </a>`;

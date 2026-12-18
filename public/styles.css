@@ -1723,3 +1723,7 @@ header nav a{white-space:nowrap}
 #ownerPortal .admin-row:hover{border-color:rgba(255,255,255,.16)}
 #ownerPortal .admin-row-info{display:flex;align-items:center;gap:13px}
 #ownerPortal .admin-row-info img{width:46px;height:66px;object-fit:cover;border-radius:8px;background:#222;border:1px solid rgba(255,255,255,.08)}
+
+/* Season / Part badge appended after a card title when a row parents under
+   a base title ("Triada" + Season 2, "Mumbai Saga" + Part B). */
+.cf-title-badge{display:inline-block;vertical-align:1px;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:rgba(229,9,20,.14);color:#ff646d;border:1px solid rgba(229,9,20,.38);white-space:nowrap}

@@ -158,7 +158,7 @@ function globalFilter() {
         </span>
         <span class="fav-btn fav-btn-sm" role="button" aria-label="Shyira kuri My List" data-fav="${escapeHtml(m.title).replace(/"/g, "&quot;")}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safe}',event)">${icon("heart-o", 14)}</span>
         <span class="hit-info">
-          <b>${toTitleCase(trimDubberFromTitle(m.title))}</b>
+          <b>${titleGroupHtml(m)}</b>
           <small>${[m.year, m.country, m.genre || (Array.isArray(m.genres) ? m.genres.join(", ") : "")].map(x => String(x || "").trim()).filter(Boolean).map(escapeHtml).join(" • ")}</small>
           <small>${m.dubber ? `<b style="color:#ffcc00">${m.dubber}</b>` : ""}${m.dubber && uploadedAgo ? " • " : ""}${uploadedAgo}</small>
         </span>

@@ -508,6 +508,28 @@ function trimDubberFromTitle(raw) {
   return t || String(raw == null ? "" : raw).trim();
 }
 
+/* SEASON / PART GROUPING (display-only): season-numbered series rows
+   ("Triada 2 - Junior" -> "Triada" + "Season 2") and letter-part movie rows
+   ("Mumbai Saga B" -> "Mumbai Saga" + "Part B") parent under their base
+   title with a badge instead of posing as standalone titles. Conservative
+   on purpose so real titles stay intact: the season number must follow a
+   separator (so "Blade Runner 2099" and "The 100" never match), the series
+   base must contain a letter, and a bare part letter needs a 2+ word base
+   (so "Plan B" and "Super 8" never match). Shared with lib/layout.js. */
+function titleGroupOf(raw, type) {
+  const t = trimDubberFromTitle(raw);
+  const isSeries = String(type || "").toLowerCase() === "series";
+  let m = t.match(/^(.+?)[\s\-\u2013\u2014:]+(\d{1,2})$/);
+  if (isSeries && m && /[a-z]/i.test(m[1])) {
+    return { base: m[1].replace(/[\s\-\u2013\u2014:]+$/, ""), badge: "Season " + parseInt(m[2], 10) };
+  }
+  m = t.match(/^(.+?)[\s\-\u2013\u2014:]+(?:part\s*)?([abcd])$/i);
+  if (!isSeries && m && /[a-z]/i.test(m[1]) && m[1].trim().split(/\s+/).length >= 2) {
+    return { base: m[1].replace(/[\s\-\u2013\u2014:]+$/, ""), badge: "Part " + m[2].toUpperCase() };
+  }
+  return { base: t, badge: "" };
+}
+
 function sameName(a, b) {
   return String(a || "").replace(/\s+/g, "").toLowerCase() === String(b || "").replace(/\s+/g, "").toLowerCase();
 }
