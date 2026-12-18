@@ -36,6 +36,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { execSync } from "node:child_process";
 import sharp from "sharp";
 import makeWASocket, {
   useMultiFileAuthState,
@@ -66,6 +67,11 @@ const BATCH = (() => {
   return Number.isFinite(n) && n > 0 ? n : 2;
 })();
 const AUTH_DIR = path.resolve(flag("auth-dir", ".wa-auth"));
+/* --loop=<seconds>: keep ONE WhatsApp connection and post a batch every
+   15 min until the window ends, committing+pushing the tracker each round.
+   0 (default) = legacy single-batch run. */
+const LOOP = Math.max(0, parseInt(flag("loop", "0"), 10) || 0);
+const LOOP_END = Date.now() + LOOP * 1000;
 const POSTED_FILE = path.resolve("data/whatsapp-posted.json");
 const SECRET_FILE = flag("secret-file", "");
 const PAIR_TIMEOUT = (() => {
@@ -553,21 +559,6 @@ async function publish() {
 
   decodeAuthDir(AUTH_DIR, process.env.WA_CREDS_B64);
 
-  const posted = loadPosted();
-  const postedSet = new Set(posted);
-  const all = await loadCatalog();
-  const pending = all
-    .filter((e) => !postedSet.has(e.slug))
-    .sort((a, b) => String(b.createdRaw || "").localeCompare(String(a.createdRaw || "")))
-    .slice(0, BATCH);
-
-  if (!pending.length) {
-    console.log("Nothing new to post — all catalog titles are already recorded in data/whatsapp-posted.json.");
-    process.exit(0);
-  }
-  console.log(`publishing ${pending.length} title(s) to ${WA_CHANNEL_JID}:`);
-  for (const e of pending) console.log(`  - ${e.title} (${e.slug})`);
-
   const version = (await fetchLatestBaileysVersion().catch(() => undefined))?.version;
   const sock = await connect(version);
   try {
@@ -589,6 +580,49 @@ async function publish() {
     process.exit(1);
   });
 
+  let total = 0;
+  let firstRound = true;
+  while (true) {
+    if (!firstRound) {
+      /* WhatsApp throttles rapid reconnects, so in loop mode the SAME
+         connection is reused for every round instead of re-invoking the
+         script per batch. */
+      await sleep(900000);
+    }
+    const sent = await postPending(sock, channelJid, BATCH, firstRound);
+    total += sent;
+    commitAndPushTracker();
+    firstRound = false;
+    if (LOOP <= 0 || Date.now() >= LOOP_END) break;
+    if (sent === 0) {
+      /* nothing new this round — still keep the lease alive */
+      console.log(`[loop] idle round; loop window ends at ${new Date(LOOP_END).toISOString()}`);
+    }
+  }
+
+  try { sock.end(undefined); } catch { /* already closed */ }
+  console.log(`\ndone: ${total} posted this run; data/whatsapp-posted.json now tracks ${loadPosted().length} slugs.`);
+  process.exit(total > 0 ? 0 : 1);
+}
+
+/* Batch of pending titles over an ALREADY-OPEN socket. Returns how many
+   were posted. `announce` prints the pending list (first round only). */
+async function postPending(sock, channelJid, batch, announce) {
+  const posted = loadPosted();
+  const postedSet = new Set(posted);
+  const all = await loadCatalog();
+  const pending = all
+    .filter((e) => !postedSet.has(e.slug))
+    .sort((a, b) => String(b.createdRaw || "").localeCompare(String(a.createdRaw || "")))
+    .slice(0, batch);
+
+  if (!pending.length) {
+    console.log("Nothing new to post — all catalog titles are already recorded in data/whatsapp-posted.json.");
+    return 0;
+  }
+  console.log(`publishing ${pending.length} title(s) to ${WA_CHANNEL_JID}:`);
+  if (announce) for (const e of pending) console.log(`  - ${e.title} (${e.slug})`);
+
   let sent = 0;
   for (const e of pending) {
     try {
@@ -609,14 +643,49 @@ async function publish() {
       console.log(`posted: ${e.title} (${sent}/${pending.length})`);
     } catch (eSend) {
       console.error(`FAILED to post ${e.title}:`, eSend.message);
-      break; /* keep already-posted markers; retry remaining next run */
+      break; /* keep already-posted markers; retry remaining next round */
     }
     if (sent < pending.length) await sleep(4000); /* rate-limit between posts */
   }
+  return sent;
+}
 
-  try { sock.end(undefined); } catch { /* already closed */ }
-  console.log(`\ndone: ${sent}/${pending.length} posted; data/whatsapp-posted.json now tracks ${posted.length} slugs.`);
-  process.exit(sent > 0 ? 0 : 1);
+/* Commit + push the posted-title tracker from INSIDE the loop (loop mode
+   owns the git side; the workflow's bash no longer does it per round).
+   Push goes through WA_PUSH_TOKEN (PAT) when set so the push event can
+   re-trigger the workflow — and the outcome is LOUD, never silent. */
+function commitAndPushTracker() {
+  if (!LOOP) return; /* single-run mode: workflow bash handles git */
+  try {
+    execSync("git add data/whatsapp-posted.json", { stdio: "pipe" });
+    let changed = false;
+    try {
+      execSync("git diff --cached --quiet", { stdio: "pipe" });
+    } catch {
+      changed = true;
+    }
+    if (!changed) {
+      console.log("[tracker] no new slugs to commit");
+      return;
+    }
+    execSync(
+      'git -c user.name="camaradeniyonizeye-ship-it" -c user.email="camaradeniyonizeye@gmail.com" commit -m "WhatsApp auto-post: update posted-title tracker"',
+      { stdio: "pipe" }
+    );
+    const viaPat = Boolean(process.env.WA_PUSH_TOKEN);
+    const remote = viaPat
+      ? `https://x-access-token:${process.env.WA_PUSH_TOKEN}@github.com/${process.env.GITHUB_REPOSITORY || "camaradeniyonizeye-ship-it/camaflix"}.git`
+      : "origin";
+    try {
+      execSync("git pull --rebase origin main", { stdio: "pipe" });
+      execSync(`git push ${remote} HEAD:main`, { stdio: "pipe" });
+      console.log(`[tracker] pushed via ${viaPat ? "PAT (will self-trigger next run)" : "GITHUB_TOKEN (will NOT self-trigger)"}`);
+    } catch (ePush) {
+      console.error(`[tracker] PUSH FAILED: ${String(ePush.stderr || ePush.message).slice(0, 500)}`);
+    }
+  } catch (eGit) {
+    console.error(`[tracker] git error: ${String(eGit.stderr || eGit.message).slice(0, 300)}`);
+  }
 }
 
 /* -------------------------------- main ----------------------------------- */
