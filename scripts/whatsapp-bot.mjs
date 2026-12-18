@@ -62,12 +62,62 @@ const PAIR_TIMEOUT_MS =
 
 /* ------------------------- keep-alive HTTP server ------------------------- */
 
+/* UptimeRobot / Render pings: "/" ALWAYS answers 200 fast (a monitor must
+   never flap during a WhatsApp reconnect); "/health" reports real state. */
+const BOT_STATE = {
+  startedAt: Date.now(),
+  connected: false,
+  connectedSince: 0,
+  lastDisconnect: "",
+};
+
 http
   .createServer((req, res) => {
+    const url = (req.url || "/").split("?")[0];
+    if (url === "/health") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          ok: true,
+          connected: BOT_STATE.connected,
+          connectedSince: BOT_STATE.connectedSince
+            ? new Date(BOT_STATE.connectedSince).toISOString()
+            : null,
+          lastDisconnect: BOT_STATE.lastDisconnect,
+          uptimeSec: Math.floor((Date.now() - BOT_STATE.startedAt) / 1000),
+        })
+      );
+      return;
+    }
     res.writeHead(200, { "Content-Type": "text/plain" });
     res.end("OK");
   })
   .listen(PORT, () => console.log(`[bot] keep-alive server listening on :${PORT}`));
+
+/* Never let a stray async error kill the container: a crash means a Render
+   restart, which means WhatsApp offline for minutes (red bars). */
+process.on("unhandledRejection", (r) =>
+  console.error("[bot] unhandledRejection:", (r && r.message) || r)
+);
+process.on("uncaughtException", (e) =>
+  console.error("[bot] uncaughtException:", (e && e.message) || e)
+);
+
+/* Bounded Map for Baileys retry counters — keeps RAM flat on the 512MB tier. */
+class BoundedMap extends Map {
+  constructor(max = 200) {
+    super();
+    this.max = max;
+  }
+  set(k, v) {
+    super.set(k, v);
+    if (this.size > this.max) {
+      const oldest = this.keys().next().value;
+      if (oldest !== undefined) super.delete(oldest);
+    }
+    return this;
+  }
+}
 
 /* --------------------- session (WA_CREDS_B64 -> files) -------------------- */
 
@@ -405,24 +455,50 @@ async function askWorker({ from, userText, profileName, mediaBase64, mediaMimeTy
   }
 }
 
+const RECONNECT_BASE_MS = 5000;
+const RECONNECT_MAX_MS = 60000;
+let reconnectAttempts = 0;
+let reconnectTimer = null;
+
 async function startSock() {
   const version = (await fetchLatestBaileysVersion().catch(() => undefined))?.version;
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
-  const sock = makeWASocket({ ...(version ? { version } : {}), auth: state });
+  const sock = makeWASocket({
+    ...(version ? { version } : {}),
+    auth: state,
+    syncFullHistory: false, /* no full history dump — keeps RAM low */
+    markOnlineOnConnect: false, /* fewer surprise backlog pushes on boot */
+    keepAliveIntervalMs: 25000, /* stay warm behind Render's proxy */
+    connectTimeoutMs: 60000,
+    defaultQueryTimeoutMs: 60000,
+    msgRetryCounterCache: new BoundedMap(100),
+  });
   sock.ev.on("creds.update", saveCreds);
 
   sock.ev.on("connection.update", async (u) => {
     if (u.connection === "open") {
+      reconnectAttempts = 0;
+      BOT_STATE.connected = true;
+      BOT_STATE.connectedSince = Date.now();
       console.log(`[bot] connected as ${state.creds?.me?.id || "(unknown)"} — listening for DMs`);
     }
     if (u.connection === "close") {
+      BOT_STATE.connected = false;
+      BOT_STATE.lastDisconnect = `${u.lastDisconnect?.error?.message || "unknown"} (code ${
+        u.lastDisconnect?.error?.output?.statusCode
+      }) at ${new Date().toISOString()}`;
       const code = u.lastDisconnect?.error?.output?.statusCode;
       if (code === DisconnectReason.loggedOut) {
         console.error("[bot] session logged out — re-run --pair and refresh the WA_CREDS_B64 secret.");
         process.exit(1);
       }
-      console.log(`[bot] disconnected (code ${code}) — reconnecting in 5s...`);
-      setTimeout(() => startSock().catch((e) => console.error("[bot] reconnect failed:", e.message)), 5000);
+      if (reconnectTimer) return; /* one reconnect timer at a time */
+      const waitMs = Math.min(RECONNECT_BASE_MS * Math.pow(2, reconnectAttempts++), RECONNECT_MAX_MS);
+      console.log(`[bot] disconnected (code ${code}) — reconnecting in ${Math.round(waitMs / 1000)}s...`);
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        startSock().catch((e) => console.error("[bot] reconnect failed:", e.message));
+      }, waitMs);
     }
   });
 
