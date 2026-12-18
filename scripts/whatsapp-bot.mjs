@@ -32,6 +32,7 @@ import makeWASocket, {
   DisconnectReason,
   downloadMediaMessage,
 } from "@whiskeysockets/baileys";
+import QR from "qrcode-terminal";
 import CFG from "../lib/camaflix-config.js";
 import { movieSources, seriesSources, readTableWithFailover } from "../lib/db-read-failover.mjs";
 import slugPkg from "../lib/slug.js";
@@ -48,6 +49,16 @@ const MEDIA_MAX_B64 = 4000000; /* ~4MB base64 cap for forwarded media */
 const AUTH_DIR = path.resolve(process.env.WA_AUTH_DIR || ".wa-auth");
 const CATALOG_TTL_MS = 10 * 60 * 1000; /* re-read catalog every 10 min max */
 const REPLY_COOLDOWN_MS = 3000; /* per-sender anti-loop cooldown */
+
+/* ------------------------- CLI flags (--pair mode) ------------------------ */
+
+const argv = process.argv.slice(2);
+const HAS_PAIR = argv.includes("--pair");
+const PAIR_PHONE = (
+  (argv.find((a) => a.startsWith("--phone=")) || "").split("=")[1] || ""
+).replace(/[^0-9]/g, "");
+const PAIR_TIMEOUT_MS =
+  parseInt(((argv.find((a) => a.startsWith("--pair-timeout=")) || "").split("=")[1] || "0"), 10) || 0;
 
 /* ------------------------- keep-alive HTTP server ------------------------- */
 
@@ -112,6 +123,127 @@ function decodeAuthDir(dir, b64) {
       "decoded .wa-auth/ has no valid creds.json — the WA_CREDS_B64 secret is wrong or corrupted (copied with a typo/omission). Re-copy the EXACT value (verify the fingerprint above matches: length=3560 sha256=7bfde38dca6d16ed) or re-pair and update it."
     );
   }
+}
+
+/* Inverse of decodeAuthDir: the whole .wa-auth/ folder as ONE base64 string
+   (JSON map of relative path -> base64 content) to copy into WA_BOT_CREDS_B64. */
+function encodeAuthDir(dir) {
+  const tmpPath = path.join(dir, "creds.json.tmp");
+  const credsPath = path.join(dir, "creds.json");
+  if (!fs.existsSync(credsPath) && fs.existsSync(tmpPath)) {
+    fs.copyFileSync(tmpPath, credsPath);
+  }
+  const map = {};
+  const walk = (rel) => {
+    for (const name of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
+      const child = rel ? `${rel}/${name.name}` : name.name;
+      if (name.isDirectory()) walk(child);
+      else if (!/^pre-key-/.test(name.name) && !name.name.endsWith(".tmp") && !name.name.endsWith(".bak"))
+        map[child] = fs.readFileSync(path.join(dir, child)).toString("base64");
+    }
+  };
+  walk("");
+  return Buffer.from(JSON.stringify(map)).toString("base64");
+}
+
+/* ------------------------------ pair mode -------------------------------- */
+
+/* Pair from ANYWHERE (restricted PC, phone browser): run this script with
+   --pair on the bot host (Render start command or one-off job) and read the
+   service LOGS. With --phone=2507... an 8-character pairing code is printed
+   — type it on the phone (WhatsApp > Linked Devices > Link with phone
+   number). On success the full WA_BOT_CREDS_B64 bundle is printed to the
+   (private) service logs to copy into the environment variables. */
+async function pairMode() {
+  fs.mkdirSync(AUTH_DIR, { recursive: true });
+  const version = (await fetchLatestBaileysVersion().catch(() => undefined))?.version;
+  let attempts = 0;
+
+  const start = async () => {
+    const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+    const sock = makeWASocket({ ...(version ? { version } : {}), auth: state });
+    sock.ev.on("creds.update", saveCreds);
+
+    let pairingCodeRequested = false;
+    const requestPairingCode = async () => {
+      if (pairingCodeRequested || !PAIR_PHONE || state.creds?.registered) return;
+      pairingCodeRequested = true;
+      await new Promise((r) => setTimeout(r, 2000));
+      for (let tries = 1; tries <= 2; tries++) {
+        try {
+          const code = await sock.requestPairingCode(PAIR_PHONE);
+          const formatted = code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
+          console.log(`\n=========================================================`);
+          console.log(`  PHONE: open WhatsApp > Settings > Linked Devices >`);
+          console.log(`  Link a Device > Link with phone number (+${PAIR_PHONE})`);
+          console.log(`  and enter this code NOW (expires in ~2 minutes):`);
+          console.log(`\n  === PAIRING CODE: ${formatted} ===\n`);
+          console.log(`=========================================================\n`);
+          return;
+        } catch (e) {
+          console.error(`[pair] pairing-code request failed (try ${tries}/2):`, e.message);
+          if (tries < 2) await new Promise((r) => setTimeout(r, 4000));
+        }
+      }
+      console.error("[pair] could not get a pairing code — scan the QR printed above instead.");
+    };
+
+    sock.ev.on("connection.update", async (u) => {
+      if (u.qr && attempts <= 3) {
+        if (PAIR_PHONE && !pairingCodeRequested) {
+          console.log(`[pair] requesting a pairing code for +${PAIR_PHONE}...`);
+          await requestPairingCode();
+        } else if (!PAIR_PHONE) {
+          console.log("[pair] scan this QR: WhatsApp > Settings > Linked Devices > Link a Device");
+          QR.generate(u.qr, { small: true });
+          console.log("(or re-run with --phone=2507... for a typeable pairing code)");
+        }
+      }
+      if (u.connection === "open") {
+        console.log(`[pair] connected as ${state.creds?.me?.name || state.creds?.me?.id || "(unknown)"}`);
+        await new Promise((r) => setTimeout(r, 1500)); /* let final creds flush */
+        let b64;
+        try {
+          b64 = encodeAuthDir(AUTH_DIR);
+        } catch (e) {
+          console.error("[pair] failed to encode session:", e.message);
+          process.exit(1);
+        }
+        console.log(`\n================ PAIRING COMPLETE =================`);
+        console.log(`Copy this ENTIRE string into the environment variable`);
+        console.log(`WA_BOT_CREDS_B64 (Render > Environment):\n`);
+        console.log(b64);
+        console.log(`\nThen: set WA_WORKER_URL + BRIDGE_SECRET, remove --pair`);
+        console.log(`from the Start Command, and redeploy.`);
+        console.log(`===================================================\n`);
+        try { sock.end(undefined); } catch { /* already closed */ }
+        setTimeout(() => process.exit(0), 1000);
+      }
+      if (u.connection === "close") {
+        const code = u.lastDisconnect?.error?.output?.statusCode;
+        if (code === DisconnectReason.loggedOut) {
+          console.error("[pair] session logged out — clear the auth dir and re-run --pair.");
+          process.exit(1);
+        }
+        if (attempts++ < 3) {
+          console.log(`[pair] reconnecting (${attempts}/3)...`);
+          setTimeout(start, 3000);
+        } else {
+          console.error("[pair] could not connect after 3 attempts — re-run --pair.");
+          process.exit(1);
+        }
+      }
+    });
+  };
+
+  if (PAIR_TIMEOUT_MS) {
+    setTimeout(() => {
+      console.error(`[pair] timed out after ${Math.round(PAIR_TIMEOUT_MS / 1000)}s — the phone never linked.`);
+      console.error("[pair] re-deploy with --pair and enter the NEW pairing code within 2 minutes.");
+      process.exit(1);
+    }, PAIR_TIMEOUT_MS).unref();
+  }
+  await start();
 }
 
 /* ----------------------------- catalog cache ------------------------------ */
@@ -381,18 +513,25 @@ async function startSock() {
 /* -------------------------------- main ------------------------------------ */
 
 (async () => {
+  if (HAS_PAIR) {
+    console.log("[bot] PAIR MODE — watch these logs for the pairing code / session bundle.");
+    await pairMode();
+    return;
+  }
   if (!process.env.WA_BOT_CREDS_B64) {
     console.error(
       "WA_BOT_CREDS_B64 is not set.\n" +
-        "1. Pair a SECOND linked device for the responder (one command):\n" +
-        "      node scripts/whatsapp-autopost.mjs --pair --auth-dir=.wa-auth-bot\n" +
-        "   The separate --auth-dir keeps the autopost's own session untouched,\n" +
-        "   and the command prints the base64 bundle to copy.\n" +
-        "2. Paste that base64 into the WA_BOT_CREDS_B64 environment variable / Render env.\n" +
-        "   NEVER reuse WA_CREDS_B64 here: that session belongs to the autopost, and two\n" +
-        "   sockets on one linked device kick each other off.\n" +
-        "3. Set WA_WORKER_URL + BRIDGE_SECRET so DMs reach the Camaflix Care Worker.\n" +
-        "4. Re-run this bot."
+        "Pair from anywhere (no local PC needed):\n" +
+        "  1. Set the service Start Command to:\n" +
+        "       node scripts/whatsapp-bot.mjs --pair --phone=250798373539 --pair-timeout=180000\n" +
+        "     (or run locally: node scripts/whatsapp-bot.mjs --pair --phone=250798373539)\n" +
+        "  2. Open the service LOGS, type the 8-character pairing code on the phone\n" +
+        "     (WhatsApp > Linked Devices > Link with phone number) within ~2 minutes.\n" +
+        "  3. Copy the printed WA_BOT_CREDS_B64 base64 into the environment variables.\n" +
+        "  4. Restore the Start Command to: node scripts/whatsapp-bot.mjs\n" +
+        "     and add WA_WORKER_URL + BRIDGE_SECRET.\n" +
+        "NEVER reuse WA_CREDS_B64 here: that session belongs to the autopost, and two\n" +
+        "sockets on one linked device kick each other off."
     );
     process.exit(1);
   }
