@@ -1467,6 +1467,10 @@ html,body{width:100%;max-width:100vw;overflow-x:hidden !important;margin:0;paddi
 .cf-nr-sub{font-size:11px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf-nr-watch{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:#e50914;flex:0 0 auto}
 .cf-nr-close{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:999px;background:#141418;border:1px solid #2e2e36;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+/* Tucked bell chip: where the pill goes after its ~5s hold — tap to reopen */
+.cf-nr-bell{position:fixed;bottom:84px;right:14px;z-index:45;width:44px;height:44px;border-radius:999px;background:rgba(20,20,24,.96);border:1px solid #2e2e36;color:#f4f4f6;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 10px 26px rgba(0,0,0,.7);animation:cfNrBellIn .35s ease}
+.cf-nr-bell-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#e50914;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,.4)}
+@keyframes cfNrBellIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .cf-nr-close:hover{background:#e50914;border-color:#e50914}
 .cf-nr-dots{display:flex;gap:4px;justify-content:center;margin-top:8px}
 .cf-nr-dots i{width:5px;height:5px;border-radius:999px;background:rgba(255,255,255,.25)}

@@ -139,7 +139,11 @@ async function loadMoviesFromCloud() {
   countsRefresh();
   const paint = (rows0, isFinal) => {
     const rows = dedupeById(rows0);
-    MOVIES = [...localExtras, ...rows].map(m => ({...m, dubber: cleanCatalogName(m.dubber)}));
+    MOVIES = [...localExtras, ...rows].map(m => ({
+      ...m,
+      dubber: canonicalDubberName(m.dubber),
+      dubbers: Array.isArray(m.dubbers) ? m.dubbers.map(canonicalDubberName) : m.dubbers
+    }));
     if (isFinal) {
       window.CATALOG_FINAL = true;
       window.KNOWN_COUNTS.movies = rows.filter(r => String(r.type || "").toLowerCase() !== "series").length;

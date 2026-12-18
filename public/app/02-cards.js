@@ -42,6 +42,14 @@ async function loadNotificationsFromCloud() {
   if (!rows.length) {
     try { rows = JSON.parse(localStorage.getItem("camaflix_notifs_v1")) || []; } catch (e) {}
   }
+  /* No notifications table rows (or table missing): seed the bell from the
+     newest catalog releases so new titles always land in the bell. */
+  if (!rows.length && Array.isArray(MOVIES) && MOVIES.length) {
+    rows = MOVIES.filter(m => m && m.title)
+      .map(m => ({ id: "movie-" + m.id, movie: m.title, created_at: m.created_at || "" }))
+      .sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0))
+      .slice(0, 6);
+  }
   const weekAgo = Date.now() - 7 * 86400000;
   NOTIFS = rows.filter(n => { const t = n.created_at ? Date.parse(n.created_at) : 0; return !!t && t > weekAgo; });
   renderHomeNotifs();
@@ -433,6 +441,26 @@ document.addEventListener("click",function(e){
   if(href.indexOf(wb)!==0)return;
   triggerTopDownloadBar();
   dlToast("Starting download: "+(el.getAttribute("download")||"Camaflix-Download.mp4"));
+},true);
+
+/* CHROME-MOBILE-STYLE LOADING LINE ON EVERY CONTENT-LOADING CLICK: internal
+   navigations, movie cards, Watch Now, section switches — anything that
+   loads new content gets the same 3px top bar. External links, the bell,
+   open panels and plain toggles never fire it. */
+document.addEventListener("click",function(e){
+  try{
+    if(e.defaultPrevented)return;
+    const t=e.target&&e.target.closest?e.target:null;
+    if(!t)return;
+    if(t.closest("#notifBellBtn,#notifBellPanel,#moreSheet,.modal-bg,.search-overlay,.bell-mark"))return;
+    const el=t.closest("a[href],[onclick]");
+    if(!el||el.closest("a[data-dl]"))return;
+    const href=el.getAttribute("href")||"";
+    if(/^(https?:)?\/\//i.test(href)&&href.indexOf(location.origin)!==0)return;
+    const oc=el.getAttribute("onclick")||"";
+    const internal=href.indexOf("/")===0||href.indexOf(location.origin)===0||href.indexOf("#")===0;
+    if(internal||/\b(openMovie|openDubberFromSlug|openGenreFromSlug|show|mountCatalog|toggleFav)\s*\(/.test(oc))triggerTopDownloadBar();
+  }catch(eL){}
 },true);
 
 /* ---------------- MY LIST (FAVORITES) ---------------- */

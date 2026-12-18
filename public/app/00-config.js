@@ -340,22 +340,28 @@ function dubPhotoUrl(u, size) {
   return v + "=s" + sz;
 }
 function syncDubbersList() {
-  const seen = new Set();
   const combined = [];
   const cloudFor = k => CLOUD_DUBBERS.find(x => dubKey(x.name) === k || dubKey(x._baseName || "") === k) || null;
   const push = (entry, baseName) => {
     if (!entry || !entry.name) return;
-    const key = dubKey(baseName || entry.name);
-    if (!key || seen.has(key) || seen.has(dubKey(entry.name))) return;
-    const ov = DUBBER_OVERRIDES[key];
+    entry.name = canonicalDubberName(entry.name);
+    const key = dubKey(canonicalDubberName(baseName || entry.name));
+    if (!key) return;
+    const ov = DUBBER_OVERRIDES[key] || DUBBER_OVERRIDES[dubKey(baseName || "")] || DUBBER_OVERRIDES[dubKey(entry.name)];
     if (ov) {
       if (ov.name) entry.name = ov.name;
       if (ov.img) entry.img = ov.img;
       if (ov.bio) entry.bio = ov.bio;
     }
-    seen.add(key);
-    seen.add(dubKey(entry.name));
-    entry._baseName = baseName || entry.name;
+    /* Alias variants land on the same canonical entry: keep the first, but
+       steal a real photo/bio from the duplicate instead of dropping it. */
+    const existing = combined.find(x => dubKey(x.name) === key);
+    if (existing) {
+      if (isPlaceholderImg(existing.img) && !isPlaceholderImg(entry.img)) existing.img = entry.img;
+      if (!String(existing.bio || "").trim() && String(entry.bio || "").trim()) existing.bio = entry.bio;
+      return;
+    }
+    entry._baseName = canonicalDubberName(baseName || entry.name);
     entry.rank = combined.length + 1;
     combined.push(entry);
   };
@@ -372,12 +378,11 @@ function syncDubbersList() {
   [...CLOUD_DUBBERS, ...CUSTOM_DUBBERS].forEach(d => push({ ...d }, d._baseName || d.name));
   MOVIES.forEach(m => {
     if (m.dubber && m.dubber !== "CamaFlix") {
-      const key = dubKey(m.dubber);
-      if (!seen.has(key)) {
-        seen.add(key);
+      const key = dubKey(canonicalDubberName(m.dubber));
+      if (!combined.some(x => dubKey(x.name) === key)) {
         const autoDubber = {
-          _baseName: cleanCatalogName(m.dubber),
-          name: cleanCatalogName(m.dubber),
+          _baseName: canonicalDubberName(m.dubber),
+          name: canonicalDubberName(m.dubber),
           rank: combined.length + 1,
           bio: `Kinyarwanda movie interpreter on CamaFlix.`,
           img: "/icon-192.png",
@@ -414,7 +419,7 @@ function populateDubberDropdown() {
   const names = [];
   const seen = new Set();
   const add = n => {
-    const c = cleanCatalogName(n);
+    const c = canonicalDubberName(n);
     const k = dubKey(c);
     if (c && k && !seen.has(k)) { seen.add(k); names.push(c); }
   };
@@ -438,6 +443,28 @@ let CUSTOM_COUNTRIES = JSON.parse(localStorage.getItem("camaflix_custom_countrie
 
 function cleanCatalogName(v) {
   return String(v || "").replace(/\s+/g, " ").trim();
+}
+
+/* CANONICAL DUBBER ALIASES: spelling variants that all mean the same
+   interpreter. The roster, counts, filters and cards treat every alias as
+   its canonical name; movie rows stay untouched (use Merge in the portal
+   for a permanent DB rewrite). Add new families here as they appear. */
+const DUBBER_ALIAS_GROUPS = [
+  { canonical: "Siniya", aliases: ["Siniya", "Seniya", "Senior Siniya", "Siniya Kwifarashi", "Senior Kwifarashi", "Siniya Saga"] },
+  { canonical: "Saga Mwiza", aliases: ["Saga", "Saga Mwiza"] },
+  { canonical: "Rocky Kimomo", aliases: ["Rocky", "Rock Kimomo", "Rocky Kimono", "Rocky Kimomo"] },
+  { canonical: "Dylan Kabaka", aliases: ["Dylan", "Dylan Kabaka"] },
+  { canonical: "Didier", aliases: ["Di", "Didier"] }
+];
+
+function canonicalDubberName(name) {
+  const raw = cleanCatalogName(name);
+  const k = dubKey(raw);
+  if (!k) return raw;
+  for (const g of DUBBER_ALIAS_GROUPS) {
+    if (g.aliases.some(a => dubKey(a) === k)) return g.canonical;
+  }
+  return raw;
 }
 
 /* "Auto word caps": capitalize each word except minor English connectors

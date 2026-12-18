@@ -4565,7 +4565,7 @@ function updateAdminMovieFilters() {
     const prev = dubberSel.value;
     const names = [...new Set([
       ...DUBBERS.map(d => d.name),
-      ...MOVIES.map(m => m.dubber).filter(Boolean)
+      ...MOVIES.map(m => m.dubber).filter(Boolean).map(canonicalDubberName)
     ])].sort((a, b) => String(a).localeCompare(String(b)));
     dubberSel.innerHTML = '<option value="">Interpreter: All</option>' +
       names.map(n => `<option value="${escapeHtml(dubKey(n))}"${dubKey(n) === prev ? " selected" : ""}>${escapeHtml(toTitleCase(n))}</option>`).join("");
