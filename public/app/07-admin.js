@@ -107,6 +107,30 @@ const OWNER_PORTAL_HTML = `
       </div>
     </div>
 
+    <!-- TRIM TITLES (bulk dubber/price-junk removal via /api/admin trim_titles) -->
+    <div style="background:#141418;border:1px solid #26262e;border-radius:14px;padding:14px 16px;margin:14px 0 4px">
+      <b style="display:block;margin-bottom:4px">${icon("sparkles", 14)} Trim Titles (Bulk)</b>
+      <div style="font-size:12px;color:#999;margin-bottom:10px">Renames catalog rows whose titles carry an interpreter name or price tag ("Beast by Gaheza" &rarr; "Beast", "John Wick 4 Rocky 500 Frw" &rarr; "John Wick 4"). Season numbers and Part letters are kept. Renames propagate to every mirror server; watch URLs are unaffected. Scan first, review, then apply.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button type="button" id="btn-trim-preview" class="ghost" style="width:auto;min-height:42px" onclick="runTrimTitles('preview')">${icon("search", 13)} Scan Titles</button>
+        <button type="button" id="btn-trim-apply" class="watch" style="width:auto;min-height:42px" onclick="runTrimTitles('apply')">${icon("zap", 13)} Apply Renames</button>
+      </div>
+      <div id="trim-progress-wrap" style="font-size:12px;margin-top:8px;color:#888">Not scanned yet.</div>
+      <div style="max-height:340px;overflow-y:auto;margin-top:8px;display:none;border:1px solid #26262e;border-radius:8px" id="trim-results-wrap">
+        <table id="trim-results-table" style="width:100%;border-collapse:collapse;font-size:12px;color:#ddd">
+          <thead>
+            <tr style="position:sticky;top:0;background:#141418;text-align:left">
+              <th style="padding:6px 8px;border-bottom:1px solid #26262e">Table</th>
+              <th style="padding:6px 8px;border-bottom:1px solid #26262e">Before</th>
+              <th style="padding:6px 8px;border-bottom:1px solid #26262e">After</th>
+              <th style="padding:6px 8px;border-bottom:1px solid #26262e">Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- TAB 8: BULK DIRECT-LINK IMPORT & SOURCE AUDIT -->
     <div id="tabLinks" class="admin-panel">
       <form class="quick-form" onsubmit="importDirectLinks(event)">
@@ -1091,6 +1115,104 @@ async function runDbHygiene(mode) {
     _hygieneBusy = false;
     if (btnPreview) btnPreview.disabled = false;
     if (btnApply) btnApply.disabled = false;
+  }
+}
+
+/* ===== Trim Titles (bulk dubber/price-junk removal via /api/admin trim_titles)
+   Scan previews every catalog row whose title would change; Apply loops
+   bounded rename batches (server re-scans per call, guards duplicates, and
+   mirrors each rename to the mirror servers by the old title + year). ===== */
+let _trimBusy = false;
+
+async function runTrimTitles(mode) {
+  if (_trimBusy) return;
+  const progress = document.getElementById("trim-progress-wrap");
+  const wrap = document.getElementById("trim-results-wrap");
+  const tbody = document.querySelector("#trim-results-table tbody");
+  const btnPreview = document.getElementById("btn-trim-preview");
+  const btnApply = document.getElementById("btn-trim-apply");
+  const apply = mode === "apply";
+
+  if (apply && !confirm("Trim Titles will RENAME catalog rows in Supabase (all mirror servers) to strip interpreter names and price tags from titles. Season numbers and Part letters are kept. Continue?")) return;
+
+  _trimBusy = true;
+  btnPreview.disabled = true;
+  btnApply.disabled = true;
+  if (tbody) tbody.innerHTML = "";
+  if (wrap) wrap.style.display = "none";
+  if (progress) { progress.style.color = "#ccc"; progress.textContent = apply ? "Applying renames..." : "Scanning movies + series tables..."; }
+
+  const addRow = function (table, before, after, status, color) {
+    if (!tbody) return;
+    if (wrap) wrap.style.display = "block";
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td style=\"padding:5px 8px;border-bottom:1px solid #1f1f26;color:#9ca3af\">" + escAdminHtml(table) + "</td>" +
+      "<td style=\"padding:5px 8px;border-bottom:1px solid #1f1f26;color:#f87171;max-width:260px;word-break:break-all\">" + escAdminHtml(before) + "</td>" +
+      "<td style=\"padding:5px 8px;border-bottom:1px solid #1f1f26;color:#4ade80;max-width:260px;word-break:break-all\">" + escAdminHtml(after) + "</td>" +
+      "<td style=\"padding:5px 8px;border-bottom:1px solid #1f1f26;color:" + (color || "#ddd") + "\">" + escAdminHtml(status) + "</td>";
+    tbody.appendChild(tr);
+  };
+
+  try {
+    if (!apply) {
+      const res = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-pin": _adminPin() },
+        body: JSON.stringify({ action: "trim_titles", mode: "preview" })
+      });
+      const d = await res.json().catch(function () { return {}; });
+      if (!res.ok || d.error) throw new Error(d.error || ("HTTP " + res.status));
+      const data = d.data || {};
+      (data.sample || []).forEach(function (c) { addRow(c.table, c.before, c.after, c.type || "", "#9ca3af"); });
+      if (progress) {
+        progress.textContent = data.total
+          ? "Found " + data.total + " title" + (data.total === 1 ? "" : "s") + " to trim" + (data.sample && data.sample.length < data.total ? " (showing first " + data.sample.length + ")" : "") + ". Review the list, then Apply Renames."
+          : "All clean — no titles carry dubber names or price tags.";
+        progress.style.color = data.total ? "#fbbf24" : "#4ade80";
+      }
+      logActivity("Trim titles scan: " + (data.total || 0) + " rows need trimming.");
+      return;
+    }
+
+    let offset = 0;
+    let total = null;
+    const totals = { applied: 0, conflicts: 0, errors: 0 };
+    for (;;) {
+      const res = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-pin": _adminPin() },
+        body: JSON.stringify({ action: "trim_titles", mode: "apply", offset: offset, perCall: 100 })
+      });
+      const d = await res.json().catch(function () { return {}; });
+      if (!res.ok || d.error) throw new Error(d.error || ("HTTP " + res.status));
+      const data = d.data || {};
+      total = Number.isFinite(data.total) ? data.total : total;
+      totals.applied += data.applied || 0;
+      totals.conflicts += data.conflictCount || 0;
+      totals.errors += data.errorCount || 0;
+      (data.conflicts || []).forEach(function (c) { addRow(c.table, c.before, c.after, "skipped — " + c.reason, "#fbbf24"); });
+      (data.errors || []).forEach(function (c) { addRow(c.table, c.before, c.after, "failed — " + c.reason, "#f87171"); });
+      if (progress) {
+        progress.textContent = "Renamed " + totals.applied + " of " + (total == null ? totals.applied : total) +
+          " \u2022 Skipped: " + totals.conflicts + " \u2022 Failed: " + totals.errors;
+      }
+      if (data.done || (!data.applied && !data.conflictCount && !data.errorCount)) break;
+      offset = data.nextOffset;
+    }
+    if (progress) {
+      progress.textContent = "Done — Renamed " + totals.applied + " title" + (totals.applied === 1 ? "" : "s") +
+        " \u2022 Skipped (duplicate titles): " + totals.conflicts + " \u2022 Failed: " + totals.errors;
+      progress.style.color = totals.errors > 0 ? "#fbbf24" : "#4ade80";
+    }
+    logActivity("Trim titles apply: renamed " + totals.applied + ", skipped " + totals.conflicts + ", failed " + totals.errors + ".");
+    try { if (typeof refreshAdminUI === "function") refreshAdminUI(); } catch (e) {}
+  } catch (err) {
+    if (progress) { progress.textContent = "Error: " + err.message; progress.style.color = "#f87171"; }
+  } finally {
+    _trimBusy = false;
+    btnPreview.disabled = false;
+    btnApply.disabled = false;
   }
 }
 
