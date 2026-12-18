@@ -208,7 +208,7 @@ async function loadMoviesFromCloud() {
     let balancedOk = false;
     try {
       for (let off = 0; ; off += PAGE) {
-        const res = await cfBalancedPage("movies", CATALOG_FIELDS, "id.desc.nullslast", off, off + PAGE - 1);
+        const res = await cfBalancedPage("movies", CATALOG_FIELDS, "year.desc.nullslast,created_at.desc.nullslast,id.desc", off, off + PAGE - 1);
         if (!res.rows || !res.rows.length) break;
         all = all.concat(res.rows);
         if (res.rows.length < PAGE) break;
@@ -219,7 +219,11 @@ async function loadMoviesFromCloud() {
       all = [];
       for (let off = 0; ; off += PAGE) {
         const { data: page, error: pageErr } = await _supabase.from('movies')
-          .select(CATALOG_FIELDS).order('id', { ascending: false }).range(off, off + PAGE - 1);
+          .select(CATALOG_FIELDS)
+          .order('year', { ascending: false, nullsFirst: false })
+          .order('created_at', { ascending: false, nullsFirst: false })
+          .order('id', { ascending: false })
+          .range(off, off + PAGE - 1);
         if (pageErr || !Array.isArray(page) || !page.length) break;
         all = all.concat(page);
         if (page.length < PAGE) break;
@@ -233,7 +237,7 @@ async function loadMoviesFromCloud() {
       let sBalancedOk = false;
       try {
         for (let off = 0; ; off += PAGE) {
-          const res = await cfBalancedPage("series", CATALOG_FIELDS, "id.desc.nullslast", off, off + PAGE - 1);
+          const res = await cfBalancedPage("series", CATALOG_FIELDS, "year.desc.nullslast,created_at.desc.nullslast,id.desc", off, off + PAGE - 1);
           if (!res.rows || !res.rows.length) break;
           seriesRows = seriesRows.concat(res.rows);
           if (res.rows.length < PAGE) break;
@@ -244,7 +248,11 @@ async function loadMoviesFromCloud() {
         seriesRows = [];
         for (let off = 0; ; off += PAGE) {
           const { data: page, error: pageErr } = await _supabase.from('series')
-            .select(CATALOG_FIELDS).order('id', { ascending: false }).range(off, off + PAGE - 1);
+            .select(CATALOG_FIELDS)
+            .order('year', { ascending: false, nullsFirst: false })
+            .order('created_at', { ascending: false, nullsFirst: false })
+            .order('id', { ascending: false })
+            .range(off, off + PAGE - 1);
           if (pageErr || !Array.isArray(page) || !page.length) break;
           seriesRows = seriesRows.concat(page);
           if (page.length < PAGE) break;
