@@ -5,10 +5,16 @@
    Deploy: Cloudflare Dashboard -> Workers -> camaflix-whatsapp -> paste this
    file -> Deploy. Bindings/secrets needed:
      - KV namespace bound as CHAT_KV
-     - BRIDGE_SECRET  (must match scripts/whatsapp-bot.mjs)
-     - OWNER_KEY      (minted into vip_tokens.owner_key)
+     - BRIDGE_SECRET  (must match scripts/whatsapp-bot.mjs AND the Owner
+                      Studio Care Desk in /admin.html)
+     - OWNER_KEY      (minted into vip_tokens.owner_key — required, no
+                      fallback: set it in Worker settings -> Variables)
      - AI_API_KEY     (OpenRouter) + optional AI_API_URL / AI_MODEL
-     - GEMINI_API_KEY (voice notes + payment screenshots)
+     - GEMINI_API_KEY (voice notes + payment screenshots + AI backup brain).
+                      Accepts BOTH key styles automatically:
+                        AIza... -> Gemini API (generativelanguage.googleapis.com)
+                        AQ....  -> Vertex AI express key (aiplatform.googleapis.com)
+     - GEMINI_MODEL   (optional, default gemini-2.5-flash)
      - SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY            (Server 1, movies)
      - SUPABASE_2_URL + SUPABASE_2_SERVICE_ROLE_KEY        (Server 2, series)
      - SUPABASE_MOVIES_2_URL + SUPABASE_MOVIES_2_KEY       (movies mirror)
@@ -19,6 +25,7 @@ const SITE_URL = "https://camaflixfilms.vercel.app";
 const SUPPORT_WHATSAPP = "+250 798 373 539";
 const DEFAULT_AI_URL = "https://openrouter.ai/api/v1/chat/completions";
 const DEFAULT_AI_MODEL = "meta-llama/llama-3.3-70b-instruct";
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 
 /* Single source of truth for VIP tiers — matches lib/camaflix-config.js and
    the real TOKEN_PLANS in the owner portal (07-admin.js). */
@@ -38,6 +45,39 @@ function slugify(t) {
 function watchLink(m) {
   const slug = slugify(m.title);
   return m.type === "series" ? `${SITE_URL}/watch/tv/${slug}/1/1` : `${SITE_URL}/watch/${slug}`;
+}
+
+/* ---- Unified Gemini caller (AIza keys AND Vertex express AQ. keys) ----
+   AQ. keys are Google Cloud / Vertex AI express keys: they hit the Vertex
+   aiplatform.googleapis.com endpoint with ?key=... AIza keys keep using the
+   Gemini API endpoint with the x-goog-api-key header. */
+async function callGeminiApi({ geminiKey, parts, model }) {
+  const key = String(geminiKey || "").trim();
+  if (!key || !Array.isArray(parts) || parts.length === 0) return "";
+  const m = String(model || DEFAULT_GEMINI_MODEL);
+  const isVertexKey = key.startsWith("AQ.");
+  const url = isVertexKey
+    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(key)}`
+    : `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
+
+  try {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: isVertexKey
+        ? { "Content-Type": "application/json" }
+        : { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ role: "user", parts }] }),
+    });
+    if (!resp.ok) {
+      console.error("Gemini error:", resp.status, await resp.text());
+      return "";
+    }
+    const data = await resp.json();
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+  } catch (e) {
+    console.error("Gemini fetch failed:", e?.message);
+    return "";
+  }
 }
 
 /* ---- Admin Care Desk API (GET / POST /admin/care) ---- */
@@ -217,6 +257,7 @@ export default {
           mediaMimeType,
           caption: userText,
           geminiKey: env.GEMINI_API_KEY,
+          model: env.GEMINI_MODEL,
         });
         if (extracted) {
           if (mediaMimeType.startsWith("audio/")) {
@@ -304,38 +345,19 @@ function jsonResponse(data, status = 200) {
   });
 }
 
-async function analyzeInboundMedia({ mediaBase64, mediaMimeType, caption, geminiKey }) {
+async function analyzeInboundMedia({ mediaBase64, mediaMimeType, caption, geminiKey, model }) {
   const prompt = mediaMimeType.startsWith("audio/")
     ? "Transcribe this WhatsApp voice note accurately in the exact language spoken (Kinyarwanda, English, French, or Swahili). Return ONLY the transcription."
     : `Extract all visible text from this image accurately. If it is a Mobile Money (MTN MoMo / Airtel Money) payment screenshot, make sure to include the Transaction ID / TxId, RWF amount, receiver name/number (e.g. 1599372, 881599372, Camarade), and status. Caption from user: "${caption}". Return ONLY the extracted text.`;
 
-  try {
-    const resp = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": geminiKey,
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: mediaMimeType, data: mediaBase64 } },
-              ],
-            },
-          ],
-        }),
-      }
-    );
-    if (!resp.ok) return "";
-    const data = await resp.json();
-    return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
-  } catch {
-    return "";
-  }
+  return callGeminiApi({
+    geminiKey,
+    model,
+    parts: [
+      { text: prompt },
+      { inline_data: { mime_type: mediaMimeType, data: mediaBase64 } },
+    ],
+  });
 }
 
 /* ---- 4-Server node loader (accepts the repo's real secret names) ---- */
@@ -605,7 +627,10 @@ function detectEscalationIntent(userText, botReply) {
   return userNeedsHuman || botEscalated;
 }
 
-/* ---- Emotional & Multilingual Call Center + Service Provider Responder ---- */
+/* ---- Emotional & Multilingual Call Center + Service Provider Responder ----
+   Dual-provider brain: OpenRouter primary -> Gemini 2.5 Flash automatic
+   backup (AIza or AQ. key, same helper) -> smart dynamic Kinyarwanda
+   fallback (never a single dead sentence). */
 async function formatNaturalReply({
   userText,
   profileName,
@@ -665,35 +690,68 @@ EMOTIONAL & MULTILINGUAL SOUL:
 5. STYLE: Conversational, human, 2–5 short natural sentences. Never say "As an AI", never dump walls of text, never use markdown code blocks.
 `.trim();
 
-  const messages = [
-    { role: "system", content: `${systemPrompt}\n\n${mediaContext ? `${mediaContext}\n` : ""}${dynamicContext}` },
-    ...history,
-    { role: "user", content: userText },
-  ];
+  const fullSystem = `${systemPrompt}\n\n${mediaContext ? `${mediaContext}\n` : ""}${dynamicContext}`;
 
-  const apiUrl = env.AI_API_URL || DEFAULT_AI_URL;
-  const model = env.AI_MODEL || DEFAULT_AI_MODEL;
-
-  try {
-    const resp = await fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.AI_API_KEY}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": SITE_URL,
-        "X-Title": "Camaflix Care",
-      },
-      body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: 320 }),
-    });
-    const data = await resp.json();
-    const reply = data?.choices?.[0]?.message?.content?.trim();
-    if (reply) return reply;
-  } catch {}
-
-  if (vipOutcome?.status === "SUCCESS") {
-    return `Murakoze cyane! VIP yawe (${vipOutcome.plan}) yemejwe ako kanya.\nCode yawe ni: *${vipOutcome.code}*\nKanda hano uyikoreshe: ${SITE_URL}/vip?code=${vipOutcome.code}`;
+  /* 1) Primary: OpenRouter (AI_API_KEY) */
+  if (env.AI_API_KEY) {
+    const apiUrl = env.AI_API_URL || DEFAULT_AI_URL;
+    const model = env.AI_MODEL || DEFAULT_AI_MODEL;
+    try {
+      const resp = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.AI_API_KEY}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": SITE_URL,
+          "X-Title": "Camaflix Care",
+        },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: fullSystem }, ...history, { role: "user", content: userText }],
+          temperature: 0.75,
+          max_tokens: 320,
+        }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const reply = data?.choices?.[0]?.message?.content?.trim();
+        if (reply) return reply;
+      } else {
+        console.error("OpenRouter error:", resp.status, await resp.text());
+      }
+    } catch (e) {
+      console.error("OpenRouter fetch failed:", e?.message);
+    }
   }
-  return `Muraho! Uzi Camaflix Care. Nyandikira izina rya filime ushaka, cyangwa wohereze ubutumwa bwa MTN MoMo (1599372) / Airtel Money (881599372) bwo kwishyura VIP. Niba hari ikibazo gihari, ndahari ngo ngufashe cyangwa tuvugane kuri ${SUPPORT_WHATSAPP}.`;
+
+  /* 2) Automatic backup: Gemini (works with AIza keys AND Vertex express
+     AQ. keys via callGeminiApi) if OpenRouter is down/unconfigured */
+  if (env.GEMINI_API_KEY) {
+    const historyText = history.map((h) => `${h.role === "user" ? "Customer" : "Care"}: ${h.content}`).join("\n");
+    const gReply = await callGeminiApi({
+      geminiKey: env.GEMINI_API_KEY,
+      model: env.GEMINI_MODEL,
+      parts: [
+        {
+          text: `${fullSystem}\n\nRecent conversation:\n${historyText}\n\nCustomer: ${userText}\nCare:`,
+        },
+      ],
+    });
+    if (gReply) return gReply;
+  }
+
+  /* 3) Smart dynamic fallback (never repeats one static sentence) */
+  if (vipOutcome?.status === "SUCCESS") {
+    return `Murakoze cyane ${profileName || ""}! VIP yawe (${vipOutcome.plan}) yemejwe ako kanya.\nCode yawe ni: *${vipOutcome.code}*\nKanda hano uyikoreshe: ${SITE_URL}/vip?code=${vipOutcome.code}`;
+  }
+  if (matches.length > 0) {
+    const list = matches.map((m) => `• *${m.title}* (${m.dubber || "Agasobanuye"}): ${watchLink(m)}`).join("\n");
+    return `Dore izo nabonye kuri Camaflix:\n${list}`;
+  }
+  if (/(vip|price|igiciro|kwishyura|momo|airtel|pay)/i.test(userText)) {
+    return `Ibiciro bya Camaflix VIP:\n• Daily: 500 RWF\n• Weekly: 1,500 RWF\n• Monthly: 3,000 RWF\n• Quarterly: 8,000 RWF\n• Annual: 12,000 RWF\n\nIshyura kuri MTN MoMo *1599372* cyangwa Airtel Money *881599372* (Camarade), hanyuma wohereze SMS y'ubwishyu hano uhite ubona code ako kanya!`;
+  }
+  return `Muraho ${profileName || ""}! Nyandikira izina rya filime cyangwa Umusobanuzi ushaka, cyangwa wohereze ubutumwa bwa MTN MoMo (1599372) / Airtel Money (881599372) niba wishyuye VIP. Ukeneye ubufasha bwihuse, twandikire kuri ${SUPPORT_WHATSAPP}.`;
 }
 
 /* ---- KV Chat History & User Profile Memory ---- */
