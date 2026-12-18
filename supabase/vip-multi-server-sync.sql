@@ -50,11 +50,9 @@ alter table public.vip_subscribers enable row level security;
 -- SEED: current tokens from Server 1 (as of 2026-11 migration).
 -- Only runs when the token is not already present.
 -- ------------------------------------------------------------
-insert into public.vip_tokens (id, code, plan, customer, days, activated_at, expires_at, created_at, device_id, extra_devices, pending_device, owner_key)
-values
-  (1, 'CAMA-EVJSPX', 'Monthly Pass', '0792669008', 30, '2026-11-18T16:26:51.826+00:00', '2026-12-18T16:26:51.826+00:00', '2026-11-18T16:25:49.618776+00:00', null, '', null, 'CAMA-OWNER-v1-7Kx92mQz'),
-  (2, 'CAMA-W88L7H', 'Monthly Pass', '0785141303', 30, '2026-11-20T19:57:54.025+00:00', '2026-12-20T19:57:54.025+00:00', '2026-11-20T16:41:32.447261+00:00', null, '', null, 'CAMA-OWNER-v1-7Kx92mQz')
-on conflict (code) do nothing;
+-- No seed rows here on purpose: token codes, customer numbers and the
+-- owner key are private. Existing tokens replicate automatically from
+-- Server 1 on the next portal write; new tokens arrive from the site.
 
 -- Future tokens arrive automatically: every portal "Generate Token", visitor
 -- activation and device approval replicates from the site to all servers.

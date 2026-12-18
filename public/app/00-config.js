@@ -277,11 +277,6 @@ let GRANTS = JSON.parse(localStorage.getItem("camaflix_grants_v4")) || [
 ];
 let TOKENS = JSON.parse(localStorage.getItem("camaflix_tokens_v1")) || [];
 const TOKEN_PLANS = { 1: {label: "Daily Pass", amount: "500 RWF"}, 7: {label: "Weekly Pass", amount: "1,500 RWF"}, 30: {label: "Monthly VIP", amount: "3,000 RWF"}, 90: {label: "Quarterly Pro", amount: "8,000 RWF"}, 365: {label: "Annual Ultra", amount: "12,000 RWF"} };
-/* Owner secret for vip_tokens. Supabase RLS only lets updates that carry this
-   key move a token's device binding or approved-device list — so a customer on
-   another device can NEVER rebind a token or add themselves, even with the
-   REST API. Only Owner Portal actions (generate / approve / reset) send it. */
-const VIP_OWNER_KEY = "CAMA-OWNER-v1-7Kx92mQz";
 let ADS = JSON.parse(localStorage.getItem("camaflix_ads_v1")) || [];
 let editingAdId = null;
 let ADMIN_LOGS = [{text: "System initialized with Edit/Download, Universal Links, & Updatable Interpreters.", date: new Date().toLocaleString()}];

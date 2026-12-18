@@ -480,7 +480,7 @@ async function verifyAndMintAcrossAllNodes({ from, profileName, payment, env }) 
 
   const code = generatePortalVipCode();
   const customerLabel = `${profileName || "WhatsApp Visitor"} (${from}) [${txTag} | ${payment.amountRwf} RWF]`;
-  const ownerKey = env.OWNER_KEY || "CAMA-OWNER-v1-7Kx92mQz";
+  const ownerKey = env.OWNER_KEY || "";
   const payload = [{ code, days, plan, customer: customerLabel, owner_key: ownerKey }];
 
   const results = await Promise.allSettled(

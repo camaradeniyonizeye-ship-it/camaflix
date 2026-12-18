@@ -24,8 +24,8 @@
 alter table public.vip_tokens add column if not exists owner_key text default '';
 
 -- Stamp existing rows so portal delete (row-level owner check) finds them.
-update public.vip_tokens set owner_key = 'CAMA-OWNER-v1-7Kx92mQz'
- where owner_key is distinct from 'CAMA-OWNER-v1-7Kx92mQz';
+update public.vip_tokens set owner_key = '<VIP_OWNER_KEY: paste privately when running>'
+ where owner_key is distinct from '<VIP_OWNER_KEY: paste privately when running>';
 
 -- 2. Replace the wide-open policies --------------------------------------
 alter table public.vip_tokens enable row level security;
@@ -45,7 +45,7 @@ using (true);
 create policy "camaflix vip_tokens insert"
 on public.vip_tokens for insert
 to anon
-with check (new.owner_key = 'CAMA-OWNER-v1-7Kx92mQz');
+with check (new.owner_key = '<VIP_OWNER_KEY: paste privately when running>');
 
 -- UPDATE: the core of the one-device rule.
 --   Allowed WITHOUT the secret:
@@ -60,7 +60,7 @@ on public.vip_tokens for update
 to anon
 using (true)
 with check (
-  new.owner_key = 'CAMA-OWNER-v1-7Kx92mQz'
+  new.owner_key = '<VIP_OWNER_KEY: paste privately when running>'
   or (activated_at is null and new.device_id is not null)
   or (
     activated_at is not null
@@ -74,7 +74,7 @@ with check (
 create policy "camaflix vip_tokens delete"
 on public.vip_tokens for delete
 to anon
-using (owner_key = 'CAMA-OWNER-v1-7Kx92mQz');
+using (owner_key = '<VIP_OWNER_KEY: paste privately when running>');
 
 -- 3. VERIFY ----------------------------------------------------------------
 -- Should list the policies above:
@@ -89,5 +89,5 @@ select policyname, cmd, qual, with_check from pg_policies where tablename = 'vip
 -- Approve a pending device manually if the portal button ever errors:
 --   update vip_tokens
 --      set extra_devices = trim(both ',' from extra_devices || ',DEVICE_ID_HERE'),
---          pending_device = null, owner_key = 'CAMA-OWNER-v1-7Kx92mQz'
+--          pending_device = null, owner_key = '<VIP_OWNER_KEY: paste privately when running>'
 --    where code = 'CAMA-XXXXXX';

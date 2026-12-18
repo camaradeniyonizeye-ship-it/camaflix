@@ -4148,7 +4148,7 @@ async function generateVipToken() {
   const customerEl = document.getElementById("vipTokenCustomer");
   const customer = customerEl.value.trim();
   const plan = TOKEN_PLANS[days] || { label: days + " Days", amount: "" };
-  const tok = { code: randomVipCode(), days, plan: plan.label, customer, owner_key: VIP_OWNER_KEY };
+  const tok = { code: randomVipCode(), days, plan: plan.label, customer };
   if (_supabase) {
     try {
       const data = await adminWrite({ action: "insert", table: "vip_tokens", payload: [tok] });
@@ -4186,7 +4186,7 @@ async function approveVipTokenDevice(id) {
   if (!extras.includes(dev)) extras.push(dev);
   if (_supabase) {
     try {
-      await adminWrite({ action: "update", table: "vip_tokens", payload: { extra_devices: extras.join(","), pending_device: null, owner_key: VIP_OWNER_KEY }, match: { id: id } });
+      await adminWrite({ action: "update", table: "vip_tokens", payload: { extra_devices: extras.join(","), pending_device: null }, match: { id: id } });
     } catch (err) { alert("Supabase Save Error: " + err.message); return; }
   }
   tok.extra_devices = extras.join(",");
@@ -4203,7 +4203,7 @@ async function resetVipTokenDevice(id) {
   if (!confirm("Unbind all devices from token " + tok.code + "?\n\nThe current device loses VIP access and the token can be activated fresh on one device.")) return;
   if (_supabase) {
     try {
-      await adminWrite({ action: "update", table: "vip_tokens", payload: { device_id: null, pending_device: null, extra_devices: "", owner_key: VIP_OWNER_KEY }, match: { id: id } });
+      await adminWrite({ action: "update", table: "vip_tokens", payload: { device_id: null, pending_device: null, extra_devices: "" }, match: { id: id } });
     } catch (err) { alert("Supabase Save Error: " + err.message); return; }
   }
   tok.device_id = null;
