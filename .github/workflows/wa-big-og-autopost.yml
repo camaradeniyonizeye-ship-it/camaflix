@@ -43,31 +43,43 @@ jobs:
             wa-session-
 
       - name: Bootstrap session from private release (first run only)
+        id: session
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ ! -d wa-session ] || [ -z "$(ls -A wa-session 2>/dev/null)" ]; then
-            echo "No cached session — downloading the wa-session release asset..."
-            gh release download wa-session --repo "$GITHUB_REPOSITORY" --pattern "wa-session.zip" --output wa-session.zip
+          if [ -d wa-session ] && [ -n "$(ls -A wa-session 2>/dev/null)" ]; then
+            echo "Cached session found."
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          elif gh release download wa-session --repo "$GITHUB_REPOSITORY" --pattern "wa-session.zip" --output wa-session.zip 2>/tmp/wa-release-err.txt; then
             unzip -q wa-session.zip -d .
             echo "Session bootstrapped. It is now cached for the next runs."
+            echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Cached session found."
+            # No session asset and no cached session: SKIP the run (green)
+            # instead of failing - the Baileys autopost owns the channel.
+            echo "No WhatsApp Web session available (no cache, no wa-session release)."
+            cat /tmp/wa-release-err.txt || true
+            echo "Skipping this run — pair a session first (WhatsApp Channel Pairing workflow)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Install dependencies
+        if: steps.session.outputs.ok == 'true'
         run: npm ci
 
       - name: Install Chromium (cached)
+        if: steps.session.outputs.ok == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-chromium
 
       - name: Install Chromium
+        if: steps.session.outputs.ok == 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Post big OG links via WhatsApp Web
+        if: steps.session.outputs.ok == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -82,7 +94,7 @@ jobs:
           SUPABASE_SERIES_3_URL: ${{ secrets.SUPABASE_SERIES_3_URL }}
           SUPABASE_SERIES_3_KEY: ${{ secrets.SUPABASE_SERIES_3_KEY }}
           WA_CHANNEL_NAME: 'Camaflix Films'
-        run: node scripts/wa-web-autopost.mjs --batch=${{ github.event.inputs.batch || '5' }}
+        run: node scripts/wa-web-autopost.mjs --batch=${{ github.event.inputs.batch || '2' }}
 
       - name: Upload failure screenshots
         if: failure()
