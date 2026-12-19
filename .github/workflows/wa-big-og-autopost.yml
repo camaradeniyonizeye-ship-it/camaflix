@@ -1,17 +1,16 @@
 name: WhatsApp Big OG Autopost
 
 on:
-  # Schedule DISABLED: the Baileys autopost (whatsapp-autopost.yml) now owns
-  # the 2-posts-per-hour budget (1 title every 30 min). Re-enable the cron
-  # below only if you want this Web-UI poster back in rotation.
-  # schedule:
-  #   - cron: '10 * * * *'
+  # Hourly at :10 — off-phase from the Baileys crons (7/22/37/52) so the two
+  # never race on the shared posted-title tracker.
+  schedule:
+    - cron: '10 * * * *'
   workflow_dispatch:
     inputs:
       batch:
         description: 'How many titles to post this run'
         type: string
-        default: '2'
+        default: '5'
 
 permissions:
   contents: write
@@ -43,43 +42,31 @@ jobs:
             wa-session-
 
       - name: Bootstrap session from private release (first run only)
-        id: session
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -d wa-session ] && [ -n "$(ls -A wa-session 2>/dev/null)" ]; then
-            echo "Cached session found."
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          elif gh release download wa-session --repo "$GITHUB_REPOSITORY" --pattern "wa-session.zip" --output wa-session.zip 2>/tmp/wa-release-err.txt; then
+          if [ ! -d wa-session ] || [ -z "$(ls -A wa-session 2>/dev/null)" ]; then
+            echo "No cached session — downloading the wa-session release asset..."
+            gh release download wa-session --repo "$GITHUB_REPOSITORY" --pattern "wa-session.zip" --output wa-session.zip
             unzip -q wa-session.zip -d .
             echo "Session bootstrapped. It is now cached for the next runs."
-            echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            # No session asset and no cached session: SKIP the run (green)
-            # instead of failing - the Baileys autopost owns the channel.
-            echo "No WhatsApp Web session available (no cache, no wa-session release)."
-            cat /tmp/wa-release-err.txt || true
-            echo "Skipping this run — pair a session first (WhatsApp Channel Pairing workflow)."
-            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "Cached session found."
           fi
 
       - name: Install dependencies
-        if: steps.session.outputs.ok == 'true'
         run: npm ci
 
       - name: Install Chromium (cached)
-        if: steps.session.outputs.ok == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-chromium
 
       - name: Install Chromium
-        if: steps.session.outputs.ok == 'true'
         run: npx playwright install --with-deps chromium
 
       - name: Post big OG links via WhatsApp Web
-        if: steps.session.outputs.ok == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -94,7 +81,7 @@ jobs:
           SUPABASE_SERIES_3_URL: ${{ secrets.SUPABASE_SERIES_3_URL }}
           SUPABASE_SERIES_3_KEY: ${{ secrets.SUPABASE_SERIES_3_KEY }}
           WA_CHANNEL_NAME: 'Camaflix Films'
-        run: node scripts/wa-web-autopost.mjs --batch=${{ github.event.inputs.batch || '2' }}
+        run: node scripts/wa-web-autopost.mjs --batch=${{ github.event.inputs.batch || '5' }}
 
       - name: Upload failure screenshots
         if: failure()
