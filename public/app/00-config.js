@@ -1,16 +1,12 @@
-// --- SUPABASE CONFIGURATION WITH RESILIENT FALLBACK ---
-// Precedence: window.__SUPABASE_URL__ / __SUPABASE_KEY__ (injected inline by
-// admin.html before the deferred modules, so the Owner Portal boots with zero
-// waterfall) → window.__CF_SUPABASE__ (SSR pages inject it from
-// NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, server
-// side, with SUPABASE_URL / SUPABASE_ANON_KEY fallbacks) → these literals as
-// the last-resort fallback for standalone static pages.
-const SUPABASE_URL = (typeof window !== "undefined" && (window.__SUPABASE_URL__ || (window.__CF_SUPABASE__ && window.__CF_SUPABASE__.url))) || "https://tawnugozqkjukpchjehd.supabase.co";
-const SUPABASE_KEY = (typeof window !== "undefined" && (window.__SUPABASE_KEY__ || (window.__CF_SUPABASE__ && window.__CF_SUPABASE__.key))) || "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
+// --- SUPABASE CONFIGURATION ---
+// Public catalog reads use /api/catalog. Direct Supabase access is enabled only
+// when a page explicitly provides runtime credentials.
+const SUPABASE_URL = (typeof window !== "undefined" && (window.__SUPABASE_URL__ || (window.__CF_SUPABASE__ && window.__CF_SUPABASE__.url))) || "";
+const SUPABASE_KEY = (typeof window !== "undefined" && (window.__SUPABASE_KEY__ || (window.__CF_SUPABASE__ && window.__CF_SUPABASE__.key))) || "";
 
 let _supabase = null;
 try {
-  if (typeof supabase !== "undefined") {
+  if (SUPABASE_URL && SUPABASE_KEY && typeof supabase !== "undefined") {
     _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   }
 } catch (e) {
@@ -114,7 +110,7 @@ function camaflixRestFallback() {
     }
   };
 }
-if (!_supabase) {
+if (!_supabase && SUPABASE_URL && SUPABASE_KEY) {
   try { _supabase = camaflixRestFallback(); } catch (eRF) { _supabase = null; }
 }
 
@@ -130,13 +126,14 @@ if (!_supabase) {
    Server 1 alone and behavior is unchanged. Mirror nodes carry schema:"lower"
    (their link columns are lowercase) and rows are shaped back to camelCase. */
 const CF_CANONICAL_FIELDS = ["id","title","type","year","genre","genres","country","countries","dubber","rating","views","img","trailer","coming_soon","created_at","desc","watchUrl","downloadUrl","downloadOverride","telegramUrl","vipUrl","episodes"];
+const CF_LOWER_FIELDS = "id,title,type,year,genre,genres,country,countries,dubber,rating,views,img,trailer,coming_soon,created_at,\"desc\",watchurl,downloadurl,downloadoverride,telegramurl,vip_url,episodes";
 const CF_NODE_DOWN_MS = 10 * 60 * 1000;
 
 function cfReadNodes() {
   const injected = (typeof window !== "undefined" && window.__CF_SUPABASE__ && window.__CF_SUPABASE__.readNodes) || [];
   const nodes = (Array.isArray(injected) ? injected : []).filter(n => n && n.url && n.key);
   const hasPrimary = nodes.some(n => n.primary);
-  if (!hasPrimary) nodes.unshift({ name: "server1", url: SUPABASE_URL, key: SUPABASE_KEY, schema: "camel", primary: true, weight: 2 });
+  if (!hasPrimary && SUPABASE_URL && SUPABASE_KEY) nodes.unshift({ name: "server1", url: SUPABASE_URL, key: SUPABASE_KEY, schema: "camel", primary: true, weight: 2 });
   return nodes;
 }
 
@@ -188,9 +185,9 @@ async function cfBalancedPage(table, fields, order, from, to, filters) {
   for (const n of ordered) {
     try {
       const p = new URLSearchParams();
-      /* Lowercase-schema mirrors cannot select camelCase columns: read all
-         columns and shape back to the primary's field names. */
-      p.set("select", n.schema === "lower" ? "*" : (fields || "*"));
+      /* Lowercase-schema mirrors use lowercase column names and are shaped
+         back to the primary's field names. */
+      p.set("select", n.schema === "lower" ? CF_LOWER_FIELDS : (fields || CF_CANONICAL_FIELDS.join(",")));
       if (order) p.set("order", order);
       for (const c in (filters || {})) p.set(c + "=eq", String(filters[c]));
       const r = await fetch(n.url + "/rest/v1/" + table + "?" + p.toString(), {
@@ -221,7 +218,7 @@ async function cfBalancedPage(table, fields, order, from, to, filters) {
    catalog and the cloud movies appear only after a manual refresh. Retry from
    pinned/fallback CDNs, then re-run the cloud loads on the same pageview. */
 (function ensureSupabaseJs() {
-  if (_supabase) return;
+  if (_supabase || !SUPABASE_URL || !SUPABASE_KEY) return;
   var SOURCES = [
     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js",
     "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
@@ -397,7 +394,7 @@ function syncDubbersList() {
 async function loadDubbersFromCloud() {
   if (!_supabase) return;
   try {
-    const { data, error } = await _supabase.from('dubbers').select('*').order('id', { ascending: false });
+    const { data, error } = await _supabase.from('dubbers').select('name,img,bio,rank,base_name').order('id', { ascending: false });
     if (error || !Array.isArray(data)) return;
     CLOUD_DUBBERS = data
       .map(r => ({ name: cleanCatalogName(r.name), img: r.img || "", bio: r.bio || "", rank: (typeof r.rank === "number" ? r.rank : 999), _baseName: r.base_name || "", isDefault: false }))

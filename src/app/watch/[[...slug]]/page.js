@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 const { runHandler } = require("../../../../lib/handler-adapter");
 const watch = require("../../../../lib/api/watch");
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /* Serves every /watch/* depth the old catch-all dispatcher handled:
    /watch/<slug> (movies), /watch/movie/<slug>, /watch/tv/<slug>/<season>/<ep>

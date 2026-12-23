@@ -1,34 +1,17 @@
-/* Full-catalog XML sitemap: paginated 1,000-row Supabase loops so every
-   movie, series and interpreter (3,300+ records) is indexed without
-   hitting the PostgREST single-request limit. */
+/* Full-catalog XML sitemap: uses the shared cached catalog fetcher
+   (lib/layout fetchCatalogRows) which has in-process caching + edge caching,
+   so Supabase is hit at most once per 5 minutes instead of per request. */
+
+const { fetchCatalogRows } = require("../../lib/layout");
+
+export const revalidate = 86400;
 
 const SITE = (String(process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "")) || "https://watch.camaflixfilms.workers.dev";
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "https://tawnugozqkjukpchjehd.supabase.co";
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 
 const GENRES = ["action", "romance", "horror", "indian", "cartoon", "scifi", "drama", "comedy"];
 
 function slugify(name) {
   return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
-async function fetchAll(table, select) {
-  const out = [];
-  for (let off = 0; off < 100000; off += 1000) {
-    try {
-      const r = await fetch(SUPABASE_URL + "/rest/v1/" + table + "?select=" + select + "&limit=1000&offset=" + off, {
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY },
-      });
-      if (!r.ok) break;
-      const rows = await r.json();
-      if (!Array.isArray(rows)) break;
-      out.push.apply(out, rows);
-      if (rows.length < 1000) break;
-    } catch (e) {
-      break;
-    }
-  }
-  return out;
 }
 
 export default async function sitemap() {
@@ -50,8 +33,8 @@ export default async function sitemap() {
     urls.push({ url: SITE + "/movies?genre=" + g, lastModified: now, changeFrequency: "weekly", priority: 0.7 });
   });
 
-  if (SUPABASE_ANON_KEY) {
-    const rows = await fetchAll("movies", "title,type,dubber,created_at");
+  try {
+    const rows = await fetchCatalogRows();
     const seenTitles = new Set();
     const seenDubbers = new Set();
     /* Multi-dubber titles need one URL per dubbing: count distinct dubbers
@@ -99,7 +82,7 @@ export default async function sitemap() {
         urls.push({ url: SITE + "/umusobanuzi/" + ds, lastModified: now, changeFrequency: "weekly", priority: 0.75 });
       }
     });
-  }
+  } catch (e) {}
 
   return urls;
 }

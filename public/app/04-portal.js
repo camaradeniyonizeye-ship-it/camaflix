@@ -157,26 +157,22 @@ async function openMovie(title, autoPlay = false, opts = null) {
      behind the poster facade; direct user taps (episodes, servers, trailer)
      mount immediately. */
   window.__facadeHold = true;
-  /* Episodes no longer ride inside the big catalog download (5G-fast boot).
-     A watch page hydrates just the row it needs - one indexed query - before
-     rendering, so the episode sidebar, /watch/.../ep-N deep links and part
-     tabs behave exactly as before. */
-  if (!Array.isArray(m.episodes) && !m.__epTried && _supabase && m.id) {
+  if (!Array.isArray(m.episodes) && !m.__epTried && (m.id || m.slug || m.title)) {
     m.__epTried = true;
     try {
-      /* Split tables: series rows live in the dedicated `series` table after
-         the migration — try movies first, then series. */
-      let hy = await Promise.race([
-        _supabase.from("movies").select("id,episodes").eq("id", m.id).single(),
-        new Promise(r => setTimeout(() => r({ data: null }), 4000))
-      ]);
-      if (!(hy && hy.data && Array.isArray(hy.data.episodes) && hy.data.episodes.length)) {
-        hy = await Promise.race([
-          _supabase.from("series").select("id,episodes").eq("id", m.id).single(),
-          new Promise(r => setTimeout(() => r({ data: null }), 4000))
-        ]);
+      const params = new URLSearchParams();
+      if (m.id != null) params.set("item", String(m.id));
+      params.set("slug", typeof watchSlugFor === "function" ? watchSlugFor(m) : (m.slug || ""));
+      const r = await fetch("/api/catalog?" + params.toString(), { headers: { accept: "application/json" } });
+      if (r.ok) {
+        const j = await r.json();
+        const row = j && Array.isArray(j.items) ? j.items[0] : null;
+        if (row) {
+          ["episodes", "watchUrl", "downloadUrl", "downloadOverride", "telegramUrl", "trailer", "desc", "vip_url"].forEach(k => {
+            if (row[k] !== undefined) m[k] = row[k];
+          });
+        }
       }
-      if (hy && hy.data && Array.isArray(hy.data.episodes) && hy.data.episodes.length) m.episodes = hy.data.episodes;
     } catch (eHy) {}
   }
   try {

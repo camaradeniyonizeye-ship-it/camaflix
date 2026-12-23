@@ -35,7 +35,7 @@ async function loadNotificationsFromCloud() {
   let rows = [];
   if (_supabase) {
     try {
-      const { data, error } = await _supabase.from('notifications').select('*').order('id', { ascending: false }).limit(6);
+      const { data, error } = await _supabase.from('notifications').select('id,movie,text,created_at').order('id', { ascending: false }).limit(6);
       if (!error && Array.isArray(data)) rows = data;
     } catch (e) {}
   }
