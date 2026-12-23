@@ -1,8 +1,7 @@
 import { Readable } from "stream";
 import { revalidatePath } from "next/cache";
 
-/* Single serverless function for every /api/* endpoint. Vercel Hobby caps
-   deployments at 12 serverless functions, so the legacy api/*.js handlers
+/* Single serverless function for every /api/* endpoint. legacy api/*.js handlers
    live in lib/api/ and are dispatched from here by request path:
 
      /api/admin, /api/admin/passkeys, /api/chat, /api/clip, /api/download,

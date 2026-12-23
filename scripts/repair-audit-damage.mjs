@@ -49,7 +49,7 @@ async function matchTitleFor(r) {
   try {
     const q = new URLSearchParams({ query: baseTitle(r.title), type: String(r.type) === 'series' ? 'series' : 'movie' });
     if (parseInt(r.year, 10) >= 1950) q.set('year', String(r.year));
-    const res = await fetch('https://camaflixfilms.vercel.app/api/tmdb?' + q.toString(), { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) });
+    const res = await fetch('https://camaflixfilms.camaradeniyonizeye.workers.dev/api/tmdb?' + q.toString(), { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(12000) });
     if (res.ok) {
       const j = await res.json();
       if (j && j.title) out = { title: j.title };

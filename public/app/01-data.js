@@ -499,8 +499,8 @@ function cfDriveDirect(u) {
 /* 100% edge download builder: every downloadable URL — direct MP4 hosts,
    Drive shares, and locker/small-host pages — routes through the Cloudflare
    Worker (?url=&title=), which streams direct files with attachment headers
-   and 302-redirects locker pages to their download instructions. Zero Vercel
-   functions, zero JS buffering: the <a> tag is handled natively by the
+   and 302-redirects locker pages to their download instructions. Zero
+   serverless functions, zero JS buffering: the <a> tag is handled natively by the
    browser/OS. Only YouTube trailer links are excluded (never downloads). */
 const WORKER_BASE = (typeof window !== "undefined" && window.CF_DL_WORKER) || "https://mp4-proxy.camaradeniyonizeye.workers.dev";
 

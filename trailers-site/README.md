@@ -11,20 +11,22 @@ platform; the two stay connected:
    posters, titles, metadata and playable trailers as the main site. Likes and
    comments are shared too (`likes` / `comments` tables).
 2. **Coming Soon is auto-fed from the main repo.** The nightly cron
-   `/api/trailers-fetch` (in the main camaflix repo, `vercel.json`) fetches
+   `/api/trailers-fetch` (in the main camaflix repo, Cloudflare cron) fetches
    upcoming movies + on-the-air series from TMDB with their official YouTube
    trailers and upserts them into `public.upcoming_trailers`. This site merges
    that table into its Coming Soon row.
 3. **Cross-links.** "🎬 Watch Full Movies" / "Watch Full Movie" buttons here
-   deep-link to the exact title on `camaflixfilms.vercel.app/watch/<slug>`;
+   deep-link to the exact title on `camaflixfilms.camaradeniyonizeye.workers.dev/watch/<slug>`;
    the main site footer links back to this site.
 
 ## Deploy
 
 Host this folder as its own project (e.g. the existing
-`camaflix-traillers.vercel.app`):
+`camaflix-trailers.camaradeniyonizeye.workers.dev`):
 
-- Vercel: import a new project with root = this folder (static), **or**
+- Cloudflare: deploy this folder as static assets to the existing
+  `camaflix-trailers.camaradeniyonizeye.workers.dev` project (Wrangler/Cloudflare
+dashboard static upload), **or**
 - simply replace `index.html` in the existing trailers project with this file.
 
 No environment variables needed — the Supabase URL and publishable key are

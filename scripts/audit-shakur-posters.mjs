@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
 const PIN = process.env.ADMIN_PIN || '';
-const BASE = 'https://camaflixfilms.vercel.app/api/admin';
+const BASE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://camaflixfilms.camaradeniyonizeye.workers.dev') + '/api/admin';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 
 async function adminSelect(select) {

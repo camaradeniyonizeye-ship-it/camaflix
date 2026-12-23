@@ -1,4 +1,4 @@
-const SITE = "https://camaflixfilms.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev";
 const PIN = process.env.ADMIN_PIN;
 const H = { "Content-Type": "application/json", "x-admin-pin": PIN };
 async function api(action, body) {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* scripts/oshakur-import.mjs — full Oshakur Films (oshakurfilms.com) import
-   with verification, run end-to-end from the sandbox. Zero new Vercel
+   with verification, run end-to-end from the sandbox. Zero new serverless
    functions: parses pages with the SAME server-side parser the portal's
    /api/admin "oshakur" action uses (lib/api/admin.js _scraperHelpers),
    dedupes against the live library, verifies every link, enriches from TMDB

@@ -1,9 +1,9 @@
 /* Read-only audit of the live download Worker's contract and real catalog
-   direct-file links. Zero Vercel functions, zero DB writes, no npm packages.
+   direct-file links. Zero serverless functions, zero DB writes, no npm packages.
 
    What it does:
      1. Lock check - probes the Worker with (a) no Referer, (b) the real site
-        Referer, (c) a foreign vercel.app Referer, and records which pass.
+        Referer, (c) a foreign site Referer, and records which pass.
         Expected for a correctly locked Worker: (a) 403, (b) non-403,
         (c) 403 (the live copy currently fails (c) - this audit documents it).
      2. Link check - takes a sample of direct-file (.mp4/.mkv/...) download
@@ -19,7 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const WORKER = (process.env.DOWNLOAD_WORKER_URL || "https://mp4-proxy.camaradeniyonizeye.workers.dev").replace(/\/+$/, "");
-const SITE_REFERER = process.env.AUDIT_REFERER || "https://camaflixfilms.vercel.app/";
+const SITE_REFERER = process.env.AUDIT_REFERER || process.env.NEXT_PUBLIC_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev";
 const S1_URL = process.env.SUPABASE_URL || "https://tawnugozqkjukpchjehd.supabase.co";
 const S1_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const REPORT = path.resolve("reports/worker-probe-audit.json");
@@ -90,7 +90,7 @@ function collectDirectFiles(rows, source) {
     generatedAt: new Date().toISOString(),
     worker: WORKER,
     siteReferer: SITE_REFERER,
-    vercelFunctionsAdded: 0,
+    serverlessFunctionsAdded: 0,
     dbWrites: false,
     lock: {},
     links: { sampled: 0, ok: 0, dead: 0, noRange: 0, results: [] },
@@ -101,11 +101,11 @@ function collectDirectFiles(rows, source) {
   report.lock = {
     noReferer: await probeWorker(canary, "Camaflix-LockTest", {}),
     siteReferer: await probeWorker(canary, "Camaflix-LockTest", { Referer: SITE_REFERER }),
-    foreignVercelReferer: await probeWorker(canary, "Camaflix-LockTest", { Referer: "https://someother.vercel.app/" }),
+    foreignReferer: await probeWorker(canary, "Camaflix-LockTest", { Referer: "https://example.com/" }),
   };
-  report.lock.foreignVercelRefererPasses = !!report.lock.foreignVercelReferer.authorized;
-  if (report.lock.foreignVercelRefererPasses) {
-    report.lock.note = "Live Worker admits foreign *.vercel.app Referers - any Vercel-hosted site can proxy through it. Audited replacement source: workers/mp4-proxy.js (exact-host lock).";
+  report.lock.foreignRefererPasses = !!report.lock.foreignReferer.authorized;
+  if (report.lock.foreignRefererPasses) {
+    report.lock.note = "Live Worker admits foreign *.workers.dev Referers - any hosted site can proxy through it. Audited replacement source: workers/mp4-proxy.js (exact-host lock).";
   }
 
   /* 2. Real link sample */
@@ -160,7 +160,7 @@ function collectDirectFiles(rows, source) {
     lock: {
       noRefererStatus: report.lock.noReferer && report.lock.noReferer.status,
       siteRefererStatus: report.lock.siteReferer && report.lock.siteReferer.status,
-      foreignVercelRefererPasses: report.lock.foreignVercelRefererPasses,
+      foreignRefererPasses: report.lock.foreignRefererPasses,
     },
     links: { sampled: report.links.sampled, ok: report.links.ok, dead: report.links.dead, noRange: report.links.noRange },
     report: REPORT,

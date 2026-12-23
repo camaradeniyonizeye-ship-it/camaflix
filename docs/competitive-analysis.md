@@ -83,10 +83,10 @@ one rented box.
 
 1. **Buy a real domain** (e.g. `camaflixfilms.com`) — unlocks Cloudflare in front of
    Vercel (free plan), custom-brand URLs, and moves Alfred/OpenGraph links off
-   `*.vercel.app`.
+   `*.workers.dev`.
 2. **Cloudflare free tier in front of Vercel** — same protection the competitors use;
    cache posters at the edge for Rwanda latency.
-3. **Whitelist `camaflixfilms.vercel.app` referer on `media.agasobanuyenow.com`** —
+3. **Whitelist `camaflixfilms.camaradeniyonizeye.workers.dev` referer on `media.agasobanuyenow.com`** —
    then switch playback/downloads to direct streaming with the `api/download.js`
    proxy as fallback (removes the 60s/300s Vercel-function cutoff on slow networks).
 4. Move `ADMIN_PIN="cama2026"` out of `api/clip.js` into a Vercel environment variable.

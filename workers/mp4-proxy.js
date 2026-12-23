@@ -20,15 +20,14 @@
      - answers with Content-Disposition: attachment; filename="..."
      - streams upstream.body straight through (no buffering)
 
-   Security note vs the live copy: the live Worker's lock accepts a bare
-   "https://vercel.app" Referer and any other *.vercel.app site (probed live),
-   which lets foreign previews leech bandwidth. This source tightens the lock
-   to the exact Camaflix host (plus localhost for development). Deploying this
-   version closes that hole; the site itself keeps working because it always
-   sends its own origin as Referer. */
+   Security note: the lock accepts only the exact Camaflix host (plus
+   localhost for development). The site sends its own origin (NEXT_PUBLIC_SITE_URL)
+   as Referer, so after the Cloudflare migration the allowed host is the
+   Workers domain below. Redeploy this Worker (mp4-proxy.camaradeniyonizeye
+   .workers.dev) for the new host to be accepted. */
 
 const ALLOWED_HOSTS = new Set([
-  "camaflixfilms.vercel.app",
+  "camaflixfilms.camaradeniyonizeye.workers.dev",
   "localhost",
   "127.0.0.1",
 ]);

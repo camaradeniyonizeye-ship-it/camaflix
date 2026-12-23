@@ -71,7 +71,7 @@ function dismissNotification(id) {
   renderHomeNotifs();
   updateBellBadge();
 }
-const TRAILERS_SITE_URL = "https://camaflixtraillers.vercel.app";
+const TRAILERS_SITE_URL = window.CF_TRAILERS_SITE_URL || "https://camaflix-trailers.camaradeniyonizeye.workers.dev";
 function visitTrailersPromo() {
   window.open(TRAILERS_SITE_URL, "_blank");
 }
@@ -360,7 +360,7 @@ window.addEventListener("pageshow",function(){
   }catch(e){}
 });
 /* STRONG DOWNLOAD BUTTON: plain native <a href> to the Cloudflare Worker.
-   No JS interception, no iframe tricks, no Vercel function — the browser/OS
+   No JS interception, no iframe tricks, no serverless function — the browser/OS
    download manager handles the click the instant it lands. */
 function markDl(btn, rawUrl, fname) {
   if (!btn) return;

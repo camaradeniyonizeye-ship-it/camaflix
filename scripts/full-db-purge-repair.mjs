@@ -1,4 +1,4 @@
-/* Full DB purge & repair for Camaflix — standalone Node script, zero Vercel functions.
+/* Full DB purge & repair for Camaflix — standalone Node script, zero serverless functions.
    Backup -> purge scraper junk / empty rows -> fix doubled & wrong dubbers ->
    clean titles -> dedupe (keep working links) -> junk poster detection +
    TMDB/OMDb metadata repair -> link health audit -> title-vs-link mismatch

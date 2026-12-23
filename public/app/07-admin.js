@@ -1029,7 +1029,7 @@ async function runManualIndex() {
 }
 
 /* ===== Database Hygiene & Auto-Repair (batched /api/admin/db-hygiene loop) =====
-   Walks the whole table in small batches so no Vercel function times out,
+   Walks the whole table in small batches so no function times out,
    updating the progress line and appending every diff row live. mode
    "preview" only reports; "apply" writes the repairs back to Supabase. */
 let _hygieneBusy = false;
@@ -2354,7 +2354,7 @@ async function daddyInsertMovie(payload) {
       const saved = await adminWrite({ action: "insert", table: "movies", payload: attempt });
       /* Never report an import as done when Supabase actually stored nothing. */
       if (!Array.isArray(saved) || !saved.length) {
-        throw new Error("Supabase accepted the insert but saved 0 rows — check SUPABASE_SERVICE_ROLE_KEY in Vercel and that the movies/series tables exist");
+        throw new Error("Supabase accepted the insert but saved 0 rows — check SUPABASE_SERVICE_ROLE_KEY in the deployment env and that the movies/series tables exist");
       }
       return saved;
     } catch (errIns) {
@@ -4296,7 +4296,7 @@ function sendVipToken(code) {
   const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days" };
   const digits = (tok.customer || "").replace(/\D/g, "");
   const phone = digits.length >= 9 ? digits.replace(/^0+/, "250") : "";
-  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! Your CamaFlix VIP token is ready.\n\n${code} — ${plan.label}\nIt activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n1 token = 1 device. To use it on another device, WhatsApp Camarade for approval.\nWatch Agasobanuye movies in HD: https://camaflix-films.vercel.app\n\nEnjoy! — Camarade`;
+  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! Your CamaFlix VIP token is ready.\n\n${code} — ${plan.label}\nIt activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n1 token = 1 device. To use it on another device, WhatsApp Camarade for approval.\nWatch Agasobanuye movies in HD: ${window.CF_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev"}\n\nEnjoy! — Camarade`;
   window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
 }
 
@@ -5282,7 +5282,7 @@ async function libraryAiCheck() {
       if (status) { status.style.color = "#25D366"; status.textContent = "\u2705 Nothing to fact-check \u2014 years and types all look right."; }
       return;
     }
-    if (!confirm("Fact-check " + suspects.length + " row(s) with live Google search (Gemini)?\n\nGemini verifies each title against the real film and high-confidence verdicts fix the title, type and year. Requires GEMINI_API_KEY in the Vercel environment.")) return;
+    if (!confirm("Fact-check " + suspects.length + " row(s) with live Google search (Gemini)?\n\nGemini verifies each title against the real film and high-confidence verdicts fix the title, type and year. Requires GEMINI_API_KEY in the deployment environment.")) return;
     let ok = 0, renamed = 0, skipped = 0, fail = 0;
     for (let i = 0; i < suspects.length; i++) {
       const r = suspects[i];
