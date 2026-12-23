@@ -2,7 +2,7 @@
    Reads series rows from data/catalog-fallback.json and upserts them into
    the public.series table on Server 2. Server 1 is never touched.
 
-   Required env (Vercel + .env.local):
+   Required env (deployment + .env.local):
      SUPABASE_2_URL              new project URL
      SUPABASE_2_SERVICE_ROLE_KEY new project service_role key
 

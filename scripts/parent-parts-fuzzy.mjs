@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 
 const PIN = process.env.ADMIN_PIN || '';
-const BASE = 'https://camaflixfilms.vercel.app';
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://camaflixfilms.camaradeniyonizeye.workers.dev';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 

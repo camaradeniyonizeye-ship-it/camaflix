@@ -1,19 +1,26 @@
 {
+  "name": "camaflix",
+  "version": "1.0.0",
+  "private": true,
   "dependencies": {
-    "ffmpeg-static": "^5.2.0",
-    "googleapis": "^144.0.0",
     "next": "^15.5.29",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "sharp": "^0.34.5"
+    "react-dom": "^19.2.0"
   },
-  "allowScripts": {
-    "ffmpeg-static": true
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.11.0",
+    "@whiskeysockets/baileys": "^7.2.2",
+    "playwright": "^1.49.1",
+    "qrcode-terminal": "^0.12.0",
+    "sharp": "^0.34.5",
+    "wrangler": "^4.45.0"
   },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "cloudflare-build": "opennextjs-cloudflare build && node scripts/patch-worker-cron.mjs",
+    "deploy": "npm run cloudflare-build && wrangler deploy",
     "db:clean": "node scripts/clean-catalog-db.mjs",
     "export:audit": "node scripts/export-audit-csv.mjs",
     "repair:full": "node scripts/full-db-purge-repair.mjs",
@@ -21,10 +28,5 @@
     "enrich:downloads": "node scripts/enrich-downloads.mjs",
     "db:push-downloads": "node scripts/push-downloads-to-db.mjs",
     "bot": "node scripts/whatsapp-bot.mjs"
-  },
-  "devDependencies": {
-    "@whiskeysockets/baileys": "^7.2.2",
-    "playwright": "^1.49.1",
-    "qrcode-terminal": "^0.12.0"
   }
 }

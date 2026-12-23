@@ -32,7 +32,7 @@ import {
   readTableWithFailover,
 } from "../lib/db-read-failover.mjs";
 
-const SITE = "https://camaflixfilms.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev";
 const POSTED_FILE = path.resolve("data/whatsapp-posted.json");
 const CAPTIONS_FILE = path.resolve("public/captions.js");
 

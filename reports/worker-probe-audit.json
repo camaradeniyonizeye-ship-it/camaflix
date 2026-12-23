@@ -1,8 +1,8 @@
 {
   "generatedAt": "2026-12-13T11:30:00.248Z",
   "worker": "https://mp4-proxy.camaradeniyonizeye.workers.dev",
-  "siteReferer": "https://camaflixfilms.vercel.app/",
-  "vercelFunctionsAdded": 0,
+  "siteReferer": "https://camaflixfilms.camaradeniyonizeye.workers.dev/",
+  "serverlessFunctionsAdded": 0,
   "dbWrites": false,
   "lock": {
     "noReferer": {
@@ -33,7 +33,7 @@
       "disposition": "attachment; filename=\"Camaflix-LockTest.mp4\""
     },
     "foreignVercelRefererPasses": true,
-    "note": "Live Worker admits foreign *.vercel.app Referers - any Vercel-hosted site can proxy through it. Audited replacement source: workers/mp4-proxy.js (exact-host lock)."
+    "note": "Live Worker admits foreign *.workers.dev Referers - any Vercel-hosted site can proxy through it. Audited replacement source: workers/mp4-proxy.js (exact-host lock)."
   },
   "links": {
     "sampled": 12,

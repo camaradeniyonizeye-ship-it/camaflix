@@ -5,7 +5,7 @@
             (requires SUPABASE_SERVICE_ROLE_KEY / SUPABASE_2_SERVICE_ROLE_KEY
              env vars - anon keys are refused; DB pushes need explicit go)
 
-   Zero npm packages, 0 Vercel functions, Kinyarwanda words untouched.
+   Zero npm packages, 0 serverless functions, Kinyarwanda words untouched.
    Interpreter resolution: EXACT alias/canonical matches (owner-approved
    CANONICAL_DUBBERS list) resolve to one name; fuzzy typo suggestions are
    REPORT-ONLY and never rewrite data automatically. Writes
@@ -36,7 +36,7 @@ function argIncludes(flag) {
   return process.argv.includes(flag);
 }
 const PROBE_MAX = Math.max(0, parseInt(argValue("--probe-max", "48"), 10) || 48);
-const REFERER = process.env.AUDIT_REFERER || "https://camaflixfilms.vercel.app/";
+const REFERER = process.env.AUDIT_REFERER || process.env.NEXT_PUBLIC_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev";
 const DATA_DIR = path.resolve("data");
 const FALLBACK_FILE = path.join(DATA_DIR, "catalog-fallback.json");
 const CLEAN_OUT = path.join(DATA_DIR, "catalog-cleaned.json");
@@ -733,7 +733,7 @@ async function probeContent(url, title) {
    `downloadOverride` (camelCase) - verified live via HTTP 400/200 probes. */
 const S1_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "https://tawnugozqkjukpchjehd.supabase.co";
 const S1_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-const ADMIN_API = process.env.CAMAFLIX_ADMIN_URL || "https://camaflixfilms.vercel.app/api/admin";
+const ADMIN_API = process.env.CAMAFLIX_ADMIN_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev/api/admin";
 const ADMIN_PIN = process.env.CAMAFLIX_ADMIN_PIN || "camarade";
 const SERVER_FIELDS = "id,title,dubber,year,episodes,downloadOverride";
 

@@ -143,7 +143,7 @@ small.warn{color:#ffb84d;font-size:12px;display:block;margin-top:6px}
 "use strict";
 var SUPABASE_URL="https://tawnugozqkjukpchjehd.supabase.co";
 var SUPABASE_KEY="sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
-var CAMA_LINK="https://camaflixfilms.vercel.app";
+var CAMA_LINK="https://camaflixfilms.camaradeniyonizeye.workers.dev";
 function getPin(){try{return sessionStorage.getItem("cama_admin_pin")||"";}catch(e){return "";}}
 var ME_SECS=15, MID_SECS=120, CLIP_LEN=120, INTRO=2.2, OUTRO=2.6;
 // Caption hooks come from /captions.js (same genre pools as the site + WA caption auto-publish).
@@ -590,7 +590,7 @@ function start(canvas,ctx,m,W,H,SEGS,opts){
       ctx.fillStyle="#FACC15";ctx.font="900 "+Math.round(W*.058)+"px 'Arial Black',Arial";
       var slug=slugify(m.title);
       if(slug.length>34)slug=slug.slice(0,34)+"…";
-      ctx.fillText("camaflixfilms.vercel.app",W/2,H*.51);
+      ctx.fillText("camaflixfilms.camaradeniyonizeye.workers.dev",W/2,H*.51);
       ctx.fillStyle="#ff2d2d";roundRect(W*.22,H*.56,W*.56,H*.075,14);ctx.fill();
       ctx.fillStyle="#fff";ctx.font="800 "+Math.round(W*.042)+"px Arial";
       ctx.fillText("▶ DOWNLOAD / REBA",W/2,H*.612);

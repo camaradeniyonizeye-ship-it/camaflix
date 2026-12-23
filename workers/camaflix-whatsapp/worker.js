@@ -21,7 +21,7 @@
      - SUPABASE_SERIES_2_URL + SUPABASE_SERIES_2_KEY       (series mirror)
    ============================================================ */
 
-const SITE_URL = "https://camaflixfilms.vercel.app";
+const SITE_URL = "https://camaflixfilms.camaradeniyonizeye.workers.dev";
 const SUPPORT_WHATSAPP = "+250 798 373 539";
 const DEFAULT_AI_URL = "https://openrouter.ai/api/v1/chat/completions";
 const DEFAULT_AI_MODEL = "meta-llama/llama-3.3-70b-instruct";

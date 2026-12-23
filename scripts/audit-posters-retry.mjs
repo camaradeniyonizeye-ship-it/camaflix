@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
 const PIN = process.env.ADMIN_PIN || '';
-const BASE = 'https://camaflixfilms.vercel.app';
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://camaflixfilms.camaradeniyonizeye.workers.dev';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
 
 async function api(action, body) {

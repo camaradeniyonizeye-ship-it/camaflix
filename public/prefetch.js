@@ -1,4 +1,4 @@
-/* Speculative prefetch: hover/tap intent fetches the next page from Vercel's
+/* Speculative prefetch: hover/tap intent fetches the next page from the edge cache's
    edge cache so the real click renders instantly. Zero dependencies. */
 (() => {
   try {

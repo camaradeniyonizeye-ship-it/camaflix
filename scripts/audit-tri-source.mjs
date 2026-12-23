@@ -1,6 +1,6 @@
 /* Tri-source verification gate (TMDB + OMDb + Wikidata) for catalog writes.
    OMDb runs through the live /api/admin/lookup-imdb dual-verify route. When
-   OMDB_API_KEY is not configured on Vercel every OMDb answer is "abstain"
+   OMDB_API_KEY is not configured on the deployment every OMDb answer is "abstain"
    and the report says so explicitly — writes are never blocked by an absent
    source, only by a CONTRADICTING source.
 
@@ -20,9 +20,9 @@
 import fs from 'node:fs';
 
 const PIN = process.env.ADMIN_PIN || '';
-const BASE = 'https://camaflixfilms.vercel.app';
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://camaflixfilms.camaradeniyonizeye.workers.dev';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
-const WIKI_UA = 'CamaflixAudit/1.0 (https://camaflix.vercel.app; contact@camaflix.com)';
+const WIKI_UA = 'CamaflixAudit/1.0 (https://camaflixfilms.camaradeniyonizeye.workers.dev; contact@camaflix.com)';
 const phase = process.argv[2] || '';
 const CACHE = '/tmp/tri-cache.json';
 const REPORT = 'data/audit-verification.json';
@@ -159,7 +159,7 @@ async function verifyInsert() {
     }
   }
   saveCache();
-  fs.writeFileSync(REPORT, JSON.stringify({ generatedAt: new Date().toISOString(), gate: 'TMDB+Wikidata (OMDb abstains until OMDB_API_KEY is set on Vercel)', insertCandidates: results }, null, 2));
+  fs.writeFileSync(REPORT, JSON.stringify({ generatedAt: new Date().toISOString(), gate: 'TMDB+Wikidata (OMDb abstains until OMDB_API_KEY is set on the deployment)', insertCandidates: results }, null, 2));
   const g = results.filter(x => x.verdict === 'green').length, a = results.filter(x => x.verdict === 'amber').length, rr = results.filter(x => x.verdict === 'red').length, n = results.filter(x => x.verdict === 'no-confirm').length;
   console.log('verify-insert done:', results.length, '| green', g, '| amber', a, '| red', rr, '| no-confirm', n);
 }

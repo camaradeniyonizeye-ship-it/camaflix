@@ -30,7 +30,7 @@
    public.series). NO dual-reads/writes, and no files under api/ are touched.
 
    Post format mirrors scripts/export-whatsapp-posts.mjs: caption + the
-   single canonical https://camaflixfilms.vercel.app/watch/<slug> link —
+   single canonical https://camaflixfilms.camaradeniyonizeye.workers.dev/watch/<slug> link —
    no download links, no raw image URLs, so WhatsApp renders one clean
    poster preview card. */
 
@@ -92,7 +92,7 @@ const PAIR_CODE = flag("pair-code", "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const KNOWN_CHANNEL_INVITE = "0029Vb9BtmLHQbS4UHSUlu0b";
 const KNOWN_CHANNEL_JID = "120363413363487123@newsletter";
 
-const SITE = "https://camaflixfilms.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev";
 const WA_CHANNEL_JID = (process.env.WA_CHANNEL_JID || "").trim();
 
 /* ------------------------------ helpers --------------------------------- */

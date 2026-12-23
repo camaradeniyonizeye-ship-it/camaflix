@@ -10,7 +10,7 @@
 | series-mirror-2 | Read-only series failover → now active LB node | `ulsptkmaswjdszxxhsla` | `https://ulsptkmaswjdszxxhsla.supabase.co` | lowercase | ❌ run SQL below |
 | mirrors-3 | Not created yet | — | — | — | — |
 
-## Environment variables (Vercel / Render / Cloudflare Worker)
+## Environment variables (Cloudflare Workers)
 
 | Env name | Value |
 |---|---|
@@ -27,7 +27,7 @@
 | `CAMAFLIX_MIRROR_ROTATE` | `auto` (default) \| `force` (ignore parity gate — testing only) \| `off` |
 
 All key VALUES live in GitHub → Settings → Secrets and variables → Actions, and
-in the Vercel / Render dashboards. Never commit keys to this repo, and never
+in the Cloudflare dashboard. Never commit keys to this repo, and never
 put a service key into `NEXT_PUBLIC_READ_NODES` (it is injected into the public
 page HTML).
 
@@ -66,4 +66,4 @@ page HTML).
   visitor activation.
 - **Edge cache:** `/api/catalog`, `/boot-catalog` and `/api/genre/[slug]` now
   send `Cache-Control: public, s-maxage=300, stale-while-revalidate=600`, so
-  repeat loads hit the Vercel edge and consume zero Supabase egress.
+  repeat loads hit the edge cache and consume zero Supabase egress.

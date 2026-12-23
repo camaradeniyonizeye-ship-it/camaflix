@@ -5,7 +5,7 @@
    SUPABASE_SERIES_2_* on Render/GitHub, or *_MIRROR_* locally) are exported
    into their own batch files with a primary-vs-mirror drift check. With no
    working credentials it falls back to data/catalog-fallback.json. Zero
-   Vercel functions touched — standalone node.
+   serverless functions touched — standalone node.
    Usage: node scripts/export-audit-csv.mjs [--batch-size=1000] */
 
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync, existsSync } from 'node:fs';

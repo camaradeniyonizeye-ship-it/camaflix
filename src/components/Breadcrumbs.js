@@ -5,10 +5,12 @@
 
 const CHEV_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><path d="m9 6 6 6-6 6"/></svg>';
 
+const SITE = (String(process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "")) || "https://camaflixfilms.camaradeniyonizeye.workers.dev";
+
 export function breadcrumbJsonLd(items) {
   const list = (items || []).map(function (it, i) {
     const entry = { "@type": "ListItem", position: i + 1, name: it.label };
-    if (it.href) entry.item = "https://camaflixfilms.vercel.app" + it.href;
+    if (it.href) entry.item = SITE + it.href;
     return entry;
   });
   return { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: list };

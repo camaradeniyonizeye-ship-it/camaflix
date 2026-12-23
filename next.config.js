@@ -2,21 +2,20 @@
 
 /* Public pages are true App Router page.js files (ISR + CDN edge caching);
    every /api/* endpoint is served by the single catch-all dispatcher at
-   src/app/api/[...path]/route.js, which keeps the deployment under the
-   Vercel Hobby 12-serverless-function cap. The three legacy URLs without a
-   page of their own (/sitemap.xml, /boot-catalog, /genre/<slug>) fall
-   through to the low-priority src/app/[...legacy]/route.js dispatcher. */
+   src/app/api/[...path]/route.js. The three legacy URLs without a page of
+   their own (/sitemap.xml, /boot-catalog, /genre/<slug>) fall through to the
+   low-priority src/app/[...legacy]/route.js dispatcher.
+
+   Deploy target: Cloudflare Workers via @opennextjs/cloudflare
+   (see wrangler.jsonc / open-next.config.ts). Images stay unoptimized because
+   the Workers free tier cannot run the Next.js server image optimizer. */
 module.exports = {
   reactStrictMode: true,
-  serverExternalPackages: ["googleapis", "sharp"],
+  images: {
+    unoptimized: true
+  },
   async redirects() {
     return [
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "camaflix.vercel.app" }],
-        destination: "https://camaflixfilms.vercel.app/:path*",
-        permanent: true
-      },
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/m/:slug", destination: "/watch/:slug", permanent: true },
       { source: "/interpreters", destination: "/abasobanuzi", permanent: true },
