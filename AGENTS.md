@@ -16,7 +16,13 @@ Vercel packages, configs, or `vercel.app` URLs).
 - Keep `images: { unoptimized: true }` in `next.config.js`; no Next.js image optimization.
 - Compressed Worker bundle must stay under 3 MiB (Free tier). No heavy server deps
   (sharp, puppeteer, large icon packs). `sharp` is devDependency-only for standalone
-  scripts; ffmpeg-based clipping (`/api/clip`) is intentionally disabled (501).
+  scripts and the CI poster conversion. ffmpeg-based clipping (`/api/clip`) is
+  intentionally disabled (501) — accepted gap, do not re-enable in the Worker.
+- Poster AVIF self-hosting runs in **CI**, not the Worker:
+  `scripts/convert-posters-avif.mjs` + `.github/workflows/posters-avif.yml`
+  (Mondays 04:00 UTC, after the `/api/refresh-posters` cron). It needs
+  `SUPABASE_SERVICE_ROLE_KEY` as a GitHub secret. `lib/poster-avif.js` in the
+  Worker only throws/falls back — conversion must never be re-added there.
 - After any config/routing/dependency change, run `npm run cloudflare-build`
   (OpenNext build + `scripts/patch-worker-cron.mjs`, which injects the cron
   `scheduled` handler into `.open-next/worker.js`) and confirm zero errors.

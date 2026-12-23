@@ -1,0 +1,51 @@
+name: Convert posters to AVIF (CI)
+
+on:
+  schedule:
+    # Mondays 04:00 UTC — runs AFTER the Cloudflare poster refresh cron
+    # (wrangler.jsonc: 0 3 * * 1 -> /api/refresh-posters) so freshly rotated
+    # TMDB poster URLs get converted to self-hosted AVIFs the same morning.
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview conversions without uploading or writing"
+        type: boolean
+        default: false
+      limit:
+        description: "Max rows per table per round"
+        type: number
+        default: 150
+
+concurrency:
+  group: posters-avif
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # sharp is a devDependency — installed here in CI (Node), never bundled
+      # into the Cloudflare Worker.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Convert posters to AVIF
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://tawnugozqkjukpchjehd.supabase.co' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry"; fi
+          if [ -n "${{ github.event.inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ github.event.inputs.limit }}"; fi
+          node scripts/convert-posters-avif.mjs $ARGS
