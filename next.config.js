@@ -44,6 +44,34 @@ module.exports = {
       {
         source: "/sw.js",
         headers: [{ key: "Cache-Control", value: "no-cache" }]
+      },
+      {
+        source: "/sitemap.xml",
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=86400" }]
+      },
+      {
+        source: "/movies",
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=86400" }]
+      },
+      {
+        source: "/series",
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=86400" }]
+      },
+      {
+        source: "/abasobanuzi",
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=86400" }]
+      },
+      {
+        source: "/watch/:path*",
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=86400, stale-while-revalidate=86400" }]
+      },
+      {
+        source: "/api/catalog",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400" }]
+      },
+      {
+        source: "/api/catalog-stats",
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=600" }]
       }
     ];
   }

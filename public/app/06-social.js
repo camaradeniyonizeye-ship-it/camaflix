@@ -4,7 +4,7 @@ async function loadLikeState(title) {
   if (!_supabase) { if (btn) btn.style.display = "none"; return; }
   if (btn) { btn.style.display = ""; btn.disabled = true; btn.innerHTML = icon("heart-o", 15) + " Like"; }
   try {
-    const { count, error } = await _supabase.from('likes').select('*', { count: 'exact', head: true }).eq('movie', title);
+    const { count, error } = await _supabase.from('likes').select('id', { count: 'exact', head: true }).eq('movie', title);
     if (!error) LIKE_COUNTS[title] = count || 0;
     const { data: mine, error: e2 } = await _supabase.from('likes').select('id').eq('movie', title).eq('device', deviceId());
     if (!e2 && Array.isArray(mine)) {
@@ -376,13 +376,13 @@ function commentKey(c) {
 async function loadCommentsFromCloud() {
   if (!_supabase) return;
   try {
-    const { data, error } = await _supabase.from('comments').select('*').order('id', { ascending: false }).limit(500);
+    const { data, error } = await _supabase.from('comments').select('id,movie,name,text,parent,is_pinned,is_global_pinned,created_at').order('id', { ascending: false }).limit(500);
     if (error || !Array.isArray(data)) return;
     CLOUD_COMMENTS = data.map(c => ({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_pinned: !!c.is_pinned, is_global_pinned: !!c.is_global_pinned, ts: Date.parse(c.created_at) || 0, date: c.created_at ? new Date(c.created_at).toLocaleString() : "" })).filter(c => !isGlobalPinnedRow(c));
     try {
-      let gp = await _supabase.from('comments').select('*').eq('is_global_pinned', true).limit(1);
+      let gp = await _supabase.from('comments').select('id,movie,name,text,parent,is_global_pinned,created_at').eq('is_global_pinned', true).limit(1);
       if (gp.error || !gp.data || !gp.data[0]) {
-        gp = await _supabase.from('comments').select('*').eq('movie', GLOBAL_PIN_MOVIE).limit(1);
+        gp = await _supabase.from('comments').select('id,movie,name,text,parent,is_global_pinned,created_at').eq('movie', GLOBAL_PIN_MOVIE).limit(1);
       }
       if (!gp.error && gp.data && gp.data[0]) {
         const c = gp.data[0];
@@ -476,7 +476,7 @@ async function saveGlobalPinnedComment() {
 async function renderCommentsDashboard() {
   if (_supabase) {
     try {
-      const { data, error } = await _supabase.from('comments').select('*').order('id', { ascending: false }).limit(1000);
+      const { data, error } = await _supabase.from('comments').select('id,movie,name,text,parent,is_pinned,created_at').order('id', { ascending: false }).limit(1000);
       if (!error && Array.isArray(data)) {
         CLOUD_COMMENTS = data.map(c => ({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_pinned: !!c.is_pinned, ts: Date.parse(c.created_at) || 0, date: c.created_at ? new Date(c.created_at).toLocaleString() : "" }));
       }

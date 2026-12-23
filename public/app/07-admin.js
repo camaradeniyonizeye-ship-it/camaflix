@@ -4467,7 +4467,7 @@ async function loadAdsFromCloud() {
        "Your Ad Here" placeholder. The PIN path stays as a portal fallback. */
     let data = null;
     try {
-      const res = await _supabase.from('ads').select('*').order('id', { ascending: false }).limit(100);
+      const res = await _supabase.from('ads').select('id,title,text,img,active,created_at').order('id', { ascending: false }).limit(100);
       if (!res.error && Array.isArray(res.data)) data = res.data;
     } catch (ePub) {}
     if (!data && isAdminUnlocked) {

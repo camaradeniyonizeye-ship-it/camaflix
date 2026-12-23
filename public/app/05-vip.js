@@ -147,7 +147,7 @@ async function loadTournament() {
   const ptsBox = document.getElementById("tourMyPoints");
   const lbBox = document.getElementById("tourLeaderboard");
   try {
-    const { data: meRows } = await _supabase.from('tournament_players').select('*').eq('code', code);
+    const { data: meRows } = await _supabase.from('tournament_players').select('code,name,momo').eq('code', code);
     const me = Array.isArray(meRows) && meRows[0];
     if (me) {
       const mEl = document.getElementById("tourMomo");
@@ -163,7 +163,7 @@ async function loadTournament() {
     const counts = {};
     (hitsAll || []).forEach(h => { counts[h.ref] = (counts[h.ref] || 0) + 1; });
     if (ptsBox) ptsBox.innerText = String(counts[code] || 0);
-    const { data: players } = await _supabase.from('tournament_players').select('*').limit(500);
+    const { data: players } = await _supabase.from('tournament_players').select('code,name').limit(500);
     const nameOf = {};
     (players || []).forEach(p => { nameOf[p.code] = p.name; });
     const medals = ["\ud83e\udd47", "\ud83e\udd48", "\ud83e\udd49"];

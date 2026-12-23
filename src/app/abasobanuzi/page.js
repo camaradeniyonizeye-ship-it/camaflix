@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 const { runHandler } = require("../../../lib/handler-adapter");
 const sectionHandler = require("../../../lib/api/page/[section]");
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function Page() {
   const out = await runHandler(sectionHandler, { url: "/abasobanuzi", query: { section: "abasobanuzi" } });

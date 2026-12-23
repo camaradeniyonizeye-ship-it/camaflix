@@ -81,42 +81,12 @@ function countsFromServer() {
 }
 
 function countsRefresh() {
-  if (!_supabase || window.CATALOG_FINAL) { if (!_supabase) countsFromServer(); return; }
+  /* EGRESS REDUCTION: use the edge-cached /api/catalog-stats endpoint instead
+     of direct Supabase count queries. The endpoint caches server-side and at
+     the edge, so Supabase is hit at most once per 5 minutes. */
   countsFromServer();
-  (async () => {
-    let total = 0, series = 0, moviesOnly = 0;
-    try {
-      const r1 = await _supabase.from("movies").select("id", { count: "exact", head: true });
-      total = r1.count || 0;
-      moviesOnly = total;
-      /* Split tables: count series from the dedicated `series` table, falling
-         back to the movies type filter while the table does not exist yet. */
-      const r2 = await _supabase.from("series").select("id", { count: "exact", head: true });
-      if (!r2.error) series = r2.count || 0;
-      else {
-        const r3 = await _supabase.from("movies").select("id", { count: "exact", head: true }).eq("type", "series");
-        series = r3.count || 0;
-        moviesOnly = Math.max(0, total - series);
-      }
-    } catch (eKC) { return; }
-    if (!total) { countsFromServer(); return; }
-    const k = window.KNOWN_COUNTS;
-    k.movies = Math.max(k.movies, moviesOnly);
-    k.series = Math.max(k.series, series);
-    k.total = Math.max(k.total, total);
-    countsSave();
-    if (!window.CATALOG_FINAL && typeof renderAllCatalogs === "function") { try { renderAllCatalogs(); } catch (eKC) {} }
-  })();
 }
 
-/* HARD RESET: the site always matches the database. Every boot paginates the
-   whole movies table (no row caps, no time windows, no stale-cache paints);
-   the localStorage copy is a last-resort OFFLINE fallback only, under a new
-   cache key so a poisoned old cache can never paint a shrunken catalog.
-   5G-fast: the boot download carries every card/watch field EXCEPT episodes,
-   which are 57% of the raw catalog JSON — they arrive in a background pass
-   (loadEpisodesInBackground) and watch pages hydrate the one row they need. */
-const CATALOG_FIELDS = "id,title,type,year,genre,genres,country,countries,dubber,rating,views,img,desc,watchUrl,downloadUrl,downloadOverride,telegramUrl,trailer,coming_soon,created_at,vip_url";
 /* Rows inserted while a paginated load is running shift every id-desc page
    offset, so the newest titles can come back on several pages (the "same
    card 20x" bug). Dedupe by id everywhere rows are merged or painted. */
@@ -141,7 +111,7 @@ async function loadMoviesFromCloud() {
     const rows = dedupeById(rows0);
     MOVIES = [...localExtras, ...rows].map(m => ({
       ...m,
-      dubber: canonicalDubberName(m.dubber),
+      dubber: canonicalDubberName(m.dubber || m.interpreter),
       dubbers: Array.isArray(m.dubbers) ? m.dubbers.map(canonicalDubberName) : m.dubbers
     }));
     if (isFinal) {
@@ -156,132 +126,50 @@ async function loadMoviesFromCloud() {
     syncCountryDropdowns();
     syncYearDropdown();
     applyFiltersFromUrl();
-    /* renderAllCatalogs lives in 07-admin (owner tooling, NOT in the public
-       CORE loader list) - guard it so a missing owner module can never throw
-       a ReferenceError that kills paint() before the hero slideshow starts. */
     if (typeof renderAllCatalogs === "function") { try { renderAllCatalogs(); } catch (eRAC) {} }
     if (!isWatchPath()) initHeroSlideshow();
     if (typeof refreshAdminUI === "function") refreshAdminUI();
   };
-  /* OSHAKUR-STYLE FIRST PAINT: pull the newest rows from the edge-cached
-     /boot-catalog endpoint in ONE request (see api/page/[section].js home)
-     and paint the grid + hero immediately — instead of waiting for the full
-     4-page Supabase pagination below. The full load still runs exactly as
-     always and repaints when it lands (same rendering, fresher data). */
-  (async function bootFromServer() {
-    try {
-      const r = await fetch("/boot-catalog", { headers: { accept: "application/json" } });
-      if (!r.ok) return;
-      const bootRows = await r.json();
-      if (!Array.isArray(bootRows) || !bootRows.length || window.__bootRowsPainted || window.CATALOG_FINAL) return;
-      window.__bootRowsPainted = true;
-      paint(bootRows, false);
-    } catch (eBoot) {}
-  })();
-  if (!_supabase) {
-    window.CATALOG_FINAL = true;
-    paint(DEFAULT_MOVIES, false);
-    loadEngagementFromCloud();
-    return;
-  }
-  /* EGRESS GUARD: Supabase free tier allows only 5 GB/month of egress and a
-     full catalog read (plus the episodes backfill) costs ~5 MB per session.
-     When this browser already holds a fresh catalog snapshot (under 6 hours
-     old) paint it as final and skip the cloud pagination entirely; the next
-     refresh happens on a later visit, exactly like a native app. */
   try {
-    const cachedAt = Number(localStorage.getItem("camaflix_movies_cache_v4_ts")) || 0;
-    const cachedRows = JSON.parse(localStorage.getItem("camaflix_movies_cache_v4")) || [];
+    const cachedAt = Number(localStorage.getItem("camaflix_movies_cache_v5_ts")) || 0;
+    const cachedRows = JSON.parse(localStorage.getItem("camaflix_movies_cache_v5")) || [];
     if (cachedRows.length > 100 && Date.now() - cachedAt < 6 * 60 * 60 * 1000) {
       paint(cachedRows, true);
       return;
     }
   } catch (eFresh) {}
   let fellBack = false;
+  let all = [];
   try {
-    const PAGE = 1000;
-    let all = [];
-    /* STICKY LOAD-BALANCED READ: pages come from this session's assigned read
-       node (Server 1 or a mirror, picked once per device in 00-config.js) with
-       automatic failover to the other nodes. Falls back to the classic
-       supabase-js path if every node fails. */
-    let balancedOk = false;
-    try {
-      for (let off = 0; ; off += PAGE) {
-        const res = await cfBalancedPage("movies", CATALOG_FIELDS, "year.desc.nullslast,created_at.desc.nullslast,id.desc", off, off + PAGE - 1);
-        if (!res.rows || !res.rows.length) break;
-        all = all.concat(res.rows);
-        if (res.rows.length < PAGE) break;
-      }
-      balancedOk = all.length > 0;
-    } catch (eBal) { balancedOk = false; }
-    if (!balancedOk) {
-      all = [];
-      for (let off = 0; ; off += PAGE) {
-        const { data: page, error: pageErr } = await _supabase.from('movies')
-          .select(CATALOG_FIELDS)
-          .order('year', { ascending: false, nullsFirst: false })
-          .order('created_at', { ascending: false, nullsFirst: false })
-          .order('id', { ascending: false })
-          .range(off, off + PAGE - 1);
-        if (pageErr || !Array.isArray(page) || !page.length) break;
-        all = all.concat(page);
-        if (page.length < PAGE) break;
-      }
-    }
-    /* Split tables: merge the rows living in the dedicated `series` table
-       (silently skipped while that table does not exist yet). Same balanced
-       path — series sessions route to Server 2 / its mirrors. */
-    try {
-      let seriesRows = [];
-      let sBalancedOk = false;
-      try {
-        for (let off = 0; ; off += PAGE) {
-          const res = await cfBalancedPage("series", CATALOG_FIELDS, "year.desc.nullslast,created_at.desc.nullslast,id.desc", off, off + PAGE - 1);
-          if (!res.rows || !res.rows.length) break;
-          seriesRows = seriesRows.concat(res.rows);
-          if (res.rows.length < PAGE) break;
-        }
-        sBalancedOk = true;
-      } catch (eSBal) { sBalancedOk = false; }
-      if (!sBalancedOk) {
-        seriesRows = [];
-        for (let off = 0; ; off += PAGE) {
-          const { data: page, error: pageErr } = await _supabase.from('series')
-            .select(CATALOG_FIELDS)
-            .order('year', { ascending: false, nullsFirst: false })
-            .order('created_at', { ascending: false, nullsFirst: false })
-            .order('id', { ascending: false })
-            .range(off, off + PAGE - 1);
-          if (pageErr || !Array.isArray(page) || !page.length) break;
-          seriesRows = seriesRows.concat(page);
-          if (page.length < PAGE) break;
-        }
-      }
-      if (seriesRows.length) {
-        const ids = new Set(seriesRows.map(r => r.id));
-        all = all.filter(r => String(r.type || "").toLowerCase() !== "series" && !ids.has(r.id)).concat(seriesRows);
-      }
-    } catch (eSeries) {}
-    if (all.length) {
-      all = dedupeById(all);
-      try {
-        localStorage.setItem("camaflix_movies_cache_v4", JSON.stringify(all));
-        localStorage.setItem("camaflix_movies_cache_v4_ts", String(Date.now()));
-        localStorage.removeItem("camaflix_movies_cache_v2");
-        localStorage.removeItem("camaflix_movies_cache_v1");
-      } catch (eQuota) {}
-      paint(all, true);
-      loadEpisodesInBackground();
-    } else {
-      fellBack = true;
-      const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v4")) || [];
-      paint(offline.length ? offline : DEFAULT_MOVIES, false);
-      window.CATALOG_FINAL = true;
-    }
+    const r = await fetch("/api/catalog?full=1", { headers: { accept: "application/json" } });
+    if (!r.ok) throw new Error("catalog HTTP " + r.status);
+    const payload = await r.json();
+    all = Array.isArray(payload) ? payload : (payload.items || []);
+    if (!Array.isArray(all) || !all.length) throw new Error("empty catalog");
   } catch (err) {
+    try {
+      const r = await fetch("/catalog-fallback.json", { headers: { accept: "application/json" } });
+      if (!r.ok) throw new Error("static catalog HTTP " + r.status);
+      const payload = await r.json();
+      all = Array.isArray(payload) ? payload : [].concat(payload.movies || [], payload.series || []);
+    } catch (eStatic) {
+      all = [];
+    }
+  }
+  if (all.length) {
+    all = dedupeById(all);
+    try {
+      localStorage.setItem("camaflix_movies_cache_v5", JSON.stringify(all));
+      localStorage.setItem("camaflix_movies_cache_v5_ts", String(Date.now()));
+      localStorage.removeItem("camaflix_movies_cache_v4");
+      localStorage.removeItem("camaflix_movies_cache_v4_ts");
+      localStorage.removeItem("camaflix_movies_cache_v2");
+      localStorage.removeItem("camaflix_movies_cache_v1");
+    } catch (eQuota) {}
+    paint(all, true);
+  } else {
     fellBack = true;
-    const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v4")) || [];
+    const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v5")) || [];
     paint(offline.length ? offline : DEFAULT_MOVIES, false);
     window.CATALOG_FINAL = true;
   }
@@ -290,61 +178,6 @@ async function loadMoviesFromCloud() {
     window.camaflix_cloud_retry = true;
     setTimeout(function () { try { loadMoviesFromCloud(); } catch (eRetry) {} }, 6000);
   }
-}
-
-/* Episodes are 57% of the raw catalog JSON — too heavy for the boot download.
-   They arrive here, right after the grid is already on screen, and restore the
-   episode pills, part tabs and card labels; watch pages additionally hydrate
-   their own row the moment they open. */
-let _episodesLoaded = false;
-async function loadEpisodesInBackground() {
-  if (_episodesLoaded || !_supabase) return;
-  _episodesLoaded = true;
-  const run = async () => {
-    try {
-      const PAGE = 1000;
-      let merged = false;
-      /* Split tables: episode backfill walks movies AND the dedicated series
-         table (the series walk is skipped while the table does not exist). */
-      const tables = ["movies", "series"];
-      for (const tbl of tables) {
-        for (let off = 0; ; off += PAGE) {
-          const { data, error } = await _supabase.from(tbl)
-            .select("id,episodes").not("episodes", "is", null)
-            .order("id", { ascending: false }).range(off, off + PAGE - 1);
-          if (error || !Array.isArray(data) || !data.length) break;
-          for (const row of data) {
-            const m = MOVIES.find(x => x.id === row.id);
-            if (m && !Array.isArray(m.episodes) && Array.isArray(row.episodes) && row.episodes.length) m.episodes = row.episodes;
-          }
-          merged = true;
-          if (data.length < PAGE) break;
-        }
-      }
-      /* EGRESS GUARD: persist the episodes-merged catalog back into the
-         snapshot so cache-fresh sessions (which skip the cloud pagination)
-         still get episode pills, part tabs and card labels offline. Only the
-         cloud rows are stored — the localExtras rows are prepended at paint
-         time and must never land in the snapshot twice. */
-      if (merged) {
-        try {
-          const extras = (JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [])
-            .map(m => String(m.title || "").trim().toLowerCase()).filter(Boolean);
-          const core = MOVIES.filter(m => m && extras.indexOf(String(m.title || "").trim().toLowerCase()) === -1);
-          localStorage.setItem("camaflix_movies_cache_v4", JSON.stringify(core));
-          localStorage.setItem("camaflix_movies_cache_v4_ts", String(Date.now()));
-        } catch (eQ2) {}
-      }
-      /* Guarded repaint: renderAllCatalogs lives in 07-admin (owner tooling,
-         not in the public CORE loader). Without the guard this silently
-         threw and the grid never repainted after episodes landed in the
-         background - so the "N Episodes" / "N Parts" poster pills vanished
-         on every client-rendered card. */
-      if (merged && typeof renderAllCatalogs === "function") { try { renderAllCatalogs(); } catch (eRAC2) {} }
-    } catch (eEps) {}
-  };
-  if (typeof requestIdleCallback === "function") { try { requestIdleCallback(run, { timeout: 12000 }); return; } catch (eIdle) {} }
-  setTimeout(run, 3500);
 }
 
 // One-time rescue tool: movies published before the Supabase schema fix were
@@ -364,18 +197,14 @@ async function syncLocalMoviesToCloud(btn) {
   const originalText = btn ? btn.innerText : "";
   if (btn) { btn.disabled = true; btn.innerText = "Syncing..."; }
   try {
-    const { data: cloudRows, error: selErr } = await _supabase.from('movies').select('id, title');
-    let cloudTitles = new Set((cloudRows || []).map(r => (r.title || "").trim().toLowerCase()));
-    /* Split tables: series rows live in the dedicated `series` table after the
-       migration — include their titles in the dedupe set. */
-    try {
-      const { data: seriesRows } = await _supabase.from('series').select('id, title');
-      (seriesRows || []).forEach(r => cloudTitles.add((r.title || "").trim().toLowerCase()));
-    } catch (eSeries) {}
-    if (selErr) {
-      alert("Supabase Save Error: " + selErr.message);
+    const catalogResponse = await fetch("/api/catalog?full=1", { headers: { accept: "application/json" } });
+    if (!catalogResponse.ok) {
+      alert("Catalog is temporarily unavailable — cannot sync.");
       return;
     }
+    const catalogPayload = await catalogResponse.json();
+    const cloudRows = Array.isArray(catalogPayload) ? catalogPayload : (catalogPayload.items || []);
+    const cloudTitles = new Set(cloudRows.map(r => (r.title || "").trim().toLowerCase()));
     const missing = localExtras.filter(m => !cloudTitles.has((m.title || "").trim().toLowerCase()));
     if (!missing.length) {
       localStorage.setItem("camaflix_local_movies_v1", "[]");

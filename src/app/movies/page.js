@@ -3,7 +3,7 @@ import CatalogGridLoadMore from "../../components/CatalogGridLoadMore";
 const { runBuilder } = require("../../../lib/handler-adapter");
 const { catalogPage } = require("../../../lib/ssr-page");
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 const FILM_IC = '<svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg>';
 

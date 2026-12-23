@@ -3,7 +3,7 @@ import HeroSlider from "../components/HeroSlider";
 import NewReleaseBanner from "../components/NewReleaseBanner";
 import { homeDoc } from "../../lib/home-page";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function Page() {
   const { doc, slides, latestReleases } = await homeDoc();
