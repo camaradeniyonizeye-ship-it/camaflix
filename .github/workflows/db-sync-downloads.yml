@@ -27,7 +27,7 @@ jobs:
       - name: Push download links via Owner Portal admin API
         env:
           ADMIN_PIN: ${{ secrets.ADMIN_PIN }}
-          SITE: ${{ vars.ADMIN_SITE || 'https://camaflixfilms.camaradeniyonizeye.workers.dev' }}
+          SITE: ${{ vars.ADMIN_SITE || 'https://watch.camaflixfilms.workers.dev' }}
         run: |
           ARGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then ARGS="--dry"; fi

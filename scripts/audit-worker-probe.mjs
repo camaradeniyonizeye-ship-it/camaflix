@@ -18,8 +18,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const WORKER = (process.env.DOWNLOAD_WORKER_URL || "https://mp4-proxy.camaradeniyonizeye.workers.dev").replace(/\/+$/, "");
-const SITE_REFERER = process.env.AUDIT_REFERER || process.env.NEXT_PUBLIC_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev";
+const WORKER = (process.env.DOWNLOAD_WORKER_URL || "https://mp4-proxy.camaflixfilms.workers.dev").replace(/\/+$/, "");
+const SITE_REFERER = process.env.AUDIT_REFERER || process.env.NEXT_PUBLIC_SITE_URL || "https://watch.camaflixfilms.workers.dev";
 const S1_URL = process.env.SUPABASE_URL || "https://tawnugozqkjukpchjehd.supabase.co";
 const S1_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_yVYvE080G-suCy5cmjFPkw_iWxaKrGD";
 const REPORT = path.resolve("reports/worker-probe-audit.json");

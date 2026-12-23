@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-13T11:30:00.248Z",
-  "worker": "https://mp4-proxy.camaradeniyonizeye.workers.dev",
-  "siteReferer": "https://camaflixfilms.camaradeniyonizeye.workers.dev/",
+  "worker": "https://mp4-proxy.camaflixfilms.workers.dev",
+  "siteReferer": "https://watch.camaflixfilms.workers.dev/",
   "serverlessFunctionsAdded": 0,
   "dbWrites": false,
   "lock": {

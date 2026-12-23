@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 
 const PIN = process.env.ADMIN_PIN || '';
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://camaflixfilms.camaradeniyonizeye.workers.dev';
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://watch.camaflixfilms.workers.dev';
 const phase = process.argv[2] || '';
 const PROGRESS = '/tmp/fix-class-progress.json';
 const MOVED = '/tmp/fix-class-moved.json';

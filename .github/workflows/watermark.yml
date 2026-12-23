@@ -80,7 +80,7 @@ jobs:
 
       - name: Callback to the site (update downloadUrl in Supabase)
         run: |
-          CALLBACK="${WATERMARK_CALLBACK_URL:-https://camaflixfilms.camaradeniyonizeye.workers.dev/api/admin/watermark-callback}"
+          CALLBACK="${WATERMARK_CALLBACK_URL:-https://watch.camaflixfilms.workers.dev/api/admin/watermark-callback}"
           NEW_URL="${R2_PUBLIC_URL%/}/movies/Camaflix-${OUTPUT_NAME}.mp4"
           curl -fL --retry 3 --max-time 30 \
             -X POST "$CALLBACK" \

@@ -10,8 +10,8 @@
 import fs from 'node:fs';
 
 const PIN = process.env.ADMIN_PIN || '';
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://camaflixfilms.camaradeniyonizeye.workers.dev';
-const WIKI_UA = 'CamaflixCatalogAudit/1.0 (https://camaflixfilms.camaradeniyonizeye.workers.dev; contact@camaflix.com)';
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://watch.camaflixfilms.workers.dev';
+const WIKI_UA = 'CamaflixCatalogAudit/1.0 (https://watch.camaflixfilms.workers.dev; contact@camaflix.com)';
 const CACHE = '/tmp/wd-types-cache.json';
 const MOVES = '/tmp/wd-types-moves.json';
 const PROG_M = '/tmp/wd-types-movies.json';

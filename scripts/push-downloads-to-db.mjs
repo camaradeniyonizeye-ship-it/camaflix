@@ -1,10 +1,10 @@
-/* Usage: ADMIN_PIN=xxxx [SITE=https://camaflixfilms.camaradeniyonizeye.workers.dev] node scripts/push-downloads-to-db.mjs [--dry]
+/* Usage: ADMIN_PIN=xxxx [SITE=https://watch.camaflixfilms.workers.dev] node scripts/push-downloads-to-db.mjs [--dry]
    Failed writes (e.g. Supabase plan limit reached) are queued in
    data/db-push-backup.json and retried automatically on every later run —
    run this again after the limit resets and the queue drains itself. */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
-const SITE = (process.env.SITE || process.env.NEXT_PUBLIC_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev").replace(/\/+$/, "");
+const SITE = (process.env.SITE || process.env.NEXT_PUBLIC_SITE_URL || "https://watch.camaflixfilms.workers.dev").replace(/\/+$/, "");
 const PIN = process.env.ADMIN_PIN || "";
 if (!PIN) { console.error("ERROR: set ADMIN_PIN in the environment."); process.exit(1); }
 const DRY = process.argv.includes("--dry");

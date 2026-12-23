@@ -303,7 +303,7 @@ function updateDubberUrl() {
       canonical.rel = "canonical";
       document.head.appendChild(canonical);
     }
-    canonical.href = (window.CF_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev") + "/dubber/" + (movieSlugFor(name) || "profile");
+    canonical.href = (window.CF_SITE_URL || "https://watch.camaflixfilms.workers.dev") + "/dubber/" + (movieSlugFor(name) || "profile");
   } catch (eSeoDub) {}
 }
 function openDubberFromSlug(slug) {

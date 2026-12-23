@@ -502,7 +502,7 @@ function cfDriveDirect(u) {
    and 302-redirects locker pages to their download instructions. Zero
    serverless functions, zero JS buffering: the <a> tag is handled natively by the
    browser/OS. Only YouTube trailer links are excluded (never downloads). */
-const WORKER_BASE = (typeof window !== "undefined" && window.CF_DL_WORKER) || "https://mp4-proxy.camaradeniyonizeye.workers.dev";
+const WORKER_BASE = (typeof window !== "undefined" && window.CF_DL_WORKER) || "https://mp4-proxy.camaflixfilms.workers.dev";
 
 function buildDownloadUrl(rawUrl, filename) {
   const url = (rawUrl || "").trim();

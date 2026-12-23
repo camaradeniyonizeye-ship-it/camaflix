@@ -42,4 +42,4 @@ Disallow: /
 User-agent: PetalBot
 Disallow: /
 
-Sitemap: https://camaflixfilms.camaradeniyonizeye.workers.dev/sitemap.xml
+Sitemap: https://watch.camaflixfilms.workers.dev/sitemap.xml

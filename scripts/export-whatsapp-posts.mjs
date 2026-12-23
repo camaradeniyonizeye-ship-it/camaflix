@@ -48,7 +48,7 @@ const SLUG_FILTER = flag("slug", "").trim().toLowerCase();
 const QUERY = flag("query", "").trim().toLowerCase();
 const OUT_BASE = flag("out", "out/whatsapp-channel-posts").replace(/\.txt$|\.json$/, "");
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://watch.camaflixfilms.workers.dev";
 
 /* ------------------------------ helpers --------------------------------- */
 

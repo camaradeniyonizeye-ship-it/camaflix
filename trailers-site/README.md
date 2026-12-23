@@ -16,16 +16,16 @@ platform; the two stay connected:
    trailers and upserts them into `public.upcoming_trailers`. This site merges
    that table into its Coming Soon row.
 3. **Cross-links.** "🎬 Watch Full Movies" / "Watch Full Movie" buttons here
-   deep-link to the exact title on `camaflixfilms.camaradeniyonizeye.workers.dev/watch/<slug>`;
+   deep-link to the exact title on `watch.camaflixfilms.workers.dev/watch/<slug>`;
    the main site footer links back to this site.
 
 ## Deploy
 
 Host this folder as its own project (e.g. the existing
-`camaflix-trailers.camaradeniyonizeye.workers.dev`):
+`camaflix-trailers.camaflixfilms.workers.dev`):
 
 - Cloudflare: deploy this folder as static assets to the existing
-  `camaflix-trailers.camaradeniyonizeye.workers.dev` project (Wrangler/Cloudflare
+  `camaflix-trailers.camaflixfilms.workers.dev` project (Wrangler/Cloudflare
 dashboard static upload), **or**
 - simply replace `index.html` in the existing trailers project with this file.
 

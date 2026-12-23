@@ -1,5 +1,5 @@
 /* CamaFlix download proxy - Cloudflare Worker source (REFERENCE COPY).
-   The live Worker (https://mp4-proxy.camaradeniyonizeye.workers.dev) is not
+   The live Worker (https://mp4-proxy.camaflixfilms.workers.dev) is not
    managed from this repo; this file is the audited source matching its
    contract so the proxy behavior is reviewable. Deploy by pasting this into
    the Cloudflare Worker editor if the live copy ever needs a fix.
@@ -23,11 +23,11 @@
    Security note: the lock accepts only the exact Camaflix host (plus
    localhost for development). The site sends its own origin (NEXT_PUBLIC_SITE_URL)
    as Referer, so after the Cloudflare migration the allowed host is the
-   Workers domain below. Redeploy this Worker (mp4-proxy.camaradeniyonizeye
+   Workers domain below. Redeploy this Worker (mp4-proxy.camaflixfilms
    .workers.dev) for the new host to be accepted. */
 
 const ALLOWED_HOSTS = new Set([
-  "camaflixfilms.camaradeniyonizeye.workers.dev",
+  "watch.camaflixfilms.workers.dev",
   "localhost",
   "127.0.0.1",
 ]);

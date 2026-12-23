@@ -6,7 +6,7 @@ import { buildWorkerUrl } from "../../lib/worker-client.js";
 /* Locked in-code default so downloads never depend on a platform env var being
    active during the build; NEXT_PUBLIC_DOWNLOAD_WORKER_URL still overrides
    (lib/worker-client.js reads the same env var). */
-const DEFAULT_WORKER_URL = "https://mp4-proxy.camaradeniyonizeye.workers.dev";
+const DEFAULT_WORKER_URL = "https://mp4-proxy.camaflixfilms.workers.dev";
 
 export default function DownloadButton({
   videoUrl,

@@ -39,7 +39,7 @@ const __camaflixCrons = {
   "0 3 * * 1": "/api/refresh-posters",
   "0 5 * * *": "/api/trailers-fetch",
 };
-const __camaflixSiteFallback = "https://camaflixfilms.camaradeniyonizeye.workers.dev";
+const __camaflixSiteFallback = "https://watch.camaflixfilms.workers.dev";
 
 export default {
   fetch: __camaflixCronBridge.fetch,

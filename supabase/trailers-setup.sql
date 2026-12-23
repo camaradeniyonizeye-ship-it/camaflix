@@ -1,6 +1,6 @@
 -- Camaflix Trailers — ONE-TIME SETUP (run in Supabase Dashboard > SQL Editor)
 --
--- The trailer twin site (camaflixfilms.camaradeniyonizeye.workers.dev/trailers.html) does NOT need
+-- The trailer twin site (watch.camaflixfilms.workers.dev/trailers.html) does NOT need
 -- a copy of the catalog: it plays the SAME trailers, posters, titles and
 -- metadata the main site already has, read live from the existing `movies`
 -- table (rows where trailer is not empty) with the publishable key.

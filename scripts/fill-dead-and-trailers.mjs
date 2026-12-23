@@ -15,7 +15,7 @@ const { enrichRowOnDemand } = require('../lib/catalog-fallback.js');
 const FILE = 'data/catalog-fallback.json';
 const STATE_FILE = '/tmp/fill-dead-state.json';
 const CACHE_FILE = '/tmp/tmdb-fill-cache.json';
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://camaflixfilms.camaradeniyonizeye.workers.dev';
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://watch.camaflixfilms.workers.dev';
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36' };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

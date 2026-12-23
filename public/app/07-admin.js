@@ -4296,7 +4296,7 @@ function sendVipToken(code) {
   const plan = TOKEN_PLANS[tok.days] || { label: (tok.days || 1) + " Days" };
   const digits = (tok.customer || "").replace(/\D/g, "");
   const phone = digits.length >= 9 ? digits.replace(/^0+/, "250") : "";
-  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! Your CamaFlix VIP token is ready.\n\n${code} — ${plan.label}\nIt activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n1 token = 1 device. To use it on another device, WhatsApp Camarade for approval.\nWatch Agasobanuye movies in HD: ${window.CF_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev"}\n\nEnjoy! — Camarade`;
+  const msg = `Hi${tok.customer ? " " + tok.customer : ""}! Your CamaFlix VIP token is ready.\n\n${code} — ${plan.label}\nIt activates the moment you enter it on the CamaFlix VIP page and auto-expires when the pass ends.\n1 token = 1 device. To use it on another device, WhatsApp Camarade for approval.\nWatch Agasobanuye movies in HD: ${window.CF_SITE_URL || "https://watch.camaflixfilms.workers.dev"}\n\nEnjoy! — Camarade`;
   window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
 }
 

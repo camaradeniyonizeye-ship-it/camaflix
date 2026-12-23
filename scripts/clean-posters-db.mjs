@@ -3,7 +3,7 @@
    Usage: ADMIN_PIN=xxxx node scripts/clean-posters-db.mjs [--dry] */
 import { readFileSync } from "node:fs";
 
-const SITE = (process.env.SITE || process.env.NEXT_PUBLIC_SITE_URL || "https://camaflixfilms.camaradeniyonizeye.workers.dev").replace(/\/+$/, "");
+const SITE = (process.env.SITE || process.env.NEXT_PUBLIC_SITE_URL || "https://watch.camaflixfilms.workers.dev").replace(/\/+$/, "");
 const PIN = process.env.ADMIN_PIN || "";
 if (!PIN) { console.error("ERROR: set ADMIN_PIN"); process.exit(1); }
 const DRY = process.argv.includes("--dry");

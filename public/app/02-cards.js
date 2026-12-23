@@ -71,7 +71,7 @@ function dismissNotification(id) {
   renderHomeNotifs();
   updateBellBadge();
 }
-const TRAILERS_SITE_URL = window.CF_TRAILERS_SITE_URL || "https://camaflix-trailers.camaradeniyonizeye.workers.dev";
+const TRAILERS_SITE_URL = window.CF_TRAILERS_SITE_URL || "https://camaflix-trailers.camaflixfilms.workers.dev";
 function visitTrailersPromo() {
   window.open(TRAILERS_SITE_URL, "_blank");
 }
@@ -443,7 +443,7 @@ document.addEventListener("click",function(e){
   const el=e.target&&e.target.closest?e.target.closest("a[data-dl],#heroDownloadBtn"):null;
   if(!el)return;
   const href=el.getAttribute("href")||"";
-  const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"https://mp4-proxy.camaradeniyonizeye.workers.dev";
+  const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"https://mp4-proxy.camaflixfilms.workers.dev";
   if(href.indexOf(wb)!==0)return;
   triggerTopDownloadBar();
   dlToast("Starting download: "+(el.getAttribute("download")||"Camaflix-Download.mp4"));

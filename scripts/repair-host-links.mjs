@@ -5,7 +5,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const ADMIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://camaflixfilms.camaradeniyonizeye.workers.dev') + '/api/admin';
+const ADMIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://watch.camaflixfilms.workers.dev') + '/api/admin';
 const PIN = process.env.ADMIN_PIN || 'camarade';
 const FILE = 'data/catalog-fallback.json';
 
