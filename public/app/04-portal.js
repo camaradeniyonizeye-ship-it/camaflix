@@ -1,4 +1,4 @@
-const SPA_ROUTES = { home: "/", movies: "/movies", series: "/series", dubbers: "/abasobanuzi", about: "/about", privacy: "/privacy", terms: "/terms", vip: "/vip", vipDash: "/vip.html#dashboard", tournament: "/vip.html#tournament", favorites: "/favorites" };
+const SPA_ROUTES = { home: "/", movies: "/movies", series: "/series", dubbers: "/abasobanuzi", about: "/about", privacy: "/privacy", terms: "/terms", vip: "/vip", vipDash: "/vip#vipDash", tournament: "/vip#tournament", favorites: "/favorites" };
 function show(id, push = true) {
   if (id === "ownerPortal") { window.location.href = "/admin.html"; return; }
   if (!document.getElementById(id)) { window.location.href = SPA_ROUTES[id] || ("/#" + id); return; }
