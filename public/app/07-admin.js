@@ -1506,103 +1506,70 @@ async function adminAddDubber(e) {
   const bio = document.getElementById("newDubberBio").value.trim();
   if (!name) return;
   const submitBtn = document.getElementById("dubberSubmitBtn");
-
-  if (editingDubberKey) {
-    const key = editingDubberKey;
-    const original = DUBBERS.find(d => dubKey(d._baseName || d.name) === key) || {};
-    const oldName = original._baseName || original.name || "";
-    const isCore = DEFAULT_DUBBERS.some(d => dubKey(d.name) === key);
-    if (isCore) {
-      DUBBER_OVERRIDES[key] = { name, img: img || original.img || "", bio: bio || original.bio || "" };
-      localStorage.setItem("camaflix_dubber_overrides_v1", JSON.stringify(DUBBER_OVERRIDES));
+  try {
+    if (editingDubberKey) {
+      const key = editingDubberKey;
+      const original = DUBBERS.find(d => dubKey(d._baseName || d.name) === key) || CLOUD_DUBBERS.find(d => dubKey(d._baseName || d.name) === key) || {};
+      const oldName = original._baseName || original.name || "";
+      let renamedIds = [];
+      if (oldName && !sameName(oldName, name)) {
+        const matched = MOVIES.filter(m => sameName(m.dubber, oldName));
+        renamedIds = matched.map(m => m.id).filter(Boolean);
+        matched.forEach(m => { m.dubber = name; });
+      }
+      const cloudRows = await adminRead('dubbers', { select: "id,name,img,bio,base_name" });
+      const rows = (cloudRows || []).filter(r => dubKey(r.name) === key || dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === key || dubKey(r.base_name || "") === dubKey(name));
+      if (!rows.length) throw new Error("Interpreter not found in the database");
+      for (const id of renamedIds) {
+        const mrow = MOVIES.find(x => String(x.id) === String(id));
+        await adminWrite({ action: "update", table: "movies", payload: { dubber: name }, match: { id: mrow ? refIdOf(mrow) : "M" + id } });
+      }
+      await adminWrite({
+        action: "update",
+        table: "dubbers",
+        payload: { name: name, img: img || rows[0].img || "", bio: bio || rows[0].bio || "", base_name: oldName || name },
+        match: { id: rows.map(r => r.id) }
+      });
+      await loadDubbersFromCloud({ fresh: true });
+      if (renamedIds.length) await loadMoviesFromCloud({ fresh: true });
     } else {
-      const idx = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === key);
-      if (idx !== -1) {
-        CUSTOM_DUBBERS[idx].name = name;
-        if (img) CUSTOM_DUBBERS[idx].img = img;
-        if (bio) CUSTOM_DUBBERS[idx].bio = bio;
-        localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
-      }
-      const cIdx = CLOUD_DUBBERS.findIndex(d => dubKey(d.name) === key);
-      if (cIdx !== -1) {
-        CLOUD_DUBBERS[cIdx] = { ...CLOUD_DUBBERS[cIdx], name, img: img || CLOUD_DUBBERS[cIdx].img, bio: bio || CLOUD_DUBBERS[cIdx].bio };
-      }
-    }
-    let renamedIds = [];
-    if (oldName && !sameName(oldName, name)) {
-      const matched = MOVIES.filter(m => sameName(m.dubber, oldName));
-      renamedIds = matched.map(m => m.id).filter(Boolean);
-      matched.forEach(m => { m.dubber = name; });
-    }
-    if (_supabase) {
-      try {
-        for (const id of renamedIds) {
-          const mrow = MOVIES.find(x => String(x.id) === String(id));
-          await adminWrite({ action: "update", table: "movies", payload: { dubber: name }, match: { id: mrow ? refIdOf(mrow) : "M" + id } });
-        }
-        const cloudRows = await adminRead('dubbers', { select: "id,name,img,bio,base_name" });
-        const rows = (cloudRows || []).filter(r => dubKey(r.name) === key || dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === key || dubKey(r.base_name || "") === dubKey(name));
-        if (rows.length) {
-          await adminWrite({ action: "update", table: "dubbers", payload: { name: name, img: img || (rows[0].img || ""), bio: bio || (rows[0].bio || ""), base_name: oldName }, match: { id: rows.map(r => r.id) } });
-        } else if (isCore) {
-          await adminWrite({ action: "insert", table: "dubbers", payload: [{ name: name, img: img || original.img || "", bio: bio || original.bio || "Kinyarwanda movie interpreter on CamaFlix.", rank: 999, base_name: oldName }] });
-        }
-      } catch (err) {}
-      await loadDubbersFromCloud();
+      await ensureDubberSaved(name, img, bio);
     }
     editingDubberKey = null;
     if (submitBtn) submitBtn.innerText = "+ Save / Update Interpreter";
-  } else {
-    const added = ensureDubberSaved(name, img, bio);
-    if (!added) {
-      const idx = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === dubKey(name));
-      if (idx !== -1) {
-        if (img) CUSTOM_DUBBERS[idx].img = img;
-        if (bio) CUSTOM_DUBBERS[idx].bio = bio;
-        localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
-        syncDubbersList();
-        if (_supabase) {
-          try {
-            const rows = await adminRead('dubbers', { select: "id,name,base_name", limit: 1000 });
-            const hit = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name));
-            if (hit.length) await adminWrite({ action: "update", table: "dubbers", payload: { img: img, bio: bio, base_name: hit[0].base_name || name }, match: { id: hit.map(r => r.id) } });
-            else await adminWrite({ action: "insert", table: "dubbers", payload: [{ name: name, img: img, bio: bio, rank: 999 }] });
-          } catch (err) {}
-        }
-      }
+    logActivity(`Saved/Updated interpreter "${name}" profile.`);
+    syncDubbersList();
+    renderAllCatalogs();
+    refreshAdminUI();
+    e.target.reset();
+    const msg = document.getElementById("dubberSavedMsg");
+    if (msg) {
+      msg.style.display = "inline";
+      setTimeout(() => { msg.style.display = "none"; }, 3500);
     }
+  } catch (err) {
+    editingDubberKey = null;
+    if (submitBtn) submitBtn.innerText = "+ Save / Update Interpreter";
+    alert(err && err.message ? err.message : "Could not save interpreter");
   }
-  logActivity(`Saved/Updated interpreter "${name}" profile.`);
-  syncDubbersList();
-  renderAllCatalogs();
-  refreshAdminUI();
-  e.target.reset();
-  const msg = document.getElementById("dubberSavedMsg");
-  msg.style.display = "inline";
-  setTimeout(() => { msg.style.display = "none"; }, 3500);
 }
 
-function adminDeleteDubber(name) {
-  if (!confirm(`Remove custom interpreter "${name}"?`)) return;
-  CUSTOM_DUBBERS = CUSTOM_DUBBERS.filter(d => dubKey(d.name) !== dubKey(name));
-  CLOUD_DUBBERS = CLOUD_DUBBERS.filter(d => dubKey(d.name) !== dubKey(name));
-  delete DUBBER_OVERRIDES[dubKey(name)];
-  localStorage.setItem("camaflix_dubber_overrides_v1", JSON.stringify(DUBBER_OVERRIDES));
-  localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
-  if (_supabase) {
-    (async () => {
-      try {
-        const rows = await adminRead('dubbers', { select: "id,name,base_name" });
-        const ids = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name)).map(r => r.id);
-        if (ids.length) await adminWrite({ action: "delete", table: "dubbers", match: { id: ids } });
-        loadDubbersFromCloud();
-      } catch (err) {}
-    })();
+async function adminDeleteDubber(name) {
+  if (!confirm(`Remove interpreter "${name}" from the database?`)) return;
+  try {
+    const rows = await adminRead('dubbers', { select: "id,name,base_name" });
+    const hits = (rows || []).filter(r => dubKey(r.name) === dubKey(name) || dubKey(r.base_name || "") === dubKey(name));
+    if (!hits.length) throw new Error("Interpreter not found in the database");
+    await adminWrite({ action: "delete", table: "dubbers", match: { id: hits.map(r => r.id) } });
+    await loadDubbersFromCloud({ fresh: true });
+    await loadMoviesFromCloud({ fresh: true });
+    syncDubbersList();
+    renderAllCatalogs();
+    refreshAdminUI();
+    logActivity(`Removed interpreter "${name}".`);
+  } catch (err) {
+    alert(err && err.message ? err.message : "Could not remove interpreter");
   }
-  syncDubbersList();
-  renderAllCatalogs();
-  refreshAdminUI();
-  logActivity(`Removed interpreter "${name}".`);
 }
 
 function editMovie(id) {
@@ -1914,9 +1881,7 @@ function daddyStripDubberSuffix(s) {
   const names = [];
   const lists = [
     (typeof DUBBERS !== "undefined" ? DUBBERS : []),
-    (typeof CLOUD_DUBBERS !== "undefined" ? CLOUD_DUBBERS : []),
-    (typeof CUSTOM_DUBBERS !== "undefined" ? CUSTOM_DUBBERS : []),
-    (typeof DEFAULT_DUBBERS !== "undefined" ? DEFAULT_DUBBERS : [])
+    (typeof CLOUD_DUBBERS !== "undefined" ? CLOUD_DUBBERS : [])
   ];
   lists.forEach(list => (list || []).forEach(d => { if (d && d.name) names.push(String(d.name).toLowerCase()); }));
   if (!names.length || !out) return out;
@@ -2213,7 +2178,7 @@ const DADDYM_DOC_QUERY = '*[_type=="movie" && slug.current=="';
 function daddyResolveDubber(dubberRaw) {
   const raw = String(dubberRaw || "").trim();
   if (!raw) return "CamaFlix";
-  const lists = [DUBBERS, typeof CLOUD_DUBBERS !== "undefined" ? CLOUD_DUBBERS : [], typeof CUSTOM_DUBBERS !== "undefined" ? CUSTOM_DUBBERS : [], typeof DEFAULT_DUBBERS !== "undefined" ? DEFAULT_DUBBERS : []];
+  const lists = [DUBBERS, typeof CLOUD_DUBBERS !== "undefined" ? CLOUD_DUBBERS : []];
   for (const list of lists) {
     const hit = (list || []).find(d => d && d.name && daddyDubberMatch(d.name.toLowerCase(), [raw.toLowerCase()]));
     if (hit) return hit.name;
@@ -2250,7 +2215,7 @@ async function daddyBuildPayload(doc) {
   const metaTrailer = meta && meta.trailer_url ? String(meta.trailer_url) : "";
   const dubberRaw = (doc.dubber || "").trim();
   const dub = dubberRaw ? daddyResolveDubber(dubberRaw) : "CamaFlix";
-  ensureDubberSaved(dub);
+  await ensureDubberSaved(dub);
   let episodes = [];
   let watchUrl = "";
   let downloadUrl = "";
@@ -4026,7 +3991,7 @@ async function adminQuickPublish(e) {
     if (!meta.title && hintTitle) meta.title = toTitleCase(hintTitle);
   }
 
-  ensureDubberSaved(meta.dubber);
+  await ensureDubberSaved(meta.dubber);
 
   const parsedTelegram = parseUniversalLink(telegramRaw);
   const telegramUrl = parsedTelegram.watchUrl;
@@ -4685,10 +4650,7 @@ function updateAdminMovieFilters() {
   const dubberSel = document.getElementById("adminFilterDubber");
   if (dubberSel) {
     const prev = dubberSel.value;
-    const names = [...new Set([
-      ...DUBBERS.map(d => d.name),
-      ...MOVIES.map(m => m.dubber).filter(Boolean).map(canonicalDubberName)
-    ])].sort((a, b) => String(a).localeCompare(String(b)));
+    const names = [...new Set(DUBBERS.map(d => d.name))].sort((a, b) => String(a).localeCompare(String(b)));
     dubberSel.innerHTML = '<option value="">Interpreter: All</option>' +
       names.map(n => `<option value="${escapeHtml(dubKey(n))}"${dubKey(n) === prev ? " selected" : ""}>${escapeHtml(toTitleCase(n))}</option>`).join("");
   }
@@ -5357,14 +5319,6 @@ async function mergeDubbers() {
     const cloud = (typeof CLOUD_DUBBERS !== "undefined" ? CLOUD_DUBBERS : []).find(d => dubKey(d.name) === dubKey(from) || dubKey(d._baseName || "") === dubKey(from));
     if (cloud && cloud.id) {
       try { await adminWrite({ action: "delete", table: "dubbers", match: { id: cloud.id } }); } catch (eD) {}
-    }
-    /* And from the local roster */
-    if (typeof CUSTOM_DUBBERS !== "undefined") {
-      const idx = CUSTOM_DUBBERS.findIndex(d => dubKey(d.name) === dubKey(from));
-      if (idx !== -1) {
-        CUSTOM_DUBBERS.splice(idx, 1);
-        localStorage.setItem("camaflix_custom_dubbers_v1", JSON.stringify(CUSTOM_DUBBERS));
-      }
     }
     try { if (typeof loadDubbersFromCloud === "function") await loadDubbersFromCloud(); } catch (eL) {}
     try { if (typeof loadMoviesFromCloud === "function") await loadMoviesFromCloud(); } catch (eL2) {}

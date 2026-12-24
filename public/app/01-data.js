@@ -104,8 +104,12 @@ function dedupeById(rows) {
   }
   return out;
 }
-async function loadMoviesFromCloud() {
-  const localExtras = JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || [];
+async function loadMoviesFromCloud(options = {}) {
+  const opts = options || {};
+  const admin = isOwnerPortalPage();
+  const fresh = opts.fresh === true || admin;
+  const dbOnly = opts.dbOnly === true || admin;
+  const localExtras = dbOnly ? [] : (JSON.parse(localStorage.getItem("camaflix_local_movies_v1")) || []);
   countsRefresh();
   const paint = (rows0, isFinal) => {
     const rows = dedupeById(rows0);
@@ -130,23 +134,31 @@ async function loadMoviesFromCloud() {
     if (!isWatchPath()) initHeroSlideshow();
     if (typeof refreshAdminUI === "function") refreshAdminUI();
   };
-  try {
-    const cachedAt = Number(localStorage.getItem("camaflix_movies_cache_v5_ts")) || 0;
-    const cachedRows = JSON.parse(localStorage.getItem("camaflix_movies_cache_v5")) || [];
-    if (cachedRows.length > 100 && Date.now() - cachedAt < 6 * 60 * 60 * 1000) {
-      paint(cachedRows, true);
-      return;
-    }
-  } catch (eFresh) {}
+  if (!fresh) {
+    try {
+      const cachedAt = Number(localStorage.getItem("camaflix_movies_cache_v5_ts")) || 0;
+      const cachedRows = JSON.parse(localStorage.getItem("camaflix_movies_cache_v5")) || [];
+      if (cachedRows.length > 100 && Date.now() - cachedAt < 6 * 60 * 60 * 1000) {
+        paint(cachedRows, true);
+        return;
+      }
+    } catch (eFresh) {}
+  }
   let fellBack = false;
   let all = [];
   try {
-    const r = await fetch("/api/catalog?full=1", { headers: { accept: "application/json" } });
+    const url = "/api/catalog?full=1" + (fresh ? "&refresh=" + Date.now() : "");
+    const r = await fetch(url, { headers: { accept: "application/json" }, cache: fresh ? "no-store" : "default" });
     if (!r.ok) throw new Error("catalog HTTP " + r.status);
     const payload = await r.json();
+    if (dbOnly && payload && payload.fallback) throw new Error("catalog fallback is not allowed in the Owner Portal");
     all = Array.isArray(payload) ? payload : (payload.items || []);
-    if (!Array.isArray(all) || !all.length) throw new Error("empty catalog");
+    if (!Array.isArray(all) || (!all.length && !dbOnly)) throw new Error("empty catalog");
   } catch (err) {
+    if (dbOnly) {
+      paint([], true);
+      return false;
+    }
     try {
       const r = await fetch("/catalog-fallback.json", { headers: { accept: "application/json" } });
       if (!r.ok) throw new Error("static catalog HTTP " + r.status);
@@ -156,16 +168,18 @@ async function loadMoviesFromCloud() {
       all = [];
     }
   }
-  if (all.length) {
+  if (all.length || dbOnly) {
     all = dedupeById(all);
-    try {
-      localStorage.setItem("camaflix_movies_cache_v5", JSON.stringify(all));
-      localStorage.setItem("camaflix_movies_cache_v5_ts", String(Date.now()));
-      localStorage.removeItem("camaflix_movies_cache_v4");
-      localStorage.removeItem("camaflix_movies_cache_v4_ts");
-      localStorage.removeItem("camaflix_movies_cache_v2");
-      localStorage.removeItem("camaflix_movies_cache_v1");
-    } catch (eQuota) {}
+    if (!dbOnly) {
+      try {
+        localStorage.setItem("camaflix_movies_cache_v5", JSON.stringify(all));
+        localStorage.setItem("camaflix_movies_cache_v5_ts", String(Date.now()));
+        localStorage.removeItem("camaflix_movies_cache_v4");
+        localStorage.removeItem("camaflix_movies_cache_v4_ts");
+        localStorage.removeItem("camaflix_movies_cache_v2");
+        localStorage.removeItem("camaflix_movies_cache_v1");
+      } catch (eQuota) {}
+    }
     paint(all, true);
   } else {
     fellBack = true;
@@ -173,11 +187,12 @@ async function loadMoviesFromCloud() {
     paint(offline.length ? offline : DEFAULT_MOVIES, false);
     window.CATALOG_FINAL = true;
   }
-  loadEngagementFromCloud();
-  if (fellBack && !window.camaflix_cloud_retry) {
+  if (!dbOnly) loadEngagementFromCloud();
+  if (fellBack && !dbOnly && !window.camaflix_cloud_retry) {
     window.camaflix_cloud_retry = true;
     setTimeout(function () { try { loadMoviesFromCloud(); } catch (eRetry) {} }, 6000);
   }
+  return true;
 }
 
 // One-time rescue tool: movies published before the Supabase schema fix were
