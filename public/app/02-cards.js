@@ -413,8 +413,12 @@ function dlToast(msg){
 /* CHROME-STYLE TOP PROGRESS BAR: 3px glowing bar pinned to the very top
    (0% -> 75% -> 100% -> clean fade). Purely cosmetic and pointer-events:none,
    so browsing and playback continue while the file downloads natively. */
-function triggerTopDownloadBar(){
+function triggerTopDownloadBar(autoDoneMs){
   try{
+    /* Load-synced loader owns the bar when present (injected into every
+       page): start() trickles and auto-completes after autoDoneMs for
+       non-navigation actions; real page loads finish on the load event. */
+    if(window.CFLoader&&window.CFLoader.start){window.CFLoader.start(autoDoneMs||0);return;}
     let bar=document.getElementById("camaflix-top-loader");
     if(!bar){
       bar=document.createElement("div");
@@ -445,7 +449,7 @@ document.addEventListener("click",function(e){
   const href=el.getAttribute("href")||"";
   const wb=(typeof window!=="undefined"&&window.CF_DL_WORKER)||"https://mp4-proxy.camaflixfilms.workers.dev";
   if(href.indexOf(wb)!==0)return;
-  triggerTopDownloadBar();
+  triggerTopDownloadBar(2400);
   dlToast("Starting download: "+(el.getAttribute("download")||"Camaflix-Download.mp4"));
 },true);
 
@@ -465,7 +469,7 @@ document.addEventListener("click",function(e){
     if(/^(https?:)?\/\//i.test(href)&&href.indexOf(location.origin)!==0)return;
     const oc=el.getAttribute("onclick")||"";
     const internal=href.indexOf("/")===0||href.indexOf(location.origin)===0||href.indexOf("#")===0;
-    if(internal||/\b(openMovie|openDubberFromSlug|openGenreFromSlug|show|mountCatalog|toggleFav)\s*\(/.test(oc))triggerTopDownloadBar();
+    if(internal||/\b(openMovie|openDubberFromSlug|openGenreFromSlug|show|mountCatalog|toggleFav)\s*\(/.test(oc))triggerTopDownloadBar(3200);
   }catch(eL){}
 },true);
 
