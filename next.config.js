@@ -24,7 +24,11 @@ module.exports = {
       { source: "/dubber/:path*", destination: "/umusobanuzi/:path*", permanent: true },
       { source: "/studio", destination: "/studio.html", permanent: false },
       { source: "/Admin", destination: "/admin.html", permanent: false },
-      { source: "/admin", destination: "/admin.html", permanent: false }
+      { source: "/admin", destination: "/admin.html", permanent: false },
+      /* Legacy static VIP page removed — old /vip.html links keep working. */
+      { source: "/vip.html", destination: "/vip", permanent: false },
+      /* Legacy static favorites page removed — old /favorites.html links keep working. */
+      { source: "/favorites.html", destination: "/favorites", permanent: false }
     ];
   },
   async headers() {
