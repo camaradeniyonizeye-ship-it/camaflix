@@ -1,9 +1,14 @@
-/* CI poster AVIF conversion — the Node/CI replacement for the sharp-based
+/* CI image AVIF conversion — the Node/CI replacement for the sharp-based
    conversion that used to run inside the Vercel function (lib/poster-avif.js).
    sharp cannot run on Cloudflare Workers, so conversion now happens here in
    CI where sharp is available (devDependency), and the converted AVIFs are
    uploaded to the same public Supabase Storage 'posters' bucket with the same
    avif/<table>/<id>.avif paths the site already uses.
+
+   Covers three tables:
+     movies  — poster images (600x900, 2:3)
+     series  — poster images (600x900, 2:3)
+     dubbers — interpreter avatars (400x400, square)
 
    Idempotent: only rows whose img is NOT already a *.avif URL are processed,
    so repeated runs walk the catalog to completion and self-heal any poster
@@ -31,10 +36,35 @@ const CONCURRENCY = 6;
 const TIME_BUDGET_MS = 45 * 60 * 1000;
 const MAX_ROUNDS = 40;
 const FETCH_TIMEOUT_MS = 15000;
-const AVIF_WIDTH = 600;
-const AVIF_HEIGHT = 900;
 const AVIF_QUALITY = 65;
 const AVIF_EFFORT = 4;
+
+const TABLES = {
+  movies: {
+    select: "id,title,type,img,backup_img",
+    nameField: "title",
+    path: (id) => `avif/movies/${id}.avif`,
+    width: 600,
+    height: 900,
+    hasBackup: true,
+  },
+  series: {
+    select: "id,title,type,img,backup_img",
+    nameField: "title",
+    path: (id) => `avif/series/${id}.avif`,
+    width: 600,
+    height: 900,
+    hasBackup: true,
+  },
+  dubbers: {
+    select: "id,name,img",
+    nameField: "name",
+    path: (id) => `avif/dubbers/${id}.avif`,
+    width: 400,
+    height: 400,
+    hasBackup: false,
+  },
+};
 
 if (!SERVICE_KEY) {
   console.error("SUPABASE_SERVICE_ROLE_KEY is required (service role key — never commit it)");
@@ -44,10 +74,13 @@ if (!SERVICE_KEY) {
 const sbHeaders = () => ({ apikey: SERVICE_KEY, Authorization: "Bearer " + SERVICE_KEY, Accept: "application/json" });
 const isMissingColumn = (status, bodyText) => status === 400 && /42703|backup_img/i.test(String(bodyText || ""));
 
-let hasBackupImg = true;
+// Per-table flag: whether backup_img column exists (movies/series yes, dubbers no)
+const tableHasBackup = { movies: true, series: true, dubbers: false };
 
 async function fetchRows(table) {
-  const sel = hasBackupImg ? "id,title,type,img,backup_img" : "id,title,type,img";
+  const cfg = TABLES[table];
+  const useBackup = tableHasBackup[table];
+  const sel = useBackup ? cfg.select : cfg.select.replace(",backup_img", "");
   const filter = "&img=not.is.null&img=not.ilike." + encodeURIComponent("%.avif");
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=${sel}${filter}&order=id.asc&limit=${ROUND_LIMIT}`, {
     headers: sbHeaders(),
@@ -55,8 +88,8 @@ async function fetchRows(table) {
   });
   if (!r.ok) {
     const bodyText = await r.text().catch(() => "");
-    if (hasBackupImg && isMissingColumn(r.status, bodyText)) {
-      hasBackupImg = false;
+    if (useBackup && tableHasBackup[table] && isMissingColumn(r.status, bodyText)) {
+      tableHasBackup[table] = false;
       return fetchRows(table);
     }
     throw new Error(`${table} fetch failed: HTTP ${r.status} ${bodyText.slice(0, 200)}`);
@@ -73,7 +106,7 @@ async function patchRow(row, patch) {
   if (!res.ok && patch.backup_img !== undefined) {
     const bodyText = await res.text().catch(() => "");
     if (isMissingColumn(res.status, bodyText)) {
-      hasBackupImg = false;
+      tableHasBackup[row.__table] = false;
       delete patch.backup_img;
       res = await fetch(url, { method: "PATCH", headers, body: JSON.stringify(patch), signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     }
@@ -85,6 +118,7 @@ async function patchRow(row, patch) {
 }
 
 async function convertRow(row) {
+  const cfg = TABLES[row.__table];
   const src = String(row.img || "").trim();
   if (!src) return { skipped: true, id: row.id };
   const dl = await fetch(src, {
@@ -92,16 +126,17 @@ async function convertRow(row) {
     redirect: "follow",
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
-  if (!dl.ok) throw new Error(`poster download HTTP ${dl.status}`);
+  if (!dl.ok) throw new Error(`image download HTTP ${dl.status}`);
   const buf = Buffer.from(await dl.arrayBuffer());
-  if (buf.length < 512) throw new Error(`poster too small (${buf.length} bytes)`);
+  if (buf.length < 512) throw new Error(`image too small (${buf.length} bytes)`);
   const avif = await sharp(buf)
     .rotate()
-    .resize(AVIF_WIDTH, AVIF_HEIGHT, { fit: "cover", position: "centre" })
+    .resize(cfg.width, cfg.height, { fit: "cover", position: "centre" })
     .avif({ quality: AVIF_QUALITY, effort: AVIF_EFFORT })
     .toBuffer();
-  const path = `avif/${row.type === "series" ? "series" : "movies"}/${row.id}.avif`;
-  if (DRY) return { dry: true, id: row.id, title: row.title, path, bytes: avif.length };
+  const path = cfg.path(row.id);
+  const name = row[cfg.nameField] || `id:${row.id}`;
+  if (DRY) return { dry: true, id: row.id, title: name, path, bytes: avif.length };
   const up = await fetch(`${SUPABASE_URL}/storage/v1/object/posters/${path}`, {
     method: "POST",
     headers: {
@@ -121,24 +156,28 @@ async function convertRow(row) {
   }
   const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/posters/${path}`;
   const patch = { img: publicUrl };
-  if (hasBackupImg && !String(row.backup_img || "").trim() && src) patch.backup_img = src;
+  if (cfg.hasBackup && tableHasBackup[row.__table] && !String(row.backup_img || "").trim() && src) patch.backup_img = src;
   await patchRow(row, patch);
-  return { converted: true, id: row.id, title: row.title, url: publicUrl };
+  return { converted: true, id: row.id, title: name, url: publicUrl };
 }
 
 async function main() {
   const started = Date.now();
   const summary = { converted: 0, dry: 0, skipped: 0, errors: [], rounds: 0 };
   console.log(`[avif] start ${DRY ? "(DRY RUN)" : ""} — limit ${ROUND_LIMIT}/table/round, budget ${TIME_BUDGET_MS / 60000} min`);
+  console.log(`[avif] tables: ${Object.keys(TABLES).join(", ")}`);
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
     if (Date.now() - started > TIME_BUDGET_MS) {
       console.log(`[avif] time budget reached after round ${round}`);
       break;
     }
-    const queue = [...(await fetchRows("movies")), ...(await fetchRows("series"))];
+    const queue = [];
+    for (const table of Object.keys(TABLES)) {
+      queue.push(...(await fetchRows(table)));
+    }
     if (!queue.length) {
-      console.log(`[avif] catalog fully converted after ${round} round(s)`);
+      console.log(`[avif] all tables fully converted after ${round} round(s)`);
       break;
     }
     summary.rounds = round + 1;
@@ -153,7 +192,7 @@ async function main() {
           else if (result.dry) summary.dry++;
           else summary.skipped++;
         } catch (err) {
-          if (summary.errors.length < 50) summary.errors.push({ id: row.id, title: row.title, error: err.message });
+          if (summary.errors.length < 50) summary.errors.push({ id: row.id, table: row.__table, title: row[TABLES[row.__table].nameField], error: err.message });
         }
       }
     });
