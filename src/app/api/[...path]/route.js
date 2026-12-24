@@ -24,6 +24,7 @@ const adminPasskeys = require("../../../../lib/api/admin-passkeys");
 const chat = require("../../../../lib/api/chat");
 const clip = require("../../../../lib/api/clip");
 const download = require("../../../../lib/api/download");
+const dubbersApi = require("../../../../lib/api/dubbers");
 const googleIndex = require("../../../../lib/api/google-index");
 const interpreter = require("../../../../lib/api/interpreter");
 const sitemap = require("../../../../lib/api/sitemap");
@@ -187,6 +188,7 @@ async function dispatch(request) {
       case "chat": handler = chat; break;
       case "clip": handler = clip; break;
       case "download": handler = download; break;
+      case "dubbers": handler = dubbersApi; break;
       case "google-index": handler = googleIndex; break;
       case "interpreter": handler = interpreter; break;
       case "sitemap": handler = sitemap; break;
