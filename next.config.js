@@ -26,7 +26,9 @@ module.exports = {
       { source: "/Admin", destination: "/admin.html", permanent: false },
       { source: "/admin", destination: "/admin.html", permanent: false },
       /* Legacy static VIP page removed — old /vip.html links keep working. */
-      { source: "/vip.html", destination: "/vip", permanent: false }
+      { source: "/vip.html", destination: "/vip", permanent: false },
+      /* Legacy static favorites page removed — old /favorites.html links keep working. */
+      { source: "/favorites.html", destination: "/favorites", permanent: false }
     ];
   },
   async headers() {
