@@ -339,6 +339,16 @@ function decodeAuthDir(dir, b64) {
 
 /* -------------------------- catalog (strict) ----------------------------- */
 
+function fallbackRows(kind) {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.resolve("data/catalog-fallback.json"), "utf8"));
+    const arr = kind === "movie" ? j.movies : j.series;
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
 async function loadCatalog() {
   /* Read-only mirror failover: primary first (Server 1 movies / Server 2
      series), mirrors only if the primary fails or is unconfigured. */
@@ -353,6 +363,18 @@ async function loadCatalog() {
   for (const b of buckets) {
     if (b.source === "none" && b.errors.length) {
       console.error(`WARN: ${b.kind} catalog unavailable (${b.errors.join(" | ")}) — skipping ${b.kind} this run.`);
+    }
+  }
+  /* Zero-DB fail-safe: when a whole kind has no usable source (mirrors
+     unconfigured AND Server 1 excluded as a read source), fall back to the
+     static snapshot in data/catalog-fallback.json so channel posting
+     continues instead of dying. */
+  for (const kind of ["movie", "series"]) {
+    if (buckets.some((b) => b.kind === kind)) continue;
+    const rows = fallbackRows(kind);
+    if (rows.length) {
+      console.log(`[autopost] ${kind} DB unavailable — using data/catalog-fallback.json (${rows.length} rows)`);
+      buckets.push({ kind, rows, source: "fallback", errors: [] });
     }
   }
   const entries = [];
@@ -594,10 +616,12 @@ async function publish() {
   const moviesConfigured = movieSources().some((s) => s.url && s.key);
   const seriesConfigured = seriesSources().some((s) => s.url && s.key);
   if (!moviesConfigured || !seriesConfigured) {
-    console.error(
-      "No catalog source configured. Set SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (movies primary) and SUPABASE_2_URL + SUPABASE_2_SERVICE_ROLE_KEY (series primary) — or at least one mirror pair each: SUPABASE_MOVIES_2_URL/KEY, SUPABASE_SERIES_2_URL/KEY."
+    /* Not fatal anymore: loadCatalog() falls back to data/catalog-fallback.json
+       for any kind without a usable source. Live DB sources still win when
+       present (set SUPABASE_MOVIES_2_KEY etc. for fresh titles). */
+    console.log(
+      `WARN: catalog sources incomplete (movies=${moviesConfigured}, series=${seriesConfigured}) — missing kinds fall back to data/catalog-fallback.json. Add SUPABASE_MOVIES_2_KEY / SUPABASE_SERIES_2_KEY secrets for fresh titles.`
     );
-    process.exit(1);
   }
 
   decodeAuthDir(AUTH_DIR, process.env.WA_CREDS_B64);
