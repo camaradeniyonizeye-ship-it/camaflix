@@ -275,10 +275,12 @@ function server2SrvPlayUrl(row, partObj) {
   if (!row) return "";
   const part2 = partObj ? String(partObj.server2Url || partObj.server2_url || partObj.mirror_url || partObj.downloadOverride || "").trim() : "";
   if (part2) return part2;
+  const grouped = Array.isArray(row.watchAliases) && row.watchAliases.length > 0;
   const partTelegram = partObj ? String(partObj.telegramUrl || partObj.telegram_url || "").trim() : "";
-  const tg = String(partTelegram || row.telegramUrl || row.telegram_url || "").trim();
+  const tg = String(partTelegram || (!grouped ? row.telegramUrl || row.telegram_url || "" : "")).trim();
   if (tg) return absoluteUrl(tg);
-  const raw = absoluteUrl(String((partObj && (partObj.downloadOverride || partObj.mirror_url)) || row.downloadOverride || row.mirror_url || "").trim());
+  const rowOverride = grouped ? "" : row.downloadOverride || row.mirror_url || "";
+  const raw = absoluteUrl(String((partObj && (partObj.downloadOverride || partObj.mirror_url)) || rowOverride || "").trim());
   if (!raw || !/^https?:\/\//i.test(raw)) return "";
   if (/mediafire\.com|mega\.nz|t\.me\/|telegram\.org|youtube\.com|youtu\.be|anonsharing\.com|burstcloud\.co/i.test(raw)) return "";
   const dl = parseUniversalLink(raw).downloadUrl || "";
@@ -341,7 +343,9 @@ function switchServer(serverNum) {
     const selectedPart = parts.list[partIndexForList(parts.list, activePart)] || parts.partA;
     const pw = partWatchableUrl(selectedPart);
     const partDl = parseUniversalLink(selectedPart.dl || pw || "").downloadUrl || "";
-    const dlRaw = selectedPart.downloadOverride || selectedPart.mirror_url || selectedPart.downloadUrl || selectedPart.download_url || partDl || currentMovie.downloadOverride || currentMovie.download_url || currentMovie.mirror_url || "";
+    const grouped = Array.isArray(currentMovie.watchAliases) && currentMovie.watchAliases.length > 0;
+    const rowDownload = grouped ? "" : currentMovie.downloadOverride || currentMovie.download_url || currentMovie.mirror_url || "";
+    const dlRaw = selectedPart.downloadOverride || selectedPart.mirror_url || selectedPart.downloadUrl || selectedPart.download_url || partDl || rowDownload;
     markDl(dlBtn, dlRaw || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
     dlBtn.style.display = dlRaw ? "" : "none";
     dlBtn.innerText = `Download Part ${activePart}`;

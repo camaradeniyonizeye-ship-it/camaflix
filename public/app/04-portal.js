@@ -353,7 +353,8 @@ function playEpisode(index, el) {
   if (el) el.classList.add("active");
   const iframe = document.getElementById("drivePlayer");
   const episodeWatch = ep.url || ep.watchUrl || ep.video_url || ep.embed_url || "";
-  const episodeTelegram = ep.telegramUrl || ep.telegram_url || currentMovie.telegramUrl || currentMovie.telegram_url || "";
+  const grouped = Array.isArray(currentMovie.watchAliases) && currentMovie.watchAliases.length > 0;
+  const episodeTelegram = ep.telegramUrl || ep.telegram_url || (!grouped ? currentMovie.telegramUrl || currentMovie.telegram_url || "" : "");
   let src = (activeServer === 2 && episodeTelegram && !episodeWatch) ? episodeTelegram : episodeWatch;
   if (!src) src = parseUniversalLink(ep.dl || ep.downloadUrl || ep.download_url || ep.mirror_url || "").watchUrl || "";
   if (activeServer === "vip") {
