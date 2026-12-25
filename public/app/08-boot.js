@@ -54,14 +54,16 @@ function rowDubberKey(x){return rowDubberSlug(x)||"-";}
 function findMovieByWatchSlug(slug){
   const s = String(slug || "").toLowerCase().replace(/^-+|-+$/g, "");
   if (!s) return null;
+  const titlesFor = x => [x && x.title].concat(x && Array.isArray(x.watchAliases) ? x.watchAliases : []);
+  const matches = (x, slug) => titlesFor(x).some(title => movieSlugFor(title) === slug);
   const mm = /^(.+?)-by-([a-z0-9-]+)$/.exec(s);
   if (mm) {
-    const hit = MOVIES.find(x => movieSlugFor(x && x.title) === mm[1] && rowDubberSlug(x) === mm[2]);
+    const hit = MOVIES.find(x => matches(x, mm[1]) && rowDubberSlug(x) === mm[2]);
     if (hit) return hit;
   }
-  const list = MOVIES.filter(x => movieSlugFor(x && x.title) === s).slice()
+  const list = MOVIES.filter(x => matches(x, s)).slice()
     .sort((a, b) => (parseInt(b && b.id, 10) || 0) - (parseInt(a && a.id, 10) || 0));
-  const ok = x => x && (String(x.watchUrl || "").trim() || String(x.downloadUrl || "").trim() || String(x.downloadOverride || "").trim());
+  const ok = x => x && (String(x.watchUrl || x.video_url || "").trim() || String(x.downloadUrl || x.download_url || "").trim() || String(x.downloadOverride || x.mirror_url || "").trim());
   const hasImg = x => x && String(x.img || x.poster || "").trim();
   return list.find(ok) || list.find(hasImg) || list[0] || null;
 }
@@ -112,7 +114,8 @@ function tryOpenFromWatchPath(pushIt){
   /* The SSR watch page inlines its own row (__WATCH_ROW) — hydrate from it
      immediately instead of waiting for the full catalog pagination. The row
      matches either its full watch slug or the plain title slug of the URL. */
-  if(!m&&window.__WATCH_ROW&&(watchSlugFor(window.__WATCH_ROW)===slug||movieSlugFor(window.__WATCH_ROW.title)===slug)){ window.__WATCH_ROW.__inlined=true; MOVIES.unshift(window.__WATCH_ROW); m=window.__WATCH_ROW; }
+  const inlineTitles=[window.__WATCH_ROW&&window.__WATCH_ROW.title].concat(window.__WATCH_ROW&&Array.isArray(window.__WATCH_ROW.watchAliases)?window.__WATCH_ROW.watchAliases:[]);
+  if(!m&&window.__WATCH_ROW&&(watchSlugFor(window.__WATCH_ROW)===slug||inlineTitles.some(title=>movieSlugFor(title)===slug))){ window.__WATCH_ROW.__inlined=true; MOVIES.unshift(window.__WATCH_ROW); m=window.__WATCH_ROW; }
   if(!m)return false;
   const epA=parseInt(seg[3],10)||0;
   const epNum=parseInt(seg[4],10)||epA;

@@ -1727,3 +1727,42 @@ header nav a{white-space:nowrap}
 /* Season / Part badge appended after a card title when a row parents under
    a base title ("Triada" + Season 2, "Mumbai Saga" + Part B). */
 .cf-title-badge{display:inline-block;vertical-align:1px;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:rgba(229,9,20,.14);color:#ff646d;border:1px solid rgba(229,9,20,.38);white-space:nowrap}
+
+.cf-new-release-inline{position:relative;bottom:auto;right:auto;z-index:2;display:block;width:calc(100% - 40px);max-width:1240px;margin:0 auto 18px;padding:10px 14px;background:rgba(20,20,24,.96);border:1px solid #2e2e36;border-left:3px solid #e50914;border-radius:12px;box-shadow:none}
+.cf-new-release-inline .cf-nr-main{display:flex;align-items:center;gap:10px;min-width:0}
+.cf-new-release-inline .cf-nr-info{flex:1;min-width:0}
+.cf-new-release-inline .cf-nr-title,.cf-new-release-inline .cf-nr-sub{max-width:100%}
+.cf-new-release-inline .cf-nr-watch{flex:0 0 auto}
+.continue-watching{width:100%;max-width:1280px;margin:0 auto 24px;padding:0 20px;box-sizing:border-box}
+.continue-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.continue-head h2{font-size:19px;font-weight:800;color:#f4f4f6;margin:0}
+.continue-head span{font-size:12px;color:#9ca3af;white-space:nowrap}
+.continue-row{display:flex;gap:12px;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+.continue-card{flex:0 0 150px;width:150px;min-width:0;color:inherit;text-decoration:none}
+.continue-poster{position:relative;display:block;width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:10px;background:#141418;border:1px solid #242424}
+.continue-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.continue-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+.continue-progress>span{display:block;height:100%;background:#e50914}
+.continue-card b{display:block;margin-top:7px;font-size:13px;line-height:1.3;color:#f4f4f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.continue-card small{display:block;margin-top:3px;font-size:11px;color:#9ca3af}
+.card-footer{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;width:100%;min-width:0;margin-top:5px;white-space:normal;overflow:visible;text-overflow:clip}
+.card-sub.card-footer{display:flex !important;white-space:normal;overflow:visible;text-overflow:clip}
+.card-footer .dubber-pill{flex:0 1 auto;max-width:100%;margin-top:0}
+.card-footer .card-time{margin-left:0;flex:0 0 auto}
+.card-rating,.card-new{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;font-size:10.5px;font-weight:800;white-space:nowrap}
+.card-rating{color:#ffcc00}
+.card-new{color:#ff4d4d;letter-spacing:.04em}
+.card-footer .fav-btn{position:static;top:auto;right:auto;width:28px;height:28px;min-width:28px;margin-left:auto}
+@media (max-width:640px){
+  .cf-new-release-inline{width:calc(100% - 24px);margin-bottom:14px;padding:8px 10px}
+  .cf-new-release-inline .cf-nr-poster{width:32px;height:46px}
+  .cf-new-release-inline .cf-nr-watch{font-size:10.5px}
+  .continue-watching{padding:0 12px;margin-bottom:18px}
+  .continue-head h2{font-size:17px}
+  .continue-card{flex-basis:128px;width:128px}
+  .card-footer{gap:4px 6px}
+  .card-footer .fav-btn{width:26px;height:26px;min-width:26px}
+}
+.watch-pills-row a.pill{text-decoration:none;cursor:pointer}
+.watch-playback-controls{min-width:0}
+.watch-playback-controls .server-bar,.watch-playback-controls .part-bar{min-width:0}

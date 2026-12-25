@@ -503,30 +503,35 @@ function trimDubberFromTitle(raw) {
     t = t.replace(new RegExp("\\s*[-\\u2013\\u2014:]\\s*(" + DUBBER_TITLE_BARE + ")\\s*$", "i"), "");
     t = t.replace(new RegExp("\\s+(" + DUBBER_TITLE_BARE + ")\\s*$", "i"), "");
     t = t.replace(/\s*[-\u2013\u2014]*\s*(\d+)\s*(?:final|finale)\s*$/i, " $1");
-    t = t.replace(/\s*[-\u2013\u2014]*\s*(\d+)\s*[ab]\s*$/i, " $1");
     t = t.replace(/\s+[-\u2013\u2014:]\s*$/, "").trim();
     if (t === before) break;
   }
   return t || String(raw == null ? "" : raw).trim();
 }
 
-/* SEASON / PART GROUPING (display-only): season-numbered series rows
-   ("Triada 2 - Junior" -> "Triada" + "Season 2") and letter-part movie rows
+/* SEASON / PART GROUPING (display-only): episode-numbered series rows
+   ("Triada 2 - Junior" -> "Triada" + "Episode 2") and letter-part movie rows
    ("Mumbai Saga B" -> "Mumbai Saga" + "Part B") parent under their base
    title with a badge instead of posing as standalone titles. Conservative
-   on purpose so real titles stay intact: the season number must follow a
+   on purpose so real titles stay intact: the numeric marker must follow a
    separator (so "Blade Runner 2099" and "The 100" never match), the series
    base must contain a letter, and a bare part letter needs a 2+ word base
    (so "Plan B" and "Super 8" never match). Shared with lib/layout.js. */
 function titleGroupOf(raw, type) {
   const t = trimDubberFromTitle(raw);
   const isSeries = String(type || "").toLowerCase() === "series";
-  let m = t.match(/^(.+?)[\s\-\u2013\u2014:]+(\d{1,2})$/);
-  if (isSeries && m && /[a-z]/i.test(m[1])) {
-    return { base: m[1].replace(/[\s\-\u2013\u2014:]+$/, ""), badge: "Season " + parseInt(m[2], 10) };
+  let m = t.match(/^(.+?)(?:\s*[-:–—]\s*|\s+)(?:season\s*0*(\d{1,2})|s0*(\d{1,2}))(?:\s*[-:–—]\s*|\s+)[\(\[]?(?:pt\.?|part)\s*0*(\d{1,2})[\)\]]?\s*$/i);
+  if (m && /[a-z]/i.test(m[1])) return { base: m[1].trim(), badge: "Part " + parseInt(m[4], 10) };
+  m = t.match(/^(.+?)(?:\s*[-:–—]\s*|\s+)(?:season\s*0*(\d{1,2})|s0*(\d{1,2}))\s*$/i);
+  if (isSeries && m && /[a-z]/i.test(m[1]) && !/^(?:the|a|an)$/i.test(m[1].trim())) {
+    return { base: m[1].replace(/[\s\-\u2013\u2014:]+$/, ""), badge: "Season " + parseInt(m[2] || m[3], 10) };
+  }
+  m = t.match(/^(.+?)[\s\-\u2013\u2014:]+(\d{1,2})$/);
+  if (isSeries && m && /[a-z]/i.test(m[1]) && !/^(?:the|a|an)$/i.test(m[1].trim())) {
+    return { base: m[1].replace(/[\s\-\u2013\u2014:]+$/, ""), badge: "Episode " + parseInt(m[2], 10) };
   }
   m = t.match(/^(.+?)[\s\-\u2013\u2014:]+(?:part\s*)?([abcd])$/i);
-  if (!isSeries && m && /[a-z]/i.test(m[1]) && m[1].trim().split(/\s+/).length >= 2) {
+  if (!isSeries && m && /[a-z]/i.test(m[1]) && m[1].trim().split(/\s+/).length >= 2 && /\bpart\s*[a-d]$/i.test(t)) {
     return { base: m[1].replace(/[\s\-\u2013\u2014:]+$/, ""), badge: "Part " + m[2].toUpperCase() };
   }
   return { base: t, badge: "" };

@@ -8,7 +8,7 @@ function epIsNew(ep) {
   return !!t && Date.now() - t < 7 * 86400000;
 }
 function epDlRaw(ep) {
-  return (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadUrl || parseUniversalLink(ep.url || "").downloadUrl || "";
+  return (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadOverride || ep.downloadUrl || ep.download_url || ep.mirror_url || parseUniversalLink(ep.url || ep.video_url || "").downloadUrl || "";
 }
 function epDownloadUrl(idx) {
   const ep = currentMovie && Array.isArray(currentMovie.episodes) ? currentMovie.episodes[idx] : null;
@@ -165,6 +165,30 @@ function partLetter(i) {
 function partIndex(letter) {
   return "ABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(String(letter || "").toUpperCase());
 }
+function episodePartValue(ep, index) {
+  const raw = ep && (ep.part ?? ep.part_number ?? ep.partNumber ?? ep.episode ?? ep.num);
+  if (typeof raw === "number" && isFinite(raw) && raw > 0) return raw;
+  const value = String(raw == null ? "" : raw).trim();
+  if (/^\d+$/.test(value)) return parseInt(value, 10);
+  if (/^[a-z]$/i.test(value)) return value.toUpperCase().charCodeAt(0) - 64;
+  return index + 1;
+}
+function partLabel(ep, index) {
+  const raw = ep && (ep.part ?? ep.part_number ?? ep.partNumber ?? ep.num ?? ep.episode);
+  return String(raw == null || raw === "" ? index + 1 : raw);
+}
+function partIndexForList(list, part) {
+  const wanted = String(part == null ? "" : part).trim().toUpperCase();
+  const direct = (list || []).findIndex((ep, i) => partLabel(ep, i).toUpperCase() === wanted || String(ep && ep.part || "").toUpperCase() === wanted);
+  if (direct >= 0) return direct;
+  const numeric = parseInt(wanted, 10);
+  if (isFinite(numeric)) {
+    const byNumber = (list || []).findIndex((ep, i) => episodePartValue(ep, i) === numeric);
+    if (byNumber >= 0) return byNumber;
+  }
+  const letter = partIndex(wanted);
+  return letter >= 0 ? letter : 0;
+}
 function partCountFor(m) {
   const l = getMoviePartsList(m);
   return l ? l.length : 0;
@@ -175,11 +199,20 @@ function titleGroupHtml(m) {
   return g.badge ? t + ' <span class="cf-title-badge">' + escapeHtml(g.badge) + "</span>" : t;
 }
 
+function hasMoviePartMarkers(m) {
+  if (!m || !Array.isArray(m.episodes) || m.episodes.length < 2) return false;
+  return m.episodes.some(ep => {
+    if (!ep) return false;
+    if (ep.part != null || ep.part_number != null) return true;
+    if (ep.partNumber != null && ep.num == null && ep.episode == null) return true;
+    return /^part\s+[a-d0-9]+$/i.test(String(ep.title || "").trim());
+  });
+}
 function getMoviePartsList(m) {
   if (!m || m.type !== "movie") return null;
   if (Array.isArray(m.partList) && m.partList.length >= 2) return m.partList;
-  if (Array.isArray(m.episodes) && m.episodes.length >= 2 && (String(m.episodes[0].part || "") === "A" || String(m.episodes[0].part || "") === "1" || m.episodes[0].part === 1)) {
-    return m.episodes;
+  if (hasMoviePartMarkers(m)) {
+    return m.episodes.slice().sort((a, b) => episodePartValue(a, 0) - episodePartValue(b, 0));
   }
   if (m.partA && m.partB) {
     return [m.partA, m.partB];
@@ -203,7 +236,7 @@ function vipSplitHtml(m) {
   let labels = [];
   const parts = getMovieParts(m);
   if (parts) {
-    labels = parts.list.map((_, i) => `Part ${partLetter(i)}`);
+    labels = parts.list.map((ep, i) => `Part ${partLabel(ep, i)}`);
   } else if (m.type === "series" && Array.isArray(m.episodes) && m.episodes.length) {
     labels = m.episodes.map((_, i) => `Ep ${i + 1}`);
   } else {
@@ -307,14 +340,16 @@ function rowDubberKey(x){return rowDubberSlug(x)||"-";}
 function findMovieByWatchSlug(slug){
   const s = String(slug || "").toLowerCase().replace(/^-+|-+$/g, "");
   if (!s) return null;
+  const titlesFor = x => [x && x.title].concat(x && Array.isArray(x.watchAliases) ? x.watchAliases : []);
+  const matches = (x, slug) => titlesFor(x).some(title => movieSlugFor(title) === slug);
   const mm = /^(.+?)-by-([a-z0-9-]+)$/.exec(s);
   if (mm) {
-    const hit = MOVIES.find(x => movieSlugFor(x && x.title) === mm[1] && rowDubberSlug(x) === mm[2]);
+    const hit = MOVIES.find(x => matches(x, mm[1]) && rowDubberSlug(x) === mm[2]);
     if (hit) return hit;
   }
-  const list = MOVIES.filter(x => movieSlugFor(x && x.title) === s).slice()
+  const list = MOVIES.filter(x => matches(x, s)).slice()
     .sort((a, b) => (parseInt(b && b.id, 10) || 0) - (parseInt(a && a.id, 10) || 0));
-  const ok = x => x && (String(x.watchUrl || "").trim() || String(x.downloadUrl || "").trim() || String(x.downloadOverride || "").trim());
+  const ok = x => x && (String(x.watchUrl || x.video_url || "").trim() || String(x.downloadUrl || x.download_url || "").trim() || String(x.downloadOverride || x.mirror_url || "").trim());
   const hasImg = x => x && String(x.img || x.poster || "").trim();
   return list.find(ok) || list.find(hasImg) || list[0] || null;
 }
@@ -477,19 +512,28 @@ document.addEventListener("click",function(e){
 const FAV_KEY = "camaflix_favorites_v1";
 let favSet = (function(){try{const raw=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");return new Set(Array.isArray(raw)?raw.map(String):[]);}catch(e){return new Set();}})();
 function saveFavs(){try{localStorage.setItem(FAV_KEY,JSON.stringify([...favSet]));}catch(e){}}
+function favTitles(title) {
+  const row = MOVIES.find(m => m && (m.title === title || (Array.isArray(m.watchAliases) && m.watchAliases.includes(title))));
+  return row ? [row.title].concat(Array.isArray(row.watchAliases) ? row.watchAliases : []) : [title];
+}
+function favActive(title) {
+  return favTitles(title).some(t => favSet.has(t));
+}
 function toggleFav(title,ev){
   if(ev){try{ev.preventDefault();ev.stopPropagation();}catch(e0){}}
   const t=String(title||"");if(!t)return false;
-  if(favSet.has(t))favSet.delete(t);else favSet.add(t);
+  const titles=favTitles(t);const wasActive=titles.some(x=>favSet.has(x));
+  titles.forEach(x=>{if(wasActive)favSet.delete(x);});
+  if(!wasActive)favSet.add(titles[0]);
   saveFavs();syncFavMarks();paintFavBadge();
   const el=ev&&ev.currentTarget;
   if(el&&el.classList){el.classList.add("pop");setTimeout(function(){el.classList.remove("pop");},340);}
-  return favSet.has(t);
+  return !wasActive;
 }
 function syncFavMarks(){
   try{
     document.querySelectorAll("[data-fav]").forEach(function(el){
-      const on=favSet.has(el.getAttribute("data-fav"));
+      const on=favActive(el.getAttribute("data-fav"));
       el.classList.toggle("on",on);
       el.textContent=on?"\u2665":"\u2661";
       el.setAttribute("aria-pressed",on?"true":"false");
@@ -501,7 +545,7 @@ function paintFavBadge(){
 }
 function renderFavorites(){
   const grid=document.getElementById("favGrid");if(!grid)return;
-  const list=MOVIES.filter(m=>favSet.has(m.title));
+  const list=MOVIES.filter(m=>favActive(m.title));
   grid.innerHTML=list.length?list.map(m=>card(m,{fav:true})).join(""):`<div class="empty-state" style="grid-column:1/-1">${icon("heart-o", 15)} No favourites yet. Tap the heart on a movie you love to add it here.</div>`;
   paintFavBadge();syncFavMarks();
 }
@@ -564,9 +608,23 @@ function cardAgo(m){
   const y = Math.floor(d / 365);
   return y === 1 ? "last year" : y + " years ago";
 }
+function cardFavButton(m){
+  const safeTitle = (m.title || "").replace(/'/g, "\\'");
+  const favAttr = escapeHtml(m.title).replace(/"/g, "&quot;");
+  return `<span class="fav-btn fav-btn-sm" role="button" aria-label="Shyira kuri My List" aria-pressed="false" data-fav="${favAttr}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${safeTitle}',event)">${icon("heart-o", 14)}</span>`;
+}
+function cardDubberBadge(m){
+  const badge = renderDubberBadge(m.dubber, false, false);
+  const name = String(m.dubber || "").trim();
+  if (!name || name.toLowerCase() === "unknown") return badge;
+  const href = "/umusobanuzi/" + dubberSlugFor(name);
+  return badge.replace('<span class="dubber-pill"', `<span class="dubber-pill" role="link" tabindex="0" data-href="${href}" onclick="event.preventDefault();event.stopPropagation();location.href=this.dataset.href" onkeydown="if(event.key==='Enter'){event.preventDefault();location.href=this.dataset.href}"`);
+}
 function cardFoot(m){
   const time = cardAgo(m);
-  return `<span class="card-foot">${renderDubberBadge(m.dubber, false, false)}${time ? `<span class="card-time">${time}</span>` : ""}</span>`;
+  const rating = Number(m.rating) > 0 ? `<span class="card-rating">${icon("star", 11)} ${escapeHtml(m.rating)}</span>` : "";
+  const fresh = movieIsFresh(m) ? `<span class="card-new">NEW</span>` : "";
+  return `<span class="card-foot card-footer">${cardDubberBadge(m)}${rating}${fresh}${time ? `<span class="card-time">${time}</span>` : ""}${cardFavButton(m)}</span>`;
 }
 
 /* Meta line under a title: YEAR • COUNTRY • GENRE — nothing else.
@@ -587,8 +645,6 @@ function metaLine(m, extraHtml) {
 function rowCard(m, opts) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
   const isErotic = String(m.genre || "").toLowerCase() === "erotic";
-  const favAttr = escapeHtml(m.title).replace(/"/g, "&quot;");
-  const fav = opts && opts.fav ? '<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="' + favAttr + '" onclick="event.preventDefault();event.stopPropagation();toggleFav(\'' + safeTitle + '\',event)">' + icon("heart-o", 15) + "</span>" : "";
   let meta = "";
   if (m.comingSoon || m.coming_soon) {
     meta = metaLine(m, '<span class="meta-red">Coming Soon</span>');
@@ -598,7 +654,6 @@ function rowCard(m, opts) {
   if (m.comingSoon || m.coming_soon) {
     return `<a class="row-card" href="${watchPathFor(m, 1)}">
     <span class="row-tag soon">${icon("clock", 12)} COMING SOON</span>
-    ${fav}
         <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(trimDubberFromTitle(m.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h4>${titleGroupHtml(m)}${isErotic ? adultTag() : ""}</h4>
     <p>${meta}</p>
@@ -606,7 +661,6 @@ function rowCard(m, opts) {
   </a>`;
   }
   return `<a class="row-card" href="${watchPathFor(m, 1)}">
-    ${fav}
         <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(trimDubberFromTitle(m.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h4>${titleGroupHtml(m)}${isErotic ? adultTag() : ""}</h4>
     <p>${meta}</p>
@@ -618,12 +672,9 @@ function card(m, opts) {
   const safeTitle = (m.title || "").replace(/'/g, "\\'");
   const isErotic = String(m.genre || "").toLowerCase() === "erotic";
   const parts = getMovieParts(m);
-  const favAttr = escapeHtml(m.title).replace(/"/g, "&quot;");
-  const fav = opts && opts.fav ? '<span class="fav-btn" role="button" aria-label="Shyira kuri My List" data-fav="' + favAttr + '" onclick="event.preventDefault();event.stopPropagation();toggleFav(\'' + safeTitle + '\',event)">' + icon("heart-o", 15) + "</span>" : "";
   if (m.comingSoon || m.coming_soon) {
     return `<a class="card" href="${watchPathFor(m, 1)}">
     <span class="${m.type === "series" ? "series-tag" : "part-tag"} soon">${icon("clock", 12)} COMING SOON</span>
-    ${fav}
         <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(trimDubberFromTitle(m.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h3>${titleGroupHtml(m)}${isErotic ? adultTag() : ""}</h3>
     <p>${metaLine(m, '<span class="meta-red">Coming Soon</span>')}</p>
@@ -631,7 +682,6 @@ function card(m, opts) {
   </a>`;
   }
   return `<a class="card" href="${watchPathFor(m, 1)}">
-    ${fav}
         <span class="card-poster">${genreTag(m)}<img src="${posterUrl(m.img, 400)}" alt="${escapeHtml(trimDubberFromTitle(m.title))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=fallbackPoster('${safeTitle}')">${countPill(m)}</span>
     <h3>${titleGroupHtml(m)}${isErotic ? adultTag() : ""}</h3>
     <p>${metaLine(m)}</p>
