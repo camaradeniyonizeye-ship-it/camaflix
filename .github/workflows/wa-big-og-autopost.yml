@@ -42,16 +42,23 @@ jobs:
             wa-session-
 
       - name: Bootstrap session from private release (first run only)
+        id: bootstrap
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ ! -d wa-session ] || [ -z "$(ls -A wa-session 2>/dev/null)" ]; then
-            echo "No cached session — downloading the wa-session release asset..."
-            gh release download wa-session --repo "$GITHUB_REPOSITORY" --pattern "wa-session.zip" --output wa-session.zip
-            unzip -q wa-session.zip -d .
-            echo "Session bootstrapped. It is now cached for the next runs."
+            echo "No cached session — trying the wa-session release asset..."
+            if gh release download wa-session --repo "$GITHUB_REPOSITORY" --pattern "wa-session.zip" --output wa-session.zip 2>/dev/null; then
+              unzip -q wa-session.zip -d .
+              echo "Session bootstrapped. It is now cached for the next runs."
+              echo "available=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "available=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::No WhatsApp Web session yet. ONE-TIME setup: run 'node scripts/wa-login.mjs' on your computer, scan the QR with your phone, then upload wa-session.zip as a release asset named 'wa-session'. Skipping this run until then."
+            fi
           else
             echo "Cached session found."
+            echo "available=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Install dependencies
@@ -67,6 +74,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Post big OG links via WhatsApp Web
+        if: steps.bootstrap.outputs.available != 'false'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
