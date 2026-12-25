@@ -365,7 +365,11 @@ function switchServer(serverNum) {
     return;
   }
 
-  const rawDl2 = currentMovie.downloadOverride || currentMovie.downloadUrl || currentMovie.download_url || currentMovie.mirror_url || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
+  const hasEpisodes = currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0;
+  const activeEpisode = hasEpisodes ? currentMovie.episodes[currentEpIndex] : null;
+  const groupedRow = Array.isArray(currentMovie.watchAliases) && currentMovie.watchAliases.length > 0;
+  const rowDownload2 = currentMovie.downloadOverride || currentMovie.downloadUrl || currentMovie.download_url || currentMovie.mirror_url || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
+  const rawDl2 = activeEpisode ? epDlRaw(activeEpisode) || (!groupedRow ? rowDownload2 : "") : rowDownload2;
   const dlRaw2 = deadStreamUrl(rawDl2) ? "" : rawDl2;
   markDl(dlBtn, dlRaw2 || "#", `${currentMovie.title}-Camaflix.mp4`);
   dlBtn.style.display = dlRaw2 ? "" : "none";
@@ -373,8 +377,7 @@ function switchServer(serverNum) {
 
   const s1b = document.getElementById("serverBtn1");
   const s2b = document.getElementById("serverBtn2");
-  const hasEpisodes = currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0;
-  const srv2 = server2SrvPlayUrl(currentMovie, null);
+  const srv2 = server2SrvPlayUrl(currentMovie, activeEpisode);
   if (s1b) s1b.style.display = (hasEpisodes || watchSrcFor(currentMovie)) ? "" : "none";
   if (s2b) s2b.style.display = srv2 ? "" : "none";
   if (serverNum === 2) {
