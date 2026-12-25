@@ -185,8 +185,9 @@ async function openMovie(title, autoPlay = false, opts = null) {
   } catch (e) {}
   
   const parts = getMovieParts(m);
+  if (parts) activePart = partLabel(parts.list[0], 0);
   const g0 = titleGroupOf(m.title, m.type);
-  document.getElementById("wTitle").innerText = parts ? `${toTitleCase(g0.base)} (Part A)` : `${toTitleCase(g0.base)}${g0.badge ? " (" + g0.badge + ")" : ""}`;
+  document.getElementById("wTitle").innerText = parts ? `${toTitleCase(g0.base)} (Part ${activePart})` : `${toTitleCase(g0.base)}${g0.badge ? " (" + g0.badge + ")" : ""}`;
   document.getElementById("wTitle2").innerText = toTitleCase(titleGroupOf(m.title, m.type).base);
   
   /* SSR already rendered this exact pill with the dubber's photo — re-building
@@ -307,17 +308,17 @@ async function openMovie(title, autoPlay = false, opts = null) {
 function renderPartTabs(list) {
   const wrap = document.getElementById("partTabs");
   if (!wrap) return;
-  wrap.innerHTML = (list || []).map((_, i) => {
-    const L = partLetter(i);
-    return `<button class="part-tab${i === 0 ? " active" : ""}" id="partBtn_${i}" onclick="switchMoviePart('${L}')">Part ${L}</button>`;
+  wrap.innerHTML = (list || []).map((ep, i) => {
+    const label = partLabel(ep, i).replace(/'/g, "\\'");
+    return `<button class="part-tab${i === 0 ? " active" : ""}" id="partBtn_${i}" onclick="switchMoviePart('${label}')">Part ${escapeHtml(label)}</button>`;
   }).join("");
 }
 function switchMoviePart(part) {
   if (!currentMovie) return;
   const parts = getMovieParts(currentMovie);
   if (!parts) return;
-  activePart = part;
-  const pIdx = Math.max(partIndex(part), 0);
+  const pIdx = partIndexForList(parts.list, part);
+  activePart = partLabel(parts.list[pIdx], pIdx);
   (parts.list || []).forEach((_, i) => {
     const btn = document.getElementById("partBtn_" + i);
     if (btn) btn.classList.toggle("active", i === pIdx);
@@ -351,8 +352,10 @@ function playEpisode(index, el) {
   document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
   if (el) el.classList.add("active");
   const iframe = document.getElementById("drivePlayer");
-  let src = (activeServer === 2 && currentMovie.telegramUrl && !ep.url) ? currentMovie.telegramUrl : ep.url;
-  if (!src) src = parseUniversalLink(ep.dl || ep.downloadUrl || "").watchUrl || "";
+  const episodeWatch = ep.url || ep.watchUrl || ep.video_url || ep.embed_url || "";
+  const episodeTelegram = ep.telegramUrl || ep.telegram_url || currentMovie.telegramUrl || currentMovie.telegram_url || "";
+  let src = (activeServer === 2 && episodeTelegram && !episodeWatch) ? episodeTelegram : episodeWatch;
+  if (!src) src = parseUniversalLink(ep.dl || ep.downloadUrl || ep.download_url || ep.mirror_url || "").watchUrl || "";
   if (activeServer === "vip") {
     const vips = getVipUrls(currentMovie);
     if (vips.length) src = vips[Math.min(index, vips.length - 1)];

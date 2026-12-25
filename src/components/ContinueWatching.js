@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 const PROGRESS_KEY = "camaflix_progress_v1";
-const CATALOG_KEY = "camaflix_movies_cache_v5";
+const CATALOG_KEY = "camaflix_movies_cache_v6";
 
 function readStorage(key, fallback) {
   try {
@@ -51,8 +51,11 @@ function buildItems() {
   const byTitle = new Map();
   rows.forEach(function (row) {
     if (!row || !row.title) return;
-    const key = titleKey(row.title);
-    if (!byTitle.has(key)) byTitle.set(key, row);
+    const titles = [row.title].concat(Array.isArray(row.watchAliases) ? row.watchAliases : []);
+    titles.forEach(function (title) {
+      const key = titleKey(title);
+      if (key && !byTitle.has(key)) byTitle.set(key, row);
+    });
   });
   return Object.keys(progress || {}).map(function (title) {
     const state = progress[title] || {};

@@ -136,8 +136,8 @@ async function loadMoviesFromCloud(options = {}) {
   };
   if (!fresh) {
     try {
-      const cachedAt = Number(localStorage.getItem("camaflix_movies_cache_v5_ts")) || 0;
-      const cachedRows = JSON.parse(localStorage.getItem("camaflix_movies_cache_v5")) || [];
+      const cachedAt = Number(localStorage.getItem("camaflix_movies_cache_v6_ts")) || 0;
+      const cachedRows = JSON.parse(localStorage.getItem("camaflix_movies_cache_v6")) || [];
       if (cachedRows.length > 100 && Date.now() - cachedAt < 6 * 60 * 60 * 1000) {
         paint(cachedRows, true);
         return;
@@ -172,8 +172,10 @@ async function loadMoviesFromCloud(options = {}) {
     all = dedupeById(all);
     if (!dbOnly) {
       try {
-        localStorage.setItem("camaflix_movies_cache_v5", JSON.stringify(all));
-        localStorage.setItem("camaflix_movies_cache_v5_ts", String(Date.now()));
+        localStorage.setItem("camaflix_movies_cache_v6", JSON.stringify(all));
+        localStorage.setItem("camaflix_movies_cache_v6_ts", String(Date.now()));
+        localStorage.removeItem("camaflix_movies_cache_v5");
+        localStorage.removeItem("camaflix_movies_cache_v5_ts");
         localStorage.removeItem("camaflix_movies_cache_v4");
         localStorage.removeItem("camaflix_movies_cache_v4_ts");
         localStorage.removeItem("camaflix_movies_cache_v2");
@@ -183,7 +185,7 @@ async function loadMoviesFromCloud(options = {}) {
     paint(all, true);
   } else {
     fellBack = true;
-    const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v5")) || [];
+    const offline = JSON.parse(localStorage.getItem("camaflix_movies_cache_v6") || localStorage.getItem("camaflix_movies_cache_v5") || "[]") || [];
     paint(offline.length ? offline : DEFAULT_MOVIES, false);
     window.CATALOG_FINAL = true;
   }
@@ -502,9 +504,11 @@ function deadStreamUrl(u) { return PURGED_BUNNY_RE.test(String(u || "")); }
 
 function watchSrcFor(m) {
   if (!m) return "";
-  const w = (m.watchUrl || "").trim();
+  const firstEpisode = Array.isArray(m.episodes) && m.episodes.length ? m.episodes[0] : null;
+  const episodeUrl = firstEpisode ? String(firstEpisode.url || firstEpisode.watchUrl || firstEpisode.video_url || "").trim() : "";
+  const w = (m.watchUrl || m.video_url || m.embed_url || episodeUrl || "").trim();
   if (w && !PURGED_BUNNY_RE.test(w)) return w;
-  const dl = parseUniversalLink(m.downloadOverride || m.downloadUrl || "");
+  const dl = parseUniversalLink(m.downloadOverride || m.downloadUrl || m.download_url || m.mirror_url || "");
   /* A purged-Bunny download link re-embedded by parseUniversalLink is still a
      purged library — dead player, never a watch source. */
   const dlu = dl.watchUrl || "";
@@ -1016,9 +1020,9 @@ function parseUniversalLink(rawInput) {
 
 function partWatchableUrl(p) {
   if (!p) return "";
-  const direct = (p.watchUrl || p.url || "").trim();
+  const direct = (p.watchUrl || p.video_url || p.embed_url || p.url || "").trim();
   if (direct) return direct;
-  return parseUniversalLink((p.downloadUrl || p.dl || "")).watchUrl || "";
+  return parseUniversalLink((p.downloadOverride || p.downloadUrl || p.download_url || p.mirror_url || p.dl || "")).watchUrl || "";
 }
 function showNoWatchPlaceholder(context) {
   stopDirectVideo();

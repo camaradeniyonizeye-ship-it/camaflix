@@ -1753,7 +1753,6 @@ header nav a{white-space:nowrap}
 .card-rating{color:#ffcc00}
 .card-new{color:#ff4d4d;letter-spacing:.04em}
 .card-footer .fav-btn{position:static;top:auto;right:auto;width:28px;height:28px;min-width:28px;margin-left:auto}
-.card-poster .cf-count-pill{top:8px;right:8px;bottom:auto;left:auto;transform:none;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){
   .cf-new-release-inline{width:calc(100% - 24px);margin-bottom:14px;padding:8px 10px}
   .cf-new-release-inline .cf-nr-poster{width:32px;height:46px}

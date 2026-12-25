@@ -273,11 +273,12 @@ async function playVipSrc(raw) {
    Mega, Telegram, dead anonsharing) are download-only, never a video src. */
 function server2SrvPlayUrl(row, partObj) {
   if (!row) return "";
-  const part2 = partObj ? String(partObj.server2Url || "").trim() : "";
+  const part2 = partObj ? String(partObj.server2Url || partObj.server2_url || partObj.mirror_url || partObj.downloadOverride || "").trim() : "";
   if (part2) return part2;
-  const tg = String(row.telegramUrl || "").trim();
+  const partTelegram = partObj ? String(partObj.telegramUrl || partObj.telegram_url || "").trim() : "";
+  const tg = String(partTelegram || row.telegramUrl || row.telegram_url || "").trim();
   if (tg) return absoluteUrl(tg);
-  const raw = absoluteUrl(String(row.downloadOverride || "").trim());
+  const raw = absoluteUrl(String((partObj && (partObj.downloadOverride || partObj.mirror_url)) || row.downloadOverride || row.mirror_url || "").trim());
   if (!raw || !/^https?:\/\//i.test(raw)) return "";
   if (/mediafire\.com|mega\.nz|t\.me\/|telegram\.org|youtube\.com|youtu\.be|anonsharing\.com|burstcloud\.co/i.test(raw)) return "";
   const dl = parseUniversalLink(raw).downloadUrl || "";
@@ -314,7 +315,7 @@ function switchServer(serverNum) {
       return;
     }
     const parts = getMovieParts(currentMovie);
-    const vIdx = parts ? Math.max(partIndex(activePart), 0) : 0;
+    const vIdx = parts ? partIndexForList(parts.list, activePart) : 0;
     playVipSrc(vips[Math.min(vIdx, vips.length - 1)]);
     return;
   }
@@ -337,9 +338,10 @@ function switchServer(serverNum) {
   // watermark burning. No other change needed.
 
   if (parts) {
-    const selectedPart = parts.list[Math.max(partIndex(activePart), 0)] || parts.partA;
+    const selectedPart = parts.list[partIndexForList(parts.list, activePart)] || parts.partA;
     const pw = partWatchableUrl(selectedPart);
-    const dlRaw = currentMovie.downloadOverride || selectedPart.downloadUrl || parseUniversalLink(selectedPart.dl || pw || "").downloadUrl || "";
+    const partDl = parseUniversalLink(selectedPart.dl || pw || "").downloadUrl || "";
+    const dlRaw = selectedPart.downloadOverride || selectedPart.mirror_url || selectedPart.downloadUrl || selectedPart.download_url || partDl || currentMovie.downloadOverride || currentMovie.download_url || currentMovie.mirror_url || "";
     markDl(dlBtn, dlRaw || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
     dlBtn.style.display = dlRaw ? "" : "none";
     dlBtn.innerText = `Download Part ${activePart}`;
@@ -359,7 +361,7 @@ function switchServer(serverNum) {
     return;
   }
 
-  const rawDl2 = currentMovie.downloadOverride || currentMovie.downloadUrl || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
+  const rawDl2 = currentMovie.downloadOverride || currentMovie.downloadUrl || currentMovie.download_url || currentMovie.mirror_url || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
   const dlRaw2 = deadStreamUrl(rawDl2) ? "" : rawDl2;
   markDl(dlBtn, dlRaw2 || "#", `${currentMovie.title}-Camaflix.mp4`);
   dlBtn.style.display = dlRaw2 ? "" : "none";
