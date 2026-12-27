@@ -138,7 +138,11 @@ async function loadMoviesFromCloud(options = {}) {
     try {
       const cachedAt = Number(localStorage.getItem("camaflix_movies_cache_v6_ts")) || 0;
       const cachedRows = JSON.parse(localStorage.getItem("camaflix_movies_cache_v6")) || [];
-      if (cachedRows.length > 100 && Date.now() - cachedAt < 6 * 60 * 60 * 1000) {
+      /* 24h cache window: a returning visitor replays the catalog snapshot
+         from their device instead of re-pulling ~5 MB from Supabase — the
+         egress budget that restricted Server 1. Catalog edits still reach
+         everyone on their next daily visit. */
+      if (cachedRows.length > 100 && Date.now() - cachedAt < 24 * 60 * 60 * 1000) {
         paint(cachedRows, true);
         return;
       }
