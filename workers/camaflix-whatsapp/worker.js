@@ -37,13 +37,18 @@ const VIP_PLANS = [
   { days: 365, label: "Annual Ultra", amountRwf: 12000 },
 ];
 
-/* Same slug algorithm as the site (movieSlugFor) — the movies/series tables
-   have NO slug column, so links are computed from the title. */
+/* Prefer the stored slug; normalized title and numeric id are fallbacks. */
 function slugify(t) {
-  return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return String(t || "")
+    .replace(/&(?:amp|#0*38|#x0*26);?/gi, "&")
+    .replace(/&#(?:\d+|x[0-9a-f]+);?/gi, " ")
+    .replace(/&[a-z][a-z0-9]+;?/gi, " ")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 function watchLink(m) {
-  const slug = slugify(m.title);
+  const slug = slugify(m.slug) || slugify(m.title) || String(m.id || "");
   return m.type === "series" ? `${SITE_URL}/watch/tv/${slug}/1/1` : `${SITE_URL}/watch/${slug}`;
 }
 
@@ -568,13 +573,18 @@ async function searchSupabaseCatalog(query, env) {
     for (const node of ordered) {
       const endpoint =
         `${node.url}/rest/v1/${table}` +
-        `?select=title,type,dubber,year` +
+        `?select=id,slug,title,type,dubber,year` +
         `&or=(title.ilike.*${encodeURIComponent(cleaned)}*,dubber.ilike.*${encodeURIComponent(cleaned)}*)` +
         `&limit=3`;
       try {
-        const resp = await fetch(endpoint, {
+        let resp = await fetch(endpoint, {
           headers: { apikey: node.key, Authorization: `Bearer ${node.key}` },
         });
+        if (resp.status === 400) {
+          resp = await fetch(endpoint.replace("id,slug,title", "id,title"), {
+            headers: { apikey: node.key, Authorization: `Bearer ${node.key}` },
+          });
+        }
         if (resp.ok) {
           const rows = await resp.json();
           if (Array.isArray(rows) && rows.length > 0) return rows;
