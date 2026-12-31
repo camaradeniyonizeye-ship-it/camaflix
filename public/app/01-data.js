@@ -150,26 +150,36 @@ async function loadMoviesFromCloud(options = {}) {
   }
   let fellBack = false;
   let all = [];
-  try {
-    const url = "/api/catalog?slim=1" + (fresh ? "&refresh=" + Date.now() : "");
-    const r = await fetch(url, { headers: { accept: "application/json" }, cache: fresh ? "no-store" : "default" });
+  const readCatalog = async (refresh) => {
+    const headers = { accept: "application/json" };
+    if (refresh) headers["x-camaflix-refresh"] = "1";
+    const url = "/api/catalog?slim=1" + (refresh ? "&refresh=" + Date.now() : "");
+    const r = await fetch(url, { headers, cache: refresh ? "no-store" : "default" });
     if (!r.ok) throw new Error("catalog HTTP " + r.status);
     const payload = await r.json();
     if (dbOnly && payload && payload.fallback) throw new Error("catalog fallback is not allowed in the Owner Portal");
-    all = Array.isArray(payload) ? payload : (payload.items || []);
-    if (!Array.isArray(all) || (!all.length && !dbOnly)) throw new Error("empty catalog");
+    const rows = Array.isArray(payload) ? payload : ((payload && payload.items) || []);
+    if (!Array.isArray(rows) || (!rows.length && !dbOnly)) throw new Error("empty catalog");
+    return rows;
+  };
+  try {
+    all = await readCatalog(fresh);
   } catch (err) {
     if (dbOnly) {
       paint([], true);
       return false;
     }
     try {
-      const r = await fetch("/catalog-fallback.json", { headers: { accept: "application/json" } });
-      if (!r.ok) throw new Error("static catalog HTTP " + r.status);
-      const payload = await r.json();
-      all = Array.isArray(payload) ? payload : [].concat(payload.movies || [], payload.series || []);
-    } catch (eStatic) {
-      all = [];
+      all = await readCatalog(false);
+    } catch (retryErr) {
+      try {
+        const r = await fetch("/catalog-fallback.json", { headers: { accept: "application/json" } });
+        if (!r.ok) throw new Error("static catalog HTTP " + r.status);
+        const payload = await r.json();
+        all = Array.isArray(payload) ? payload : [].concat(payload.movies || [], payload.series || []);
+      } catch (eStatic) {
+        all = [];
+      }
     }
   }
   if (all.length || dbOnly) {
