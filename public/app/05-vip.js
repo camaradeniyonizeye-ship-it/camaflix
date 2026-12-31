@@ -24,7 +24,7 @@ async function loadVipDashboard() {
   const momo = document.getElementById("vipDashMomo");
   if (momo && !momo.value) momo.value = localStorage.getItem("camaflix_vip_momo") || "";
   const tBody = document.getElementById("vipDashPayments");
-  if (tBody && _supabase) {
+  if (tBody) {
     try {
       const mine = await fetch("/api/admin", {
         method: "POST",
@@ -214,7 +214,6 @@ async function activateVipDevice() {
     if (currentMovie) switchServer("vip"); else show("home");
     return;
   }
-  if (!_supabase) { alert("VIP activation needs internet. Check your connection and try again."); return; }
   try {
     /* Activation runs server-side via the admin endpoint's vip scope: the
        visitor only ever sends their code and device id, so token codes and
@@ -342,10 +341,10 @@ function switchServer(serverNum) {
   if (parts) {
     const selectedPart = parts.list[partIndexForList(parts.list, activePart)] || parts.partA;
     const pw = partWatchableUrl(selectedPart);
-    const partDl = parseUniversalLink(selectedPart.dl || pw || "").downloadUrl || "";
+    const partDl = parseUniversalLink(selectedPart.dl || selectedPart.url || selectedPart.watchUrl || pw || "").downloadUrl || "";
     const grouped = Array.isArray(currentMovie.watchAliases) && currentMovie.watchAliases.length > 0;
-    const rowDownload = grouped ? "" : currentMovie.downloadOverride || currentMovie.download_url || currentMovie.mirror_url || "";
-    const dlRaw = selectedPart.downloadOverride || selectedPart.mirror_url || selectedPart.downloadUrl || selectedPart.download_url || partDl || rowDownload;
+    const rowDownload = grouped ? "" : currentMovie.downloadOverride || currentMovie.downloadUrl || currentMovie.download_url || currentMovie.mirror_url || currentMovie.watchUrl || currentMovie.video_url || currentMovie.videoUrl || currentMovie.telegramUrl || "";
+    const dlRaw = selectedPart.downloadOverride || selectedPart.mirror_url || selectedPart.downloadUrl || selectedPart.download_url || selectedPart.url || selectedPart.watchUrl || partDl || rowDownload;
     markDl(dlBtn, dlRaw || "#", `${currentMovie.title}-Part-${activePart}-Camaflix.mp4`);
     dlBtn.style.display = dlRaw ? "" : "none";
     dlBtn.innerText = `Download Part ${activePart}`;
@@ -368,7 +367,7 @@ function switchServer(serverNum) {
   const hasEpisodes = currentMovie.type === "series" && currentMovie.episodes && currentMovie.episodes.length > 0;
   const activeEpisode = hasEpisodes ? currentMovie.episodes[currentEpIndex] : null;
   const groupedRow = Array.isArray(currentMovie.watchAliases) && currentMovie.watchAliases.length > 0;
-  const rowDownload2 = currentMovie.downloadOverride || currentMovie.downloadUrl || currentMovie.download_url || currentMovie.mirror_url || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
+  const rowDownload2 = currentMovie.downloadOverride || currentMovie.downloadUrl || currentMovie.download_url || currentMovie.mirror_url || currentMovie.watchUrl || currentMovie.video_url || currentMovie.videoUrl || currentMovie.telegramUrl || parseUniversalLink(watchSrcFor(currentMovie) || "").downloadUrl || "";
   const rawDl2 = activeEpisode ? epDlRaw(activeEpisode) || (!groupedRow ? rowDownload2 : "") : rowDownload2;
   const dlRaw2 = deadStreamUrl(rawDl2) ? "" : rawDl2;
   markDl(dlBtn, dlRaw2 || "#", `${currentMovie.title}-Camaflix.mp4`);
@@ -577,9 +576,9 @@ function openVipModal(plan) {
     const ussdAirtel = "*182*8*1*881599372*" + amount + "#";
     const ussdDirect = "*182*1*1*0798373539*" + amount + "#";
     ussdBox.innerHTML =
-      '<a class="watch" style="background:#ffcc00;color:#000;text-decoration:none;display:block" data-ussd="' + ussdMomo + '" href="' + vipUssdTel(ussdMomo) + '">&#128222; Pay ' + amount + " RWF — Dial MTN MoMo (one tap)</a>" +
-      '<a class="watch" style="background:#e40000;color:#fff;text-decoration:none;display:block" data-ussd="' + ussdAirtel + '" href="' + vipUssdTel(ussdAirtel) + '">&#128222; Pay ' + amount + " RWF — Dial Airtel Money (one tap)</a>" +
-      '<a class="ghost" style="text-decoration:none;display:block" data-ussd="' + ussdDirect + '" href="' + vipUssdTel(ussdDirect) + '">&#128222; Pay from any MTN line to 0798373539</a>';
+      '<a class="watch" style="background:#ffcc00;color:#000;text-decoration:none;display:block" data-ussd="' + ussdMomo + '" href="' + vipUssdTel(ussdMomo) + '">'+ icon("phone-call", 14) +' Pay ' + amount + " RWF — Dial MTN MoMo (one tap)</a>" +
+      '<a class="watch" style="background:#e40000;color:#fff;text-decoration:none;display:block" data-ussd="' + ussdAirtel + '" href="' + vipUssdTel(ussdAirtel) + '">'+ icon("phone-call", 14) +' Pay ' + amount + " RWF — Dial Airtel Money (one tap)</a>" +
+      '<a class="ghost" style="text-decoration:none;display:block" data-ussd="' + ussdDirect + '" href="' + vipUssdTel(ussdDirect) + '">'+ icon("phone-call", 14) +' Pay from any MTN line to 0798373539</a>';
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
     if (!isMobile && ussdHelper) {
       /* Desktop fallback: no dialer — show the exact USSD code to dial manually. */

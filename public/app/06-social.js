@@ -1,14 +1,17 @@
 // --- CLOUD LIKES & RATINGS (one per device per movie) ---
 async function loadLikeState(title) {
   const btn = document.getElementById("wLikeBtn");
-  if (!_supabase) { if (btn) btn.style.display = "none"; return; }
   if (btn) { btn.style.display = ""; btn.disabled = true; btn.innerHTML = icon("heart-o", 15) + " Like"; }
   try {
-    const { count, error } = await _supabase.from('likes').select('id', { count: 'exact', head: true }).eq('movie', title);
-    if (!error) LIKE_COUNTS[title] = count || 0;
-    const { data: mine, error: e2 } = await _supabase.from('likes').select('id').eq('movie', title).eq('device', deviceId());
-    if (!e2 && Array.isArray(mine)) {
-      if (mine.length) LIKED_SET.add(title); else LIKED_SET.delete(title);
+    const r = await fetch("/api/tournament", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "like-state", movie: title, device: deviceId() })
+    });
+    const j = await r.json().catch(() => null);
+    if (j && !j.error) {
+      LIKE_COUNTS[title] = j.count || 0;
+      if (j.liked) LIKED_SET.add(title); else LIKED_SET.delete(title);
     }
   } catch (err) {}
   if (btn) { btn.disabled = false; updateLikeBtn(title); }
@@ -50,18 +53,20 @@ async function toggleLike() {
 }
 
 async function loadEngagementFromCloud() {
-  if (!_supabase) return;
   try {
-    const { data, error } = await _supabase.from('ratings').select('movie,value,device').limit(2000);
-    if (!error && Array.isArray(data) && data.length) {
-      CLOUD_RATINGS = data;
-      /* Guarded: renderAllCatalogs (07-admin) is absent on public pages;
-         without the guard updateRatingDisplay() below never ran. */
+    const r = await fetch("/api/tournament", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "ratings", movie: currentMovie ? currentMovie.title : "", device: deviceId() })
+    });
+    const j = await r.json().catch(() => null);
+    if (j && Array.isArray(j.items)) {
+      CLOUD_RATINGS = j.items;
       if (typeof renderAllCatalogs === "function") { try { renderAllCatalogs(); } catch (eRAC3) {} }
       updateRatingDisplay();
     }
   } catch (err) {}
-  loadCommentsFromCloud();
+  await loadCommentsFromCloud();
   loadAdsFromCloud();
 }
 
@@ -81,14 +86,17 @@ function renderRateWidget() {
 
 async function rateMovie(stars) {
   if (!currentMovie) return;
-  if (!_supabase) { alert("Ratings need the cloud connection — check your internet."); return; }
   const title = currentMovie.title;
   const value = stars * 2;
   try {
-    await _supabase.from('ratings').delete().eq('movie', title).eq('device', deviceId());
-    const { error } = await _supabase.from('ratings').insert([{ movie: title, device: deviceId(), value }]);
-    if (error) { alert("Supabase Save Error: " + error.message); return; }
-  } catch (err) { alert("Supabase Save Error: " + err.message); return; }
+    const r = await fetch("/api/tournament", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "rate", movie: title, device: deviceId(), value })
+    });
+    const j = await r.json().catch(() => null);
+    if (!j || !j.ok) { alert("Rating error: " + ((j && j.error) || "network - check your internet.")); return; }
+  } catch (err) { alert("Rating error: network - check your internet."); return; }
   CLOUD_RATINGS = CLOUD_RATINGS.filter(r => !(r.movie === title && r.device === deviceId()));
   CLOUD_RATINGS.push({ movie: title, device: deviceId(), value });
   renderRateWidget();
@@ -324,26 +332,21 @@ function cancelInlineReply() {
 }
 
 async function persistComment(name, text, parent) {
+  if (!currentMovie || !String(name || "").trim() || !String(text || "").trim()) return;
   const localComment = { id: Date.now(), movie: currentMovie.title, name, text, ts: Date.now(), date: new Date().toLocaleString(), parent };
-  if (_supabase) {
-    try {
-      const { data, error } = await _supabase.from('comments').insert([{ movie: currentMovie.title, name, text, parent }]).select();
-      if (error) {
-        alert("Supabase Save Error: " + error.message + " \u2014 comment saved on this device only.");
-        COMMENTS.unshift(localComment);
-        localStorage.setItem("camaflix_comments_v17", JSON.stringify(COMMENTS));
-      } else if (data && data[0]) {
-        const c = data[0];
-        CLOUD_COMMENTS.unshift({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_pinned: !!c.is_pinned, ts: Date.parse(c.created_at) || Date.now(), date: c.created_at ? new Date(c.created_at).toLocaleString() : localComment.date });
-      }
-    } catch (err) {
-      alert("Supabase Save Error: " + err.message + " \u2014 comment saved on this device only.");
-      COMMENTS.unshift(localComment);
-      localStorage.setItem("camaflix_comments_v17", JSON.stringify(COMMENTS));
-    }
-  } else {
+  try {
+    const r = await fetch("/api/tournament", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "comment", movie: currentMovie.title, device: deviceId(), name, text, parent })
+    });
+    const j = await r.json().catch(() => null);
+    if (!j || !j.ok) throw new Error((j && j.error) || "Comment was not saved");
+    CLOUD_COMMENTS.unshift({ id: localComment.id, movie: currentMovie.title, name, text, parent: parent || null, is_pinned: false, ts: Date.now(), date: localComment.date });
+  } catch (err) {
     COMMENTS.unshift(localComment);
     localStorage.setItem("camaflix_comments_v17", JSON.stringify(COMMENTS));
+    alert("Comment saved on this device only. " + (err.message || ""));
   }
 }
 
@@ -374,23 +377,20 @@ function commentKey(c) {
 }
 
 async function loadCommentsFromCloud() {
-  if (!_supabase) return;
+  if (!currentMovie) return;
   try {
-    const { data, error } = await _supabase.from('comments').select('id,movie,name,text,parent,is_pinned,is_global_pinned,created_at').order('id', { ascending: false }).limit(500);
-    if (error || !Array.isArray(data)) return;
-    CLOUD_COMMENTS = data.map(c => ({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_pinned: !!c.is_pinned, is_global_pinned: !!c.is_global_pinned, ts: Date.parse(c.created_at) || 0, date: c.created_at ? new Date(c.created_at).toLocaleString() : "" })).filter(c => !isGlobalPinnedRow(c));
-    try {
-      let gp = await _supabase.from('comments').select('id,movie,name,text,parent,is_global_pinned,created_at').eq('is_global_pinned', true).limit(1);
-      if (gp.error || !gp.data || !gp.data[0]) {
-        gp = await _supabase.from('comments').select('id,movie,name,text,parent,is_global_pinned,created_at').eq('movie', GLOBAL_PIN_MOVIE).limit(1);
-      }
-      if (!gp.error && gp.data && gp.data[0]) {
-        const c = gp.data[0];
-        GLOBAL_PIN_ROW = { id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_global_pinned: true, ts: Date.parse(c.created_at) || 0, date: c.created_at ? new Date(c.created_at).toLocaleString() : "" };
-      } else {
-        GLOBAL_PIN_ROW = null;
-      }
-    } catch (e) { GLOBAL_PIN_ROW = null; }
+    const r = await fetch("/api/tournament", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "comments", movie: currentMovie.title })
+    });
+    const j = await r.json().catch(() => null);
+    if (!j || !Array.isArray(j.items)) return;
+    CLOUD_COMMENTS = j.items.map(c => ({ id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_pinned: !!c.is_pinned, is_global_pinned: !!c.is_global_pinned, ts: Date.parse(c.created_at) || 0, date: c.created_at ? new Date(c.created_at).toLocaleString() : "" })).filter(c => !isGlobalPinnedRow(c));
+    if (j.globalPin) {
+      const c = j.globalPin;
+      GLOBAL_PIN_ROW = { id: c.id, movie: c.movie, name: c.name, text: c.text, parent: c.parent || null, is_global_pinned: true, ts: Date.parse(c.created_at) || 0, date: c.created_at ? new Date(c.created_at).toLocaleString() : "" };
+    } else GLOBAL_PIN_ROW = null;
     await migrateLocalCommentsToCloud();
     renderMovieComments();
   } catch (err) {}

@@ -17,6 +17,7 @@ module.exports = {
   async redirects() {
     return [
       { source: "/index.html", destination: "/", permanent: true },
+      { source: "/favicon.ico", destination: "/icon-192.png", permanent: false },
       { source: "/m/:slug", destination: "/watch/:slug", permanent: true },
       { source: "/interpreters", destination: "/abasobanuzi", permanent: true },
       { source: "/interpreters.html", destination: "/abasobanuzi", permanent: true },
@@ -71,11 +72,11 @@ module.exports = {
       },
       {
         source: "/api/catalog",
-        headers: [{ key: "Cache-Control", value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400" }]
+        headers: [{ key: "Cache-Control", value: "public, max-age=300, s-maxage=1800, stale-while-revalidate=3600" }]
       },
       {
         source: "/api/catalog-stats",
-        headers: [{ key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=600" }]
+        headers: [{ key: "Cache-Control", value: "public, max-age=300, s-maxage=1800, stale-while-revalidate=3600" }]
       }
     ];
   }
