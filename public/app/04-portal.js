@@ -103,7 +103,7 @@ function initHeroSlideshow() {
     const heroPart = parts ? parts.partA : null;
     const heroDlBase = heroPart
       ? (heroPart.downloadUrl || parseUniversalLink(heroPart.dl || partWatchableUrl(heroPart)).downloadUrl || "")
-      : (m.downloadUrl || parseUniversalLink(watchSrcFor(m) || parseUniversalLink((m.episodes && m.episodes[0] && (m.episodes[0].dl || m.episodes[0].url)) || "").watchUrl || "").downloadUrl || "");
+      : (m.downloadUrl || m.watchUrl || m.video_url || m.videoUrl || m.telegramUrl || parseUniversalLink(watchSrcFor(m) || parseUniversalLink((m.episodes && m.episodes[0] && (m.episodes[0].dl || m.episodes[0].url || m.episodes[0].watchUrl)) || "").watchUrl || "").downloadUrl || "");
     const heroDlRaw = m.downloadOverride || heroDlBase;
     const hdBtn = document.getElementById("heroDownloadBtn");
     markDl(hdBtn, heroDlRaw || "#", `${m.title}-Camaflix.mp4`);
@@ -352,11 +352,11 @@ function playEpisode(index, el) {
   document.querySelectorAll(".ep-item").forEach(item => item.classList.remove("active"));
   if (el) el.classList.add("active");
   const iframe = document.getElementById("drivePlayer");
-  const episodeWatch = ep.url || ep.watchUrl || ep.video_url || ep.embed_url || "";
+  const episodeWatch = ep.url || ep.watchUrl || ep.video_url || ep.videoUrl || ep.streamingLink || ep.streaming_link || ep.stream_url || ep.embed_url || "";
   const grouped = Array.isArray(currentMovie.watchAliases) && currentMovie.watchAliases.length > 0;
   const episodeTelegram = ep.telegramUrl || ep.telegram_url || (!grouped ? currentMovie.telegramUrl || currentMovie.telegram_url || "" : "");
   let src = (activeServer === 2 && episodeTelegram && !episodeWatch) ? episodeTelegram : episodeWatch;
-  if (!src) src = parseUniversalLink(ep.dl || ep.downloadUrl || ep.download_url || ep.mirror_url || "").watchUrl || "";
+  if (!src) src = parseUniversalLink(ep.dl || ep.downloadUrl || ep.download_url || ep.mirror_url || ep.telegramUrl || ep.telegram_url || currentMovie.watchUrl || currentMovie.telegramUrl || "").watchUrl || "";
   if (activeServer === "vip") {
     const vips = getVipUrls(currentMovie);
     if (vips.length) src = vips[Math.min(index, vips.length - 1)];

@@ -354,10 +354,10 @@ async function loadCatalog() {
      series), mirrors only if the primary fails or is unconfigured. */
   const jobs = [];
   jobs.push(
-    readTableWithFailover(movieSources(), "movies").then((r) => ({ ...r, kind: "movie" }))
+    readTableWithFailover(movieSources(), "movies", console.log, { select: 'id,title,type,year,genre,genres,dubber,rating,views,country,countries,img,created_at,coming_soon,episodes,"desc","watchUrl","downloadUrl"', order: "created_at.desc", limit: 40 }).then((r) => ({ ...r, kind: "movie" }))
   );
   jobs.push(
-    readTableWithFailover(seriesSources(), "series").then((r) => ({ ...r, kind: "series" }))
+    readTableWithFailover(seriesSources(), "series", console.log, { select: 'id,title,type,year,genre,genres,dubber,rating,views,country,countries,img,created_at,coming_soon,episodes,"desc","watchUrl","downloadUrl"', order: "created_at.desc", limit: 40 }).then((r) => ({ ...r, kind: "series" }))
   );
   const buckets = (await Promise.all(jobs)).filter((b) => b.rows.length > 0);
   for (const b of buckets) {
