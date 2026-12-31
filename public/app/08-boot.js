@@ -170,7 +170,7 @@ function ensureMoreNav() {
   const a = document.createElement("a");
   a.id = "mnav-more";
   a.href = "#";
-  a.innerHTML = '<span class="icon">⋯</span><span>More</span>';
+  a.innerHTML = '<span class="icon">' + icon("menu", 18) + '</span><span>More</span>';
   a.addEventListener("click", function (e) { e.preventDefault(); toggleMoreSheet(); });
   nav.appendChild(a);
 }

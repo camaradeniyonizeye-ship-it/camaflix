@@ -1,4 +1,4 @@
-const VERSION = "v101";
+const VERSION = "v103";
 const SHELL_CACHE = "camaflix-shell-" + VERSION;
 const ASSET_CACHE = "camaflix-assets-" + VERSION;
 const CORE = [
@@ -44,7 +44,7 @@ async function swr(req, cacheName) {
     .catch(() => undefined);
   if (cached) return cached;
   const res = await refresh;
-  return res;
+  return res || new Response("", { status: 504, headers: { "content-type": "text/plain; charset=utf-8" } });
 }
 
 /* App modules and versioned assets (?v=) must ALWAYS come from the network:
@@ -57,30 +57,31 @@ async function networkFirst(req, cacheName) {
     if (res && res.ok) cache.put(req, res.clone());
     return res;
   } catch (eNet) {
-    return (await cache.match(req)) || (await cache.match(new URL(req.url).pathname));
+    return (await cache.match(req)) || (await cache.match(new URL(req.url).pathname)) || new Response("", { status: 504, headers: { "content-type": "text/plain; charset=utf-8" } });
   }
 }
 
 /* API data: fresh when possible, cache as backup */
-function netThenCache(req, ms) {
-  return new Promise((resolve) => {
-    let done = false;
-    const cachePromise = caches.open(ASSET_CACHE);
-    fetch(req)
-      .then((res) => {
-        if (!done) { done = true; resolve(res); }
-        if (res && res.ok) {
-          cachePromise.then((c) => c.put(req, res.clone()));
-        }
+async function netThenCache(req, ms) {
+  const cache = await caches.open(ASSET_CACHE);
+  let timer = null;
+  try {
+    const res = await Promise.race([
+      fetch(req).then((response) => {
+        if (response && response.ok) cache.put(req, response.clone()).catch(() => {});
+        return response;
+      }),
+      new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error("network timeout")), ms);
       })
-      .catch(() => { if (!done) { done = true; resolve(undefined); } });
-    setTimeout(() => {
-      if (!done) {
-        done = true;
-        cachePromise.then((c) => c.match(req)).then((m) => resolve(m || undefined));
-      }
-    }, ms);
-  });
+    ]);
+    return res || new Response("", { status: 504, headers: { "content-type": "text/plain; charset=utf-8" } });
+  } catch (e) {
+    const cached = await cache.match(req).catch(() => null);
+    return cached || new Response("", { status: 504, headers: { "content-type": "text/plain; charset=utf-8" } });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 /* HTML navigations: network-first with a short timeout, cache only as the

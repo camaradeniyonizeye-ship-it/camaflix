@@ -447,19 +447,24 @@ function cleanCatalogName(v) {
    its canonical name; movie rows stay untouched (use Merge in the portal
    for a permanent DB rewrite). Add new families here as they appear. */
 const DUBBER_ALIAS_GROUPS = [
+  { canonical: "Remmy Debande", aliases: ["Remy", "Remmy", "Remmy Debande", "Remy Debande"] },
+  { canonical: "Rocky Kimomo", aliases: ["Rocky", "Rock Kimomo", "Rocky Kimono", "Rocky Kimomo"] },
+  { canonical: "Junior Giti", aliases: ["Junior", "Junior Giti"] },
+  { canonical: "Sankara The Premier", aliases: ["Sankara", "Sankara The Premier"] },
   { canonical: "Siniya", aliases: ["Siniya", "Seniya", "Senior Siniya", "Siniya Kwifarashi", "Senior Kwifarashi", "Siniya Saga"] },
   { canonical: "Saga Mwiza", aliases: ["Saga", "Saga Mwiza"] },
-  { canonical: "Rocky Kimomo", aliases: ["Rocky", "Rock Kimomo", "Rocky Kimono", "Rocky Kimomo"] },
   { canonical: "Dylan Kabaka", aliases: ["Dylan", "Dylan Kabaka"] },
-  { canonical: "Didier", aliases: ["Di", "Didier"] }
+  { canonical: "Didier", aliases: ["Di", "Didier"] },
+  { canonical: "Mussa Savimbi", aliases: ["Savimbi", "Mussa Savimbi"] },
+  { canonical: "B The Great", aliases: ["B The Great", "B.The Great"] }
 ];
 
 function canonicalDubberName(name) {
-  const raw = cleanCatalogName(name);
-  const k = dubKey(raw);
+  const raw = String(name || "").replace(/\s+/g, " ").trim();
+  const k = raw.toLowerCase().replace(/[^a-z0-9]+/g, "");
   if (!k) return raw;
   for (const g of DUBBER_ALIAS_GROUPS) {
-    if (g.aliases.some(a => dubKey(a) === k)) return g.canonical;
+    if (g.aliases.some(a => a.toLowerCase().replace(/[^a-z0-9]+/g, "") === k)) return g.canonical;
   }
   return raw;
 }
@@ -538,7 +543,7 @@ function titleGroupOf(raw, type) {
 }
 
 function sameName(a, b) {
-  return String(a || "").replace(/\s+/g, "").toLowerCase() === String(b || "").replace(/\s+/g, "").toLowerCase();
+  return canonicalDubberName(a).toLowerCase().replace(/\s+/g, "") === canonicalDubberName(b).toLowerCase().replace(/\s+/g, "");
 }
 
 function dubberSlugFor(name) {
