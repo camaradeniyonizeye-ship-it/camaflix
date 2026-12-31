@@ -8,7 +8,7 @@ function epIsNew(ep) {
   return !!t && Date.now() - t < 7 * 86400000;
 }
 function epDlRaw(ep) {
-  return (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadOverride || ep.downloadUrl || ep.download_url || ep.mirror_url || parseUniversalLink(ep.url || ep.video_url || "").downloadUrl || "";
+  return (ep.dl ? parseUniversalLink(ep.dl).downloadUrl : "") || ep.downloadOverride || ep.downloadUrl || ep.download_url || ep.mirror_url || parseUniversalLink(ep.url || ep.watchUrl || ep.video_url || ep.videoUrl || ep.streamingLink || ep.streaming_link || ep.stream_url || "").downloadUrl || ep.telegramUrl || ep.telegram_url || "";
 }
 function epDownloadUrl(idx) {
   const ep = currentMovie && Array.isArray(currentMovie.episodes) ? currentMovie.episodes[idx] : null;

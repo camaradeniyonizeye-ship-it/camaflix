@@ -11,7 +11,7 @@ const DEFAULT_MOVIES = [
     rating: 9.3,
     views: 0,
     desc: "Bong Pal can see ghosts. He makes money by fighting them and sending them away. One day he meets Hyun Ji — a beautiful ghost girl who died at 19 and lost all her memories.",
-    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wopA6Vy6cxsgj3Pvnxh6jZ7NZXS.jpg",
+    img: "https://image.tmdb.org/t/p/w600_and_h900_face/wopA6Vy6cxsgj3Pvnxh6jZ7NZXS.jpg",
     telegramUrl: "https://t.me/camaflixmovie/3?embed=1&dark=1",
     episodes: [{num: 1, title: "Episode 1", url: "https://t.me/camaflixmovie/3?embed=1&dark=1"}],
     watchUrl: "https://t.me/camaflixmovie/3?embed=1&dark=1",
@@ -30,7 +30,7 @@ const DEFAULT_MOVIES = [
     views: 0,
     watchUrl: "https://drive.google.com/file/d/1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As/preview",
     downloadUrl: "https://drive.google.com/uc?export=download&id=1Z-jhIqly_a_Q2zJi0rkRW04TqLizi5As",
-    img: "https://www.themoviedb.org/t/p/w600_and_h900_face/wNWiCtt6ELBz9y1W0xTwCEavBrX.jpg",
+    img: "https://image.tmdb.org/t/p/w600_and_h900_face/wNWiCtt6ELBz9y1W0xTwCEavBrX.jpg",
     desc: "Back on Society — Full movie in Kinyarwanda. Junior Giti"
   }
 ];
@@ -153,7 +153,8 @@ async function loadMoviesFromCloud(options = {}) {
   const readCatalog = async (refresh) => {
     const headers = { accept: "application/json" };
     if (refresh) headers["x-camaflix-refresh"] = "1";
-    const r = await fetch("/api/catalog?full=1", { headers, cache: refresh ? "no-store" : "default" });
+    const url = "/api/catalog?slim=1" + (refresh ? "&refresh=" + Date.now() : "");
+    const r = await fetch(url, { headers, cache: refresh ? "no-store" : "default" });
     if (!r.ok) throw new Error("catalog HTTP " + r.status);
     const payload = await r.json();
     if (dbOnly && payload && payload.fallback) throw new Error("catalog fallback is not allowed in the Owner Portal");
@@ -227,7 +228,7 @@ async function syncLocalMoviesToCloud(btn) {
   const originalText = btn ? btn.innerText : "";
   if (btn) { btn.disabled = true; btn.innerText = "Syncing..."; }
   try {
-    const catalogResponse = await fetch("/api/catalog?full=1", { headers: { accept: "application/json" } });
+    const catalogResponse = await fetch("/api/catalog?slim=1", { headers: { accept: "application/json" } });
     if (!catalogResponse.ok) {
       alert("Catalog is temporarily unavailable — cannot sync.");
       return;
@@ -292,7 +293,7 @@ function handleLogoTap() {
 // rendering them through Drive's thumbnail endpoint serves the exact width
 // the UI shows at a fraction of the weight. Other URLs pass through untouched.
 function posterUrl(url, size = 400) {
-  const u = (url || "").trim();
+  const u = (url || "").trim().replace(/www\.themoviedb\.org\/t\/p\//i, "image.tmdb.org/t/p/");
   if (!u) return u;
   /* TMDB posters stored as /original/ (4K) are multi-MB; small card thumbnails
      get the /w500/ variant instead while hero and watch pages keep /original/. */
@@ -317,31 +318,21 @@ function fallbackPoster(title) {
   return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600"><rect width="400" height="600" fill="#181818"/><text x="200" y="290" fill="#fff" font-family="Arial" font-size="26" font-weight="900" text-anchor="middle">${safe}</text><text x="200" y="330" fill="#ff2d2d" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">CAMAFLIX</text></svg>`);
 }
 
-// POSTER RESILIENCE (agasobanuyenow-style): global capture-phase <img> error
-// retry. Slow Rwandan networks drop poster requests mid-flight; give every
-// foreign-host poster ONE cache-busted second chance before the per-image
-// onerror handler stamps the SVG placeholder. Runs before inline onerror, so
-// all existing fallbacks stay intact.
+// POSTER RESILIENCE: failed images go straight to a local fallback. Do not
+// add cache-busting retries here; they only multiply failed network requests.
 (function () {
-  if (window.__cfImgRetry) return;
-  window.__cfImgRetry = true;
+  if (window.__cfImgFallback) return;
+  window.__cfImgFallback = true;
   var SKIP = /^(data:|blob:|about:|javascript:)/;
   document.addEventListener("error", function (ev) {
     var el = ev.target;
-    if (!el || el.tagName !== "IMG" || !el.isConnected || el.dataset.cfImgTried) return;
+    if (!el || el.tagName !== "IMG" || !el.isConnected || el.dataset.cfImgFallback) return;
     var orig = el.getAttribute("src") || "";
-    if (!orig || SKIP.test(orig) || orig.indexOf("/favicon") === 0 || orig.indexOf("/icon-") === 0) return;
-    el.dataset.cfImgTried = "1";
-    setTimeout(function () {
-      if (!el.isConnected || (el.complete && el.naturalWidth > 0)) return;
-      var fallbackNow = el.getAttribute("src") || "";
-      var retry = orig + (orig.indexOf("?") > -1 ? "&" : "?") + "cftry=1";
-      el.addEventListener("error", function () {
-        if (fallbackNow) el.src = fallbackNow;
-      }, { once: true });
-      el.src = retry;
-      if (window.CF_DEBUG_IMG_RETRY) console.log("[cf-img-retry] retrying", orig);
-    }, 1500);
+    if (!orig || SKIP.test(orig) || orig.indexOf("/icon-") === 0) return;
+    el.dataset.cfImgFallback = "1";
+    el.onerror = null;
+    var isAvatar = el.classList.contains("dubber-pill-avatar") || !!el.closest(".dub-card");
+    el.src = isAvatar ? "/icon-192.png" : (typeof fallbackPoster === "function" ? fallbackPoster(el.alt || "Movie") : "/icon-192.png");
   }, true);
 })();
 
@@ -400,6 +391,7 @@ function absoluteUrl(u) {
   /* URLs pasted from chat/docs often get a newline right after "https" — repair the scheme
      (browsers strip CR/LF/TAB from URLs, so only the colon break matters here) */
   str = str.replace(/^(https?|ftp)\s*:/i, "$1:");
+  str = str.replace(/^http:\/\//i, "https://");
   if (!str || /^(https?|ftp):/i.test(str) || str.startsWith("//")) return str;
   return "https://" + str.replace(/^\/+/, "");
 }
@@ -518,10 +510,10 @@ function deadStreamUrl(u) { return PURGED_BUNNY_RE.test(String(u || "")); }
 function watchSrcFor(m) {
   if (!m) return "";
   const firstEpisode = Array.isArray(m.episodes) && m.episodes.length ? m.episodes[0] : null;
-  const episodeUrl = firstEpisode ? String(firstEpisode.url || firstEpisode.watchUrl || firstEpisode.video_url || "").trim() : "";
-  const w = (m.watchUrl || m.video_url || m.embed_url || episodeUrl || "").trim();
+  const episodeUrl = firstEpisode ? String(firstEpisode.url || firstEpisode.watchUrl || firstEpisode.video_url || firstEpisode.videoUrl || firstEpisode.streamingLink || firstEpisode.streaming_link || firstEpisode.stream_url || "").trim() : "";
+  const w = (m.watchUrl || m.video_url || m.videoUrl || m.streamingLink || m.streaming_link || m.stream_url || m.embed_url || episodeUrl || "").trim();
   if (w && !PURGED_BUNNY_RE.test(w)) return w;
-  const dl = parseUniversalLink(m.downloadOverride || m.downloadUrl || m.download_url || m.mirror_url || "");
+  const dl = parseUniversalLink(m.downloadOverride || m.downloadUrl || m.download_url || m.mirror_url || m.telegramUrl || m.telegram_url || "");
   /* A purged-Bunny download link re-embedded by parseUniversalLink is still a
      purged library — dead player, never a watch source. */
   const dlu = dl.watchUrl || "";
@@ -1033,9 +1025,9 @@ function parseUniversalLink(rawInput) {
 
 function partWatchableUrl(p) {
   if (!p) return "";
-  const direct = (p.watchUrl || p.video_url || p.embed_url || p.url || "").trim();
+  const direct = (p.watchUrl || p.video_url || p.videoUrl || p.streamingLink || p.streaming_link || p.stream_url || p.embed_url || p.url || "").trim();
   if (direct) return direct;
-  return parseUniversalLink((p.downloadOverride || p.downloadUrl || p.download_url || p.mirror_url || p.dl || "")).watchUrl || "";
+  return parseUniversalLink((p.downloadOverride || p.downloadUrl || p.download_url || p.mirror_url || p.dl || p.telegramUrl || p.telegram_url || "")).watchUrl || "";
 }
 function showNoWatchPlaceholder(context) {
   stopDirectVideo();
